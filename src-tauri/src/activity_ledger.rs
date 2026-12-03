@@ -8,7 +8,7 @@
 //!
 //! PURE assembly over existing on-disk formats — no new schema, no network, no
 //! LLM. The per-source `LedgerEntry` parse adapters are unit-testable against
-//! fixture lines; `read` does the file reads + merge. Port of hollow-mac's
+//! fixture lines; `read` does the file reads + merge. Port of burrow-mac's
 //! `LedgerEntry` (adapters) + `ActivityLedgerReader`.
 
 use serde::Serialize;

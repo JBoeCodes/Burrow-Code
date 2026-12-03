@@ -5,7 +5,7 @@
 //   node scripts/vendor-ctx-scan.mjs <path to an org-context checkout>
 //
 // The org-context repo owns scan-rules.json, the standalone ctx-scan and the
-// shared fixture corpus. Hollow reads the vendored copy (scan_rules.rs
+// shared fixture corpus. Burrow reads the vendored copy (scan_rules.rs
 // include_str!s the rules and its tests read the fixtures);
 // vendor/ctx-scan/VENDORED.md records the source commit and each file's
 // SHA-256, and `scan_rules::tests::vendored_copy_matches_its_record` fails
@@ -63,7 +63,7 @@ writeFileSync(
 
 A copy of \`tools/ctx-scan/\` from your organization context repository, commit
 \`${commit}\`. Don't edit these files here: change them there by pull request,
-then run \`node scripts/vendor-ctx-scan.mjs <checkout>\`. Hollow's
+then run \`node scripts/vendor-ctx-scan.mjs <checkout>\`. Burrow's
 \`scan_rules.rs\` reads \`scan-rules.json\` and its tests read \`fixtures/\`;
 \`scan_rules::tests::vendored_copy_matches_its_record\` checks every hash below.
 

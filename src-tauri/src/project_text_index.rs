@@ -7,7 +7,7 @@
 //! `{vault_search_index::index_root()}/<vault stem>.projects-<16 hex of the
 //! canonical Projects path>.db` ([`db_file_name`]): the vault stem is
 //! `session_store::vault_file_stem` (never a `.` in it), so one vault's
-//! switch never touches another vault's index, and `hollow_databases` tells
+//! switch never touches another vault's index, and `burrow_databases` tells
 //! whose a file is by name (its `projectIndex` kind; another vault's unused
 //! one is offered for removal like its search index, this vault's never).
 //! Created mode 0600 (SQLite gives its `-wal`/`-shm` the same mode), WAL with
@@ -45,7 +45,7 @@
 //! document is parsed its row is written with `error = 'parsing'` and
 //! committed; the result replaces it. A row still `parsing` at the same size
 //! and modification time on a later pass means that parse never returned:
-//! Hollow crashed, or was quit mid-parse. It is tried once more, marked
+//! Burrow crashed, or was quit mid-parse. It is tried once more, marked
 //! `parsing (retry)`; a row still `parsing (retry)` on the pass after is
 //! marked `crashed while parsing` and never parsed again, so one malformed
 //! PDF can't crash every launch. Retrieval never reads a file in any of these
@@ -80,7 +80,7 @@
 //!
 //! **Reading.** Retrieval (`directory_connections::project_passages`) opens
 //! the file read-only per request ([`Snapshot`]), in the GUI and in the
-//! `hollow_vault` subprocess alike, as `vault_search_index`'s read-only
+//! `burrow_vault` subprocess alike, as `vault_search_index`'s read-only
 //! path does, and uses it only when it covers at least 95% of the files in
 //! scope.
 
@@ -158,7 +158,7 @@ pub struct Status {
     pub total: usize,
     /// Read and failed (a damaged file, `crashed while parsing`).
     pub failed: usize,
-    /// PDFs with no text layer (they need OCR, which Hollow doesn't do).
+    /// PDFs with no text layer (they need OCR, which Burrow doesn't do).
     pub image_only: usize,
     /// Left out on purpose: in a `restricted` folder or secret-named.
     pub skipped: usize,
@@ -718,7 +718,7 @@ fn read_one(vault: &Path, conn: &Connection, f: &Source, marker: &str) -> rusqli
             // The in-progress row stays: a parse that hasn't returned, which
             // retrieval doesn't start beside it (`held`). Passes skip the
             // file while it runs; what it reads when it returns is stored by
-            // the next one (`RETURNED`). If Hollow quits first, the row counts
+            // the next one (`RETURNED`). If Burrow quits first, the row counts
             // the strike as any other would.
             Parsed::Left => return Ok(false),
         }
@@ -773,7 +773,7 @@ pub(crate) fn reconcile(vault: &Path, budget: &Budget) -> Result<Reconciled, Str
     }
     // The connection moved to another folder: the old one's index goes.
     forget_locked(vault, Some(&root))?;
-    let db = db_path_for(vault, &root).ok_or("Hollow has no app support folder")?;
+    let db = db_path_for(vault, &root).ok_or("Burrow has no app support folder")?;
     let conn = open_rw(&db)?;
     let rows = load_rows(&conn).ok_or("the project content index can't be read")?;
     let wanted: HashMap<&str, &Source> = inv
@@ -1003,8 +1003,8 @@ impl Snapshot {
     pub(crate) fn held(&self, f: &Source) -> Option<&'static str> {
         let row = self.rows.get(&f.path).filter(|r| r.current(f))?;
         match row.error.as_deref()? {
-            CRASHED => Some("File discovered in place; not read: Hollow stopped twice while reading this file, so it skips it until the file changes. Open the original."),
-            PARSING | RETRYING => Some("File discovered in place; not read yet: an earlier read of it was interrupted, and Hollow is trying it again in the background."),
+            CRASHED => Some("File discovered in place; not read: Burrow stopped twice while reading this file, so it skips it until the file changes. Open the original."),
+            PARSING | RETRYING => Some("File discovered in place; not read yet: an earlier read of it was interrupted, and Burrow is trying it again in the background."),
             _ => None,
         }
     }

@@ -38,12 +38,12 @@ export const WORDS = [
   { say: 'run record', dont: 'receipt', means: 'what a run changed and did', ban: /\breceipts?\b/i },
   { say: 'output / error output', dont: 'stdout, stderr', means: 'what a command printed', ban: /\bstd(?:out|err)\b/i },
   { say: 'the conversation', dont: 'session id, session key', means: 'the thread the agent works in', ban: /\bsession (?:id|key)\b/i },
-  { say: 'request', dont: 'IPC', means: 'what the window asks Hollow to do', ban: /\bIPC\b/ },
-  { say: 'request to Hollow', dont: 'backend call', means: 'the same, from an agent or a view', ban: /\bbackend call\b/i },
-  { say: 'automation', dont: 'workflow', means: 'a saved prompt Hollow runs on a schedule or a trigger', ban: /\bworkflows?\b/i },
+  { say: 'request', dont: 'IPC', means: 'what the window asks Burrow to do', ban: /\bIPC\b/ },
+  { say: 'request to Burrow', dont: 'backend call', means: 'the same, from an agent or a view', ban: /\bbackend call\b/i },
+  { say: 'automation', dont: 'workflow', means: 'a saved prompt Burrow runs on a schedule or a trigger', ban: /\bworkflows?\b/i },
   { say: 'Import', dont: 'ingest, Quick ingest', means: 'bring a file or a link into the Library', ban: /\bingest(?:s|ed|ing)?\b/i },
-  { say: 'Tonight (the night window)', dont: 'night shift, overnight shift', means: 'the hours Hollow runs queued work unattended, within the overnight cap', ban: /\b(?:night|overnight) shift\b/i },
-  { say: 'History & recovery', dont: 'Vault History', means: 'every change Hollow and its agents made, and how to undo it', ban: /\bVault History\b/i },
+  { say: 'Tonight (the night window)', dont: 'night shift, overnight shift', means: 'the hours Burrow runs queued work unattended, within the overnight cap', ban: /\b(?:night|overnight) shift\b/i },
+  { say: 'History & recovery', dont: 'Vault History', means: 'every change Burrow and its agents made, and how to undo it', ban: /\bVault History\b/i },
   { say: 'Draft for the COO', dont: 'Do it (Today, Weekly review)', means: 'puts the suggestion in the COO’s message box; you send it' },
   { say: 'Apply ticked', dont: 'Do it (Tidy up)', means: 'applies the ticked lines of a tidy-up and nothing else' },
   { say: 'Do it', dont: 'Do it on a button that only drafts or applies', means: 'your answer to a COO suggestion (Do it / Not now / Never); Ask’s scopes say what their button does (“Ask the COO”, “Start the chat”; P1-11)' },
@@ -55,7 +55,7 @@ export const WORDS = [
   { say: 'Log', dont: 'Activity (a task’s detail)', means: 'the dated entries in a task note' },
   { say: 'Summary', dont: 'Visual (a section’s toolbar)', means: 'a section’s own layout, as opposed to its canvas' },
   { say: 'Blocked', dont: 'Waiting (Tasks)', means: 'a task held by its status or an open blocker' },
-  { say: 'Library', dont: 'vault (for where notes live)', means: 'the notes, imports and results Hollow shows; the Hollow folder is where they sit on disk' },
+  { say: 'Library', dont: 'vault (for where notes live)', means: 'the notes, imports and results Burrow shows; the Burrow folder is where they sit on disk' },
   { say: 'Silent heartbeat', dont: 'Heartbeat, background check-in', means: 'the quiet agent pass over what changed in your notes, calendar and tasks' },
   { say: 'the chat’s agent’s own mode names (Accept edits, Ask for approval, Skip permissions)', dont: 'Edits only, Full access in a chat’s menus', means: 'a chat names its permission mode as its agent does (per-agent menus, 2026-11-12); Edits only and Bypass all stay for automations, which pick no agent’s words' },
   { say: 'Waiting on you', dont: 'Waiting for a blocked task', means: 'Review: decisions and interventions that need you (a plain “waiting for…” loading line is fine)' },
@@ -226,7 +226,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1] && pro
 } else if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const problems = checkRepo();
   if (problems.length) {
-    console.error(`${problems.length} engineering word(s) in what Hollow says:`);
+    console.error(`${problems.length} engineering word(s) in what Burrow says:`);
     for (const p of problems) console.error(`  ${p}`);
     process.exit(1);
   }

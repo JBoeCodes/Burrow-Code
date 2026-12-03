@@ -1,6 +1,6 @@
 /**
  * Settings, Advanced, Prices (overnight 9 A13, moved 11-08 S5):
- * the price table Hollow uses where an agent can't price a run itself, a
+ * the price table Burrow uses where an agent can't price a run itself, a
  * Claude model it reports as unpriced and every Codex run. Codex spend is
  * then estimated at the price entered here, kept apart from reported costs.
  * A built-in row can be replaced, and only the person's own rows can be

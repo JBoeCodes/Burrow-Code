@@ -102,7 +102,7 @@ fn row<'a>(repo: &'a RepoChanges, path: &str) -> &'a RepoFileChange {
 }
 
 fn sidecar_path(vault: &Path, run_id: &str) -> PathBuf {
-    vault.join(format!(".hollow-history/runs/{run_id}.repo.json"))
+    vault.join(format!(".burrow-history/runs/{run_id}.repo.json"))
 }
 
 /// Acceptance: a vault that is itself a git repository never gets a repo
@@ -207,7 +207,7 @@ async fn nested_vault_repo_reports_only_history_invisible_changes() {
 /// receipt is never `noChanges`.
 #[tokio::test]
 async fn linked_project_run_records_changes_and_stores_sidecar() {
-    let tmp = work_dir("hollow-");
+    let tmp = work_dir("burrow-");
     let projects = tmp.path().join("Projects");
     let vault = tmp.path().join("Vault");
     fs::create_dir_all(&projects).unwrap();

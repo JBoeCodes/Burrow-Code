@@ -1,5 +1,5 @@
 {
- "about": "An attestation object in the shape Apple's App Attest makes, built with openssl and python, NOT by Apple: a P-384 root, a P-384 intermediate (signed with SHA-384), a P-256 credential certificate signed with ecdsa-with-SHA256, valid for 100 years. Its private keys were discarded. Hollow's tests verify it against `root` instead of Apple's root.",
+ "about": "An attestation object in the shape Apple's App Attest makes, built with openssl and python, NOT by Apple: a P-384 root, a P-384 intermediate (signed with SHA-384), a P-256 credential certificate signed with ecdsa-with-SHA256, valid for 100 years. Its private keys were discarded. Burrow's tests verify it against `root` instead of Apple's root.",
  "appId": "TEAM000000.com.hollow.app.companion",
  "message": "hollow-approval-key-v1\nph-0a1b2c3d\nAPPROVEKEY\nDENYKEY\nCHALLENGE",
  "keyId": "eDdBFwy5vnsP8KAtXB248KG5sQZH5+ZIOCeNkCOk5Z8=",

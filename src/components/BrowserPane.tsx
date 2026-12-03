@@ -250,7 +250,7 @@ export function BrowserPane(props: { unifiedTabs?: boolean } = {}) {
   const onPaneKey = (e: KeyboardEvent) => {
     if (!tab() || overlay()) return;
     // By the physical key, as App's keymap matches it, so a non-US layout's
-    // ⌘[ still lands here and not in Hollow's Back (P1-47).
+    // ⌘[ still lands here and not in Burrow's Back (P1-47).
     const action = PANE_KEYS[chordFromEvent(e) ?? ''];
     if (action) { e.preventDefault(); browserGo(action); }
   };
@@ -447,7 +447,7 @@ export function BrowserPane(props: { unifiedTabs?: boolean } = {}) {
                   }</For>
                 </div>
               </Show>
-              <p class="browser-auth-note">Signing in to a site here is ordinary browsing. It doesn't connect that service to Hollow or let agents use it: agents reach services only through connectors you share in Settings.</p>
+              <p class="browser-auth-note">Signing in to a site here is ordinary browsing. It doesn't connect that service to Burrow or let agents use it: agents reach services only through connectors you share in Settings.</p>
             </div>
           }>
             <Show when={!tab()!.error} fallback={

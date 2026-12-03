@@ -31,7 +31,7 @@ import '../styles/results.css';
  * Viewing writes nothing: no `record_canvas` (the result is already saved)
  * and no `save_canvas_state` (the frame gets its saved state through `init`,
  * and what the person changes here isn't kept). When the store has no
- * record of the canvas, or its visible copy was edited outside Hollow (so the
+ * record of the canvas, or its visible copy was edited outside Burrow (so the
  * file Accept records is not the saved canvas), `fallback` shows the file in
  * the document view instead, with a line that says why.
  *
@@ -50,7 +50,7 @@ export function ResultCanvas(props: {
   /** The current revision's body (the file's text), for Compare. */
   onLoaded?: (text: string) => void;
   /** Shown in the canvas gallery (F3): no Accept there, so the saved canvas
-   *  renders even when its file was edited outside Hollow, and nothing says
+   *  renders even when its file was edited outside Burrow, and nothing says
    *  what Accept records. */
   gallery?: boolean;
 }) {
@@ -82,7 +82,7 @@ export function ResultCanvas(props: {
   return <Show when={loaded() !== undefined} fallback={<Skeleton rows={4} label="Opening the canvas"/>}>
     <Show when={usable()} fallback={<>
       <p class="result-note result-canvas-note" role="status">{loaded()?.htmlChanged
-        ? 'This canvas’s file was edited outside Hollow after it was saved, so it opens as the file: that is what Accept records.'
+        ? 'This canvas’s file was edited outside Burrow after it was saved, so it opens as the file: that is what Accept records.'
         : `This canvas isn’t in the workspace’s canvas store${canvas.error ? ` (${errMsg(canvas.error)})` : ''}, so it opens as its file.`}</p>
       {props.fallback()}
     </>}>{c => {

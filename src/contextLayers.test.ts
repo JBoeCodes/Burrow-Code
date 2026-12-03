@@ -8,7 +8,7 @@ const sync = (over: Partial<ContextSyncStatus> = {}): ContextSyncStatus => ({
   text: 'Up to date', lastSyncAt: null, lastError: null, blockedBy: null, clashCopies: [], ...over,
 });
 const root = (over: Partial<ContextRootStatus> = {}): ContextRootStatus => ({
-  layer: 'org', path: '/Users/me/Hollow/Context/org', configured: true, exists: true, gitClone: true, lastCommitAt: null, problem: null, ...over,
+  layer: 'org', path: '/Users/me/Burrow/Context/org', configured: true, exists: true, gitClone: true, lastCommitAt: null, problem: null, ...over,
 });
 
 describe('Settings, Context (CX17)', () => {
@@ -103,8 +103,8 @@ describe('Settings, Context (CX17)', () => {
     expect(checkButton(repo('installed'))).toBe('Remove');
     expect(checkButton(repo('other_hook'))).toBeNull();
     expect(checkButton(repo('unavailable'))).toBeNull();
-    expect(checkButtonName('Install context check', 'hollow')).toBe('Install context check for hollow');
-    expect(checkButtonName('Remove', 'hollow')).toBe('Remove context check for hollow');
+    expect(checkButtonName('Install context check', 'burrow')).toBe('Install context check for burrow');
+    expect(checkButtonName('Remove', 'burrow')).toBe('Remove context check for burrow');
     expect(checkPill(repo('installed')).state).toBe('ok');
     expect(checkPill(repo('other_hook')).state).toBe('warn');
     expect(leakModeLine(undefined)).toBe('Checking…');
@@ -128,7 +128,7 @@ describe('Settings, Context (CX17)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('ships the Monthly context audit as a template that runs the audit and reports in Hollow (CX10)', () => {
+  it('ships the Monthly context audit as a template that runs the audit and reports in Burrow (CX10)', () => {
     expect(CONTEXT_AUDIT_TEMPLATE.label).toBe('Monthly context audit');
     expect(CONTEXT_AUDIT_TEMPLATE.schedule).toBe('0 0 9 1 * * *');
     for (const word of ['context.audit (no arguments)', 'context.leak_flags with days 31', 'outputs/', 'notifications.create_notification', 'title "Monthly context audit"', 'body ', 'kind "info"', 'rule id', 'skipped', 'do not create a tracker issue']) {
@@ -144,7 +144,7 @@ describe('Settings, Context (CX17)', () => {
   });
 });
 
-describe('Set up without Hollow (CX22)', () => {
+describe('Set up without Burrow (CX22)', () => {
   it('links the guide in the org repo and says what the copied brief is for', () => {
     expect(GUIDE_URL).toBe('https://github.com/example-org/org-context/blob/main/GUIDE.md');
     expect(BRIEF_COPIED).toMatch(/Follow this brief and set up my context/);
@@ -160,8 +160,8 @@ describe('Connect this Mac’s context (F3)', () => {
   const offer = (over: Partial<MacContextOffer> = {}): MacContextOffer => ({
     pair: 'm-1+runner:mini', otherName: 'mini', otherKind: 'runner', open: true, slug: null, suggestedSlug: 'studio',
     layers: [
-      { layer: 'personal', state: 'missing', text: '', target: '/Users/me/Hollow/Context/personal', url: 'git@github.com:me/personal-context.git' },
-      { layer: 'org', state: 'missing', text: '', target: '/Users/me/Hollow/Context/org', url: null },
+      { layer: 'personal', state: 'missing', text: '', target: '/Users/me/Burrow/Context/personal', url: 'git@github.com:me/personal-context.git' },
+      { layer: 'org', state: 'missing', text: '', target: '/Users/me/Burrow/Context/org', url: null },
       { layer: 'home', state: 'missing', text: '', target: null, url: null },
       { layer: 'vault', state: 'held', text: '', target: null, url: null },
     ],
@@ -285,7 +285,7 @@ describe('Set it up for me (CX18): a card only', () => {
       expect(command).not.toMatch(/--public|--internal|--clone|--push|--source/);
     }
     expect(SETUP_VISIBILITY).toMatch(/^Private/);
-    expect(SETUP_NOTE).toBe('Hollow doesn’t create the repo; you run this once.');
+    expect(SETUP_NOTE).toBe('Burrow doesn’t create the repo; you run this once.');
   });
 
   it('shows no command or address while the name has a problem', () => {

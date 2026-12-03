@@ -1,5 +1,5 @@
 //! Session import, core (H5a, design `sources-and-import-2026-11-13` section
-//! 4): Claude Code and Codex conversations from their folders into Hollow's
+//! 4): Claude Code and Codex conversations from their folders into Burrow's
 //! session store, read-only on the source side.
 //!
 //! **Flow.** [`inspect`] walks the folder the person chose ([`walker`]; the
@@ -17,7 +17,7 @@
 //! **What lands.** A `sessions` row (source title or first prompt cut to 80
 //! characters, source dates, agent `claude` / `codex`, `adopted = 1`, cwd the
 //! destination workspace's folder), one closed stint with no native id,
-//! `turns` and `transcripts` in the normalized payload Hollow renders (tool
+//! `turns` and `transcripts` in the normalized payload Burrow renders (tool
 //! calls keep their name and 2 KB excerpts labelled `model::NOT_RERUN`;
 //! attachments listed by name only, N28), and an `imports` row ([`SCHEMA`]).
 //! Destination (N29): a session whose cwd is inside a connected project's
@@ -31,9 +31,9 @@
 //! provenance says "Updated from Claude Code <time>". Content that doesn't
 //! extend: a new conversation marked "Version N", never merged.
 //!
-//! **Exclusions.** Hollow's own Claude and Codex sessions sit in the same
+//! **Exclusions.** Burrow's own Claude and Codex sessions sit in the same
 //! folders (`claude_accounts.rs`): any id in `stints.harness_session_id` is
-//! skipped as Hollow's own.
+//! skipped as Burrow's own.
 //!
 //! **Imported records are read-only.** `session_store::start_turn` refuses a
 //! turn in one; [`continue_imported`] (N26) makes a new conversation linked
@@ -188,12 +188,12 @@ impl Source {
         matches!(self, Source::ChatGpt | Source::Gemini | Source::ClaudeAi)
     }
 
-    /// The Hollow agent the conversation is recorded under.
+    /// The Burrow agent the conversation is recorded under.
     pub fn agent(self) -> &'static str {
         match self {
             Source::ClaudeCode => "claude",
             Source::Codex => "codex",
-            // Hollow has no ChatGPT agent (design: `imported`).
+            // Burrow has no ChatGPT agent (design: `imported`).
             Source::Pi | Source::ChatGpt | Source::Gemini | Source::ClaudeAi => "imported",
         }
     }
@@ -257,8 +257,8 @@ pub(crate) enum Status {
     Updated,
     /// Imported before; the source no longer matches it: a second copy.
     NewVersion,
-    /// One of Hollow's own sessions: never imported.
-    HollowOwn,
+    /// One of Burrow's own sessions: never imported.
+    BurrowOwn,
     /// A Codex subagent's own thread: not picked by default.
     Subagent,
     /// Not in a layout the reader knows.
@@ -331,7 +331,7 @@ pub(crate) struct Counts {
     pub already_imported: usize,
     pub updated: usize,
     pub new_version: usize,
-    pub hollow_own: usize,
+    pub burrow_own: usize,
     pub subagent: usize,
     pub unsupported: usize,
 }
@@ -343,7 +343,7 @@ impl Counts {
             Status::AlreadyImported => self.already_imported += 1,
             Status::Updated => self.updated += 1,
             Status::NewVersion => self.new_version += 1,
-            Status::HollowOwn => self.hollow_own += 1,
+            Status::BurrowOwn => self.burrow_own += 1,
             Status::Subagent => self.subagent += 1,
             Status::Unsupported => self.unsupported += 1,
         }
@@ -523,7 +523,7 @@ pub(crate) fn cancel(staging: &Staging, id: &str) -> Result<bool, String> {
 
 // ── reads of the store ────────────────────────────────────────────────
 
-/// Every native session id Hollow's own runs recorded (Claude and Codex):
+/// Every native session id Burrow's own runs recorded (Claude and Codex):
 /// what an import never takes.
 pub(crate) fn own_ids(conn: &Connection) -> Result<HashSet<String>, String> {
     let mut stmt = conn
@@ -620,7 +620,7 @@ fn classify(
     }
     let id = parsed.id.as_deref().unwrap_or("");
     if own.contains(id) || stem.is_some_and(|s| own.contains(s)) {
-        return Ok((Status::HollowOwn, None));
+        return Ok((Status::BurrowOwn, None));
     }
     let decision = decide(parsed, latest(conn, source, &base_id(source, id))?);
     let status = match (&decision, parsed.subagent) {
@@ -1025,7 +1025,7 @@ pub(crate) struct CommitResult {
     pub updated: usize,
     pub new_versions: usize,
     pub already_imported: usize,
-    /// Hollow's own, unsupported, or no longer there.
+    /// Burrow's own, unsupported, or no longer there.
     pub skipped: usize,
     pub failed: Vec<Failed>,
     /// The conversations written (new, updated and new versions).
@@ -1488,7 +1488,7 @@ fn insert_new(
 // ── provenance, read-only, search ─────────────────────────────────────
 
 /// Conversation `key`'s import provenance; `None` for a chat started in
-/// Hollow (and when the table can't be read).
+/// Burrow (and when the table can't be read).
 pub(crate) fn provenance(conn: &Connection, key: &str) -> Option<ImportedProvenance> {
     conn.query_row(
         "SELECT source, external_id, version, source_created_at, source_last_at, imported_at, \
@@ -1546,7 +1546,7 @@ pub(crate) fn is_imported(conn: &Connection, key: &str) -> bool {
 
 /// What `start_turn` says for an imported record.
 pub(crate) const READ_ONLY: &str =
-    "This conversation was imported and is read-only. Use Continue in Hollow to carry it on.";
+    "This conversation was imported and is read-only. Use Continue in Burrow to carry it on.";
 
 /// The imported conversations the person kept out of agent search (N25).
 pub(crate) fn hidden_from_agents(vault: &Path) -> HashSet<String> {
@@ -1617,7 +1617,7 @@ pub(crate) fn batches(vault: &Path) -> Result<Vec<Batch>, String> {
     })
 }
 
-// ── Continue in Hollow (N26) ──────────────────────────────────────────
+// ── Continue in Burrow (N26) ──────────────────────────────────────────
 
 /// What the person picked for the new conversation, as for any new chat.
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -1630,7 +1630,7 @@ pub(crate) struct ContinueRequest {
     pub effort: Option<String>,
 }
 
-/// The conversation Continue in Hollow made.
+/// The conversation Continue in Burrow made.
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Continued {
@@ -1646,7 +1646,7 @@ pub(crate) struct Continued {
     pub effort: Option<String>,
 }
 
-/// Continue imported conversation `key` in Hollow: a new, empty conversation
+/// Continue imported conversation `key` in Burrow: a new, empty conversation
 /// linked to it (`parent_key`, `fork_kind = 'import'`) in the workspace the
 /// person picked (the imported one's own by default). Its first turn starts
 /// a fresh native session that receives the imported turns as quoted
@@ -1676,7 +1676,7 @@ pub(crate) fn continue_imported(
         .filter(|e| !e.is_empty())
         .map(str::to_string);
     if effort.as_deref().is_some_and(|e| e.len() > 32) {
-        return Err("That effort level isn't one Hollow knows.".into());
+        return Err("That effort level isn't one Burrow knows.".into());
     }
     let (title, source_cwd) = with_read(vault, |conn| {
         if !is_imported(conn, key) {
@@ -1703,7 +1703,7 @@ pub(crate) fn continue_imported(
             .unwrap_or_else(|| crate::workspaces::QUICK_CHATS_ID.to_string()),
     };
     if crate::workspaces::is_main_agent(&workspace) {
-        return Err("Continue in Hollow can't start in the COO's workspace.".into());
+        return Err("Continue in Burrow can't start in the COO's workspace.".into());
     }
     let cwd = crate::workspaces::session_dir_for(vault, &workspace)?
         .to_string_lossy()
@@ -1752,7 +1752,7 @@ pub(crate) fn continue_imported(
     })
 }
 
-/// For a conversation Continue in Hollow made: the imported conversation it
+/// For a conversation Continue in Burrow made: the imported conversation it
 /// continues and its source's label. `None` for every other chat.
 pub(crate) fn continued_import(vault: &Path, key: &str) -> Option<(String, String)> {
     if !crate::agent_sessions::is_safe_session_key(key) {

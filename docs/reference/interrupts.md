@@ -1,6 +1,6 @@
 # Interrupts: one record for question cards and approvals
 
-AG3 (2026-11-17). Hollow's own design, after AG-UI's interrupt and resume
+AG3 (2026-11-17). Burrow's own design, after AG-UI's interrupt and resume
 vocabulary. Code: `src-tauri/src/interrupt.rs` (the shared type and the two
 mappings). Fixtures: `src-tauri/fixtures/interactions/interrupt-*.json`, read by
 the module's tests, so the page and the code cannot drift.
@@ -13,7 +13,7 @@ pure mapping from each to one record; it stores, shows and answers nothing.
 ## The interrupt
 
 ```json
-{ "id": "apr-19a7c2f1b3e-1f4a-3", "reason": "hollow:external",
+{ "id": "apr-19a7c2f1b3e-1f4a-3", "reason": "burrow:external",
   "message": "Publish the build to the beta channel", "toolCallId": "toolu-007",
   "responseSchema": { "...": "JSON Schema of the answer payload" },
   "expiresAt": "2026-11-17T21:02:00+00:00", "metadata": {} }
@@ -22,7 +22,7 @@ pure mapping from each to one record; it stores, shows and answers nothing.
 | Field | Meaning |
 |---|---|
 | `id` | Unique across kinds and launches. A question card keeps its store id; an approval is `apr-<launch>-<n>`, where `<launch>` is the process start time in milliseconds plus the pid, in hex (the old `apr-<n>` restarted at 1 each launch). |
-| `reason` | `hollow:question`, `hollow:approval` (a change inside Hollow, a computer verb), `hollow:external` (the action leaves this Mac: kind `app-external`). |
+| `reason` | `burrow:question`, `burrow:approval` (a change inside Burrow, a computer verb), `burrow:external` (the action leaves this Mac: kind `app-external`). |
 | `message` | What the person reads: an approval's action text, a question card's title (else its description). |
 | `toolCallId` | The agent tool call it belongs to, when bound (never guessed); `null` otherwise. |
 | `responseSchema` | Approval: `{approved: boolean, reason?: string (max 500)}`. Question: the card's normalized request, whose answer is `interaction_schema::Answer`. |
@@ -44,9 +44,9 @@ all refuse. `payload.reason` is the Decline text (SA1, below); it is dropped on 
 Allow. The answer's `metadata` is reserved for a phone signature (the phone
 approvals design); nothing reads it yet.
 
-## Where Hollow differs from AG-UI
+## Where Burrow differs from AG-UI
 
-AG-UI: pending interrupts block new input. Hollow: **a reply supersedes an open
+AG-UI: pending interrupts block new input. Burrow: **a reply supersedes an open
 question card** (`supersedeOnUserMessage`, default on; `interactions.rs`
 `supersede_for_message`), so typing in the composer closes a card the person no
 longer wants to answer. An approval card is never closed by a reply: it ends by
@@ -92,9 +92,9 @@ So the round trip works on the installed version. Built as AG4b
 - **Hook.** An interactive local chat turn in ask-first mode (`default`) on
   Claude's own models carries one PreToolUse hook in its single `--settings`
   (`claude_defer::settings_with_hook`), matching `Bash`, `Edit`, `MultiEdit`,
-  `NotebookEdit` and `Write`. Its command is the hidden `hollow claude-defer-hook`
+  `NotebookEdit` and `Write`. Its command is the hidden `burrow claude-defer-hook`
   (`claude_defer::run_hook`), with the answers file path in
-  `HOLLOW_DEFER_ANSWERS`. Other tools follow Claude's own flow (the hook prints
+  `BURROW_DEFER_ANSWERS`. Other tools follow Claude's own flow (the hook prints
   nothing). Not on a runner run (the hook would run on the mini) or a
   self-hosted model.
 - **Defer.** A turn ending `tool_deferred` is held, not shown: the empty
@@ -124,7 +124,7 @@ So the round trip works on the installed version. Built as AG4b
   timeout is a recorded Deny the model sees; a Stop that lands with the click
   records a Deny.
 - **Limits.** The card is not bound to the tool row (the broker's binding notes
-  only Hollow's own tools), each deferred segment closes its own usage row, and
+  only Burrow's own tools), each deferred segment closes its own usage row, and
   the hook defers every gated call, including
   ones Claude's allow rules would have run. The phone cannot answer these cards
   yet (see "Not built here").
@@ -137,7 +137,7 @@ reason?)`, cleaned by `approvals::clean_reason`: control characters to spaces,
 
 - Socket gate (computer, M365): the verdict line is `{"approved":false,"reason":..}`;
   the MCP tool's error becomes `the user denied this action: <reason>`.
-- In-process gate (Hollow app cards): `app_broker::declined` appends
+- In-process gate (Burrow app cards): `app_broker::declined` appends
   `Their reason: <reason>` to "The user declined <action>; nothing changed."
 
 A card raised in a subagent's conversation (`sessions.fork_kind = subagent`)
@@ -201,7 +201,7 @@ an uncertain record keeps it uncertain. A process that dies between
 
 `begin` is the gate: under a process-wide lock it re-reads the journal and
 refuses a call that is done in this run, running now (this launch, or another
-Hollow process whose pid is alive, such as `hollow serve`), or uncertain without
+Burrow process whose pid is alive, such as `burrow serve`), or uncertain without
 the card's time (`acknowledged`). An unreadable record reads as uncertain, never
 clear; only `done` and `failed` records are pruned (after a week). A record that
 cannot be written stops the action (nothing runs). Not covered

@@ -3,7 +3,7 @@
 //!
 //! Before G2 every turn carried the workspace envelope in full (its
 //! documents and the attached-source excerpts, rebuilt from disk), and
-//! Codex, Antigravity and Grok also carried Hollow's configured half (the
+//! Codex, Antigravity and Grok also carried Burrow's configured half (the
 //! appended prompt) at the top of every prompt, although an exactly resumed
 //! native session already holds both from earlier turns.
 //!
@@ -38,20 +38,20 @@
 //!   permission paragraph still go on every turn. Claude's configured half
 //!   is its system prompt, given to every process, so it is unchanged;
 //! - the per-turn layers ([`TURN_LAYERS`], S02): approved recall, the
-//!   composer's `<hollow-chat-intent>`, the `<hollow-skills>` index and the
-//!   `<hollow-mode>` line are left out when the baseline records the same
+//!   composer's `<burrow-chat-intent>`, the `<burrow-skills>` index and the
+//!   `<burrow-mode>` line are left out when the baseline records the same
 //!   text's SHA-256 ([`layer_given`]); a changed one (a permission flip's
 //!   mode line, new recall) is sent. The agent still has the earlier text in
 //!   its history, and the appended prompt says the latest mode line applies.
 //!   A turn with no fitting skill whose session holds an earlier block
-//!   ([`holds_skills`]) sends an empty `<hollow-skills>` block once (A15).
+//!   ([`holds_skills`]) sends an empty `<burrow-skills>` block once (A15).
 //!   Each of them used to go on every turn, and every copy stayed in the
 //!   session's history, cache-read on every later call.
 //!
 //! Anything else (a new, reset or retried session, another native id, a
 //! session from before G2, the refresh) gets the full layers and a fresh
 //! baseline. The refresh bounds what a provider's own context compaction
-//! may have summarized away: Hollow can't see when Codex, Antigravity or
+//! may have summarized away: Burrow can't see when Codex, Antigravity or
 //! Grok compacts, so it resends everything every [`REFRESH_TURNS`]th
 //! resumed turn rather than claim the session still holds it.
 //!
@@ -60,7 +60,7 @@
 //! which only a fresh session's `<task-state>` record carries. So the next
 //! resumed turn after a compaction the stream reported
 //! ([`Baseline::compacted_turn`], any agent), and the refresh turn of every
-//! agent but Claude (whose compaction Hollow sees), carry that record again.
+//! agent but Claude (whose compaction Burrow sees), carry that record again.
 
 use crate::run_manifest::sha256_hex;
 use crate::workspaces::EnvelopeParts;
@@ -77,13 +77,13 @@ pub(crate) const REFRESH_TURNS: u32 = 8;
 const MAX_EXCERPTS: usize = 400;
 
 /// An unchanged workspace document's value in a delta.
-pub(crate) const UNCHANGED: &str = "[Hollow: unchanged since given earlier in this conversation.]";
+pub(crate) const UNCHANGED: &str = "[Burrow: unchanged since given earlier in this conversation.]";
 /// A value given earlier that the envelope no longer has.
-const GONE: &str = "[Hollow: no longer in the workspace context.]";
+const GONE: &str = "[Burrow: no longer in the workspace context.]";
 /// The first line of a changed document's changed lines.
-const CHANGED: &str = "[Hollow: changed since given earlier in this conversation. Lines marked + are new, lines marked - are gone; the rest is as given.]";
+const CHANGED: &str = "[Burrow: changed since given earlier in this conversation. Lines marked + are new, lines marked - are gone; the rest is as given.]";
 /// The preamble of an envelope delta.
-pub(crate) const DELTA_PREAMBLE: &str = "Workspace context update. This conversation already holds the workspace context Hollow sent earlier, and its rules still apply. A document marked unchanged is as you were given it; a changed one carries its changed lines (+ new, - gone) or its new text. attachedSourceEvidence lists the sources with excerpts for this request: new excerpts in full, the ones you were already given by their line range (givenEarlier); unchangedSourceFiles counts the others. Read the workspace files when you need more.";
+pub(crate) const DELTA_PREAMBLE: &str = "Workspace context update. This conversation already holds the workspace context Burrow sent earlier, and its rules still apply. A document marked unchanged is as you were given it; a changed one carries its changed lines (+ new, - gone) or its new text. attachedSourceEvidence lists the sources with excerpts for this request: new excerpts in full, the ones you were already given by their line range (givenEarlier); unchangedSourceFiles counts the others. Read the workspace files when you need more.";
 
 /// What a conversation's native session holds of its stable layers.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -130,7 +130,7 @@ pub(crate) enum Reground {
     Compacted(i64),
     /// The refresh (the resumed turn after [`REFRESH_TURNS`] resumed turns
     /// of deltas, [`holds`]) of an agent whose compaction
-    /// Hollow can't see.
+    /// Burrow can't see.
     Refresh,
 }
 
@@ -144,7 +144,7 @@ impl Reground {
     }
 }
 
-/// Whether Hollow sees `agent` compact its own history: only Claude's
+/// Whether Burrow sees `agent` compact its own history: only Claude's
 /// stream is relied on for `compact_boundary`. Grok shares Claude's parser,
 /// so one it reports still counts ([`reground`]), but nothing shows its CLI
 /// emitting it, so it keeps the refresh.
@@ -157,7 +157,7 @@ pub(crate) fn sees_compaction(agent: crate::agent::AgentKind) -> bool {
 /// baseline (`None` on a turn that doesn't resume), `held` what [`holds`]
 /// said of it. A compaction the stored baseline records for this same
 /// session wins; otherwise the refresh, for an agent whose compaction
-/// Hollow can't see ([`sees_compaction`]).
+/// Burrow can't see ([`sees_compaction`]).
 pub(crate) fn reground(
     given: Option<&Baseline>,
     native: Option<&str>,
@@ -222,7 +222,7 @@ pub(crate) fn holds<'a>(
 
 /// The per-turn layers a held resumed turn leaves out when its session was
 /// given them as is (S02), by their manifest names: approved recall, the
-/// composer's chat intent, the skill index and the `<hollow-mode>` line.
+/// composer's chat intent, the skill index and the `<burrow-mode>` line.
 pub(crate) const TURN_LAYERS: [&str; 4] = ["recall", "chatIntent", "skillIndex", "permissionMode"];
 
 /// Whether the session `given` holds layer `name` exactly as `text`: then a
@@ -235,7 +235,7 @@ pub(crate) fn layer_given(given: &Baseline, name: &str, text: &str) -> bool {
     given.layers.iter().any(|(n, s)| n == name && *s == sha)
 }
 
-/// Whether native session `native` was given a `<hollow-skills>` block
+/// Whether native session `native` was given a `<burrow-skills>` block
 /// (overnight A15), held or due for the refresh: an earlier turn's picks
 /// stay in its history until a later block replaces them.
 pub(crate) fn holds_skills(given: Option<&Baseline>, native: Option<&str>) -> bool {
@@ -673,7 +673,7 @@ mod tests {
         let delta = envelope_delta(&again.render(), Some(&again), &given).unwrap();
         assert!(delta
             .text
-            .starts_with(&format!("<hollow-workspace>\n{DELTA_PREAMBLE}\n")));
+            .starts_with(&format!("<burrow-workspace>\n{DELTA_PREAMBLE}\n")));
         assert!(!delta.text.contains("Step 001"), "{}", delta.text);
         assert_eq!(
             (delta.unchanged, delta.changed, delta.referenced),
@@ -736,7 +736,7 @@ mod tests {
             Some(Envelope::default())
         );
         assert_eq!(
-            envelope_delta("<hollow-workspace>other</hollow-workspace>", None, &given),
+            envelope_delta("<burrow-workspace>other</burrow-workspace>", None, &given),
             None
         );
     }
@@ -832,7 +832,7 @@ mod tests {
         assert!(!layer_given(
             given,
             "permissionMode",
-            "<hollow-mode>x</hollow-mode>"
+            "<burrow-mode>x</burrow-mode>"
         ));
         assert!(given.configured.is_empty() && given.resumed_since_full == 0);
     }
@@ -840,7 +840,7 @@ mod tests {
     /// R1: a compaction the stored baseline records re-grounds the next
     /// resumed turn of that same session, for any agent (Grok's stream is
     /// Claude's format); the refresh re-grounds every agent but Claude,
-    /// whose compaction Hollow sees.
+    /// whose compaction Burrow sees.
     #[test]
     fn reground_follows_the_compaction_and_the_refresh() {
         use crate::agent::AgentKind::{Antigravity, Claude, Codex, Grok};

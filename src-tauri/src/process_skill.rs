@@ -1,8 +1,8 @@
 //! Process recorder → skill, stage 2 (master plan #10; morning N1): from a
 //! capture's step list (stage 1, [`crate::process_capture`]) to a tested
-//! skill. Hollow itself calls no model here: it drafts a skeleton from the
+//! skill. Burrow itself calls no model here: it drafts a skeleton from the
 //! steps, the chat's own agent (whichever provider) fills it in and may add a
-//! script, Hollow tests it, and the person saves it from a card.
+//! script, Burrow tests it, and the person saves it from a card.
 //!
 //! Everything lives in the capture's folder,
 //! `outputs/process-captures/<capture>/`:
@@ -287,7 +287,7 @@ pub fn draft(vault: &Path, workspace: &str, capture: &str) -> Result<Value, Stri
     let mut body = format!(
         "---\nname: {skill}\ndescription: {description}\n---\n\n\
          # {title}\n\n\
-         Drafted by Hollow from `{folder_rel}/capture.md` (no model). Replace every [fill in] and \
+         Drafted by Burrow from `{folder_rel}/capture.md` (no model). Replace every [fill in] and \
          _Describe this step._ line, add `scripts/run.sh` or `scripts/run.py` (called as \
          `run <input folder> <output folder>`) if the work can run as code, then test it with \
          `process.test_skill`.\n\n## Inputs\n\n{inputs}\n## Steps\n\n",
@@ -712,7 +712,7 @@ static SCRATCH_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64:
 /// 10-17 item 8e; a hypothesis, never reproduced).
 fn scratch_name() -> String {
     format!(
-        "hollow-skill-test-{}-{}-{}",
+        "burrow-skill-test-{}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -876,7 +876,7 @@ pub fn prepare_test(
     note.push_str(
         "\nThe script ran on copies in a temp folder outside the vault, with this Mac's permissions (the network \
          isn't blocked). Editing anything under skill/ or fixtures/ makes this result stale. This note is for reading: \
-         Save checks Hollow's own record of the test, kept outside the vault.\n",
+         Save checks Burrow's own record of the test, kept outside the vault.\n",
     );
     let note_rel = format!("{ws_path}/{folder_rel}/test-results.md");
     let summary = json!({
@@ -902,7 +902,7 @@ pub fn prepare_test(
     })
 }
 
-/// Write the results note (inside the caller's History lease) and Hollow's
+/// Write the results note (inside the caller's History lease) and Burrow's
 /// record of the test.
 pub fn commit_test(vault: &Path, prepared: &PreparedTest) -> Result<Value, String> {
     crate::vault::write_note(vault, &prepared.note_rel, &prepared.note)?;
@@ -921,7 +921,7 @@ pub struct SaveReady {
     pub folder_rel: String,
 }
 
-/// Save only what was tested: Hollow's record of the last test (app data,
+/// Save only what was tested: Burrow's record of the last test (app data,
 /// not the vault note) has no failure and its digest matches `skill/` and
 /// `fixtures/` now.
 pub fn save_check(vault: &Path, workspace: &str, capture: &str) -> Result<SaveReady, String> {
@@ -960,7 +960,7 @@ mod tests {
         let names: Vec<String> = (0..64).map(|_| scratch_name()).collect();
         let distinct: std::collections::BTreeSet<&String> = names.iter().collect();
         assert_eq!(distinct.len(), names.len());
-        let pid = format!("hollow-skill-test-{}-", std::process::id());
+        let pid = format!("burrow-skill-test-{}-", std::process::id());
         assert!(names.iter().all(|n| n.starts_with(&pid)));
     }
 
@@ -1135,7 +1135,7 @@ mod tests {
         assert!(save_check(dir.path(), &id, "tip-run")
             .unwrap_err()
             .contains("1 check(s) failed"));
-        // Editing the note can't unlock Save: Hollow's own record decides.
+        // Editing the note can't unlock Save: Burrow's own record decides.
         let note = std::fs::read_to_string(cap.join("test-results.md")).unwrap();
         std::fs::write(
             cap.join("test-results.md"),

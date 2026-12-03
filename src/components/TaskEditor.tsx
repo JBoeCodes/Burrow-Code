@@ -56,7 +56,7 @@ export function TaskEditor(props: {
 }) {
   const t = () => props.task;
   const isEdit = () => t() !== null;
-  const cacheKey = `hollow.task-editor.${t()?.url ?? 'new'}`;
+  const cacheKey = `burrow.task-editor.${t()?.url ?? 'new'}`;
   let initial: TaskEditValues = taskEditValues(untrack(t));
   // The file version the form opened on. Fixed at mount: the task prop
   // follows list refetches, and sending a newer hash would let a stale diff
@@ -219,7 +219,7 @@ export function TaskEditor(props: {
   const problemId = `task-problem-${Math.random().toString(36).slice(2, 8)}`;
   return <form ref={formEl} class="task-editor-form" classList={{ sheet: props.surface === 'sheet', panel: props.surface === 'panel' }} onSubmit={submit} aria-labelledby={props.headingId}>
     <Show when={!isEdit()}>
-      <p class="task-create-note">Saved in Hollow as a local task.</p>
+      <p class="task-create-note">Saved in Burrow as a local task.</p>
     </Show>
     <Show when={stale()} fallback={<Show when={draftRestored()}><p class="task-draft-note" role="status">Unsaved draft restored. <button type="button" class="btn-link" disabled={busy()} onClick={discardDraft}>Discard draft</button></p></Show>}><p class="task-draft-note" role="status">This task changed since your draft: <button type="button" class="btn-link" disabled={busy()} onClick={()=>void review()}>Review</button> / <button type="button" class="btn-link" disabled={busy()} onClick={discardDraft}>Discard</button></p></Show>
     <Show when={reviewTask()} keyed>{current=><TaskDraftReview base={unknownLegacyBase?{}:reviewValues({...initial,labelsText:initial.labels.join(', '),timeText:fmtClockHHMM(initial.dueTime)})} mine={reviewValues(d())} current={reviewValues(formValues(current))} labels={{labelsText:'Labels',timeText:'Time',title:'Task name',subtasks:'Steps',blockedBy:'Blockers',due:'Due date',description:'Notes',durationMin:'Duration',recurrence:'Repeat',section:'Section',status:'Status',priority:'Priority',project:'Project'}} onApply={values=>{initial=taskEditValues(current);unknownLegacyBase=false;setBaseHash(current.contentHash);setD({...formValues(current),...values});setReviewTask(null);setError('');persist();}} onCancel={()=>setReviewTask(null)}/>}</Show>

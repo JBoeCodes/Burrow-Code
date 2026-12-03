@@ -1,6 +1,6 @@
 // The stdio MCP server probe-agent-cli.mjs (OF22) attaches to each CLI:
 // newline-delimited JSON-RPC on stdin/stdout, no dependencies. It lists three
-// tools; only `probe_flagged` carries the tool-level `_meta` Hollow puts on
+// tools; only `probe_flagged` carries the tool-level `_meta` Burrow puts on
 // its hot app tools (`app_mcp::ALWAYS_LOAD`, HB05). A call answers "ok".
 //
 // With `--no-meta` it is the control server instead: two tools, `probe_ctl_a`

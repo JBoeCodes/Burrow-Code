@@ -7,7 +7,7 @@
 //! (subagent runs inside the session) become a count, never turns. A
 //! `summary` line is Claude Code's own title. Meta lines, compaction
 //! summaries and local slash-command echoes are not the person's words and
-//! are left out; the composer blocks Hollow itself injects are peeled with
+//! are left out; the composer blocks Burrow itself injects are peeled with
 //! `sessions::strip_injected_context`.
 
 use super::lines::{self, Line};

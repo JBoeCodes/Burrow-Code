@@ -37,7 +37,7 @@ test('the headless daemon doc and the installer doc point at each other', () => 
   has(read('docs/reference/build-and-ship.md'), /HEADLESS_SERVE\.md#macos-privacy-grants-after-an-update/, 'link to the daemon doc');
 });
 
-test('the note does not claim Hollow handles grants: the installer has no privacy code', () => {
+test('the note does not claim Burrow handles grants: the installer has no privacy code', () => {
   // If the installer ever learns about grants, this fails and the note is
   // rewritten with it. Until then the note is guidance, not behaviour.
   const installer = read('scripts/install-macos-app.mjs');

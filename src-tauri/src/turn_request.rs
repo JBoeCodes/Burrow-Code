@@ -48,7 +48,7 @@ pub(crate) const MAX_NOTES_PER_FOLDER: usize = 500;
 const ENTITY_FOLDERS: [&str; 3] = ["projects", "people", "goals"];
 
 /// One injected block of the composed prompt (`operator-context`,
-/// `page-context`, `conversation-context`, `hollow-chat-intent`, …): its tag,
+/// `page-context`, `conversation-context`, `burrow-chat-intent`, …): its tag,
 /// and its body's size and SHA-256. The body itself stays in the queued
 /// prompt only (wave 1 follow-up: it used to be copied here too, doubling
 /// the queued payload; no reader used the copy). A row queued with the old
@@ -396,7 +396,7 @@ impl TurnRequest {
     /// its first [`crate::embed_model::QUERY_CHARS`] characters), so the one
     /// cached query vector serves both. `None` when there is nothing to
     /// embed: an empty host subject (OB18) included, which would otherwise
-    /// embed Hollow's own check-in template.
+    /// embed Burrow's own check-in template.
     pub(crate) fn meaning_query(&self) -> Option<String> {
         let request = crate::sessions::strip_injected_context(&self.request);
         if crate::directory_connections::retrieval_terms(&request).is_empty() {
@@ -430,7 +430,7 @@ impl TurnRequest {
     /// What this request's retrieval reads in conversation `key`
     /// ([`RetrievalBasis::of`]; `resumed`: the turn resumes its native
     /// session). The conversation is read only for a short request that is
-    /// not Hollow's own.
+    /// not Burrow's own.
     pub(crate) fn basis_in(&self, vault: &Path, key: &str, resumed: bool) -> RetrievalBasis {
         let request = self.request.as_str();
         if crate::main_agent::host_subject(request).is_some()
@@ -524,7 +524,7 @@ impl QueryBasis {
         matches!(self, QueryBasis::SkippedHost | QueryBasis::SkippedFollowup)
     }
 
-    /// A Hollow-authored turn's subject: part of its own request, so Jev
+    /// A Burrow-authored turn's subject: part of its own request, so Jev
     /// may be sent it.
     pub(crate) fn is_host(self) -> bool {
         matches!(self, QueryBasis::HostSubject | QueryBasis::SkippedHost)
@@ -1050,7 +1050,7 @@ mod tests {
     use super::*;
 
     const INTENT: &str =
-        "<hollow-chat-intent>\nInfer the appropriate approach.\n</hollow-chat-intent>\n\n";
+        "<burrow-chat-intent>\nInfer the appropriate approach.\n</burrow-chat-intent>\n\n";
 
     fn operator(body: &str) -> String {
         format!("<operator-context>\n{body}\n\n(Durable context about how the user works and wants you to respond. Apply it to every reply this session: match their communication style, honor their settled decisions and anti-patterns. Do not echo it back.)\n</operator-context>\n\n")
@@ -1077,7 +1077,7 @@ mod tests {
             .iter()
             .map(|b| b.tag.as_str())
             .collect();
-        assert_eq!(tags, vec!["operator-context", "hollow-chat-intent"]);
+        assert_eq!(tags, vec!["operator-context", "burrow-chat-intent"]);
         // The block is referenced by size and hash, never copied: the
         // queued payload holds its text once, in the prompt.
         let split = crate::sessions::split_injected_context(&composed);
@@ -1100,12 +1100,12 @@ mod tests {
         let notes = NoteIndex::of(&[
             "projects/active/Atlas.md",
             "people/Will.md",
-            "goals/ship-hollow.md",
+            "goals/ship-burrow.md",
         ]);
         let found = explicit_entities(
             dir.path(),
             &notes,
-            "Compare `vault:workspaces/w/outputs/report.md` with ./drafts/a.txt for Atlas, then ship hollow.",
+            "Compare `vault:workspaces/w/outputs/report.md` with ./drafts/a.txt for Atlas, then ship burrow.",
         );
         assert_eq!(
             found,
@@ -1113,7 +1113,7 @@ mod tests {
                 "workspaces/w/outputs/report.md",
                 "drafts/a.txt",
                 "projects/active/Atlas.md",
-                "goals/ship-hollow.md"
+                "goals/ship-burrow.md"
             ]
         );
         // A capitalized name needs a capital; version numbers, URLs and
@@ -1528,7 +1528,7 @@ mod tests {
     /// cut as retrieval cuts it), not the raw request. A check-in with
     /// nothing new (an empty host subject, OB18) embeds nothing, so its
     /// recall is exactly the vector-free one; otherwise it would embed
-    /// Hollow's own template. A wake embeds its subject, exactly the text
+    /// Burrow's own template. A wake embeds its subject, exactly the text
     /// retrieval embeds for it (review: tied to the broker's code, not just
     /// to `meaning_query`), and a vector then moves a global learning's
     /// score. Each recall says whether it used meaning.
@@ -1540,7 +1540,7 @@ mod tests {
         let json = |r: &crate::vault_learning::RecallResult| serde_json::to_string(r).unwrap();
         let quiet = format!(
             "{} Nothing new came up since the last check-in.\n\nDecide what needs the person.",
-            "⟲ Hollow: check-in at 10:00."
+            "⟲ Burrow: check-in at 10:00."
         );
         let basis = RetrievalBasis::of(&quiet, &[], None, true);
         assert_eq!(basis.basis, QueryBasis::SkippedHost);
@@ -1605,12 +1605,12 @@ mod tests {
     /// (never request text). A run resumed when its chat usage row's native
     /// session is the previous run's. The task-state goal is not read, so a
     /// follow-up that only a goal would serve stays on its request here.
-    /// `HOLLOW_R1_DB=<snapshot> cargo test --lib r1_basis_counts -- --ignored --nocapture`
+    /// `BURROW_R1_DB=<snapshot> cargo test --lib r1_basis_counts -- --ignored --nocapture`
     #[test]
-    #[ignore = "reads a Sessions DB snapshot: HOLLOW_R1_DB=<file>"]
+    #[ignore = "reads a Sessions DB snapshot: BURROW_R1_DB=<file>"]
     fn r1_basis_counts_on_a_snapshot() {
-        let Ok(path) = std::env::var("HOLLOW_R1_DB") else {
-            eprintln!("HOLLOW_R1_DB is not set: nothing counted");
+        let Ok(path) = std::env::var("BURROW_R1_DB") else {
+            eprintln!("BURROW_R1_DB is not set: nothing counted");
             return;
         };
         let flags = rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY;
@@ -1651,9 +1651,9 @@ mod tests {
                 last_native = None;
             }
             let resumed = native.is_some() && *native == last_native;
-            let hollow = asked_by
+            let burrow = asked_by
                 .as_deref()
-                .is_some_and(|by| by.starts_with("hollow:"));
+                .is_some_and(|by| by.starts_with("burrow:"));
             if *ran {
                 runs += 1;
                 let basis = RetrievalBasis::of(asked, &earlier, None, resumed);
@@ -1668,7 +1668,7 @@ mod tests {
                     empty += usize::from(skips);
                     before.push(own);
                     after.push(if skips { 0 } else { read });
-                } else if !hollow {
+                } else if !burrow {
                     person += 1;
                     short_before += usize::from(own < FOLLOWUP_TERMS);
                     short_after += usize::from(!skips && read < FOLLOWUP_TERMS);
@@ -1676,7 +1676,7 @@ mod tests {
                     skipped += usize::from(skips);
                 }
             }
-            if !hollow && !crate::main_agent::is_wake_message(asked) {
+            if !burrow && !crate::main_agent::is_wake_message(asked) {
                 earlier.insert(0, asked.clone());
                 earlier.truncate(PRIOR_TURNS);
             }
@@ -1889,7 +1889,7 @@ pub(crate) mod fixtures {
         format!("<operator-context>\n{body}\n\n(Durable context about how the user works and wants you to respond. Apply it to every reply this session: match their communication style, honor their settled decisions and anti-patterns. Do not echo it back.)\n</operator-context>\n\n")
     }
 
-    pub(crate) const INTENT_BLOCK: &str = "<hollow-chat-intent>\nInfer the appropriate approach from the user's current request: answer, act, review, or automate as needed.\n</hollow-chat-intent>\n\n";
+    pub(crate) const INTENT_BLOCK: &str = "<burrow-chat-intent>\nInfer the appropriate approach from the user's current request: answer, act, review, or automate as needed.\n</burrow-chat-intent>\n\n";
 
     /// Profile prose that shares words with Borealis's learning and Plaud's
     /// description, but has nothing to do with the request.

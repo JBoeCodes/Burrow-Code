@@ -20,7 +20,7 @@ const emit = (payload: Record<string, unknown>) => h.listeners.get('chat-event')
 it('only this live run can attach one explicit proposed plan to its reply', () => {
   resetChatState(); setChatAgentSessionKeyPersistent('s-quota'); setChatLiveRunId('plan-run');
   emit({ type: 'assistantText', text: 'The plan' });
-  const proposal = (runId: string, text: string, sessionKey = 's-quota') => emit({ type: 'panel', sessionKey, panel: 'hollow:proposedPlan', snapshot: { runId, text } });
+  const proposal = (runId: string, text: string, sessionKey = 's-quota') => emit({ type: 'panel', sessionKey, panel: 'burrow:proposedPlan', snapshot: { runId, text } });
   proposal('old-run', 'Stale');
   proposal('plan-run', 'Foreign', 'other-chat');
   expect(chatTurns.some(t => !!t.proposedPlan)).toBe(false);
@@ -31,7 +31,7 @@ it('only this live run can attach one explicit proposed plan to its reply', () =
 
 it('handoff progress replaces one divider and rejects foreign or stale runs', () => {
   resetChatState(); setChatAgentSessionKeyPersistent('s-quota'); setChatLiveRunId('run-handoff');
-  const progress = (runId: string, state: string, entries = 0, sessionKey = 's-quota') => emit({ type: 'panel', sessionKey, panel: 'hollow:handoff', snapshot: { runId, state, entries } });
+  const progress = (runId: string, state: string, entries = 0, sessionKey = 's-quota') => emit({ type: 'panel', sessionKey, panel: 'burrow:handoff', snapshot: { runId, state, entries } });
   progress('run-old', 'complete', 5);
   progress('run-handoff', 'pending', 0, 's-other');
   expect(chatTurns).toHaveLength(0);
@@ -46,7 +46,7 @@ it('handoff progress replaces one divider and rejects foreign or stale runs', ()
 
 it('reasoning stays on one run row and ignores foreign or stale snapshots', () => {
   setChatLiveRunId('live');
-  const reasoning = (runId: string, text: string, sessionKey = 's-quota') => emit({ type: 'panel', sessionKey, panel: 'hollow:reasoning', snapshot: { runId, text } });
+  const reasoning = (runId: string, text: string, sessionKey = 's-quota') => emit({ type: 'panel', sessionKey, panel: 'burrow:reasoning', snapshot: { runId, text } });
   reasoning('live', 'First');
   pushChatTurn({ role: 'assistant', runId: 'live', text: 'Answer', tools: [] });
   reasoning('live', 'First then second');
@@ -79,19 +79,19 @@ it('another running conversation quota notice never hijacks the selected chat', 
 });
 
 it('a context notice shows as a system row only in its own conversation', () => {
-  emit({ type:'panel', sessionKey:'s-other', panel:'hollow:context', snapshot:{ message:'Other chat started fresh.' } });
+  emit({ type:'panel', sessionKey:'s-other', panel:'burrow:context', snapshot:{ message:'Other chat started fresh.' } });
   expect(chatTurns).toHaveLength(0);
-  emit({ type:'panel', sessionKey:'s-quota', panel:'hollow:context', snapshot:{ message:'Hollow started this agent fresh.' } });
+  emit({ type:'panel', sessionKey:'s-quota', panel:'burrow:context', snapshot:{ message:'Burrow started this agent fresh.' } });
   expect(chatTurns.at(-1)?.role).toBe('system');
   expect(chatTurns.at(-1)?.text).toContain('started this agent fresh');
 });
 
 it('a panel snapshot replaces the last one for its conversation and adds no row', () => {
   const before = chatTurns.length;
-  emit({ type:'panel', sessionKey:'s-quota', panel:'hollow:gate', snapshot:{ step:'tests', pass:3, fail:0 } });
-  emit({ type:'panel', sessionKey:'s-quota', panel:'hollow:gate', snapshot:{ step:'tests', pass:5, fail:1 } });
-  expect(chatPanel('hollow:gate')).toEqual({ step:'tests', pass:5, fail:1 });
+  emit({ type:'panel', sessionKey:'s-quota', panel:'burrow:gate', snapshot:{ step:'tests', pass:3, fail:0 } });
+  emit({ type:'panel', sessionKey:'s-quota', panel:'burrow:gate', snapshot:{ step:'tests', pass:5, fail:1 } });
+  expect(chatPanel('burrow:gate')).toEqual({ step:'tests', pass:5, fail:1 });
   expect(chatTurns).toHaveLength(before);
-  emit({ type:'panel', sessionKey:'s-other', panel:'hollow:gate', snapshot:{ step:'x' } });
-  expect(chatPanel('hollow:gate')).toEqual({ step:'tests', pass:5, fail:1 });
+  emit({ type:'panel', sessionKey:'s-other', panel:'burrow:gate', snapshot:{ step:'x' } });
+  expect(chatPanel('burrow:gate')).toEqual({ step:'tests', pass:5, fail:1 });
 });

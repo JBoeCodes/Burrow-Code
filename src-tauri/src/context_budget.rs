@@ -1,10 +1,10 @@
-//! One total budget for the context Hollow injects into a chat turn, per
+//! One total budget for the context Burrow injects into a chat turn, per
 //! provider (agent effectiveness F6, wave 3 · G2).
 //!
 //! Before G2 every layer had its own cap (the workspace envelope 128 KB,
 //! the conversation bundle 32,000 characters, the profile 16,000 bytes, the
 //! visual guide about 13.4 KB, …) and nothing bounded their sum: a fresh
-//! turn of a heavy workspace chat carried about 150 KB of Hollow's text.
+//! turn of a heavy workspace chat carried about 150 KB of Burrow's text.
 //!
 //! **The budget.** [`for_agent`]: [`TOTAL_BYTES`] for every provider. What
 //! differs per provider is where the configured half goes and so what each
@@ -42,12 +42,12 @@
 use crate::agent::AgentKind;
 
 /// The total for one turn's injected context, in UTF-8 bytes: the workspace
-/// envelope's own ceiling, so a turn never carries more of Hollow's text
+/// envelope's own ceiling, so a turn never carries more of Burrow's text
 /// than that one layer alone was allowed (about 32,000 tokens at four bytes
 /// a token).
 pub(crate) const TOTAL_BYTES: usize = 128_000;
 
-/// Where a provider gets Hollow's configured half.
+/// Where a provider gets Burrow's configured half.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Channel {
     /// Claude's `--append-system-prompt`, in every process.

@@ -16,7 +16,7 @@ export const isExportSource = (s: Pick<ImportSource, 'export' | 'defaultRoot'>):
 
 /** The line on a source card before Look: where it reads, and that it asks first. */
 export function sourceLine(s: ImportSource): string {
-  if (isExportSource(s)) return `Choose the ${s.label} export file. Hollow reads it only after you pick it.`;
+  if (isExportSource(s)) return `Choose the ${s.label} export file. Burrow reads it only after you pick it.`;
   return `Reads ${s.defaultRoot}. Nothing is read until you click Look.`;
 }
 
@@ -27,7 +27,7 @@ const DEFAULT_PICK: ReadonlySet<ImportStatusId> = new Set(['new', 'updated', 'ne
 
 export const pickable = (e: ImportEntry): boolean => PICKABLE.has(e.status);
 
-/** The default selection: everything not yet imported (and not Hollow's own). */
+/** The default selection: everything not yet imported (and not Burrow's own). */
 export function defaultSelection(manifest: Pick<ImportManifest, 'conversations'>): Set<string> {
   return new Set(manifest.conversations.filter(e => DEFAULT_PICK.has(e.status)).map(e => e.id));
 }
@@ -42,7 +42,7 @@ export const STATUS_LABELS: Record<ImportStatusId, string> = {
   alreadyImported: 'Already imported',
   updated: 'Updated since import',
   newVersion: 'New version',
-  hollowOwn: 'Hollow’s own chat',
+  burrowOwn: 'Burrow’s own chat',
   subagent: 'Subagent',
   unsupported: 'Not supported',
 };
@@ -74,7 +74,7 @@ export function countsText(manifest: Pick<ImportManifest, 'conversations' | 'cou
   if (c.updated) parts.push(`${c.updated} updated`);
   if (c.newVersion) parts.push(plural(c.newVersion, 'new version'));
   if (c.alreadyImported) parts.push(`${c.alreadyImported} already imported`);
-  if (c.hollowOwn) parts.push(`${c.hollowOwn} Hollow’s own`);
+  if (c.burrowOwn) parts.push(`${c.burrowOwn} Burrow’s own`);
   const head = plural(manifest.conversations.length, 'conversation');
   return parts.length ? `${head}: ${parts.join(', ')}` : head;
 }

@@ -34,7 +34,7 @@ fn vault() -> Vault {
         std::fs::create_dir_all(&folder).unwrap();
         std::fs::write(
             folder.join("WORKSPACE.md"),
-            format!("---\nhollow_workspace: 1\ntitle: {id}\n---\n"),
+            format!("---\nburrow_workspace: 1\ntitle: {id}\n---\n"),
         )
         .unwrap();
         std::fs::write(
@@ -224,7 +224,7 @@ fn a_dry_run_records_once_off_nothing_and_a_refusal_files_once_hol_is_set_up() {
     assert_eq!(rows.len(), 1);
     let detail = rows[0].detail.as_deref().unwrap_or("");
     assert!(
-        detail.starts_with("Dry run: Hollow would file this commitment as an issue in team PER")
+        detail.starts_with("Dry run: Burrow would file this commitment as an issue in team PER")
             && detail.contains("due 2026-12-01"),
         "{detail}"
     );
@@ -277,7 +277,7 @@ fn done_or_dropped_closes_at_once_and_a_deleted_note_needs_two_passes() {
         })
         .collect();
     answers.sort();
-    assert_eq!(answers, ["Dropped in Hollow.", "Marked done in Hollow."]);
+    assert_eq!(answers, ["Dropped in Burrow.", "Marked done in Burrow."]);
     // An unreadable folder starts the count again.
     let gone = Some(Snapshot::default()).filter(|_| false);
     reconcile_commitments(&v.root, &on, gone.as_ref(), now, &|_| true);
@@ -323,7 +323,7 @@ fn an_unparsed_note_is_never_absent_and_another_issue_is_never_closed() {
     for s in [0, 70, 140] {
         assert_eq!(v.pass_at(&on, now + chrono::Duration::seconds(s)).closed, 0);
     }
-    // A link Hollow didn't create is never closed.
+    // A link Burrow didn't create is never closed.
     let other = "commitment:abc";
     work::insert_link_with(
         &v.root,

@@ -9,7 +9,7 @@ Mapped visible routes, accelerators, and click-only tests: [ROUTE_LEDGER.md](ROU
 | File | Read by |
 | --- | --- |
 | [BUILD_LOG.md](BUILD_LOG.md) | `install_brings.rs` |
-| [HOLLOW_APP_COMMAND_MAP.tsv](HOLLOW_APP_COMMAND_MAP.tsv) | `app_actions.rs` (`include_str!`): every command's area and tier |
+| [BURROW_APP_COMMAND_MAP.tsv](BURROW_APP_COMMAND_MAP.tsv) | `app_actions.rs` (`include_str!`): every command's area and tier |
 | [FRONTEND_MODULES.md](FRONTEND_MODULES.md) | `scripts/check-module-map.mjs`: one row per top-level `src/` module |
 | [reference/backend-module-map.md](reference/backend-module-map.md) | `scripts/check-module-map.mjs`: its "Backend module map" section names every top-level `src-tauri/src` module |
 | [reference/](../AGENTS.md#reference-docs) and [agents/](../AGENTS.md#area-contracts) (every `*.md`, with `AGENTS.md`) | `scripts/check-claude-paths.mjs` (paths and heading links must resolve) |
@@ -22,9 +22,9 @@ Mapped visible routes, accelerators, and click-only tests: [ROUTE_LEDGER.md](ROU
 | File | What it covers |
 | --- | --- |
 | [ACTIVE_SESSION_MOTION.md](ACTIVE_SESSION_MOTION.md) | Session-state indicators in the rail |
-| [ASK_HOLLOW.md](ASK_HOLLOW.md) | Where asking lives (Work's Ask field, command bar Ask row) |
+| [ASK_BURROW.md](ASK_BURROW.md) | Where asking lives (Work's Ask field, command bar Ask row) |
 | [ASK_YOUR_VAULT.md](ASK_YOUR_VAULT.md) | Save as note on a chat reply, and file cites in chat replies |
-| [CODE_CONTEXT.md](CODE_CONTEXT.md) | `hollow_code_context`: read-only map, symbols, callers, callees, impact, read, slice, changes, and affected_tests |
+| [CODE_CONTEXT.md](CODE_CONTEXT.md) | `burrow_code_context`: read-only map, symbols, callers, callees, impact, read, slice, changes, and affected_tests |
 | [AS_OF.md](AS_OF.md) | Nightly as-of snapshots of brief, plan, tasks, and decisions |
 | [BRAND_DOORWAY.md](BRAND_DOORWAY.md), [DOORWAY_LANDSCAPE.md](DOORWAY_LANDSCAPE.md) | The doorway mark and Home panorama assets and size rules |
 | [BUILD_WORKSPACES_MULTI.md](BUILD_WORKSPACES_MULTI.md) | Multiple worktrees per build workspace |
@@ -34,7 +34,7 @@ Mapped visible routes, accelerators, and click-only tests: [ROUTE_LEDGER.md](ROU
 | [CONTEXT_LAYERS.md](CONTEXT_LAYERS.md) | The four context layers (home, personal, organization, project) |
 | [CORE_WORKFLOW.md](CORE_WORKFLOW.md) | Workspace finish, output arrivals |
 | [DAY_RING.md](DAY_RING.md) | The local-day dial on Today and Agenda |
-| [DIRECTORIES.md](DIRECTORIES.md) | The Hollow folder: Projects and Vault setup, discovery, Library reads |
+| [DIRECTORIES.md](DIRECTORIES.md) | The Burrow folder: Projects and Vault setup, discovery, Library reads |
 | [EMPTY_STATES.md](EMPTY_STATES.md) | Empty-view artwork |
 | [EXTRACTION.md](EXTRACTION.md) | Extraction proposals from recordings and chats |
 | [JEV.md](JEV.md) | Jev, the optional decision model |

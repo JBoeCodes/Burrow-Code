@@ -1,5 +1,5 @@
 // Canvas C3 wave 2 C4: does a real Claude or Codex reply, given exactly the
-// system prompt Hollow sends, draw valid hollow-canvas fences? BILLED.
+// system prompt Burrow sends, draw valid burrow-canvas fences? BILLED.
 //
 //   node scripts/canvas-real-reply.mjs                 dry run (the default)
 //   node scripts/canvas-real-reply.mjs --billed [--agent claude|codex|both]
@@ -11,19 +11,19 @@
 // `chat_append_prompt` and the real Claude/Codex command builders: Claude's
 // `--append-system-prompt` and Codex's prompt preamble for a workspace chat
 // at the default Canvases choice. Never a hand copy. Since agent
-// effectiveness G1 (F6) the formats are not in that prompt: Hollow puts its
+// effectiveness G1 (F6) the formats are not in that prompt: Burrow puts its
 // visual guide ahead of a visual turn's request, as the fixture's
 // `turn.visualGuide` block, and the probe sends it the same way (its
-// request is a visual turn; the Rust test checks Hollow reads it so).
+// request is a visual turn; the Rust test checks Burrow reads it so).
 //
 // The dry run sends nothing billable: it runs each CLI with the billed run's
 // exact flags but a model id no provider has (`DRY_MODEL`), so a CLI that
 // still parses those flags answers with a model error for free. `--billed`
 // sends one realistic request to each chosen agent (one model call each,
 // about $1–2 for Claude), keeps every reply under `--out`, validates every
-// hollow-canvas fence with the chat's own parser (src/canvas/fence.ts, the
+// burrow-canvas fence with the chat's own parser (src/canvas/fence.ts, the
 // S1 parser, bundled on the fly with esbuild) and prints the cost each CLI
-// reports. Claude runs read-only (plan mode, no session saved, no Hollow
+// reports. Claude runs read-only (plan mode, no session saved, no Burrow
 // tools, `--max-budget-usd` 2.00); Codex read-only and ephemeral.
 //
 // Exit codes: 0 every run passed, 1 a run failed (an invalid fence, no
@@ -38,7 +38,7 @@ import { buildSync } from 'esbuild';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const FIXTURE = join(root, 'tests/fixtures/prompts/canvas-real-reply.json');
 /** A model id no provider serves: the dry run's free flag check. */
-export const DRY_MODEL = 'hollow-probe-no-such-model';
+export const DRY_MODEL = 'burrow-probe-no-such-model';
 /** Claude's own spending backstop for the billed run. */
 export const MAX_BUDGET_USD = '2.00';
 /** The realistic request: status, numbers, a timeline and a choice. */
@@ -84,14 +84,14 @@ export function readPrompts(path = FIXTURE) {
   const fixture = JSON.parse(readFileSync(path, 'utf8'));
   const system = fixture?.claude?.appendSystemPrompt;
   const preamble = fixture?.codex?.promptPreamble;
-  if (typeof system !== 'string' || !system.startsWith('# Visual answers in Hollow')) throw new Error(`${path}: no Claude system prompt`);
-  if (typeof preamble !== 'string' || !preamble.includes('# Visual answers in Hollow')) throw new Error(`${path}: no Codex preamble`);
+  if (typeof system !== 'string' || !system.startsWith('# Visual answers in Burrow')) throw new Error(`${path}: no Claude system prompt`);
+  if (typeof preamble !== 'string' || !preamble.includes('# Visual answers in Burrow')) throw new Error(`${path}: no Codex preamble`);
   const guide = fixture?.turn?.visualGuide;
-  if (typeof guide !== 'string' || !guide.startsWith('<hollow-visual-guide>')) throw new Error(`${path}: no visual guide block`);
+  if (typeof guide !== 'string' || !guide.startsWith('<burrow-visual-guide>')) throw new Error(`${path}: no visual guide block`);
   return { system, preamble, guide, canvases: fixture.canvases };
 }
 
-/** The turn's message as Hollow sends it: the visual guide, then the request. */
+/** The turn's message as Burrow sends it: the visual guide, then the request. */
 export function turnMessage(prompts, request) {
   return `${prompts.guide}${request}`;
 }
@@ -105,7 +105,7 @@ export function claudeArgs({ system, request, model }) {
     '--no-session-persistence',
     '--max-budget-usd', MAX_BUDGET_USD,
     ...(model ? ['--model', model] : []),
-    // Hollow's isolation (agent::isolate_claude): no MCP but what it gives,
+    // Burrow's isolation (agent::isolate_claude): no MCP but what it gives,
     // which here is nothing.
     '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}',
     '--append-system-prompt', system,
@@ -169,7 +169,7 @@ export async function chatParsers() {
   return parserModule;
 }
 
-/** Every hollow-canvas fence in `reply`, parsed as the chat would once the
+/** Every burrow-canvas fence in `reply`, parsed as the chat would once the
  *  reply settled, plus whether the reply also states its answer in prose. */
 export async function judgeReply(reply) {
   const { parseSegments, parseCanvasFence } = await chatParsers();
@@ -182,7 +182,7 @@ export async function judgeReply(reply) {
       : { state: parsed.state, reason: parsed.reason ?? null, bytes: Buffer.byteLength(s.code), closed: s.closed };
   });
   const problems = [];
-  if (canvases.length === 0) problems.push('no hollow-canvas fence');
+  if (canvases.length === 0) problems.push('no burrow-canvas fence');
   for (const [i, c] of canvases.entries()) {
     if (c.state !== 'ready') problems.push(`canvas ${i + 1} is ${c.state}${c.reason ? `: ${c.reason}` : ''}`);
     else if (!c.closed) problems.push(`canvas ${c.id} has no closing fence`);
@@ -207,7 +207,7 @@ export function judgeDryRun({ status, stdout, stderr }) {
 
 /** Which binary to run (an env override, for tests with a fake CLI). */
 export function binaryFor(agent, env = process.env) {
-  return agent === 'claude' ? env.HOLLOW_PROBE_CLAUDE_BIN || 'claude' : env.HOLLOW_PROBE_CODEX_BIN || 'codex';
+  return agent === 'claude' ? env.BURROW_PROBE_CLAUDE_BIN || 'claude' : env.BURROW_PROBE_CODEX_BIN || 'codex';
 }
 
 function runCli(bin, args, cwd) {
@@ -248,12 +248,12 @@ export async function main(argv = process.argv.slice(2)) {
   if (parsed.error) { console.error(`canvas-real-reply: ${parsed.error}`); return 2; }
   const { opts } = parsed;
   const prompts = readPrompts();
-  const out = opts.out ? resolve(opts.out) : mkdtempSync(join(tmpdir(), 'hollow-canvas-probe-'));
+  const out = opts.out ? resolve(opts.out) : mkdtempSync(join(tmpdir(), 'burrow-canvas-probe-'));
   mkdirSync(out, { recursive: true });
   // A neutral folder: the agents run read-only and never see this repo.
-  const cwd = mkdtempSync(join(tmpdir(), 'hollow-canvas-probe-cwd-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'burrow-canvas-probe-cwd-'));
   console.log(opts.billed
-    ? `BILLED: one ${opts.agents.join(' and one ')} call with Hollow's prompt (Canvases: ${prompts.canvases}). Replies in ${out}.`
+    ? `BILLED: one ${opts.agents.join(' and one ')} call with Burrow's prompt (Canvases: ${prompts.canvases}). Replies in ${out}.`
     : `Dry run (no billed call; pass --billed to send): checking ${opts.agents.join(' and ')} flags with model ${DRY_MODEL}.`);
   let ok = true;
   for (const agent of opts.agents) {

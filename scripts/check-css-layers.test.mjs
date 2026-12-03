@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 
 const checker = resolve('scripts/check-css-tokens.mjs');
 function check(css, filename = 'fixture.css') {
-  const dir = mkdtempSync(join(tmpdir(), 'hollow-css-layers-'));
+  const dir = mkdtempSync(join(tmpdir(), 'burrow-css-layers-'));
   try {
     mkdirSync(join(dir, 'src/styles'), { recursive: true });
     writeFileSync(join(dir, 'src/styles', filename), css);

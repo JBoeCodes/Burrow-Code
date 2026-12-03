@@ -14,9 +14,9 @@ describe('CH1 branch words', () => {
   });
   it('names where the files at the branch point are kept', () => {
     expect(branchedNote(made())).toBe('Branched after turn 2.');
-    expect(branchedNote(made({ checkpoint: 'abc', refName: 'refs/hollow/branches/b' }))).toBe('Branched after turn 2. The files are as they were then.');
-    expect(branchedNote(made({ checkpoint: 'abc', refName: 'refs/hollow/branches/b', changedSince: ['a', 'b'] })))
-      .toBe('Branched after turn 2. 2 files have changed since; the files as they were are in refs/hollow/branches/b.');
+    expect(branchedNote(made({ checkpoint: 'abc', refName: 'refs/burrow/branches/b' }))).toBe('Branched after turn 2. The files are as they were then.');
+    expect(branchedNote(made({ checkpoint: 'abc', refName: 'refs/burrow/branches/b', changedSince: ['a', 'b'] })))
+      .toBe('Branched after turn 2. 2 files have changed since; the files as they were are in refs/burrow/branches/b.');
   });
   it('names the original and counts the own turns', () => {
     expect(branchNotice(info())).toBe('A branch of “Sidebar” after turn 2. No turns of its own yet.');

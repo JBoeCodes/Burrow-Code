@@ -1,13 +1,13 @@
 //! AG9: a pure translator from one turn's `chat-event` stream to AG-UI
-//! events, so an outside AG-UI client could follow a Hollow chat. Written
+//! events, so an outside AG-UI client could follow a Burrow chat. Written
 //! from AG-UI's published event list (docs.ag-ui.com, "Events"); no AG-UI
 //! code was copied. Rules and the mapping table:
 //! `docs/reference/chat-stream-grammar.md`, "AG-UI translation (AG9)".
 //!
 //! Only conversation content crosses: the run's start and end, text, tool
 //! calls and their results, and a card's id, mode and status. A run's end
-//! carries a fixed message per code, never Hollow's own error, pause or
-//! limit text (it can name budgets, accounts or paths). Hollow's own state
+//! carries a fixed message per code, never Burrow's own error, pause or
+//! limit text (it can name budgets, accounts or paths). Burrow's own state
 //! (usage, receipts, recall, budgets, accounts, the runner, steering, held
 //! sends) never does. There is no HTTP route yet: the row's second step
 //! (a `POST` returning SSE behind the phone API's bearer token and tailnet
@@ -49,7 +49,7 @@ fn text(payload: &Value, key: &str) -> Option<String> {
 }
 
 impl Translator {
-    /// `thread_id` is the conversation (Hollow's session key).
+    /// `thread_id` is the conversation (Burrow's session key).
     pub(crate) fn new(thread_id: &str) -> Translator {
         Translator {
             thread_id: thread_id.to_string(),
@@ -139,7 +139,7 @@ impl Translator {
         }
         // A turn that never started has no run id; its send's id stands in.
         let unstarted = text(payload, "clientTurnId").map(|id| format!("unstarted-{id}"));
-        // Hollow-only events never start a run or cross.
+        // Burrow-only events never start a run or cross.
         let crosses = [
             "assistantDelta",
             "assistantText",
@@ -238,7 +238,7 @@ impl Translator {
                     .get("images")
                     .and_then(Value::as_array)
                     .map_or(0, Vec::len);
-                out.push(event("CUSTOM", json!({ "name": "hollow.toolImages", "value": { "toolCallId": id, "count": count } })));
+                out.push(event("CUSTOM", json!({ "name": "burrow.toolImages", "value": { "toolCallId": id, "count": count } })));
             }
             // A question or approval card: its id, mode and status only.
             "interaction" => {
@@ -246,7 +246,7 @@ impl Translator {
                 let pick = |key: &str| card.get(key).cloned().unwrap_or(Value::Null);
                 out.push(event(
                     "CUSTOM",
-                    json!({ "name": "hollow.interaction", "value": { "id": pick("id"), "mode": pick("mode"), "status": pick("status") } }),
+                    json!({ "name": "burrow.interaction", "value": { "id": pick("id"), "mode": pick("mode"), "status": pick("status") } }),
                 ));
             }
             "result" => {

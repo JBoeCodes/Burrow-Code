@@ -12,7 +12,7 @@ const LANE_A = `# Overnight, lane A
 
 ## A1 Resume after restart — merged
 
-- **PR:** [#422](https://github.com/example-org/hollow-code/pull/422), merged with a merge commit as main **\`f02dd3dd\`**.
+- **PR:** [#422](https://github.com/example-org/burrow-code/pull/422), merged with a merge commit as main **\`f02dd3dd\`**.
 - **Decisions:**
   - no Dismiss button;
   - a 24 h window.
@@ -32,7 +32,7 @@ const LANE_B = `# Overnight, lane B
 
 ## B1 · Workspace merge (#18) — merged
 
-**Done.** [#423](https://github.com/example-org/hollow-code/pull/423), merged with a merge commit as main
+**Done.** [#423](https://github.com/example-org/burrow-code/pull/423), merged with a merge commit as main
 \`b194ba45\` (after lane A).
 
 - **Reviews:**
@@ -43,11 +43,11 @@ const LANE_B = `# Overnight, lane B
 
 ## S1 · part 2 merged (N4)
 
-[#433](https://github.com/example-org/hollow-code/pull/433), main \`5424725e\`.
+[#433](https://github.com/example-org/burrow-code/pull/433), main \`5424725e\`.
 
 ### S5 + S6 — merged
 
-[#438](https://github.com/example-org/hollow-code/pull/438), main \`3e806b15\`.
+[#438](https://github.com/example-org/burrow-code/pull/438), main \`3e806b15\`.
 
 - **Decision:** one checker. It skips:
   - binary files;
@@ -134,8 +134,8 @@ const SCRIPT = fileURLToPath(new URL('./overnight-summary.mjs', import.meta.url)
 test('the lanes\' other labels: Alex notes, not built, documented, open; a label needs its colon', () => {
   const text = `## A8 Conflict markers — merged
 
-- **PR:** [#439](https://github.com/example-org/hollow-code/pull/439), merged with a merge commit as main **\`212ea088\`**.
-- **Decision:** don't keep two checkers. A8 widens [#438](https://github.com/example-org/hollow-code/pull/438)'s check.
+- **PR:** [#439](https://github.com/example-org/burrow-code/pull/439), merged with a merge commit as main **\`212ea088\`**.
+- **Decision:** don't keep two checkers. A8 widens [#438](https://github.com/example-org/burrow-code/pull/438)'s check.
 - **For Owner:** the original checkout's worktrees appear in the list.
 - **Not built:** stage 2.
 - **Limit (decision):** a Wry handle only.
@@ -150,7 +150,7 @@ test('the lanes\' other labels: Alex notes, not built, documented, open; a label
   const [a8, s7] = parseReport('lane-a.md', text);
   assert.deepEqual(a8.prs, ['439'], 'a PR the prose mentions is not the item\'s');
   assert.deepEqual(a8.alex, ["the original checkout's worktrees appear in the list."]);
-  assert.deepEqual(a8.decisions, ["don't keep two checkers. A8 widens [#438](https://github.com/example-org/hollow-code/pull/438)'s check.", 'a Wry handle only.']);
+  assert.deepEqual(a8.decisions, ["don't keep two checkers. A8 widens [#438](https://github.com/example-org/burrow-code/pull/438)'s check.", 'a Wry handle only.']);
   assert.deepEqual(a8.open, ['stage 2.', "the CLIs' own memory files.", 'confirm both skills are indexed.']);
   assert.deepEqual({ id: s7.id, status: s7.status }, { id: 'S7, S8', status: 'skipped' });
   const summary = summarize([{ name: 'lane-a.md', text }], '2026-10-10', new Date('2026-10-10T11:50:00Z'));

@@ -141,11 +141,11 @@ export const FILES: Readonly<Record<string, FileClass>> = {
   'src/components/ResultThumb.tsx': cap(['library.results', 'review.results']),
   'src/components/CanvasGallery.tsx': cap(['library.canvases']),
   'src/components/CanvasPinButton.tsx': cap(['library.canvases'], 'Pin, Replace, Unpin and a timed success notice with Show'),
-  'src/components/AttachCanvasDialog.tsx': cap(['canvas.attach-to-issue'], 'Find an issue in the mirror, confirm on a card, attach a copy; the canvas stays in Hollow'),
+  'src/components/AttachCanvasDialog.tsx': cap(['canvas.attach-to-issue'], 'Find an issue in the mirror, confirm on a card, attach a copy; the canvas stays in Burrow'),
   'src/components/ExportCanvas.tsx': cap(['canvas.save-image'], 'Export canvas; Reveal in Finder or Show the file for the saved file'),
   'src/canvas/CaptureHost.tsx': cap(['canvas.save-image'], 'Storeless offscreen renderer; reached only through the export dialog'),
   'src/components/WorkFileEditor.tsx': cap(['library.notes']),
-  'src/components/ConflictResolver.tsx': cap(['library.notes'], 'A file changed outside Hollow while you edited it'),
+  'src/components/ConflictResolver.tsx': cap(['library.notes'], 'A file changed outside Burrow while you edited it'),
   'src/modals/AddModal.tsx': cap(['tasks.add', 'library.import'], 'One capture sheet; Import a source opens it set to a Library source, quick capture set to a task (S5)'),
 
   // Automations
@@ -248,7 +248,7 @@ export const FILES: Readonly<Record<string, FileClass>> = {
   'src/components/ChatUsageMenu.tsx': cap(['conversation.usage']),
   'src/components/SelfHostedStatus.tsx': cap(['conversation.model'], 'Self-hosted models Q6: a self-hosted chat’s start chip above the composer and its Start now'),
   'src/components/ConversationConnectors.tsx': cap(['conversation.context', 'settings.connectors'], 'Two-line folder and connector access; settings owns configuration'),
-  'src/components/TurnFooter.tsx': cap(['conversation.menu', 'conversation.save-note', 'conversation.branch-here'], 'A reply’s row (overnight 11-12 C2): Copy, Useful and Not useful (back, with no list; removed 11-08 S5), Read aloud (out of More), Retry on the latest finished reply, More actions (Save as note, Branch from here (CH1), Teach Hollow, Retry with another agent and Retry with another model among them) and the finish time'),
+  'src/components/TurnFooter.tsx': cap(['conversation.menu', 'conversation.save-note', 'conversation.branch-here'], 'A reply’s row (overnight 11-12 C2): Copy, Useful and Not useful (back, with no list; removed 11-08 S5), Read aloud (out of More), Retry on the latest finished reply, More actions (Save as note, Branch from here (CH1), Teach Burrow, Retry with another agent and Retry with another model among them) and the finish time'),
   'src/components/ReplyFileChips.tsx': cap(['conversation.menu'], 'A reply’s changed-file chips (overnight 11-12 C2, out of TurnFooter): above its Worked for line, each opening in the Preview pane, right-click Review result and Show change in history'),
   'src/components/ToolCall.tsx': cap(['conversation.switch'], 'A tool step, expanded'),
   'src/components/ToolLedger.tsx': cap(['conversation.switch'], 'A run’s tool steps'),
@@ -259,7 +259,7 @@ export const FILES: Readonly<Record<string, FileClass>> = {
 
   // Settings
   'src/pages/Settings.tsx': cap(['settings.page', 'settings.folder', 'settings.content-index', 'settings.automation', 'settings.appearance', 'settings.shortcuts', 'settings.chat', 'settings.agents', 'settings.usage', 'settings.usage.prices', 'settings.accounts', 'settings.skills', 'settings.connectors', 'settings.companions', 'settings.about-you', 'settings.memory', 'settings.prioritizer', 'settings.semantic', 'settings.recovery', 'settings.system', 'settings.databases', 'settings.transfer', 'settings.diagnostics', 'settings.build-identity', 'settings.keys']),
-  'src/components/DirectorySetup.tsx': cap(['settings.folder'], 'First-run folder setup and Settings → Sources → Hollow folder'),
+  'src/components/DirectorySetup.tsx': cap(['settings.folder'], 'First-run folder setup and Settings → Sources → Burrow folder'),
   'src/components/HistoryRecoveryPanel.tsx': cap(['settings.recovery', 'library.history']),
   'src/components/BudgetsPanel.tsx': cap(['settings.usage']),
   'src/components/BuiltInCaps.tsx': cap(['settings.usage', 'settings.usage.caps']),
@@ -269,7 +269,7 @@ export const FILES: Readonly<Record<string, FileClass>> = {
   'src/settings/settingsLayout.tsx': cap(['settings.scope'], 'The save note on every Settings section and part'),
   'src/settings/SettingsSheet.tsx': cap(['settings.scope'], 'The modal sheet Settings\' large tools open in (theme editor, runner setup, connector form and catalog, self-hosted form, Add Claude account, teammate roles); focus returns to the row\'s button (Settings PR 5)'),
   'src/settings/AgentUpdates.tsx': cap(['settings.agents']),
-  'src/settings/Updates.tsx': cap(['settings.page'], 'Settings → Updates: Channel, Install updates overnight, Check now, Update token and Connect Hollow or Disconnect, the pending-token choice, Cancel update wait and the last result’s OK'),
+  'src/settings/Updates.tsx': cap(['settings.page'], 'Settings → Updates: Channel, Install updates overnight, Check now, Update token and Connect Burrow or Disconnect, the pending-token choice, Cancel update wait and the last result’s OK'),
   'src/settings/UpdatesGoBack.tsx': cap(['settings.page'], 'Settings → Updates, Go back to the previous version (U6): the plan and its reasons, Go back or Go back and restore data from before the update (confirmed), Go back when chats finish or Stop these and go back, Cancel going back, Skipping 0.6.n with Undo'),
   'src/settings/UpdatesPublish.tsx': cap(['settings.page'], 'Settings → Updates, Publish to Main (U8, publisher Mac only): Main and Nightly, the Build picker, what is new since Main, Refresh, Publish and Withdraw (both confirmed) and their outcome'),
   'src/settings/UpdatesPeople.tsx': cap(['settings.page'], 'Settings → Updates, People (U9): Connected as, This Mac publishes updates, and on the publisher Mac the People list with Main and Nightly per person, Revoke (confirmed), Add person (confirmed) with the install link shown once and Copy link, Refresh'),
@@ -287,7 +287,7 @@ export const FILES: Readonly<Record<string, FileClass>> = {
   'src/settings/CompanionDevicesPanel.tsx': cap(['settings.companions']),
   'src/settings/MachinesPanel.tsx': cap(['settings.pair-mac'], 'Settings, Devices, Macs (M2): paired Macs with their aliases (add, remove, reorder), Cancel while one connects, and Forget, Pair a Mac, Let another Mac connect, the Macs paired to this one with Revoke'),
   'src/settings/PhoneApprovalsRow.tsx': cap(['settings.companions'], 'Companion devices → a phone\'s Approvals row: Turn on approvals (shows the 10 minute code), Cancel, the wait choice, Turn off approvals, and the note after five bad answers'),
-  'src/settings/PhoneLidClosed.tsx': cap(['settings.companions'], 'iPhone app → Keep Hollow running with the lid closed: the switch, On battery too, Turn sleep back on, Update the helper and the lid status in words'),
+  'src/settings/PhoneLidClosed.tsx': cap(['settings.companions'], 'iPhone app → Keep Burrow running with the lid closed: the switch, On battery too, Turn sleep back on, Update the helper and the lid status in words'),
   'src/settings/ChatLimitsRows.tsx': cap(['settings.automation']),
   'src/settings/ConnectorsLibrary.tsx': cap(['settings.connectors']),
   'src/settings/ContextPrioritizer.tsx': cap(['settings.prioritizer']),
@@ -302,7 +302,7 @@ export const FILES: Readonly<Record<string, FileClass>> = {
   'src/components/ContextReviewCard.tsx': cap(['library.learnings', 'settings.first-run'], 'CX20: Scan this Mac, then Accept, Change layer and Skip per found item; the setup sheet mounts it after its scan'),
   'src/components/SourceLabelChip.tsx': prim('Draws where an item lives; its one button opens the item in its tracker'),
   'src/settings/MacContextCard.tsx': cap(['settings.context-layers']),
-  'src/settings/ContextSetupCard.tsx': cap(['settings.context-layers'], 'Sources → Context → Personal → Set it up for me (CX18): the repo name, Copy command and Close; a card only, Hollow creates nothing'),
+  'src/settings/ContextSetupCard.tsx': cap(['settings.context-layers'], 'Sources → Context → Personal → Set it up for me (CX18): the repo name, Copy command and Close; a card only, Burrow creates nothing'),
   'src/settings/AgentToolPath.tsx': cap(['settings.system']),
   'src/settings/ExtractionModelSetting.tsx': cap(['settings.agents', 'settings.chat']),
   // P1-22: Routing lived in Usage. The results page was removed overnight 11-08 S5. The runner stays until S6.
@@ -322,7 +322,7 @@ export const FILES: Readonly<Record<string, FileClass>> = {
   'src/pages/Skills.tsx': cap(['settings.skills', 'library.skills']),
   // Settings' parts, extracted from pages/Settings.tsx (L4, X18)
   'src/settings/AgentDefaults.tsx': cap(['settings.agents', 'settings.chat', 'settings.memory']),
-  'src/settings/RunnerStatusBlock.tsx': cap(['settings.agents'], 'Devices → Remote runner: its state (answering, preflight, last gate), its owner and Check now (overnight N1, 2026-11-02; remote runners 2); Builds and tests: hollow-slot\'s latest routing decisions and the runner\'s tools (smart routing 3, 2026-11-03)'),
+  'src/settings/RunnerStatusBlock.tsx': cap(['settings.agents'], 'Devices → Remote runner: its state (answering, preflight, last gate), its owner and Check now (overnight N1, 2026-11-02; remote runners 2); Builds and tests: burrow-slot\'s latest routing decisions and the runner\'s tools (smart routing 3, 2026-11-03)'),
   'src/settings/RemoteRunnerRow.tsx': cap(['settings.agents'], 'Devices → Remote runner: Off until set up; Set up (SSH host, Check, Use this runner) and Turn off (remote runners 2, 2026-11-03)'),
   'src/settings/RunnerSetupWizard.tsx': cap(['settings.agents'], 'Devices → Remote runner → Set up: a runner from scratch on a Mac or a Google Cloud machine; Check, each step\'s Apply (asking first) and Create with its estimate (remote runners 3, 2026-11-03)'),
   'src/settings/MoveOnSleepRow.tsx': cap(['settings.move-on-sleep'], 'Devices → Macs → Move running chats to the runner when this Mac sleeps (M5 UI, 2026-11-15): off unless turned on, shown once the runner takes chats or while on'),
@@ -353,7 +353,7 @@ export const FILES: Readonly<Record<string, FileClass>> = {
 /** Files the baseline inventory had that the app no longer has. */
 export const REMOVED: Readonly<Record<string, string>> = {
   'src/settings/RunQueuePanel.tsx': 'Settings PR 4 (11-12): moved with the automation windows editor to pages/workflows/RunQueuePanel.tsx, in Automations’ “Automation windows and the run queue” fold',
-  'src/components/AddToNotionDialog.tsx': 'Notion removal (2026-11-10): canvas to a Notion page went with Notion writes; canvases stay in Hollow (Results, outputs/canvases/), and a saved canvas’s ⋯ → Attach to issue… attaches a copy to a tracker issue',
+  'src/components/AddToNotionDialog.tsx': 'Notion removal (2026-11-10): canvas to a Notion page went with Notion writes; canvases stay in Burrow (Results, outputs/canvases/), and a saved canvas’s ⋯ → Attach to issue… attaches a copy to a tracker issue',
   'src/components/NotionMirror.tsx': 'Notion removal (2026-11-10): two-way Notion sync is gone; tracked projects and issues show in Tasks (Sync with Linear, an issue’s Properties, a project’s detail)',
   'src/components/MainAgentSpace.tsx': '11-11: the COO page header band took screen space and repeated the Subagents chip, Usage and Settings; its More actions are in the top bar’s Actions for COO (src/cooMenu.ts) and its day is Settings → Background work → COO',
   'src/components/CappedFor.tsx': '11-10 sweep: nothing imported it any more, so it went with its styles',
@@ -376,9 +376,9 @@ export const REMOVED: Readonly<Record<string, string>> = {
   'src/components/LearningReviewPanel.tsx': 'Overhaul J7 (2026-11-08): replaced by Library Learnings; saved homes, source dates, rejection reasons and replacement controls stay in that tab',
   'src/settings/FrictionPanel.tsx': 'G2 (2026-11-08): the Friction page is cut. It listed 1,194 patterns and nothing was ever acted on; the table, the nightly recount, friction.list and friction.draft_fix stay as agent actions, and the weekly review’s Do it card is the draft’s visible path. Dismiss and Draft a fix buttons went with it',
   'src/modals/QuickIngestModal.tsx': 'S5 (2026-11-03): the Import source sheet is folded into Add; Library actions → Import a source and the palette row open Add set to a Library source, with the same Domain and Purpose',
-  'src/QuickCapture.tsx': 'S5 (2026-11-03): the separate quick capture window is removed; ⌘⌥⇧T and the tray’s Quick Capture Task… bring Hollow forward on the Add sheet set to a task, its preview showing the parsed due, time, duration, repeat, priority, project and labels',
-  'src/QuickIngest.tsx': 'S5 (2026-11-03): the separate Import window is removed; ⌘⌥⇧I and the tray’s Import a source… bring Hollow forward on the Add sheet set to a Library source',
-  'src/components/AskHollowDialog.tsx': 'One Ask (2026-11-03): every question is a chat. Work’s Ask field (Across all my work, New chat) is the one Ask; the command bar’s sentence row sends there. Ask Hollow’s past runs stay in History & recovery (source Ask Hollow)',
+  'src/QuickCapture.tsx': 'S5 (2026-11-03): the separate quick capture window is removed; ⌘⌥⇧T and the tray’s Quick Capture Task… bring Burrow forward on the Add sheet set to a task, its preview showing the parsed due, time, duration, repeat, priority, project and labels',
+  'src/QuickIngest.tsx': 'S5 (2026-11-03): the separate Import window is removed; ⌘⌥⇧I and the tray’s Import a source… bring Burrow forward on the Add sheet set to a Library source',
+  'src/components/AskBurrowDialog.tsx': 'One Ask (2026-11-03): every question is a chat. Work’s Ask field (Across all my work, New chat) is the one Ask; the command bar’s sentence row sends there. Ask Burrow’s past runs stay in History & recovery (source Ask Burrow)',
   'src/components/AskVaultView.tsx': 'One Ask (2026-11-03): every question is a chat; a reply’s More actions → Save as note saves it (a workspace’s outputs/answers/, else library/), and the files a reply cites (a path, or path:line) open in the Preview pane. g v and Ask anything… focus Work’s Ask field',
   'src/components/ChatSettingsMenu.tsx': '2026-11-01: the composer’s separate permissions button is folded into the model menu (ChatModelMenu’s Permissions row); the model button shows the mode and is named “Model: … · Permissions: …”',
   'src/components/OvernightCard.tsx': 'A4: Home links to Automations → Last night; the duplicate inline detail and dismissal are removed without deleting saved data',
@@ -394,7 +394,7 @@ export const REMOVED: Readonly<Record<string, string>> = {
   'src/components/ConversationLogs.tsx': 'Run 15 P1: the Logs view is removed; each turn’s tool ledger (Worked for) shows every command and tool output',
   'src/components/MainAgentChildren.tsx': 'COO rebuild L3 (2026-11-10): Chats I started is removed. A chat’s persistent summary card opens its Subagents tab in the Preview pane: Active, Done and Earlier chats, each opening its session with Stop and a composer. The COO page’s side band went too; its links are in the header’s More',
   'src/components/MainAgentDrawer.tsx': 'Run 15 P3: the COO drawer is removed; the COO page shows the same conversation (top-bar orb, ⌘⇧M, View → COO, palette Open the COO), and Ask anything → Across all my work sends there',
-  'src/pages/Chat.tsx': 'S4 (2026-11-03): the hidden Conversation history page is Library → Conversations (components/ConversationHistory.tsx, its body unchanged, Show archived now a Hollow · Archived switch); page id chat, Library → History → Conversation history, a sidebar project’s ⋯ (Open in Conversation history) and g p open it there',
+  'src/pages/Chat.tsx': 'S4 (2026-11-03): the hidden Conversation history page is Library → Conversations (components/ConversationHistory.tsx, its body unchanged, Show archived now a Burrow · Archived switch); page id chat, Library → History → Conversation history, a sidebar project’s ⋯ (Open in Conversation history) and g p open it there',
   'src/pages/Imports.tsx': 'Run 15 P4: From other apps is removed (0 of 1,104 found conversations were ever added); an old link opens Library, and its index and rules stay on disk, unread',
   'src/components/RailImports.tsx': 'Run 15 P4: the sidebar’s From other apps group went with the page',
   'src/components/ImportBatch.tsx': 'Run 15 P4: the reviewed batch import went with From other apps',
@@ -415,7 +415,7 @@ export const REMOVED: Readonly<Record<string, string>> = {
   'src/settings/FeedbackPanel.tsx': 'Overnight 11-08 S5: the Votes list is removed. Budgets stays on Usage. An old feedback link opens Usage on Budgets. The vote table and its commands stay; since overnight 11-12 C2 a reply row’s Useful and Not useful write to it again, with no list',
   'src/settings/RoutingPanel.tsx': 'Overnight 11-08 S5: the Routing results page is removed. Budgets stays. The bake-off runner stays until the next cut',
   'src/settings/AccessKinds.tsx': 'Settings PR 6 (11-12, plan 5.1 C11): the kinds-of-access explainer is removed from Accounts and Connectors. Each row keeps its own one-line hint',
-  'src/settings/PersonalizationMap.tsx': 'Settings PR 6 (11-12, plan 5.1 C11): How Hollow adapts to you is removed from Personalization. Each row keeps its own one-line hint',
+  'src/settings/PersonalizationMap.tsx': 'Settings PR 6 (11-12, plan 5.1 C11): How Burrow adapts to you is removed from Personalization. Each row keeps its own one-line hint',
   'src/settings/ServiceHealth.tsx': 'Settings PR 6 (11-12, plan 5.1 C12): the Service health table is removed. Each connector row keeps its state chip and Repair',
 };
 
@@ -423,8 +423,8 @@ export const REMOVED: Readonly<Record<string, string>> = {
  *  match, with what they are now. */
 export const ACTIONS_RECONCILED: Readonly<Record<string, string>> = {
   // Notion removal (2026-11-10): canvas to a Notion page went with Notion writes.
-  'ACT-0027': 'Removed with Notion writes (2026-11-10): a saved canvas’s ⋯ → Attach to issue… attaches a copy to a tracker issue; the canvas stays in Hollow',
-  'ACT-0080': 'Removed with Notion writes (2026-11-10): a saved canvas’s ⋯ → Attach to issue… attaches a copy to a tracker issue; the canvas stays in Hollow',
+  'ACT-0027': 'Removed with Notion writes (2026-11-10): a saved canvas’s ⋯ → Attach to issue… attaches a copy to a tracker issue; the canvas stays in Burrow',
+  'ACT-0080': 'Removed with Notion writes (2026-11-10): a saved canvas’s ⋯ → Attach to issue… attaches a copy to a tracker issue; the canvas stays in Burrow',
   // 11-10 sweep: the mock Activity timeline (workspace_activity) went with its unused api wrapper; the timeline view was cut in COO rebuild L4.
   'ACT-0138': 'Mock fixture only, removed with the mock workspace_activity timeline (11-10 sweep); the History view it fed went in COO rebuild L4 (Subagents tab, Work → Running, History & recovery)',
   'ACT-0139': 'Mock fixture only, removed with the mock workspace_activity timeline (11-10 sweep); the History view it fed went in COO rebuild L4 (Subagents tab, Work → Running, History & recovery)',
@@ -457,8 +457,8 @@ export const ACTIONS_RECONCILED: Readonly<Record<string, string>> = {
   'ACT-0102': 'Reply More actions keeps its disclosure toggle in TurnFooter.tsx, renamed Show/Hide run record for the shared record vocabulary (P1-29)',
   'ACT-0001': 'Canvas pin menu, kept in CanvasPinButton.tsx; renamed “Pin to Home” / “Pin with live data to Home” to “… to Work”, the page’s name (P1-05, 2026-10-24)',
   'ACT-0002': 'Workspace canvas pin menu remains in CanvasPinButton.tsx; shared destination labels now offer Pin, Replace pin and Unpin (P1-34)',
-  'ACT-0021': 'Palette Ask Hollow…, removed with the Ask Hollow dialog (One Ask, 2026-11-03): its one action is Ask anything… (act:ask-vault → ask.scoped), which opens Work’s Ask field; the sentence row (ACT-0076) asks there',
-  'ACT-0076': 'Palette sentence row, kept; now “Ask: “…””, sent where Work’s Ask field is set to send (One Ask, 2026-11-03; it was “Plan it in Hollow: “…”” from P1-11)',
+  'ACT-0021': 'Palette Ask Burrow…, removed with the Ask Burrow dialog (One Ask, 2026-11-03): its one action is Ask anything… (act:ask-vault → ask.scoped), which opens Work’s Ask field; the sentence row (ACT-0076) asks there',
+  'ACT-0076': 'Palette sentence row, kept; now “Ask: “…””, sent where Work’s Ask field is set to send (One Ask, 2026-11-03; it was “Plan it in Burrow: “…”” from P1-11)',
   'ACT-0077': 'Palette notes-question row, removed with Ask your vault (One Ask, 2026-11-03): the one Ask row (ACT-0076) sends the question to a chat',
   'ACT-0144': 'Library actions → Show file history, kept in Library.tsx; opens in Notes from any tab, and while shown the same item reads “Hide file history” (P1-19, 2026-10-25)',
   'ACT-0145': 'Skill row menu’s Use, kept in Skills.tsx; renamed “Use in workspace” to “Use in <workspace title>”, or “Use in a new workspace…” with none open (P1-57, 2026-10-25)',
@@ -475,7 +475,7 @@ export const ACTIONS_RECONCILED: Readonly<Record<string, string>> = {
   'ACT-0087': 'Run 15 P4: an imported row’s Add to quick chats is removed with From other apps',
   'ACT-0088': 'Run 15 P4: an imported row’s Add to workspace… is removed with From other apps',
   'ACT-0089': 'Run 15 P4: an imported row’s Dismiss is removed with From other apps',
-  'ACT-0140': 'Run 15 P4: Claude history’s Open conversation went with the Claude history tab; Hollow rows open by click and their menu’s Open (historyMenuItems)',
+  'ACT-0140': 'Run 15 P4: Claude history’s Open conversation went with the Claude history tab; Burrow rows open by click and their menu’s Open (historyMenuItems)',
   'ACT-0208': 'Move to…, kept in workspaceMenu.ts’s one conversation menu; off with its full reason, “(this conversation is working)”, never “(wait)” (P1-39, 2026-10-25)',
   'ACT-0209': 'New workspace from this chat, kept in workspaceMenu.ts’s one conversation menu; off with its full reason (P1-39, 2026-10-25)',
   'ACT-0210': 'Open conversation, kept in workspaceMenu.ts’s one conversation menu; off with its reason while a message is still being sent (P1-39, 2026-10-25)',
@@ -530,6 +530,6 @@ export const COMMAND_ONLY: readonly CommandOnly[] = [
   { surface: 'Lists', command: 'j/k, x, ., Enter, Escape', visible: 'Rows are buttons; x is the row’s Select box; . is its ⋯ or right-click menu', route: 'tasks.list' },
   { surface: 'Running', command: 'j/k, Enter, s, n, v', visible: 'Rows, Open, Stop, Note and the view switch', route: 'work.activity' },
   { surface: 'Canvases', command: 'j/k', visible: 'The canvas list’s rows', route: 'library.canvases' },
-  // The tray (lib.rs): Hollow's own items when its window is closed.
-  { surface: 'Tray', command: 'Open Hollow, New Chat, Quick capture, Import a source, COO, Quit', visible: 'The same actions inside the window: New → New chat, New → Add… (Quick capture opens it set to a task), Library actions → Import a source (the Add sheet), Top bar → COO (the orb)', route: 'create.quick-chat' },
+  // The tray (lib.rs): Burrow's own items when its window is closed.
+  { surface: 'Tray', command: 'Open Burrow, New Chat, Quick capture, Import a source, COO, Quit', visible: 'The same actions inside the window: New → New chat, New → Add… (Quick capture opens it set to a task), Library actions → Import a source (the Add sheet), Top bar → COO (the orb)', route: 'create.quick-chat' },
 ];

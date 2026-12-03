@@ -542,7 +542,7 @@ fn build_lock_waits_breaks_stale_and_prunes_dead_temp_files() {
         ..LIMITS
     };
     let err = ensure_with(repo.path(), Some(cache.path()), &short).unwrap_err();
-    assert!(err.contains("another Hollow process"), "{err}");
+    assert!(err.contains("another Burrow process"), "{err}");
     assert!(!path.exists());
     let old = SystemTime::now() - Duration::from_secs(2 * 3600);
     std::fs::File::options()

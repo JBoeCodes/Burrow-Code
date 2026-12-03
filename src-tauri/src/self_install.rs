@@ -1,23 +1,23 @@
-//! Build and install Hollow itself from a build workspace (Hollow build
-//! programme, PR B5; see docs/history/HOLLOW_BUILD_PLAN.md).
+//! Build and install Burrow itself from a build workspace (Burrow build
+//! programme, PR B5; see docs/history/BURROW_BUILD_PLAN.md).
 //!
 //! Two steps, both from the Changes pane of a build workspace whose repository
-//! is Hollow (`src-tauri/tauri.conf.json` with identifier `com.hollow.app`):
+//! is Burrow (`src-tauri/tauri.conf.json` with identifier `com.burrow.app`):
 //!
 //! 1. **Build app** runs `npm run tauri:bundle` in the worktree (or, with
 //!    Settings, App builds: Remote runner, on the runner and signs the
 //!    result here, falling back to this Mac: [`RemoteAppBuild`]; after
 //!    `npm ci` when `node_modules` is missing, and `xattr -cr src-tauri/models`)
 //!    as ONE GUI-owned background job through `process_group::drive`: its own
-//!    `CARGO_TARGET_DIR` under `~/Library/Caches/hollow-install-target-<id>`
+//!    `CARGO_TARGET_DIR` under `~/Library/Caches/burrow-install-target-<id>`
 //!    (outside iCloud), `CARGO_BUILD_JOBS=8`, a 45-minute deadline and a stop
 //!    signal. At most one job app-wide, and none starts while memory is short
 //!    (free < 30 % or macOS pressure at warning): this machine allows two
 //!    bounded toolchain slots and the build is one. The log goes to
-//!    `~/Library/Logs/Hollow/self-install/<id>-<stamp>.log`.
+//!    `~/Library/Logs/Burrow/self-install/<id>-<stamp>.log`.
 //! 2. **Installing** is the update client's (row U10, `update_client::local`):
 //!    a finished build is offered in the top bar's Update button as "Local
-//!    build of <branch>" and installed by `hollow install-update` under the
+//!    build of <branch>" and installed by `burrow install-update` under the
 //!    restart checks, with the same no-expiry "Update when chats finish"
 //!    wait. This module keeps the build, its receipt, the finished build
 //!    saved across a restart and the install record (`last-result.json`).
@@ -64,8 +64,8 @@ pub struct AppBuildStatus {
     /// Authoritative reads include the install guard; job events are hints only.
     pub blocked: Option<String>,
     pub workspace_id: String,
-    /// The worktree is Hollow's own repository.
-    pub is_hollow: bool,
+    /// The worktree is Burrow's own repository.
+    pub is_burrow: bool,
     pub state: BuildState,
     /// A job for another workspace is using the build slot.
     pub other_job: Option<String>,
@@ -93,7 +93,7 @@ pub struct BuildReceipt {
     pub workspace_id: String,
     /// The checkout it was built from (the card's diff runs there).
     pub worktree: String,
-    /// The built `Hollow.app`, the one the installer takes.
+    /// The built `Burrow.app`, the one the installer takes.
     pub bundle: String,
     /// sha256 over every entry of the bundle: relative path, kind, the
     /// executable bit, and each file's bytes or each link's target.
@@ -127,8 +127,8 @@ struct Job {
 
 static JOB: Lazy<Mutex<Option<Job>>> = Lazy::new(|| Mutex::new(None));
 
-/// True when `worktree` is Hollow's repository.
-pub fn is_hollow_repo(worktree: &Path) -> bool {
+/// True when `worktree` is Burrow's repository.
+pub fn is_burrow_repo(worktree: &Path) -> bool {
     let Ok(text) = std::fs::read_to_string(worktree.join("src-tauri/tauri.conf.json")) else {
         return false;
     };
@@ -137,7 +137,7 @@ pub fn is_hollow_repo(worktree: &Path) -> bool {
         .and_then(|v| {
             v.get("identifier")
                 .and_then(|i| i.as_str())
-                .map(|i| i == "com.hollow.app")
+                .map(|i| i == "com.burrow.app")
         })
         .unwrap_or(false)
 }
@@ -156,12 +156,12 @@ pub(crate) fn memory_refusal(free_pct: Option<u8>, pressure: Option<i32>) -> Opt
     None
 }
 
-fn status_of(id: &str, is_hollow: bool, job: Option<&Job>) -> AppBuildStatus {
+fn status_of(id: &str, is_burrow: bool, job: Option<&Job>) -> AppBuildStatus {
     match job {
         Some(job) if job.workspace_id == id => AppBuildStatus {
             blocked: None,
             workspace_id: id.to_string(),
-            is_hollow,
+            is_burrow,
             state: job.state,
             other_job: None,
             log: Some(job.log.to_string_lossy().into()),
@@ -178,7 +178,7 @@ fn status_of(id: &str, is_hollow: bool, job: Option<&Job>) -> AppBuildStatus {
         other => AppBuildStatus {
             blocked: None,
             workspace_id: id.to_string(),
-            is_hollow,
+            is_burrow,
             state: BuildState::Idle,
             other_job: other
                 .filter(|j| j.state == BuildState::Building)
@@ -269,10 +269,10 @@ fn held_builds() -> Vec<HeldBuild> {
 
 /// The build status of workspace `id`.
 pub fn status(vault: &Path, id: &str) -> AppBuildStatus {
-    let is_hollow = crate::build_workspaces::binding_for(vault, id)
+    let is_burrow = crate::build_workspaces::binding_for(vault, id)
         .filter(|b| b.exists)
-        .is_some_and(|b| is_hollow_repo(Path::new(&b.worktree)));
-    let mut status = status_of(id, is_hollow, lock().as_ref());
+        .is_some_and(|b| is_burrow_repo(Path::new(&b.worktree)));
+    let mut status = status_of(id, is_burrow, lock().as_ref());
     // Never query running work while holding the build job lock.
     status.blocked = busy_refusal(vault);
     status
@@ -352,7 +352,7 @@ pub(crate) fn target_dir(id: &str) -> Result<PathBuf, String> {
     )))
 }
 
-/// The system folders every PATH Hollow builds ends with.
+/// The system folders every PATH Burrow builds ends with.
 pub(crate) const SYSTEM_PATH: &str = "/usr/bin:/bin:/usr/sbin:/sbin";
 
 /// A PATH for the build: a Finder-launched app inherits almost none, and
@@ -405,14 +405,14 @@ pub(crate) struct BuildSpec {
     pub remote: Option<RemoteAppBuild>,
 }
 
-/// How an app build compiles on the remote runner: through `hollow-slot
+/// How an app build compiles on the remote runner: through `burrow-slot
 /// --on <host>` (`slot_tool`), with ad-hoc signing there (the runner has no
 /// signing key), the zipped bundle fetched back, unpacked where the install
 /// step looks for it ([`built_bundle`]) and signed again here with
 /// `identity` and `entitlements` (the worktree's `tauri.conf.json`), the
 /// hardened runtime on, as Tauri signs a build made here. Any failure falls
 /// back to building here ([`run_build`]). What comes back is signed with
-/// this Mac's identity and so gets Hollow's macOS permissions: it is for a
+/// this Mac's identity and so gets Burrow's macOS permissions: it is for a
 /// runner this person controls (Settings says so).
 pub(crate) struct RemoteAppBuild {
     pub slot_tool: PathBuf,
@@ -439,20 +439,20 @@ pub(crate) fn signing_of(worktree: &Path) -> Option<(String, PathBuf)> {
 /// Where a remote app build's zipped bundle comes back to: inside the
 /// worktree (a `--fetch` path must be) and under `src-tauri/target/`, which
 /// git ignores, so the tree stays clean.
-const REMOTE_APP_OUT: &str = "src-tauri/target/hollow-remote-app";
+const REMOTE_APP_OUT: &str = "src-tauri/target/burrow-remote-app";
 /// The longest the runner may take: the build here, if it comes to that,
 /// gets a whole deadline of its own (review of #1124).
 const REMOTE_BUILD_DEADLINE: Duration = Duration::from_secs(30 * 60);
 
 /// The script the runner runs: it refuses to run anywhere but a macOS
-/// runner (`HOLLOW_REMOTE_HEAD` is set only there, so hollow-slot's own
+/// runner (`BURROW_REMOTE_HEAD` is set only there, so burrow-slot's own
 /// fallback here becomes a failure and the normal build here runs), builds
 /// with ad-hoc signing and this Mac's checkout named in the provenance
 /// (`scripts/source-provenance.mjs`), and zips the bundle where `--fetch`
 /// brings it back.
 fn remote_build_script(worktree: &Path) -> String {
     format!(
-        "set -e; [ -n \"${{HOLLOW_REMOTE_HEAD:-}}\" ] || {{ echo 'hollow-slot ran this on this Mac, not the runner'; exit 3; }}; [ \"$(uname -s)\" = Darwin ] || {{ echo 'the runner is not a Mac, so it cannot build the macOS app'; exit 3; }}; rm -rf {REMOTE_APP_OUT}; env CI=true APPLE_SIGNING_IDENTITY=- HOLLOW_PROVENANCE_CHECKOUT={} npm run tauri:bundle; mkdir -p {REMOTE_APP_OUT}; ditto -c -k --keepParent \"$CARGO_TARGET_DIR/release/bundle/macos/Hollow.app\" {REMOTE_APP_OUT}/Hollow.zip",
+        "set -e; [ -n \"${{BURROW_REMOTE_HEAD:-}}\" ] || {{ echo 'burrow-slot ran this on this Mac, not the runner'; exit 3; }}; [ \"$(uname -s)\" = Darwin ] || {{ echo 'the runner is not a Mac, so it cannot build the macOS app'; exit 3; }}; rm -rf {REMOTE_APP_OUT}; env CI=true APPLE_SIGNING_IDENTITY=- BURROW_PROVENANCE_CHECKOUT={} npm run tauri:bundle; mkdir -p {REMOTE_APP_OUT}; ditto -c -k --keepParent \"$CARGO_TARGET_DIR/release/bundle/macos/Burrow.app\" {REMOTE_APP_OUT}/Burrow.zip",
         sh_quote(&worktree.to_string_lossy())
     )
 }
@@ -501,16 +501,16 @@ async fn remote_build_steps(
         both,
     )
     .await?;
-    let zip = out.join("Hollow.zip");
+    let zip = out.join("Burrow.zip");
     if !zip.is_file() {
         return Err(format!("no bundle came back to {}", zip.display()));
     }
     let bundle = built_bundle(&spec.target_dir);
     let folder = bundle.parent().expect("the bundle has a folder");
     std::fs::create_dir_all(folder).map_err(|e| format!("create {}: {e}", folder.display()))?;
-    // Unpacked beside it and checked (one Hollow.app, a real folder) before
+    // Unpacked beside it and checked (one Burrow.app, a real folder) before
     // the old bundle goes.
-    let unpack = folder.join(".hollow-remote-unpack");
+    let unpack = folder.join(".burrow-remote-unpack");
     let _ = std::fs::remove_dir_all(&unpack);
     std::fs::create_dir_all(&unpack).map_err(|e| format!("create {}: {e}", unpack.display()))?;
     let short = Duration::from_secs(300);
@@ -532,16 +532,16 @@ async fn remote_build_steps(
                 .collect()
         })
         .unwrap_or_default();
-    let app = unpack.join("Hollow.app");
+    let app = unpack.join("Burrow.app");
     let fine = unpacked.is_ok()
-        && entries == ["Hollow.app"]
+        && entries == ["Burrow.app"]
         && std::fs::symlink_metadata(&app).is_ok_and(|m| m.is_dir())
-        && app.join("Contents/MacOS/hollow").is_file();
+        && app.join("Contents/MacOS/burrow").is_file();
     if !fine {
         let _ = std::fs::remove_dir_all(&unpack);
         unpacked?;
         return Err(format!(
-            "the zip that came back doesn't hold one Hollow.app (it holds {entries:?})"
+            "the zip that came back doesn't hold one Burrow.app (it holds {entries:?})"
         ));
     }
     if bundle.exists() {
@@ -590,7 +590,7 @@ async fn remote_build_steps(
 
 /// The bundle a successful `tauri:bundle` leaves.
 pub(crate) fn built_bundle(target_dir: &Path) -> PathBuf {
-    target_dir.join("release/bundle/macos/Hollow.app")
+    target_dir.join("release/bundle/macos/Burrow.app")
 }
 
 /// Run one step (`sh -c 'exec "$@" 2>&1' sh <program> <args>`, so stderr joins
@@ -611,7 +611,7 @@ async fn run_step(
         .args(args);
     for (key, _) in std::env::vars_os() {
         let k = key.to_string_lossy();
-        if k.starts_with("HOLLOW_") || k.starts_with("GIT_") {
+        if k.starts_with("BURROW_") || k.starts_with("GIT_") {
             cmd.env_remove(&key);
         }
     }
@@ -745,7 +745,7 @@ pub(crate) async fn run_build(
     )
     .await?;
     let bundle = built_bundle(&spec.target_dir);
-    if !bundle.join("Contents/MacOS/hollow").is_file() {
+    if !bundle.join("Contents/MacOS/burrow").is_file() {
         return Err(format!(
             "the build finished but {} has no app",
             bundle.display()
@@ -768,7 +768,7 @@ fn emit_current(emit: &Emit, id: &str) {
 
 /// `start_build` while the Update button installs a Local build.
 pub(crate) const LOCAL_INSTALLING: &str =
-    "Hollow is installing a local build and will restart. Build again after it reopens.";
+    "Burrow is installing a local build and will restart. Build again after it reopens.";
 
 /// Start building the app from workspace `id`'s worktree.
 pub async fn start_build(vault: &Path, id: &str, emit: Emit) -> Result<AppBuildStatus, String> {
@@ -776,8 +776,8 @@ pub async fn start_build(vault: &Path, id: &str, emit: Emit) -> Result<AppBuildS
         .filter(|b| b.exists)
         .ok_or("This workspace has no worktree")?;
     let worktree = PathBuf::from(&info.worktree);
-    if !is_hollow_repo(&worktree) {
-        return Err("This worktree is not Hollow's repository".into());
+    if !is_burrow_repo(&worktree) {
+        return Err("This worktree is not Burrow's repository".into());
     }
     if crate::update_client::installing_local_build() {
         return Err(LOCAL_INSTALLING.into());
@@ -855,7 +855,7 @@ pub async fn start_build(vault: &Path, id: &str, emit: Emit) -> Result<AppBuildS
     let remote = wanted
         .then(|| {
             let host = crate::remote_session::configured_runner()?;
-            let tool = crate::build_slots::ensure_tool().ok()?.join("hollow-slot");
+            let tool = crate::build_slots::ensure_tool().ok()?.join("burrow-slot");
             let (identity, entitlements) = signing_of(&worktree)?;
             Some(RemoteAppBuild {
                 slot_tool: tool,
@@ -990,7 +990,7 @@ pub fn cancel_build(id: &str) -> Result<(), String> {
 /// The installed everyday app; its embedded provenance names the commit a
 /// new build's diff is measured against.
 const INSTALLED_PROVENANCE: &str =
-    "/Applications/Hollow.app/Contents/Resources/build-provenance.json";
+    "/Applications/Burrow.app/Contents/Resources/build-provenance.json";
 
 /// The installed app's commit, else the running app's (normally the same app).
 fn installed_commit() -> String {
@@ -1253,7 +1253,7 @@ fn ready_build(slot: &Mutex<Option<Job>>, id: &str) -> Result<Ready, String> {
     let receipt = j
         .receipt
         .clone()
-        .ok_or("Hollow has no record of this build; build it again. Nothing was installed.")?;
+        .ok_or("Burrow has no record of this build; build it again. Nothing was installed.")?;
     Ok(Ready {
         receipt,
         branch: j.branch.clone(),
@@ -1470,7 +1470,7 @@ pub(crate) fn sh_quote(s: &str) -> String {
 }
 
 /// Why an install can't start now (a run holds the vault, a build
-/// workspace turn or an automation is running), or `None`. Hollow app tools
+/// workspace turn or an automation is running), or `None`. Burrow app tools
 /// wait on it before an install the user allowed from a chat (PR A5).
 pub(crate) fn install_blocked(vault: &Path) -> Option<String> {
     install_refusal(vault)
@@ -1481,11 +1481,11 @@ fn install_refusal(vault: &Path) -> Option<String> {
 }
 
 /// A candidate build (merged plan step 0) runs beside the everyday app; its
-/// installer would replace `/Applications/Hollow.app` and quit the wrong app.
+/// installer would replace `/Applications/Burrow.app` and quit the wrong app.
 pub(crate) fn candidate_refusal(instance: &crate::instance::Instance) -> Option<String> {
     instance.is_candidate().then(|| {
         format!(
-            "This is a candidate build ({}). Install from the everyday Hollow, not from a candidate.",
+            "This is a candidate build ({}). Install from the everyday Burrow, not from a candidate.",
             instance.identifier
         )
     })
@@ -1494,13 +1494,13 @@ pub(crate) fn candidate_refusal(instance: &crate::instance::Instance) -> Option<
 fn busy_refusal(vault: &Path) -> Option<String> {
     if let Some(holder) = crate::agent_sessions::busy_reason(vault) {
         return Some(format!(
-            "Wait for {holder} to finish: installing quits Hollow"
+            "Wait for {holder} to finish: installing quits Burrow"
         ));
     }
     // A build workspace's turn holds no vault lease (build programme PR B3).
     if crate::automated_history::scoped_run_live(vault) {
         return Some(
-            "Wait for the running build workspace turns to finish: installing quits Hollow".into(),
+            "Wait for the running build workspace turns to finish: installing quits Burrow".into(),
         );
     }
     match crate::run_queue::live_rows(vault) {
@@ -1554,7 +1554,7 @@ pub struct InstallResult {
     pub log: String,
     #[serde(default)]
     pub message: String,
-    /// The helper started the installer (`false`: Hollow never quit or the
+    /// The helper started the installer (`false`: Burrow never quit or the
     /// worktree was gone, so nothing was touched). `None` from older helpers.
     #[serde(default)]
     pub installer_ran: Option<bool>,
@@ -1590,7 +1590,7 @@ pub enum InstallState {
 #[serde(rename_all = "camelCase", default)]
 pub struct InstallerReport {
     pub ok: bool,
-    /// Why the install failed (for example Hollow was opened before the swap).
+    /// Why the install failed (for example Burrow was opened before the swap).
     pub reason: String,
     pub installed_commit: String,
     /// `None` until the reopen check ran.
@@ -1779,13 +1779,13 @@ fn receipt_from(
         ),
         InstallState::Failed => format!("The install of {short} failed at {}; the previous app was kept.{message}", result.finished_at),
         InstallState::Unknown if swapped => format!(
-            "The installer reported success for {short} at {}, but the running app is {}.{} Restart Hollow or check /Applications/Hollow.app before treating it as installed.",
+            "The installer reported success for {short} at {}, but the running app is {}.{} Restart Burrow or check /Applications/Burrow.app before treating it as installed.",
             result.finished_at,
             running.short_commit,
             helper_reason.map(|r| format!(" After reopening: {r}")).unwrap_or_default()
         ),
         InstallState::Unknown => format!(
-            "The install of {short} failed at {}, and which app is installed now is unknown: the installer did not confirm the previous app was put back.{message} Check /Applications/Hollow.app before relying on it.",
+            "The install of {short} failed at {}, and which app is installed now is unknown: the installer did not confirm the previous app was put back.{message} Check /Applications/Burrow.app before relying on it.",
             result.finished_at
         ),
     };
@@ -1813,7 +1813,7 @@ pub fn read_last_receipt() -> Result<Option<InstallReceipt>, String> {
 }
 
 /// [`receipt_in`] when the build it installed (or refused) came from
-/// workspace `id` (a workspace's Activity, Canvas C5b · Q3). Hollow keeps
+/// workspace `id` (a workspace's Activity, Canvas C5b · Q3). Burrow keeps
 /// only the last install's `last-result.json`, and a result from a helper
 /// older than build receipts names no workspace, so it is left out.
 pub(crate) fn receipt_for_workspace_in(
@@ -1855,14 +1855,14 @@ mod tests {
         let base = tempfile::tempdir().unwrap();
         let root = base.path().join("Caches");
         let keep = base.path().join("elsewhere");
-        std::fs::create_dir_all(root.join("hollow-install-target-w1/release")).unwrap();
-        std::fs::write(root.join("hollow-install-target-w1/release/app"), "x").unwrap();
+        std::fs::create_dir_all(root.join("burrow-install-target-w1/release")).unwrap();
+        std::fs::write(root.join("burrow-install-target-w1/release/app"), "x").unwrap();
         std::fs::create_dir_all(&keep).unwrap();
         std::fs::write(keep.join("precious"), "y").unwrap();
-        std::os::unix::fs::symlink(&keep, root.join("hollow-install-target-link")).unwrap();
+        std::os::unix::fs::symlink(&keep, root.join("burrow-install-target-link")).unwrap();
 
         assert!(!remove_cache_dir(
-            &root.join("hollow-install-target-link"),
+            &root.join("burrow-install-target-link"),
             &root
         ));
         assert!(
@@ -1870,23 +1870,23 @@ mod tests {
             "a link's target is never touched"
         );
         assert!(!remove_cache_dir(
-            &root.join("hollow-install-target-w1/release"),
+            &root.join("burrow-install-target-w1/release"),
             &root
         ));
         assert!(!remove_cache_dir(&keep, &root));
         assert!(keep.exists());
         assert!(!remove_cache_dir(&root.join("missing"), &root));
         assert!(remove_cache_dir(
-            &root.join("hollow-install-target-w1"),
+            &root.join("burrow-install-target-w1"),
             &root
         ));
-        assert!(!root.join("hollow-install-target-w1").exists());
+        assert!(!root.join("burrow-install-target-w1").exists());
     }
 
     #[test]
     fn a_removed_workspaces_target_goes_only_when_nothing_keeps_it() {
-        let dir = Path::new("/c/hollow-install-target-w1");
-        let prunable = vec!["/c/hollow-install-target-w1".to_string()];
+        let dir = Path::new("/c/burrow-install-target-w1");
+        let prunable = vec!["/c/burrow-install-target-w1".to_string()];
         assert!(may_forget(dir, false, &[], &prunable));
         // Its build job (building, built or installing) keeps it.
         assert!(!may_forget(dir, true, &[], &prunable));
@@ -1897,7 +1897,7 @@ mod tests {
             dir,
             false,
             &[],
-            &["/c/hollow-install-target-w2".to_string()]
+            &["/c/burrow-install-target-w2".to_string()]
         ));
     }
 
@@ -1973,32 +1973,32 @@ mod tests {
 
     #[test]
     fn a_candidate_build_never_installs_over_the_everyday_app() {
-        let candidate = crate::instance::Instance::from_identifier("com.hollow.app.candidate");
+        let candidate = crate::instance::Instance::from_identifier("com.burrow.app.candidate");
         let why = candidate_refusal(&candidate).expect("a candidate is refused");
-        assert!(why.contains("com.hollow.app.candidate"), "{why}");
+        assert!(why.contains("com.burrow.app.candidate"), "{why}");
         assert!(candidate_refusal(&crate::instance::Instance::everyday()).is_none());
     }
 
     #[test]
-    fn hollow_repo_detection_reads_the_tauri_identifier() {
+    fn burrow_repo_detection_reads_the_tauri_identifier() {
         let tmp = tempfile::Builder::new()
             .prefix("self-install-")
             .tempdir()
             .unwrap();
-        assert!(!is_hollow_repo(tmp.path()));
+        assert!(!is_burrow_repo(tmp.path()));
         std::fs::create_dir_all(tmp.path().join("src-tauri")).unwrap();
         std::fs::write(
             tmp.path().join("src-tauri/tauri.conf.json"),
             r#"{"identifier":"com.other.app"}"#,
         )
         .unwrap();
-        assert!(!is_hollow_repo(tmp.path()));
+        assert!(!is_burrow_repo(tmp.path()));
         std::fs::write(
             tmp.path().join("src-tauri/tauri.conf.json"),
-            r#"{"productName":"Hollow","identifier":"com.hollow.app"}"#,
+            r#"{"productName":"Burrow","identifier":"com.burrow.app"}"#,
         )
         .unwrap();
-        assert!(is_hollow_repo(tmp.path()));
+        assert!(is_burrow_repo(tmp.path()));
     }
 
     #[test]
@@ -2066,7 +2066,7 @@ mod tests {
         let tree = dir.join("worktree");
         std::fs::create_dir_all(tree.join("node_modules")).unwrap();
         let npm = dir.join("npm");
-        write_exec(&npm, "#!/bin/sh\necho \"npm $*\"\n[ \"$CI\" = true ] || exit 42\necho 'to stderr' >&2\nmkdir -p \"$CARGO_TARGET_DIR/release/bundle/macos/Hollow.app/Contents/MacOS\"\ntouch \"$CARGO_TARGET_DIR/release/bundle/macos/Hollow.app/Contents/MacOS/hollow\"\n");
+        write_exec(&npm, "#!/bin/sh\necho \"npm $*\"\n[ \"$CI\" = true ] || exit 42\necho 'to stderr' >&2\nmkdir -p \"$CARGO_TARGET_DIR/release/bundle/macos/Burrow.app/Contents/MacOS\"\ntouch \"$CARGO_TARGET_DIR/release/bundle/macos/Burrow.app/Contents/MacOS/burrow\"\n");
         let spec = BuildSpec {
             worktree: tree.clone(),
             target_dir: dir.join("target"),
@@ -2128,12 +2128,12 @@ mod tests {
     }
 
     /// Smart routing 7: App builds on the remote runner. A stand-in
-    /// `hollow-slot --on <host>` runs the real script as the host would
-    /// (`HOLLOW_REMOTE_HEAD` set, its own `CARGO_TARGET_DIR`), a stand-in npm
+    /// `burrow-slot --on <host>` runs the real script as the host would
+    /// (`BURROW_REMOTE_HEAD` set, its own `CARGO_TARGET_DIR`), a stand-in npm
     /// "builds" the bundle there and records what the script gave it; the
     /// zip comes back, is unpacked where the install step looks, signed here
     /// with the identity and entitlements and verified, and the fetch folder
-    /// goes. A runner that fails, a signing that fails, or hollow-slot's own
+    /// goes. A runner that fails, a signing that fails, or burrow-slot's own
     /// fallback to this Mac all build here instead.
     #[tokio::test]
     async fn an_app_build_on_the_runner_comes_back_signed_here_or_builds_here() {
@@ -2141,10 +2141,10 @@ mod tests {
         let tree = dir.join("worktree");
         std::fs::create_dir_all(tree.join("node_modules")).unwrap();
         let runner_target = dir.join("runner-target");
-        let slot = dir.join("hollow-slot");
+        let slot = dir.join("burrow-slot");
         let slot_as_host = |head: &str| {
             format!(
-                "#!/bin/sh\necho \"slot $1 $2 $3 $4\"\n[ \"$1\" = --on ] && [ \"$3\" = --fetch ] || exit 9\nshift 4\nexport CARGO_TARGET_DIR={} HOLLOW_REMOTE_HEAD={head} PATH={}:\"$PATH\"\nexec \"$@\"\n",
+                "#!/bin/sh\necho \"slot $1 $2 $3 $4\"\n[ \"$1\" = --on ] && [ \"$3\" = --fetch ] || exit 9\nshift 4\nexport CARGO_TARGET_DIR={} BURROW_REMOTE_HEAD={head} PATH={}:\"$PATH\"\nexec \"$@\"\n",
                 sh_quote(&runner_target.to_string_lossy()),
                 sh_quote(&dir.to_string_lossy())
             )
@@ -2163,7 +2163,7 @@ mod tests {
         let npm = dir.join("npm");
         write_exec(
             &npm,
-            "#!/bin/sh\necho \"npm $* identity=$APPLE_SIGNING_IDENTITY ci=$CI\"\nprintf '%s' \"$HOLLOW_PROVENANCE_CHECKOUT\" > \"$(dirname \"$0\")/checkout.txt\"\nmkdir -p \"$CARGO_TARGET_DIR/release/bundle/macos/Hollow.app/Contents/MacOS\"\ntouch \"$CARGO_TARGET_DIR/release/bundle/macos/Hollow.app/Contents/MacOS/hollow\"\n",
+            "#!/bin/sh\necho \"npm $* identity=$APPLE_SIGNING_IDENTITY ci=$CI\"\nprintf '%s' \"$BURROW_PROVENANCE_CHECKOUT\" > \"$(dirname \"$0\")/checkout.txt\"\nmkdir -p \"$CARGO_TARGET_DIR/release/bundle/macos/Burrow.app/Contents/MacOS\"\ntouch \"$CARGO_TARGET_DIR/release/bundle/macos/Burrow.app/Contents/MacOS/burrow\"\n",
         );
         let entitlements = tree.join("src-tauri/Entitlements.plist");
         let spec = BuildSpec {
@@ -2187,7 +2187,7 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(bundle, built_bundle(&dir.join("target")));
-        assert!(bundle.join("Contents/MacOS/hollow").is_file());
+        assert!(bundle.join("Contents/MacOS/burrow").is_file());
         assert!(
             lines
                 .iter()
@@ -2197,7 +2197,7 @@ mod tests {
         assert!(
             lines
                 .iter()
-                .any(|l| l == "slot --on testhost --fetch src-tauri/target/hollow-remote-app"),
+                .any(|l| l == "slot --on testhost --fetch src-tauri/target/burrow-remote-app"),
             "{lines:?}"
         );
         assert!(
@@ -2208,7 +2208,7 @@ mod tests {
         );
         assert!(
             runner_target
-                .join("release/bundle/macos/Hollow.app")
+                .join("release/bundle/macos/Burrow.app")
                 .is_dir(),
             "built in the runner's own folder"
         );
@@ -2228,7 +2228,7 @@ mod tests {
         assert!(!bundle
             .parent()
             .unwrap()
-            .join(".hollow-remote-unpack")
+            .join(".burrow-remote-unpack")
             .exists());
 
         // Each way it can fail builds here, says so, and leaves no fetch folder.
@@ -2243,7 +2243,7 @@ mod tests {
                 "#!/bin/sh\necho 'the runner said no'\nexit 1\n".to_string(),
                 None,
             ),
-            ("hollow-slot ran it here", slot_as_host(""), None),
+            ("burrow-slot ran it here", slot_as_host(""), None),
             (
                 "signing fails",
                 slot_as_host("0e3a0efab5016201d62f12f9d80764e737c64658"),
@@ -2259,7 +2259,7 @@ mod tests {
             let bundle = run_build(&spec, &stop, &mut |l: &str| lines.push(l.to_string()))
                 .await
                 .unwrap();
-            assert!(bundle.join("Contents/MacOS/hollow").is_file(), "{case}");
+            assert!(bundle.join("Contents/MacOS/burrow").is_file(), "{case}");
             assert!(
                 lines
                     .iter()
@@ -2327,13 +2327,13 @@ mod tests {
 
     // ---- the build receipt (merged plan slice 6, review A·S4/B·F12)
 
-    /// A built `Hollow.app` under `target` whose provenance names `commit`.
+    /// A built `Burrow.app` under `target` whose provenance names `commit`.
     fn fake_bundle(target: &Path, commit: &str) -> PathBuf {
         let bundle = built_bundle(target);
         std::fs::create_dir_all(bundle.join("Contents/MacOS")).unwrap();
         std::fs::create_dir_all(bundle.join("Contents/Resources")).unwrap();
         write_exec(
-            &bundle.join("Contents/MacOS/hollow"),
+            &bundle.join("Contents/MacOS/burrow"),
             "#!/bin/sh\necho built\n",
         );
         std::fs::write(bundle.join("Contents/Info.plist"), "<plist/>").unwrap();
@@ -2511,7 +2511,7 @@ mod tests {
         verify_receipt(&approved, &approved).expect("the approved bytes install");
 
         // The binary swapped after the approval.
-        let exe = bundle.join("Contents/MacOS/hollow");
+        let exe = bundle.join("Contents/MacOS/burrow");
         write_exec(&exe, "#!/bin/sh\necho swapped\n");
         let why = verify_receipt(&approved, &approved).unwrap_err();
         assert!(why.contains("changed after it was approved"), "{why}");

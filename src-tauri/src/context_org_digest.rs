@@ -199,7 +199,7 @@ where
     Tz::Offset: std::fmt::Display,
 {
     format!(
-        "# Org changes merged as you, {}\n\nPull requests Hollow merged into the organization layer under your login since the last digest (`context.propose_org_change`, `context.merge_org_change`). Teammates' pull requests and yours still waiting on checks are not listed; a waiting one appears on the day it merges.\n\n",
+        "# Org changes merged as you, {}\n\nPull requests Burrow merged into the organization layer under your login since the last digest (`context.propose_org_change`, `context.merge_org_change`). Teammates' pull requests and yours still waiting on checks are not listed; a waiting one appears on the day it merges.\n\n",
         now.with_timezone(tz).format("%a %b %-d, %Y")
     )
 }
@@ -296,7 +296,7 @@ where
     }))
 }
 
-/// The watermark's path in Hollow's app data.
+/// The watermark's path in Burrow's app data.
 pub(crate) fn state_path() -> Result<PathBuf, String> {
     Ok(crate::agent_settings::app_data_dir()?.join(STATE_FILE))
 }
@@ -354,7 +354,7 @@ mod tests {
     fn outcome(n: u32, identity: &str, status: &str) -> Outcome {
         Outcome {
             url: format!("https://github.com/example/org-context/pull/{n}"),
-            branch: format!("hollow/change-{n}"),
+            branch: format!("burrow/change-{n}"),
             login: if identity == "owner" {
                 "theowner"
             } else {
@@ -436,7 +436,7 @@ mod tests {
         )));
         assert!(note.contains("`glossary.md`, `systems/parking.md`"));
         assert!(note.contains("chat `s-20261115-abc`"));
-        assert!(note.contains("branch `hollow/change-7`"));
+        assert!(note.contains("branch `burrow/change-7`"));
         assert!(
             !note.contains(&teammate) && !note.contains(&waiting),
             "{note}"
@@ -486,7 +486,7 @@ mod tests {
         let note = std::fs::read_to_string(vault.join(&d.path)).unwrap();
         // No title: the branch names it.
         assert!(
-            note.contains(&format!("[hollow/change-3](<{url}>)")),
+            note.contains(&format!("[burrow/change-3](<{url}>)")),
             "{note}"
         );
         // The watermark is lost: the same day's note still holds one line.
@@ -502,7 +502,7 @@ mod tests {
         let m = |title: &str| Merged {
             url: "https://github.com/example/org-context/pull/4".into(),
             title: title.into(),
-            branch: "hollow/x-1".into(),
+            branch: "burrow/x-1".into(),
             files: vec!["glossary.md".into()],
             chat: Some("s-1".into()),
             at: Utc::now(),

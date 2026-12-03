@@ -36,7 +36,7 @@ const emit = (page: Page, payload: Record<string, unknown>) => page.evaluate(eve
   (window as unknown as { __emitTauriEvent: (name: string, payload: unknown) => void }).__emitTauriEvent('chat-event', event);
 }, payload);
 
-const BOARD = '```hollow-whiteboard\n' + JSON.stringify({
+const BOARD = '```burrow-whiteboard\n' + JSON.stringify({
   version: 1, title: 'Release flow', layout: 'auto',
   nodes: [{ id: 'build', label: 'Build' }, { id: 'ship', label: 'Ship', change: 'added' }],
   edges: [{ from: 'build', to: 'ship' }], steps: [],
@@ -80,7 +80,7 @@ test.beforeEach(async ({ page }) => { await installEventBridge(page); });
 
 test('a turn that writes a file opens nothing by itself (Largest text at 1280px)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '125'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '125'));
   await openWorkspace(page);
   await sendTurn(page, 'Write the report', writeReport(await workspaceCwd(page)));
   await expect(page.getByLabel('Chat message')).toBeVisible();
@@ -92,7 +92,7 @@ test('an old whiteboard fence shows its JSON under a notice and opens nothing (w
   await openWorkspace(page);
   await sendTurn(page, 'Explain the release on a whiteboard', [{ type: 'assistantText', text: `Here is the flow.\n\n${BOARD}` }]);
   const conversation = page.locator('.work-conversation');
-  await expect(conversation.getByText('Whiteboards were removed from Hollow. This is the board\'s source.')).toBeVisible();
+  await expect(conversation.getByText('Whiteboards were removed from Burrow. This is the board\'s source.')).toBeVisible();
   await expect(conversation.locator('pre').filter({ hasText: '"Release flow"' })).toBeVisible();
   await expect(conversation.locator('.chat-visual-card, .whiteboard')).toHaveCount(0);
   await expect(preview(page)).toHaveCount(0);
@@ -152,7 +152,7 @@ test('file chips, reply file paths, links and images open in the Preview pane', 
   await expect(shown).toHaveText('summary.md');
 
   // A local link opens in the pane; a web link opens in its web mode
-  // (⌘-click: outside), and Hollow's own page stays put.
+  // (⌘-click: outside), and Burrow's own page stays put.
   await reply.getByRole('link', { name: 'the brief' }).click();
   await expect(shown).toHaveText('WORKSPACE.md');
   const here = page.url();
@@ -298,7 +298,7 @@ test('an expanded canvas stays mounted while other visuals arrive', async ({ pag
   await openWorkspace(page);
   await page.evaluate(async () => {
     const path = '/src/store/chatRuntime.ts'; const s = await import(/* @vite-ignore */ path);
-    const code = (id: string) => '```hollow-canvas\n<hc-canvas id="' + id + '" title="' + id + '"><hc-stats><hc-stat label="Pass" value="3"></hc-stat></hc-stats></hc-canvas>\n```';
+    const code = (id: string) => '```burrow-canvas\n<hc-canvas id="' + id + '" title="' + id + '"><hc-stats><hc-stat label="Pass" value="3"></hc-stat></hc-stats></hc-canvas>\n```';
     s.setChatTurns([{ role: 'assistant', text: code('first') + '\n' + code('second'), tools: [] }]);
   });
   const first = page.locator('.work-conversation .chat-canvas').first();

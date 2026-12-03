@@ -59,7 +59,7 @@ pub(crate) enum CellValue {
     },
     /// `t="d"`: an ISO 8601 date stored as text.
     IsoDate(String),
-    /// A value Hollow couldn't resolve, with the reason (e.g. a shared-string
+    /// A value Burrow couldn't resolve, with the reason (e.g. a shared-string
     /// index the workbook doesn't have).
     Unresolved(String),
     /// A formula with no cached value.

@@ -234,7 +234,7 @@ fn tracker_issues() -> Vec<Value> {
             "ENG-50",
             "Something else",
             TEAM,
-            &format!("Hollow task: `tasks/notion-{T_CITE}.md`"),
+            &format!("Burrow task: `tasks/notion-{T_CITE}.md`"),
         ),
         issue("i60", "ENG-60", "Unmapped issue", TEAM, ""),
         issue("lp1", "LP-1", "Another team's issue", OTHER, ""),
@@ -374,7 +374,7 @@ impl Fixture {
         );
         self.write(
             &format!("workspaces/notion-{P1}/WORKSPACE.md"),
-            "---\nhollow_workspace: 1\ntitle: \"Shift Log Form\"\n---\n\n# Shift Log Form\n",
+            "---\nburrow_workspace: 1\ntitle: \"Shift Log Form\"\n---\n\n# Shift Log Form\n",
         );
         self.write(
             &format!("workspaces/notion-{P1}/NOTION.md"),
@@ -393,7 +393,7 @@ impl Fixture {
             )
         };
         let mapping = format!(
-            "# Mapping\n\n| Linear | Title | Status | Alex | Source | Hollow task | Was (Legacy) |\n|---|---|---|---|---|---|---|\n{}{}{}{}{}| ENG-60 | Unmapped issue | Todo |  | src | none | OPS-9 |\n",
+            "# Mapping\n\n| Linear | Title | Status | Alex | Source | Burrow task | Was (Legacy) |\n|---|---|---|---|---|---|---|\n{}{}{}{}{}| ENG-60 | Unmapped issue | Todo |  | src | none | OPS-9 |\n",
             row("ENG-1", "Confirm IT's part is finished", T_OPEN),
             row("ENG-24", "Run the first real upload", T_SPLIT),
             row("ENG-27", "Counter export: duplicate paid", T_SPLIT),
@@ -1151,7 +1151,7 @@ async fn tracker_projects_bind_by_override_mapping_sources_and_issue_cites() {
     ] {
         f.write(
             &format!("workspaces/{dir}/WORKSPACE.md"),
-            &format!("---\nhollow_workspace: 1\ntitle: \"{dir}\"\n---\n\n# {dir}\n"),
+            &format!("---\nburrow_workspace: 1\ntitle: \"{dir}\"\n---\n\n# {dir}\n"),
         );
     }
     let rows = |key: &str, source: &str| {
@@ -1168,7 +1168,7 @@ async fn tracker_projects_bind_by_override_mapping_sources_and_issue_cites() {
     fs::write(
         f.dir.path().join("binding.md"),
         format!(
-            "| Linear | Title | Status | Alex | Source | Hollow task | Was |\n|---|---|---|---|---|---|---|\n{}{}{}{}{}{contest}{other_tables}",
+            "| Linear | Title | Status | Alex | Source | Burrow task | Was |\n|---|---|---|---|---|---|---|\n{}{}{}{}{}{contest}{other_tables}",
             rows("ENG-70", "`workspaces/local-atlas/PLAN.md` (section 2)"),
             rows("ENG-71", "`workspaces/local-atlas/WORKSPACE.md`"),
             rows("ENG-72", &format!("`workspaces/notion-{P2}/PLAN.md`")),

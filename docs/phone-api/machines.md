@@ -1,10 +1,10 @@
 # Peer API 1: another Mac
 
-2026-11-15 (lane M, M2 PR 1, the server side). Lets one Hollow (the MacBook) open and steer the chats of another
-Hollow (the Mac mini's `hollow serve`) over an SSH tunnel. The iPhone app never calls these routes, and **no field is
+2026-11-15 (lane M, M2 PR 1, the server side). Lets one Burrow (the MacBook) open and steer the chats of another
+Burrow (the Mac mini's `burrow serve`) over an SSH tunnel. The iPhone app never calls these routes, and **no field is
 added to any shape the phone reads**: everything new is here, with fixtures in `docs/phone-api-fixtures/machines/`.
 The design and the later PRs (the merged chat list, the UI) are in the M2 plan
-(`outputs/hollow-build-run-2026-11-14/m2-plan.md` in the Hollow vault workspace). The client side (PR 2: the record
+(`outputs/burrow-build-run-2026-11-14/m2-plan.md` in the Burrow vault workspace). The client side (PR 2: the record
 of paired Macs, the SSH tunnel and the HTTP client) is [The calling Mac](#the-calling-mac-pr-2) below.
 
 **The rule:** the peer link is live control only. A paired Mac may list chats, read one chat's transcript, send text
@@ -12,7 +12,7 @@ to a chat that exists, stop it, answer a card at that chat's home, and follow th
 no files or attachments, no tasks, no Waiting on you, no notes, no canvases, no search, no push, no new chats (M3a),
 no settings or secrets.
 
-**What a machine token can do (the blast radius).** Whoever holds a Mac's token can read every chat this Hollow
+**What a machine token can do (the blast radius).** Whoever holds a Mac's token can read every chat this Burrow
 lists (titles, previews, whole transcripts), send text to any existing chat, the Main agent's (COO's) included, where
 it runs in that chat's own permission mode, stop any running turn, and answer any open question card. It cannot raise
 a chat's mode or choose one, pick a model or effort, attach or read files, start a chat, or answer an app action's
@@ -26,28 +26,28 @@ approval card (those are not phone API routes). Treat it as the person's hands o
   `X-Forwarded-For` or `X-Forwarded-Host` (that is, through `tailscale serve` or any proxy) is refused 403
   `forbidden` before a code is tried or the token used. The Host, Funnel and tailnet-user checks of
   [Who may call](../PHONE_CHAT_API.md#who-may-call) apply first, as for a phone.
-- **"Loopback only" means a request with no tailnet or proxy headers addressed to the loopback name.** Hollow can't
+- **"Loopback only" means a request with no tailnet or proxy headers addressed to the loopback name.** Burrow can't
   tell an SSH tunnel from any other process on this Mac, nor from a raw `tailscale serve --tcp` forward to the API's
   port (it passes on nothing of the caller, so it looks like loopback); Settings flags such a forward as a problem, as
   it does for phones. A local process still needs a token or an open window's code.
 - **The server listens while a Mac is paired**, whether or not the iPhone app switch is on, and also once a machine
-  window opens. With the switch off a phone's token is answered 503 `unavailable` ("The iPhone app is off in Hollow's
+  window opens. With the switch off a phone's token is answered 503 `unavailable` ("The iPhone app is off in Burrow's
   Settings on this Mac."), and the phone's pairing window can't open. With no Mac paired nothing changes for phones.
 - **Live views** (`live` and `append` frames) are copied while a Mac is paired, as they are while the iPhone app is on
   with a phone paired.
 
 ## Pairing
 
-1. Someone who can run commands as the serving user opens the **machine window** on this Mac: `hollow serve pair
+1. Someone who can run commands as the serving user opens the **machine window** on this Mac: `burrow serve pair
    --machine` (add `--json` for one line the other Mac reads over SSH), or Settings' Let another Mac connect in a GUI
-   Hollow (`phone_access_machine_pairing_start`; user-only, never an agent action). It is separate from the phone's
+   Burrow (`phone_access_machine_pairing_start`; user-only, never an agent action). It is separate from the phone's
    window: a phone code never pairs a Mac, nor a Mac code a phone. Same rules: an 8-character code from the same
    alphabet, good for 10 minutes or one use, a new window closes the old one, 5 wrong codes close it. The code goes to
    that command's stdout (or Settings) once; it is never logged, and an agent reading the status gets only
    `machinePairingOpen` and `machinePairingExpiresAt`. An agent with a shell as the serving user can still run
-   `hollow serve pair --machine --json` and read the code: the trust boundary is that user account, not the person.
+   `burrow serve pair --machine --json` and read the code: the trust boundary is that user account, not the person.
 
-   `hollow serve pair --machine --json` prints:
+   `burrow serve pair --machine --json` prints:
 
    ```json
    {"code":"7KQ2-M9XA","expiresAt":"2026-11-16T03:22:44Z","machine":true,"machineId":"m-8d21c4be90f17a3e","slug":"mac-mini","name":"Mac mini"}
@@ -92,31 +92,31 @@ Request (fixture `machines/pair-request.json`):
 Machine token only (a phone's gets 403 `forbidden`). 200 `MachineInfo` (fixture `machines/machine.json`):
 
 ```json
-{"machineId": "m-8d21c4be90f17a3e", "slug": "mac-mini", "name": "Mac mini", "app": "hollow", "api": 1,
+{"machineId": "m-8d21c4be90f17a3e", "slug": "mac-mini", "name": "Mac mini", "app": "burrow", "api": 1,
  "peerApi": 1, "version": "0.5.17", "commit": "abc1234", "headless": true,
  "capabilities": ["chats", "send", "stop", "cards", "events", "usage", "moves", "appends"]}
 ```
 
-- `machineId`: this Mac's stable id, written once into `~/.config/hollow/machine.json` (`context_roots::ensure_machine_id`)
+- `machineId`: this Mac's stable id, written once into `~/.config/burrow/machine.json` (`context_roots::ensure_machine_id`)
   and kept by every writer of that file, also when the slug changes.
 - `slug`: `machine.json`'s slug (the person's name for this Mac, `home/<slug>.md`), null until one is set.
 - `name`: the Mac's name (Sharing settings).
 - `api`: the phone API's version (1). `peerApi`: this protocol's (1); a client that finds a larger one than it knows
   asks for an update.
-- `version`, `commit`: this Hollow's build. `headless`: `hollow serve` (no window).
+- `version`, `commit`: this Burrow's build. `headless`: `burrow serve` (no window).
 - `capabilities`: what a Mac may do here. `usage` (A2, 2026-11-15) is `GET /v1/machine/usage` below; `moves` (M5) the
   chat move routes and `appends` (M5 PR3) an offline sync on them ([Offline sync](#offline-sync-m5-pr3)). Later features
-  add to it (`history`); a client shows only what it finds. `coo` (M3a): this Hollow runs the runner COO
-  (`hollow serve runner-coo on`) and it has a conversation; `coo` then also appears as a field, that conversation's
+  add to it (`history`); a client shows only what it finds. `coo` (M3a): this Burrow runs the runner COO
+  (`burrow serve runner-coo on`) and it has a conversation; `coo` then also appears as a field, that conversation's
   key (`runner_coo::peer_coo`), and is absent otherwise. A client records it (`MachineRecord.coo`) and its COO
-  becomes the dispatcher. `coo-start` (M3a follow-up) in its place: this Hollow is the runner and its COO has no
+  becomes the dispatcher. `coo-start` (M3a follow-up) in its place: this Burrow is the runner and its COO has no
   conversation yet; a paired Mac may start it (`POST /v1/machine/coo`).
 
-503 `unavailable` when this Hollow can't read or write its `machine.json` (a hand edit that isn't JSON is left alone).
+503 `unavailable` when this Burrow can't read or write its `machine.json` (a hand edit that isn't JSON is left alone).
 
 ## `GET /v1/machine/usage`
 
-A2 (2026-11-15). Machine token only. This Hollow's account snapshot, so another Mac that spreads runs over the same
+A2 (2026-11-15). Machine token only. This Burrow's account snapshot, so another Mac that spreads runs over the same
 logins doesn't pick the account this one just picked (`peer_usage.rs`). 200 (fixture `machines/usage.json`):
 
 ```json
@@ -137,11 +137,11 @@ logins doesn't pick the account this one just picked (`peer_usage.rs`). 200 (fix
   workspace ids of the Codex `id_token` claims. No token, email or account id crosses.
 - `provider`: `claude` or `codex`. `label`: the account's name (the login is "Claude Code login", Codex is "Codex
   (<plan>)"). `billing`: its organisation when known (Settings' organisation for an added account, the login's
-  `organizationName`, the Codex claims' default organisation). `routed`: this Hollow's runs use it now.
+  `organizationName`, the Codex claims' default organisation). `routed`: this Burrow's runs use it now.
 - `loadPercent`: the fuller live window (five-hour or weekly), null when never measured; `measuredAt` when.
   `blocked` and `blockedUntil`: out of plan allowance, and when a window resets. `sevenDayResetsAt`: the weekly
   window's reset, the same instant on both Macs for one account.
-- `recentPicks`, `lastPickedAt`: runs and new conversations this Hollow placed on it in the last ten minutes (a
+- `recentPicks`, `lastPickedAt`: runs and new conversations this Burrow placed on it in the last ten minutes (a
   conversation's next turn is not a pick; kept in memory only). A label or billing name holding `@` is sent empty.
 
 **How the calling Mac uses it.** Only for a Mac whose `GET /v1/machine` lists `usage`, in the background at most
@@ -156,16 +156,16 @@ also when a reset is unknown, kept under the ceiling so a peer's pick never make
 used when it names two accounts on either side (seats of one organisation), nor at all when the resets disagree. A
 failed fetch keeps that Mac's last snapshot until its 3 minutes are up; each Mac's answer is kept as it arrives, and a
 whole fetch gives up after 20 s.
-With no peer snapshot the choice is exactly the single-Hollow one. Only the MacBook reads the mini's snapshot (the
+With no peer snapshot the choice is exactly the single-Burrow one. Only the MacBook reads the mini's snapshot (the
 tunnel runs one way), so the mini still picks alone: with no account added it has one, its login.
 
 ## `POST /v1/machine/coo`
 
 M3a follow-up (2026-11-15). Machine token only. Starts the runner COO's first conversation, the person's Start its
 COO on the paired Mac: `{"text": "...", "clientMessageId": "coo-start-..."}` (text only, 1 to 100,000 characters;
-other fields are 400). It starts in the `main` workspace as a phone's new chat there does (this Hollow's new-chat
+other fields are 400). It starts in the `main` workspace as a phone's new chat there does (this Burrow's new-chat
 mode, `mac-<clientMessageId>` turn id, a repeated id answers the first reply) and answers 202 as `POST /v1/sessions`
-does (`{accepted, key, state, queueId, waitingFor}`). Two calls at once start one. 404 `not_found` when this Hollow
+does (`{accepted, key, state, queueId, waitingFor}`). Two calls at once start one. 404 `not_found` when this Burrow
 isn't the runner; 409 `busy` when its COO has a conversation already (its key is `GET /v1/machine`'s `coo`). No other
 chat can be started by a Mac.
 
@@ -174,7 +174,7 @@ chat can be started by a Mac.
 Machine token only. 204: the calling Mac is unpaired (its Forget); its streams close and its next request gets 401.
 This Mac's Settings (or `phone_access_revoke` with the `mc-` id) revokes a Mac the same way; a Settings revoke of
 the last Mac with the iPhone switch off also stops the server, while a Mac's own `DELETE` leaves it listening (loopback
-only, every route needing a token) until the switch moves or Hollow restarts. A revoke never stops the server while a
+only, every route needing a token) until the switch moves or Burrow restarts. A revoke never stops the server while a
 machine window is open.
 
 ## What a machine token may call
@@ -197,10 +197,10 @@ token, and another test fails until every route `dispatch` answers is in that ta
 A refusal is 403 `forbidden` (fixture `machines/error-machine-forbidden.json`):
 
 ```json
-{"error": {"code": "forbidden", "message": "Another Mac can't use this through Hollow's link."}}
+{"error": {"code": "forbidden", "message": "Another Mac can't use this through Burrow's link."}}
 ```
 
-A phone at a Mac's route gets 403 `forbidden`, "Only another Mac paired with Hollow uses this, not an iPhone."
+A phone at a Mac's route gets 403 `forbidden`, "Only another Mac paired with Burrow uses this, not an iPhone."
 
 `GET /v1/me` and `GET /v1/chat-controls` are refused to a Mac, although the M2 plan allowed them: `GET /v1/machine`
 is a Mac's identity, and a Mac's send takes no controls. The client's commands never call either (a test scans for them).
@@ -216,7 +216,7 @@ Its turn's `clientTurnId` is `mac-<clientMessageId>` (a phone's is `phone-<...>`
 2026-11-15 (M5 PR1, the receiving side; `chat_move.rs`). The one exception to "the peer link never copies a
 transcript" (S32): a Mac moves one of its chats here, its history sent once, so the chat keeps going here and the
 person opens it on either Mac. Design, the trigger (PR2) and the offline path (PR3): the M5 plan
-(`outputs/hollow-build-run-2026-11-14/m5-plan.md` in the Hollow vault workspace). `GET /v1/machine` lists `moves`
+(`outputs/burrow-build-run-2026-11-14/m5-plan.md` in the Burrow vault workspace). `GET /v1/machine` lists `moves`
 in `capabilities`.
 
 **The bundle** is one JSON object (`chat_move::MoveBundle`, version 1): `moveId` (`mv-` and 16 lower-case hex),
@@ -225,8 +225,8 @@ activity times, `parentKey`, `forkKind`), `place` (`{"workspaceId"}`, with `"wor
 `{"vaultPath"}` relative to the vault, or `{}` for the vault root; never a path of the sending Mac), `native` (the newest native session's agent and id, or null),
 `effort`, and `turns` (each `ord`, `runId`, times, `status`, `asked`, `permissionMode`, `effort`, `askedBy` and the
 stored `transcript` object). At most 2,000 turns and 16 MiB (a longer chat moves in slices, below). Every turn must be finished (a `status` of lower-case
-letters that isn't `running`, `queued`, `claimed`, `pending` or `starting`), and each `permissionMode` one of Hollow's
-five, or the commit is 400. An effort Hollow doesn't know (`effort::canonical`) is dropped, never refused.
+letters that isn't `running`, `queued`, `claimed`, `pending` or `starting`), and each `permissionMode` one of Burrow's
+five, or the commit is 400. An effort Burrow doesn't know (`effort::canonical`) is dropped, never refused.
 
 ### `POST /v1/machines/moves/{id}/parts/{n}`
 
@@ -253,7 +253,7 @@ and the home record `arrived` from the caller. 200 (`chat_move::Imported`):
   folder isn't in this Mac's vault yet (sync first), or a `worktree` chat's workspace has no live worktree here. A
   `vaultPath` is resolved with links followed and must stay inside the vault, outside the Main agent's folder and
   outside any dot-folder (400 or 409 `conflict` for the Main agent's). 409 `cancelled`: the move was called off. 400: parts missing, a
-  digest or count that doesn't match, a bundle Hollow can't read, another version.
+  digest or count that doesn't match, a bundle Burrow can't read, another version.
 
 ### `GET /v1/machines/moves/{id}`
 
@@ -289,7 +289,7 @@ once the chat landed, it gets one continuation here through `POST /v1/sessions/{
 `moved-<moveId>`, so a retry runs it once): "This chat moved here from <Mac> while a turn was running. Continue from
 where it stopped." On macOS, when the person turned it on, the sending Mac moves its person's running chats to the runner
 when the system's sleep notice comes (`kIOMessageSystemWillSleep`, 20 seconds, then it allows the sleep); with Keep
-Hollow running with the lid closed on, no notice comes and nothing moves. `hollow serve` never does this. A move open
+Burrow running with the lid closed on, no notice comes and nothing moves. `burrow serve` never does this. A move open
 past 15 minutes is logged and told once in a notification; a retried move refused before sending (its folder gone,
 too large) is settled with this Mac's answer and comes home.
 
@@ -301,7 +301,7 @@ while this Mac was out of reach comes back as turns, not as a second copy. On th
 `offline`), with a base: K's last turn there (`ord`, `runId`). On the next contact with a Mac listing `appends`, that
 chat (O) is sent as a move over the routes above (`leaving` while it is sent, the same proof rules) whose bundle is
 version 2 with `"append": {"to": K, "base": {"ord": 12, "runId": "..."}}` and only O's turns after the base, each with
-a `runId` of its own (at most 200 characters). A Hollow from before PR3 refuses version 2 with 400, which is no proof:
+a `runId` of its own (at most 200 characters). A Burrow from before PR3 refuses version 2 with 400, which is no proof:
 the sender asks `GET`, sends the `DELETE`, and O stays with it.
 
 The commit, in one transaction (`chat_offline::import_append`), in this order:
@@ -382,10 +382,10 @@ phone's record never says, and a device without `kind` is a phone) and `machineI
  "pairedAt": "...", "lastSeenAt": "..."}]}
 ```
 
-- Macs are kept apart from `devices` on purpose: a Hollow from before M2 reads only `devices`, so it lets no machine
+- Macs are kept apart from `devices` on purpose: a Burrow from before M2 reads only `devices`, so it lets no machine
   token in (fails closed) instead of taking a Mac for a phone with every phone route. Its next write drops the list,
   and the Mac pairs again after an update.
-- Fields a later Hollow adds to the record or to a device are kept on every write from this version on.
+- Fields a later Burrow adds to the record or to a device are kept on every write from this version on.
 - Settings' status (`phone_access_status`) lists the paired Macs (`machines`: device id, `machineId`, name, paired and
   last seen) and the open machine window (`machinePairing`, never in what an agent reads).
 
@@ -412,14 +412,14 @@ PR 3 adds the commands and the webview's stores ([peers](../reference/peers.md))
 
 **The tunnel** (`peer_tunnel::Tunnel`, one per Mac): `ssh <SSH_OPTS> -N -T -o ExitOnForwardFailure=yes -o
 StreamLocalBindUnlink=yes -o PermitLocalCommand=no -L <socket>:127.0.0.1:<remotePort> -- <alias>`. The socket is
-`$TMPDIR/hollow-peer/<machineId>.sock`, its folder made 0700 (and checked to be this user's) by `Tunnel::new`, refused
+`$TMPDIR/burrow-peer/<machineId>.sock`, its folder made 0700 (and checked to be this user's) by `Tunnel::new`, refused
 past 103 bytes (`sun_path`) or with a colon (it would split `-L`). `ensure()` removes an old socket file, starts ssh and
 polls the socket every 100 ms for 12 seconds per alias (that is its own bound: a request's 10 seconds start only once
 the socket is up, so a hanging first alias never cancels the try of the next); an ssh that exits
 first failed, and its stderr's last line plus `remote_status::likely_causes` is the message. Aliases are tried in
 order; when all fail the next try waits up to 2, 5, 15, 30, then 60 seconds (jittered, see Reconnect rules below; `retry_now()` skips the wait). A dead ssh is
 restarted by the next `ensure()`. The ssh leads its own process group with a run tag and is recorded in the run
-ledger (`process_group::GroupGuard`), so dropping the tunnel, Hollow's quit and quit signals, the crash reaper and the
+ledger (`process_group::GroupGuard`), so dropping the tunnel, Burrow's quit and quit signals, the crash reaper and the
 next launch's sweep all end it; nothing is killed by name. `close_if_idle(IDLE_CLOSE)` (10 minutes) runs from the
 peer hub's minute sweep for a Mac with no stream open; every `ensure()` and every event-stream frame read through it counts as use. Text from the other side (error
 messages, names, ssh's stderr line) is shown through `peer_client::remote_text`: control and direction-changing
@@ -428,10 +428,10 @@ characters dropped, at most 200 characters.
 **The client** (`peer_client::PeerClient`): hyper's HTTP/1 client, one connection per request, over `Dial::Tunnel`
 (the app) or `Dial::Tcp` (tests). Every request sets `Host: 127.0.0.1:<remotePort>` and
 `Authorization: Bearer`, never a forwarding or Tailscale header; 8 requests at once, 10 seconds each, bodies up to
-4 MiB. Calls: `machine()` (`GET /v1/machine`, 404 means the other Hollow needs an update, a larger `peerApi` means
+4 MiB. Calls: `machine()` (`GET /v1/machine`, 404 means the other Burrow needs an update, a larger `peerApi` means
 this one does), `sessions(cursor, limit)`, `detail(key, before, limit)`, `send(key, text, clientMessageId)`,
 `stop(key)`, `answer(key, questionId, clientMessageId, answers)`, `unpair_me()`, `events(session, watchdog)`. Keys
-and card ids that aren't Hollow's shape are refused before any request. A 401 saying `unauthorized` marks the
+and card ids that aren't Burrow's shape are refused before any request. A 401 saying `unauthorized` marks the
 record, every other answer but a 401 touches `lastSeenAt` (at most once a minute; the file is written off the async
 threads). `machine()` also checks the answering Mac's id against the record's (another Mac now is `PairingNeeded`).
 
@@ -485,11 +485,11 @@ returned `Follow` stops it. The peer hub turns these into `peer-chat-event` thro
   /v1/machine/coo` checks `busy` before the repeat check, so its retry would answer `busy`, and the repeat memory is
   in memory for 10 minutes (a server restart between the try and the retry forgets it).
 
-**Pairing** (`peer_client::pair_over_ssh_with`, the hub's `peer_pair`): runs `ssh <SSH_OPTS> -T -- <alias> 'hollow-serve/bin/hollow serve
-pair --machine --json --data-dir="$HOME/hollow-serve/data"'` (the layout in [HEADLESS_SERVE.md](../HEADLESS_SERVE.md);
+**Pairing** (`peer_client::pair_over_ssh_with`, the hub's `peer_pair`): runs `ssh <SSH_OPTS> -T -- <alias> 'burrow-serve/bin/burrow serve
+pair --machine --json --data-dir="$HOME/burrow-serve/data"'` (the layout in [HEADLESS_SERVE.md](../HEADLESS_SERVE.md);
 the hub gives another command, port and ssh in tests, and the tunnel through `TunnelFor`, its own one for that Mac), stdin closed, stdout capped at 4 KiB, 20
 seconds. Exit 255 is ssh's failure (a command's own 255 is turned into 3, as `remote_session` does). The line must be a
-machine window's (`machine: true` and a valid `machineId`), else the other Hollow needs an update. Then the tunnel
+machine window's (`machine: true` and a valid `machineId`), else the other Burrow needs an update. Then the tunnel
 opens through that alias, `POST /v1/machines/pair` sends this Mac's `machine.json` id, slug, name and version, an
 answer from a different `machineId` than the code's is refused (and its token given back), the token is saved, the
 record written, and `GET /v1/machine` with the new token is the check. Any failure after the token was handed out

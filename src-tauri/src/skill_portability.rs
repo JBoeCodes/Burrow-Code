@@ -9,16 +9,16 @@
 //! when the check hits, its [`Evidence`] and two plain sentences.
 //!
 //! **Two channels.** A skill reaches an agent two ways, and a rule belongs to
-//! one: [`Channel::Hollow`] is what Hollow itself delivers (the per-turn
-//! `<hollow-skills>` index, the inline text, `read_skill`; `skill_index.rs`),
+//! one: [`Channel::Burrow`] is what Burrow itself delivers (the per-turn
+//! `<burrow-skills>` index, the inline text, `read_skill`; `skill_index.rs`),
 //! and [`Channel::Native`] is whatever the CLI's own loader does with its own
 //! skill folders. The agent's summary effect is the worst effect of the
-//! Hollow channel only: a native rule that is unknown must not make a skill
+//! Burrow channel only: a native rule that is unknown must not make a skill
 //! look broken, and it must not make it look fine either, so native findings
 //! are listed beside the summary, never folded into it.
 //!
-//! **Evidence, and no invented rules.** [`Evidence::Hollow`] is a fact about
-//! Hollow's own code, tested in this repo, so it has no CLI version.
+//! **Evidence, and no invented rules.** [`Evidence::Burrow`] is a fact about
+//! Burrow's own code, tested in this repo, so it has no CLI version.
 //! [`Evidence::Cli`] names the CLI version a fact was checked on (the only two
 //! today are in the capability table of `docs/reference/agents.md`: Grok
 //! 1.0.46 and Antigravity 1.2.15 take no per-run MCP, so they open a skill
@@ -59,8 +59,8 @@ pub enum Effect {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Channel {
-    /// Hollow's own delivery (the index, the inline text, `read_skill`).
-    Hollow,
+    /// Burrow's own delivery (the index, the inline text, `read_skill`).
+    Burrow,
     /// The CLI's own skill loader.
     Native,
 }
@@ -68,8 +68,8 @@ pub enum Channel {
 /// What a rule rests on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Evidence {
-    /// Hollow's own code, tested here: no CLI version applies.
-    Hollow,
+    /// Burrow's own code, tested here: no CLI version applies.
+    Burrow,
     /// Checked against this CLI version.
     Cli(&'static str),
     /// Not verified; the reason.
@@ -117,61 +117,61 @@ pub struct Profile {
     pub rules: &'static [Rule],
 }
 
-// ── Hollow's delivery, the same for every agent ─────────────────────────────
+// ── Burrow's delivery, the same for every agent ─────────────────────────────
 
 const DESC_CAP_160: Rule = Rule {
     id: "desc-cap-160",
-    channel: Channel::Hollow,
+    channel: Channel::Burrow,
     check: Check::DescriptionOver(DESCRIPTION_CHARS),
     effect: Effect::Degraded,
-    evidence: Evidence::Hollow,
+    evidence: Evidence::Burrow,
     what: "Index description cut at 160 characters",
     sentence: "The turn's skill index cuts the description to 160 characters, so the agent sees only its start.",
 };
 const NAME_UNFIT: Rule = Rule {
     id: "name-unfit",
-    channel: Channel::Hollow,
+    channel: Channel::Burrow,
     check: Check::NameUnfit,
     effect: Effect::Degraded,
-    evidence: Evidence::Hollow,
+    evidence: Evidence::Burrow,
     what: "Index name",
     sentence: "The skill's name is over 64 characters or holds a quote, slash, angle bracket or control character, so the index lists it by its folder name.",
 };
 const FRONTMATTER_16K: Rule = Rule {
     id: "frontmatter-16k",
-    channel: Channel::Hollow,
+    channel: Channel::Burrow,
     check: Check::FrontmatterOver(INDEX_FRONTMATTER_BYTES),
     effect: Effect::Degraded,
-    evidence: Evidence::Hollow,
+    evidence: Evidence::Burrow,
     what: "Index reads the first 16 KB",
-    sentence: "Hollow reads only the first 16 KB of SKILL.md to build the index, so a name or description past it is missed.",
+    sentence: "Burrow reads only the first 16 KB of SKILL.md to build the index, so a name or description past it is missed.",
 };
 const NOT_LIBRARY: Rule = Rule {
     id: "not-indexed-copy",
-    channel: Channel::Hollow,
+    channel: Channel::Burrow,
     check: Check::NotLibrary,
     effect: Effect::Degraded,
-    evidence: Evidence::Hollow,
+    evidence: Evidence::Burrow,
     what: "Index lists only the library",
-    sentence: "Hollow indexes only the shared library and the vault, so this copy reaches an agent only when selected with Use in workspace, and then its text goes inline only while it fits the 8 KB budget shared by the selected skills; otherwise the agent reads it by path.",
+    sentence: "Burrow indexes only the shared library and the vault, so this copy reaches an agent only when selected with Use in workspace, and then its text goes inline only while it fits the 8 KB budget shared by the selected skills; otherwise the agent reads it by path.",
 };
 
 // ── Whole text of a large skill: how each agent gets it ─────────────────────
 
-/// Claude and Codex have the owned `hollow_vault` `read_skill`.
+/// Claude and Codex have the owned `burrow_vault` `read_skill`.
 const INLINE_8K_READ_SKILL: Rule = Rule {
     id: "inline-8k-read-skill",
-    channel: Channel::Hollow,
+    channel: Channel::Burrow,
     check: Check::FileOver(INLINE_BUDGET_BYTES),
     effect: Effect::Loads,
-    evidence: Evidence::Hollow,
+    evidence: Evidence::Burrow,
     what: "Over 8 KB: read on demand",
     sentence: "Over 8 KB the skill's text does not go inline when selected; the agent reads it whole through its attached skills reader (read_skill, else the app's skills.read_skill) or with its own file tools. read_skill reaches only the vault and the shared library, so a provider or plugin copy is read by path.",
 };
 /// Grok takes no per-run MCP (1.0.46), so it opens a large skill by path.
 const INLINE_8K_OWN_TOOLS_GROK: Rule = Rule {
     id: "inline-8k-own-tools",
-    channel: Channel::Hollow,
+    channel: Channel::Burrow,
     check: Check::FileOver(INLINE_BUDGET_BYTES),
     effect: Effect::Degraded,
     evidence: Evidence::Cli("1.0.46"),
@@ -181,7 +181,7 @@ const INLINE_8K_OWN_TOOLS_GROK: Rule = Rule {
 /// Antigravity takes no per-run MCP (agy 1.2.15), likewise.
 const INLINE_8K_OWN_TOOLS_AGY: Rule = Rule {
     id: "inline-8k-own-tools",
-    channel: Channel::Hollow,
+    channel: Channel::Burrow,
     check: Check::FileOver(INLINE_BUDGET_BYTES),
     effect: Effect::Degraded,
     evidence: Evidence::Cli("1.2.15"),
@@ -190,10 +190,10 @@ const INLINE_8K_OWN_TOOLS_AGY: Rule = Rule {
 };
 const READ_CAP_64K: Rule = Rule {
     id: "read-cap-64k",
-    channel: Channel::Hollow,
+    channel: Channel::Burrow,
     check: Check::FileOver(READ_MAX_BYTES),
     effect: Effect::Degraded,
-    evidence: Evidence::Hollow,
+    evidence: Evidence::Burrow,
     what: "read_skill returns 64 KB",
     sentence: "read_skill returns at most 64 KB, so the end of this file is cut.",
 };
@@ -209,7 +209,7 @@ const NATIVE_CLAUDE: Rule = Rule {
         "the capability contract says Claude Code may load its own ~/.claude/skills and plugin skills, not verified per run",
     ),
     what: "Claude Code's own loader",
-    sentence: "Claude Code may also load this skill from its own skills folder or a plugin; Hollow has not verified that for this version.",
+    sentence: "Claude Code may also load this skill from its own skills folder or a plugin; Burrow has not verified that for this version.",
 };
 const NATIVE_CODEX: Rule = Rule {
     id: "native-codex",
@@ -220,7 +220,7 @@ const NATIVE_CODEX: Rule = Rule {
         "the capability contract says Codex may load its own ~/.codex/skills, not verified per run",
     ),
     what: "Codex's own loader",
-    sentence: "Codex may also load this skill from ~/.codex/skills; Hollow has not verified that for this version.",
+    sentence: "Codex may also load this skill from ~/.codex/skills; Burrow has not verified that for this version.",
 };
 const NATIVE_CODEX_PLUGIN: Rule = Rule {
     id: "native-codex-plugin-off",
@@ -228,10 +228,10 @@ const NATIVE_CODEX_PLUGIN: Rule = Rule {
     check: Check::PluginOf("codex"),
     effect: Effect::Unknown,
     evidence: Evidence::None(
-        "Hollow passes --disable plugins to Codex, but what that does to a plugin's skills is not verified on any Codex version",
+        "Burrow passes --disable plugins to Codex, but what that does to a plugin's skills is not verified on any Codex version",
     ),
     what: "Codex plugins are off",
-    sentence: "Hollow starts Codex with plugins disabled, so a Codex plugin's skills are expected not to load by themselves; that is not verified on a Codex version.",
+    sentence: "Burrow starts Codex with plugins disabled, so a Codex plugin's skills are expected not to load by themselves; that is not verified on a Codex version.",
 };
 const NATIVE_GROK: Rule = Rule {
     id: "native-grok",
@@ -240,7 +240,7 @@ const NATIVE_GROK: Rule = Rule {
     effect: Effect::Unknown,
     evidence: Evidence::None("no native skill loader for Grok is recorded or verified in this repo"),
     what: "Grok's own loader",
-    sentence: "Whether Grok loads skills by itself is not verified; Hollow's index and file tools are the only route known.",
+    sentence: "Whether Grok loads skills by itself is not verified; Burrow's index and file tools are the only route known.",
 };
 const NATIVE_ANTIGRAVITY: Rule = Rule {
     id: "native-antigravity",
@@ -251,7 +251,7 @@ const NATIVE_ANTIGRAVITY: Rule = Rule {
         "no native skill loader for Antigravity is recorded or verified in this repo",
     ),
     what: "Antigravity's own loader",
-    sentence: "Whether Antigravity loads skills by itself is not verified; Hollow's index and file tools are the only route known.",
+    sentence: "Whether Antigravity loads skills by itself is not verified; Burrow's index and file tools are the only route known.",
 };
 
 /// The one table: the only place this file names an agent.
@@ -397,8 +397,8 @@ impl Check {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum VersionStatus {
-    /// Hollow's own code: no CLI version applies.
-    Hollow,
+    /// Burrow's own code: no CLI version applies.
+    Burrow,
     /// Checked on the installed version.
     Verified,
     /// Checked on another version than the installed one.
@@ -412,7 +412,7 @@ pub enum VersionStatus {
 /// Compares a rule's evidence with the installed version string. Pure.
 pub fn version_status(evidence: Evidence, installed: Option<&str>) -> VersionStatus {
     match (evidence, installed.map(str::trim).filter(|v| !v.is_empty())) {
-        (Evidence::Hollow, _) => VersionStatus::Hollow,
+        (Evidence::Burrow, _) => VersionStatus::Burrow,
         (Evidence::None(_), _) => VersionStatus::Unverified,
         (Evidence::Cli(_), None) => VersionStatus::InstalledUnknown,
         (Evidence::Cli(v), Some(now)) if v == now => VersionStatus::Verified,
@@ -451,12 +451,12 @@ pub fn assess(profile: &Profile, facts: &SkillFacts, installed: Option<&str>) ->
         .collect()
 }
 
-/// The agent's summary effect for a skill: the worst effect among the Hollow
+/// The agent's summary effect for a skill: the worst effect among the Burrow
 /// channel's findings, `Loads` when none. Native findings never move it.
 pub fn summary(findings: &[Finding]) -> Effect {
     findings
         .iter()
-        .filter(|f| f.channel == Channel::Hollow)
+        .filter(|f| f.channel == Channel::Burrow)
         .map(|f| f.effect)
         .max()
         .unwrap_or(Effect::Loads)
@@ -609,10 +609,10 @@ mod tests {
         found.iter().map(|f| f.rule.as_str()).collect()
     }
 
-    fn hollow_ids(found: &[Finding]) -> Vec<&str> {
+    fn burrow_ids(found: &[Finding]) -> Vec<&str> {
         found
             .iter()
-            .filter(|f| f.channel == Channel::Hollow)
+            .filter(|f| f.channel == Channel::Burrow)
             .map(|f| f.rule.as_str())
             .collect()
     }
@@ -643,7 +643,7 @@ mod tests {
         for kind in AgentKind::all() {
             let found = of(kind, &facts());
             assert_eq!(summary(&found), Effect::Loads, "{kind:?}");
-            assert!(hollow_ids(&found).is_empty(), "{kind:?}");
+            assert!(burrow_ids(&found).is_empty(), "{kind:?}");
             let native: Vec<_> = found
                 .iter()
                 .filter(|f| f.channel == Channel::Native)
@@ -747,13 +747,13 @@ mod tests {
         }
         f.file_bytes = INLINE_BUDGET_BYTES;
         for kind in AgentKind::all() {
-            assert!(hollow_ids(&of(kind, &f)).is_empty(), "{kind:?}");
+            assert!(burrow_ids(&of(kind, &f)).is_empty(), "{kind:?}");
         }
     }
 
     #[test]
     fn the_read_route_follows_the_owned_mcp_capability() {
-        // The Hollow reader rules are keyed by the same fact the capability
+        // The Burrow reader rules are keyed by the same fact the capability
         // table states, so a profile can't drift from it.
         let mut f = facts();
         f.file_bytes = INLINE_BUDGET_BYTES + 1;
@@ -782,7 +782,7 @@ mod tests {
             assert!(rule_ids(&found).contains(&"read-cap-64k"), "{kind:?}");
             assert_eq!(summary(&found), Effect::Degraded, "{kind:?}");
         }
-        // Grok and Antigravity have no read_skill, so Hollow cuts nothing for them.
+        // Grok and Antigravity have no read_skill, so Burrow cuts nothing for them.
         for kind in [AgentKind::Grok, AgentKind::Antigravity] {
             assert!(
                 !rule_ids(&of(kind, &f)).contains(&"read-cap-64k"),
@@ -803,10 +803,10 @@ mod tests {
             .iter()
             .find(|x| x.rule == "native-codex-plugin-off")
             .expect("plugins are off for Codex");
-        // Hollow's flag is real, but what it does to a plugin's skills isn't verified.
+        // Burrow's flag is real, but what it does to a plugin's skills isn't verified.
         assert_eq!(off.effect, Effect::Unknown);
         assert_eq!(off.status, VersionStatus::Unverified);
-        // Only the Hollow channel sets the summary: not-in-the-library does.
+        // Only the Burrow channel sets the summary: not-in-the-library does.
         assert_eq!(summary(&codex), Effect::Degraded);
         // Another provider's plugin has no such rule.
         for kind in [AgentKind::Claude, AgentKind::Grok, AgentKind::Antigravity] {
@@ -815,7 +815,7 @@ mod tests {
                 "{kind:?}"
             );
         }
-        // The flag is Hollow's: the Codex builders pass it.
+        // The flag is Burrow's: the Codex builders pass it.
         let agent = include_str!("agent.rs");
         assert!(agent.matches("\"plugins\",").count() >= 2);
     }
@@ -857,7 +857,7 @@ mod tests {
                     Evidence::Cli(v) => {
                         assert!(v.split('.').count() == 3, "{} names a version", r.id)
                     }
-                    Evidence::Hollow => {}
+                    Evidence::Burrow => {}
                 }
                 assert_eq!(
                     r.effect == Effect::Unknown,
@@ -891,8 +891,8 @@ mod tests {
     #[test]
     fn a_recorded_version_goes_stale_when_the_cli_updates() {
         assert_eq!(
-            version_status(Evidence::Hollow, Some("9.9.9")),
-            VersionStatus::Hollow
+            version_status(Evidence::Burrow, Some("9.9.9")),
+            VersionStatus::Burrow
         );
         assert_eq!(
             version_status(Evidence::None("x"), Some("1.0.46")),
@@ -933,7 +933,7 @@ mod tests {
             .unwrap();
         assert!(
             !claude.stale,
-            "a Hollow-only profile has nothing to confirm"
+            "a Burrow-only profile has nothing to confirm"
         );
     }
 

@@ -10,7 +10,7 @@ import { motionReduced } from '../motion';
 
 export const PANEL_ANIMATION_MAX_MS = 400;
 export const PANEL_ANIMATION_DEFAULT_MS = 0;
-const KEY = 'hollow.studio.panelAnimationMs';
+const KEY = 'burrow.studio.panelAnimationMs';
 
 /** A whole number of milliseconds in 0..400; anything unreadable is the default. */
 export function normalizePanelDuration(value: unknown): number {

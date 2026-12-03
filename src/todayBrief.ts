@@ -94,7 +94,7 @@ export interface TodayFacts {
    *  and its fingerprint read titles only. */
   waiting: { total: number; titles: string[]; ids?: string[] };
   overnight: string[];
-  /** How much of each source Hollow could read (P0-04): an unread source is
+  /** How much of each source Burrow could read (P0-04): an unread source is
    *  unknown, never an empty list. */
   coverage: TodayCoverage;
 }

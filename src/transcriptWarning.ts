@@ -6,7 +6,7 @@ import { cancelledNotice } from './chatStop';
 export function transcriptWarning(turns: readonly ChatTurn[], index: number): { title: string; count: number } | null {
   const turn = turns[index];
   const hostError = turn?.role === 'assistant' && !turn.tools.length && /^\(error: [\s\S]*\)$/.test(turn.text);
-  // A stop's own notice ("Stopped. Hollow could not confirm...") is neutral, not a host warning, though its words match.
+  // A stop's own notice ("Stopped. Burrow could not confirm...") is neutral, not a host warning, though its words match.
   if (turn?.role === 'system' && turn.text === cancelledNotice('unconfirmed')) return null;
   if (!turn || turn.notice || (!hostError && (turn.role !== 'system' || !/\b(warning|failed|failure|not sent|could not|couldn't|limit|capped)\b/i.test(turn.text)))) return null;
   let start = index;

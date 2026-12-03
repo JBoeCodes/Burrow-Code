@@ -1,25 +1,25 @@
-# Approvals from the phone, behind Face ID (design; Hollow side built, see approvals.md)
+# Approvals from the phone, behind Face ID (design; Burrow side built, see approvals.md)
 
-Status: **design; the Hollow side is built (B4 PR 1 and PR 2, 2026-11-19: enrollment, the read routes, the waiting kind, the event and the push, challenge and decision, the broker's longer wait and the Mac's Settings row).** The iPhone app (PR 3) follows. It is item 14 of the companion app's roadmap (Phase 4,
+Status: **design; the Burrow side is built (B4 PR 1 and PR 2, 2026-11-19: enrollment, the read routes, the waiting kind, the event and the push, challenge and decision, the broker's longer wait and the Mac's Settings row).** The iPhone app (PR 3) follows. It is item 14 of the companion app's roadmap (Phase 4,
 "Approvals from the phone (installs, confirm cards) behind Face ID. Last, because it acts on the Mac and needs its own
-security design"), written by overnight lane I1 on 2026-11-07. It is identical in Hollow (`example-org/hollow-code`) and
-hollow-companion (`example-user/hollow-companion`); change both at once. The contract for the routes below gets its own
+security design"), written by overnight lane I1 on 2026-11-07. It is identical in Burrow (`example-org/burrow-code`) and
+burrow-companion (`example-user/burrow-companion`); change both at once. The contract for the routes below gets its own
 file (`docs/phone-api/approvals.md`) and fixtures when the work starts; this file is what that contract builds to.
 
 ## What it is for
 
-Hollow asks the person before some actions run: an Allow/Deny card in the chat. Today the card can only be answered in
+Burrow asks the person before some actions run: an Allow/Deny card in the chat. Today the card can only be answered in
 the Mac's window, so an agent that needs one while the person is away waits two minutes, gets "no answer", and moves
-on; with the window closed to the tray, a hollow_app action's card is refused at once.
+on; with the window closed to the tray, a burrow_app action's card is refused at once.
 This design lets the person approve or deny those cards from the iPhone app, with Face ID proving that the person, not
 just the phone, approved.
 
-In scope: every card Hollow's approval broker shows (`approvals.rs`):
+In scope: every card Burrow's approval broker shows (`approvals.rs`):
 
 | Card kind | What asks | Examples |
 |---|---|---|
-| `app` | a hollow_app action of tier confirm | settings changes in some modes, `sessions.start` in auto |
-| `app-external` | a hollow_app action of tier external (its card names a destination) | `build.publish` (a push or pull request) |
+| `app` | a burrow_app action of tier confirm | settings changes in some modes, `sessions.start` in auto |
+| `app-external` | a burrow_app action of tier external (its card names a destination) | `build.publish` (a push or pull request) |
 | `computer` | computer control (`computer_mcp.rs`) | opening or quitting an app |
 | `mail` | an approved mail connector's tool that isn't a read (`remote_mcp.rs`) | a connector send |
 
@@ -32,22 +32,22 @@ the main reason for this work: installs ask in every mode, bypass included.
 
 Out of scope, and why:
 
-- **An agent's own permission prompts.** Hollow has none to forward: Claude and Grok run headless with
-  `--permission-mode`, and Hollow declines every Codex approval request (`codex_app_server.rs`, `NO_APPROVALS`).
+- **An agent's own permission prompts.** Burrow has none to forward: Claude and Grok run headless with
+  `--permission-mode`, and Burrow declines every Codex approval request (`codex_app_server.rs`, `NO_APPROVALS`).
 - **Question cards.** Answered from the phone since v1.1 (`POST /v1/sessions/{key}/questions/{id}/answer`). They
   need no Face ID: an answer is a message, like a send.
 - **The Review inbox, Results acceptance, learnings and proposals.** Person-only decisions with their own flows and
   fingerprints. They can reuse the keys below later; they are not part of this design.
 
-## How approvals work today (Hollow, read 2026-11-07)
+## How approvals work today (Burrow, read 2026-11-07)
 
 - **Asking.** `app_broker.rs` decides whether an action asks (`asks_in_mode`; the always-ask list in every mode) and
-  calls `AppAsker::ask`, which goes to `approvals::ask_app` and `ask_in_process`, in Hollow's own process. Computer
+  calls `AppAsker::ask`, which goes to `approvals::ask_app` and `ask_in_process`, in Burrow's own process. Computer
   control (kind `computer`) and an approved mail connector's writes (kind `mail`) ask from their MCP subprocess through
-  `approvals::confirm_tool`, over the `HOLLOW_APPROVAL_SOCK` socket (`request_via_app_at` on the client side,
+  `approvals::confirm_tool`, over the `BURROW_APPROVAL_SOCK` socket (`request_via_app_at` on the client side,
   `serve_conn` in the broker).
 - **Pending cards** live in memory only: `PENDING` (id to a one-shot sender) and `CARDS` (id to `PendingCard`:
-  id, title, action text, kind, chat key, time). Ids are `apr-<n>` from a counter that starts at 1 when Hollow starts.
+  id, title, action text, kind, chat key, time). Ids are `apr-<n>` from a counter that starts at 1 when Burrow starts.
 - **The window** gets an `approval-request` event (id, title, action, kind, tool, toolUseId, sessionKey) and shows
   the card in that chat (`chatApprovals.ts`, `ChatBody.tsx`). Allow or Deny calls the IPC command
   `approval_respond(id, approved)`, which calls `approvals::respond`. `approval-resolved` carries the reason
@@ -65,7 +65,7 @@ Out of scope, and why:
 - **The phone API** has no approvals: `GET /v1/waiting` lists `question` items only and reserves approvals as a later
   kind behind Face ID (`docs/PHONE_CHAT_API.md`); push sends `turnFinished` and `question`; unknown kinds and events
   are skipped by design.
-- **Phone credentials:** a bearer token (32 random bytes; Hollow keeps only its SHA-256) per paired phone, plus the
+- **Phone credentials:** a bearer token (32 random bytes; Burrow keeps only its SHA-256) per paired phone, plus the
   Host and Tailscale login checks. `Device` (`phone_access/store.rs`) has an id (`ph-` and 8 hex digits), name,
   model, token hash and push registration, in `<app support>/Companion/phone.json` (0600). Revoke removes it. Pairing
   has one window at a time, in memory, for whichever phone types its code first; a successful pairing closes it.
@@ -83,7 +83,7 @@ Out of scope, and why:
 2. **An unlocked phone in someone else's hand approves nothing.** The approve key can only sign after Face ID, each
    time, with no reuse window.
 3. **A signed answer can't be replayed or moved.** A signature covers one card, the exact text the phone showed, a
-   one-time nonce from Hollow, the decision and an expiry. An old signature, one for another card, or one for a card
+   one-time nonce from Burrow, the decision and an expiry. An old signature, one for another card, or one for a card
    whose text changed is refused.
 4. **Enrolling a key needs the Mac.** Whoever holds the bearer token must not be able to enroll their own key, so
    turning approvals on takes a one-time code shown on the Mac (the same proof as pairing).
@@ -96,10 +96,10 @@ Out of scope, and why:
    face or finger to the phone invalidates it, and the person turns approvals on again.
 
 Not defended, and stated plainly in the app: a person tricked into approving (the phone shows exactly what the Mac
-would, and can't judge intent), a compromised Mac (Hollow is the party asking), and a jailbroken phone that tampers
+would, and can't judge intent), a compromised Mac (Burrow is the party asking), and a jailbroken phone that tampers
 with the genuine app after App Attest vouched for it.
 
-Why not just call `LAContext.evaluatePolicy` and then send "approved": Hollow can't tell whether Face ID happened. A
+Why not just call `LAContext.evaluatePolicy` and then send "approved": Burrow can't tell whether Face ID happened. A
 modified app or a stolen token skips it. A Secure Enclave key whose use requires biometry makes the proof
 cryptographic, and App Attest at enrollment makes it the genuine app's key.
 
@@ -124,7 +124,7 @@ cryptographic, and App Attest at enrollment makes it the genuine app's key.
   2. The phone builds the enrollment message (UTF-8, lines joined by `\n`, no newline at the end):
 
      ```
-     hollow-approval-key-v1
+     burrow-approval-key-v1
      <deviceId>
      <approveKey>
      <denyKey>
@@ -136,13 +136,13 @@ cryptographic, and App Attest at enrollment makes it the genuine app's key.
      `POST /v1/approvals/key` with `{ "approveKey", "denyKey", "challenge", "keyId", "attestation": "<base64url>",
      "proof": "<hex>" }`. Each key is base64url of its X9.63 uncompressed point (65 bytes); `keyId` is the string
      `generateKey` returned (standard base64 of 32 bytes); `proof` is lower-case hex of HMAC-SHA256 over the same
-     message, keyed by the code's 8 characters as Hollow normalizes a typed code (upper case, no dash or space:
+     message, keyed by the code's 8 characters as Burrow normalizes a typed code (upper case, no dash or space:
      `phone_access::store::normalize_code`), not the dashed form the Mac displays.
-  3. Hollow checks, in order: the approvals code window is open for this device and the challenge is this phone's,
+  3. Burrow checks, in order: the approvals code window is open for this device and the challenge is this phone's,
      unused and unexpired; the proof (constant-time; a wrong one counts toward the window's five); both keys are valid
      P-256 points; then the attestation, following Apple's "Validating apps that connect to your server":
      - the `x5c` chain (the credential certificate first, then the intermediate) verifies to Apple's App Attestation
-       root CA, pinned in Hollow, each signature with the algorithm its certificate names (Apple's App Attestation CA
+       root CA, pinned in Burrow, each signature with the algorithm its certificate names (Apple's App Attestation CA
        keys are P-384: `ring`'s `ECDSA_P384_SHA384_ASN1`, not the phone keys' P-256 verifier);
      - the credential certificate's extension `1.2.840.113635.100.8.2` is a DER sequence holding a single octet
        string, and that octet string equals SHA-256(authData ‖ SHA-256(message));
@@ -160,11 +160,11 @@ cryptographic, and App Attest at enrollment makes it the genuine app's key.
      same-team ad hoc build as his. Requiring 2 or 4 only is a one-line change if he wants it (decision 8 below).
      Apple's step list, checked 2026-11-07, has these categories; check it again when the work starts.
 
-     Then Hollow stores `approvalKeys: { approveKey, denyKey, fingerprint, enrolledAt }` on the `Device` record and
+     Then Burrow stores `approvalKeys: { approveKey, denyKey, fingerprint, enrolledAt }` on the `Device` record and
      closes the code window. Both sides show the fingerprint, the first 8 lower-case hex digits of SHA-256(the approve
      key's 65 bytes followed by the deny key's 65 bytes), as two groups of four, so the person can compare.
 
-  App Attest isn't available in the Simulator: the mock server accepts a test attestation for the UI tests; Hollow has
+  App Attest isn't available in the Simulator: the mock server accepts a test attestation for the UI tests; Burrow has
   no such path.
 - **Turning off:** either side. The phone deletes both keys and calls `DELETE /v1/approvals/key`; the Mac's Turn off
   drops the stored keys. Revoking the phone drops them with everything else.
@@ -181,22 +181,22 @@ cryptographic, and App Attest at enrollment makes it the genuine app's key.
 - Push: a new event name, `approval` ("<chat title>: <card title>"), registered like the others. It opens the app; no
   notification action approves (a notification action can't hold the Face ID prompt the approve key needs).
 - **Card ids must be unique across restarts:** `apr-<n>` restarts at 1, so an id becomes `apr-<boot>-<n>`, where
-  `<boot>` is 8 random hex digits chosen when Hollow starts. The window treats the id as an opaque string
+  `<boot>` is 8 random hex digits chosen when Burrow starts. The window treats the id as an opaque string
   (`chatApprovals.ts`), so nothing there changes.
 
 ### 3. Approving and denying (writing)
 
 1. The phone shows the card: chat, title, the whole action text (for an install, the commit, diff stat and changed
    files the Mac's card names), and the time left. Buttons: **Deny** and **Approve**.
-2. Either button asks Hollow for a challenge: `POST /v1/approvals/{id}/challenge` → `{ "nonce": "<32 random bytes,
-   base64url>", "expiresAt": "<now + 60 s>" }`. Hollow keeps at most 16 open challenges per phone, each usable once,
+2. Either button asks Burrow for a challenge: `POST /v1/approvals/{id}/challenge` → `{ "nonce": "<32 random bytes,
+   base64url>", "expiresAt": "<now + 60 s>" }`. Burrow keeps at most 16 open challenges per phone, each usable once,
    with the card id, the device id and the expiry it handed out.
 3. The phone computes the digest itself from the text it shows (never the server's `digest` field) and builds the
    message (UTF-8, lines joined by `\n`, no newline at the end; `<nonce>` and `<expiresAt>` exactly as the challenge
    sent them, `expiresAt` being RFC 3339 UTC with whole seconds and `Z`):
 
    ```
-   hollow-approval-v1
+   burrow-approval-v1
    <deviceId>
    <approval id>
    <nonce>
@@ -211,7 +211,7 @@ cryptographic, and App Attest at enrollment makes it the genuine app's key.
    title>"); Face ID shows when it signs. The system may not show that reason during a Face ID scan, so the app keeps
    the card's whole text on screen behind the sheet.
 4. The phone sends `POST /v1/approvals/{id}/decision` with `{ "decision": "allow" | "deny", "nonce", "digest",
-   "signature": "<base64url DER>" }`. Hollow checks, in order: the phone has approval keys (else `403
+   "signature": "<base64url DER>" }`. Burrow checks, in order: the phone has approval keys (else `403
    approval_key_required`); the nonce is an open challenge of this phone's for this card, unused and unexpired (else
    `409 approval_expired`); the card is still pending (else `409 approval_closed`); the sent `digest` equals the card's
    current digest (else `409 approval_changed`: the phone reads the card again and shows the new text). Then it
@@ -248,9 +248,9 @@ Two broker rules change once a phone has approvals on:
 
 Without an approval phone nothing changes.
 
-### 5. Older Hollow, older app
+### 5. Older Burrow, older app
 
-- The app reads `GET /v1/approvals`: a 404 hides the Approvals setting and says "Update Hollow on your Mac to approve
+- The app reads `GET /v1/approvals`: a 404 hides the Approvals setting and says "Update Burrow on your Mac to approve
   from the phone". Cards stay Mac-only.
 - An older app ignores the `approval` waiting kind, the `approvals` event and the push event: it never sees a card it
   can't answer. A card it doesn't show waits for the window, as today.
@@ -266,7 +266,7 @@ Without an approval phone nothing changes.
 
 ## What gets built (when it is)
 
-**Hollow** (`src-tauri/src`):
+**Burrow** (`src-tauri/src`):
 
 - `approvals.rs`: ids unique across restarts; `PendingCard` keeps `digest` and `expires_at`; a read of pending cards
   for the phone; `respond_from(id, allowed, by)`, which takes the card's one-shot sender under the same lock `respond`
@@ -293,7 +293,7 @@ Without an approval phone nothing changes.
 
 **The app** (`ios/`):
 
-- An `ApprovalKeys` type in the app target (Security, LocalAuthentication and DeviceCheck; `HollowChatKit` stays
+- An `ApprovalKeys` type in the app target (Security, LocalAuthentication and DeviceCheck; `BurrowChatKit` stays
   Foundation only): create both keys, attest, delete, sign.
 - Settings → Approvals: Turn on (type the Mac's code), Turn off, the fingerprint, and why it's unavailable (no Face ID
   set up: no passcode fallback in this version; App Attest unsupported).
@@ -303,12 +303,12 @@ Without an approval phone nothing changes.
 **Fixtures** (`docs/phone-api-fixtures/approvals/`, identical in both repos): P-256 key pairs for tests only, a message
 and its signatures, the list, challenge and decision bodies, and each refusal. The signatures are made with Apple's
 Security framework (`SecKeyCreateSignature` on a software P-256 key in the app's tests, the same DER the Secure Enclave
-returns), not only with `ring`, so Hollow's tests verify the encoding the phone produces. One signature and one
+returns), not only with `ring`, so Burrow's tests verify the encoding the phone produces. One signature and one
 attestation from a real iPhone are added on the first device run.
 
-**Order:** PR 1 Hollow: enrollment with App Attest, the read routes, the waiting kind and push (nothing approves yet).
-PR 2 Hollow: challenge, decision, the broker rules (including the socket clients' wait line), Settings. PR 3 app: keys,
-attestation, Settings, card, Face ID, mock and tests. Each PR merges on its own; the Hollow side first.
+**Order:** PR 1 Burrow: enrollment with App Attest, the read routes, the waiting kind and push (nothing approves yet).
+PR 2 Burrow: challenge, decision, the broker rules (including the socket clients' wait line), Settings. PR 3 app: keys,
+attestation, Settings, card, Face ID, mock and tests. Each PR merges on its own; the Burrow side first.
 
 ## Decisions for Alex before it is built
 
@@ -322,7 +322,7 @@ attestation, Settings, card, Face ID, mock and tests. Each PR merges on its own;
 5. Deny without Face ID: proposed yes, signed by the phone's deny key (no prompt), so a copied bearer token still can't
    deny.
 6. A phone without Face ID: proposed no approvals (no passcode fallback) in this version.
-7. App Attest at enrollment: the phone reaches Apple once when approvals are turned on, and Hollow gains CBOR and
+7. App Attest at enrollment: the phone reaches Apple once when approvals are turned on, and Burrow gains CBOR and
    certificate checks. Proposed: yes; without it, a modified build of the app could enroll a key that Face ID doesn't
    guard, and threat 5 above is not defended.
 8. Which builds may enroll (Apple's validation category): proposed TestFlight, App Store and a same-team ad hoc or

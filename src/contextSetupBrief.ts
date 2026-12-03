@@ -1,4 +1,4 @@
-// Portable setup brief copied from Settings -> Sources -> Context ("Set up without Hollow").
+// Portable setup brief copied from Settings -> Sources -> Context ("Set up without Burrow").
 // Kept self-contained and generic so any user can bootstrap the four context layers with any AI assistant.
 
 export const SETUP_BRIEF = `# Context Layer Setup Brief
@@ -18,7 +18,7 @@ Follow this brief to set up the four context layers (home, personal, org, and pr
    \`\`\`bash
    gh repo create personal-context --private --add-readme
    \`\`\`
-2. Clone it locally (for example, \`~/.context/personal\` or \`~/Hollow/Context/personal\`).
+2. Clone it locally (for example, \`~/.context/personal\` or \`~/Burrow/Context/personal\`).
 3. Create \`INDEX.md\` and \`home/<machine-slug>.md\` using the templates below.
 4. Never commit secrets, tokens, or private credentials into any layer.
 

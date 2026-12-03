@@ -18,9 +18,9 @@ async function seed(page: Page) {
   await page.addInitScript(([workspaces, sessions]) => {
     if (sessionStorage.getItem('navSeeded')) return;
     sessionStorage.setItem('navSeeded', '1');
-    localStorage.removeItem('hollow.railCollapsed');
-    localStorage.removeItem('hollow.workspace');
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(['alpha-1', 'beta-2']));
+    localStorage.removeItem('burrow.railCollapsed');
+    localStorage.removeItem('burrow.workspace');
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(['alpha-1', 'beta-2']));
     localStorage.setItem('mockWorkspaces', JSON.stringify(workspaces));
     localStorage.setItem('mockWorkspaceSessions', JSON.stringify(sessions));
     // Beta has more conversations than the rail's list carries.
@@ -91,13 +91,13 @@ test('the sidebar names the project its buttons go to, and is the way back to a 
   await expect(openTitle(page)).toHaveText('Beta');
 });
 
-test('selected reply text gets the Mac menu; a rail row keeps Hollow’s', async ({ page }) => {
+test('selected reply text gets the Mac menu; a rail row keeps Burrow’s', async ({ page }) => {
   await seed(page);
   await openChat(page, 'Draft the launch memo');
   const reply = page.getByText('Answer for Draft the launch memo', { exact: true });
   await expect(reply).toBeVisible();
   // A right-click at the middle of `which`'s text, with that text selected
-  // or not; true when Hollow suppressed the native menu.
+  // or not; true when Burrow suppressed the native menu.
   const suppressed = (which: 'reply' | 'row', select: boolean, below = 0) => page.evaluate(([which, select, below]) => {
     const el = which === 'row'
       ? document.querySelector('.work-workspace-row') as HTMLElement
@@ -111,7 +111,7 @@ test('selected reply text gets the Mac menu; a rail row keeps Hollow’s', async
     el.dispatchEvent(event);
     return event.defaultPrevented;
   }, [which, select, below] as const);
-  // Selected text, nothing of Hollow's handles it: the native menu (Copy, Look Up).
+  // Selected text, nothing of Burrow's handles it: the native menu (Copy, Look Up).
   expect(await suppressed('reply', true)).toBe(false);
   // No selection, or a click below the selected text: suppressed, as before.
   expect(await suppressed('reply', false)).toBe(true);

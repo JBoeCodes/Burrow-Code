@@ -1,8 +1,8 @@
-# Hollow updates Worker (row U3; deployed by U11, never from this repo by an
+# Burrow updates Worker (row U3; deployed by U11, never from this repo by an
 # agent). Placeholder names only: no account id, no secrets. The Worker needs
 # no secret at all: the only credential it checks is the per-person token,
 # and the bucket holds just the tokens' SHA-256 hashes (people.json).
-name = "hollow-updates"
+name = "burrow-updates"
 main = "src/worker.js"
 compatibility_date = "2026-11-01"
 
@@ -22,4 +22,4 @@ enabled = false
 
 [[r2_buckets]]
 binding = "UPDATES"
-bucket_name = "hollow-updates"
+bucket_name = "burrow-updates"

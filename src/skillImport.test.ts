@@ -42,7 +42,7 @@ describe('skill import sources', () => {
     expect(captureDrop(plain)).toEqual({ file });
     const two = { types: ['Files'], items: [item(null), item(null)] } as unknown as DataTransfer;
     expect(captureDrop(two)).toEqual({ error: expect.stringContaining('one skill at a time') });
-    const session = { types: ['application/x-hollow-session'], items: [{ kind: 'string' }] } as unknown as DataTransfer;
+    const session = { types: ['application/x-burrow-session'], items: [{ kind: 'string' }] } as unknown as DataTransfer;
     expect(isFileDrag(session)).toBe(false);
     expect(captureDrop(session)).toBeNull();
   });

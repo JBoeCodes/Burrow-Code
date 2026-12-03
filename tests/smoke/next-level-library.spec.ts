@@ -6,7 +6,7 @@ import { openLibraryView } from './libraryView';
  * workspaces, saved views, note templates) and the Recordings reader
  * (unavailable parts stated, explicit links, opt-in copy, idempotent task
  * proposals). Plaud and the vault are fixtures (src/mockRecordings.ts).
- * Also (repo features R14a) a connected project's PDF, read by Hollow.
+ * Also (repo features R14a) a connected project's PDF, read by Burrow.
  */
 async function library(page: Page, view: string, init?: () => void) {
   if (init) await page.addInitScript(init);
@@ -133,20 +133,20 @@ test('the recording reader states what is missing, links explicitly and creates 
   await expect(page.getByRole('option', { name: /Weekly ops sync/ })).toContainText('Q4 hiring plan');
 });
 
-test('a connected PDF is read by Hollow and opens to its text', async ({ page }) => {
+test('a connected PDF is read by Burrow and opens to its text', async ({ page }) => {
   // Repo features R14a: src/mockDirectories.ts's q3-review.pdf is `extracted`.
   // R14b's content index is off by default; this one has it on.
   await page.addInitScript(() => localStorage.setItem('mockContentIndexOn', '1'));
   await page.goto('/?mock=1');
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Library', exact: true }).click();
   await page.getByRole('navigation', { name: 'Library view' }).getByRole('button', { name: 'Connected projects' }).click();
-  await expect(page.getByRole('region', { name: 'Source coverage' })).toContainText('1 PDF and Office file is read by Hollow.');
+  await expect(page.getByRole('region', { name: 'Source coverage' })).toContainText('1 PDF and Office file is read by Burrow.');
   // Repo features R14b: the content index's share of the listed text.
   await expect(page.getByRole('region', { name: 'Source coverage' })).toContainText('Contents indexed: 2,803 of 2,803.');
   const files = page.getByRole('region', { name: 'Connected project files' });
   await files.getByLabel('Find connected file').fill('q3 review');
   const deck = files.getByRole('button', { name: /q3-review\.pdf/ }).first();
-  await expect(deck).toContainText('read by Hollow · PDF');
+  await expect(deck).toContainText('read by Burrow · PDF');
   await deck.click();
   const reader = page.getByRole('region', { name: 'Connected file reader' });
   await expect(reader).toContainText(/q3-review\.pdf · read only/);

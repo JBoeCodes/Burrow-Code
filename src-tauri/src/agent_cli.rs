@@ -1,7 +1,7 @@
 //! Agent CLI versions and updates (Settings, Accounts, Agent
 //! updates; the `agents.update_cli` app action).
 //!
-//! For each agent CLI Hollow finds where it was installed from, and
+//! For each agent CLI Burrow finds where it was installed from, and
 //! updates it only with that install method's own updater:
 //!
 //! | Install | Latest version from | Update | Previous version |
@@ -14,14 +14,14 @@
 //!
 //! Each agent has an Updates choice: Automatic (the default), Ask first or
 //! Off. The worker ([`start_worker`]) checks about daily; Automatic updates
-//! only while no Hollow run uses that agent (runs register in
+//! only while no Burrow run uses that agent (runs register in
 //! [`note_run`]), and while one updates new runs of it are refused with a
 //! plain message ([`blocked`]). After an update it re-reads `--version` and
 //! the model list, and reports a failure plainly with the previous version
 //! offered where the install method can reinstall it.
 //!
 //! Every command runs under process-group supervision with a bound, in the
-//! system temp folder, with Hollow's tool PATH. Output shown to the person
+//! system temp folder, with Burrow's tool PATH. Output shown to the person
 //! is one ANSI-stripped line with anything token-shaped removed.
 use crate::agent::AgentKind;
 use once_cell::sync::Lazy;
@@ -44,7 +44,7 @@ const CHECK_EVERY: chrono::Duration = chrono::Duration::hours(20);
 const STARTING_GRACE: Duration = Duration::from_secs(120);
 const CLAUDE_RELEASES: &str = "https://downloads.claude.ai/claude-code-releases";
 
-/// When Hollow updates an agent's CLI.
+/// When Burrow updates an agent's CLI.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Policy {
@@ -94,7 +94,7 @@ pub struct AgentCliStatus {
     pub can_update: bool,
     /// False when the updater can't check without updating (Antigravity).
     pub can_check: bool,
-    /// The version before Hollow's last update or restore.
+    /// The version before Burrow's last update or restore.
     pub previous_version: Option<String>,
     /// Whether the install method can reinstall `previous_version`.
     pub can_restore: bool,
@@ -106,12 +106,12 @@ pub struct AgentCliStatus {
     pub last_checked: Option<String>,
     /// idle | checking | updating | waiting (queued until no run uses it).
     pub state: String,
-    /// Hollow runs using this agent now.
+    /// Burrow runs using this agent now.
     pub in_use: u32,
     pub message: Option<String>,
     /// success | warning | danger.
     pub tone: Option<String>,
-    /// Repo ideas 2026-10-27 #9: why the installed version is on Hollow's
+    /// Repo ideas 2026-10-27 #9: why the installed version is on Burrow's
     /// list of versions known to break it ([`known_bad`]), or None.
     pub known_bad: Option<String>,
     /// Why the latest version (at the last check) is on that list, or None:
@@ -119,7 +119,7 @@ pub struct AgentCliStatus {
     pub latest_known_bad: Option<String>,
 }
 
-// ── Versions known to break Hollow ───────────────────────────────────────
+// ── Versions known to break Burrow ───────────────────────────────────────
 
 /// One entry of `agent_cli_known_bad.json`.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -134,8 +134,8 @@ struct KnownBadList {
     versions: Vec<KnownBad>,
 }
 
-/// Repo ideas 2026-10-27 #9: CLI versions known to break Hollow, each with a
-/// reason, shipped inside Hollow (nothing is fetched). Warn, never block.
+/// Repo ideas 2026-10-27 #9: CLI versions known to break Burrow, each with a
+/// reason, shipped inside Burrow (nothing is fetched). Warn, never block.
 static KNOWN_BAD: Lazy<Vec<KnownBad>> = Lazy::new(|| {
     // A malformed list can't ship: `the_known_bad_list_ships_valid` fails.
     parse_known_bad(include_str!("agent_cli_known_bad.json")).unwrap_or_default()
@@ -149,7 +149,7 @@ fn parse_known_bad(json: &str) -> Result<Vec<KnownBad>, String> {
         // An alias or another case (`agy`, `Codex`) names the agent too, so
         // it is kept as the agent's own name, which matching compares.
         let Some(kind) = AgentKind::from_opt(&entry.agent) else {
-            return Err(format!("{:?} is not an agent Hollow runs", entry.agent));
+            return Err(format!("{:?} is not an agent Burrow runs", entry.agent));
         };
         entry.agent = kind.as_str().to_string();
         let version = entry.version.trim();
@@ -167,7 +167,7 @@ fn parse_known_bad(json: &str) -> Result<Vec<KnownBad>, String> {
     Ok(list.versions)
 }
 
-/// Why `version` of `kind` is known to break Hollow, or None.
+/// Why `version` of `kind` is known to break Burrow, or None.
 pub(crate) fn known_bad(kind: AgentKind, version: &str) -> Option<String> {
     known_bad_in(&KNOWN_BAD, kind, version)
 }
@@ -245,7 +245,7 @@ fn method_label(kind: AgentKind, method: &Method) -> String {
         Method::Homebrew { cask: true, .. } => "Homebrew (cask)".into(),
         Method::Homebrew { .. } => "Homebrew".into(),
         Method::Own => format!("{}'s updater", kind.label()),
-        Method::Unknown => "an install Hollow can't update".into(),
+        Method::Unknown => "an install Burrow can't update".into(),
     }
 }
 
@@ -260,7 +260,7 @@ fn can_check(kind: AgentKind, method: &Method) -> bool {
 }
 
 /// The argv that updates the CLI. npm takes `@latest` (its own newest, never
-/// an older version Hollow saw at its last check).
+/// an older version Burrow saw at its last check).
 fn update_argv(binary: &Path, method: &Method) -> Option<Vec<String>> {
     let bin = binary.to_string_lossy().into_owned();
     Some(match method {
@@ -473,7 +473,7 @@ struct AgentState {
     /// Update asked for while runs used it; the worker does it once free.
     pending: bool,
     /// The latest version known when that Update was asked for. A waiting
-    /// Update installs a version on Hollow's known-bad list only if it is
+    /// Update installs a version on Burrow's known-bad list only if it is
     /// this one, which the person was warned about (repo ideas 10-27 #9).
     pending_for: Option<String>,
     /// The latest version an "update ready" notice was posted for.
@@ -543,7 +543,7 @@ fn change<T>(f: impl FnOnce(&mut Saved) -> T) -> Result<T, String> {
     let _lock = FILE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let mut saved = load();
     let out = f(&mut saved);
-    let path = saved_path().ok_or("Hollow's app-data folder is unavailable.")?;
+    let path = saved_path().ok_or("Burrow's app-data folder is unavailable.")?;
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
@@ -566,7 +566,7 @@ pub fn policy(kind: AgentKind) -> Policy {
 
 pub fn set_policy(agent: &str, value: &str) -> Result<String, String> {
     let kind = AgentKind::from_opt(agent)
-        .ok_or_else(|| format!("{agent} is not an agent Hollow runs."))?;
+        .ok_or_else(|| format!("{agent} is not an agent Burrow runs."))?;
     let policy = Policy::parse(value).ok_or("Updates are automatic, ask or off.")?;
     change(|s| {
         s.policies.insert(kind.as_str().into(), policy);
@@ -591,7 +591,7 @@ fn count_runs(
     runs.values().filter(|(k, _)| *k == kind).count() as u32
 }
 
-/// Hollow runs using `kind` now: tagged agent processes still alive, and
+/// Burrow runs using `kind` now: tagged agent processes still alive, and
 /// chat turns in flight.
 pub fn runs_using(kind: AgentKind) -> u32 {
     let live = crate::process_group::orphans::global()
@@ -952,12 +952,12 @@ fn script_at(words: &[&str]) -> Option<Script> {
     })
 }
 
-/// Everything using this CLI now: Hollow runs, or any process running from
-/// its install (teammate CLIs inside `hollow team-mcp`, Terminal sessions:
+/// Everything using this CLI now: Burrow runs, or any process running from
+/// its install (teammate CLIs inside `burrow team-mcp`, Terminal sessions:
 /// each process's program, by path or by the bare name it was typed as,
 /// and, for `node …` wrappers, its script; see [`count_in`]). A missing
 /// listing counts as one. Claude Code's native install counts
-/// Hollow runs only: a new version installs beside running ones, so a
+/// Burrow runs only: a new version installs beside running ones, so a
 /// long-lived Terminal or bot session mustn't hold every update back.
 fn in_use_from(kind: AgentKind, binary: &Path, method: &Method, listing: Option<&str>) -> u32 {
     let runs = runs_using(kind);
@@ -985,8 +985,8 @@ async fn in_use(kind: AgentKind, binary: &Path, method: &Method) -> u32 {
     in_use_from(kind, binary, method, listing.as_deref())
 }
 
-/// While an update runs, a file in app data tells other Hollow processes
-/// (`hollow team-mcp`, where teammates start) to refuse new runs of it.
+/// While an update runs, a file in app data tells other Burrow processes
+/// (`burrow team-mcp`, where teammates start) to refuse new runs of it.
 fn marker(kind: AgentKind) -> Option<PathBuf> {
     crate::agent_settings::app_data_dir()
         .ok()
@@ -1368,7 +1368,7 @@ async fn replace(
         })?,
         None => update_argv(&binary, &method).ok_or_else(|| {
             format!(
-                "Hollow can't update {} installed this way. Update it the way you installed it.",
+                "Burrow can't update {} installed this way. Update it the way you installed it.",
                 kind.label()
             )
         })?,
@@ -1494,13 +1494,13 @@ async fn replace(
     }))
 }
 
-/// Codex's tool-free helpers run only on versions Hollow verified
+/// Codex's tool-free helpers run only on versions Burrow verified
 /// (`codex_probe::VERIFIED`); a new one turns them off until it is.
 fn helper_note(kind: AgentKind, version: &str) -> Option<String> {
     let label = format!("codex-cli {version}");
     (kind == AgentKind::Codex && !crate::codex_probe::VERIFIED.contains(&label.as_str())).then(|| {
         format!(
-            "Codex's tool-free helpers (text assistance and extraction on Codex) stay off on {version} until Hollow verifies that version; chats and workflows are unaffected."
+            "Codex's tool-free helpers (text assistance and extraction on Codex) stay off on {version} until Burrow verifies that version; chats and workflows are unaffected."
         )
     })
 }
@@ -1751,7 +1751,7 @@ pub async fn update(agent: &str, now: bool) -> Result<AgentCliStatus, String> {
         return Err(crate::instance::REVIEW_AGENT_CLI_REFUSAL.into());
     }
     let kind = AgentKind::from_opt(agent)
-        .ok_or_else(|| format!("{agent} is not an agent Hollow runs."))?;
+        .ok_or_else(|| format!("{agent} is not an agent Burrow runs."))?;
     let (binary, method) =
         locate(kind).ok_or_else(|| format!("{} isn't installed.", kind.label()))?;
     let beside = now && method == Method::ClaudeNative;
@@ -1763,13 +1763,13 @@ pub async fn update(agent: &str, now: bool) -> Result<AgentCliStatus, String> {
     Ok(status_one(kind).await)
 }
 
-/// Reinstall the version before Hollow's last update or restore.
+/// Reinstall the version before Burrow's last update or restore.
 pub async fn restore(agent: &str) -> Result<AgentCliStatus, String> {
     if !crate::instance::may_change_shared_setup() {
         return Err(crate::instance::REVIEW_AGENT_CLI_REFUSAL.into());
     }
     let kind = AgentKind::from_opt(agent)
-        .ok_or_else(|| format!("{agent} is not an agent Hollow runs."))?;
+        .ok_or_else(|| format!("{agent} is not an agent Burrow runs."))?;
     let (binary, method) =
         locate(kind).ok_or_else(|| format!("{} isn't installed.", kind.label()))?;
     let previous = load()
@@ -1792,7 +1792,7 @@ pub async fn restore(agent: &str) -> Result<AgentCliStatus, String> {
 /// Cancel an update waiting for runs to finish.
 pub fn cancel_pending(agent: &str) -> Result<(), String> {
     let kind = AgentKind::from_opt(agent)
-        .ok_or_else(|| format!("{agent} is not an agent Hollow runs."))?;
+        .ok_or_else(|| format!("{agent} is not an agent Burrow runs."))?;
     change_agent(kind, |s| s.pending = false);
     Ok(())
 }
@@ -1800,7 +1800,7 @@ pub fn cancel_pending(agent: &str) -> Result<(), String> {
 /// The `agents.update_cli` confirm card's line (sync: saved state only).
 pub fn card_line(agent: &str, now: bool) -> Result<String, String> {
     let kind = AgentKind::from_opt(agent)
-        .ok_or_else(|| format!("{agent} is not an agent Hollow runs. Nothing changed."))?;
+        .ok_or_else(|| format!("{agent} is not an agent Burrow runs. Nothing changed."))?;
     let (binary, method) = locate(kind)
         .ok_or_else(|| format!("{} isn't installed. Nothing changed.", kind.label()))?;
     let latest = load()
@@ -1809,24 +1809,24 @@ pub fn card_line(agent: &str, now: bool) -> Result<String, String> {
         .and_then(|s| s.latest.clone());
     let argv = update_argv(&binary, &method).ok_or_else(|| {
         format!(
-            "Hollow can't update {} installed this way. Nothing changed.",
+            "Burrow can't update {} installed this way. Nothing changed.",
             kind.label()
         )
     })?;
     let when = if now && method == Method::ClaudeNative {
         "Now, beside any running chats (each keeps the version it started with)."
     } else {
-        "If a run is using it, Hollow waits for it to finish."
+        "If a run is using it, Burrow waits for it to finish."
     };
     // Warn, never block: the latest version, and the one installed now (as
     // the version cache knows it; no process runs for a card), when either
-    // is on Hollow's known-bad list.
+    // is on Burrow's known-bad list.
     let mut warning = latest
         .as_deref()
         .and_then(|l| known_bad(kind, l).map(|why| (l.to_string(), why)))
         .map(|(l, why)| {
             format!(
-                " Warning: {} {l} is on Hollow's list of versions known to break it: {why}",
+                " Warning: {} {l} is on Burrow's list of versions known to break it: {why}",
                 kind.label()
             )
         })
@@ -1884,7 +1884,7 @@ async fn tick() {
         // updater once a day instead.
         let blind = !status.can_check && status.can_update && checking_due;
         let skipped = state.skips(status.latest.as_deref(), chrono::Utc::now());
-        // A latest version known to break Hollow is never installed by
+        // A latest version known to break Burrow is never installed by
         // Automatic; the row says why and Update still installs it. A waiting
         // Update installs it only if it is the version the person saw when
         // they asked; one that became listed since waits for them again.
@@ -1907,7 +1907,7 @@ async fn tick() {
                 s.pending = false;
                 s.pending_for = None;
                 s.message = Some(format!(
-                    "{} {latest} came out while the update waited, and it is known to break Hollow. Update again to install it anyway.",
+                    "{} {latest} came out while the update waited, and it is known to break Burrow. Update again to install it anyway.",
                     kind.label()
                 ));
                 s.tone = Some("warning".into());
@@ -1964,7 +1964,7 @@ pub fn start_worker() {
 mod tests {
     use super::*;
 
-    /// Repo ideas 2026-10-27 #9: the list Hollow ships parses, and every
+    /// Repo ideas 2026-10-27 #9: the list Burrow ships parses, and every
     /// entry names an agent, an exact version and a reason.
     #[test]
     fn the_known_bad_list_ships_valid() {
@@ -2156,7 +2156,7 @@ mod tests {
             update_argv(bin, &Method::ClaudeNative).unwrap(),
             ["/x/claude", "update"]
         );
-        // npm's own newest, never a version Hollow saw earlier.
+        // npm's own newest, never a version Burrow saw earlier.
         assert_eq!(
             update_argv(bin, &npm).unwrap(),
             ["/p/bin/npm", "install", "-g", "@openai/codex@latest"]
@@ -2657,7 +2657,7 @@ mod tests {
             blocked(AgentKind::Grok).is_none(),
             "a check doesn't block runs"
         );
-        // Another Hollow process sees an update by its marker.
+        // Another Burrow process sees an update by its marker.
         let path = marker(AgentKind::Codex).unwrap();
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, b"").unwrap();

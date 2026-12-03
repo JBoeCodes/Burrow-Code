@@ -22,7 +22,7 @@ below has the same name there.
 
 ### Usage ledger (Paperclip PR 6)
 
-P1-31: cost-chip estimates name their source: Claude Code, Hollow's saved
+P1-31: cost-chip estimates name their source: Claude Code, Burrow's saved
 model price for Codex, or the other agent. The usage popover clears account
 and plan data on open/provider change and discards replies from earlier reads.
 The agent descriptor's reportsContext capability controls the empty context
@@ -33,7 +33,7 @@ whole percentages from 10 upward, one decimal below 10 when fractional;
 overage remains visible and meter values retain the reported precision.
 
 Self-hosted models (Q8, 2026-11-03): a Claude run whose credential is a
-Hollow run key (`self_hosted::is_run_key` on `ANTHROPIC_AUTH_TOKEN`) is
+Burrow run key (`self_hosted::is_run_key` on `ANTHROPIC_AUTH_TOKEN`) is
 `Billing::SelfHosted` (`"self-hosted"`), from `usage::classify`. Its row keeps
 the tokens under the served model id (Qwen: `qwen3.8-27b`) and never a price:
 `cost_status` is `unpriced` and `cost_usd` null, so Claude Code's own estimate
@@ -161,12 +161,12 @@ that kind saves (Value this month) are a different number.
 shows a check's failure, e.g. `npx vitest run | tail` printing
 `Tests  2 failed`: `step_spine` marks its checkpoint `checkFailed` from the
 `checkScopes` (runner ids or kinds) it noted at start, and it is signed `check-failed` /
-`failed check from <head>`; OF16), failed or refused Hollow app actions (`.app-actions.jsonl` +
+`failed check from <head>`; OF16), failed or refused Burrow app actions (`.app-actions.jsonl` +
 `.1.jsonl`; never a `denied` card, which is the person's decision; a
 `timed_out` card counts) and the person's explicit `notUseful` votes
 (`turn_feedback`; corrections in chat count only through the vote). The
 reply row's Not useful writes one again since overnight 11-12 (C2).
-`without_noise` drops what isn't Hollow's wall:
+`without_noise` drops what isn't Burrow's wall:
 - a shell step (`Bash` for Claude and Codex, Grok's `run_terminal_command`)
   that failed with no output (`Exit code N` alone; Codex's `Exit code N (no
   output)` since OF18, or `failed with no output` on its older steps, whose
@@ -174,7 +174,7 @@ reply row's Not useful writes one again since overnight 11-12 (C2).
   code and command head (below); when the step's checkpoint doesn't name the
   command it loses its `Exit code N` line, so it is grouped by what the
   command said.
-- a failed `hollow_app` tool step that the action log already records for the
+- a failed `burrow_app` tool step that the action log already records for the
   same run and message, or that only carried back the person's Deny
   (`denied_keys`).
 
@@ -235,7 +235,7 @@ actions (`mode_contract::app_cards`; fixture regenerated).
 Chat's reply menu → Show run record, workspace Activity → a run, and
 Automations → an automation share ExecutionReceipt's lazy What happened head
 and its Run record disclosure. Changed, Checks, Outside its files and Not
-visible to Hollow use the same normalized facts. Automations keeps cost and
+visible to Burrow use the same normalized facts. Automations keeps cost and
 guarded retry from its own model, with paths listed once in the disclosure;
 its result preview remains separate. The head and disclosure share the newest
 run's matching wire; a newest run without a receipt never borrows an older
@@ -295,7 +295,7 @@ one, a heuristic: parallel tool calls can mis-nest) and `write` (`Write`,
 `Edit`, `MultiEdit`, `NotebookEdit`, Codex `file_change`). A write step's
 named files are stored in History's object store via
 `automated_history::store_step_object`, pinned in
-`.hollow-history/step-pins/<run>.txt` (retention counts pins of retained runs
+`.burrow-history/step-pins/<run>.txt` (retention counts pins of retained runs
 as references and sweeps the rest; only a live run pins). A `running` step of
 a turn no longer live reads `interrupted`. Checkpoint per step: tool, input,
 result (≤300 chars), status, and `resultBytes`, the full result's UTF-8 size
@@ -341,7 +341,7 @@ agent/model pairs, any installed agent alike, **one at a time**, each as an
 ordinary `plan`-mode chat (no writes) whose cwd is a text-only scratch copy of the workspace in
 `<support>/Bakeoffs/<vault>/<id>/<opaque>/` (no `sessions/`, dotfiles or
 symlinks; ≤2 MB a file, 50 MB in all; removed when the variant ends). That
-folder runs bare (`mcp_attach::bare_scratch`, overnight S7): no Hollow tools
+folder runs bare (`mcp_attach::bare_scratch`, overnight S7): no Burrow tools
 or connectors, no retrieval, recall, operator profile or skill index, a
 vault-free brief, no learning.
 Estimates: 60k in + 8k out at list price from `usage_prices` (errs high);
@@ -367,7 +367,7 @@ self-hosted entry's model id, `self-hosted:<entry>`, on the agent its API
 style rides (`self_hosted::harness`, Q9's one helper that says which: Claude
 for `anthropic`, Codex for `openai`). `bakeoff::self_hosted_entry` checks it at the start (`plan`,
 so the card and `bakeoff.start` both refuse with a plain reason and "Nothing
-started.": no such entry, switched off, an API style Hollow can't run, a
+started.": no such entry, switched off, an API style Burrow can't run, a
 mismatched agent ("Qwen3.8 27B runs on Claude, not Codex: pair it with
 claude"), an entry that fails `self_hosted_registry::normalize`, or a list
 that can't be read) and again when its turn comes (`step`, through
@@ -445,7 +445,7 @@ own override. **Accepted (G4, 2026-11-10):** a Result the person accepted,
 or the tracker issue the run is tied to (`work_links`, X1) is Done (state
 kind `completed`) with `completedAt` after the run's turn started; once per
 run either way. Done before the run, reopened since, or mirrored before
-Hollow read `completedAt` (it fills at the issue's next sync) counts nothing.
+Burrow read `completedAt` (it fills at the issue's next sync) counts nothing.
 Until a month has an accepted run, hours saved are **hidden**: the summary's
 `hoursSaved` (`shown`, `acceptedRuns`, `byIssueDone`, `byAcceptedResult`,
 `hoursEstimate`, `basis`) says `shown: false`, Settings leaves out the line
@@ -538,7 +538,7 @@ one (unticked ones stay offered; the footer names every skip and its reason)
 exactly the Continue text as the composer would: its native session,
 agent, the run's requested model, folder and last mode, plus the chat's own
 Canvases choice, its own Ultracode switch (each conversation's since
-P1-10, kept under its session key) and its own effort (`hollow.effort.<key>`,
+P1-10, kept under its session key) and its own effort (`burrow.effort.<key>`,
 checked against `effort::LEVELS` and applied ahead of a fixed level and
 Automatic, as a composer send is; an unknown level refuses that chat), which the webview passes per chat
 (`list_interrupted_chats` and `resume_interrupted_chats`, both user-only: no
@@ -547,7 +547,7 @@ skips the item, doesn't report an offered chat as a failed run, and its
 `sessions.send` refuses one (S5). Offered across launches from recent recovery rows, the person's turns
 (never unattended ones, nor an agent-started chat at depth ≥ 1: the queue row
 keeps `{"unattended":true}` or `{"appDepth":n}` through its terminal write for
-this, and an automation's chat turn also its `auto-` `clientTurnId`; nor one in Hollow's scratch folders, `mcp_attach::bare_scratch`; S5; the
+this, and an automation's chat turn also its `auto-` `clientTurnId`; nor one in Burrow's scratch folders, `mcp_attach::bare_scratch`; S5; the
 card lists the agent-started and unattended ones apart with Open only,
 `restart_resume::listed` with `agentStarted`, and `resume` refuses one in
 words, P1-40), the
@@ -555,14 +555,14 @@ conversation's last turn, seen working within
 24 h, not archived, with a native session and an existing folder; a turn that
 never started goes back to the composer instead. A second restart preserves an
 unanswered offer while those eligibility checks still hold. The same loop handles R1 account failover.
-Every turn's message carries a `<hollow-clock>` line (`chat::clock_line`,
+Every turn's message carries a `<burrow-clock>` line (`chat::clock_line`,
 overnight A2: the local time the turn started, with its UTC offset; after the
 workspace envelope and recall, a `clock` budget ask and manifest layer, and
 stripped from discovered-session previews); it is in the message, never the
 appended prompt, which Claude caches. The appended
 prompt's fixed tail is the next-message guidance, `chat::BACKGROUND_GUIDANCE`
 (overnight A3: background work ends with the turn; ScheduleWakeup/CronCreate
-never resume a Hollow chat, `sessions.wake_me` can, where offered; S5) and the
+never resume a Burrow chat, `sessions.wake_me` can, where offered; S5) and the
 scratch guidance. A receipt says when a
 run ended mid-work (`evidence::ended_mid_work`, chats and workflows): a
 `background` failure row when the CLI reported a background task `stopped`
@@ -570,19 +570,19 @@ after its `result` and the attempt exited on its own (Claude Code's
 `task_notification`; `evidence::CutTasks`), or, for a CLI that reports none,
 when it used `run_in_background` and processes (not zombies) were still alive
 0.5 s after it exited on its own (`process_group::Driven::left_running`,
-`Timings::linger`, agent runs only; Hollow ends them); and a `wakeup` row for
+`Timings::linger`, agent runs only; Burrow ends them); and a `wakeup` row for
 an answered, successful `ScheduleWakeup` / `CronCreate`. A check started with `run_in_background` scores `unknown`,
 never `passed`. Failure rows don't change the receipt's headline state. Every turn's
 appended prompt also asks for a suggested next message (`next_step.rs`, whose
-`strip` also drops an ask-canvas's `hollow-canvas-answer` block from vault
+`strip` also drops an ask-canvas's `burrow-canvas-answer` block from vault
 session records, the learning job's prompt and `recent_asks`).
 
 ### Per-run scratch space (Paperclip PR 15a)
 
 Each run gets its own scratch folder (`scratch.rs`): the child's
-`TMPDIR`/`TEMP`/`TMP` and `$HOLLOW_SCRATCH_DIR`, so downloads and throwaway
-files stay out of the vault and the run's diff. Inside a Hollow turn your own
-`TMPDIR` is such a folder (`/private/tmp/hollow-run-…`). A chat turn's
+`TMPDIR`/`TEMP`/`TMP` and `$BURROW_SCRATCH_DIR`, so downloads and throwaway
+files stay out of the vault and the run's diff. Inside a Burrow turn your own
+`TMPDIR` is such a folder (`/private/tmp/burrow-run-…`). A chat turn's
 folder is named for its conversation; when the turn ends or is stopped it is
 set aside as `.kept-<pid>-<nanos>-<folder>` beside it for six hours (at most
 three per conversation, newest kept; one holding only its marker goes at
@@ -596,7 +596,7 @@ and a progress phase. Every agent has a **no-output watchdog** (default 30
 minutes, 1-1440 per agent in Settings → Models, Off = `null`) and an
 optional per-run **deadline** (`agent_settings::run_limits`). A stall ends the
 run as `Ended::Stalled` and a deadline as `Ended::TimedOut`, both through the
-process-tree settle. A pending Hollow card is not silence.
+process-tree settle. A pending Burrow card is not silence.
 
 ### Phase timings (Paperclip PR 15c)
 

@@ -15,7 +15,7 @@ const read = path => readFileSync(join(root, path), 'utf8');
 
 test('a tilde segment or a relative path is refused; absolute and unset pass', () => {
   for (const bad of [
-    '~/Library/Caches/hollow-app-a1-target',
+    '~/Library/Caches/burrow-app-a1-target',
     '~',
     '~dev/target',
     '/Users/dev/w/src-tauri/~/Library/Caches/t',
@@ -30,7 +30,7 @@ test('a tilde segment or a relative path is refused; absolute and unset pass', (
   for (const good of [
     undefined,
     '',
-    '/Users/dev/Library/Caches/hollow-overnight-a',
+    '/Users/dev/Library/Caches/burrow-overnight-a',
     '/Users/dev/Library/Mobile Documents/com~apple~CloudDocs/t',
     '/tmp/a~b',
   ]) {
@@ -48,12 +48,12 @@ test('the command exits 1 with the reason for a bad value and 0 otherwise', () =
   const bad = run('~/Library/Caches/x');
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /check-cargo-target: CARGO_TARGET_DIR is "~\/Library\/Caches\/x"/);
-  assert.equal(run('/tmp/hollow-target').status, 0);
+  assert.equal(run('/tmp/burrow-target').status, 0);
   assert.equal(run(undefined).status, 0);
 });
 
 test('the command still checks when called through a symlink', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'hollow-cargo-target-'));
+  const dir = mkdtempSync(join(tmpdir(), 'burrow-cargo-target-'));
   try {
     const link = join(dir, 'check.mjs');
     symlinkSync(join(root, 'scripts', 'check-cargo-target.mjs'), link);

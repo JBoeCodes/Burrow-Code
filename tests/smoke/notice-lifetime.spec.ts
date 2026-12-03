@@ -6,8 +6,8 @@ test('a full notice shelf leaves navigation clear and scrolls to keyboard action
   await page.setViewportSize({ width: 720, height: 480 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => {
-    localStorage.setItem('hollow.studio.textScale', '125');
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(['notices']));
+    localStorage.setItem('burrow.studio.textScale', '125');
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(['notices']));
     const at = new Date().toISOString(), cwd = '/Users/fixture/vault/workspaces/notices';
     localStorage.setItem('mockWorkspaces', JSON.stringify([{ id: 'notices', title: 'Notice fixture', cwd, status: 'active', path: 'workspaces/notices', modified: at }]));
   });
@@ -49,7 +49,7 @@ test('a full notice shelf leaves navigation clear and scrolls to keyboard action
 
 test('a successful install with an unverified running app remains an alert', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('mockSelfInstallResult', JSON.stringify({
-    id: 'warning-fixture', ok: true, state: 'installed', branch: 'main', commit: 'abc1234', message: 'Running app is still old1234', log: '/Users/fixture/Library/Logs/Hollow/fixture.log',
+    id: 'warning-fixture', ok: true, state: 'installed', branch: 'main', commit: 'abc1234', message: 'Running app is still old1234', log: '/Users/fixture/Library/Logs/Burrow/fixture.log',
   })));
   await page.goto('/?mock=1&demo=studio');
   await expect(page.locator('.studio-home')).toBeVisible();
@@ -81,7 +81,7 @@ test('keyboard focus stops a notification countdown', async ({ page }) => {
 
 test('failed install is a sticky alert in the stack with a mocked Reveal log', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('mockSelfInstallResult', JSON.stringify({
-    id: 'notice-fixture', ok: false, state: 'failed', branch: 'main', commit: 'abc1234', message: 'Fixture failure', log: '/Users/fixture/Library/Logs/Hollow/fixture.log',
+    id: 'notice-fixture', ok: false, state: 'failed', branch: 'main', commit: 'abc1234', message: 'Fixture failure', log: '/Users/fixture/Library/Logs/Burrow/fixture.log',
   })));
   await page.goto('/?mock=1&demo=studio');
   await expect(page.locator('.studio-home')).toBeVisible();
@@ -99,7 +99,7 @@ test('failed install is a sticky alert in the stack with a mocked Reveal log', a
     };
   });
   await notice.getByRole('button', { name: 'Reveal log', exact: true }).click();
-  await expect(page.locator('body')).toHaveAttribute('data-reveal-log', JSON.stringify({ path: '/Users/fixture/Library/Logs/Hollow/fixture.log', reveal: true }));
+  await expect(page.locator('body')).toHaveAttribute('data-reveal-log', JSON.stringify({ path: '/Users/fixture/Library/Logs/Burrow/fixture.log', reveal: true }));
   await expect(notice).toBeVisible();
   await notice.getByRole('button', { name: 'Dismiss', exact: true }).click();
   await expect(notice).toHaveCount(0);

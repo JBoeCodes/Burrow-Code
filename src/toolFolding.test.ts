@@ -23,7 +23,7 @@ describe('toolFamily', () => {
     expect(toolFamily('Bash')).toBe('shell');
     expect(toolFamily('web_search')).toBe('web');
     expect(toolFamily('TodoWrite')).toBe('todo');
-    expect(toolFamily('mcp__hollow_vault__search_vault')).toBe('mcp:hollow_vault');
+    expect(toolFamily('mcp__burrow_vault__search_vault')).toBe('mcp:burrow_vault');
     expect(toolFamily('file_change')).toBe('file_change');
   });
 });
@@ -51,16 +51,16 @@ describe('foldTools', () => {
 
   it('never folds a call carrying an approval, and splits the run around it', () => {
     const tools = [
-      t('mcp__hollow_computer__quit_app', 'q1'),
-      t('mcp__hollow_computer__quit_app', 'q2', { approval: 'pending' }),
-      t('mcp__hollow_computer__quit_app', 'q3'),
-      t('mcp__hollow_computer__quit_app', 'q4'),
+      t('mcp__burrow_computer__quit_app', 'q1'),
+      t('mcp__burrow_computer__quit_app', 'q2', { approval: 'pending' }),
+      t('mcp__burrow_computer__quit_app', 'q3'),
+      t('mcp__burrow_computer__quit_app', 'q4'),
     ];
     const items = foldTools(tools);
     expect(items.map(i => i.kind)).toEqual(['single', 'single', 'single', 'single']);
     expect(items[1]).toMatchObject({ kind: 'single', index: 1 });
 
-    const longer = foldTools([...tools, t('mcp__hollow_computer__quit_app', 'q5')]);
+    const longer = foldTools([...tools, t('mcp__burrow_computer__quit_app', 'q5')]);
     // q3..q5 is a run of three after the approval split.
     expect(longer.map(i => i.kind)).toEqual(['single', 'single', 'group']);
     expect(longer[2]).toMatchObject({ kind: 'group', start: 2 });
@@ -68,13 +68,13 @@ describe('foldTools', () => {
 
   it('folds three calls to one MCP server', () => {
     const items = foldTools([
-      t('mcp__hollow_vault__search_vault', 'v1'),
-      t('mcp__hollow_vault__search_vault', 'v2'),
-      t('mcp__hollow_vault__search_vault', 'v3'),
+      t('mcp__burrow_vault__search_vault', 'v1'),
+      t('mcp__burrow_vault__search_vault', 'v2'),
+      t('mcp__burrow_vault__search_vault', 'v3'),
     ]);
     expect(items).toHaveLength(1);
     expect(items[0].kind).toBe('group');
-    expect(groupLabel('mcp:hollow_vault', 3)).toBe('3 vault calls');
+    expect(groupLabel('mcp:burrow_vault', 3)).toBe('3 vault calls');
   });
 
   it('keys id-less calls by position, never colliding', () => {

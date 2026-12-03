@@ -1,6 +1,6 @@
 //! Codex's native MCP inventory (agent effectiveness F8, wave 3 · lane O3).
 //!
-//! Before Hollow starts Codex it asks the installed CLI which MCP servers
+//! Before Burrow starts Codex it asks the installed CLI which MCP servers
 //! the user configured (`codex --disable apps --disable plugins --disable
 //! remote_plugin mcp list --json`), so the run's command can switch every
 //! one of them off (`agent::build_with_codex_servers`): Codex deep-merges
@@ -30,7 +30,7 @@
 //! never kept (the run fails closed, and the next one asks again).
 //! **Permissions are never cached**: the entry is the names alone, and each
 //! run builds its own overrides and approvals for its own mode. The cache
-//! lives in process memory: a restart, or the `hollow team-mcp` process
+//! lives in process memory: a restart, or the `burrow team-mcp` process
 //! (its own process), starts empty.
 use crate::agent::{ProcessScope, RunSpec};
 use crate::process_group;
@@ -306,7 +306,7 @@ pub(crate) fn installed(spec: &RunSpec) -> Listing {
                     )
                     .unwrap_or_else(|| {
                         format!(
-                            "The self-hosted model {} has no Codex home in Hollow's app data, so the run didn't start.",
+                            "The self-hosted model {} has no Codex home in Burrow's app data, so the run didn't start.",
                             target.name
                         )
                     })),
@@ -353,7 +353,7 @@ pub(crate) fn list(cli: &Cli, spec: &RunSpec) -> Result<Vec<String>, String> {
     // `codex` is a node wrapper whose native binary shares the wrapper's
     // group, so killing only the wrapper on timeout would orphan the native
     // listing and leave it holding the pipe. A GUI-owned run therefore gives
-    // the probe its own group and ends that whole group. Inside `hollow
+    // the probe its own group and ends that whole group. Inside `burrow
     // team-mcp` (an inherited scope) no group may be created, so there only
     // the bounded read below keeps a leftover from wedging the caller.
     let isolated = spec.process_scope == ProcessScope::GuiOwned;
@@ -509,7 +509,7 @@ mod tests {
 
     fn setup(names: &[&str]) -> Setup {
         let dir = tempfile::Builder::new()
-            .prefix("hollow-codex-inventory-")
+            .prefix("burrow-codex-inventory-")
             .tempdir()
             .unwrap();
         let root = dir.path().canonicalize().unwrap();

@@ -17,15 +17,15 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const noise = n => Array.from({ length: n }, (_, i) => (i % 50 === 0 ? '[chat limits] Error: render failed' : ` ✓ src/part${i}.test.ts (4 tests) ${i % 9}ms`)).join('\n');
 
 const PASSING = [
-  '> hollow@0.5.15 gate:frontend',
+  '> burrow@0.5.15 gate:frontend',
   noise(3000),
   ' Test Files  412 passed (412)',
   '      Tests  6790 passed (6790)',
   'ℹ tests 1020',
   'ℹ pass 1020',
   'ℹ fail 0',
-  '> hollow@0.5.15 gate:rust',
-  '   Compiling hollow v0.5.15 (/x/src-tauri)',
+  '> burrow@0.5.15 gate:rust',
+  '   Compiling burrow v0.5.15 (/x/src-tauri)',
   '    Finished `dev` profile [unoptimized] target(s) in 1m 02s',
   '    Finished `test` profile [unoptimized] target(s) in 2m 10s',
   'test result: ok. 6804 passed; 0 failed; 58 ignored; 0 measured; 0 filtered out; finished in 120.5s',
@@ -33,7 +33,7 @@ const PASSING = [
 ].join('\n');
 
 const FAILING = [
-  '> hollow@0.5.15 gate:frontend',
+  '> burrow@0.5.15 gate:frontend',
   noise(2000),
   ' FAIL  src/skillCatalog.test.ts > lintBadge > labels the score',
   'AssertionError: expected "Lint 80" to be "Lint 85"',
@@ -43,9 +43,9 @@ const FAILING = [
   ' FAIL  src/capabilityDoctor.test.ts > context > flags drift',
   ' Test Files  2 failed | 410 passed (412)',
   '      Tests  2 failed | 6788 passed (6790)',
-  '> hollow@0.5.15 gate:rust',
-  'Diff in /Users/runner/hollow-remote/work/x/src-tauri/src/context_layers.rs:1377:',
-  'Diff in /Users/runner/hollow-remote/work/x/src-tauri/src/skill_lint.rs:12:',
+  '> burrow@0.5.15 gate:rust',
+  'Diff in /Users/runner/burrow-remote/work/x/src-tauri/src/context_layers.rs:1377:',
+  'Diff in /Users/runner/burrow-remote/work/x/src-tauri/src/skill_lint.rs:12:',
 ].join('\n');
 
 const lines = (text, over = {}) => digestText(text, { exitCode: 0, seconds: 267, logPath: '/runs/logs/a.log', host: 'build-mac', ...over });
@@ -79,7 +79,7 @@ test('a failing gate names the failed step, every failing test and the first rea
 
 test('every failing test is named, past the old list sizes, and the log path still ends the digest', async () => {
   const names = Array.from({ length: 25 }, (_, i) => ` FAIL  src/many${i}.test.ts > case ${i}`);
-  const out = await lines(['> hollow@0.5.15 gate:frontend', ...names].join('\n'), { exitCode: 1 });
+  const out = await lines(['> burrow@0.5.15 gate:frontend', ...names].join('\n'), { exitCode: 1 });
   for (let i = 0; i < 25; i++) assert.ok(out.some(l => l.includes(`src/many${i}.test.ts > case ${i}`)), `case ${i} named`);
   assert.ok(out.length < MAX_LINES);
   assert.match(out[out.length - 1], /^full log: /);
@@ -149,13 +149,13 @@ test('a Digest fed line by line gives the same answer as digestText', async () =
 
 function gateRun(chain, extra = []) {
   const common = mkdtempSync(join(tmpdir(), 'gate-digest-'));
-  const env = { ...process.env, npm_lifecycle_event: 'gate', HOLLOW_GATE_COMMON_DIR: common };
+  const env = { ...process.env, npm_lifecycle_event: 'gate', BURROW_GATE_COMMON_DIR: common };
   const r = spawnSync(process.execPath, [join(root, 'scripts/gate-run.mjs'), chain, ...extra], { cwd: root, encoding: 'utf8', env });
   return { r, common };
 }
 
 test('gate-run --digest prints only the digest, keeps the full log and keeps the exit code', () => {
-  const chain = `echo '> hollow@0.0.0 gate:frontend'; for i in $(seq 1 300); do echo "passing line $i"; done; echo ' FAIL  src/x.test.ts > it breaks'; echo ' Test Files  1 failed (1)'; exit 1`;
+  const chain = `echo '> burrow@0.0.0 gate:frontend'; for i in $(seq 1 300); do echo "passing line $i"; done; echo ' FAIL  src/x.test.ts > it breaks'; echo ' Test Files  1 failed (1)'; exit 1`;
   const { r, common } = gateRun(chain, ['--digest']);
   try {
     assert.equal(r.status, 1);

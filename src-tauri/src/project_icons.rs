@@ -257,7 +257,7 @@ mod tests {
     #[test]
     fn github_owner_accepts_github_remotes_only() {
         assert_eq!(
-            github_owner("git@github.com:example-org/hollow-code.git").as_deref(),
+            github_owner("git@github.com:example-org/burrow-code.git").as_deref(),
             Some("example-org")
         );
         assert_eq!(

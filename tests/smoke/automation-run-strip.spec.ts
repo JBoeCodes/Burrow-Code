@@ -48,7 +48,7 @@ test('the run strip keeps its explanation and keyboard routes to preview and edi
 
 test('failure recovery and the full result explanation remain reachable at narrow Largest text', async ({ page }) => {
   await page.setViewportSize({ width: 720, height: 600 });
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '125'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '125'));
   await openBrief(page);
   await expect(page.locator('html')).toHaveAttribute('data-text-scale', '125');
   const options = page.getByRole('button', { name: 'Automation options' });

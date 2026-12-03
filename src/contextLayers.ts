@@ -144,12 +144,12 @@ export const CREATE_STEPS: readonly string[] = [
 
 export const NEW_REPO_URL = 'https://github.com/new';
 
-// ── Set it up for me (CX18): a card only. Hollow shows the steps and the
+// ── Set it up for me (CX18): a card only. Burrow shows the steps and the
 // person runs them; nothing here creates, pushes, clones or calls out. ──
 
 export const SETUP_REPO_DEFAULT = 'personal-context';
 export const SETUP_OWNER_PLACEHOLDER = '<your-github-login>';
-export const SETUP_NOTE = 'Hollow doesn’t create the repo; you run this once.';
+export const SETUP_NOTE = 'Burrow doesn’t create the repo; you run this once.';
 export const SETUP_VISIBILITY = 'Private, always: only you can see it.';
 export const SETUP_RUN = 'Run this in Terminal, with gh signed in as you:';
 export const SETUP_CONNECT = 'Then paste this address under Connect an existing repo and press Connect:';
@@ -197,7 +197,7 @@ export interface SetupCard {
 }
 
 /** The card's command and address for a repo name and an owner (a GitHub
- *  login, or null when Hollow doesn't know it). Without a login the command
+ *  login, or null when Burrow doesn't know it). Without a login the command
  *  names no owner, so gh creates the repo under the account it is signed in
  *  as and the line can be run as copied. Private, no README: the first sync
  *  fills it. */
@@ -217,7 +217,7 @@ export function prefillRemote(current: string, lastPrefill: string | null, next:
   if (!next) return current.trim() && current !== lastPrefill ? current : '';
   return !current.trim() || current === lastPrefill ? next : current;
 }
-// CX22: the portable setup for people without Hollow. The brief lives in
+// CX22: the portable setup for people without Burrow. The brief lives in
 // src/contextSetupBrief.ts and is loaded lazily when copied on demand.
 export const GUIDE_URL = 'https://github.com/example-org/org-context/blob/main/GUIDE.md';
 export const BRIEF_COPIED = 'Setup brief copied. Paste it into any AI assistant and say: Follow this brief and set up my context.';
@@ -262,7 +262,7 @@ export const CONTEXT_AUDIT_TEMPLATE = {
   label: 'Monthly context audit',
   description: 'Once a month, check every context and project repo for secrets and misplaced facts.',
   schedule: '0 0 9 1 * * *',
-  prompt: 'Run the Hollow app tool context.audit (no arguments), then context.leak_flags with days 31. Write outputs/context-audit-<year>-<month>.md: for each repo and layer the block and warn counts and each finding as file, line, rule id and severity; any repos the audit skipped and how many findings it left out; then the leak flags by rule, layer and source, and which blocking findings need a fix and in which layer the text belongs. Never copy a matched value or a line of file text into the note or anywhere else: file, line and rule id only. Then call notifications.create_notification with title "Monthly context audit", body one line giving the block and warn totals and the note’s path, and kind "info". Report in Hollow; do not create a tracker issue. Change nothing in the repos.',
+  prompt: 'Run the Burrow app tool context.audit (no arguments), then context.leak_flags with days 31. Write outputs/context-audit-<year>-<month>.md: for each repo and layer the block and warn counts and each finding as file, line, rule id and severity; any repos the audit skipped and how many findings it left out; then the leak flags by rule, layer and source, and which blocking findings need a fix and in which layer the text belongs. Never copy a matched value or a line of file text into the note or anywhere else: file, line and rule id only. Then call notifications.create_notification with title "Monthly context audit", body one line giving the block and warn totals and the note’s path, and kind "info". Report in Burrow; do not create a tracker issue. Change nothing in the repos.',
 } as const;
 
 // ── Connect this Mac's context (F3) ──────────────────────────────────────

@@ -9,16 +9,16 @@ import { errMsg } from '../utils';
 const POLL_MS = 1500;
 
 /**
- * Settings, Sources, Hollow folder, Move Hollow home (2026-11-12): the
- * person's click path for system.move_hollow_home_plan, system.move_hollow_home,
- * system.move_hollow_home_status and system.rollback_move_home.
+ * Settings, Sources, Burrow folder, Move Burrow home (2026-11-12): the
+ * person's click path for system.move_burrow_home_plan, system.move_burrow_home,
+ * system.move_burrow_home_status and system.rollback_move_home.
  *
  * Check the move runs the dry run (changes nothing) and shows its report.
  * "Also move the folders beside the vault" checks again with
  * `includeVaultSiblings`. Quit and move is disabled with its reason while the
  * plan isn't ready (another chat running, a clash), and asks a second time in
  * the panel before it stages the plan the person saw (`moveHomeStart(hash)`);
- * Hollow then quits, a helper moves and Hollow opens again. The progress view
+ * Burrow then quits, a helper moves and Burrow opens again. The progress view
  * reads the journal (polled while staged or running), and Roll back shows
  * whenever the journal says a move can be undone, with the backend's refusal
  * when it would refuse. Lazy: loaded with Settings' Sources section only.
@@ -161,7 +161,7 @@ export function MoveHomePanel() {
     <Show when={rollback().shown}>
       <Show when={confirming() !== 'rollback'} fallback={
         <div role="group" aria-label="Confirm the rollback">
-          <p class="disk-note settings-row-warn">Hollow quits, puts every folder and record back where it was and opens again.</p>
+          <p class="disk-note settings-row-warn">Burrow quits, puts every folder and record back where it was and opens again.</p>
           <div class="settings-actions">
             <button class="btn danger" aria-disabled={!!busy()} aria-busy={busy() === 'rollback'} onClick={() => void rollBack()}>Yes, roll back</button>
             <button class="btn ghost" onClick={() => setConfirming('')}>Cancel</button>

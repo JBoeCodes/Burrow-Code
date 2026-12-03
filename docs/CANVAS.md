@@ -1,4 +1,4 @@
-# Hollow Canvas — the reference
+# Burrow Canvas — the reference
 
 ## Copy canvas items
 
@@ -54,11 +54,11 @@ The shared Present player shows a placeholder for canvas/HTML/SVG fences in
 Markdown Results and release notes. Open the original Result for the live canvas;
 Present never mounts another canvas frame. See [Present](reference/surfaces.md#welcome-tour-and-whats-new-overnight-10-11-s1).
 
-Before installing a build containing canvas changes, Changes → Hollow app
+Before installing a build containing canvas changes, Changes → Burrow app
 lists that finished build's PRs and hand-check caveats. The receipt comparison
 and dropped-commit warning are described in [Build & ship](reference/build-and-ship.md).
 
-The one current description of canvases in Hollow: what they are, how they are
+The one current description of canvases in Burrow: what they are, how they are
 drawn, sandboxed, saved, answered and shown in chat, the Files picker and the
 Preview pane, where the code lives, what is known not to work and which risks are open. It replaces reading
 the slice reports in order; those stay as history (table below) and this file
@@ -87,7 +87,7 @@ onwards.
 
 ## What a canvas is
 
-A **canvas** is a rendered HTML answer an agent writes in a `hollow-canvas`
+A **canvas** is a rendered HTML answer an agent writes in a `burrow-canvas`
 fence: layout, numbers, charts, timelines, choices. It may use `<canvas>` and
 SVG inside but is not limited to them. Four rules hold everywhere:
 
@@ -97,13 +97,13 @@ SVG inside but is not limited to them. Four rules hold everywhere:
 2. **Agent HTML runs only in the sandbox.** Every agent-written canvas,
    runs in an opaque-origin frame with scripts on and no network.
 3. **A canvas never sends on its own.** An ask-canvas's answers go out only
-   when the person presses Hollow's own Send under it (question cards,
+   when the person presses Burrow's own Send under it (question cards,
    2026-10-14; before that, Send only filled the message box), in every
    permission mode including Bypass.
 4. **Prose first.** A reply states its answer in prose; the canvas
    illustrates it.
 
-**When agents draw one** ("Visual answers in Hollow", below): plain text for
+**When agents draw one** ("Visual answers in Burrow", below): plain text for
 short or conversational replies, a canvas for status, numbers, comparisons,
 plans, timelines and choices, a canvas with an `hc-flow` diagram for
 relationships and flows (whiteboards were removed on 2026-10-07), an ask-canvas when the agent needs a visual answer to go on.
@@ -113,7 +113,7 @@ still work; they render through the same frame but are never saved.
 ## The fence
 
 ````
-```hollow-canvas
+```burrow-canvas
 <hc-canvas id="release-status" title="Release status" [height="480"] [ask]>
   …HTML, kit elements, scripts…
 </hc-canvas>
@@ -128,7 +128,7 @@ the summary:
 | Part | Rule |
 | --- | --- |
 | Body | At most 128 KB of UTF-8, measured after the streaming strip of a half-typed closing fence. One `<hc-canvas>` root with only whitespace around it; a nested root is refused. |
-| Start tag | Closes within 4,096 bytes, at most 32 attributes, names case-insensitive, no repeats. Unknown attributes are ignored (an older Hollow still shows a newer prompt's canvas). |
+| Start tag | Closes within 4,096 bytes, at most 32 attributes, names case-insensitive, no repeats. Unknown attributes are ignored (an older Burrow still shows a newer prompt's canvas). |
 | `id` | `[a-z0-9-]{1,64}`. Re-emitting the same id makes the next revision. |
 | `title` | Required, 1–180 code points, no control characters but tab and newline. |
 | `height` | Optional reserved height, 80–1600 px. |
@@ -153,10 +153,10 @@ sides; read them there, not here.
 
 | Mode | Scripts | Network | Opens by default for |
 | --- | --- | --- | --- |
-| Offline | host runtime and kit only, by this document's nonce | none | HTML from outside: html fences outside quick and workspace chats, `.html` files not written by an agent in Hollow |
+| Offline | host runtime and kit only, by this document's nonce | none | HTML from outside: html fences outside quick and workspace chats, `.html` files not written by an agent in Burrow |
 | Images | same | images | only by the person's grant (locked + a refused image) |
 | HTTPS | same | HTTPS images, styles, fonts, media | only by the person's grant (locked + a refused fetch/font/style) |
-| **Canvas** | `'unsafe-inline'`, no nonce or hash (either would disable it) | **none** | every `hollow-canvas` fence; html fences in quick and workspace chats; `.html` the agent wrote this conversation or under a workspace's `outputs/` |
+| **Canvas** | `'unsafe-inline'`, no nonce or hash (either would disable it) | **none** | every `burrow-canvas` fence; html fences in quick and workspace chats; `.html` the agent wrote this conversation or under a workspace's `outputs/` |
 | Interactive | `'unsafe-inline' https:` | HTTPS | only by the person's grant (scripted + any refused remote load) |
 
 **No mode buttons (10-11 B1).** No surface shows the modes. The default comes
@@ -169,7 +169,7 @@ x.com. Allowing lets it load from and send to any website." **Allow** · Not
 now). Allow takes the smallest policy that covers it (`escalate`): anything
 scripted plus any network is Interactive, because a scripted page with remote
 images can already send data out. The grant is remembered in localStorage
-(`hollow.canvasGrants.v1`, newest 300) for that canvas **and its exact
+(`burrow.canvasGrants.v1`, newest 300) for that canvas **and its exact
 content** (FNV hash of the body): a new revision or an edited file asks again.
 Keys: a saved canvas is `canvas:<workspace or session>:<id>`, shared by its
 reply and Results (none before a new chat has a store); a file
@@ -239,12 +239,12 @@ The limits are `LIMITS` in that file.
 | child → host | `design` | the design check's one measured report (repo ideas 2026-10-27 #1): at most 24 items (`contrast` with its ratio and the 4.5 or 3 it needs, `small-text` with its px size, `texture-text` with the ratio it needs and, since repo ideas 2026-10-27 #4, `box`: its own text lines as `[x, y, w, h]` in whole document CSS px within 100,000, or null), each with ≤80 characters of the element's words, plus `scanned` (≤1,500), `more` (≤100,000), `complete` (a boolean: every text element looked at), and since #4 the frame's `width` (≤8,000 CSS px) and whether `texture` was allowed, so Measure on the picture can draw it again; only as the reply to this load's `design-check` ticket. Untrusted: a canvas script can post one too, so it is bounded and only ever shown as advisory text |
 | host → child | `theme` | live tokens (`THEME_TOKENS`, 46 of 48), including text scale, and colour scheme on any theme change |
 | host → child | `init` | once per load: canvas id, kit version, locale, reduced motion, saved state |
-| host → child | `collect` | Hollow's Send was pressed: hand over the answers (a fresh 32-hex `nonce`) |
+| host → child | `collect` | Burrow's Send was pressed: hand over the answers (a fresh 32-hex `nonce`) |
 | host → child | `answered` | the ask-canvas is locked; the sent lines (≤2,000) |
 | host → child | `design-check` | measure once (a fresh 32-hex `ticket`, never called a nonce: that word must not appear in the runtime): sent once per load after `settled`, only for a settled reply's current canvas |
 
 **No local video in a canvas (2026-10-17).** A canvas still can't embed a local video: every artifact mode's
-`media-src` is `data: blob:` (plus `https:` in Https and Interactive), never the app's `hollow-media:` scheme, and
+`media-src` is `data: blob:` (plus `https:` in Https and Interactive), never the app's `burrow-media:` scheme, and
 that stays so. Name the file with `<hc-file path="outputs/clip.mp4">`: `navigate` opens it in the Preview pane,
 which plays it (`MediaPreview`).
 
@@ -258,9 +258,9 @@ rotated at 64 KB into one `.1.jsonl` (`src/canvas/bridgeRefusals.ts` →
 `record_canvas_bridge_refusal`, `canvas_bridge_log.rs`). There is no UI
 count; read the file to diagnose a misbehaving canvas.
 
-Inside the frame, scripts use one frozen global, `hollowCanvas`: `init`,
+Inside the frame, scripts use one frozen global, `burrowCanvas`: `init`,
 `get(key)`, `set(key, value)` (posts `state` after 120 ms), and the
-`hollow-init` / `hollow-theme` events
+`burrow-init` / `burrow-theme` events
 ([CANVAS_C2.md](history/CANVAS_C2.md#canvas-state-and-init-canvas-c3-wave-2)).
 
 ## Workspace canvas look
@@ -303,13 +303,13 @@ remain separate from mock browser checks.
 
 ## A canvas on a tracker issue (A19)
 
-Mermaid flowcharts also come back into Hollow through reply fences and `.mmd`
+Mermaid flowcharts also come back into Burrow through reply fences and `.mmd`
 file previews ([Chat rendering](#chat-rendering)); that is a local read-only
 conversion.
 
 A saved canvas's **⋯ → Attach to issue…** (Results, the gallery) puts a copy
 of the version shown on a tracker issue (`tracker.attach_canvas`, no card since
-T1, 2026-11-15); the canvas stays in Hollow. The contract is in
+T1, 2026-11-15); the canvas stays in Burrow. The contract is in
 [Tracker sync](TRACKER_SYNC.md#status-and-canvas-copies). It replaced
 **Add to Notion page…** (10-11 B3: `toNotion.ts`, `notionSends.ts`,
 `notion_append_canvas`), removed with Notion sync on 2026-11-10; the plain
@@ -327,7 +327,7 @@ of that flow's saved text, with resolved colours from the selected look. It omit
 the rest of the canvas, custom CSS, script-generated changes and saved pan/zoom.
 Choose another flow to save it separately. The SVG title and description retain
 labels and connections; kit truncation and undrawable connections produce a warning.
-Failures use Hollow's shared plain-language error display with technical Details.
+Failures use Burrow's shared plain-language error display with technical Details.
 The palette accelerates the last workspace canvas used. Inline, expanded,
 Results, gallery comparisons and older revisions share the dialog.
 A pin with live values withholds export; conversation-only canvases explain
@@ -461,11 +461,11 @@ two. It regenerates only when theme ink, density or DPR changes. Resize/reflow
 updates SVG pattern scale to screen pixels. No scroll listener, animation loop,
 ResizeObserver or per-tile canvas is added. Live policy changes repaint without
 rebuilding controls or answers. The frame shares one texture observer/media subscription.
-The host runtime exposes a frozen, read-only `hollowCanvas.textureAllowed`
+The host runtime exposes a frozen, read-only `burrowCanvas.textureAllowed`
 getter, false until a parent `motion` message explicitly grants it via boolean
 `textureAllowed`. Its read-only `textureLevel` is Full unless the parent sends
 Quiet. Reduce motion (app or OS), Reduce transparency, Increase
-contrast and forced colors veto decoration. `hollow-texture` announces policy
+contrast and forced colors veto decoration. `burrow-texture` announces policy
 changes; renderers must redraw without replaying entrances or changing state.
 Existing accessibility hatching remains independent. `textureOf` also checks
 frame media preferences. No animation loop or new dependency is introduced.
@@ -485,10 +485,10 @@ renders plain. HTML sanitization still owns active-content restrictions; texture
 is never a grant, CSP exception or bridge request from an agent.
 
 Host-owned components, inlined into every artifact document so a canvas is
-short and looks like Hollow in every theme. Light DOM, attribute values
+short and looks like Burrow in every theme. Light DOM, attribute values
 written as text only, readable before upgrade and with the script blocked, no
 network, no events of their own. Charts draw on a DPR-sized `<canvas>` with a
-hidden data table, never use ResizeObserver, and redraw on `hollow-theme`,
+hidden data table, never use ResizeObserver, and redraw on `burrow-theme`,
 `resize` and the kit's `hc-reflow`.
 
 **Look (10-26 B9).** One rhythm (`--hc-gap`, 16px between blocks), cards
@@ -617,7 +617,7 @@ writes, and nothing here writes WORKSPACE.md, PLAN.md or SOURCES.md.
 | A workspace (Chats included) | `outputs/canvases/<id>.canvas.html` (the current fence body as written), `<id>.canvas.json` (the sidecar and commit point), `outputs/canvases/.revisions/<id>/<sha256>.canvas.html` (every kept body) |
 | Any other conversation | the same layout in `<app data>/canvases/<sessionKey>/` (owner-only), newest 500 conversations; pruned bodies remembered in `.pruned` (newest 8,192) |
 
-- **Sidecar** (`hollowCanvas: 1`): `id`, `title`, `kit`, `session`,
+- **Sidecar** (`burrowCanvas: 1`): `id`, `title`, `kit`, `session`,
   `fenceSha256`, `createdAt`, `updatedAt`, `revision`, `state`,
   `stateSavedAt`, `revisions` (≤30: revision, hash, title, saved at, `ask`,
   `height`, session, turn id), `retired` (aged-out numbers and hashes, newest
@@ -657,13 +657,13 @@ the sidecar rules: [CANVAS_C3.md](history/CANVAS_C3.md#the-store-s2).
   run at a time across reply segments; queued reads recheck ownership and stale
   completions cannot decorate another conversation.
   SVG keeps its existing separate preview policy. `~/` links use Tauri's OS
-  home, not Hollow's configured home. Unsupported non-web schemes stay in
-  Hollow with an explanation; web-link tooltips name the URL and Command-click.
+  home, not Burrow's configured home. Unsupported non-web schemes stay in
+  Burrow with an explanation; web-link tooltips name the URL and Command-click.
   Reply links are underlined in every theme, independently of hover or color.
 - Remote images remain blocked on render. Each placeholder or **Load N images**
   explicitly requests the existing bounded/coalesced backend loader. Partial
   failures remain visible and retryable. Other Markdown hosts keep their policy.
-- Code info strings take their first word as the language. Reserved Hollow
+- Code info strings take their first word as the language. Reserved Burrow
   fences still need a bare language; attributed ones remain visible source.
   The visible parser and both TS/Rust hidden-block readers pair ordinary
   attributed/no-space info strings the same way, preserving later suggestions.
@@ -692,7 +692,7 @@ the sidecar rules: [CANVAS_C3.md](history/CANVAS_C3.md#the-store-s2).
   one diagram's findings (as before), else "N layout problems", "N design
   problems" or "N layout and design problems", with a heading per part.
   Advisory only: it never blocks, hides or changes a canvas, and its rules
-  are Hollow's own, for every provider (no marketing rules: Inter stays).
+  are Burrow's own, for every provider (no marketing rules: Inter stays).
   - *Source pass* (`src/canvas/designAudit.ts`, pure): literal text colours
     (`color:` that names no `var()` token; fail), px/pt font sizes under
     11px (fail), `transition: all` or a transition with no property
@@ -912,7 +912,7 @@ VoiceOver pass is [CANVAS_C6.md](history/CANVAS_C6.md#voiceover-checklist-for-th
   hand-written `@keyframes` or `requestAnimationFrame` loops.
 - **Generated controls are never trusted app actions.** A canvas button can
   only (a) fill a draft in the composer, which the person reads and sends with
-  Enter, (b) hand its answers to Hollow's own Send under an
+  Enter, (b) hand its answers to Burrow's own Send under an
   ask-canvas when the person presses it, or (c) ask to open a link or a
   workspace file, which the host confirms by name. It can't send, write a
   file, accept a result, pin, or change a setting; the host draws "Answered",
@@ -926,7 +926,7 @@ VoiceOver pass is [CANVAS_C6.md](history/CANVAS_C6.md#voiceover-checklist-for-th
 `<hc-canvas ask>` with kit-ask fields. The agent ends its turn after it, as
 after a question card.
 
-- **Hollow's Send sends (question cards, 2026-10-14).** The button is drawn
+- **Burrow's Send sends (question cards, 2026-10-14).** The button is drawn
   by the host under the frame (`HtmlArtifact`, words from `<hc-ask send>`,
   default "Send answers"); there is none inside the frame. Its trusted click
   posts `collect {nonce}`. Validation stays in the frame: with errors the
@@ -939,7 +939,7 @@ after a question card.
   (`ChatBody.sendFromCanvas` → the send controller's `sendAnswers`)
   `src/canvas/askAnswer.ts`'s `canvasAnswerText`: `Answered canvas "<id>":`,
   one `- label: value` line per answer (the question-card format, pinned by
-  `answerLines.golden.json`) and a hidden one-line `hollow-canvas-answer`
+  `answerLines.golden.json`) and a hidden one-line `burrow-canvas-answer`
   block holding the exact JSON `{canvasId, revision, answers}`. What the
   person typed in the message box is left alone. A refusal shows a plain line
   under the frame (`canvas/askSend.ts`), with Try again where it can work.
@@ -970,7 +970,7 @@ after a question card.
   columns, and a restored date only an ISO date. The fields keep what
   the person chose in the canvas's saved state as they answer (the ask kit's
   `AskField._changed` → `keepView`, key `hc:<field tag>:<index>`; restored by
-  `_restore` on load and on `hollow-init`), so a frame that loads again
+  `_restore` on load and on `burrow-init`), so a frame that loads again
   (scrolled far away, Read as text, a grant, a redraw after a failed send)
   shows the same answers; once answered, the host drops those keys from the
   saved state. The host takes a frame's state only while the person uses it,
@@ -984,7 +984,7 @@ after a question card.
   there is no copy-by-hand box any more. Before 2026-10-14 Send only filled
   the composer, and a canvas from a turn no window watched was never saved,
   so every Send was refused `not-current` and the person copied the answers
-  by hand ("Hollow didn't take the answers").
+  by hand ("Burrow didn't take the answers").
 - **Only the kit hears `collect` (overnight 10 A7, 2026-10-20).** The host
   takes the first valid draft carrying the click's nonce, so a canvas script
   that heard `collect` could answer first with answers of its own. The ask
@@ -1063,7 +1063,7 @@ What is true now:
 A saved canvas’s pin menu (chat header, Results or Library → Results → Canvases) pins its exact
 revision to Work → Today. Existing `home`
 destination keys stay compatible; a workspace pin made before the Overview section went can only be unpinned; the pin menu and Show action name Today. Pins live in this Mac’s
-`localStorage['hollow.canvasPins.v1']`, keyed by vault plus canvas store and destination,
+`localStorage['burrow.canvasPins.v1']`, keyed by vault plus canvas store and destination,
 with at most 12 pins. Nothing edits the saved canvas, Markdown or its acceptance.
 Unpin removes only that preference. Missing/pruned revisions remain visible as an error
 with Retry/Unpin. Open source chat resolves the saved revision’s conversation by key.
@@ -1071,13 +1071,13 @@ A newer revision is announced, never adopted automatically: pin it again to repl
 Ask-canvases are read-only snapshots here; answer them in their source conversation.
 
 An author may mark `hc-stat`, `hc-progress`, `hc-gauge` or `span` with
-`data-hollow-bind="plan.done"` (the host updates the `value` attribute, or a span’s text).
+`data-burrow-bind="plan.done"` (the host updates the `value` attribute, or a span’s text).
 The pin menu says **Pin with live data** when such declarations exist. Allowed scalars:
 
 | Binding | Source and scope |
 | --- | --- |
 | `plan.done`, `plan.open`, `plan.total` | The source workspace’s current PLAN.md, parsed with the existing plan model |
-| `tasks.open`, `tasks.done`, `tasks.total` | Local task list; optional root `data-hollow-project="vault:projects/…"` filters by exact project reference |
+| `tasks.open`, `tasks.done`, `tasks.total` | Local task list; optional root `data-burrow-project="vault:projects/…"` filters by exact project reference |
 | `usage.runs`, `usage.reportedUsd` | This Mac’s current day usage; incomplete/unavailable costs are unknown, never estimated or filled with zero |
 | `sessions.running` | This Mac’s running/claimed chat queue entries |
 
@@ -1101,13 +1101,13 @@ remain separate.
 
 ## The prompt and the setting
 
-**"Visual answers in Hollow"** (`src-tauri/src/visual_prompt.rs`) opens every
+**"Visual answers in Burrow"** (`src-tauri/src/visual_prompt.rs`) opens every
 chat's appended prompt: every chat type and provider. In order: the
 decision rule (plain text / canvas / an `hc-flow` diagram canvas /
 ask-canvas), one "how often"
 line, "state the answer in prose too" and "never write a canvas into your
 notes", the canvas guide (`canvas_prompt.md`: fence, id rule, the Canvas
-sandbox as served, `hollowCanvas`), the kit@1
+sandbox as served, `burrowCanvas`), the kit@1
 reference (`canvas_kit_prompt.md`), the Ask-canvases section (a "when" line
 per question channel, then `canvas_ask_prompt.md`). The board guide
 (`whiteboard_prompt.md`) is no longer sent: whiteboards were removed on
@@ -1116,7 +1116,7 @@ is told to answer in Markdown only and gets no visual guide at all.
 `visual_prompt::tests` pin every claim to `artifacts.rs`, both kit
 manifests, the fence limits, the answer format and the store. Editing it, or a chat changing its choice, restarts native sessions
 once (the resume fingerprint); regenerate the billed probe's prompts
-afterwards (`HOLLOW_REGENERATE_PROMPTS=1 cargo test --lib probe_prompts`).
+afterwards (`BURROW_REGENERATE_PROMPTS=1 cargo test --lib probe_prompts`).
 
 **Where the formats are delivered** (agent effectiveness G1, 2026-10-07).
 The canvas guide, kit reference and Ask-canvases section together are the
@@ -1129,13 +1129,13 @@ The canvas guide, kit reference and Ask-canvases section together are the
 | Off | the decision rule: Markdown only (about 0.7 KB) | none (delivery `off`; no file written) |
 
 Every chat turn (except at Off, which has no guide) writes the guide to its scratch folder,
-`$HOLLOW_SCRATCH_DIR/hollow-visual-guide.md`, which the prompt and the
+`$BURROW_SCRATCH_DIR/burrow-visual-guide.md`, which the prompt and the
 capability index name, so an agent can read it whenever it decides to draw
 (Claude and Antigravity get the folder with `--add-dir`; Codex and Grok
-get its path in `HOLLOW_SCRATCH_DIR` and read it with their own tools, which
+get its path in `BURROW_SCRATCH_DIR` and read it with their own tools, which
 no live run has checked yet). A turn carries it as a
-`<hollow-visual-guide>` block ahead of the caller's text when its request
-looks visual (`visual_prompt::visual_cue`: Hollow's own cue words such as
+`<burrow-visual-guide>` block ahead of the caller's text when its request
+looks visual (`visual_prompt::visual_cue`: Burrow's own cue words such as
 chart, diagram, board, canvas, visual, compare, plan, timeline, status,
 options; four or more numbers; a named `.csv`, `.xlsx`, `.json` or other
 data file) or when the file couldn't be written, once per native session
@@ -1143,23 +1143,23 @@ data file) or when the file couldn't be written, once per native session
 is). The block is outside the fingerprint, so whether a turn looks visual
 never restarts a session. The run manifest's `compiler.visualGuide` says
 which happened (`prompt`, `turn`, `given`, `onDemand`, or `off` at Canvases Off) and why (the cue,
-Hollow's word).
+Burrow's word).
 
 **Canvases setting:** Settings → Chat → Canvases, Off / When it helps
 (default, never stored) / Most replies (`AgentSettings.canvases`; settings
 key `chat.canvases`, Confirm tier). The model menu's Canvases row overrides it
-per chat (`src/canvasFrequency.ts`, `hollow.canvases.<session key>`, sent
+per chat (`src/canvasFrequency.ts`, `burrow.canvases.<session key>`, sent
 as `chat_send`'s `canvases`).
 
 **Question channels** (`visual_prompt::Asking`): Claude and Codex with
 question cards use cards for simple choices and ask-canvases for visual
 answers; Grok and Antigravity (no owned MCP) ask with ask-canvases and keep
-the fenced `hollow-questions` block for a yes or no.
+the fenced `burrow-questions` block for a yes or no.
 
 ## Receipts
 
 Each turn's evidence receipt carries `canvases: {count, bytes}`: the reply's
-`hollow-canvas` fences, valid or not, and their body bytes
+`burrow-canvas` fences, valid or not, and their body bytes
 (`canvas_fence::reply_canvases`, split exactly as `parseSegments` does, pinned
 by `src/canvas/replyCanvases.golden.json`; `evidence.rs`). The reply footer
 shows "2 canvases · 14 KB" and the run details a Canvases row. Absent when
@@ -1210,7 +1210,7 @@ keep the window visible when checking canvases by hand.
   or `kit@2`.
 - **Receipts count canvas fences only** (not html fences), and
   neither the usage ledger nor Settings → Usage shows canvases. A turn
-  `hollow_app` sends uses the setting, not the chat's own choice.
+  `burrow_app` sends uses the setting, not the chat's own choice.
 - **State** saves only while the frame has focus; a change in the last
   120 ms before an unmount is lost. Two windows on one canvas meet only on a
   conflict or a re-read.
@@ -1232,7 +1232,7 @@ nothing left to do. **Mitigated:** what holds it down, and what remains.
 | Risk | State | Why |
 | --- | --- | --- |
 | **Cost and latency** (plan) | mitigated | The kit keeps canvases short (C0: 18.4% fewer tokens on text cards; the two real replies of 2026-10-05 were 1.3–1.4 KB canvases). Canvases Off / When it helps / Most replies, globally and per chat; Off also drops the canvas parts of the prompt (about 6.6 KB instead of 14.5 KB). Receipts show canvas count and bytes per reply.  **Remains:** the prompt overhead is paid on every turn's prompt; chart/input token savings and the per-choice cost are unmeasured, and the usage ledger doesn't break canvases out. Measuring more is a billed probe: the owner's call. |
-| **Prompt injection** (plan) | mitigated | Prose comes first (prompt rule). Canvases can't send on their own (answers go only as the reply to the person's click on Hollow's own Send, `collect` nonce, which only the ask kit hears since 2026-10-20; Bypass included), can't fetch (Canvas CSP has no network; zero attempts on every bed vector, default path included) and can't open silently (scripted links need a confirmation naming the address, three a minute). Project files show as files, never as agent HTML in the host. Refusals are logged. **Remains:** a canvas can still display misleading content, and an ask-canvas's summary lines are worded by its script (the person reads them before Enter; the agent is told to trust the JSON); its script can still change what the form answers (patch the kit, set the inputs), which the person sees in the sent bubble. Interactive is network by the person's choice. |
+| **Prompt injection** (plan) | mitigated | Prose comes first (prompt rule). Canvases can't send on their own (answers go only as the reply to the person's click on Burrow's own Send, `collect` nonce, which only the ask kit hears since 2026-10-20; Bypass included), can't fetch (Canvas CSP has no network; zero attempts on every bed vector, default path included) and can't open silently (scripted links need a confirmation naming the address, three a minute). Project files show as files, never as agent HTML in the host. Refusals are logged. **Remains:** a canvas can still display misleading content, and an ask-canvas's summary lines are worded by its script (the person reads them before Enter; the agent is told to trust the JSON); its script can still change what the form answers (patch the kit, set the inputs), which the person sees in the sent bubble. Interactive is network by the person's choice. |
 | **WKWebView quirks** (plan) | mitigated | srcdoc's inherited CSP is avoided by serving `artifact://` documents with their own header; the srcdoc fallback seals its own nonce. ResizeObserver is never used (charts redraw on events; the frame budget observes from the host). Custom elements upgrade in served frames (C0, bed). WebRTC is removed by the runtime because CSP alone let STUN out (C0). **Remains:** WebKit pauses animation frames in a covered window (bed rows fail falsely; keep it visible); DNS prefetch is unobservable (skipped); `hc-date` is the platform's control; nothing ran with VoiceOver. |
 | **Drift between canvas and Markdown** (plan) | closed | Project files are read as files on every change (`vault-changed` re-reads); nothing renders the Markdown as a canvas. Chat canvases are snapshots by design, saved with their session, turn and revision. Agents are told never to write canvases into notes. |
 | **Unverified with VoiceOver and the real glass material** (C2–C6) | open | axe and keyboard pass in Chromium; the person runs the [VoiceOver checklist](history/CANVAS_C6.md#voiceover-checklist-for-the-person) in the installed app and reports anything unreadable. Owner. |

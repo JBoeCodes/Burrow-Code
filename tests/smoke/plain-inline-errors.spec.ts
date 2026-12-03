@@ -50,7 +50,7 @@ test('patches that can’t be loaded say so in plain words, with the raw error u
 
   const error = receipt.locator('p.toolcall-result.error');
   await expect(error).toHaveAttribute('role', 'alert');
-  await expect(error).toContainText('Patches could not be loaded: Hollow’s database was busy. Wait a moment, then try again.');
+  await expect(error).toContainText('Patches could not be loaded: Burrow’s database was busy. Wait a moment, then try again.');
   const raw = error.locator('code.inline-error-detail');
   await expect(raw).toBeHidden();
   await error.getByRole('button', { name: 'Details' }).click();

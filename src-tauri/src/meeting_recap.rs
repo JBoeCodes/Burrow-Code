@@ -1415,8 +1415,8 @@ mod tests {
         );
         assert_eq!(f.calls.get(), 0);
         let f = Fake::new();
-        std::fs::create_dir_all(v.path().join(".hollow")).unwrap();
-        std::fs::write(v.path().join(".hollow/extracted.json"), "broken").unwrap();
+        std::fs::create_dir_all(v.path().join(".burrow")).unwrap();
+        std::fs::write(v.path().join(".burrow/extracted.json"), "broken").unwrap();
         assert!(
             recap_with(v.path(), "meeting", past(), false, Some("fake123"), &f, &f)
                 .await

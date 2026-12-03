@@ -5,7 +5,7 @@
  * Host-owned scripts are embedded VERBATIM as inline <script>s in sandboxed
  * artifact documents (htmlSandbox.ts `sandboxHead`):
  *   - src/components/sandbox-doc.js, the host runtime (imported `?raw`);
- *   - src/canvas/kit/generated/kit.min.js, the Hollow Canvas Kit, written by
+ *   - src/canvas/kit/generated/kit.min.js, the Burrow Canvas Kit, written by
  *     scripts/build-canvas-kit.mjs (which `npm run build` runs first);
  *   - src/canvas/kit/generated/kit-ask.min.js, the ask kit (Canvas C4 A1),
  *     in ask-canvases only, written by the same build.

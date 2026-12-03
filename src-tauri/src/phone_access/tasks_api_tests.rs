@@ -149,7 +149,7 @@ fn a_due_with_a_time_splits_into_a_date_and_a_clock() {
         split(Some("2026-11-09T14:30:00.000Z"), None),
         some("2026-11-09", "14:30")
     );
-    // Hollow's own tasks keep it beside the date, and it wins over a time in the date.
+    // Burrow's own tasks keep it beside the date, and it wins over a time in the date.
     assert_eq!(
         split(Some("2026-11-09"), Some("09:15")),
         some("2026-11-09", "09:15")
@@ -1693,7 +1693,7 @@ fn a_labeled_task_row_carries_its_source_label() {
         for t in tasks {
             t.source_label = Some(crate::sources::SourceLabel {
                 kind: crate::sources::LabelKind::Stored,
-                text: "Stored in Hollow".into(),
+                text: "Stored in Burrow".into(),
                 provider_name: None,
                 url: None,
                 open_label: None,
@@ -1705,5 +1705,5 @@ fn a_labeled_task_row_carries_its_source_label() {
     });
     let row = &serde_json::to_value(labeled).unwrap()["tasks"][0];
     assert_eq!(row["sourceLabel"]["kind"], "stored");
-    assert_eq!(row["sourceLabel"]["text"], "Stored in Hollow");
+    assert_eq!(row["sourceLabel"]["text"], "Stored in Burrow");
 }

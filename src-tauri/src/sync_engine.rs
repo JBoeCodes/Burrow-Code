@@ -1,7 +1,7 @@
 //! Context sync engine (context layers CX6a): one engine, a list of roots,
 //! the personal root first, the vault root (CX6b) beside it.
 //!
-//! **Roots.** A [`Root`] is a git directory in Hollow's app data (never in
+//! **Roots.** A [`Root`] is a git directory in Burrow's app data (never in
 //! the vault) with a work tree, an allow-list of top-level folders and a
 //! remote. The personal root's work tree is the vault and its allow-list is
 //! `me/`, `memory/`, `learnings/` and `home/`; nothing else in the vault is
@@ -19,7 +19,7 @@
 //! and the last cycle's record `ContextSync/<id>.state.json`, all in app data.
 //!
 //! **One cycle** ([`cycle`]), under an exclusive `flock` on the root's lock
-//! file (one cycle at a time across every Hollow process; the kernel lets it
+//! file (one cycle at a time across every Burrow process; the kernel lets it
 //! go when a process dies, so a crash never leaves it held):
 //! 0. a tracked synced folder missing from the vault, or a commit removing
 //!    more than 20 files or more than half of those tracked, blocks the
@@ -36,7 +36,7 @@
 //!    fixed, and a Waiting on you item names the file and rule;
 //! 3. commit the index with plumbing (`write-tree`, `commit-tree`,
 //!    `update-ref`), no hook runs; the message names the trigger and the
-//!    machine slug (`Hollow-Machine:` trailer);
+//!    machine slug (`Burrow-Machine:` trailer);
 //! 4. `fetch`, then merge the remote branch without a rebase: `merge-tree
 //!    --write-tree` computes the merge in the object store, so git never
 //!    writes conflict markers anywhere. A true clash keeps the local version
@@ -102,7 +102,7 @@ const OUT_CAP: usize = 64 * 1024 * 1024;
 /// Files a commit message lists by name.
 const LISTED: usize = 20;
 /// The commit trailer naming the machine that wrote a commit.
-const MACHINE_TRAILER: &str = "Hollow-Machine";
+const MACHINE_TRAILER: &str = "Burrow-Machine";
 
 // ── Roots ───────────────────────────────────────────────────────────────
 
@@ -1137,7 +1137,7 @@ fn clear_stale_git_locks(git_dir: &Path, older_than: Duration) {
 }
 
 /// Some process's command line names `git_dir` (a git of this engine or one
-/// left running by a Hollow that died). When none does, a git lock file in
+/// left running by a Burrow that died). When none does, a git lock file in
 /// it is stale whatever its age.
 fn git_running_on(git_dir: &Path) -> bool {
     let needle = git_dir.to_string_lossy().into_owned();
@@ -1403,7 +1403,7 @@ fn ensure_repo(root: &Root) -> Result<(), String> {
         }
         if root.kind != RootKind::Vault {
             let mut exclude =
-                String::from("# Hollow context sync: only the synced folders are tracked.\n/*\n");
+                String::from("# Burrow context sync: only the synced folders are tracked.\n/*\n");
             for a in &root.allow {
                 exclude.push_str(&format!("!/{a}/\n"));
             }
@@ -1437,7 +1437,7 @@ fn ensure_repo(root: &Root) -> Result<(), String> {
     Ok(())
 }
 
-/// The commit identity: the user's git identity when set, else Hollow on
+/// The commit identity: the user's git identity when set, else Burrow on
 /// this machine.
 fn identity_env(root: &Root, machine: &str) -> Vec<(&'static str, String)> {
     let set = |key: &str| {
@@ -1455,8 +1455,8 @@ fn identity_env(root: &Root, machine: &str) -> Vec<(&'static str, String)> {
     if set("user.name") && set("user.email") {
         return Vec::new();
     }
-    let name = format!("Hollow ({machine})");
-    let email = format!("hollow@{machine}.local");
+    let name = format!("Burrow ({machine})");
+    let email = format!("burrow@{machine}.local");
     vec![
         ("GIT_AUTHOR_NAME", name.clone()),
         ("GIT_AUTHOR_EMAIL", email.clone()),
@@ -1579,7 +1579,7 @@ fn message(title: &str, files: &[String], ctx: &CycleCtx) -> String {
         m.push_str(&format!("and {} more\n", files.len() - LISTED));
     }
     m.push_str(&format!(
-        "\nHollow-Actor: {}\n{MACHINE_TRAILER}: {}\n",
+        "\nBurrow-Actor: {}\n{MACHINE_TRAILER}: {}\n",
         ctx.actor, ctx.machine
     ));
     m
@@ -1598,7 +1598,7 @@ fn commit_index(root: &Root, changes: &[Change], ctx: &CycleCtx) -> Result<bool,
     }
     let files: Vec<String> = changes.iter().map(|c| c.path.clone()).collect();
     let title = format!(
-        "Hollow sync from {}: {}",
+        "Burrow sync from {}: {}",
         ctx.machine,
         plural(files.len() as u32, "file", "files")
     );
@@ -1828,10 +1828,10 @@ fn merge(root: &Root, head: &str, theirs: &str, ctx: &CycleCtx) -> Result<Merged
         resolved
     };
     let title = if copies.is_empty() {
-        format!("Hollow sync merge on {}", ctx.machine)
+        format!("Burrow sync merge on {}", ctx.machine)
     } else {
         format!(
-            "Hollow sync merge on {}: kept both versions of {}",
+            "Burrow sync merge on {}: kept both versions of {}",
             ctx.machine,
             plural(copies.len() as u32, "file", "files")
         )

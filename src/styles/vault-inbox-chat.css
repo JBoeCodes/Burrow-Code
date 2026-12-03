@@ -1216,7 +1216,7 @@
 .md-view pre code, .viewer-rendered pre code, .md-view pre, .viewer-rendered pre { font-size: var(--fs-body); line-height: var(--lh-base); }
 .viewer-rendered table, .md-view table { font-size: var(--fs-body); }
 
-/* Main agent M2: a wake turn's message is Hollow's note, not something you typed. */
+/* Main agent M2: a wake turn's message is Burrow's note, not something you typed. */
 .chat-host-note { min-width: 0; color: var(--muted); font-size: var(--fs-meta); }
 .chat-host-note summary { cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-host-note[open] summary { white-space: normal; }

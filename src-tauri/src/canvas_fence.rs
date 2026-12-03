@@ -1,4 +1,4 @@
-//! Save-time re-validation of a `hollow-canvas` fence (Canvas C3 foundations).
+//! Save-time re-validation of a `burrow-canvas` fence (Canvas C3 foundations).
 //!
 //! The chat parses the fence in `src/canvas/fence.ts` for its skeleton; the
 //! canvas store (a later C3 PR) calls [`validate`] before it writes anything,
@@ -704,7 +704,7 @@ pub fn parse(body: &str, fence_closed: bool) -> CanvasParse<'_> {
     }
 }
 
-/// The `hollow-canvas` fences in one assistant reply, for the turn's
+/// The `burrow-canvas` fences in one assistant reply, for the turn's
 /// receipt (Canvas C3 wave 2 C4): how many and how many UTF-8 bytes their
 /// bodies hold, valid or not, so a reply's canvas cost is visible.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -772,7 +772,7 @@ impl ReplyFence<'_> {
 /// Every canvas fence in `text`, in order, exactly as `parseSegments`
 /// splits a reply (`src/canvas/replyCanvases.golden.json` pins the two
 /// together): a fence left open runs to the end, and an empty open fence at
-/// the very end whose language is still being typed (`hollow-canv`) is a
+/// the very end whose language is still being typed (`burrow-canv`) is a
 /// canvas too.
 fn reply_fences<'a>(lines: &'a [&'a str]) -> Vec<ReplyFence<'a>> {
     let mut out = Vec::new();
@@ -793,7 +793,7 @@ fn reply_fences<'a>(lines: &'a [&'a str]) -> Vec<ReplyFence<'a>> {
         }
         let typing = !closed
             && j == i + 1
-            && lang.starts_with("hollow-c")
+            && lang.starts_with("burrow-c")
             && CANVAS_FENCE.starts_with(lang.as_str());
         if lang == CANVAS_FENCE || typing {
             out.push(ReplyFence {
@@ -832,7 +832,7 @@ pub fn reply_canvas_bodies(text: &str) -> Vec<String> {
 }
 
 /// The canvas fence language.
-pub const CANVAS_FENCE: &str = "hollow-canvas";
+pub const CANVAS_FENCE: &str = "burrow-canvas";
 
 #[cfg(test)]
 mod tests {

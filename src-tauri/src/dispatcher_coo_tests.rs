@@ -78,7 +78,7 @@ fn a_paired_runner_coo_makes_the_apps_coo_the_dispatcher_and_never_serves() {
         active_from(Role::Single, &[other, runner.clone()], noon()),
         want
     );
-    // `hollow serve` (runner or not) never dispatches.
+    // `burrow serve` (runner or not) never dispatches.
     for role in [Role::Runner, Role::Off] {
         assert_eq!(
             active_from(role, std::slice::from_ref(&runner), noon()),
@@ -514,7 +514,7 @@ fn the_action_is_the_coos_alone_and_never_runs_unattended_or_in_serve() {
     assert_eq!(action.lease, crate::app_actions::Lease::Outside);
     assert!(!crate::main_agent::unattended::SAFE.contains(&ACTION));
     assert!(!crate::serve_actions::WRITE_IDS.contains(&ACTION));
-    assert!(!crate::ask_hollow::offerable(action));
+    assert!(!crate::ask_burrow::offerable(action));
 }
 
 #[test]
@@ -617,7 +617,7 @@ fn the_parent_walk_reaches_a_deep_coo_and_stops_at_a_cycle() {
     }
     assert_eq!(ancestors(vault, &key(30)).len(), 30);
     assert_eq!(scope_of(vault, &key(30)), Scope::UnderCoo);
-    // A cycle (written by hand: Hollow never makes one) ends the walk.
+    // A cycle (written by hand: Burrow never makes one) ends the walk.
     let (a, b) = (key(100), key(101));
     start(&a, &other);
     start(&b, &other);

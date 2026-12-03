@@ -4,9 +4,9 @@
 //!
 //! - **A Mac you own, always on** (`mac`): an admin login used only for
 //!   setup, a hidden standard runner account, a key of its own, the
-//!   toolchains, Hollow's default `hollow-run-preflight`, no sleep and an SSH
+//!   toolchains, Burrow's default `burrow-run-preflight`, no sleep and an SSH
 //!   keepalive, then naming it the runner (`runner_owner::set_runner`,
-//!   `record_owner`) with a test call through `hollow-slot --remote`.
+//!   `record_owner`) with a test call through `burrow-slot --remote`.
 //! - **A Google Cloud machine** (`cloud`): a Debian 12 VM with no public
 //!   address, reached only through IAP, with a service account that holds no
 //!   roles, an idle power-off timer and a budget alert, then this Mac's way
@@ -16,7 +16,7 @@
 //! them to a deny-list of writes) and **apply** commands, and what a step
 //! shows is exactly what runs: a shell command line run with `/bin/sh -c`
 //! on this Mac (an ssh call to the admin or runner account included), a
-//! gcloud argv shown shell-quoted, or a named action of Hollow's own.
+//! gcloud argv shown shell-quoted, or a named action of Burrow's own.
 //! [`check`] runs every step's check in order and changes nothing;
 //! [`apply`] runs one step's apply, then its check, and is the only way
 //! anything changes. Every process is bounded and ends with its process
@@ -45,11 +45,11 @@ use std::time::{Duration, Instant};
 pub(crate) const RUST_TOOLCHAIN: &str = "1.96.0";
 /// The Playwright this repository's smoke suite uses (`package-lock.json`).
 pub(crate) const PLAYWRIGHT_VERSION: &str = "1.61.1";
-pub(crate) const DEFAULT_ALIAS: &str = "hollow-runner";
-pub(crate) const DEFAULT_CLOUD_ALIAS: &str = "hollow-gcp";
-pub(crate) const DEFAULT_ACCOUNT: &str = "hollowworker";
-pub(crate) const DEFAULT_INSTANCE: &str = "hollow-runner";
-pub(crate) const DEFAULT_SERVICE_ACCOUNT: &str = "hollow-runner";
+pub(crate) const DEFAULT_ALIAS: &str = "burrow-runner";
+pub(crate) const DEFAULT_CLOUD_ALIAS: &str = "burrow-gcp";
+pub(crate) const DEFAULT_ACCOUNT: &str = "burrowworker";
+pub(crate) const DEFAULT_INSTANCE: &str = "burrow-runner";
+pub(crate) const DEFAULT_SERVICE_ACCOUNT: &str = "burrow-runner";
 pub(crate) const DEFAULT_ZONE: &str = "us-central1-a";
 pub(crate) const DEFAULT_MACHINE: &str = "e2-standard-8";
 /// IAP's TCP forwarding range: the only source the VM's SSH port admits.
@@ -58,9 +58,9 @@ pub(crate) const IAP_RANGE: &str = "35.235.240.0/20";
 /// prompt, a bounded connect, no shared master connection.
 const SSH: &str = "ssh -a -x -o BatchMode=yes -o ConnectTimeout=10 -o ControlPath=none";
 /// The ProxyCommand helper a Google Cloud runner's Host block names.
-const PROXY_PATH: &str = "~/.config/hollow/gcp-runner-proxy";
+const PROXY_PATH: &str = "~/.config/burrow/gcp-runner-proxy";
 /// The sshd setting the sleep step writes there.
-const KEEPALIVE_CONF: &str = "/etc/ssh/sshd_config.d/100-hollow-keepalive.conf";
+const KEEPALIVE_CONF: &str = "/etc/ssh/sshd_config.d/100-burrow-keepalive.conf";
 /// The longest text kept from one command's output.
 const OUTPUT_MAX: usize = 2000;
 
@@ -111,8 +111,8 @@ pub enum On {
     Runner,
     /// gcloud on this Mac.
     Gcloud,
-    /// Hollow itself (no shell).
-    Hollow,
+    /// Burrow itself (no shell).
+    Burrow,
 }
 
 /// A command as shown, and how it runs.
@@ -123,7 +123,7 @@ pub struct Cmd {
     /// Who runs it, in words.
     pub who: String,
     /// Exactly what runs (a shell command line, a quoted gcloud argv, or
-    /// what Hollow does).
+    /// what Burrow does).
     pub shown: String,
     /// It uses `sudo -n` there.
     pub sudo: bool,
@@ -143,8 +143,8 @@ enum Run {
     Shell,
     /// gcloud with these arguments (the binary is a parameter).
     Gcloud(Vec<String>),
-    /// One of Hollow's own actions.
-    Hollow(Builtin),
+    /// One of Burrow's own actions.
+    Burrow(Builtin),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -155,12 +155,12 @@ enum Builtin {
     Status,
     /// Name the alias in `slot-remote` (`runner_owner::set_runner`).
     SetRunner,
-    /// Record this Hollow as its owner (`runner_owner::record_owner`).
+    /// Record this Burrow as its owner (`runner_owner::record_owner`).
     RecordOwner,
-    /// Put Hollow's own `hollow-slot` in its app data, as before any build
+    /// Put Burrow's own `burrow-slot` in its app data, as before any build
     /// (`build_slots::ensure_tool`).
     EnsureTool,
-    /// The test call through `hollow-slot --on <alias>` (a shell command;
+    /// The test call through `burrow-slot --on <alias>` (a shell command;
     /// this marks it so its output is read for a fallback to this Mac).
     TestCall,
 }
@@ -324,13 +324,13 @@ pub(crate) struct Ctx {
     pub home: PathBuf,
     /// `PATH` for local commands.
     pub path: OsString,
-    /// The ssh program Hollow's own calls use (`ssh -G`, the owner record,
+    /// The ssh program Burrow's own calls use (`ssh -G`, the owner record,
     /// the status check).
     pub ssh: String,
     /// The gcloud program.
     pub gcloud: PathBuf,
-    /// The installed `hollow-slot`.
-    pub hollow_slot: PathBuf,
+    /// The installed `burrow-slot`.
+    pub burrow_slot: PathBuf,
     /// Where Create writes the VM's startup script.
     pub tmp: PathBuf,
     /// `YYYYMMDD`, for backup names.
@@ -363,9 +363,9 @@ impl Ctx {
             path: std::env::join_paths(dirs).map_err(|e| e.to_string())?,
             ssh: "ssh".into(),
             gcloud,
-            hollow_slot: crate::agent_settings::app_data_dir()?
+            burrow_slot: crate::agent_settings::app_data_dir()?
                 .join("bin")
-                .join("hollow-slot"),
+                .join("burrow-slot"),
             tmp: std::env::temp_dir(),
             today: chrono::Local::now().format("%Y%m%d").to_string(),
             root: String::new(),
@@ -382,7 +382,7 @@ impl Ctx {
     }
 
     fn startup_script_path(&self) -> PathBuf {
-        self.tmp.join("hollow-runner-startup.sh")
+        self.tmp.join("burrow-runner-startup.sh")
     }
 }
 
@@ -603,7 +603,7 @@ pub(crate) fn problems(p: &SetupParams) -> Vec<String> {
     );
     need(
         valid_key_file(&p.key_file),
-        "The key file must be a file name in ~/.ssh (like ~/.ssh/id_ed25519_hollow-runner).".into(),
+        "The key file must be a file name in ~/.ssh (like ~/.ssh/id_ed25519_burrow-runner).".into(),
     );
     if is_cloud(p) {
         need(
@@ -786,7 +786,7 @@ impl Names {
     }
 
     fn budget_name(&self) -> String {
-        format!("Hollow runner {}", self.instance)
+        format!("Burrow runner {}", self.instance)
     }
 }
 
@@ -815,8 +815,8 @@ fn over_ssh(dest: &str, args: Option<&str>, script: &str) -> String {
     let simple = !script.contains('\n') && !script.contains('\'') && !script.contains('*');
     match args {
         None if simple => format!("{SSH} {dest} '{script}'"),
-        None => format!("{SSH} {dest} /bin/sh -s <<'HOLLOW'\n{script}\nHOLLOW"),
-        Some(args) => format!("{SSH} {dest} /bin/sh -s -- {args} <<'HOLLOW'\n{script}\nHOLLOW"),
+        None => format!("{SSH} {dest} /bin/sh -s <<'BURROW'\n{script}\nBURROW"),
+        Some(args) => format!("{SSH} {dest} /bin/sh -s -- {args} <<'BURROW'\n{script}\nBURROW"),
     }
 }
 
@@ -852,8 +852,8 @@ fn runner(n: &Names, script: &str, limit: Duration) -> Cmd {
     )
 }
 
-fn hollow(shown: String, b: Builtin, limit: Duration) -> Cmd {
-    cmd(On::Hollow, "Hollow".into(), shown, Run::Hollow(b), limit)
+fn burrow(shown: String, b: Builtin, limit: Duration) -> Cmd {
+    cmd(On::Burrow, "Burrow".into(), shown, Run::Burrow(b), limit)
 }
 
 /// One shell word as typed: bare when it can be, else single-quoted.
@@ -894,9 +894,9 @@ fn args(list: &[&str]) -> Vec<String> {
 /// Upload `script` to the admin's home and run it with sudo in Terminal
 /// (sudo asks for the password there), then remove it.
 fn by_hand_sudo(n: &Names, name: &str, args: Option<&str>, script: &str) -> Vec<Cmd> {
-    let file = format!("hollow-setup-{name}.sh");
+    let file = format!("burrow-setup-{name}.sh");
     let upload = format!(
-        "ssh {} 'cat > ~/{file}' <<'HOLLOW'\n{script}\nHOLLOW",
+        "ssh {} 'cat > ~/{file}' <<'BURROW'\n{script}\nBURROW",
         n.admin
     );
     let run = match args {
@@ -914,7 +914,7 @@ const BY_HAND_SUDO: &str = "When sudo there asks for a password, Apply stops and
 fn keygen(n: &Names) -> Cmd {
     local(
         format!(
-            "mkdir -p ~/.ssh && chmod 700 ~/.ssh && {{ test -f {key} || ssh-keygen -t ed25519 -N '' -C 'hollow runner {alias}' -f {key}; }}",
+            "mkdir -p ~/.ssh && chmod 700 ~/.ssh && {{ test -f {key} || ssh-keygen -t ed25519 -N '' -C 'burrow runner {alias}' -f {key}; }}",
             key = n.key,
             alias = n.alias
         ),
@@ -942,16 +942,16 @@ fn append_host_block(
     pre: &str,
     expand: bool,
 ) -> String {
-    let bak = format!("~/.ssh/config.bak-hollow-{}", ctx.today);
+    let bak = format!("~/.ssh/config.bak-burrow-{}", ctx.today);
     let mut body = format!(
-        "\n# Hollow's remote runner (Settings, Remote runner, Set up; {})\nHost {alias}\n",
+        "\n# Burrow's remote runner (Settings, Remote runner, Set up; {})\nHost {alias}\n",
         ctx.today
     );
     for (k, v) in lines {
         body.push_str(&format!("  {} {v}\n", ssh_keyword(k)));
     }
     format!(
-        "{pre}mkdir -p ~/.ssh && chmod 700 ~/.ssh && if [ -e ~/.ssh/config ]; then [ -e {bak} ] || cp -p ~/.ssh/config {bak}; fi && cat >> ~/.ssh/config <<{q}HOLLOW{q} && chmod 600 ~/.ssh/config\n{body}HOLLOW",
+        "{pre}mkdir -p ~/.ssh && chmod 700 ~/.ssh && if [ -e ~/.ssh/config ]; then [ -e {bak} ] || cp -p ~/.ssh/config {bak}; fi && cat >> ~/.ssh/config <<{q}BURROW{q} && chmod 600 ~/.ssh/config\n{body}BURROW",
         q = if expand { "" } else { "'" }
     )
 }
@@ -997,7 +997,7 @@ fn step_admin(n: &Names) -> Step {
     Step {
         id: "admin",
         title: "Admin login",
-        why: format!("Setup logs in to {} to make the runner account and change settings there. It is used for setup only; Hollow never runs work as an admin.", n.admin),
+        why: format!("Setup logs in to {} to make the runner account and change settings there. It is used for setup only; Burrow never runs work as an admin.", n.admin),
         changes: vec![],
         confirm: None,
         check: vec![admin(
@@ -1041,12 +1041,12 @@ else
   # Random passwords made here, never kept or shown: the account logs in with its SSH key only.
   # sysadminctl takes its password in argv (so in ps and sudo's log); the one below replaces it.
   pw=$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 32)
-  sudo -n sysadminctl -addUser "$a" -fullName 'Hollow runner' -password "$pw" -home "/Users/$a" || exit 1
+  sudo -n sysadminctl -addUser "$a" -fullName 'Burrow runner' -password "$pw" -home "/Users/$a" || exit 1
 fi
-# An account Hollow made (its full name says so), on every Apply: a fresh random password through
+# An account Burrow made (its full name says so), on every Apply: a fresh random password through
 # dscl's standard input (printf is built in), so the one it keeps was never on a command line, even
 # when an earlier Apply stopped right after sysadminctl. An account someone else made keeps its own.
-if dscl . -read "/Users/$a" RealName 2>/dev/null | grep -q 'Hollow runner'; then
+if dscl . -read "/Users/$a" RealName 2>/dev/null | grep -q 'Burrow runner'; then
   pw=$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 32)
   out=$(printf 'passwd /Users/%s %s\n' "$a" "$pw" | sudo -n dscl . 2>&1); s=$?
   pw=
@@ -1074,7 +1074,7 @@ fn step_account(ctx: &Ctx, n: &Names) -> Step {
         title: "A hidden standard user",
         why: format!("Work runs as {}, a standard user (no admin rights, no sudo) hidden from the login window, so branch code and agents never run as you or as an admin there.", n.account),
         changes: vec!["creates a user"],
-        confirm: Some(format!("This creates the user {} on that Mac (a hidden standard user named Hollow runner, with a fresh random password nobody keeps: it logs in with its SSH key only), or hides and admits the existing one. An account Hollow didn't make keeps its password.", n.account)),
+        confirm: Some(format!("This creates the user {} on that Mac (a hidden standard user named Burrow runner, with a fresh random password nobody keeps: it logs in with its SSH key only), or hides and admits the existing one. An account Burrow didn't make keeps its password.", n.account)),
         check: vec![admin(n, &account_check_script(ctx, n), QUICK)],
         apply: vec![admin_sudo(n, None, &script, QUICK)],
         by_hand: by_hand_sudo(n, "account", None, &script),
@@ -1087,7 +1087,7 @@ fn key_install_script(ctx: &Ctx, n: &Names) -> String {
         r##"a=$1; shift; key="$*"
 case "$key" in "ssh-ed25519 "*) ;; *) echo "that isn't an ed25519 public key" >&2; exit 1 ;; esac
 # As the runner account, never as root: branch code runs in that home, so a link planted there must not reach a file only root may change.
-sudo -n -u "$a" /bin/sh -c 'umask 077; d=$1; f=$d/authorized_keys; mkdir -p "$d" && chmod 700 "$d" && touch "$f" && chmod 600 "$f" || exit 1; grep -qF "$2" "$f" || printf "%s hollow runner %s\n" "$2" "$3" >> "$f"' sh "{root}/Users/$a/.ssh" "$key" '{alias}'"##,
+sudo -n -u "$a" /bin/sh -c 'umask 077; d=$1; f=$d/authorized_keys; mkdir -p "$d" && chmod 700 "$d" && touch "$f" && chmod 600 "$f" || exit 1; grep -qF "$2" "$f" || printf "%s burrow runner %s\n" "$2" "$3" >> "$f"' sh "{root}/Users/$a/.ssh" "$key" '{alias}'"##,
         root = ctx.root,
         alias = n.alias
     )
@@ -1124,7 +1124,7 @@ fn step_key(ctx: &Ctx, n: &Names) -> Step {
         title: "A key of its own",
         why: format!("This Mac logs in to {} with a key made for it alone ({}), through a Host block named {} in ~/.ssh/config. Agent forwarding stays off, so nothing there can use your other keys.", n.account, n.key, n.alias),
         changes: vec!["writes ~/.ssh/config", "writes files in the runner account"],
-        confirm: Some(format!("This makes {} on this Mac if it isn't there, adds a Host {} block to ~/.ssh/config (backed up first as ~/.ssh/config.bak-hollow-{}), and adds the key to {}'s authorized_keys there.", n.key, n.alias, ctx.today, n.account)),
+        confirm: Some(format!("This makes {} on this Mac if it isn't there, adds a Host {} block to ~/.ssh/config (backed up first as ~/.ssh/config.bak-burrow-{}), and adds the key to {}'s authorized_keys there.", n.key, n.alias, ctx.today, n.account)),
         check: vec![
             key_file_check(n),
             local(format!("ssh -G {}", n.alias), QUICK),
@@ -1164,8 +1164,8 @@ echo "chromium=${c##*/}""##;
 /// of every ssh command (its login shell is zsh; a non-interactive ssh
 /// command reads only `~/.zshenv`). Added once.
 const ZSHENV_APPLY: &str = r##"f="$HOME/.zshenv"
-if grep -qs 'Hollow runner: tools on PATH' "$f"; then exit 0; fi
-printf '%s\n' '' '# Hollow runner: tools on PATH for ssh commands (Settings, Remote runner, Set up)' 'export PATH="$HOME/.cargo/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"' >> "$f""##;
+if grep -qs 'Burrow runner: tools on PATH' "$f"; then exit 0; fi
+printf '%s\n' '' '# Burrow runner: tools on PATH for ssh commands (Settings, Remote runner, Set up)' 'export PATH="$HOME/.cargo/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"' >> "$f""##;
 
 const BREW_APPLY: &str = r##"b=$(command -v brew 2>/dev/null || ls /opt/homebrew/bin/brew /usr/local/bin/brew 2>/dev/null | head -n 1)
 if [ -z "$b" ]; then
@@ -1216,8 +1216,8 @@ fn step_tools(n: &Names) -> Step {
     }
 }
 
-const PREFLIGHT_CHECK: &str = r##"p=$(command -v hollow-run-preflight 2>/dev/null)
-[ -n "$p" ] || { [ -x "$HOME/.local/bin/hollow-run-preflight" ] && p="$HOME/.local/bin/hollow-run-preflight"; }
+const PREFLIGHT_CHECK: &str = r##"p=$(command -v burrow-run-preflight 2>/dev/null)
+[ -n "$p" ] || { [ -x "$HOME/.local/bin/burrow-run-preflight" ] && p="$HOME/.local/bin/burrow-run-preflight"; }
 if [ -z "$p" ]; then echo preflight=none; exit 0; fi
 echo "preflight=$p"
 out=$("$p" </dev/null 2>&1); s=$?
@@ -1227,11 +1227,11 @@ echo "exit=$s""##;
 fn preflight_apply(ctx: &Ctx) -> String {
     format!(
         r##"umask 022
-d="$HOME/.local/bin"; f="$d/hollow-run-preflight"
+d="$HOME/.local/bin"; f="$d/burrow-run-preflight"
 mkdir -p "$d" || exit 1
 cat > "$f.new.$$" <<'PREFLIGHT' || exit 1
 {PREFLIGHT_SH}PREFLIGHT
-if [ -e "$f" ] && ! cmp -s "$f" "$f.new.$$"; then cp -p "$f" "$f.bak-hollow-{today}" || exit 1; fi
+if [ -e "$f" ] && ! cmp -s "$f" "$f.new.$$"; then cp -p "$f" "$f.bak-burrow-{today}" || exit 1; fi
 chmod 755 "$f.new.$$" && mv -f "$f.new.$$" "$f""##,
         today = ctx.today
     )
@@ -1241,7 +1241,7 @@ fn step_preflight(ctx: &Ctx, n: &Names) -> Step {
     Step {
         id: "preflight",
         title: "Preflight",
-        why: "Before sending work there, Hollow and hollow-slot ask its hollow-run-preflight whether it can take it. Hollow's default says no under 20 GB free disk or 30% free memory, and otherwise names the machine, its free disk and memory, Rust and Node.".into(),
+        why: "Before sending work there, Burrow and burrow-slot ask its burrow-run-preflight whether it can take it. Burrow's default says no under 20 GB free disk or 30% free memory, and otherwise names the machine, its free disk and memory, Rust and Node.".into(),
         changes: vec!["writes files in the runner account"],
         confirm: None,
         check: vec![runner(n, PREFLIGHT_CHECK, QUICK)],
@@ -1266,7 +1266,7 @@ fn sleep_apply(ctx: &Ctx) -> String {
         r##"f={root}{KEEPALIVE_CONF}
 sudo -n pmset -a sleep 0 disksleep 0 autorestart 1 || exit 1
 sudo -n mkdir -p {root}/etc/ssh/sshd_config.d || exit 1
-printf '%s\n' '# Hollow remote runner: drop dead SSH sessions (Settings, Remote runner, Set up)' 'ClientAliveInterval 30' 'ClientAliveCountMax 4' | sudo -n tee "$f" >/dev/null || exit 1
+printf '%s\n' '# Burrow remote runner: drop dead SSH sessions (Settings, Remote runner, Set up)' 'ClientAliveInterval 30' 'ClientAliveCountMax 4' | sudo -n tee "$f" >/dev/null || exit 1
 if ! sudo -n sshd -t; then
   sudo -n rm -f "$f"
   echo "sshd -t refused the new setting, so it was removed and sshd left as it was." >&2
@@ -1293,37 +1293,37 @@ fn step_sleep(ctx: &Ctx, n: &Names) -> Step {
 }
 
 /// The test call: a throwaway git repository in `$TMPDIR`, one command
-/// through `hollow-slot --on <alias>` (so before the alias is this Mac's
+/// through `burrow-slot --on <alias>` (so before the alias is this Mac's
 /// runner), the repository removed.
 fn test_call(ctx: &Ctx, alias: &str) -> String {
     format!(
-        "d=$(mktemp -d \"${{TMPDIR:-/tmp}}/hollow-runner-test.XXXXXX\") && cd \"$d\" && git init -q && git -c user.name=Hollow -c user.email=hollow@localhost -c commit.gpgSign=false commit -q --allow-empty -m 'runner test' && {} --on {} sh -c 'uname -sm; node --version; cargo --version'; s=$?; cd / && rm -rf \"$d\"; exit $s",
-        shell_quote(&ctx.hollow_slot.to_string_lossy()),
+        "d=$(mktemp -d \"${{TMPDIR:-/tmp}}/burrow-runner-test.XXXXXX\") && cd \"$d\" && git init -q && git -c user.name=Burrow -c user.email=burrow@localhost -c commit.gpgSign=false commit -q --allow-empty -m 'runner test' && {} --on {} sh -c 'uname -sm; node --version; cargo --version'; s=$?; cd / && rm -rf \"$d\"; exit $s",
+        shell_quote(&ctx.burrow_slot.to_string_lossy()),
         word(alias)
     )
 }
 
 fn step_use(ctx: &Ctx, n: &Names, cloud: bool) -> Step {
     let mut call = local(test_call(ctx, &n.alias), MEDIUM);
-    call.run = Run::Hollow(Builtin::TestCall);
+    call.run = Run::Burrow(Builtin::TestCall);
     Step {
         id: "use",
         title: "Use it",
-        why: format!("Hollow checks {alias} (its preflight included), records itself as its owner, sends one test call there through hollow-slot --on {alias}, and only then names it as this Mac's runner (~/.config/hollow/slot-remote), so a runner that fails one of these never replaces the one in use.{}", if cloud { " Checking a stopped VM would start it, so Check asks only while it runs." } else { "" }, alias = n.alias),
+        why: format!("Burrow checks {alias} (its preflight included), records itself as its owner, sends one test call there through burrow-slot --on {alias}, and only then names it as this Mac's runner (~/.config/burrow/slot-remote), so a runner that fails one of these never replaces the one in use.{}", if cloud { " Checking a stopped VM would start it, so Check asks only while it runs." } else { "" }, alias = n.alias),
         changes: vec!["names this Mac's runner", "writes files in the runner account"],
         confirm: None,
         check: vec![
-            hollow("Hollow reads ~/.config/hollow/slot-remote: which runner this Mac uses.".into(), Builtin::ReadRunner, QUICK),
-            hollow(format!("Hollow asks {} how it is (the runner status check: one ssh call, read-only; it runs its preflight).", n.alias), Builtin::Status, QUICK),
+            burrow("Burrow reads ~/.config/burrow/slot-remote: which runner this Mac uses.".into(), Builtin::ReadRunner, QUICK),
+            burrow(format!("Burrow asks {} how it is (the runner status check: one ssh call, read-only; it runs its preflight).", n.alias), Builtin::Status, QUICK),
         ],
         apply: vec![
-            hollow(format!("Hollow asks {} how it is (the runner status check).", n.alias), Builtin::Status, QUICK),
-            hollow(format!("Hollow records itself as {}'s owner in ~/hollow-remote/owner.json there (its install id and this Mac's key fingerprint).", n.alias), Builtin::RecordOwner, QUICK),
-            hollow("Hollow puts its own hollow-slot in its app data folder (bin/hollow-slot), as it does before any build.".into(), Builtin::EnsureTool, QUICK),
+            burrow(format!("Burrow asks {} how it is (the runner status check).", n.alias), Builtin::Status, QUICK),
+            burrow(format!("Burrow records itself as {}'s owner in ~/burrow-remote/owner.json there (its install id and this Mac's key fingerprint).", n.alias), Builtin::RecordOwner, QUICK),
+            burrow("Burrow puts its own burrow-slot in its app data folder (bin/burrow-slot), as it does before any build.".into(), Builtin::EnsureTool, QUICK),
             call,
-            hollow(format!("Hollow writes {} on its own line in ~/.config/hollow/slot-remote.", n.alias), Builtin::SetRunner, QUICK),
+            burrow(format!("Burrow writes {} on its own line in ~/.config/burrow/slot-remote.", n.alias), Builtin::SetRunner, QUICK),
         ],
-        by_hand: vec![local("hollow-slot --remote npm run gate".into(), QUICK)],
+        by_hand: vec![local("burrow-slot --remote npm run gate".into(), QUICK)],
         by_hand_note: Some("To run a project's gate there: in a terminal in the project's folder, or from an agent turn. Its output streams back here.".into()),
     }
 }
@@ -1440,7 +1440,7 @@ fn cloud_create_cmds(ctx: &Ctx, n: &Names) -> Vec<Cmd> {
                 "create".into(),
                 n.sa.clone(),
                 p.clone(),
-                "--display-name=Hollow runner VM (no roles)".into(),
+                "--display-name=Burrow runner VM (no roles)".into(),
             ],
             QUICK,
         ),
@@ -1516,7 +1516,7 @@ fn cloud_create_cmds(ctx: &Ctx, n: &Names) -> Vec<Cmd> {
                 "--no-scopes".into(),
                 format!("--tags={}", n.instance),
                 format!(
-                    "--metadata=enable-oslogin=TRUE,hollow-idle-minutes={}",
+                    "--metadata=enable-oslogin=TRUE,burrow-idle-minutes={}",
                     n.idle
                 ),
                 format!(
@@ -1535,7 +1535,7 @@ fn step_cloud(ctx: &Ctx, n: &Names) -> Step {
     Step {
         id: "cloud",
         title: "The machine",
-        why: format!("A Debian 12 VM, {} ({}), with no public address: SSH reaches it only through IAP, from IAP's range {IAP_RANGE}, as your own Google account (OS Login), and it reaches the internet out through a Cloud NAT ({}). It runs as a service account that holds no roles, powers itself off after {} idle minutes (set up before anything else at its first boot, so a failed install still stops it), and a budget alert mails at 50% and 90% of {} USD a month. Its startup script (the first command below; Create writes it to a private temporary file for gcloud and removes it at the end, also when a command fails) installs git, Node, uv, Rust {RUST_TOOLCHAIN}, Playwright's Chromium and Hollow's preflight.", n.machine.id, n.machine.label, n.nat(), n.idle, n.budget),
+        why: format!("A Debian 12 VM, {} ({}), with no public address: SSH reaches it only through IAP, from IAP's range {IAP_RANGE}, as your own Google account (OS Login), and it reaches the internet out through a Cloud NAT ({}). It runs as a service account that holds no roles, powers itself off after {} idle minutes (set up before anything else at its first boot, so a failed install still stops it), and a budget alert mails at 50% and 90% of {} USD a month. Its startup script (the first command below; Create writes it to a private temporary file for gcloud and removes it at the end, also when a command fails) installs git, Node, uv, Rust {RUST_TOOLCHAIN}, Playwright's Chromium and Burrow's preflight.", n.machine.id, n.machine.label, n.nat(), n.idle, n.budget),
         changes: vec!["creates a VM (billed)", "creates a Cloud NAT (billed)", "creates a service account", "creates a firewall rule", "creates a budget alert", "enables APIs"],
         confirm: Some(format!("This creates the VM {} ({}) in project {}, with a service account, a firewall rule, a Cloud Router and NAT ({}) and a budget alert.", n.instance, n.machine.id, n.project, n.nat())),
         check: vec![
@@ -1579,7 +1579,7 @@ fn step_cloud_local(ctx: &Ctx, n: &Names) -> Step {
         want: vec![lines[0].clone(), lines[6].clone()],
     });
     let proxy = local(
-        format!("mkdir -p ~/.config/hollow && cat > {PROXY_PATH}.new <<'PROXY' && chmod 755 {PROXY_PATH}.new && mv -f {PROXY_PATH}.new {PROXY_PATH}\n{PROXY_SH}PROXY"),
+        format!("mkdir -p ~/.config/burrow && cat > {PROXY_PATH}.new <<'PROXY' && chmod 755 {PROXY_PATH}.new && mv -f {PROXY_PATH}.new {PROXY_PATH}\n{PROXY_SH}PROXY"),
         QUICK,
     );
     let pubkey = ctx.expand(&format!("{}.pub", n.key));
@@ -1587,7 +1587,7 @@ fn step_cloud_local(ctx: &Ctx, n: &Names) -> Step {
         id: "cloud-local",
         title: "This Mac's way in",
         why: format!("This Mac reaches the VM as {} through a ProxyCommand helper ({PROXY_PATH}) that starts the VM when it is stopped, waits for it, then opens an IAP tunnel. Your OS Login profile gets this Mac's key for it ({}).", n.alias, n.key),
-        changes: vec!["writes ~/.ssh/config", "writes ~/.config/hollow/gcp-runner-proxy", "adds a key to your OS Login profile"],
+        changes: vec!["writes ~/.ssh/config", "writes ~/.config/burrow/gcp-runner-proxy", "adds a key to your OS Login profile"],
         confirm: Some(format!("This makes {} on this Mac if it isn't there, adds it to your OS Login profile, writes {PROXY_PATH} and adds a Host {} block to ~/.ssh/config (backed up first).", n.key, n.alias)),
         check: vec![
             key_file_check(n),
@@ -1932,7 +1932,7 @@ fn run_builtin(ctx: &Ctx, p: &SetupParams, cmd: &Cmd, b: Builtin) -> Outcome {
             // `ensure_tool` answers with its folder.
             Ok(bin) => Outcome::said(&format!(
                 "{} is in place.",
-                bin.join("hollow-slot").display()
+                bin.join("burrow-slot").display()
             )),
             Err(e) => Outcome {
                 code: Some(1),
@@ -1951,11 +1951,11 @@ fn run_builtin(ctx: &Ctx, p: &SetupParams, cmd: &Cmd, b: Builtin) -> Outcome {
                 o.code = Some(1);
                 let why = all
                     .lines()
-                    .find(|l| l.starts_with("hollow-slot: ") && l.contains("this Mac"))
+                    .find(|l| l.starts_with("burrow-slot: ") && l.contains("this Mac"))
                     .unwrap_or("")
                     .trim()
                     .to_string();
-                o.err = format!("hollow-slot ran it on this Mac, not on {alias}: {why}");
+                o.err = format!("burrow-slot ran it on this Mac, not on {alias}: {why}");
             }
             o
         }
@@ -1966,7 +1966,7 @@ fn run_cmd(ctx: &Ctx, p: &SetupParams, cmd: &Cmd) -> Outcome {
     match &cmd.run {
         Run::Shell => run_shell(ctx, &cmd.shown, cmd.limit),
         Run::Gcloud(args) => run_gcloud(ctx, args, cmd.limit),
-        Run::Hollow(b) => run_builtin(ctx, p, cmd, *b),
+        Run::Burrow(b) => run_builtin(ctx, p, cmd, *b),
     }
 }
 
@@ -2008,7 +2008,7 @@ impl Gates {
     fn closed(&self, cmd: &Cmd) -> Option<String> {
         match (cmd.on, &cmd.run) {
             (On::Admin, _) => self.admin.clone(),
-            (On::Runner, _) | (On::Hollow, Run::Hollow(Builtin::Status)) => {
+            (On::Runner, _) | (On::Burrow, Run::Burrow(Builtin::Status)) => {
                 self.vm.clone().or_else(|| self.runner.clone())
             }
             (On::Gcloud, _) => self.gcloud.clone(),
@@ -2383,7 +2383,7 @@ fn judge_preflight(o: &Outcome) -> StepState {
         return state(
             id,
             "missing",
-            "No hollow-run-preflight there yet.".into(),
+            "No burrow-run-preflight there yet.".into(),
             Vec::new(),
         );
     }
@@ -2408,7 +2408,7 @@ fn judge_preflight(o: &Outcome) -> StepState {
             }
         ));
     }
-    state(id, "done", "hollow-run-preflight is there.".into(), details)
+    state(id, "done", "burrow-run-preflight is there.".into(), details)
 }
 
 fn judge_sleep(o: &Outcome) -> StepState {
@@ -2510,9 +2510,9 @@ fn judge_use(p: &SetupParams, outs: &[Outcome]) -> StepState {
             }
             match status.pointer("/owner/state").and_then(Value::as_str) {
                 Some("you") => {}
-                Some("other") => missing.push("Another Hollow is recorded as its owner.".into()),
+                Some("other") => missing.push("Another Burrow is recorded as its owner.".into()),
                 Some(_) => missing.push(format!(
-                    "{} has no owner recorded (Apply records this Hollow).",
+                    "{} has no owner recorded (Apply records this Burrow).",
                     p.alias
                 )),
                 None => {}
@@ -2771,7 +2771,7 @@ fn host_block(ctx: &Ctx, guard: &HostGuard) -> Block {
         };
         if !same {
             return Block::Different(format!(
-                "~/.ssh/config already has a Host {} block, and it {}. Hollow doesn't rewrite it: change it by hand, or pick another runner alias.",
+                "~/.ssh/config already has a Host {} block, and it {}. Burrow doesn't rewrite it: change it by hand, or pick another runner alias.",
                 guard.alias,
                 match have {
                     Some(h) => format!("sets {} {h}, not {want}", ssh_keyword(k)),
@@ -3028,11 +3028,11 @@ pub(crate) fn create_cloud(
 
 // ---- Scripts ---------------------------------------------------------------
 
-/// Hollow's default `hollow-run-preflight` (macOS and Linux): one line,
+/// Burrow's default `burrow-run-preflight` (macOS and Linux): one line,
 /// exit 1 to refuse under 20 GB free disk or 30% free memory.
 pub(crate) const PREFLIGHT_SH: &str = r##"#!/bin/sh
-# hollow-run-preflight: Hollow's default (Settings, Remote runner, Set up).
-# Hollow and hollow-slot ask it before sending work here. It prints one line
+# burrow-run-preflight: Burrow's default (Settings, Remote runner, Set up).
+# Burrow and burrow-slot ask it before sending work here. It prints one line
 # and exits 1 to refuse: under 20 GB free disk or 30% free memory. Edit the
 # limits to suit this machine; Set up keeps an edited copy beside a new one.
 PATH="$HOME/.cargo/bin:$HOME/.local/bin:/opt/cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -3058,7 +3058,7 @@ echo "ok host=$host free=${gb}GB mem=${mem:-?}% rust=${rust:-none} node=${node:-
 /// `gcp-runner-proxy <instance> <project> <zone>`. Starts the VM when it
 /// isn't running, waits for it, then hands ssh an IAP tunnel to port 22.
 pub(crate) const PROXY_SH: &str = r##"#!/bin/sh
-# gcp-runner-proxy: Hollow's ProxyCommand for a Google Cloud runner (Settings,
+# gcp-runner-proxy: Burrow's ProxyCommand for a Google Cloud runner (Settings,
 # Remote runner, Set up). Usage: gcp-runner-proxy <instance> <project> <zone>.
 # Starts the VM when it isn't running, waits for it, then connects ssh to its
 # port 22 through IAP. The VM powers itself off when idle.
@@ -3084,7 +3084,7 @@ case "$s" in
       sleep 5
     done
     # sshd needs a moment after boot.
-    sleep "${HOLLOW_PROXY_BOOT_WAIT:-20}"
+    sleep "${BURROW_PROXY_BOOT_WAIT:-20}"
     ;;
 esac
 exec "$g" compute start-iap-tunnel "$inst" 22 --listen-on-stdin --project="$project" --zone="$zone" --verbosity=warning
@@ -3094,51 +3094,51 @@ exec "$g" compute start-iap-tunnel "$inst" 22 --listen-on-stdin --project="$proj
 /// run once; the preflight, the environment and the idle timer are written
 /// every boot. `@PREFLIGHT@` is [`PREFLIGHT_SH`].
 const STARTUP_SH: &str = r##"#!/bin/bash
-# Hollow remote runner: setup for a Debian 12 VM (Settings, Remote runner,
+# Burrow remote runner: setup for a Debian 12 VM (Settings, Remote runner,
 # Set up, A Google Cloud machine). Runs as root at every boot.
 set -u
 # A failed download (curl | sh) fails its install instead of feeding sh nothing.
 set -o pipefail
-log() { echo "hollow-runner-setup: $*"; }
+log() { echo "burrow-runner-setup: $*"; }
 meta() { curl -fsS -H 'Metadata-Flavor: Google' "http://metadata.google.internal/computeMetadata/v1/instance/attributes/$1" 2>/dev/null; }
-idle=$(meta hollow-idle-minutes)
+idle=$(meta burrow-idle-minutes)
 case "$idle" in '' | *[!0-9]*) idle=30 ;; esac
 # First, before any install: power off after $idle idle minutes (no SSH
-# connection, no hollow-remote-run or hollow-slot process, and no install
+# connection, no burrow-remote-run or burrow-slot process, and no install
 # under way for less than 90 minutes), so a VM whose install fails or hangs
 # still stops, and one mid-install doesn't.
-echo "$idle" > /etc/hollow-idle-minutes
-cat > /usr/local/sbin/hollow-idle-check <<'IDLE'
+echo "$idle" > /etc/burrow-idle-minutes
+cat > /usr/local/sbin/burrow-idle-check <<'IDLE'
 #!/bin/sh
-n=$(cat /etc/hollow-idle-minutes 2>/dev/null)
+n=$(cat /etc/burrow-idle-minutes 2>/dev/null)
 case "$n" in '' | *[!0-9]*) n=30 ;; esac
-f=/run/hollow-idle-count
+f=/run/burrow-idle-count
 busy=0
 if [ "$(ss -Htn state established '( sport = :22 )' 2>/dev/null | wc -l)" -gt 0 ]; then busy=1; fi
-if pgrep -f 'hollow-remote-run|hollow-slot' >/dev/null 2>&1; then busy=1; fi
-if [ -n "$(find /run/hollow-installing -mmin -90 2>/dev/null)" ]; then busy=1; fi
+if pgrep -f 'burrow-remote-run|burrow-slot' >/dev/null 2>&1; then busy=1; fi
+if [ -n "$(find /run/burrow-installing -mmin -90 2>/dev/null)" ]; then busy=1; fi
 if [ "$busy" = 1 ]; then echo 0 > "$f"; exit 0; fi
 c=$(cat "$f" 2>/dev/null)
 case "$c" in '' | *[!0-9]*) c=0 ;; esac
 c=$((c + 1))
 echo "$c" > "$f"
 if [ "$c" -ge "$n" ]; then
-  logger -t hollow-idle "idle for $c minutes; powering off"
+  logger -t burrow-idle "idle for $c minutes; powering off"
   systemctl poweroff
 fi
 IDLE
-chmod 755 /usr/local/sbin/hollow-idle-check
-cat > /etc/systemd/system/hollow-idle.service <<'UNIT'
+chmod 755 /usr/local/sbin/burrow-idle-check
+cat > /etc/systemd/system/burrow-idle.service <<'UNIT'
 [Unit]
-Description=Hollow runner: power off when idle
+Description=Burrow runner: power off when idle
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/sbin/hollow-idle-check
+ExecStart=/usr/local/sbin/burrow-idle-check
 UNIT
-cat > /etc/systemd/system/hollow-idle.timer <<'UNIT'
+cat > /etc/systemd/system/burrow-idle.timer <<'UNIT'
 [Unit]
-Description=Hollow runner: look for idle every minute
+Description=Burrow runner: look for idle every minute
 
 [Timer]
 OnBootSec=5min
@@ -3148,18 +3148,18 @@ OnUnitActiveSec=1min
 WantedBy=timers.target
 UNIT
 systemctl daemon-reload
-systemctl enable --now hollow-idle.timer
+systemctl enable --now burrow-idle.timer
 # What every login (ssh included, through pam_env) sees.
 cat > /etc/environment <<'ENVIRONMENT'
 PATH="/opt/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 RUSTUP_HOME="/opt/rustup"
 PLAYWRIGHT_BROWSERS_PATH="/opt/ms-playwright"
 ENVIRONMENT
-cat > /usr/local/bin/hollow-run-preflight.new <<'PREFLIGHT'
+cat > /usr/local/bin/burrow-run-preflight.new <<'PREFLIGHT'
 @PREFLIGHT@PREFLIGHT
-chmod 755 /usr/local/bin/hollow-run-preflight.new && mv -f /usr/local/bin/hollow-run-preflight.new /usr/local/bin/hollow-run-preflight
+chmod 755 /usr/local/bin/burrow-run-preflight.new && mv -f /usr/local/bin/burrow-run-preflight.new /usr/local/bin/burrow-run-preflight
 export DEBIAN_FRONTEND=noninteractive
-mark=/var/lib/hollow-runner/installed-v1
+mark=/var/lib/burrow-runner/installed-v1
 install_tools() {
   log "installing packages"
   # A power cut mid-install leaves dpkg half done; finish it first.
@@ -3193,13 +3193,13 @@ install_tools() {
 }
 if [ ! -e "$mark" ]; then
   # The idle check counts this as busy (up to 90 minutes).
-  touch /run/hollow-installing
+  touch /run/burrow-installing
   if install_tools; then
-    mkdir -p /var/lib/hollow-runner && touch "$mark"
+    mkdir -p /var/lib/burrow-runner && touch "$mark"
   else
     log "an install failed; the next boot tries again (the VM still powers itself off when idle)"
   fi
-  rm -f /run/hollow-installing
+  rm -f /run/burrow-installing
 fi
 if [ -e "$mark" ]; then log "ready"; fi
 "##;

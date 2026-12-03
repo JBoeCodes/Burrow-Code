@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// One version source for Hollow (merged plan slice 6, item 5).
+// One version source for Burrow (merged plan slice 6, item 5).
 //
 // `package.json` holds the release version. `src-tauri/tauri.conf.json` does not
 // repeat it: its `"version"` is the path `"../package.json"`, which Tauri 2
 // reads at build time (tauri-utils `PackageVersion`, resolved relative to the
 // config file). Cargo cannot read package.json, so `src-tauri/Cargo.toml` and
-// the `hollow` entry in `src-tauri/Cargo.lock` (behind `env!("CARGO_PKG_VERSION")`)
+// the `burrow` entry in `src-tauri/Cargo.lock` (behind `env!("CARGO_PKG_VERSION")`)
 // carry a copy that this script keeps in sync, together with package-lock.json.
 //
 //   node scripts/version.mjs check          exit 1 on any drift (plan:check runs it in CI)
@@ -37,7 +37,7 @@ export function baselineNote(version) {
     ? `note: package.json ${version} is above the ${STAMP_SERIES}.<n> release stamps; the baseline rule (committed 0.5.x, built ${STAMP_SERIES}.<n>) does not cover it, so change STAMP_SERIES with it`
     : null;
 }
-const CARGO_LOCK_ENTRY = /(\[\[package\]\]\nname = "hollow"\nversion = ")([^"]+)(")/;
+const CARGO_LOCK_ENTRY = /(\[\[package\]\]\nname = "burrow"\nversion = ")([^"]+)(")/;
 
 const FILES = {
   pkg: 'package.json',
@@ -70,7 +70,7 @@ export function readVersions(root) {
     'package-lock.json root package': lock.packages?.['']?.version,
     'src-tauri/tauri.conf.json': tauri.version,
     'src-tauri/Cargo.toml': cargoPackageVersion(read(FILES.cargo))?.value,
-    'src-tauri/Cargo.lock hollow package': read(FILES.cargoLock).match(CARGO_LOCK_ENTRY)?.[2],
+    'src-tauri/Cargo.lock burrow package': read(FILES.cargoLock).match(CARGO_LOCK_ENTRY)?.[2],
   };
 }
 
@@ -150,7 +150,7 @@ export function bumpVersion(root, next) {
     cargoText.slice(0, cv.index) + cv.prefix + next + cv.suffix + cargoText.slice(cv.index + cv.length));
 
   const lockText = read(FILES.cargoLock);
-  if (!CARGO_LOCK_ENTRY.test(lockText)) throw new Error(`${FILES.cargoLock}: no [[package]] entry for hollow`);
+  if (!CARGO_LOCK_ENTRY.test(lockText)) throw new Error(`${FILES.cargoLock}: no [[package]] entry for burrow`);
   plan(FILES.cargoLock, lockText, lockText.replace(CARGO_LOCK_ENTRY, `$1${next}$3`));
 
   for (const [f, text] of planned) writeFileSync(path(f), text);

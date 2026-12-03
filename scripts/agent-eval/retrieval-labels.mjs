@@ -441,7 +441,7 @@ export function report(dir) {
   const { runs, counts, agent } = loadRuns(dir);
   const candidates = runs.flatMap((r) => r.candidates);
   return {
-    kind: 'hollow-retrieval-labels',
+    kind: 'burrow-retrieval-labels',
     note: PROXY_NOTE,
     current: { ...CURRENT, rrfK: RRF_K },
     inputs: counts,

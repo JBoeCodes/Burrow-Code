@@ -400,13 +400,13 @@ pub(crate) fn live_sessions(vault: &Path) -> Vec<crate::types::LiveAgentSession>
 
 /// How long a resume's claim on a paused chat holds against another resume
 /// (seconds). A claim is released when its send fails or its turn ends
-/// without spawning; one Hollow lost (a quit, a refused admission) lapses
+/// without spawning; one Burrow lost (a quit, a refused admission) lapses
 /// after this, and the chat can be resumed again.
 const CLAIM_LAPSES_SECS: i64 = 120;
 
 /// The resume's claim token prefix: a resume's send carries
 /// `<prefix><16 hex>` as its `clientTurnId`, which names the claim's owner
-/// (delta review: a claim must have an owner). Only Hollow mints it.
+/// (delta review: a claim must have an owner). Only Burrow mints it.
 pub(crate) const RESUME_TOKEN_PREFIX: &str = "pause-resume-";
 
 /// A fresh claim token ([`RESUME_TOKEN_PREFIX`]).
@@ -628,7 +628,7 @@ pub(crate) fn notify_stays_paused(vault: &Path, key: &str, why: &str) {
 /// Why the automatic resumes stopped (`MAX_AUTO_ATTEMPTS`).
 pub(crate) fn gave_up_why() -> String {
     format!(
-        "Hollow tried to resume it on its own {MAX_AUTO_ATTEMPTS} times without it getting going, and cleared its resume time"
+        "Burrow tried to resume it on its own {MAX_AUTO_ATTEMPTS} times without it getting going, and cleared its resume time"
     )
 }
 
@@ -729,7 +729,7 @@ struct PauseAllBatch {
     settled: Vec<(String, Settled)>,
 }
 
-/// Process-global: one open Pause all at a time in this Hollow process (the
+/// Process-global: one open Pause all at a time in this Burrow process (the
 /// queue owner runs every chat turn), joined by a second Pause all while it
 /// is open; another process, or a restart, never sees it.
 static BATCH: Lazy<Mutex<Option<PauseAllBatch>>> = Lazy::new(|| Mutex::new(None));
@@ -794,7 +794,7 @@ pub(crate) fn reset_batch() {
     *BATCH.lock().unwrap_or_else(PoisonError::into_inner) = None;
 }
 
-/// The notification a finished Pause all leaves in Hollow: how many paused,
+/// The notification a finished Pause all leaves in Burrow: how many paused,
 /// then one line per chat (its title, and what it was doing or that it
 /// finished first). Opens Running, where Resume all is.
 pub(crate) fn summary_notification(

@@ -12,7 +12,7 @@
 //! real attempts here, and every surface that claims health reads this rather
 //! than re-deriving it from settings.
 //!
-//! The store is an append-only `.hollow-health.jsonl` in the vault root,
+//! The store is an append-only `.burrow-health.jsonl` in the vault root,
 //! dot-prefixed so the watcher, tree, search, graph and history all ignore it.
 //! Writes are best-effort and must never fail a caller: a connector that cannot
 //! journal its failure has a worse problem than the journal.
@@ -32,7 +32,7 @@ use serde::{Deserialize, Serialize};
 const READ_CAP: usize = 400;
 const COMPACT_AT: usize = 2_000;
 
-pub const FILE: &str = ".hollow-health.jsonl";
+pub const FILE: &str = ".burrow-health.jsonl";
 
 /// What happened on one real attempt.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -66,10 +66,10 @@ pub struct Entry {
     pub at: DateTime<Utc>,
     /// Stable id: `tracker`, `plaud`, `email`, `calendar`, `teams`, `slack`,
     /// `workflows`, `heartbeat`, `vault-watch`, `usage` (usage-ledger write
-    /// failures only, redacted; written from the GUI and from `hollow
+    /// failures only, redacted; written from the GUI and from `burrow
     /// team-mcp`, and surfaced as Settings, Usage's `ledgerError`),
     /// `budgets` (an unreadable `budgets.json`), `history` (a vault lease
-    /// reclaimed from a Hollow process that exited, Paperclip PR 18).
+    /// reclaimed from a Burrow process that exited, Paperclip PR 18).
     pub subsystem: String,
     pub outcome: Outcome,
     /// One line, user-readable. Never a raw error dump.

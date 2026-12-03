@@ -3,7 +3,7 @@
  * artwork and no GitHub owner shows its first letters on a quiet tint instead
  * of a folder. The tint is a hue from this fixed set, chosen from the project's
  * id so it never changes, or the one the person picked from the project's menu
- * (kept per Mac in `store/projectColors.ts`). Hollow's own hues and lightness
+ * (kept per Mac in `store/projectColors.ts`). Burrow's own hues and lightness
  * (the same hsl scheme as the connector icons), nothing borrowed.
  */
 export interface ProjectColor { id: string; name: string; hue: number }

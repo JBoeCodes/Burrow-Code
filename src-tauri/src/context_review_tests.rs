@@ -428,7 +428,7 @@ fn org_accept_builds_the_cx8_request_and_pushes_nothing_itself() {
         seen.borrow_mut().push(req.clone());
         Ok::<Outcome, String>(Outcome {
             url: "https://github.com/o/r/pull/9".into(),
-            branch: "hollow/refunds-1".into(),
+            branch: "burrow/refunds-1".into(),
             login: "someone".into(),
             identity: "teammate".into(),
             status: "waiting".into(),
@@ -582,7 +582,7 @@ fn there_is_no_batch_accept() {
     let sig = &api[start..start + api[start..].find(") ->").unwrap()];
     assert!(sig.contains("id: String"), "{sig}");
     assert!(!sig.contains("Vec<") && !sig.contains("ids"), "{sig}");
-    let map = include_str!("../../docs/HOLLOW_APP_COMMAND_MAP.tsv");
+    let map = include_str!("../../docs/BURROW_APP_COMMAND_MAP.tsv");
     let rows: Vec<&str> = map
         .lines()
         .filter_map(|l| l.split('\t').next())

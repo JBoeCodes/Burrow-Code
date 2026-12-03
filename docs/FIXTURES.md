@@ -42,7 +42,7 @@ lists what was applied.
 | Partial success | `&scenario=partial-success` | Review "Couldn't read questions and Linear sync" while what was read still shows; the day ring's calendar coverage says partial | `fixture-states` "partial-success", `day-ring` |
 | Conflict | `&scenario=conflict` | Review lists a task changed in Linear and here, and the vault's conflict copies | `fixture-states` "conflict", `conflict-copies` |
 | Stale after a failed refresh | `?mock=1&demo=1`, then `window.__mockFailCommandOnce = 'list_workflows'` (or `'list_skills'`) before an action that re-reads the list (Run now; New skill → Create skill) | “Couldn’t refresh: showing what was here before.” with Retry above the Automations list and Library → Skills; Retry clears it (X21) | `stale-refresh` |
-| Subagents | `&scenario=subagents` | The report chat's four finished subagents: the side panel card (top bar Side panel, or ⌘\) says "4 done" with their glyphs; its Subagents tab lists Active · 0 and Done · 4; "Hollow context" opens its transcript with the model at the header's right (overnight 11-12 C4, C5) | `fixture-parity`; captures |
+| Subagents | `&scenario=subagents` | The report chat's four finished subagents: the side panel card (top bar Side panel, or ⌘\) says "4 done" with their glyphs; its Subagents tab lists Active · 0 and Done · 4; "Burrow context" opens its transcript with the model at the header's right (overnight 11-12 C4, C5) | `fixture-parity`; captures |
 | Unavailable | `&scenario=unavailable` | Tasks says it couldn't read the tasks folder, with Retry; Library → Results shows where the damaged review state was moved | `fixture-states` "unavailable", `confirm-load-recovery` |
 
 Every scenario also mounts every Settings section and opens the Main agent without a page error
@@ -72,7 +72,7 @@ unless noted):
   `tasks`, `list_all_results`.
 - **library-scale:** `mockWorkspaces` padded to exactly 213 with the same-named and long-titled set, a
   `mockWorkspaceSessions` row for three in four workspaces, 30 questions in `mockNeedsYouExtra`.
-- **subagents:** `mockSubagents` (four done rows) for the demo's two Q3 chats, and `mockAgentConversations` for "Hollow
+- **subagents:** `mockSubagents` (four done rows) for the demo's two Q3 chats, and `mockAgentConversations` for "Burrow
   context" (one exchange, its receipt's `cfo` naming the model).
 - **unavailable:** `mockResultReviewsDamaged`, `mockArtifactSessionsError`, and
   `window.__mockScenario.unavailable` rejecting `tasks`.

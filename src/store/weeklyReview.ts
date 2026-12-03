@@ -11,12 +11,12 @@ export const weeklyReviewOpen = () => false;
 export const weeklyReviewWeek = week;
 export const setWeeklyReviewWeek = setWeek;
 export const [weeklyReviewSeen, setWeeklyReviewSeen] = createSignal((() => {
-  try { return localStorage.getItem('hollow.weeklyReviewDismissed'); } catch { return null; }
+  try { return localStorage.getItem('burrow.weeklyReviewDismissed'); } catch { return null; }
 })());
 export function acknowledgeWeeklyReview(w: string): void {
   if (!w) return;
   setWeeklyReviewSeen(w);
-  try { localStorage.setItem('hollow.weeklyReviewDismissed', w); } catch { /* keep this session's acknowledgement */ }
+  try { localStorage.setItem('burrow.weeklyReviewDismissed', w); } catch { /* keep this session's acknowledgement */ }
 }
 /** Remember a week without opening a screen. The Weekly review view is gone. */
 export function openWeeklyReview(w = ''): void { setWeek(w); }

@@ -2,7 +2,7 @@
  * Agenda layout (next-level P10). Pure, unit-tested.
  *
  * Three kinds of thing share a day and never merge: calendar events (read
- * only, from the user's Microsoft 365 sign-in), local focus blocks (Hollow
+ * only, from the user's Microsoft 365 sign-in), local focus blocks (Burrow
  * planning) and due tasks (from task files). Everything is placed by elapsed
  * minutes from local midnight, so a daylight-saving day really has 23 or 25
  * hours and the repeated 1:30 AM of a fall-back night lands in the right

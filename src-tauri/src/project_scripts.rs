@@ -5,8 +5,8 @@
 //! through [`write_scripts`], which validates every field. An agent can edit that file like any
 //! other, so [`read_scripts`] validates again and drops what is not valid. A script runs only
 //! when the person clicks Run or presses its chord: the window command [`run_script`] starts it
-//! as a Hollow service (`services.rs`: its own process group, a log under
-//! `~/Library/Logs/Hollow/services/`, Stop, the machine-wide cap of four) in the project's
+//! as a Burrow service (`services.rs`: its own process group, a log under
+//! `~/Library/Logs/Burrow/services/`, Stop, the machine-wide cap of four) in the project's
 //! folder, named `script-<name>`, so the Preview tab, the Changes tab's Services list and
 //! `service_log` all see the same run. Nothing here is an agent action.
 use crate::{build_workspaces, services, vault, workspaces};

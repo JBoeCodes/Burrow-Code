@@ -24,7 +24,7 @@ const MAX_SCREENS = 1.3;
 const connector = (id: string, name: string, over: Record<string, unknown> = {}) => ({
   id, name, description: `${name} for the height fixture`, transport: 'http', command: '', args: [], url: `https://mcp.example.com/${id}`,
   serverId: '', iconUrl: '', envKeys: [], headerKeys: [], agents: ['claude', 'codex'], chat: true, automations: false, mode: 'relevant',
-  autoApprove: true, enabled: true, origin: 'hollow', updatedAt: '2026-11-12T09:00:00Z', oauth: true, oauthClientId: '', oauthClientSecretSet: false,
+  autoApprove: true, enabled: true, origin: 'burrow', updatedAt: '2026-11-12T09:00:00Z', oauth: true, oauthClientId: '', oauthClientSecretSet: false,
   keepClaudeai: false, remote: { signedIn: true, problem: null }, ...over,
 });
 const CONNECTORS = [

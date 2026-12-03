@@ -1,21 +1,21 @@
 import { test, expect, type Page } from './fixtures/test';
 import { choose, chooseNew, openChanges, openSettingsSection } from './choose';
 
-// Build app from Hollow (build programme PR B5) and, since row U10, the
+// Build app from Burrow (build programme PR B5) and, since row U10, the
 // finished build in the Update button. Everything is mocked
 // (src/mockBuild.ts, src/mockApi.ts): no build or install ever runs.
 
-async function openHollowChanges(page: Page, repo = '/Users/fixture/Projects/hollow') {
+async function openBurrowChanges(page: Page, repo = '/Users/fixture/Projects/burrow') {
   await chooseNew(page, 'New project');
-  await page.getByRole('textbox', { name: 'Project instructions' }).fill('Ship a fix to Hollow.');
-  await page.getByRole('textbox', { name: 'Project name' }).fill('Fix Hollow');
+  await page.getByRole('textbox', { name: 'Project instructions' }).fill('Ship a fix to Burrow.');
+  await page.getByRole('textbox', { name: 'Project name' }).fill('Fix Burrow');
   await page.locator('.project-create-options > summary').click();
   await page.getByRole('radio', { name: 'Repository worktree' }).click();
   await choose(page.getByRole('combobox', { name: 'Repository' }), repo);
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await expect(page.locator('.work-branch')).toHaveText('hollow/fix-hollow');
+  await expect(page.locator('.work-branch')).toHaveText('burrow/fix-burrow');
   // Changes in the Preview pane, from the top bar's branch (COO rebuild L4).
-  await openChanges(page, 'hollow/fix-hollow');
+  await openChanges(page, 'burrow/fix-burrow');
   await expect(page.locator('.build-changes .bc-files')).toBeVisible();
 }
 
@@ -77,21 +77,21 @@ test('unknown running work has no invented count and permits explicit Quit anywa
   expect(await page.evaluate(() => localStorage.getItem('mockQuitChoice'))).toBe('quit');
 });
 
-test('only a Hollow worktree offers Build app', async ({ page }) => {
+test('only a Burrow worktree offers Build app', async ({ page }) => {
   await page.goto('/?mock=1');
-  await openHollowChanges(page, '/Users/fixture/Projects/site');
+  await openBurrowChanges(page, '/Users/fixture/Projects/site');
   await expect(page.locator('.bc-app')).toHaveCount(0);
 });
 
 test('build, stop, then build: the finished build waits in the Update button', async ({ page }) => {
   await page.goto('/?mock=1');
-  await openHollowChanges(page);
+  await openBurrowChanges(page);
   const app = page.locator('.bc-app');
   await app.getByRole('button', { name: 'Build app' }).click();
   await expect(page.locator('.confirm-dialog')).toContainText('two build slots');
   await expect(page.locator('.confirm-dialog')).toContainText('Update button');
   await page.locator('.confirm-dialog').getByRole('button', { name: 'Build app' }).click();
-  await expect(app).toContainText('Building the app from hollow/fix-hollow');
+  await expect(app).toContainText('Building the app from burrow/fix-burrow');
   await expect(app.locator('.bc-log pre')).toContainText('npm run tauri:bundle');
   await app.getByRole('button', { name: 'Stop build' }).click();
   await expect(app).toContainText('The build failed: Stopped');
@@ -99,7 +99,7 @@ test('build, stop, then build: the finished build waits in the Update button', a
   await page.evaluate(() => localStorage.setItem('mockAppBuildInstant', '1'));
   await app.getByRole('button', { name: 'Build again' }).click();
   await page.locator('.confirm-dialog').getByRole('button', { name: 'Build app' }).click();
-  await expect(app).toContainText('Built from hollow/fix-hollow (b5b5b5b5b5b5).');
+  await expect(app).toContainText('Built from burrow/fix-burrow (b5b5b5b5b5b5).');
   await app.locator('.bc-brings summary').click();
   await expect(app.locator('.bc-brings')).toContainText('#771 Name the installed release');
   await expect(app.locator('.bc-brings')).toContainText('Not checked by hand in the native app.');
@@ -108,9 +108,9 @@ test('build, stop, then build: the finished build waits in the Update button', a
   // Update button ("Local build of <branch>"), which installs it.
   await expect(app.getByRole('button', { name: /Install/ })).toHaveCount(0);
   await app.getByRole('button', { name: 'Show in Update button' }).click();
-  await expect(app).toContainText('It waits in the Update button in the top bar as Local build of hollow/fix-hollow');
+  await expect(app).toContainText('It waits in the Update button in the top bar as Local build of burrow/fix-burrow');
   await page.getByRole('button', { name: 'Update', exact: true }).click();
-  const popover = page.getByRole('dialog', { name: /Local build of hollow\/fix-hollow/ });
+  const popover = page.getByRole('dialog', { name: /Local build of burrow\/fix-burrow/ });
   await expect(popover).toContainText('Version 0.6.100, commit b5b5b5b5b5b5');
   await expect(popover.getByRole('button', { name: 'Restart to update' })).toBeVisible();
   expect(await log(page)).toEqual(['start_app_build', 'cancel_app_build', 'start_app_build', 'update_offer_local_build']);
@@ -118,7 +118,7 @@ test('build, stop, then build: the finished build waits in the Update button', a
 
 test('after a relaunch the install result shows until dismissed', async ({ page }) => {
   await page.goto('/?mock=1');
-  await page.evaluate(() => localStorage.setItem('mockSelfInstallResult', JSON.stringify({ id: 'x', ok: false, startedAt: '', finishedAt: '', commit: 'abc', branch: 'hollow/fix', log: '/Users/fixture/Library/Logs/Hollow/self-install/x.log', message: 'The installer exited 1', state: 'unknown' })));
+  await page.evaluate(() => localStorage.setItem('mockSelfInstallResult', JSON.stringify({ id: 'x', ok: false, startedAt: '', finishedAt: '', commit: 'abc', branch: 'burrow/fix', log: '/Users/fixture/Library/Logs/Burrow/self-install/x.log', message: 'The installer exited 1', state: 'unknown' })));
   await page.reload();
   const notice = page.locator('.snackbar.is-sticky');
   await expect(notice).toContainText('Install failed');
@@ -129,7 +129,7 @@ test('after a relaunch the install result shows until dismissed', async ({ page 
   await notice.getByRole('button', { name: 'Dismiss' }).click();
   await expect(notice).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('mockSelfInstallAcked'))).toBe('1');
-  await page.evaluate(() => localStorage.setItem('mockSelfInstallResult', JSON.stringify({ id: 'y', ok: true, startedAt: '', finishedAt: '', commit: 'def456', branch: 'hollow/fix', log: '', message: '' })));
+  await page.evaluate(() => localStorage.setItem('mockSelfInstallResult', JSON.stringify({ id: 'y', ok: true, startedAt: '', finishedAt: '', commit: 'def456', branch: 'burrow/fix', log: '', message: '' })));
   await page.reload();
-  await expect(page.locator('.snackbar.is-sticky')).toContainText('Installed the build from hollow/fix (def456).');
+  await expect(page.locator('.snackbar.is-sticky')).toContainText('Installed the build from burrow/fix (def456).');
 });

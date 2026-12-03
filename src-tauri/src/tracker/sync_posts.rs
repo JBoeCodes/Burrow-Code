@@ -1,6 +1,6 @@
-//! The tracker copies of things that live in Hollow (overhaul A18 and A19):
+//! The tracker copies of things that live in Burrow (overhaul A18 and A19):
 //! a project's Friday status as a project status update, and a saved canvas
-//! as a file on an issue. Hollow keeps the original either way (the status
+//! as a file on an issue. Burrow keeps the original either way (the status
 //! note in the workspace's `outputs/status/`, the canvas in
 //! `outputs/canvases/`); the tracker gets a copy for the team.
 //!
@@ -22,7 +22,7 @@ pub(crate) const STATUS_MAX_BYTES: usize = 60_000;
 /// The largest canvas copied (the adapter's own cap is the same).
 pub(crate) const CANVAS_MAX_BYTES: usize = 10 * 1024 * 1024;
 pub(crate) const TEAM_AI_ONLY: &str =
-    "Hollow sends status updates and canvas copies to team AI only; nothing was sent.";
+    "Burrow sends status updates and canvas copies to team AI only; nothing was sent.";
 
 /// A18's journal key: one status a project an ISO week.
 pub(crate) fn status_key(project_id: &str, week: &str) -> String {
@@ -96,7 +96,7 @@ async fn post_status_unaudited(
     week: &str,
 ) -> Result<TrackerWriteOutcome, String> {
     if !config.tracker.post_status_updates {
-        return Err("Posting status updates to the tracker is off (Settings, Task tracker). The status stays in Hollow.".into());
+        return Err("Posting status updates to the tracker is off (Settings, Task tracker). The status stays in Burrow.".into());
     }
     enabled(config)?;
     if !work::ai_scope(config) {
@@ -127,7 +127,7 @@ async fn post_status_unaudited(
         .project
         .as_ref()
         .filter(|p| record.kind == "project" && p.team_ids.contains(&state.scope))
-        .ok_or("Only a project of the team Hollow syncs can take a status update.")?;
+        .ok_or("Only a project of the team Burrow syncs can take a status update.")?;
     if record.state != "active" || record.remote_missing {
         return Err("Only an available tracker project can take a status update.".into());
     }
@@ -196,7 +196,7 @@ async fn post_status_unaudited(
             if entry.update_id.is_some() {
                 format!("Status for {name} posted to the tracker for {}.", entry.week)
             } else {
-                "The status update is unconfirmed: Hollow stopped while sending it. It will not be resent this week; check the tracker.".into()
+                "The status update is unconfirmed: Burrow stopped while sending it. It will not be resent this week; check the tracker.".into()
             }
         }),
     })
@@ -348,7 +348,7 @@ async fn attach_unaudited(
         .as_ref()
         .filter(|i| i.team_id == state.scope)
         .map(|i| i.key.clone())
-        .ok_or("Only an issue of the team Hollow syncs can take a canvas.")?;
+        .ok_or("Only an issue of the team Burrow syncs can take a canvas.")?;
     if record.kind != "task" || record.state != "active" || record.remote_missing {
         return Err("Only an available tracker issue can take a canvas.".into());
     }
@@ -441,7 +441,7 @@ async fn attach_unaudited(
                 }
             }
             format!(
-                "v{} of the canvas is on {issue_key} as a copy; the canvas stays in Hollow.",
+                "v{} of the canvas is on {issue_key} as a copy; the canvas stays in Burrow.",
                 copy.revision
             )
         }
@@ -463,7 +463,7 @@ async fn attach_unaudited(
     Ok(outcome(&state.canvas_attachments[key], note))
 }
 
-// ── T1: the labels Hollow keeps in each team ───────────────────────────────
+// ── T1: the labels Burrow keeps in each team ───────────────────────────────
 
 /// What `tracker.ensure_labels` found and made in one team.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -478,13 +478,13 @@ pub(crate) struct LabelsEnsured {
 }
 
 /// Make sure each of the config's teams (AI, and HOL when set up) has the
-/// labels Hollow keeps there (`linear::labels_for`, D8): the team's labels
+/// labels Burrow keeps there (`linear::labels_for`, D8): the team's labels
 /// are read first and only the missing ones are created, so a second run
 /// creates nothing. Linear only.
 pub(crate) async fn ensure_labels(config: &Config) -> Result<Vec<LabelsEnsured>, String> {
     enabled(config)?;
     if config.tracker.provider.as_deref() != Some(tracker::linear::PROVIDER) {
-        return Err("Hollow keeps its labels in Linear only; nothing was sent.".into());
+        return Err("Burrow keeps its labels in Linear only; nothing was sent.".into());
     }
     let mut done = Vec::new();
     for team in config.tracker.team_ids() {

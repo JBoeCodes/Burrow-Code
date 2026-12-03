@@ -3,7 +3,7 @@ import { linkBases, locateCandidates, missingFileText } from './fileLocate';
 import { fileLinkFromHref, isFileWithLine, localFileFromHref } from './chatFileLinks';
 import { prosePathRefs } from './proseFileRefs';
 
-const VAULT = '/Users/j/hollow-vault';
+const VAULT = '/Users/j/burrow-vault';
 const WS = `${VAULT}/workspaces/local-abc`;
 const REPO = '/Users/j/Documents/projects/atlas';
 const read = (href: string, bases: string[]) => bases.flatMap(base => { const l = fileLinkFromHref(href, base); return l ? [{ base, path: l.path }] : []; });
@@ -28,10 +28,10 @@ describe('where a file a chat names may be (2026-11-04)', () => {
   });
 
   it('maps a Mac mini runner path back onto the chat’s folders', () => {
-    const remote = '/Users/runner/hollow-remote/folders/w1-9f3a/outputs/report.md';
+    const remote = '/Users/runner/burrow-remote/folders/w1-9f3a/outputs/report.md';
     const bases = linkBases({ cwd: WS, vault: VAULT });
     expect(locateCandidates(read(remote, bases))).toEqual([remote, `${WS}/outputs/report.md`, `${VAULT}/outputs/report.md`]);
-    const session = '/Users/runner/hollow-remote/sessions/s-77/src/a.ts';
+    const session = '/Users/runner/burrow-remote/sessions/s-77/src/a.ts';
     expect(locateCandidates(read(session, ['/w/tree']))).toEqual([session, '/w/tree/src/a.ts']);
   });
 
@@ -59,9 +59,9 @@ describe('where a file a chat names may be (2026-11-04)', () => {
   });
 
   it('says why no place holds it: scratch, the Mac mini, or moved or deleted', () => {
-    expect(missingFileText('/private/tmp/hollow-run-501/abc/chart.png')).toMatch(/^chart\.png was in the turn's scratch folder/);
-    expect(missingFileText('/Users/runner/hollow-remote/folders/w1/out.csv')).toMatch(/^out\.csv was on the Mac mini/);
-    expect(missingFileText(`${WS}/outputs/gone.md`)).toBe("Hollow couldn't find gone.md in this chat's folder, its project or the vault. It may have been moved or deleted since the reply named it.");
+    expect(missingFileText('/private/tmp/burrow-run-501/abc/chart.png')).toMatch(/^chart\.png was in the turn's scratch folder/);
+    expect(missingFileText('/Users/runner/burrow-remote/folders/w1/out.csv')).toMatch(/^out\.csv was on the Mac mini/);
+    expect(missingFileText(`${WS}/outputs/gone.md`)).toBe("Burrow couldn't find gone.md in this chat's folder, its project or the vault. It may have been moved or deleted since the reply named it.");
   });
 });
 

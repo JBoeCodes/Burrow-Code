@@ -1,6 +1,6 @@
-// Move Hollow home (2026-11-12): the words around the dry run's plan and the
-// run's journal (Rust `move_home.rs`). Settings, Sources, Hollow folder,
-// Move Hollow home (`settings/MoveHomePanel.tsx`) renders what these return,
+// Move Burrow home (2026-11-12): the words around the dry run's plan and the
+// run's journal (Rust `move_home.rs`). Settings, Sources, Burrow folder,
+// Move Burrow home (`settings/MoveHomePanel.tsx`) renders what these return,
 // so its decisions (what the report says, why Quit and move is disabled,
 // when to poll, when Roll back shows) are unit-tested here. Pure.
 import type { Blocker, MoveHomePlan, MoveHomeStatus, MoveKind, PlannedMove } from './types';
@@ -39,7 +39,7 @@ export const KIND_LABEL: Record<MoveKind, string> = {
   archive: 'To Archive',
 };
 
-/** `Vault: /a/hollow-vault → /h/Vault · 2.1 GB · 18,400 files, 300 in iCloud only (1.2 GB)`;
+/** `Vault: /a/burrow-vault → /h/Vault · 2.1 GB · 18,400 files, 300 in iCloud only (1.2 GB)`;
  *  a folder in iCloud adds ` · copied out of iCloud`. */
 export function moveLine(m: PlannedMove): string {
   const icloud = m.dataless ? `, ${m.dataless.toLocaleString('en-US')} in iCloud only${m.datalessBytes ? ` (${moveSize(m.datalessBytes)})` : ''}` : '';
@@ -57,13 +57,13 @@ export function roughTime(secs: number): string {
 
 /** The report's first line: how much moves where, and the free space. */
 export function moveSummary(plan: MoveHomePlan): string {
-  if (!plan.moves.length) return `Nothing to move: the vault and Projects are already in ${plan.hollowHome}.`;
+  if (!plan.moves.length) return `Nothing to move: the vault and Projects are already in ${plan.burrowHome}.`;
   const files = plan.moves.reduce((n, m) => n + m.files, 0);
   const copies = plan.moves.filter(m => m.method === 'copy').length;
-  const volume = !plan.sameVolume ? 'Another disk: the move is refused (Hollow only moves folders within one disk).'
+  const volume = !plan.sameVolume ? 'Another disk: the move is refused (Burrow only moves folders within one disk).'
     : copies ? `Same disk. ${count(copies, 'folder')} in iCloud ${copies === 1 ? 'is' : 'are'} copied out (about ${roughTime(plan.dataless.copySecs)}), the rest renamed.`
     : 'Same disk, so each move is a rename.';
-  return `Moves ${count(plan.moves.length, 'folder')} (${moveSize(plan.totalBytes)}, ${count(files, 'file')}) into ${plan.hollowHome}. ${moveSize(plan.freeBytes)} free. ${volume}`;
+  return `Moves ${count(plan.moves.length, 'folder')} (${moveSize(plan.totalBytes)}, ${count(files, 'file')}) into ${plan.burrowHome}. ${moveSize(plan.freeBytes)} free. ${volume}`;
 }
 
 /** Blockers that stop the run, then the ones that are only told, each in
@@ -84,7 +84,7 @@ export function startBlockedReason(plan: MoveHomePlan | null, status: MoveHomeSt
   const chats = blocking.filter(b => b.kind === 'chat').length;
   if (chats) return `Wait for ${count(chats, 'chat')} to finish or stop ${chats === 1 ? 'it' : 'them'}, then check again.`;
   if (blocking.length) return `${blocking[0].detail}${blocking.length > 1 ? ` (and ${blocking.length - 1} more below)` : ''}`;
-  if (!plan.sameVolume) return 'The Hollow folder is on another disk. Hollow only moves folders within one disk.';
+  if (!plan.sameVolume) return 'The Burrow folder is on another disk. Burrow only moves folders within one disk.';
   if (plan.partial) return 'The check ran out of time before it finished. Check again.';
   return 'Something in the report stops the move. See the lines marked above.';
 }
@@ -177,11 +177,11 @@ export function planSections(plan: MoveHomePlan): ReportSection[] {
   return sections;
 }
 
-/** Whether a backup covers the Hollow folder, in words. */
+/** Whether a backup covers the Burrow folder, in words. */
 export function backupLine(plan: MoveHomePlan): string {
-  const head = plan.backup.covered === true ? 'A Time Machine backup covers the Hollow folder.'
-    : plan.backup.covered === false ? 'No Time Machine backup covers the Hollow folder. Back it up before you move.'
-      : 'Hollow couldn’t tell whether a backup covers the Hollow folder.';
+  const head = plan.backup.covered === true ? 'A Time Machine backup covers the Burrow folder.'
+    : plan.backup.covered === false ? 'No Time Machine backup covers the Burrow folder. Back it up before you move.'
+      : 'Burrow couldn’t tell whether a backup covers the Burrow folder.';
   return plan.backup.detail ? `${head} ${plan.backup.detail}` : head;
 }
 
@@ -201,14 +201,14 @@ const STEP_LABEL: Record<string, string> = {
   stores: 'Renaming vault stores',
   sessions: 'Updating conversations',
   ids: 'Workspace ids',
-  config: 'Hollow’s settings',
+  config: 'Burrow’s settings',
   repos: 'Repairing git worktrees',
   agents: 'Agents’ records',
   launchd: 'Login items',
   scripts: 'Scripts',
   verify: 'Checking the result',
   retire: 'Removing the iCloud original',
-  relaunch: 'Opening Hollow',
+  relaunch: 'Opening Burrow',
 };
 
 /** A journal step's name in words: known names, else the step id made
@@ -224,7 +224,7 @@ export function stepLabel(step: string): string {
 
 const STATE_WORDS: Record<MoveHomeStatus['state'], string> = {
   none: 'No move yet.',
-  staged: 'Waiting for Hollow to quit, then the move starts.',
+  staged: 'Waiting for Burrow to quit, then the move starts.',
   running: 'Moving.',
   done: 'Moved.',
   failed: 'The move stopped.',
@@ -261,5 +261,5 @@ export function rollbackState(s: MoveHomeStatus | null): { shown: boolean; disab
 
 /** The panel's second confirmation, in one sentence. */
 export function confirmLine(plan: MoveHomePlan): string {
-  return `Hollow quits, moves ${count(plan.moves.length, 'folder')} into ${plan.hollowHome} and opens again. A backup of every record it changes goes to ${plan.hollowHome}/Backups, so Roll back can undo it.`;
+  return `Burrow quits, moves ${count(plan.moves.length, 'folder')} into ${plan.burrowHome} and opens again. A backup of every record it changes goes to ${plan.burrowHome}/Backups, so Roll back can undo it.`;
 }

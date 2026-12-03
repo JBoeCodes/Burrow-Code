@@ -60,7 +60,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 720, height: 480 },
-        storageState: { cookies: [], origins: [{ origin: `http://127.0.0.1:${PORT}`, localStorage: [{ name: 'hollow.studio.textScale', value: '125' }] }] },
+        storageState: { cookies: [], origins: [{ origin: `http://127.0.0.1:${PORT}`, localStorage: [{ name: 'burrow.studio.textScale', value: '125' }] }] },
       },
     },
   ],

@@ -465,7 +465,7 @@ async fn codexs_responses_stream_passes_through_with_the_run_key() {
             serde_json::from_str(&refused.text().await.unwrap()).unwrap();
         assert_eq!(
             value["error"]["message"],
-            "Hollow's forwarder needs this run's key."
+            "Burrow's forwarder needs this run's key."
         );
     }
     assert!(up.seen.lock().unwrap().is_empty(), "nothing went up");
@@ -596,7 +596,7 @@ async fn a_failing_token_command_is_a_502_naming_the_problem() {
 }
 
 #[tokio::test]
-async fn hollows_own_get_needs_no_run_key() {
+async fn burrows_own_get_needs_no_run_key() {
     let dir = tempfile::tempdir().unwrap();
     let (auth, _) = counting_token(dir.path());
     let up = stub(Reply::Whole(200, r#"{"status":"ok"}"#)).await;
@@ -861,11 +861,11 @@ async fn ensure_keeps_a_replaced_forwarder_for_its_live_runs() {
     assert!(a.is_closed() && b.is_closed(), "a stop closes both");
 }
 
-/// Q4 review: a shutdown ends Hollow's own call in flight (a Test's health
+/// Q4 review: a shutdown ends Burrow's own call in flight (a Test's health
 /// check waiting on a cold start), and a closed forwarder starts no other
 /// call and no token command.
 #[tokio::test]
-async fn shutdown_ends_hollows_own_get_in_flight() {
+async fn shutdown_ends_burrows_own_get_in_flight() {
     let up = stub(Reply::Hang).await;
     let dir = tempfile::tempdir().unwrap();
     let (auth, counter) = counting_token(dir.path());
@@ -920,7 +920,7 @@ async fn a_stop_after_the_reading_leaves_no_forwarder() {
 }
 
 /// Q10: the entry's current forwarder notes when its endpoint last answered
-/// 2xx (Hollow's own GET here; a run's call the same way) and wakes the
+/// 2xx (Burrow's own GET here; a run's call the same way) and wakes the
 /// waiter; a failure doesn't count, and a stop or a new address forgets it.
 #[tokio::test]
 async fn the_current_forwarder_notes_when_its_endpoint_last_answered() {

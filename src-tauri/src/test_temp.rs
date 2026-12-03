@@ -1,6 +1,6 @@
 //! Per-process test folders left in `$TMPDIR` (overnight 10-12/13, S6). About
 //! twenty modules give their tests a folder named after the test process
-//! (`hollow-test-sessions-<pid>`, `hollow-agent-settings-tests-<pid>`, …):
+//! (`burrow-test-sessions-<pid>`, `burrow-agent-settings-tests-<pid>`, …):
 //! shared by that process's tests while they run, so none can remove it, and
 //! nothing did afterwards. They piled up at ~180 MB a run (24 GB in one lane's
 //! TMPDIR on 10-11). [`sweep_in`] removes those of test processes that are
@@ -59,20 +59,20 @@ extern "C" fn remove_handed_out() {
 /// the prefix is the owning test process. Every folder with one of these is
 /// made only by tests. (The last six are removed by their test, so they are
 /// left only when it panics.) Never add a prefix the app uses at run time,
-/// e.g. `hollow-skill-test-`, `hollow-capture-`, `hollow-activation-`.
+/// e.g. `burrow-skill-test-`, `burrow-capture-`, `burrow-activation-`.
 const PREFIXES: &[&str] = &[
-    "hollow-test-",
-    "hollow-sessionstore-vault-",
-    "hollow-agent-settings-tests-",
-    "hollow-doc-markers-",
-    "hollow-build-slots-tests-",
-    "hollow-run-mcp-test-",
-    "hollow-img-test-",
-    "hollow-preview-test-",
-    "hollow-results-review-",
-    "hollow-apps-test-",
-    "hollow-bm-test-",
-    "hollow-browser-dl-",
+    "burrow-test-",
+    "burrow-sessionstore-vault-",
+    "burrow-agent-settings-tests-",
+    "burrow-doc-markers-",
+    "burrow-build-slots-tests-",
+    "burrow-run-mcp-test-",
+    "burrow-img-test-",
+    "burrow-preview-test-",
+    "burrow-results-review-",
+    "burrow-apps-test-",
+    "burrow-bm-test-",
+    "burrow-browser-dl-",
 ];
 
 /// The test process that owns `name`, if it is one of ours.
@@ -121,25 +121,25 @@ fn earlier_test_runs_leave_no_folders_behind() {
     let tmp = tempfile::tempdir().unwrap();
     let t = tmp.path();
     let dirs = [
-        "hollow-test-sessions-111",
-        "hollow-sessionstore-vault-111-legacy-ab12cd",
-        "hollow-agent-settings-tests-111",
-        "hollow-run-mcp-test-111",
-        "hollow-browser-dl-111",
-        "hollow-doc-markers-111",
-        "hollow-test-sessions-222",
-        "hollow-test-sessions-333",
-        "hollow-test-leases",
-        "hollow-operator-111",
+        "burrow-test-sessions-111",
+        "burrow-sessionstore-vault-111-legacy-ab12cd",
+        "burrow-agent-settings-tests-111",
+        "burrow-run-mcp-test-111",
+        "burrow-browser-dl-111",
+        "burrow-doc-markers-111",
+        "burrow-test-sessions-222",
+        "burrow-test-sessions-333",
+        "burrow-test-leases",
+        "burrow-operator-111",
         "other-111",
     ];
     for d in dirs {
         std::fs::create_dir_all(t.join(d).join("inside")).unwrap();
     }
-    std::fs::write(t.join("hollow-test-wakes-111"), "a file, not a folder").unwrap();
+    std::fs::write(t.join("burrow-test-wakes-111"), "a file, not a folder").unwrap();
     let elsewhere = tempfile::tempdir().unwrap();
     std::fs::write(elsewhere.path().join("keep"), "x").unwrap();
-    std::os::unix::fs::symlink(elsewhere.path(), t.join("hollow-test-budgets-111")).unwrap();
+    std::os::unix::fs::symlink(elsewhere.path(), t.join("burrow-test-budgets-111")).unwrap();
     // 111 is gone, 222 is alive, 333 is this process.
     let mut removed: Vec<String> = sweep_in(t, 333, &|pid| pid == 222)
         .iter()
@@ -149,21 +149,21 @@ fn earlier_test_runs_leave_no_folders_behind() {
     assert_eq!(
         removed,
         [
-            "hollow-agent-settings-tests-111",
-            "hollow-browser-dl-111",
-            "hollow-doc-markers-111",
-            "hollow-run-mcp-test-111",
-            "hollow-sessionstore-vault-111-legacy-ab12cd",
-            "hollow-test-sessions-111",
+            "burrow-agent-settings-tests-111",
+            "burrow-browser-dl-111",
+            "burrow-doc-markers-111",
+            "burrow-run-mcp-test-111",
+            "burrow-sessionstore-vault-111-legacy-ab12cd",
+            "burrow-test-sessions-111",
         ]
     );
     for kept in [
-        "hollow-test-sessions-222",
-        "hollow-test-sessions-333",
-        "hollow-test-leases",
-        "hollow-operator-111",
+        "burrow-test-sessions-222",
+        "burrow-test-sessions-333",
+        "burrow-test-leases",
+        "burrow-operator-111",
         "other-111",
-        "hollow-test-wakes-111",
+        "burrow-test-wakes-111",
     ] {
         assert!(t.join(kept).exists(), "{kept}");
     }
@@ -171,23 +171,23 @@ fn earlier_test_runs_leave_no_folders_behind() {
         elsewhere.path().join("keep").exists(),
         "a link is never followed"
     );
-    assert_eq!(owner("hollow-test-sessions-93557"), Some(93557));
+    assert_eq!(owner("burrow-test-sessions-93557"), Some(93557));
     assert_eq!(
-        owner("hollow-sessionstore-vault-93557-with-write"),
+        owner("burrow-sessionstore-vault-93557-with-write"),
         Some(93557)
     );
-    assert_eq!(owner("hollow-test-leases"), None);
+    assert_eq!(owner("burrow-test-leases"), None);
 }
 
 /// The child half of [`a_test_process_leaves_no_folders_at_exit`], run alone
 /// (`--ignored`) with the parent's `TMPDIR`; a no-op otherwise.
 #[test]
-#[ignore = "a child-process helper, not a test; a_test_process_leaves_no_folders_at_exit runs it with HOLLOW_TEST_PROCESS_DIR_CHILD"]
+#[ignore = "a child-process helper, not a test; a_test_process_leaves_no_folders_at_exit runs it with BURROW_TEST_PROCESS_DIR_CHILD"]
 fn process_dir_child() {
-    if std::env::var_os("HOLLOW_TEST_PROCESS_DIR_CHILD").is_none() {
+    if std::env::var_os("BURROW_TEST_PROCESS_DIR_CHILD").is_none() {
         return;
     }
-    for prefix in ["hollow-test-child-", "hollow-doc-markers-"] {
+    for prefix in ["burrow-test-child-", "burrow-doc-markers-"] {
         let dir = process_dir(prefix);
         std::fs::create_dir_all(dir.join("inside")).unwrap();
         std::fs::write(dir.join("inside/file"), "x").unwrap();
@@ -203,7 +203,7 @@ fn a_test_process_leaves_no_folders_at_exit() {
     let dead = 4_000_000;
     std::fs::create_dir_all(
         tmp.path()
-            .join(format!("hollow-test-sessions-{dead}"))
+            .join(format!("burrow-test-sessions-{dead}"))
             .join("inside"),
     )
     .unwrap();
@@ -216,7 +216,7 @@ fn a_test_process_leaves_no_folders_at_exit() {
             "--test-threads=1",
         ])
         .env("TMPDIR", tmp.path())
-        .env("HOLLOW_TEST_PROCESS_DIR_CHILD", "1")
+        .env("BURROW_TEST_PROCESS_DIR_CHILD", "1")
         .output()
         .unwrap();
     let stdout = String::from_utf8_lossy(&out.stdout);
@@ -226,7 +226,7 @@ fn a_test_process_leaves_no_folders_at_exit() {
         .unwrap()
         .flatten()
         .map(|e| e.file_name().to_string_lossy().to_string())
-        .filter(|n| n.starts_with("hollow-"))
+        .filter(|n| n.starts_with("burrow-"))
         .collect();
     assert!(left.is_empty(), "left behind: {left:?}");
 }

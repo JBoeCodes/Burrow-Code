@@ -7,7 +7,7 @@ line, never text or canvases, so canvas anchors retain their geometry.
 
 `src/components/ChatMotion.tsx` supplies the shared visibility lifecycle and canvas preparation surface;
 `src/styles/chat-motion.css` uses theme tokens. Every instance observes intersection, document visibility and
-Hollow's away class, releases observers on removal and remains static when observation is unavailable. System
+Burrow's away class, releases observers on removal and remains static when observation is unavailable. System
 Reduce Motion and Settings → General → Motion both leave the final content visible. There is no frame loop.
 
 Canvas drawing keeps the root's reserved height; artifact preparation reuses its authored or last reported frame
@@ -25,7 +25,7 @@ Unmount cancels the frame. The deterministic browser test controls a pending fra
 old runtime gap661, repaired at bottom. This proves the coalescing defect in the browser, not that it was the sole
 cause of the earlier intermittent gap1042. Existing #549/A1/P2 tests remain unchanged.
 
-The overnight rule intentionally pauses this working mark while Hollow is away, overriding the older generic
+The overnight rule intentionally pauses this working mark while Burrow is away, overriding the older generic
 live-work animation exception. Activity words remain visible. Shared observers stop with the last mounted mark.
 Kit import and artifact-storage failures already resolve to light-DOM/offline fallbacks; V8 preserves that policy,
 with a loading-placeholder regression. Missing ask-kit controls under import failure are an existing limitation.
@@ -72,7 +72,7 @@ and navigation floors remain intact; only returning to the bottom releases a rea
 list item, image, control or canvas while reading above the end. Visible children
 win over tall list ancestors. It observes rendered turns, so a frame
 growing earlier in the same reply is covered too. Growth below the reference does not
-move the view. Native browser anchoring can act first; Hollow corrects only the remaining
+move the view. Native browser anchoring can act first; Burrow corrects only the remaining
 viewport displacement. A canvas remains an opaque box, with no access to its document.
 
 Wheel, touch, scroll keys, scrollbar and focus navigation (a click into a canvas

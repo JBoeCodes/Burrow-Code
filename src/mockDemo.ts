@@ -39,7 +39,7 @@ function turn(id: string, role: 'user' | 'assistant', text: string, agent: strin
 }
 
 const REPORT_BRIEF = `---
-hollow_workspace: 1
+burrow_workspace: 1
 title: "Q3 regional operations review"
 status: active
 created: 2026-09-22T14:00:00Z
@@ -107,7 +107,7 @@ Overtime accounts for 70% of the Mid-Atlantic overrun. Hiring caught up in mid-S
 `;
 
 const BUILD_BRIEF = `---
-hollow_workspace: 1
+burrow_workspace: 1
 title: "Results view for workspaces"
 status: active
 ---
@@ -120,7 +120,7 @@ One Results view inside each workspace that joins outputs, conversation files an
 
 ## Current context
 
-Branch hollow/results-view has the store and the list. The preview pane and accept flow are next.
+Branch burrow/results-view has the store and the list. The preview pane and accept flow are next.
 
 ## Next step
 
@@ -183,7 +183,7 @@ function demoSeed(): Seed {
   };
 
   // ── A build workspace with a branch, a PR and a failed check.
-  const build: WorkWorkspace = { id: 'work-results-view', title: 'Results view for workspaces', status: 'active', path: 'workspaces/work-results-view', cwd: '/Users/fixture/Hollow/Worktrees/hollow/results-view', modified: iso(0.5 * H), build: { repo: '/Users/fixture/Projects/hollow', worktree: '/Users/fixture/Hollow/Worktrees/hollow/results-view', branch: 'hollow/results-view', base: 'origin/main', exists: true } };
+  const build: WorkWorkspace = { id: 'work-results-view', title: 'Results view for workspaces', status: 'active', path: 'workspaces/work-results-view', cwd: '/Users/fixture/Burrow/Worktrees/burrow/results-view', modified: iso(0.5 * H), build: { repo: '/Users/fixture/Projects/burrow', worktree: '/Users/fixture/Burrow/Worktrees/burrow/results-view', branch: 'burrow/results-view', base: 'origin/main', exists: true } };
   add(build, { 'WORKSPACE.md': [BUILD_BRIEF, 5], 'PLAN.md': ['# Plan\n\n- [x] Results store\n- [x] Results list\n- [ ] Preview and accept\n- [ ] Smoke suite\n', 5], 'SOURCES.md': ['# Sources\n', 30] });
   const b1 = 's-20261001-bld00001', b2 = 's-20260930-bld00002';
   sessions.push(session(b1, build.cwd, 'Accept flow and revisions', 'claude', 0.4, 12), session(b2, build.cwd, 'Results store and list', 'codex', 20, 7));
@@ -208,7 +208,7 @@ function demoSeed(): Seed {
   ];
   for (const [id, title, status, hoursAgo, next] of more) {
     const w: WorkWorkspace = { id, title, status, path: `workspaces/${id}`, cwd: `/Users/fixture/vault/workspaces/${id}`, modified: iso(hoursAgo * H) };
-    add(w, { 'WORKSPACE.md': [`---\nhollow_workspace: 1\ntitle: ${JSON.stringify(title)}\nstatus: ${status}\n---\n\n# ${title}\n\n## Outcome\n\n${title}.\n\n## Next step\n\n${next ?? 'Start with the request.'}\n`, hoursAgo], 'PLAN.md': ['# Plan\n\n- [ ] Gather the inputs\n- [ ] Draft the result\n', hoursAgo] });
+    add(w, { 'WORKSPACE.md': [`---\nburrow_workspace: 1\ntitle: ${JSON.stringify(title)}\nstatus: ${status}\n---\n\n# ${title}\n\n## Outcome\n\n${title}.\n\n## Next step\n\n${next ?? 'Start with the request.'}\n`, hoursAgo], 'PLAN.md': ['# Plan\n\n- [ ] Gather the inputs\n- [ ] Draft the result\n', hoursAgo] });
     if (hoursAgo < 250) {
       const key = `s-demo-${id.slice(-8)}`;
       sessions.push(session(key, w.cwd, `Working on ${title.toLowerCase()}`, hoursAgo % 2 ? 'codex' : 'claude', hoursAgo, 3));
@@ -302,7 +302,7 @@ export function seedDemo(kind: string | null): void {
       const at = iso((30 - i) * 120_000);
       canvasTurns.push(turn(`c${i}-user`, 'user', `Round ${i + 1}: where do the lanes stand?`, 'claude', at));
       const prose = Array.from({ length: 3 }, (_, p) => `Paragraph ${p + 1} of round ${i + 1}: the lanes moved, the gate held, and the next step is written down.`).join('\n\n');
-      const canvas = i % 3 === 0 && i / 3 < 10 ? `\n\n\`\`\`hollow-canvas\n${perfCanvas(i / 3)}\n\`\`\`\n\n` : '\n\n';
+      const canvas = i % 3 === 0 && i / 3 < 10 ? `\n\n\`\`\`burrow-canvas\n${perfCanvas(i / 3)}\n\`\`\`\n\n` : '\n\n';
       canvasTurns.push(turn(`c${i}-assistant`, 'assistant', `${prose}${canvas}That's round ${i + 1}.`, 'claude', at));
     }
     seed.conversations[canvasThread] = { summary: canvasSummary, eventsRetained: true, turns: canvasTurns };
@@ -326,7 +326,7 @@ export function seedDemo(kind: string | null): void {
   w.__mockDemoLibrary = demoLibrary(kind === 'large' ? 10000 : 40);
   localStorage.removeItem('mockTasks');
   localStorage.removeItem('mockVaultItemsDemo');
-  localStorage.setItem('hollow.lastConversation', '');
+  localStorage.setItem('burrow.lastConversation', '');
   if (new URLSearchParams(window.location.search).get('missions') === '1') seedMissions();
   if (new URLSearchParams(window.location.search).get('main') === '1') seedMainAgent();
 }

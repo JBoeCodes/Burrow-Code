@@ -233,7 +233,7 @@ describe('ask kit bundle (Canvas C4 A1)', () => {
 
   it('posts only a v1 draft (the bridge field survives minifying) and nothing that loads', () => {
     expect(KIT_ASK_JS).toContain('__hc:1,kind:"draft"');
-    // Question cards (2026-10-14): only as the reply to Hollow's `collect`,
+    // Question cards (2026-10-14): only as the reply to Burrow's `collect`,
     // with no Send button of its own; it locks on `answered`.
     expect(KIT_ASK_JS).toContain('"collect"');
     // Overnight 10 A7: it hears a host `collect` first (capture phase) and
@@ -253,7 +253,7 @@ describe('ask kit bundle (Canvas C4 A1)', () => {
     // A quoted `'_v'` or `['_sel']` survives minifying while `this._v` is
     // renamed, so a kept answer would be written where no field reads it.
     expect(KIT_ASK_JS).not.toMatch(/["'`]_[A-Za-z]\w*["'`]/);
-    expect(KIT_ASK_JS).toContain('hollowCanvas');
+    expect(KIT_ASK_JS).toContain('burrowCanvas');
   });
 
   it('its script hash is the sha256 of the inlined bytes, distinct from the runtime and the kit', async () => {

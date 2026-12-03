@@ -9,13 +9,13 @@ describe('connected file list and reader (next-level P07)', () => {
     // An older row without a state still reads as needing a reader.
     expect(connectedFileTag({ readable: false } as never)?.label).toBe('needs reader');
   });
-  it('R14a: tags a PDF or Office file Hollow reads with its kind, and filters on it', () => {
-    expect(connectedFileTag({ state: 'extracted', readable: false, relative: 'Launch/decks/q3-review.pdf' })?.label).toBe('read by Hollow · PDF');
-    expect(connectedFileTag({ state: 'extracted', readable: false, relative: 'A/plan.DOCX' })?.label).toBe('read by Hollow · Word');
-    expect(connectedFileTag({ state: 'extracted', readable: false, relative: 'A/deck.pptx' })?.label).toBe('read by Hollow · PowerPoint');
-    expect(connectedFileTag({ state: 'extracted', readable: false, relative: 'A/budget.xlsx' })?.label).toBe('read by Hollow · Excel');
-    expect(connectedFileTag({ state: 'extracted', readable: false })?.label).toBe('read by Hollow · document');
-    expect(FILE_STATE_OPTIONS.find(o => o.value === 'extracted')?.label).toBe('Read by Hollow (PDF, Office)');
+  it('R14a: tags a PDF or Office file Burrow reads with its kind, and filters on it', () => {
+    expect(connectedFileTag({ state: 'extracted', readable: false, relative: 'Launch/decks/q3-review.pdf' })?.label).toBe('read by Burrow · PDF');
+    expect(connectedFileTag({ state: 'extracted', readable: false, relative: 'A/plan.DOCX' })?.label).toBe('read by Burrow · Word');
+    expect(connectedFileTag({ state: 'extracted', readable: false, relative: 'A/deck.pptx' })?.label).toBe('read by Burrow · PowerPoint');
+    expect(connectedFileTag({ state: 'extracted', readable: false, relative: 'A/budget.xlsx' })?.label).toBe('read by Burrow · Excel');
+    expect(connectedFileTag({ state: 'extracted', readable: false })?.label).toBe('read by Burrow · document');
+    expect(FILE_STATE_OPTIONS.find(o => o.value === 'extracted')?.label).toBe('Read by Burrow (PDF, Office)');
   });
   it('opens a searched file at its best-matching line', () => {
     const text = '# Garage 14\n\nTerm: five years.\nRent: the garage lease has a 3% escalator.\n';

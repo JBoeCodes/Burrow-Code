@@ -119,7 +119,7 @@ describe('the permission line', () => {
   it('names the host and says what Allow means', () => {
     expect(blockedLine('images', 'cdn.example.com', 'canvas')).toBe('This canvas tried to load images from cdn.example.com. Allowing lets it load from and send to any website.');
     expect(blockedLine('network', 'api.example.com', 'file')).toContain('This file tried to connect to api.example.com.');
-    expect(blockedLine('scripts', '', 'file')).toContain('didn’t come from an agent in Hollow');
+    expect(blockedLine('scripts', '', 'file')).toContain('didn’t come from an agent in Burrow');
     expect(blockedLine('scripts', '', 'html')).toBe('Scripts in this HTML are off outside workspaces and Chats.');
   });
 });

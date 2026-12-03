@@ -6,14 +6,14 @@ async function load(page: Page, body: string, ask = false) {
   await page.setContent(`<style>${readFileSync(resolve(generated, 'kit.min.css'), 'utf8')}${readFileSync(resolve(generated, 'kit-ask.min.css'), 'utf8')}</style>${body}`);
   await page.evaluate(() => {
     const w = window as any;
-    w.hollowCanvas = { init: { canvasId: 'checks' }, get: () => null, set: () => true };
+    w.burrowCanvas = { init: { canvasId: 'checks' }, get: () => null, set: () => true };
     w.drafts = [];
     addEventListener('message', e => { if (e.data?.kind === 'draft') w.drafts.push(e.data); });
   });
-  await page.addScriptTag({ content: readFileSync(process.env.HOLLOW_CHECKLIST_BASELINE || resolve(generated, 'kit.min.js'), 'utf8') });
+  await page.addScriptTag({ content: readFileSync(process.env.BURROW_CHECKLIST_BASELINE || resolve(generated, 'kit.min.js'), 'utf8') });
   if (ask) await page.addScriptTag({ content: readFileSync(resolve(generated, 'kit-ask.min.js'), 'utf8') });
 }
-/** Hollow's Send (question cards, 2026-10-14): the host asks the frame for
+/** Burrow's Send (question cards, 2026-10-14): the host asks the frame for
  *  its answers. Here the page is its own host. */
 const collect = (page: Page) => page.evaluate(() => window.postMessage({ __hc: 1, kind: 'collect', nonce: '0123456789abcdef0123456789abcdef' }, '*'));
 const form = `<hc-ask title="Verify" send="Use checks"><hc-checklist name="checks" label="Hand checks" required>[x] Keyboard

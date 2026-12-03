@@ -9,7 +9,7 @@ import { Button, PlainErrorText, StatePanel } from './ui';
 import '../styles/project-scripts.css';
 
 /** A project script's output in the Preview pane (4.5, A10): the run's own service log, polled
- *  while the tab is open, with Run, Stop and the command that ran. The run is a Hollow service
+ *  while the tab is open, with Run, Stop and the command that ran. The run is a Burrow service
  *  in the project's folder (`services.rs`), so the Changes tab lists it too. */
 export function ScriptOutput(props: { workspaceId: string; scriptId: string }) {
   const script = createMemo(() => projectScripts(props.workspaceId).find(s => s.id === props.scriptId) ?? null);

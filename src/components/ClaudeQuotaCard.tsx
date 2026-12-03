@@ -6,10 +6,10 @@
  * (the opt-in is this machine's localStorage, never the vault), because the
  * backend may read Claude Code's login from the Keychain to ask Claude's usage
  * service. A null answer renders nothing. Only a Keychain or endpoint failure
- * is sticky: the backend then keeps the card hidden until Hollow restarts, so
+ * is sticky: the backend then keeps the card hidden until Burrow restarts, so
  * it can never prompt twice. A null with nothing observed yet (an account
- * with no subscription evidence, or no Hollow Claude run since launch) is not:
- * the card appears on a later visit once one of Hollow's own Claude runs
+ * with no subscription evidence, or no Burrow Claude run since launch) is not:
+ * the card appears on a later visit once one of Burrow's own Claude runs
  * reports its limits.
  *
  * Refresh runs through trackTask, since a Keychain read plus the request can
@@ -98,9 +98,9 @@ export function ClaudeQuotaCard() {
           <div class="claude-quota-optin-text">
             <strong>Claude plan usage</strong>
             <span>
-              Your plan's 5-hour and weekly limits, read from Hollow's own Claude runs and, when
+              Your plan's 5-hour and weekly limits, read from Burrow's own Claude runs and, when
               you ask, from Claude's usage service with your Claude Code login (macOS may ask for
-              Keychain access). If it can't be read, the card stays hidden until Hollow restarts.
+              Keychain access). If it can't be read, the card stays hidden until Burrow restarts.
             </span>
           </div>
           <button class="btn" onClick={optIn}>Show Claude plan usage</button>
@@ -121,7 +121,7 @@ export function ClaudeQuotaCard() {
                 class="btn claude-quota-refresh"
                 onClick={() => void load(true)}
                 disabled={busy()}
-                title="Update the card. With a Claude subscription login this may ask Claude's usage service (at most once a minute); otherwise it shows what Hollow's own Claude runs last reported. If the login or the service can't be read, the card hides until Hollow restarts."
+                title="Update the card. With a Claude subscription login this may ask Claude's usage service (at most once a minute); otherwise it shows what Burrow's own Claude runs last reported. If the login or the service can't be read, the card hides until Burrow restarts."
               >
                 Refresh
               </button>
@@ -148,7 +148,7 @@ export function ClaudeQuotaCard() {
               </For>
             </ul>
             <p class="claude-quota-note">
-              Display only: Hollow never limits runs by this. Over 100% means the plan is using
+              Display only: Burrow never limits runs by this. Over 100% means the plan is using
               overage.
             </p>
           </section>

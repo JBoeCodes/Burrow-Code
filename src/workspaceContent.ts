@@ -10,7 +10,7 @@ export const WORKSPACE_REVIEW_KINDS = {
   workflow_permissions: 'Automation permissions',
   workflow_failure_streak: 'Failing automation',
   budget_pause: 'Budget pause',
-  // Suggested by a chat or automation through hollow_tasks propose_tasks
+  // Suggested by a chat or automation through burrow_tasks propose_tasks
   // (Paperclip PR 12); accepting creates the task.
   agent_task: 'Agent-proposed task',
   // The gardener's nightly tidy-up (master plan #19): Apply ticked applies the

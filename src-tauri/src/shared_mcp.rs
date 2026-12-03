@@ -506,7 +506,7 @@ mod tests {
     fn capability(registry: &Registry, live: Arc<AtomicBool>) -> Capability {
         registry
             .register(
-                "hollow_app",
+                "burrow_app",
                 "same-history-run",
                 Arc::new(move |_| live.load(Ordering::Acquire)),
                 Duration::from_secs(1),
@@ -526,7 +526,7 @@ mod tests {
         let live = Arc::new(AtomicBool::new(true));
         let first = capability(&registry, live.clone());
         let second = capability(&registry, live.clone());
-        let path = "/mcp/hollow_app";
+        let path = "/mcp/burrow_app";
         assert_eq!(first.token.len(), 64);
         assert_ne!(first.token, second.token);
         assert!(registry.authorize(path, &first.header()).is_none());
@@ -534,7 +534,7 @@ mod tests {
         second.activate();
         let permit = registry.authorize(path, &first.header()).unwrap();
         assert!(registry
-            .authorize("/mcp/hollow_tasks", &first.header())
+            .authorize("/mcp/burrow_tasks", &first.header())
             .is_none());
         assert!(registry.authorize(path, "Bearer invalid").is_none());
         first.revoke();
@@ -555,7 +555,7 @@ mod tests {
         let capability = capability(&registry, Arc::new(AtomicBool::new(true)));
         capability.activate();
         let permit = registry
-            .authorize("/mcp/hollow_app", &capability.header())
+            .authorize("/mcp/burrow_app", &capability.header())
             .unwrap();
         let (permit, request) = registry.request(permit).unwrap();
         let blocking_worker = permit.clone();
@@ -574,7 +574,7 @@ mod tests {
         let capability = capability(&registry, Arc::new(AtomicBool::new(true)));
         capability.activate();
         let permit = registry
-            .authorize("/mcp/hollow_app", &capability.header())
+            .authorize("/mcp/burrow_app", &capability.header())
             .unwrap();
         let (started, ready) = std::sync::mpsc::channel();
         let (release, wait) = std::sync::mpsc::channel();
@@ -600,7 +600,7 @@ mod tests {
             let registry = Arc::new(Registry::default());
             let capability = registry
                 .register(
-                    "hollow_app",
+                    "burrow_app",
                     "timeout-run",
                     Arc::new(|_| true),
                     timeout,
@@ -614,7 +614,7 @@ mod tests {
                 .unwrap();
             capability.activate();
             let server = start(registry.clone()).await.unwrap();
-            let url = format!("http://127.0.0.1:{}/mcp/hollow_app", server.port);
+            let url = format!("http://127.0.0.1:{}/mcp/burrow_app", server.port);
             for _ in 0..2 {
                 let response = reqwest::Client::new()
                     .post(&url)
@@ -625,7 +625,7 @@ mod tests {
                     .unwrap();
                 assert_eq!(response.status(), StatusCode::GATEWAY_TIMEOUT);
                 assert!(registry
-                    .authorize("/mcp/hollow_app", &capability.header())
+                    .authorize("/mcp/burrow_app", &capability.header())
                     .is_some());
                 assert_eq!(registry.1.available_permits(), MAX_CONNECTIONS);
             }
@@ -639,7 +639,7 @@ mod tests {
         let capability = capability(&registry, live.clone());
         let server = start(registry.clone()).await.unwrap();
         let client = reqwest::Client::new();
-        let url = format!("http://127.0.0.1:{}/mcp/hollow_app", server.port);
+        let url = format!("http://127.0.0.1:{}/mcp/burrow_app", server.port);
         let send = |method: &str, header: String, origin: Option<&str>| {
             let mut request = client
                 .post(&url)
@@ -729,7 +729,7 @@ mod tests {
         live.store(true, Ordering::Release);
         drop(server);
         assert!(registry
-            .authorize("/mcp/hollow_app", &capability.header())
+            .authorize("/mcp/burrow_app", &capability.header())
             .is_none());
     }
 }

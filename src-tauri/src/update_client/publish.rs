@@ -6,7 +6,7 @@
 //!   ("This Mac publishes to Main", off by default; Alex turns it on on
 //!   his own Mac). Row U9's People reads the same field.
 //! - **Where it runs:** on the release builder, through this Mac's runner
-//!   (`remote_session::configured_runner`, the host `hollow-slot --remote`
+//!   (`remote_session::configured_runner`, the host `burrow-slot --remote`
 //!   uses), as one ssh call. The runner exports `scripts/release` from its
 //!   builder clone's `origin/main` into a temporary folder and runs
 //!   `promote.mjs` there with the builder's own env file (where the R2 write
@@ -41,7 +41,7 @@ pub(crate) const MIN_RUN_MS: u64 = 60 * 60 * 1000;
 /// Runs kept in the history (oldest dropped).
 pub(crate) const MAX_RUNS: usize = 60;
 /// A longer silence than this (about two 30-minute ticks) ends a stretch:
-/// Hollow was quit or the Mac slept, so the version wasn't running.
+/// Burrow was quit or the Mac slept, so the version wasn't running.
 pub(crate) const MAX_RUN_GAP_MS: u64 = 2 * 30 * 60 * 1000 + 5 * 60 * 1000;
 /// At least this long between two nudges, whatever changed.
 pub(crate) const NUDGE_MIN_GAP_MS: u64 = 24 * 60 * 60 * 1000;
@@ -52,9 +52,9 @@ pub(crate) const REMOTE_FETCH_SECS: u32 = 60;
 /// How often the publisher Mac asks the runner whether to nudge.
 pub(crate) const NUDGE_CHECK_EVERY: Duration = Duration::from_secs(6 * 60 * 60);
 /// The marker line `promote.mjs` prints its result on.
-pub(crate) const RESULT_PREFIX: &str = "HOLLOW_PROMOTE_RESULT ";
+pub(crate) const RESULT_PREFIX: &str = "BURROW_PROMOTE_RESULT ";
 /// The builder's env file on the runner (docs/UPDATES.md, "The release builder").
-pub(crate) const BUILDER_ENV: &str = ".config/hollow-nightly/env";
+pub(crate) const BUILDER_ENV: &str = ".config/burrow-nightly/env";
 
 pub(crate) const NOT_PUBLISHER: &str = "This Mac doesn't publish to Main. Turn on This Mac publishes to Main in Settings, Updates first.";
 pub(crate) const NO_RUNNER: &str = "No runner is set up. Publish to Main runs on the release builder through this Mac's runner (Settings, Devices).";
@@ -210,7 +210,7 @@ impl Runner for SshRunner {
 /// What the person reads when the call passed [`PROMOTE_DEADLINE`].
 pub(crate) fn stalled_message(host: &str) -> String {
     format!(
-        "The runner ({host}) didn't finish within {} s, so Hollow stopped the call. A publish or withdraw may still have finished there: open Settings, Updates again to see what Main serves.",
+        "The runner ({host}) didn't finish within {} s, so Burrow stopped the call. A publish or withdraw may still have finished there: open Settings, Updates again to see what Main serves.",
         PROMOTE_DEADLINE.as_secs()
     )
 }
@@ -230,9 +230,9 @@ pub(crate) fn remote_command(args: &[String]) -> String {
         "cfg=\"$HOME/{BUILDER_ENV}\"; \
          if [ ! -r \"$cfg\" ]; then echo '{RESULT_PREFIX}{{\"ok\":false,\"code\":\"config\",\"error\":\"The runner has no release builder set up (no ~/{BUILDER_ENV}).\"}}'; exit 2; fi; \
          set -a; . \"$cfg\"; set +a; \
-         r=\"${{HOLLOW_NIGHTLY_REPO:-$HOME/hollow-nightly/repo}}\"; export HOLLOW_NIGHTLY_REPO=\"$r\"; \
+         r=\"${{BURROW_NIGHTLY_REPO:-$HOME/burrow-nightly/repo}}\"; export BURROW_NIGHTLY_REPO=\"$r\"; \
          export PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\"; \
-         t=$(mktemp -d \"${{TMPDIR:-/tmp}}/hollow-promote.XXXXXX\") || exit 2; trap 'rm -rf \"$t\"' EXIT; \
+         t=$(mktemp -d \"${{TMPDIR:-/tmp}}/burrow-promote.XXXXXX\") || exit 2; trap 'rm -rf \"$t\"' EXIT; \
          git -C \"$r\" fetch -q --no-tags --no-prune origin '+refs/heads/main:refs/remotes/origin/main' </dev/null >/dev/null 2>&1 & p=$!; \
          ( sleep {REMOTE_FETCH_SECS}; kill $p ) </dev/null >/dev/null 2>&1 & w=$!; \
          wait $p; f=$?; kill $w 2>/dev/null; \
@@ -254,7 +254,7 @@ pub(crate) fn parse_result(out: &RunnerOutput) -> Result<Value, String> {
             let last =
                 crate::claude_runner::redact(out.stderr.lines().last().unwrap_or("no output"));
             format!(
-                "The runner's promote script said nothing Hollow could read (exit {}): {last}",
+                "The runner's promote script said nothing Burrow could read (exit {}): {last}",
                 out.code
                     .map(|c| c.to_string())
                     .unwrap_or_else(|| "none".into())
@@ -872,7 +872,7 @@ pub(crate) fn start(app: tauri::AppHandle, client: std::sync::Arc<super::client:
     };
     let version = crate::app_menu::build_identity().version;
     let _ = std::thread::Builder::new()
-        .name("hollow-publish".into())
+        .name("burrow-publish".into())
         .spawn(move || {
             std::thread::sleep(super::client::LAUNCH_DELAY);
             loop {
@@ -968,9 +968,9 @@ pub(crate) fn publish_card_for(
             status.main.as_ref().map(|m| m.version.as_str()).unwrap_or("?")
         ));
     }
-    let mut card = Card::new("Hollow app tools: publish to Main")
+    let mut card = Card::new("Burrow app tools: publish to Main")
         .line(format!(
-            "Publish Hollow {version} (commit {}) to Main: every Mac on the Main channel is offered it at its next check.",
+            "Publish Burrow {version} (commit {}) to Main: every Mac on the Main channel is offered it at its next check.",
             &commit[..12]
         ))
         .line(match &status.main {
@@ -1020,7 +1020,7 @@ pub(crate) fn publish_card_for(
 
 fn this_mac_settings() -> Result<UpdateSettings, String> {
     super::client().map(|c| c.settings()).ok_or_else(|| {
-        "Hollow's updater isn't running in this window. Nothing was published.".to_string()
+        "Burrow's updater isn't running in this window. Nothing was published.".to_string()
     })
 }
 
@@ -1105,7 +1105,7 @@ async fn blocking<T: Send + 'static>(
 ) -> Result<T, String> {
     let (tx, rx) = tokio::sync::oneshot::channel();
     std::thread::Builder::new()
-        .name("hollow-publish-call".into())
+        .name("burrow-publish-call".into())
         .spawn(move || {
             let _ = tx.send(f());
         })
@@ -1117,7 +1117,7 @@ async fn blocking<T: Send + 'static>(
 fn settings_now() -> Result<UpdateSettings, String> {
     super::client()
         .map(|c| c.settings())
-        .ok_or_else(|| "Hollow's updater isn't running in this window.".to_string())
+        .ok_or_else(|| "Burrow's updater isn't running in this window.".to_string())
 }
 
 /// The Publish to Main card's status. `pick`: the version the picker
@@ -1187,7 +1187,7 @@ pub async fn update_withdraw_main(
 pub async fn update_set_publisher(enabled: bool) -> Result<UpdateSettings, String> {
     blocking(move || {
         super::client()
-            .ok_or_else(|| "Hollow's updater isn't running in this window.".to_string())?
+            .ok_or_else(|| "Burrow's updater isn't running in this window.".to_string())?
             .set_publisher(enabled)
     })
     .await

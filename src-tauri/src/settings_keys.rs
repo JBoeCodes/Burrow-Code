@@ -1,4 +1,4 @@
-//! Every setting an agent can read or change through Hollow app tools
+//! Every setting an agent can read or change through Burrow app tools
 //! (PR A4): one row per backend setting and per UI-owned key, with its
 //! type, tier, owner and the Settings section it lives in (an id from
 //! `src/settingsIndex.ts`; a vitest guard holds the two together, and
@@ -108,22 +108,22 @@ macro_rules! backend {
 /// Every setting.
 pub(crate) static KEYS: &[Key] = &[
     // ── Connectors (what agents can reach) ──────────────────────────────
-    ui!("agentTools.vaultSearch", "connectors", Type::Bool, Confirm, "Agents can search the vault and projects (hollow_vault)."),
-    ui!("agentTools.codeContext", "connectors", Type::Bool, Confirm, "Agents can look up callers and impact in a git checkout (hollow_code_context)."),
+    ui!("agentTools.vaultSearch", "connectors", Type::Bool, Confirm, "Agents can search the vault and projects (burrow_vault)."),
+    ui!("agentTools.codeContext", "connectors", Type::Bool, Confirm, "Agents can look up callers and impact in a git checkout (burrow_code_context)."),
     backend!("agentTools.tasks", "connectors", Type::Bool, Confirm, |_| Box::pin(async { Ok(json!(crate::tasks_mcp::enabled())) }), |_, v| Box::pin(async move {
         let on = v.as_bool().unwrap_or(false);
         crate::task_broker::save_settings(on)?;
         Ok(json!(on))
-    }), "Agents can read and change tasks (hollow_tasks)."),
+    }), "Agents can read and change tasks (burrow_tasks)."),
     Key {
-        refuse: Some(|v| (v.as_bool() != Some(false)).then_some("An agent can only turn Hollow app tools off; turning them on is the user's.")),
+        refuse: Some(|v| (v.as_bool() != Some(false)).then_some("An agent can only turn Burrow app tools off; turning them on is the user's.")),
         ..backend!("agentTools.app", "connectors", Type::Bool, Confirm, |_| Box::pin(async { Ok(json!(crate::app_mcp::enabled())) }), |_, _| Box::pin(async {
             crate::app_broker::save_settings(false)?;
             Ok(json!(false))
-        }), "Agents can use Hollow app tools (this server). An agent may only switch it off.")
+        }), "Agents can use Burrow app tools (this server). An agent may only switch it off.")
     },
-    ui!("agentTools.computerControl", "connectors", Type::Bool, Confirm, "Agents can control this Mac's apps and browser (hollow_computer)."),
-    ui!("agentTools.teamwork", "connectors", Type::Bool, Confirm, "Agents can delegate to the other agents (hollow_team)."),
+    ui!("agentTools.computerControl", "connectors", Type::Bool, Confirm, "Agents can control this Mac's apps and browser (burrow_computer)."),
+    ui!("agentTools.teamwork", "connectors", Type::Bool, Confirm, "Agents can delegate to the other agents (burrow_team)."),
     ui!("agentRole.claude", "connectors", Type::Object, Confirm, "Claude's teammate role: {role, brief}, prepended to every task delegated to it."),
     ui!("agentRole.codex", "connectors", Type::Object, Confirm, "Codex's teammate role: {role, brief}."),
     ui!("agentRole.antigravity", "connectors", Type::Object, Confirm, "Antigravity's teammate role: {role, brief}."),
@@ -164,10 +164,10 @@ pub(crate) static KEYS: &[Key] = &[
     backend!("agents.effort.codex", "models", Type::Choice(&crate::effort::LEVELS), Confirm, |_| agent_get("/efforts/codex"), |_, v| agent_set("/efforts/codex", v), "Codex's reasoning effort (mapped to the nearest level each model takes)."),
     backend!("agents.effort.antigravity", "models", Type::Choice(&crate::effort::LEVELS), Confirm, |_| agent_get("/efforts/antigravity"), |_, v| agent_set("/efforts/antigravity", v), "Antigravity's reasoning effort (picks the model's matching variant)."),
     backend!("agents.effort.grok", "models", Type::Choice(&crate::effort::LEVELS), Confirm, |_| agent_get("/efforts/grok"), |_, v| agent_set("/efforts/grok", v), "Grok's reasoning effort (mapped to the nearest level each model takes)."),
-    backend!("agents.updates.claude", "accounts", Type::Choice(&["automatic", "ask", "off"]), Confirm, |_| cli_policy_get("claude"), |_, v| cli_policy_set("claude", v), "When Hollow updates Claude Code's CLI: automatic (checks daily, updates when no run uses it; the default), ask (says when one is ready) or off."),
-    backend!("agents.updates.codex", "accounts", Type::Choice(&["automatic", "ask", "off"]), Confirm, |_| cli_policy_get("codex"), |_, v| cli_policy_set("codex", v), "When Hollow updates Codex's CLI: automatic (checks daily, updates when no run uses it; the default), ask (says when one is ready) or off."),
-    backend!("agents.updates.antigravity", "accounts", Type::Choice(&["automatic", "ask", "off"]), Confirm, |_| cli_policy_get("antigravity"), |_, v| cli_policy_set("antigravity", v), "When Hollow updates Antigravity's CLI: automatic (checks daily, updates when no run uses it; the default), ask (says when one is ready) or off."),
-    backend!("agents.updates.grok", "accounts", Type::Choice(&["automatic", "ask", "off"]), Confirm, |_| cli_policy_get("grok"), |_, v| cli_policy_set("grok", v), "When Hollow updates Grok's CLI: automatic (checks daily, updates when no run uses it; the default), ask (says when one is ready) or off."),
+    backend!("agents.updates.claude", "accounts", Type::Choice(&["automatic", "ask", "off"]), Confirm, |_| cli_policy_get("claude"), |_, v| cli_policy_set("claude", v), "When Burrow updates Claude Code's CLI: automatic (checks daily, updates when no run uses it; the default), ask (says when one is ready) or off."),
+    backend!("agents.updates.codex", "accounts", Type::Choice(&["automatic", "ask", "off"]), Confirm, |_| cli_policy_get("codex"), |_, v| cli_policy_set("codex", v), "When Burrow updates Codex's CLI: automatic (checks daily, updates when no run uses it; the default), ask (says when one is ready) or off."),
+    backend!("agents.updates.antigravity", "accounts", Type::Choice(&["automatic", "ask", "off"]), Confirm, |_| cli_policy_get("antigravity"), |_, v| cli_policy_set("antigravity", v), "When Burrow updates Antigravity's CLI: automatic (checks daily, updates when no run uses it; the default), ask (says when one is ready) or off."),
+    backend!("agents.updates.grok", "accounts", Type::Choice(&["automatic", "ask", "off"]), Confirm, |_| cli_policy_get("grok"), |_, v| cli_policy_set("grok", v), "When Burrow updates Grok's CLI: automatic (checks daily, updates when no run uses it; the default), ask (says when one is ready) or off."),
     backend!("agents.acp.grok", "advanced", Type::Bool, Confirm, |_| agent_get("/acp/grok"), |_, v| agent_set("/acp/grok", v), "Run Grok's chat turns over the Agent Client Protocol instead of its one-shot command (off by default; only bypass-permissions turns go, every other mode stays on the one-shot command)."),
     backend!("agents.codexNoOutputTimeoutMin", "advanced", Type::Int(0, 1440), Confirm, |_| agent_get("/codexNoOutputTimeoutMin"), |_, v| agent_set("/codexNoOutputTimeoutMin", v), "Minutes Codex may go silent before it is stopped (null switches the watchdog off)."),
     // The Mac mini runner (2026-11-01): absent is this Mac.
@@ -177,7 +177,7 @@ pub(crate) static KEYS: &[Key] = &[
     }), |_, v| Box::pin(async move {
         let saved = agent_set("/runsOn", v).await?;
         Ok(if saved.is_null() { json!("this-mac") } else { saved })
-    }), "Where a build workspace's Claude and Codex turns run when it has no choice of its own: this-mac (the default) or runner (the remote runner in ~/.config/hollow/slot-remote; mac-mini, its old name, means the same; the agent process runs there in a copy of the worktree, everything else stays here). Another workspace's chats move only on that workspace's own choice; the COO and Chats never. Unattended work and worker chats follow agents.unattendedRunsOn instead, and with its default they run here when the runner can't take them."),
+    }), "Where a build workspace's Claude and Codex turns run when it has no choice of its own: this-mac (the default) or runner (the remote runner in ~/.config/burrow/slot-remote; mac-mini, its old name, means the same; the agent process runs there in a copy of the worktree, everything else stays here). Another workspace's chats move only on that workspace's own choice; the COO and Chats never. Unattended work and worker chats follow agents.unattendedRunsOn instead, and with its default they run here when the runner can't take them."),
     // Overnight N6 (2026-11-02): absent follows Runs on (M7; was the runner).
     backend!("agents.unattendedRunsOn", "devices", Type::Choice(&crate::agent_settings::UNATTENDED_RUNS_ON), Confirm, |_| Box::pin(async {
         let settings = crate::agent_settings::get_settings()?;
@@ -201,7 +201,7 @@ pub(crate) static KEYS: &[Key] = &[
     }), |_, v| Box::pin(async move {
         let saved = agent_set("/buildsOn", v).await?;
         Ok(if saved.is_null() { json!("this-mac") } else { saved })
-    }), "Where hollow-slot runs a turn's build and test commands when a runner is set up (~/.config/hollow/slot-remote): this-mac (the default, so naming a runner sends nothing there), auto (each command decides, and its first line says where and why: gates, Rust builds and whole test suites go to the runner, quick checks and anything needing this Mac stay here), or runner (everything that can go; mac-mini, its old name, means the same; a command needing this Mac still stays). Applies to turns that start after the change."),
+    }), "Where burrow-slot runs a turn's build and test commands when a runner is set up (~/.config/burrow/slot-remote): this-mac (the default, so naming a runner sends nothing there), auto (each command decides, and its first line says where and why: gates, Rust builds and whole test suites go to the runner, quick checks and anything needing this Mac stay here), or runner (everything that can go; mac-mini, its old name, means the same; a command needing this Mac still stays). Applies to turns that start after the change."),
     // Smart routing 7 (2026-11-03): absent is this-mac.
     backend!("agents.appBuildsOn", "advanced", Type::Choice(&crate::agent_settings::APP_BUILDS_ON), Confirm, |_| Box::pin(async {
         let settings = crate::agent_settings::get_settings()?;
@@ -209,7 +209,7 @@ pub(crate) static KEYS: &[Key] = &[
     }), |_, v| Box::pin(async move {
         let saved = agent_set("/appBuildsOn", v).await?;
         Ok(if saved.is_null() { json!("this-mac") } else { saved })
-    }), "Where Build app compiles Hollow in a Hollow build workspace: this-mac (the default) or runner (mac-mini, its old name, means the same: the remote runner in ~/.config/hollow/slot-remote compiles it, signed ad hoc there; this Mac signs it again with its own identity, then Install and restart works as usual). Any failure there builds here instead. The runner may link against an older macOS SDK than this Mac's."),
+    }), "Where Build app compiles Burrow in a Burrow build workspace: this-mac (the default) or runner (mac-mini, its old name, means the same: the remote runner in ~/.config/burrow/slot-remote compiles it, signed ad hoc there; this Mac signs it again with its own identity, then Install and restart works as usual). Any failure there builds here instead. The runner may link against an older macOS SDK than this Mac's."),
     // Repo ideas 2026-10-27 #8: absent is Wait.
     backend!("agents.whenOut", "models", Type::Choice(&["wait", "claude", "codex", "antigravity", "grok"]), Confirm, |_| Box::pin(async {
         let settings = crate::agent_settings::get_settings()?;
@@ -241,8 +241,8 @@ pub(crate) static KEYS: &[Key] = &[
         Ok(json!(view.failover_across_organizations))
     }), "Failover and long-run routing may move a run to a Claude account of another organisation (off: they stay inside the organisation set on each account)."),
     // ── General: Startup, and Background work: the heartbeat ────────────
-    ui!("app.runOnStartup", "general", Type::Bool, Confirm, "Start Hollow at login (a macOS login item)."),
-    ui!("app.minimizeToTray", "general", Type::Bool, Write, "Closing the window keeps Hollow running in the menu bar."),
+    ui!("app.runOnStartup", "general", Type::Bool, Confirm, "Start Burrow at login (a macOS login item)."),
+    ui!("app.minimizeToTray", "general", Type::Bool, Write, "Closing the window keeps Burrow running in the menu bar."),
     ui!("heartbeat.enabled", "background", Type::Bool, Confirm, "The heartbeat runs background agent passes (they spend)."),
     ui!("heartbeat.drafts", "background", Type::Bool, Confirm, "The heartbeat may write drafts."),
     ui!("heartbeat.config", "background", Type::Object, Confirm, "{workHoursStart, workHoursEnd, minIntervalMin, dailyBudget}: when and how often the heartbeat runs."),
@@ -265,13 +265,13 @@ pub(crate) static KEYS: &[Key] = &[
         let next = crate::shortcuts::merge(crate::shortcuts::load(), &v)?;
         let view = crate::shortcuts::change(crate::notifications::registered_app(), next)?;
         serde_json::to_value(view).map_err(|e| e.to_string())
-    }), "{enabled?, keys?}: enabled false turns every Hollow shortcut off (in the window and system-wide); keys maps a command id (the Settings → Keyboard shortcuts rows: new-conversation, search, go-tasks, quick-capture, …) to a chord like CmdOrCtrl+Shift+K, \"\" for none, or null for its default. Merged into the saved settings."),
+    }), "{enabled?, keys?}: enabled false turns every Burrow shortcut off (in the window and system-wide); keys maps a command id (the Settings → Keyboard shortcuts rows: new-conversation, search, go-tasks, quick-capture, …) to a chord like CmdOrCtrl+Shift+K, \"\" for none, or null for its default. Merged into the saved settings."),
     // ── Sources: the task tracker (T3a) ─────────────────────────────────
     backend!("tracker.trackAgentWork", "sources", Type::Choice(&crate::tracker::settings::AgentWork::VALUES), Confirm, |cx| Box::pin(async move {
         Ok(json!(crate::commands::tracker_api::agent_work(&cx.state()).as_str()))
     }), |cx, v| Box::pin(async move {
         Ok(json!(crate::commands::tracker_api::save_agent_work(&cx.state(), v.as_str().unwrap_or(""))?))
-    }), "Track agent work: whether a person's chat that did a build, research or a deliverable becomes a tracker issue (team AI for a tracked project, Personal otherwise), as do subagents in tracked projects. off; dryRun (the default: Hollow records in its audit what it would file and sends nothing); on. Quick questions and checks never get one. Applies after a restart; issues already filed stay."),
+    }), "Track agent work: whether a person's chat that did a build, research or a deliverable becomes a tracker issue (team AI for a tracked project, Personal otherwise), as do subagents in tracked projects. off; dryRun (the default: Burrow records in its audit what it would file and sends nothing); on. Quick questions and checks never get one. Applies after a restart; issues already filed stay."),
     // Leak checks (CX10): one switch; unset means leak_checks::DEFAULT_MODE (flag, until CX10b).
     backend!("context.leakChecks", "sources", Type::Choice(&crate::leak_checks::LeakMode::VALUES), Confirm, |_| Box::pin(async {
         Ok(json!(crate::leak_checks::mode().as_str()))
@@ -292,7 +292,7 @@ pub(crate) static KEYS: &[Key] = &[
 /// of their own, and where their changes go. `settings.get` lists them
 /// under `sectionsWithoutKeys` with the section that holds them.
 pub(crate) const NONE: &[(&str, &str)] = &[
-    ("vault", "the Hollow folder and its source change through system.connect_hollow_home and system.set_workspace_source"),
+    ("vault", "the Burrow folder and its source change through system.connect_burrow_home and system.set_workspace_source"),
     ("history", "restores and the clear are history.* actions"),
     ("skills", "skills.* actions"),
     ("updates", "update checks, the channel and the update token are the person's own through Settings, Updates (the update_* commands are user-only; no agent action installs or changes the channel)"),
@@ -763,7 +763,7 @@ mod tests {
             let held = KEYS.iter().filter(|k| k.section == *live).count();
             assert_eq!(asked, held, "{old}");
         }
-        // The `settings:` links Hollow emits (notifications, run guard,
+        // The `settings:` links Burrow emits (notifications, run guard,
         // shortcuts, disk guard, accounts, heartbeat beat prompt) name a live
         // section or a retired id.
         let emitters = [
@@ -964,7 +964,7 @@ mod tests {
         assert!(validate(app, &json!(false)).is_ok());
         assert!(validate(app, &json!(true))
             .unwrap_err()
-            .contains("only turn Hollow app tools off"));
+            .contains("only turn Burrow app tools off"));
         let key = find("jev.apiKey").unwrap();
         assert_eq!(shown(key, &json!("ts-live-123")), "••••");
         assert!(

@@ -55,7 +55,7 @@ impl LockError {
     pub(crate) fn message(&self) -> String {
         match self {
             LockError::Busy(holder) => format!(
-                "another Hollow installer is running ({holder}), so this one did not start; wait for it to finish, then try again"
+                "another Burrow installer is running ({holder}), so this one did not start; wait for it to finish, then try again"
             ),
             LockError::Io(why) => format!("could not take the installer lock: {why}"),
         }
@@ -122,7 +122,7 @@ pub(crate) fn acquire(
         "installId": install_id,
         "what": what,
         "startedAt": started_at,
-        "by": "hollow install-update",
+        "by": "burrow install-update",
     })
     .to_string();
     for _ in 0..40 {

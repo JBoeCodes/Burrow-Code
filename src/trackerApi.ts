@@ -28,7 +28,7 @@ import type {
   TrackerWriteOutcome,
 } from './generated/ipc';
 
-// X2: one row of Hollow's audit record (`tracker_issue_work`'s `audit`).
+// X2: one row of Burrow's audit record (`tracker_issue_work`'s `audit`).
 export type { AuditEntry } from './generated/ipc';
 
 export const trackerStatus = () => invoke<TrackerStatus>('tracker_status');
@@ -56,7 +56,7 @@ export const commentTrackerIssue = (id: string, body: string, requestKey: string
  *  tracker copy only with Settings' "Also post it to the tracker". */
 export const writeFridayStatus = (workspaceId?: string | null) =>
   invoke<TrackerFridayStatus>('write_friday_status', { workspaceId: workspaceId ?? null });
-/** A19: a copy of a saved canvas on an issue of team AI; the canvas stays in Hollow. */
+/** A19: a copy of a saved canvas on an issue of team AI; the canvas stays in Burrow. */
 export const attachCanvasToIssue = (workspaceId: string, canvasId: string, revision: number | null, issueId: string) =>
   invoke<TrackerWriteOutcome>('attach_canvas_to_issue', { workspaceId, canvasId, revision, issueId });
 export const setTrackerKey = (key: string) => invoke<TrackerStatus>('set_tracker_key', { key });

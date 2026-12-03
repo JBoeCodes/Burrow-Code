@@ -6,7 +6,7 @@
 
 import { createSignal } from 'solid-js';
 
-const KEY = 'hollow.chatVisits.v1';
+const KEY = 'burrow.chatVisits.v1';
 
 /** Bumped on every recorded visit, so the sidebar's unread marks re-read it. */
 export const [visitsVersion, setVisitsVersion] = createSignal(0);

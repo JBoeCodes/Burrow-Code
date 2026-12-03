@@ -1,5 +1,5 @@
 //! The per-provider capability contract (agent effectiveness F9, wave 4 ·
-//! V1): what each agent CLI gets from Hollow at runtime, as one table.
+//! V1): what each agent CLI gets from Burrow at runtime, as one table.
 //!
 //! This table is the source of truth for three readers, and tests pin all
 //! three to it:
@@ -82,9 +82,9 @@ fn told(has: Has, text: impl Into<String>, guidance: &'static str) -> Cell {
     }
 }
 
-/// What Antigravity and Grok are told about Hollow's own tools.
+/// What Antigravity and Grok are told about Burrow's own tools.
 /// CC2: the code-context tools reach them through the CLI twin instead.
-const NO_OWNED: &str = "Hollow can't attach its own tools here (no app, tasks, vault search, read_source, computer or teammates): use your own file tools in the folders named above; ask the person for the rest. Callers and impact in a git checkout: `hollow code-context <tool> '<json>'` (Hollow's own binary; `hollow code-context tools` lists them).";
+const NO_OWNED: &str = "Burrow can't attach its own tools here (no app, tasks, vault search, read_source, computer or teammates): use your own file tools in the folders named above; ask the person for the rest. Callers and impact in a git checkout: `burrow code-context <tool> '<json>'` (Burrow's own binary; `burrow code-context tools` lists them).";
 /// What Antigravity and Grok are told about shared connectors.
 const NO_CONNECTORS: &str = "No shared connectors either: for an external service, tell the person which connector it needs (Claude Code and Codex can take one).";
 
@@ -95,10 +95,10 @@ pub(crate) fn contract() -> Vec<Row> {
     vec![
         Row {
             key: "ownedMcp",
-            label: "Owned MCP (`hollow_questions`, `hollow_tasks`, `hollow_app`, `hollow_vault`, `hollow_code_context`, `hollow_computer`, `hollow_team`, `hollow_services`), per surface as above",
+            label: "Owned MCP (`burrow_questions`, `burrow_tasks`, `burrow_app`, `burrow_vault`, `burrow_code_context`, `burrow_computer`, `burrow_team`, `burrow_services`), per surface as above",
             cells: [
                 cell(Yes, "yes: private `--mcp-config` file, `--strict-mcp-config`"),
-                cell(Yes, "yes: each stdio server through `hollow mcp-launch`, `-c mcp_servers` overrides"),
+                cell(Yes, "yes: each stdio server through `burrow mcp-launch`, `-c mcp_servers` overrides"),
                 cell(Yes, "yes in a chat, over `agy acp` (`session/new` `mcpServers`, per chat, never agy's own config); a one-shot runs `agy -p` and gets none"),
                 told(No, "no (no per-run MCP flag, 1.0.46)", NO_OWNED),
             ],
@@ -107,17 +107,17 @@ pub(crate) fn contract() -> Vec<Row> {
             key: "preapproval",
             label: "Preapproval of owned tools",
             cells: [
-                cell(Yes, "`--allowed-tools mcp__<server>` (`hollow_computer`, `hollow_services` only in auto and bypass)"),
-                cell(Yes, "`default_tools_approval_mode=\"approve\"`, same rule; `hollow_app` gets a longer tool timeout"),
+                cell(Yes, "`--allowed-tools mcp__<server>` (`burrow_computer`, `burrow_services` only in auto and bypass)"),
+                cell(Yes, "`default_tools_approval_mode=\"approve\"`, same rule; `burrow_app` gets a longer tool timeout"),
                 cell(Yes, "none needed: each call asks (an approval card in a chat); bypass starts agy with `--dangerously-skip-permissions`"),
                 cell(No, "n/a"),
             ],
         },
         Row {
             key: "appTools",
-            label: "Hollow app tools (`hollow_app`: workspaces, sessions, automations, `list_actions` / `run_action`)",
+            label: "Burrow app tools (`burrow_app`: workspaces, sessions, automations, `list_actions` / `run_action`)",
             cells: [
-                cell(Yes, "yes, while Settings → Connectors → Built into Hollow → Hollow app is on (read-only in plan)"),
+                cell(Yes, "yes, while Settings → Connectors → Built into Burrow → Burrow app is on (read-only in plan)"),
                 cell(Yes, "same"),
                 cell(Yes, "yes in a chat, as Claude"),
                 cell(No, "no: ask the person, or use its own file tools"),
@@ -129,7 +129,7 @@ pub(crate) fn contract() -> Vec<Row> {
             cells: [
                 cell(
                     Yes,
-                    "`hollow_vault` `read_source` (while Ask your vault is on): by range or by `query`, and the run's scratch folder too",
+                    "`burrow_vault` `read_source` (while Ask your vault is on): by range or by `query`, and the run's scratch folder too",
                 ),
                 cell(Yes, "same"),
                 cell(Yes, "same, in a chat"),
@@ -150,9 +150,9 @@ pub(crate) fn contract() -> Vec<Row> {
             key: "native",
             label: "The CLI's own MCP servers, apps and plugins",
             cells: [
-                told(Partial, "its MCP servers excluded (strict config); its own skills and plugins are Claude Code's, not managed or verified by Hollow", "Your own MCP servers are off in this run: use Hollow's tools above, or ask the person."),
-                told(Partial, "each configured MCP server disabled (named by `codex mcp list`, cached per binary, config and folder); `apps`, `plugins`, `remote_plugin` disabled", "Your own MCP servers, apps and plugins are off in this run: use Hollow's tools above, or ask the person."),
-                told(Partial, "its own global configuration still loads, not managed by Hollow; Hollow's servers are per chat and never written there", "Your own agy MCP servers still load but Hollow doesn't manage them: use Hollow's tools above, or ask the person."),
+                told(Partial, "its MCP servers excluded (strict config); its own skills and plugins are Claude Code's, not managed or verified by Burrow", "Your own MCP servers are off in this run: use Burrow's tools above, or ask the person."),
+                told(Partial, "each configured MCP server disabled (named by `codex mcp list`, cached per binary, config and folder); `apps`, `plugins`, `remote_plugin` disabled", "Your own MCP servers, apps and plugins are off in this run: use Burrow's tools above, or ask the person."),
+                told(Partial, "its own global configuration still loads, not managed by Burrow; Burrow's servers are per chat and never written there", "Your own agy MCP servers still load but Burrow doesn't manage them: use Burrow's tools above, or ask the person."),
                 cell(Yes, "`~/.grok` servers still load"),
             ],
         },
@@ -160,15 +160,15 @@ pub(crate) fn contract() -> Vec<Row> {
             key: "questions",
             label: "Question cards",
             cells: [
-                cell(Yes, "`hollow_questions` in chats"),
-                cell(Yes, "`hollow_questions` in chats"),
-                cell(Yes, "`hollow_questions` in chats"),
-                cell(Partial, "a fenced `hollow-questions` block at the end of a reply"),
+                cell(Yes, "`burrow_questions` in chats"),
+                cell(Yes, "`burrow_questions` in chats"),
+                cell(Yes, "`burrow_questions` in chats"),
+                cell(Partial, "a fenced `burrow-questions` block at the end of a reply"),
             ],
         },
         Row {
             key: "confirmCards",
-            label: "Hollow confirm cards (app, computer)",
+            label: "Burrow confirm cards (app, computer)",
             cells: [
                 cell(Yes, "per mode"),
                 cell(Yes, "per mode"),
@@ -180,7 +180,7 @@ pub(crate) fn contract() -> Vec<Row> {
             key: "skills",
             label: "Skills",
             cells: [
-                cell(Partial, "a turn's `<hollow-skills>` block lists up to 5 skills from the vault's `.agents/skills` and `~/.agents/skills` that fit its request (a skill chosen with \"Use in workspace\" first, its text inline up to 8 KB; `skill_index.rs`), and `hollow_vault` `read_skill` reads one whole (else `hollow_app` `skills.read_skill`). Claude Code may also load its own `~/.claude/skills` and plugin skills (not verified per run)"),
+                cell(Partial, "a turn's `<burrow-skills>` block lists up to 5 skills from the vault's `.agents/skills` and `~/.agents/skills` that fit its request (a skill chosen with \"Use in workspace\" first, its text inline up to 8 KB; `skill_index.rs`), and `burrow_vault` `read_skill` reads one whole (else `burrow_app` `skills.read_skill`). Claude Code may also load its own `~/.claude/skills` and plugin skills (not verified per run)"),
                 cell(Partial, "as Claude; Codex may also load its own `~/.codex/skills` (not verified per run); plugin skills don't load (plugins off)"),
                 cell(Partial, "the same block, so a selected skill's text arrives inline when small; any other it opens at the listed path with its own file tools, which its mode may refuse outside the working folder (then the person pastes it)"),
                 cell(Partial, "same as Antigravity"),
@@ -190,8 +190,8 @@ pub(crate) fn contract() -> Vec<Row> {
             key: "visualGuide",
             label: "Visual guide on demand (G1)",
             cells: [
-                cell(Yes, "`$HOLLOW_SCRATCH_DIR/hollow-visual-guide.md`, an `--add-dir` folder"),
-                cell(Yes, "the same path (`HOLLOW_SCRATCH_DIR`), read with its own tools"),
+                cell(Yes, "`$BURROW_SCRATCH_DIR/burrow-visual-guide.md`, an `--add-dir` folder"),
+                cell(Yes, "the same path (`BURROW_SCRATCH_DIR`), read with its own tools"),
                 cell(Yes, "`--add-dir` folder, as Claude"),
                 cell(Yes, "the same path, as Codex"),
             ],
@@ -240,7 +240,7 @@ pub(crate) fn contract() -> Vec<Row> {
             key: "readRoots",
             label: "Reads outside its folders in default and accept edits (OB02)",
             cells: [
-                cell(No, "refused, not asked (headless `-p`): only the cwd and its `--add-dir` folders (scratch, a build workspace's vault folder), which the turn's `<hollow-mode>` line names"),
+                cell(No, "refused, not asked (headless `-p`): only the cwd and its `--add-dir` folders (scratch, a build workspace's vault folder), which the turn's `<burrow-mode>` line names"),
                 cell(Yes, "yes: its sandbox limits writes, not reads"),
                 cell(Partial, "not verified; its mode may refuse outside the working folder"),
                 cell(Partial, "not verified; its sandbox is the limit"),
@@ -248,7 +248,7 @@ pub(crate) fn contract() -> Vec<Row> {
         },
         Row {
             key: "delegates",
-            label: "Delegates through `hollow_team` (bounded consultation)",
+            label: "Delegates through `burrow_team` (bounded consultation)",
             cells: [
                 cell(Yes, "yes (not in plan)"),
                 cell(
@@ -261,7 +261,7 @@ pub(crate) fn contract() -> Vec<Row> {
         },
         Row {
             key: "childTasks",
-            label: "Starts durable child tasks (`hollow_app` `start_session`)",
+            label: "Starts durable child tasks (`burrow_app` `start_session`)",
             cells: [
                 cell(Yes, "yes (writable app tools, depth < 2)"),
                 cell(Yes, "yes (same)"),
@@ -271,7 +271,7 @@ pub(crate) fn contract() -> Vec<Row> {
         },
         Row {
             key: "waits",
-            label: "Waits for a child task (`hollow_app` `wait_for_session`, D2)",
+            label: "Waits for a child task (`burrow_app` `wait_for_session`, D2)",
             cells: [
                 cell(Yes, "yes (≤ 300 s; no shorter client timeout)"),
                 cell(
@@ -313,7 +313,7 @@ pub(crate) fn markdown_table() -> String {
 }
 
 /// The capability index's line for `kind` (F9): what this agent doesn't
-/// have in Hollow and what to do instead, from the cells' guidance in
+/// have in Burrow and what to do instead, from the cells' guidance in
 /// row order.
 pub(crate) fn guidance_line(kind: AgentKind) -> String {
     let told: Vec<&str> = contract()
@@ -328,7 +328,7 @@ pub(crate) fn guidance_line(kind: AgentKind) -> String {
 
 /// Whether a `kind` run's reads stop at its folders in default and accept
 /// edits (the `readRoots` row says no reads elsewhere), so its turn's
-/// `<hollow-mode>` line names them (OB02, `mode_contract::Reads`).
+/// `<burrow-mode>` line names them (OB02, `mode_contract::Reads`).
 pub(crate) fn reads_only_its_roots(kind: AgentKind) -> bool {
     contract()
         .iter()
@@ -354,7 +354,7 @@ mod tests {
     }
 
     /// The doc's table is this table, verbatim. After changing a row, from
-    /// `src-tauri/` run `HOLLOW_REGENERATE_CONTRACT=1 cargo test --lib
+    /// `src-tauri/` run `BURROW_REGENERATE_CONTRACT=1 cargo test --lib
     /// capability_contract` to rewrite the block.
     #[test]
     fn the_doc_holds_the_contract_table() {
@@ -364,7 +364,7 @@ mod tests {
         let start = doc.find(DOC_BEGIN).expect("begin marker") + DOC_BEGIN.len();
         let end = doc.find(DOC_END).expect("end marker");
         let want = format!("\n{}", markdown_table());
-        if std::env::var_os("HOLLOW_REGENERATE_CONTRACT").is_some() {
+        if std::env::var_os("BURROW_REGENERATE_CONTRACT").is_some() {
             let mut rewritten = doc[..start].to_string();
             rewritten.push_str(&want);
             rewritten.push_str(&doc[end..]);
@@ -374,7 +374,7 @@ mod tests {
         assert_eq!(
             &doc[start..end],
             want,
-            "docs/AGENT_CONTEXT.md's contract table is stale; from src-tauri/ run HOLLOW_REGENERATE_CONTRACT=1 cargo test --lib capability_contract"
+            "docs/AGENT_CONTEXT.md's contract table is stale; from src-tauri/ run BURROW_REGENERATE_CONTRACT=1 cargo test --lib capability_contract"
         );
     }
 
@@ -503,7 +503,7 @@ mod tests {
     }
 
     /// The skill actions say how a skill reaches an agent and no more: no
-    /// agent loads Hollow's shared skills by itself (the Skills row).
+    /// agent loads Burrow's shared skills by itself (the Skills row).
     #[test]
     fn skill_actions_describe_delivery_truthfully() {
         let write = crate::app_actions::find("skills.write_user_skill").unwrap();

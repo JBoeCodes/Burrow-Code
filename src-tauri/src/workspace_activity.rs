@@ -2,7 +2,7 @@
 //! timeline of what happened in it, newest first, for the side panel's
 //! Activity section (`workspace_activity`).
 //!
-//! Every event comes from a record Hollow already keeps. Nothing new is
+//! Every event comes from a record Burrow already keeps. Nothing new is
 //! recorded, and reading writes nothing (no file in the vault, no review
 //! store moved aside):
 //!
@@ -16,7 +16,7 @@
 //! **Retention is the records' own**, and a gap is counted rather than
 //! hidden ([`ActivityGaps`]): the receipt store keeps the vault's newest 500
 //! receipts, usage rows are kept 400 days, the review store keeps 50 events
-//! per result, a canvas 30 revisions, and Hollow keeps only the last install
+//! per result, a canvas 30 revisions, and Burrow keeps only the last install
 //! (`last-result.json`) and only the latest finished build. A run whose
 //! receipt or usage row aged out still lists, without them, and once the
 //! receipt store is full a result change older than its oldest kept receipt
@@ -1454,7 +1454,7 @@ mod tests {
                     deletions: None,
                     not_recoverable: false,
                     also_changed_by: Vec::new(),
-                    hollow_write: false,
+                    burrow_write: false,
                 })
                 .collect(),
             ..Default::default()
@@ -2253,7 +2253,7 @@ mod tests {
         i.build = Some(AppBuildStatus {
             blocked: None,
             workspace_id: "w".into(),
-            is_hollow: true,
+            is_burrow: true,
             state: BuildState::Failed,
             other_job: None,
             log: None,
@@ -2262,7 +2262,7 @@ mod tests {
             finished_at: Some("2026-10-04T09:20:00Z".into()),
             error: Some("cargo build failed".into()),
             commit: Some("abc1234".into()),
-            branch: Some("hollow/x".into()),
+            branch: Some("burrow/x".into()),
             receipt: None,
         });
         let running = crate::app_menu::parse_identity(
@@ -2272,7 +2272,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         std::fs::write(
             dir.path().join("last-result.json"),
-            r#"{"id":"inst-1","ok":true,"startedAt":"s","finishedAt":"2026-10-04T10:00:00Z","commit":"63c79a889a21","branch":"hollow/x","build":{"buildId":"b1","workspaceId":"w"}}"#,
+            r#"{"id":"inst-1","ok":true,"startedAt":"s","finishedAt":"2026-10-04T10:00:00Z","commit":"63c79a889a21","branch":"burrow/x","build":{"buildId":"b1","workspaceId":"w"}}"#,
         )
         .unwrap();
         i.install = crate::self_install::receipt_for_workspace_in(dir.path(), &running, "w");
@@ -2310,7 +2310,7 @@ mod tests {
         AppBuildStatus {
             blocked: None,
             workspace_id: "w".into(),
-            is_hollow: true,
+            is_burrow: true,
             state: BuildState::Idle,
             other_job: None,
             log: None,
@@ -2462,7 +2462,7 @@ mod tests {
         assert_eq!(list(v, &w.id, Some(0), None).unwrap().events.len(), 1);
 
         // A damaged review store is reported and left exactly where it is.
-        let store = dir.join(".hollow/results.json");
+        let store = dir.join(".burrow/results.json");
         std::fs::write(&store, "{ not json").unwrap();
         let before = tree(dir);
         let damaged = list(v, &w.id, None, None).unwrap();

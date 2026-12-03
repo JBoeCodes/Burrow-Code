@@ -221,7 +221,7 @@ test('Top bar: the COO orb and its counts stay on screen at Home, in a workspace
   await expect(page.locator('.top-bar-crumbs .crumb-project')).toBeVisible();
   await expect(projectFilesButton(page)).toBeVisible();
   await topBarClear(page);
-  if (process.env.HOLLOW_FINAL_TOPBAR_CAPTURE) await page.screenshot({ path: `${process.env.HOLLOW_FINAL_TOPBAR_CAPTURE}-${await page.evaluate(() => document.documentElement.dataset.textScale)}.png` });
+  if (process.env.BURROW_FINAL_TOPBAR_CAPTURE) await page.screenshot({ path: `${process.env.BURROW_FINAL_TOPBAR_CAPTURE}-${await page.evaluate(() => document.documentElement.dataset.textScale)}.png` });
   // Check both sides of the compact branch treatment, including Largest
   // text: fixed controls must fit when the branch label becomes visible.
   const originalViewport = page.viewportSize()!;

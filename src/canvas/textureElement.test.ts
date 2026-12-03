@@ -12,7 +12,7 @@ it('live texture veto and inherited overrides change only presentation and disco
     setAttribute(k: string, v: string) { this.attrs.set(k, v); }
     closest() { return { getAttribute: () => request, matches: () => false }; }
   });
-  vi.stubGlobal('window', { hollowCanvas: { get textureAllowed() { return allowed; } } });
+  vi.stubGlobal('window', { burrowCanvas: { get textureAllowed() { return allowed; } } });
   vi.stubGlobal('document', { readyState: 'complete', documentElement: {} });
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal('MutationObserver', class { constructor(fn: () => void) { changed = fn; } observe() {} disconnect = disconnect; });
@@ -24,7 +24,7 @@ it('live texture veto and inherited overrides change only presentation and disco
   const attrs = (graphic as unknown as { attrs: Map<string, string> }).attrs;
   graphic.connectedCallback();
   expect(attrs.get('data-hc-texture')).toBe('dither');
-  allowed = false; events.get('hollow-texture')!();
+  allowed = false; events.get('burrow-texture')!();
   expect(attrs.get('data-hc-texture')).toBe('plain');
   allowed = true; request = 'ascii'; changed();
   expect(attrs.get('data-hc-texture')).toBe('ascii');

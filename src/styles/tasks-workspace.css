@@ -58,8 +58,8 @@
 .task-create-note{font-size:var(--fs-meta);color:var(--body);line-height:1.6;margin:0 0 20px}
 .task-linked-note{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 20px;padding:10px 12px;border:1px solid var(--hairline);border-radius:var(--r-sm);font-size:var(--fs-meta);color:var(--body);line-height:1.6}
 .task-linked-note p{flex:1 1 240px;margin:0}
-@container hollow-window (max-width: 68.75em){.tasks-workspace{--task-detail-width:310px}}
-@container hollow-window (max-width: 68.75em){.task-desk{grid-template-columns:minmax(0,1fr)}.task-detail{display:none}.task-desk.has-selection .task-collection{display:none}.task-desk.has-selection .task-detail{display:block;max-width:720px;width:100%;margin:0 auto;border-width:0;border-style:none}.task-search{flex-basis:calc(100% - 260px)}.task-detail-empty{display:none}.task-detail-top{margin-bottom:20px}}
+@container burrow-window (max-width: 68.75em){.tasks-workspace{--task-detail-width:310px}}
+@container burrow-window (max-width: 68.75em){.task-desk{grid-template-columns:minmax(0,1fr)}.task-detail{display:none}.task-desk.has-selection .task-collection{display:none}.task-desk.has-selection .task-detail{display:block;max-width:720px;width:100%;margin:0 auto;border-width:0;border-style:none}.task-search{flex-basis:calc(100% - 260px)}.task-detail-empty{display:none}.task-detail-top{margin-bottom:20px}}
 /* Narrow window: 390px Playwright host. */
 @media(max-width:600px){.task-search{flex-basis:100%}.task-collection{padding:0 16px 20px}.task-detail{padding:18px 20px}.task-editor form{padding:18px}.task-editor .seg-toggle{flex-wrap:wrap}}
 

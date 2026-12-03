@@ -1,12 +1,12 @@
 //! Optional TypeSafe context ranking and suggestion duplicate checks. Key and
-//! the two independent flags (ranking, duplicate check) live in Hollow's one
+//! the two independent flags (ranking, duplicate check) live in Burrow's one
 //! shared Keychain item (`secret_store`, key `jev`), never in frontend
 //! storage, prompts or logs. IPC returns only `{enabled, keyPresent,
 //! decisionsEnabled}`. Ranking sends bounded request text and candidate
 //! excerpts; `jev_decide` sends bounded suggestion titles and the titles of
 //! possibly matching records, each under its own opt-in. All use the pinned
 //! model, bounded transport and local fallback: with Jev off, missing or
-//! failing, Hollow behaves exactly as it does without a key. Charges go to
+//! failing, Burrow behaves exactly as it does without a key. Charges go to
 //! the user's TypeSafe account. See docs/JEV.md for the whole map. (Whiteboard
 //! layout, the third use, went with whiteboards on 2026-10-07; a saved
 //! `whiteboard_enabled` is ignored when read and dropped on the next save.)
@@ -15,7 +15,7 @@
 //! endpoint override, `instance::candidate_jev_endpoint`) is the one
 //! exception: its requests go to the bed's fake, which ignores auth, so Jev
 //! counts as configured without a key, and its settings live in this
-//! process's memory, never in its Keychain item. Hollow is self-signed, so a
+//! process's memory, never in its Keychain item. Burrow is self-signed, so a
 //! stored item raises a login-password prompt on every rebuild's first read,
 //! which hung every bed chat turn on 2026-10-07. The everyday app never
 //! honours the override and still needs a saved key.
@@ -27,7 +27,7 @@ use std::sync::{Arc, Mutex, Weak};
 use std::time::{Duration, Instant};
 
 const ENDPOINT: &str = "https://api.typesafe.ai/v1/systemone";
-/// TypeSafe's endpoint, for `hollow jev-study --typesafe` (`jev_study`),
+/// TypeSafe's endpoint, for `burrow jev-study --typesafe` (`jev_study`),
 /// which never honours the bed candidate's loopback override.
 pub(crate) const TYPESAFE_ENDPOINT: &str = ENDPOINT;
 pub(crate) const MODEL: &str = "jev-1.13.0";
@@ -75,7 +75,7 @@ impl Settings {
 static CACHE: Mutex<Option<Settings>> = Mutex::new(None);
 
 /// The bearer a keyless candidate sends its loopback fake, which ignores it.
-const FAKE_JEV_KEY: &str = "hollow-bed-loopback";
+const FAKE_JEV_KEY: &str = "burrow-bed-loopback";
 
 /// Whether this process sends Jev requests to the test bed's loopback fake
 /// (`instance::candidate_jev_endpoint`: only a candidate, only with the
@@ -195,7 +195,7 @@ pub fn active_key() -> Option<String> {
 }
 
 /// The saved key whatever the switches say, read the way the app reads it
-/// (this instance's Keychain item), for `hollow jev-study --typesafe`
+/// (this instance's Keychain item), for `burrow jev-study --typesafe`
 /// (`jev_study`), which measures every use. Never printed or logged.
 pub(crate) fn saved_key() -> Option<String> {
     keychain_settings()
@@ -1313,14 +1313,14 @@ mod tests {
     }
 
     /// 2026-10-07: the bed's Jev row stored a dummy key, which a candidate
-    /// keeps in its own Keychain item; Hollow is self-signed, so the next
+    /// keeps in its own Keychain item; Burrow is self-signed, so the next
     /// build's first read raised a login-password prompt and every chat turn
     /// hung. With the loopback override a candidate needs no key and keeps
     /// Jev's settings in memory; everything else is as before.
     #[test]
     fn a_candidate_on_the_loopback_fake_needs_no_key_and_no_keychain() {
         use crate::instance::{candidate_jev_endpoint_for, Instance};
-        let candidate = Instance::from_identifier("com.hollow.app.candidate");
+        let candidate = Instance::from_identifier("com.burrow.app.candidate");
         let url = std::ffi::OsStr::new("http://127.0.0.1:47613/v1/systemone");
         let fake = |instance: &Instance, value: Option<&std::ffi::OsStr>| {
             candidate_jev_endpoint_for(instance, value).is_some()

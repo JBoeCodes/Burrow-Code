@@ -3,9 +3,9 @@
 //! lists what needs attention and changes no file).
 //!
 //! When a build workspace is created from an existing repository
-//! (`build_workspaces::create_with`), Hollow writes a card draft,
+//! (`build_workspaces::create_with`), Burrow writes a card draft,
 //! [`DRAFT_FILE`], into the new workspace's `outputs/` folder in the vault,
-//! never into the repository. The draft holds what Hollow can learn by
+//! never into the repository. The draft holds what Burrow can learn by
 //! reading only: manifests, the README's title, agent files, the top-level
 //! layout, how-to-run hints, CI workflow names, and a "Needs attention" list
 //! where every item names a next step. The host calls no model: the
@@ -294,7 +294,7 @@ pub(crate) fn compare(before: &Fingerprint, after: &Fingerprint) -> Proof {
     Proof::Changed { paths, total }
 }
 
-/// One "Needs attention" item: what Hollow saw and the next step.
+/// One "Needs attention" item: what Burrow saw and the next step.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub(crate) struct Attention {
     pub(crate) what: String,
@@ -640,7 +640,7 @@ pub(crate) fn describe(repo: &Path, uncommitted: Result<usize, String>) -> Descr
     }
     if manifests.is_empty() {
         d.attention.push(Attention {
-            what: "No manifest recognized, so Hollow has no run hints.".into(),
+            what: "No manifest recognized, so Burrow has no run hints.".into(),
             next: "take How to run from the README or scripts, and ask the person if neither says."
                 .into(),
         });
@@ -722,7 +722,7 @@ pub(crate) fn render(
             "Not proven: the repository has over {ENTRY_MAX} entries, so the fingerprint stopped ({span}).\n\n"
         )),
     }
-    out.push_str("Hollow wrote this when the repository was connected to this workspace. The description step read files only and ran git once, as `git --no-optional-locks status`; no build, install or package script ran. The connect around it also ran `git fetch` (when there is an origin) and `git worktree add`, which run the repository's own hooks and LFS filters, and may have cloned `node_modules` from it into the new worktree. The fingerprints were taken just before `git worktree add` and after the description; they cover every file and folder outside `.git` (tracked, untracked and ignored) and `.git`'s `index`, `HEAD`, `config` and `hooks/`, by path, type, size, modification and change times, inode and permissions; contents are not hashed. This is a lead, not the card: write `outputs/PROJECT_CARD.md` with the card prompt (Hollow's `workspaces.project_card` action), checking each fact below in the code.\n\n## Facts read\n\n");
+    out.push_str("Burrow wrote this when the repository was connected to this workspace. The description step read files only and ran git once, as `git --no-optional-locks status`; no build, install or package script ran. The connect around it also ran `git fetch` (when there is an origin) and `git worktree add`, which run the repository's own hooks and LFS filters, and may have cloned `node_modules` from it into the new worktree. The fingerprints were taken just before `git worktree add` and after the description; they cover every file and folder outside `.git` (tracked, untracked and ignored) and `.git`'s `index`, `HEAD`, `config` and `hooks/`, by path, type, size, modification and change times, inode and permissions; contents are not hashed. This is a lead, not the card: write `outputs/PROJECT_CARD.md` with the card prompt (Burrow's `workspaces.project_card` action), checking each fact below in the code.\n\n## Facts read\n\n");
     for f in &d.facts {
         out.push_str(&format!("- {f}\n"));
     }
@@ -870,7 +870,7 @@ mod tests {
         assert!(one.entries.contains_key("(git) HEAD"));
         // What the connect writes by design under .git is not in the proof.
         write(repo, ".git/objects/ab/cdef", "x");
-        write(repo, ".git/refs/heads/hollow/x", "x");
+        write(repo, ".git/refs/heads/burrow/x", "x");
         write(repo, ".git/worktrees/x/HEAD", "x");
         write(repo, ".git/FETCH_HEAD", "x");
         assert_eq!(compare(&one, &fingerprint(repo)), Proof::Unchanged);

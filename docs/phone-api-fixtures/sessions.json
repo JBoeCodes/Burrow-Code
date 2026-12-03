@@ -4,7 +4,7 @@
       "key": "s-20261104-6e772c5f",
       "title": "Release notes for 5.2",
       "agent": "claude",
-      "workspace": {"id": "hollow-companion-app-cdc399a4852fa14c", "title": "Hollow Companion App", "kind": "vault"},
+      "workspace": {"id": "burrow-companion-app-cdc399a4852fa14c", "title": "Burrow Companion App", "kind": "vault"},
       "createdAt": "2026-11-04T16:07:11.658361+00:00",
       "lastActivityAt": "2026-11-04T16:18:09.702896+00:00",
       "turnCount": 3,

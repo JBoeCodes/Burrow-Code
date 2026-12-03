@@ -5,10 +5,10 @@ sends and `ChatEventPayload` in `src/store/chatRuntime.ts` types). Checker:
 `src-tauri/src/chat_grammar.rs` (`check_jsonl`, pure; test-only until a runtime
 caller exists). Corpus: `tests/fixtures/chat-streams/` (`manifest.json` lists
 each stream's adapter, expected pass or fail, rule and 1-based line). Test:
-`cargo test --lib chat_grammar`. Hollow's own rules (AG1); the AG-UI rule list
+`cargo test --lib chat_grammar`. Burrow's own rules (AG1); the AG-UI rule list
 only inspired the idea, no code or fixtures were copied.
 
-Hollow has no message end event. An **open text segment** runs from a
+Burrow has no message end event. An **open text segment** runs from a
 `turnBoundary` (or the turn's start) to the next `turnBoundary`. An **open
 tool** is a `toolUse` with a non-empty id that has no `toolResult` yet. A
 toolUse with no id (Grok, Antigravity) cannot be matched and is exempt from
@@ -50,7 +50,7 @@ round-trips through the envelope (`chat_event::assert_conforms`; an explicit
 fails the test that emitted it. Each variant has a golden fixture in
 `tests/fixtures/chat-events/` (read by `src/chatEventFixtures.test.ts`), and the
 corpus's passing streams conform too. Adding a field: add it to the variant's
-struct, then from `src-tauri/` run `HOLLOW_REGENERATE_IPC=1 cargo test --lib
+struct, then from `src-tauri/` run `BURROW_REGENERATE_IPC=1 cargo test --lib
 chat_event ts_bindings`. `chat.rs` builds its events through `chat_event::build`
 (typed field structs, so a field the schema lacks does not compile;
 `builders_write_the_old_bytes` pins the bytes); so do the queue, interaction, steer and held-send sites; only `remoteRun` (a `Value`) stays `json!`.
@@ -64,7 +64,7 @@ there is no HTTP route yet. The row's second step, a `POST` returning SSE
 behind the phone API's bearer token and tailnet check, waits until a client
 needs it.
 
-| Hollow event | AG-UI |
+| Burrow event | AG-UI |
 |---|---|
 | `runStarted` | `RUN_STARTED {threadId, runId}`; a turn that never started gets one with `runId: "unstarted-<clientTurnId>"` |
 | `assistantDelta` | `TEXT_MESSAGE_START` (role `assistant`, id `<runId>-m<n>`) once, then `TEXT_MESSAGE_CONTENT` |
@@ -72,15 +72,15 @@ needs it.
 | `turnBoundary` | `TEXT_MESSAGE_END` of the open message |
 | `toolUse` | `TOOL_CALL_START`, `TOOL_CALL_ARGS` (the input as JSON text), `TOOL_CALL_END`; an id-less call gets `<runId>-t<n>`, a repeated id is dropped |
 | `toolResult` | `TOOL_CALL_RESULT` (role `tool`) for a started call, once |
-| `toolImages` | `CUSTOM hollow.toolImages {toolCallId, count}`: the images stay on the Mac |
-| `interaction` | `CUSTOM hollow.interaction {id, mode, status}` |
+| `toolImages` | `CUSTOM burrow.toolImages {toolCallId, count}`: the images stay on the Mac |
+| `interaction` | `CUSTOM burrow.interaction {id, mode, status}` |
 | `result` | its text becomes `RUN_FINISHED.result`; an error result is `RUN_ERROR` (code `agent_error`, fixed message) |
-| `error`, `cancelled`, `paused` | `RUN_ERROR` with code `error`, `cancelled` or `paused` and a fixed message: Hollow's own text (budgets, limits, paths) never crosses |
+| `error`, `cancelled`, `paused` | `RUN_ERROR` with code `error`, `cancelled` or `paused` and a fixed message: Burrow's own text (budgets, limits, paths) never crosses |
 | `done` | `RUN_FINISHED`; nothing goes out after a terminal event |
 
 Everything else (`session`, `usage`, `evidenceReceipt`, `activity`, budgets,
 logins, resets, account switches, the runner, steering, held sends) is
-Hollow's own state and never crosses. A stream with no `done` is closed with
+Burrow's own state and never crosses. A stream with no `done` is closed with
 `RUN_FINISHED` by `Translator::finish`. Test: `cargo test --lib ag_ui` runs
 every corpus stream, failing ones included, through an AG-UI sequence check
 (one `RUN_STARTED` first, one terminal last, messages and tool calls opened and

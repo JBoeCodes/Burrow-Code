@@ -146,7 +146,7 @@ function PrivateMemories() {
     finally { if (token === generation) setReading(false); }
   }
   return <details class="private-memories"><summary>Agents' private memories</summary>
-    <p>Read-only scratch notes for the selected Hollow project. They stay outside shared memory until you promote a passage and Save it. Provider files are never edited.</p>
+    <p>Read-only scratch notes for the selected Burrow project. They stay outside shared memory until you promote a passage and Save it. Provider files are never edited.</p>
     <button class="btn small" disabled={!workspaceId() || reading()} onClick={() => void read()}>{reading() ? 'Reading private memories' : 'Read this project’s private memories'}</button>
     <Show when={!workspaceId()}><p>Open a project first.</p></Show>
     <Show when={failure()}><ErrorText class="work-error" text={failure()}/></Show>
@@ -365,7 +365,7 @@ export function Learnings() {
       setMaintenance(await api.editMemoryMaintenance(props.entryKey,snapshot.expectedHash,action,action === 'expiry' ? (expiry() ?? snapshot.expiresOn ?? '') : undefined));
     });
     const usage = (e: NonNullable<ReturnType<typeof info>>) => e.kind === 'note' ? `Recalled ${e.uses} times.` : e.ages ? `Read in chats in its workspace on ${e.uses} days.` : 'Always on in every chat.';
-    return <Show when={info()}>{entry => <Show when={entry().status !== 'changed'} fallback={<div class="memory-maintenance"><p>changed. This line was edited by hand since it was saved, so Hollow leaves it alone.</p></div>}><div class="memory-maintenance">
+    return <Show when={info()}>{entry => <Show when={entry().status !== 'changed'} fallback={<div class="memory-maintenance"><p>changed. This line was edited by hand since it was saved, so Burrow leaves it alone.</p></div>}><div class="memory-maintenance">
       <p>{entry().status}{entry().pinned ? ', pinned' : ''}. {usage(entry())} <Show when={entry().lastUsed}>{date => <>Last used {new Date(date()).toLocaleDateString()}.</>}</Show> <Show when={entry().expiresOn}>{date => <>Valid through {date()}.</>}</Show></p>
       <Show when={entry().proposalId}><p role="note">A proposal to remove or update this line waits in Pending. The line changes only if you save it.</p></Show>
       <div class="work-actions"><button class="btn small ghost" disabled={busy()} onClick={() => void edit(entry().pinned ? 'unpin' : 'pin')}>{entry().pinned ? 'Unpin' : 'Pin to keep'}</button>
@@ -401,7 +401,7 @@ export function Learnings() {
     actions[next].focus(); e.preventDefault(); e.stopPropagation();
   }
   return <section class="learning-review" aria-label="Learnings" onKeyDown={move}>
-    <h2>Learnings</h2><p class="settings-row-v">What Hollow learned, the quote behind it and where it was saved. Grounded Know-how can save itself with Undo. You and Project rules wait for Save.</p>
+    <h2>Learnings</h2><p class="settings-row-v">What Burrow learned, the quote behind it and where it was saved. Grounded Know-how can save itself with Undo. You and Project rules wait for Save.</p>
     <Suspense fallback={null}><ContextReviewCard/></Suspense>
     <PrivateMemories/>
     <Show when={maintenance()}>{m => <div class="memory-core-size"><p>Profile source files: {m().coreBytes.toLocaleString()} bytes. Consolidation review threshold: {m().coreBudgetBytes.toLocaleString()} bytes.</p><Show when={m().consolidationProposal}>{proposal => <p role="note">{proposal()}</p>}</Show><p>This measures the five profile Markdown files before prompt compilation. Know-how becomes stale after 14 quiet days and archives after 30. Archived facts stay in Saved, searchable and restorable. Pin keeps a fact active; profile rules never age automatically. A saved You or Project line past its valid-through date, or a Project line whose workspace had no chat for 14 days, gets a proposal in Pending; the line changes only if you save it.</p></div>}</Show>

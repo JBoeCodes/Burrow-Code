@@ -1,4 +1,4 @@
-//! The Macs this Hollow is paired with (M2 PR 2, the MacBook side of the
+//! The Macs this Burrow is paired with (M2 PR 2, the MacBook side of the
 //! peer link, `docs/phone-api/machines.md`).
 //!
 //! **The record.** `<support>/Peers/machines.json`, mode 0600 in a 0700
@@ -6,7 +6,7 @@
 //! `{"version":1,"machines":[MachineRecord...]}`. One record per Mac, keyed by
 //! the `machineId` that Mac reported when it paired; its SSH aliases in the
 //! order they are tried (the personal tailnet's alias first, then the home
-//! LAN's), the port its Hollow answers on there, and what it said about
+//! LAN's), the port its Burrow answers on there, and what it said about
 //! itself. At most [`MACHINES_MAX`]. Not `settings.json` (Settings export
 //! carries that file, and a peer list must not travel), never the vault (it
 //! syncs through GitHub).
@@ -15,9 +15,9 @@
 //! `secret_store` under `peer:<machineId>` ([`token_key`]), the one Keychain
 //! bundle the app keeps. Forgetting a Mac removes both.
 //!
-//! A file that isn't the JSON Hollow writes is left where it is and every
+//! A file that isn't the JSON Burrow writes is left where it is and every
 //! read and write says so (the person moves it aside; nothing here deletes
-//! it). Fields a later Hollow adds are kept on every write.
+//! it). Fields a later Burrow adds are kept on every write.
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
@@ -29,7 +29,7 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 pub(crate) const MACHINES_MAX: usize = 4;
 /// SSH aliases per Mac, at most.
 pub(crate) const HOSTS_MAX: usize = 8;
-/// The port a Hollow's phone and peer API answers on (its own loopback).
+/// The port a Burrow's phone and peer API answers on (its own loopback).
 pub(crate) const DEFAULT_REMOTE_PORT: u16 = 47680;
 /// `coo_seen_at` is renewed at most this often per Mac.
 const COO_SEEN_EVERY_SECS: i64 = 3600;
@@ -51,7 +51,7 @@ pub(crate) struct SlugAlias {
     pub until: String,
 }
 
-/// One paired Mac, as this Hollow keeps it.
+/// One paired Mac, as this Burrow keeps it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct MachineRecord {
@@ -64,7 +64,7 @@ pub(crate) struct MachineRecord {
     pub name: String,
     /// SSH aliases (or `user@host`), tried in this order.
     pub ssh_hosts: Vec<String>,
-    /// The port its Hollow answers on, on its own loopback.
+    /// The port its Burrow answers on, on its own loopback.
     #[serde(default = "default_port")]
     pub remote_port: u16,
     /// This Mac's device id there (`mc-` and 8 hex digits).
@@ -72,7 +72,7 @@ pub(crate) struct MachineRecord {
     pub paired_at: String,
     #[serde(default)]
     pub last_seen_at: Option<String>,
-    /// Its Hollow's version line, `0.5.17 (abc1234)`.
+    /// Its Burrow's version line, `0.5.17 (abc1234)`.
     #[serde(default)]
     pub last_version: Option<String>,
     #[serde(default = "one")]
@@ -107,7 +107,7 @@ pub(crate) struct MachineRecord {
     /// written with the old name keeps working meanwhile.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub old_slugs: Vec<SlugAlias>,
-    /// Fields a later Hollow wrote, kept as they are.
+    /// Fields a later Burrow wrote, kept as they are.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -157,16 +157,16 @@ pub(crate) fn save_token(machine_id: &str, token: &str) -> Result<(), String> {
         .as_deref()
         == Some(machine_id)
     {
-        return Err("Hollow couldn't save the key for that Mac in the Keychain (test).".into());
+        return Err("Burrow couldn't save the key for that Mac in the Keychain (test).".into());
     }
     crate::secret_store::set(&token_key(machine_id), token)
-        .map_err(|e| format!("Hollow couldn't save the key for that Mac in the Keychain ({e})."))
+        .map_err(|e| format!("Burrow couldn't save the key for that Mac in the Keychain ({e})."))
 }
 
 /// A Mac's saved token, if any.
 pub(crate) fn read_token(machine_id: &str) -> Result<Option<String>, String> {
     crate::secret_store::get(&token_key(machine_id))
-        .map_err(|e| format!("Hollow couldn't read the key for that Mac from the Keychain ({e})."))
+        .map_err(|e| format!("Burrow couldn't read the key for that Mac from the Keychain ({e})."))
 }
 
 /// Paired Macs' record ([`MachineRecord`]s in `machines.json`).
@@ -208,7 +208,7 @@ impl Machines {
         let file = file.unwrap_or_default();
         if file.version > VERSION {
             return Err(format!(
-                "{WHAT} was written by a newer Hollow (version {}); update Hollow on this Mac.",
+                "{WHAT} was written by a newer Burrow (version {}); update Burrow on this Mac.",
                 file.version
             ));
         }
@@ -263,7 +263,7 @@ impl Machines {
     }
 
     /// Add a Mac, or replace its record (keyed by `machine_id`, keeping
-    /// fields a later Hollow wrote into the old one).
+    /// fields a later Burrow wrote into the old one).
     pub(crate) fn upsert(&self, record: MachineRecord) -> Result<(), String> {
         check(&record)?;
         self.change(|file| {
@@ -282,7 +282,7 @@ impl Machines {
                 }
                 None if count >= MACHINES_MAX => {
                     return Err(format!(
-                        "Hollow pairs with at most {MACHINES_MAX} other Macs. Forget one first."
+                        "Burrow pairs with at most {MACHINES_MAX} other Macs. Forget one first."
                     ))
                 }
                 None => file.machines.push(record),
@@ -298,7 +298,7 @@ impl Machines {
     /// The token goes even when the record can't be read.
     pub(crate) fn forget(&self, machine_id: &str) -> Result<bool, String> {
         let token = crate::secret_store::delete(&token_key(machine_id))
-            .map_err(|e| format!("Hollow couldn't remove that Mac's key from the Keychain ({e})."));
+            .map_err(|e| format!("Burrow couldn't remove that Mac's key from the Keychain ({e})."));
         let removed = self.change(|file| {
             let before = file.machines.len();
             file.machines.retain(|m| m.machine_id != machine_id);
@@ -349,7 +349,7 @@ impl Machines {
     ///
     /// A peer's word is trusted only about its own name. Ignored (nothing
     /// changes): no slug announced (that is no information, not a clear), one
-    /// Hollow wouldn't accept, and one already held by this Mac (`own_slug`),
+    /// Burrow wouldn't accept, and one already held by this Mac (`own_slug`),
     /// another paired Mac or a live alias of another paired Mac, so a peer
     /// can't take over a name and then rename away to drag its owners along.
     /// The old slug is returned (and aliased) only if no other known Mac
@@ -512,7 +512,7 @@ impl Machines {
                 .machines
                 .iter_mut()
                 .find(|m| m.machine_id == machine_id)
-                .ok_or("That Mac isn't paired with this Hollow.")?;
+                .ok_or("That Mac isn't paired with this Burrow.")?;
             m.ssh_hosts = hosts;
             Ok(())
         })
@@ -522,13 +522,13 @@ impl Machines {
 /// Why `host` can't be an SSH name here (it failed `remote_session::valid_host`).
 pub(crate) fn host_refusal(host: &str) -> String {
     format!(
-        "`{}` isn't an SSH name Hollow can use: an alias from ~/.ssh/config or user@host, made of letters, digits, dots, dashes, underscores and @, not starting with a dash.",
+        "`{}` isn't an SSH name Burrow can use: an alias from ~/.ssh/config or user@host, made of letters, digits, dots, dashes, underscores and @, not starting with a dash.",
         crate::peer_client::remote_text(host)
     )
 }
 
 /// What a person typed in Pair a Mac: the SSH name to reach the Mac by and,
-/// when given, the port its Hollow answers on there (`host:port`).
+/// when given, the port its Burrow answers on there (`host:port`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct PairAddress {
     pub host: String,
@@ -545,7 +545,7 @@ pub(crate) fn parse_pair_address(input: &str) -> Result<PairAddress, String> {
     let typed = input.trim();
     let refuse = |why: &str| {
         Err(format!(
-            "`{}` isn't an address Hollow can pair with: {why}",
+            "`{}` isn't an address Burrow can pair with: {why}",
             crate::peer_client::remote_text(typed)
         ))
     };
@@ -614,7 +614,7 @@ pub(crate) fn valid_device_id(id: &str) -> bool {
 
 fn check(record: &MachineRecord) -> Result<(), String> {
     if !crate::phone_access::valid_machine_id(&record.machine_id) {
-        return Err("That Mac's id isn't one Hollow gives out.".into());
+        return Err("That Mac's id isn't one Burrow gives out.".into());
     }
     let name = record.name.trim();
     if name.is_empty() || name.chars().count() > 80 || name.chars().any(char::is_control) {
@@ -622,11 +622,11 @@ fn check(record: &MachineRecord) -> Result<(), String> {
     }
     if let Some(slug) = &record.slug {
         if crate::context_roots::valid_slug(slug).is_err() {
-            return Err("That Mac's slug isn't one Hollow uses (lower-case letters, digits and single dashes).".into());
+            return Err("That Mac's slug isn't one Burrow uses (lower-case letters, digits and single dashes).".into());
         }
     }
     if !valid_device_id(&record.device_id) {
-        return Err("That Mac's device id for this one isn't one Hollow gives out.".into());
+        return Err("That Mac's device id for this one isn't one Burrow gives out.".into());
     }
     if record.remote_port == 0 {
         return Err("That Mac's port must be a number from 1 to 65535.".into());
@@ -824,7 +824,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_later_hollows_fields_are_kept_and_a_damaged_file_is_left_alone() {
+    fn a_later_burrows_fields_are_kept_and_a_damaged_file_is_left_alone() {
         let dir = tempfile::tempdir().unwrap();
         let machines = Machines::at(dir.path());
         let mut text = serde_json::to_value(File {

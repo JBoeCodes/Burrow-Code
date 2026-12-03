@@ -1,4 +1,4 @@
-/** Original scalar fields from Hollow's folded/orbital threshold study.
+/** Original scalar fields from Burrow's folded/orbital threshold study.
  * Four bounded cached variants; no time, random state, DOM or frame loop. */
 export type ThresholdKind = 'folded' | 'orbital';
 const cache = new Map<string, readonly string[]>();

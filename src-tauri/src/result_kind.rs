@@ -11,7 +11,7 @@
 //! 1. stalled (PR 15b's watchdog sets `stalled_minutes`);
 //! 2. budget stop (PR 8b's `Ended::LimitReached`, the guard's notice, or
 //!    Claude's `error_max_budget_usd` / `budget_exhausted`);
-//! 3. Hollow's own ends: `Stopped` → cancelled, `TimedOut` → timed out;
+//! 3. Burrow's own ends: `Stopped` → cancelled, `TimedOut` → timed out;
 //! 4. refusal (`stop_reason: "refusal"`), at any exit code;
 //! 5. turn limit (`error_max_turns` / `max_turns`);
 //! 6. actions denied by the permission mode (Antigravity's
@@ -40,7 +40,7 @@ use once_cell::sync::Lazy;
 use regex::Regex;
 use serde::Serialize;
 
-/// Claude's result subtype when Hollow's own `--max-budget-usd` stopped it.
+/// Claude's result subtype when Burrow's own `--max-budget-usd` stopped it.
 pub(crate) const SUBTYPE_MAX_BUDGET: &str = "error_max_budget_usd";
 /// Claude's result subtype when the run hit its turn limit.
 pub(crate) const SUBTYPE_MAX_TURNS: &str = "error_max_turns";
@@ -474,7 +474,7 @@ static GROK_RESUME_RE: Lazy<Regex> = Lazy::new(|| {
     Regex::new(concat!(
         r#"(?i)session "[^"\n]{1,80}" not found locally|failed to restore session from remote"#,
         r"|cannot resume this session under sandbox profile",
-        // OC1: Hollow's words for a refused ACP `session/load`
+        // OC1: Burrow's words for a refused ACP `session/load`
         // (`acp_client::LOAD_FAILED`), so an ACP turn retries fresh too.
         r#"|grok couldn't load session "[^"\n]{0,80}" over ACP"#,
     ))
@@ -501,7 +501,7 @@ static CODEX_RESUME_RE: Lazy<Regex> = Lazy::new(|| {
 });
 
 /// Unverified: no headless Antigravity resume failure has been recorded.
-/// 2026-11-20: Hollow's words for a refused ACP `session/load`
+/// 2026-11-20: Burrow's words for a refused ACP `session/load`
 /// (`acp_client`), so an ACP turn retries fresh too.
 static ANTIGRAVITY_RESUME_RE: Lazy<Regex> = Lazy::new(|| {
     Regex::new(
@@ -1161,7 +1161,7 @@ mod tests {
         );
         assert_eq!(stalled_message(30), "stalled: no output for 30m");
         assert_eq!(deadline_message(20), "timed out: the 20m deadline passed");
-        // A refusal envelope does not outrank Hollow's own stop.
+        // A refusal envelope does not outrank Burrow's own stop.
         let refusal = ResultRecord {
             detail: ResultDetail {
                 stop_reason: Some("refusal".into()),

@@ -19,7 +19,7 @@ work before any lazy view opens; the component and DOM helper remain lazy.
 `SkeletonRows detail` matches Library All's title/metadata line heights, icon
 lane, padding and row rule. Compact callers can omit `detail`.
 
-| Reference family | Hollow use |
+| Reference family | Burrow use |
 |---|---|
 | Measured height/width | Native Settings More/Less help; Library All count |
 | Skeleton rows | Library All initial load |

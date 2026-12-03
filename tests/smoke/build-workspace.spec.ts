@@ -21,12 +21,12 @@ test('a build workspace gets a branch and runs its conversations in the worktree
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page.locator('.work-header h1')).toHaveText('About page');
   const chip = page.locator('.work-branch');
-  await expect(chip).toHaveText('hollow/about-page');
-  await expect(chip).toHaveAttribute('title', /Worktree: \/Users\/fixture\/Hollow\/Worktrees\/site\/about-page/);
+  await expect(chip).toHaveText('burrow/about-page');
+  await expect(chip).toHaveAttribute('title', /Worktree: \/Users\/fixture\/Burrow\/Worktrees\/site\/about-page/);
   // The workspace conversation is the one bound to the worktree folder.
   await expect(page.locator('.work-conversation .chat-composer, .work-conversation textarea').first()).toBeVisible();
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('mockWorkspaces') ?? '[]'));
-  expect(stored.at(-1).cwd).toBe('/Users/fixture/Hollow/Worktrees/site/about-page');
+  expect(stored.at(-1).cwd).toBe('/Users/fixture/Burrow/Worktrees/site/about-page');
 });
 
 test('removing a worktree with unsaved work asks twice, then falls back', async ({ page }, info) => {
@@ -38,20 +38,20 @@ test('removing a worktree with unsaved work asks twice, then falls back', async 
   await page.getByRole('textbox', { name: 'Project name' }).fill('Spike');
   await page.locator('.project-create-options > summary').click();
   await page.getByRole('radio', { name: 'Repository worktree' }).click();
-  await choose(page.getByRole('combobox', { name: 'Repository' }), '/Users/fixture/Projects/hollow');
+  await choose(page.getByRole('combobox', { name: 'Repository' }), '/Users/fixture/Projects/burrow');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await expect(page.locator('.work-branch')).toHaveText('hollow/spike');
+  await expect(page.locator('.work-branch')).toHaveText('burrow/spike');
   await page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('button', { name: 'Projects', exact: true }).click();
   await showWorkspaceList(page);
   const card = page.locator('.work-card', { hasText: 'Spike' });
-  await expect(card).toHaveAttribute('title', /Build · hollow\/spike/);
+  await expect(card).toHaveAttribute('title', /Build · burrow\/spike/);
   await card.click({ button: 'right' });
   await page.locator('.ctx-menu').getByRole('menuitem', { name: 'Remove worktree…' }).click();
   await page.getByRole('button', { name: 'Remove worktree', exact: true }).click();
   await expect(page.getByText('It has 2 uncommitted changes and 1 unpushed commit.', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Remove anyway', exact: true }).click();
   await card.click();
-  await expect(page.locator('.work-branch')).toHaveText('hollow/spike · worktree removed');
+  await expect(page.locator('.work-branch')).toHaveText('burrow/spike · worktree removed');
 });
 
 // The flake above (2026-09-29, T1): the context menu closed on ANY scroll

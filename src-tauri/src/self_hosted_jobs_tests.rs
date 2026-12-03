@@ -289,7 +289,7 @@ fn a_change_saves_version_one_and_checks_the_entry() {
         );
     }
     assert_eq!(read_jobs_at(&files.jobs()).unwrap().len(), 1);
-    // A key this Hollow doesn't know is kept through a change.
+    // A key this Burrow doesn't know is kept through a change.
     std::fs::write(files.jobs(), r#"{"version":1,"jobs":{"later":"qwen"}}"#).unwrap();
     set_at(&files.jobs(), list(), JobKind::Heartbeat, Some("qwen")).unwrap();
     let jobs = read_jobs_at(&files.jobs()).unwrap();
@@ -1572,7 +1572,7 @@ fn background_jobs_commands_are_main_window_only_and_have_coo_actions() {
             "{command}"
         );
     }
-    let map = include_str!("../../docs/HOLLOW_APP_COMMAND_MAP.tsv");
+    let map = include_str!("../../docs/BURROW_APP_COMMAND_MAP.tsv");
     for (command, tier) in [
         ("self_hosted_jobs", "read"),
         ("set_self_hosted_job", "confirm"),
@@ -2311,7 +2311,7 @@ fn a_new_request_never_cuts_a_backoff_short() {
     assert!(files.queued()[0].gave_up(), "it still gives up");
 }
 
-/// M3: one drain of an entry at a time in every Hollow process. While its
+/// M3: one drain of an entry at a time in every Burrow process. While its
 /// drain lock is held (by another process's drain, here another
 /// descriptor), a drain does nothing (`busy`: no wake, no rerun, no retry
 /// time), and Run them now's check says so.
@@ -2393,13 +2393,13 @@ async fn a_claimed_job_is_never_run_twice_or_discarded() {
     assert!(claimed.running(now));
     assert_eq!(
         discard_at(&files.queue(), &q.id, now).unwrap_err(),
-        "Hollow is running it now."
+        "Burrow is running it now."
     );
     assert_eq!(
         start_as_now_at(&files.queue(), &files.jobs(), &q.id)
             .err()
             .as_deref(),
-        Some("Hollow is running it now.")
+        Some("Burrow is running it now.")
     );
     // The person sends the kind to the model meanwhile: a drain leaves the
     // claimed job alone (no double run).
@@ -3142,7 +3142,7 @@ fn try_again_never_fails_once_the_job_is_back_in_line() {
 /// Review round 4 (R1, R2): only a person's request starts over a job that
 /// gave up; an automatic one (the session list's backfill, the heartbeat
 /// timer) joins it, replacing its details, and says only Try again runs
-/// it. A request joining a job that backs off names the time Hollow tries
+/// it. A request joining a job that backs off names the time Burrow tries
 /// it again, not "within 30 minutes".
 #[test]
 fn only_a_persons_request_restarts_a_job_that_gave_up() {
@@ -3405,13 +3405,13 @@ fn a_waiting_note_names_the_day_and_the_later_retry() {
     // Its own backoff, past midnight.
     let own = note(&q(Some(now + minutes(40)), 1), None);
     assert!(
-        own.contains("it failed there before, so Hollow tries it again tomorrow at 00:20 ("),
+        own.contains("it failed there before, so Burrow tries it again tomorrow at 00:20 ("),
         "{own}"
     );
     // A failed drain's retry later than the job's: that one.
     let later = note(&q(Some(now + minutes(10)), 1), Some(now + minutes(40)));
     assert!(
-        later.contains("Hollow's last run of its waiting jobs stopped with an error, so Hollow tries again tomorrow at 00:20 ("),
+        later.contains("Burrow's last run of its waiting jobs stopped with an error, so Burrow tries again tomorrow at 00:20 ("),
         "{later}"
     );
     // ... and with no backoff of its own.
@@ -3432,7 +3432,7 @@ fn a_waiting_note_names_the_day_and_the_later_retry() {
     );
     assert!(!gave_up.contains("tries"), "{gave_up}");
 
-    // Through routing: the drain's retry time from Hollow's drain state.
+    // Through routing: the drain's retry time from Burrow's drain state.
     let files = Files::new();
     let id = unique("drain-retry");
     files.route(JobKind::Profile, &id);
@@ -3455,7 +3455,7 @@ fn a_waiting_note_names_the_day_and_the_later_retry() {
     assert!(added);
     let when = local_when(at, Utc::now());
     assert!(
-        message.contains(&format!("so Hollow tries again {when} (")),
+        message.contains(&format!("so Burrow tries again {when} (")),
         "{message}"
     );
 }

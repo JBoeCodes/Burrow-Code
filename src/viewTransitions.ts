@@ -1,7 +1,7 @@
 // Page transitions through the View Transitions API (overnight 10-11 B1).
 //
 // A user page jump runs its state change inside `document.startViewTransition`,
-// so the page column (`view-transition-name: hollow-page`, styles/motion.css)
+// so the page column (`view-transition-name: burrow-page`, styles/motion.css)
 // rises in opaque and the rail and top bar stay live. A click on a workspace card
 // or rail row can name itself the morph source: it then grows into the page it
 // opens, because it takes the page column's transition name for the old
@@ -21,7 +21,7 @@
 import { motionReduced } from './motion';
 
 /** The page column's transition name (styles/motion.css). */
-export const PAGE_NAME = 'hollow-page';
+export const PAGE_NAME = 'burrow-page';
 /** The root's class while a transition runs. */
 export const TRANSITIONING = 'is-transitioning';
 /** How long a transition may wait for the engine to start it. */

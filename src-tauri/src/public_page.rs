@@ -1,4 +1,4 @@
-//! Link import for any agent (repo ideas 2026-10-27 #6): Hollow fetches a
+//! Link import for any agent (repo ideas 2026-10-27 #6): Burrow fetches a
 //! public page itself, signed out, and hands its text to whichever agent
 //! the person picked, instead of leaving Claude Code to fetch it with
 //! WebFetch (no other agent could). YouTube links stay on their own path.
@@ -35,7 +35,7 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 /// The most text kept from a page (characters).
 pub const MAX_TEXT_CHARS: usize = 60_000;
 
-/// A page as Hollow read it: where it ended up, its title and its text.
+/// A page as Burrow read it: where it ended up, its title and its text.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Page {
     pub url: String,
@@ -85,7 +85,7 @@ fn redirect_target(current: &Url, location: Option<&str>) -> Result<Url, String>
     vet_url(next)
 }
 
-/// A response's media type, when it is a page Hollow reads.
+/// A response's media type, when it is a page Burrow reads.
 fn page_kind(content_type: Option<&str>) -> Result<&'static str, String> {
     let essence = content_type
         .unwrap_or_default()
@@ -98,7 +98,7 @@ fn page_kind(content_type: Option<&str>) -> Result<&'static str, String> {
         "text/html" | "application/xhtml+xml" => Ok("html"),
         "text/plain" => Ok("text"),
         _ => {
-            Err("That address isn't a web page Hollow can read (only HTML and plain text).".into())
+            Err("That address isn't a web page Burrow can read (only HTML and plain text).".into())
         }
     }
 }
@@ -136,7 +136,7 @@ async fn fetch_inner(mut url: Url) -> Result<Page, String> {
             .no_proxy()
             .connect_timeout(CONNECT_TIMEOUT)
             .user_agent(concat!(
-                "Hollow/",
+                "Burrow/",
                 env!("CARGO_PKG_VERSION"),
                 " (link import)"
             ));
@@ -162,7 +162,7 @@ async fn fetch_inner(mut url: Url) -> Result<Page, String> {
             return Err(SIGNED_IN.into());
         }
         if status.as_u16() == 429 {
-            return Err("The site asked Hollow to slow down; try again later.".into());
+            return Err("The site asked Burrow to slow down; try again later.".into());
         }
         if !status.is_success() {
             return Err(format!("The page answered {}.", status.as_u16()));
@@ -196,7 +196,7 @@ async fn fetch_inner(mut url: Url) -> Result<Page, String> {
 }
 
 const SIGNED_IN: &str =
-    "That page needs a sign-in or a browser check; Hollow imports public pages only, signed out.";
+    "That page needs a sign-in or a browser check; Burrow imports public pages only, signed out.";
 const TOO_LARGE: &str = "That page is larger than 2 MB.";
 
 /// A page's title and readable text: its `main` or `article` when one holds
@@ -248,7 +248,7 @@ pub fn read_page(url: &str, body: &str, html: bool) -> Result<Page, String> {
     }
     if text.trim().chars().count() < 40 {
         return Err(
-            "That page has no readable text (it may need JavaScript, which Hollow doesn't run)."
+            "That page has no readable text (it may need JavaScript, which Burrow doesn't run)."
                 .into(),
         );
     }

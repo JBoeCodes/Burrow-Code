@@ -22,7 +22,7 @@ describe('Obsidian workspace settings', () => {
     const parts = Object.fromEntries(SETTINGS_SECTION_GROUPS[0].items.map(section => [section.id, (section.parts ?? []).map(part => part.label)]));
     expect(parts).toEqual({
       general: [], chat: [], models: ['Self-hosted models'], accounts: [], personalization: [],
-      connectors: [], sources: ['Hollow folder', 'Context'], background: [], devices: [], usage: [], shortcuts: [], diffs: [], browser: [], worktrees: [], archived: [], updates: [],
+      connectors: [], sources: ['Burrow folder', 'Context'], background: [], devices: [], usage: [], shortcuts: [], diffs: [], browser: [], worktrees: [], archived: [], updates: [],
       about: [], advanced: ['Search & indexes'],
     });
     // An old deep link to it lands on Connectors.
@@ -43,7 +43,7 @@ describe('Obsidian workspace settings', () => {
     expect(lands('usage', 'COO daily hard stop')).toBe('usage');
     expect(lands('defaults', 'Extraction model')).toBe('advanced');
     expect(lands('connectors', 'Task tracker')).toBe('sources');
-    expect(lands('system', 'Hollow folder')).toBe('sources');
+    expect(lands('system', 'Burrow folder')).toBe('sources');
     // S5b (11-12): the agent form's pieces left Models.
     expect(lands('defaults', 'Remote runner')).toBe('devices');
     for (const label of ['Runs on', 'Builds and tests', 'Overnight and worker chats', 'Runner GitHub access']) expect(lands('models', label), label).toBe('devices');
@@ -75,7 +75,7 @@ describe('Obsidian workspace settings', () => {
   it('keeps previous vault-path and setup links on their current surface', () => {
     for (const old of ['paths', 'setup', 'vault']) {
       expect(resolveSettingsSection(old), old).toBe('sources');
-      expect(SETTINGS_ALIAS_CONTROLS[old], old).toBe('Hollow folder');
+      expect(SETTINGS_ALIAS_CONTROLS[old], old).toBe('Burrow folder');
     }
     expect(resolveSettingsSection('debug')).toBe('advanced');
   });
@@ -111,7 +111,7 @@ describe('Obsidian workspace settings', () => {
 
 describe('settings search (audit H06)', () => {
   it('routes old source links to the task tracker, and Notion to the connector library', () => {
-    expect(resolveSettingsControl('connectors', 'Hollow’s own sources')).toBe('Task tracker');
+    expect(resolveSettingsControl('connectors', 'Burrow’s own sources')).toBe('Task tracker');
     expect(searchSettings('GitHub').flatMap(h => h.controls.map(c => c.label))).toContain('Services');
     expect(searchSettings('Notion official').flatMap(h => h.controls.map(c => c.label))).toEqual(['Your connectors']);
   });
@@ -173,10 +173,10 @@ describe('settings search (audit H06)', () => {
       ['budgets', 'usage', 'Budgets'],
       ['content index', 'advanced', 'Search inside project files'],
       ['your connectors', 'connectors', 'Your connectors'],
-      // P1-21: "Projects folder" was a ghost row; the Hollow folder part shows where Projects is.
-      ['projects folder', 'sources', 'Hollow folder'],
-      // 'new task' no longer finds the Hollow folder (overnight 11-13 S1): its cut Make something now made one.
-      ['start locally', 'sources', 'Hollow folder'],
+      // P1-21: "Projects folder" was a ghost row; the Burrow folder part shows where Projects is.
+      ['projects folder', 'sources', 'Burrow folder'],
+      // 'new task' no longer finds the Burrow folder (overnight 11-13 S1): its cut Make something now made one.
+      ['start locally', 'sources', 'Burrow folder'],
       ['linear', 'sources', 'Task tracker'],
       ['agent updates', 'accounts', 'Agent updates'],
       ['pair a device', 'devices', 'Pair a device'],
@@ -184,7 +184,7 @@ describe('settings search (audit H06)', () => {
       // Self-hosted models Q4: a part of Models.
       ['self-hosted models', 'models', 'Self-hosted models'],
       ['qwen', 'models', 'Self-hosted models'],
-      // Q10: its Background jobs block, in Advanced, Hollow's own model calls since S5b.
+      // Q10: its Background jobs block, in Advanced, Burrow's own model calls since S5b.
       ['background jobs', 'advanced', 'Background jobs'],
       ['payroll', 'advanced', 'Background jobs'],
       // S5b: the runner in Devices, the run limits in Advanced.
@@ -217,7 +217,7 @@ describe('settings search (audit H06)', () => {
   });
   it('indexes only labels that are actually on screen', () => {
     // builtInCaps.ts: the labels of Budgets' built-in rows (P1-07), rendered by components/BuiltInCaps.tsx.
-    // meetingsCopy.ts: the Plaud row's label, Recordings in Hollow (P1-20), rendered by settings/ConnectorRows.tsx.
+    // meetingsCopy.ts: the Plaud row's label, Recordings in Burrow (P1-20), rendered by settings/ConnectorRows.tsx.
     // Comments don't count: a label named only in a comment is a ghost (P1-21).
     const source = withoutComments(Object.values(import.meta.glob(['./**/*.tsx', './builtInCaps.ts', './meetingsCopy.ts'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>).join('\n'));
     for (const g of SETTINGS_SECTION_GROUPS) for (const s of g.items) for (const c of s.controls ?? []) {
@@ -244,8 +244,8 @@ describe('thirteen plainly named sections (settings redesign PR 3)', () => {
       heartbeat: ['background', 'Silent heartbeat'],
       debug: ['advanced', 'Debug logs'],
       indexes: ['advanced', 'Search & indexes'],
-      vault: ['sources', 'Hollow folder'],
-      paths: ['sources', 'Hollow folder'],
+      vault: ['sources', 'Burrow folder'],
+      paths: ['sources', 'Burrow folder'],
       selfhosted: ['models', 'Self-hosted models'],
     };
     for (const [old, [home, control]] of Object.entries(homes)) {
@@ -261,7 +261,7 @@ describe('thirteen plainly named sections (settings redesign PR 3)', () => {
     expect(resolveSettingsSection('customization')).toBe('models');
   });
   it('keeps the old section names as search words', () => {
-    for (const [query, home] of [['response feedback', 'usage'], ['context prioritizer', 'advanced'], ['search by meaning', 'advanced'], ['companion devices', 'devices'], ['memory', 'personalization'], ['knowledge', 'personalization'], ['interface', 'general'], ['chat', 'chat'], ['skills', 'connectors'], ['search & indexes', 'advanced'], ['hollow folder', 'sources'], ['automation', 'background']]) {
+    for (const [query, home] of [['response feedback', 'usage'], ['context prioritizer', 'advanced'], ['search by meaning', 'advanced'], ['companion devices', 'devices'], ['memory', 'personalization'], ['knowledge', 'personalization'], ['interface', 'general'], ['chat', 'chat'], ['skills', 'connectors'], ['search & indexes', 'advanced'], ['burrow folder', 'sources'], ['automation', 'background']]) {
       expect(searchSettings(query).map(h => h.section.id), query).toContain(home);
     }
   });
@@ -332,7 +332,7 @@ describe('settings scope (plan completion L4, X11)', () => {
   });
 });
 
-describe('Jev and the Hollow folder in search (overnight 11-13 S1)', () => {
+describe('Jev and the Burrow folder in search (overnight 11-13 S1)', () => {
   it('finds both Jev rows by TypeSafe and by their switch wording', () => {
     const jev = (q: string) => searchSettings(q).find(h => h.section.id === 'advanced')?.controls.map(c => c.label) ?? [];
     expect(jev('typesafe')).toEqual(expect.arrayContaining(['Jev relevance model', 'Jev duplicate check']));
@@ -340,7 +340,7 @@ describe('Jev and the Hollow folder in search (overnight 11-13 S1)', () => {
     expect(jev('check suggestions for duplicates')).toContain('Jev duplicate check');
   });
 
-  it('no longer finds the Hollow folder for a new note or a new task', () => {
+  it('no longer finds the Burrow folder for a new note or a new task', () => {
     expect(searchSettings('new note').map(h => h.section.id)).not.toContain('sources');
     expect(searchSettings('new task').map(h => h.section.id)).not.toContain('sources');
     expect(searchSettings('start locally').map(h => h.section.id)).toContain('sources');

@@ -16,8 +16,8 @@ for (const theme of ['light', 'dark'] as const) test(`palette help and shortcuts
 
 for (const variant of ['clean', 'dirty', 'unknown', 'unavailable'] as const) {
   test(`System preserves full ${variant} build provenance`, async ({ page }) => {
-    const text = variant === 'unknown' ? 'Hollow 1.0.0 · commit unknown'
-      : `Hollow 1.0.0 · commit abc1234${variant === 'dirty' ? ' (uncommitted changes)' : ''} · built 2026-10-25T12:00:00Z · source abcdef…`;
+    const text = variant === 'unknown' ? 'Burrow 1.0.0 · commit unknown'
+      : `Burrow 1.0.0 · commit abc1234${variant === 'dirty' ? ' (uncommitted changes)' : ''} · built 2026-10-25T12:00:00Z · source abcdef…`;
     await page.addInitScript(({ text, variant }) => {
       localStorage.setItem('mockBuildIdentity', JSON.stringify({ version:'1.0.0', shortCommit:variant === 'unknown' ? 'unknown' : 'abc1234', dirty:variant === 'dirty', text }));
       Object.defineProperty(navigator, 'clipboard', { configurable:true, value: {
@@ -60,5 +60,5 @@ test('version search copies the build identity through the shared action', async
   await palette.getByRole('combobox').press('Enter');
   await expect(page.locator('.snackbar')).toContainText('Build identity copied');
   expect(await page.evaluate(() => (window as unknown as { copiedBuild: string }).copiedBuild))
-    .toBe('Hollow 0.5.3 · commit f1x7ure · built fixture · source mock…');
+    .toBe('Burrow 0.5.3 · commit f1x7ure · built fixture · source mock…');
 });

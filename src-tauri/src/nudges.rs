@@ -1,5 +1,5 @@
 //! Proactive nudges — deterministic scheduled scans over the vault that
-//! fire notification-center entries so Hollow initiates instead of only
+//! fire notification-center entries so Burrow initiates instead of only
 //! answering. No Claude in the loop: every rule is a cheap filesystem
 //! read, so the scan can run every few minutes for free.
 //!

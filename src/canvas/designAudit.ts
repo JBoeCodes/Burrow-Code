@@ -213,7 +213,7 @@ export function canvasFindingsRequest(
   design: { list: readonly DesignFinding[]; total: number },
 ): string {
   const plain = (s: string, max: number) => clip(s.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim(), max);
-  const ending = '\nPlease send a corrected hollow-canvas fence with the same id. Layout: shorter labels, groups ([Name] … []) or direction="right". Design: --app-* tokens for text colours, text of at least 11px on a plain surface, and motion left to the kit.';
+  const ending = '\nPlease send a corrected burrow-canvas fence with the same id. Layout: shorter labels, groups ([Name] … []) or direction="right". Design: --app-* tokens for text colours, text of at least 11px on a plain surface, and motion left to the kit.';
   const heading = `The canvas "${plain(root.title, 120)}" (id ${plain(root.id, 64)}) has these findings:\n`;
   const budget = 2000 - heading.length - ending.length;
   const layoutText = layout.map(g => `In the diagram "${plain(g.label, 120)}":\n${g.findings.map((f, i) => `${i + 1}. ${plain(f.text, 300)}`).join('\n')}`).join('\n');

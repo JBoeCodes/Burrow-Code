@@ -52,7 +52,7 @@ import { latestRequest, unchangedSince } from '../latestRequest';
 import { chainCardKeysFor } from './chatChainState';
 import type { AgentSettings, AgentDescriptor, TurnUsage, BudgetNotice } from '../types';
 import { budgetNoticeText } from '../budgets';
-import { agentModeChips, agentModeDanger, agentModeDescriptions, agentModeLabels, agentSwitchMode, hollowCardsLine, newChatModeFor as newChatModeForAgent, newChatModeKey } from '../agentPermModes';
+import { agentModeChips, agentModeDanger, agentModeDescriptions, agentModeLabels, agentSwitchMode, burrowCardsLine, newChatModeFor as newChatModeForAgent, newChatModeKey } from '../agentPermModes';
 import { permModeConfirmName, permModeDescriptions, rememberConversationMode, preserveCurrentModeOnUpgrade, conversationPermission, conversationModeRecord, conversationModeReport, modeClass } from '../permModes';
 import { chatCanvasesOnKeyChange, chatCanvasesStorageKey, parseCanvasFrequency, type CanvasFrequency } from '../canvasFrequency';
 import { cachedChatEffort, chatEffortWriteInFlight, loadChatEfforts, putChatEffort, putChatEffortTracked, refreshChatEfforts, type ChatEffortSave } from './chatEffortStore';
@@ -141,7 +141,7 @@ export async function refreshAgentSettings(preparingSend = false) {
   } catch (err) { setAgentSettingsError(String(err)); }
 }
 
-/// Hollow's canonical modes (`app_mcp::PERMISSION_MODES`). A chat names them
+/// Burrow's canonical modes (`app_mcp::PERMISSION_MODES`). A chat names them
 /// in its agent's own words (`agentPermModes.ts`); `default` is Claude's and
 /// Grok's Default and Codex's Ask for approval (per-agent menus, 2026-11-12).
 export type ChatPermissionMode = 'bypassPermissions' | 'auto' | 'acceptEdits' | 'default' | 'plan';
@@ -179,10 +179,10 @@ export const PERM_MODE_SHORT_LABELS: Record<ChatPermissionMode, string> = {
 };
 /** Short tooltip/description for each mode. */
 export const PERM_MODE_DESC: Record<ChatPermissionMode, string> = {
-  bypassPermissions: 'Everything runs with no permission prompts, teammates and Hollow’s own cards (build, delete) included, except six Hollow actions that always need you: installing Hollow, archiving a tracker issue, applying the gardener’s changes, superseding a decision, drafting a friction fix and confirming a runbook step. In a chat they ask first; an automation or check-in can’t run them.',
-  auto:              'Everything runs on the agent’s automatic approval. Hollow still asks before anything leaves this Mac, deletes, touches secrets or gives agents more power.',
+  bypassPermissions: 'Everything runs with no permission prompts, teammates and Burrow’s own cards (build, delete) included, except six Burrow actions that always need you: installing Burrow, archiving a tracker issue, applying the gardener’s changes, superseding a decision, drafting a friction fix and confirming a runbook step. In a chat they ask first; an automation or check-in can’t run them.',
+  auto:              'Everything runs on the agent’s automatic approval. Burrow still asks before anything leaves this Mac, deletes, touches secrets or gives agents more power.',
   acceptEdits:       'File edits are allowed within the agent’s permission scope. Other actions follow its approval policy.',
-  default:           'The agent’s standard mode: what it would ask about is declined, since a Hollow run has no terminal to ask in.',
+  default:           'The agent’s standard mode: what it would ask about is declined, since a Burrow run has no terminal to ask in.',
   plan:              'Use the agent’s read-only or planning mode.',
 };
 /** {@link PERM_MODE_DESC} as it reads for `agent`, with that agent's
@@ -206,7 +206,7 @@ export async function confirmPermissionModeChange(next: ChatPermissionMode, agen
   const danger = agent ? agentModeDanger(agent)[next] : PERM_MODE_DANGER[next];
   if (!danger) return true;
   const name = agent ? permModeConfirmName(agentModeLabels(agent)[next], agentModeChips(agent)[next]) : permModeConfirmName(PERM_MODE_LABELS[next], PERM_MODE_SHORT_LABELS[next]);
-  const what = agent ? `${agentModeDescriptions(agent)[next]} ${hollowCardsLine(agent, agentDescriptors().find(a => a.id === agent)?.capabilities?.ownedMcp)}` : PERM_MODE_DESC[next];
+  const what = agent ? `${agentModeDescriptions(agent)[next]} ${burrowCardsLine(agent, agentDescriptors().find(a => a.id === agent)?.capabilities?.ownedMcp)}` : PERM_MODE_DESC[next];
   return showConfirm({
     title: `Enable ${name}?`,
     body:
@@ -263,7 +263,7 @@ export function pushChatHistory(s: string) {
 
 export const [chatTurns, setChatTurns] = createStore<ChatTurn[]>([]);
 export const [chatSessionId, setChatSessionId] = createSignal<string | null>(lsGet('chatSessionId'));
-/** Hollow's own session key for the live conversation, minted by the backend
+/** Burrow's own session key for the live conversation, minted by the backend
  *  and echoed back on every send. Distinct from `chatSessionId`, which is the
  *  HARNESS's id: that one is null for Antigravity, resets on an agent switch,
  *  and does not exist at all until the agent's stream announces it. */
@@ -312,7 +312,7 @@ export function setChatUltracodePersistent(on: boolean) {
 /// Settings PR 7: this chat's own reasoning effort, set in the model menu's
 /// Effort list. Since 2026-11-12 it lives in Rust (the session store, through
 /// `chat_effort_set`; `chatEffortStore.ts` is this window's cache), so a run
-/// Hollow starts itself (an automation in the chat, a wake-up, a handover
+/// Burrow starts itself (an automation in the chat, a wake-up, a handover
 /// successor, a resume, a phone send) uses it too, not only the composer's
 /// sends. It never changes the app default (Settings, Models, Effort).
 /// `null`: the chat runs at the default.
@@ -411,7 +411,7 @@ function reportConversationMode(key: string | null, mode: ChatPermissionMode) {
 
 /** Everything the phone chat API keeps of this window's modes, whole: the
  *  mode for new chats, then every chat's choice, replacing its copy. Sent
- *  when Companion devices opens and when Hollow asks
+ *  when Companion devices opens and when Burrow asks
  *  (`phone-access-modes-wanted`, after a launch once a phone request relies
  *  on its copy: at once and every 250 ms for 30 seconds, until this window
  *  answers), so a record this window lost (cleared web storage, its Plan
@@ -717,7 +717,7 @@ export function permissionChangeBlocked(): string {
  *  session is bound to its mode's class (`modeClass`, the backend's HB01
  *  rule): Plan and the acting modes, or Grok's sandbox profiles, never
  *  resume each other's session, so a safer mode can never resume broader
- *  permissions. Across those it restarts with retained Hollow context;
+ *  permissions. Across those it restarts with retained Burrow context;
  *  within one class (Edits only and Bypass, say) every process takes the
  *  new mode itself and the session goes on (2026-11-04). */
 export function permissionChangeStartsFresh(m: ChatPermissionMode): boolean {
@@ -729,7 +729,7 @@ export function permissionChangeStartsFresh(m: ChatPermissionMode): boolean {
 export function setChatPermissionModePersistent(m: ChatPermissionMode): string {
   const blocked = permissionChangeBlocked();
   if (blocked) return blocked;
-  if (!rememberConversationMode(chatAgentSessionKey(), m)) flashFooter('Permissions changed for this chat, but could not be fully saved. Reopened chats may use Plan. Check the mode after reopening Hollow.', 8000);
+  if (!rememberConversationMode(chatAgentSessionKey(), m)) flashFooter('Permissions changed for this chat, but could not be fully saved. Reopened chats may use Plan. Check the mode after reopening Burrow.', 8000);
   reportConversationMode(chatAgentSessionKey(), m);
   if (m === chatPermissionMode()) return '';
   if (permissionChangeStartsFresh(m)) {
@@ -1344,7 +1344,7 @@ function readRestoredQueuedTurns(): string[] {
  *    keeping the composer busy so Resume session cannot replace its key;
  *  - an adopted row that ended without its events being seen is released;
  *  - the local turn's place in line and holder are refreshed;
- *  - a turn the previous Hollow process queued but never started is put back
+ *  - a turn the previous Burrow process queued but never started is put back
  *    into an empty composer once, with a notice. It is never run. */
 export function reconcileQueuedChatRows(items: RunQueueItem[]) {
   const q = chatQueuedTurn();
@@ -1949,11 +1949,11 @@ export function takeEarlyHeld(heldId: string) {
  *  to claim it before its own words go back (lane Q send-path read). */
 export const HELD_FAILED_GRACE_MS = 5000;
 /** The person's own words in a held send's prompt: `composePayload`
- *  (chatSendController.ts) put the page context, shared pages and Hollow's
+ *  (chatSendController.ts) put the page context, shared pages and Burrow's
  *  intent line before them and the attached images and files after. */
 export function heldWords(prompt: string): string {
   return prompt
-    .replace(/^(?:<(page-context|shared-page)>[\s\S]*?<\/\1>\n\n)*<hollow-chat-intent>[\s\S]*?<\/hollow-chat-intent>\n\n/, '')
+    .replace(/^(?:<(page-context|shared-page)>[\s\S]*?<\/\1>\n\n)*<burrow-chat-intent>[\s\S]*?<\/burrow-chat-intent>\n\n/, '')
     .replace(HELD_FILES, '').replace(HELD_IMAGES, '')
     .trim();
 }
@@ -2244,17 +2244,17 @@ function handleChatEvent(p: ChatEventPayload) {
       break;
     case 'panel': {
       // AG6: a snapshot replaces the last one of that panel, only for the
-      // conversation on screen. `hollow:context` (PS1) also shows as the
+      // conversation on screen. `burrow:context` (PS1) also shows as the
       // system row it always was. Never a turn's lifecycle.
       // A plan proposed in a chat that is not on screen still marks its sidebar
       // row (3.3); the card itself only exists for the open chat.
-      if (p.panel === 'hollow:proposedPlan' && p.sessionKey && p.sessionKey !== chatStopKey()) {
+      if (p.panel === 'burrow:proposedPlan' && p.sessionKey && p.sessionKey !== chatStopKey()) {
         const s = p.snapshot as { runId?: unknown; text?: unknown } | null;
         if (s?.runId && typeof s.text === 'string' && s.text.trim()) void import('./rowStatus').then(m => m.markPlanReady(p.sessionKey as string));
         break;
       }
       if (!p.sessionKey || p.sessionKey !== chatStopKey()) break;
-      if (p.panel === 'hollow:proposedPlan') {
+      if (p.panel === 'burrow:proposedPlan') {
         if (isStaleTurnEvent(p, chatQueuedTurn(), endedQueuedTurns)) break;
         const s = p.snapshot as { runId?: unknown; text?: unknown } | null;
         if (!s || !s.runId || s.runId !== chatLiveRunId() || typeof s.text !== 'string' || !s.text.trim()) break;
@@ -2264,7 +2264,7 @@ function handleChatEvent(p: ChatEventPayload) {
         else pushChatTurn({ role: 'assistant', text: '', tools: [], runId: s.runId as string, proposedPlan: text });
         break;
       }
-      if (p.panel === 'hollow:handoff') {
+      if (p.panel === 'burrow:handoff') {
         if (isStaleTurnEvent(p, chatQueuedTurn(), endedQueuedTurns)) break;
         const s = p.snapshot as { runId?: unknown; state?: unknown; entries?: unknown } | null;
         if (!s || !s.runId || s.runId !== chatLiveRunId() || !['pending', 'complete', 'unavailable'].includes(String(s.state))) break;
@@ -2276,7 +2276,7 @@ function handleChatEvent(p: ChatEventPayload) {
         else setChatTurns(at, { text, handoff: { state, entries } });
         break;
       }
-      if (p.panel === 'hollow:reasoning') {
+      if (p.panel === 'burrow:reasoning') {
         const snapshot = p.snapshot as { text?: unknown; runId?: unknown } | null;
         if (!snapshot || typeof snapshot.text !== 'string' || !snapshot.runId || snapshot.runId !== chatLiveRunId()
           || isStaleTurnEvent(p, chatQueuedTurn(), endedQueuedTurns)) break;
@@ -2287,7 +2287,7 @@ function handleChatEvent(p: ChatEventPayload) {
         break;
       }
       setChatPanels(cur => ({ ...cur, [p.panel]: p.snapshot }));
-      const message = p.panel === 'hollow:context' && p.snapshot && typeof p.snapshot === 'object'
+      const message = p.panel === 'burrow:context' && p.snapshot && typeof p.snapshot === 'object'
         ? (p.snapshot as { message?: unknown }).message : undefined;
       if (typeof message === 'string' && message) pushChatTurn({ role: 'system', text: message, tools: [] });
       break;
@@ -2788,7 +2788,7 @@ export const isBackgroundChat = (key: string) => backgroundChatKeys().includes(k
 // even when Conversation history is unmounted (e.g. user navigates to Vault while
 // claude is still generating).
 listen<ChatEventPayload>('chat-event', e => handleChatEvent(e.payload)).catch(() => {/* not in tauri */});
-// Hollow asks for this window's whole mode record after a launch once a phone
+// Burrow asks for this window's whole mode record after a launch once a phone
 // request relies on its copy, every 250 ms for 30 seconds until this window
 // answers (the phone chat API; no launch call). An ask sent before this
 // listener registers is lost; a later one is heard: within 250 ms during

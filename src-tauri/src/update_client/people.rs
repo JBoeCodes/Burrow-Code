@@ -23,7 +23,7 @@ use std::time::Duration;
 /// for an unknown, malformed or revoked token, so the app can't tell which.
 pub(crate) const REVOKED: &str = "The update server did not accept this token (it may have been revoked). Connect again with the link from your install page, or ask the person who added you for a new one.";
 /// No channel is allowed for this token.
-pub(crate) const NO_CHANNEL: &str = "Your updates access doesn't include any channel right now, so Hollow can't check for updates. Ask the person who added you.";
+pub(crate) const NO_CHANNEL: &str = "Your updates access doesn't include any channel right now, so Burrow can't check for updates. Ask the person who added you.";
 
 /// Every channel, in the Worker's order (Main first).
 pub(crate) const ALL: [Channel; 2] = [Channel::Main, Channel::Nightly];
@@ -235,7 +235,7 @@ pub(crate) fn access_note(access: &Access) -> Option<String> {
     match access {
         Access::Same => None,
         Access::Moved { from, to } => Some(format!(
-            "Your updates access no longer includes {}, so Hollow switched to {}. A build older than this one isn't offered.",
+            "Your updates access no longer includes {}, so Burrow switched to {}. A build older than this one isn't offered.",
             from.label(),
             to.label()
         )),

@@ -1,5 +1,5 @@
-//! Build workspaces: a workspace that owns a git worktree (Hollow build
-//! programme, PR B1; see docs/history/HOLLOW_BUILD_PLAN.md).
+//! Build workspaces: a workspace that owns a git worktree (Burrow build
+//! programme, PR B1; see docs/history/BURROW_BUILD_PLAN.md).
 //!
 //! Creating one runs `git worktree add -b <branch> <path> <base>` in a repo
 //! the user picked, then creates an ordinary outcome workspace and binds the
@@ -14,8 +14,8 @@
 //! agent run executes, so an agent that can write the vault must not be able
 //! to repoint it (the same reason permission stamps live outside it).
 //!
-//! Worktrees go under `<hollowHome>/Worktrees/<repo>/<name>` (default
-//! `~/Hollow/Worktrees`): outside iCloud-synced `~/Documents`, where a
+//! Worktrees go under `<burrowHome>/Worktrees/<repo>/<name>` (default
+//! `~/Burrow/Worktrees`): outside iCloud-synced `~/Documents`, where a
 //! bundle build's code signature fails on synced xattrs.
 //!
 //! Git runs as the user's normal git (hooks, LFS and filters stay on: this
@@ -66,7 +66,7 @@ pub struct BuildInfo {
 pub const MAIN_LANE: &str = "main";
 
 /// Most extra worktrees one build workspace may have (each first build is
-/// cold and a Hollow target is several GB).
+/// cold and a Burrow target is several GB).
 pub const MAX_LANES: usize = 8;
 
 /// The ports bound worktrees get, 1500-1899 (`build_slots::port_for`).
@@ -109,12 +109,12 @@ struct Binding {
     runs_on: Option<String>,
     /// The primary worktree's port (see [`BuildInfo::port`]). Optional and
     /// left out when absent, so a v1 file keeps its hashed port and an
-    /// older Hollow ignores it (no schema bump, F6 part B).
+    /// older Burrow ignores it (no schema bump, F6 part B).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     port: Option<u16>,
     /// Extra worktrees by lane name ([`Lane`]). Left out when empty, so a
     /// single-worktree binding is written exactly as before; an older
-    /// Hollow reading a file with lanes ignores them and keeps the primary.
+    /// Burrow reading a file with lanes ignores them and keeps the primary.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     lanes: BTreeMap<String, Lane>,
 }
@@ -609,7 +609,7 @@ pub(crate) struct GitOutput {
     pub truncated: bool,
 }
 
-/// Config every Hollow git in a build worktree runs with: no fsmonitor
+/// Config every Burrow git in a build worktree runs with: no fsmonitor
 /// program, and no look inside submodules (`git add -A` still stages a
 /// submodule's new commit; the commit check asks for it explicitly).
 pub(crate) const SUBMODULE_SAFE: [&str; 8] = [
@@ -649,7 +649,7 @@ pub(crate) fn git_command(dir: &Path) -> Command {
             cmd.env("GIT_WORK_TREE", top);
         }
     } else {
-        // No snapshot (no auto turn since Hollow started): a linked
+        // No snapshot (no auto turn since Burrow started): a linked
         // worktree is still pinned from its `.git` file alone, and one whose
         // layout doesn't hold gets no git (a git folder that can't exist).
         match crate::agent::worktree_git_pins(dir) {
@@ -660,7 +660,7 @@ pub(crate) fn git_command(dir: &Path) -> Command {
                     .env("GIT_WORK_TREE", top);
             }
             crate::agent::WorktreeGitPins::Refused => {
-                let refused = "/nonexistent/hollow-refused-worktree-git";
+                let refused = "/nonexistent/burrow-refused-worktree-git";
                 cmd.env("GIT_DIR", refused).env("GIT_COMMON_DIR", refused);
             }
         }
@@ -795,7 +795,7 @@ pub struct CreateInput {
     pub title: String,
     pub goal: String,
     pub repo: String,
-    /// Empty: `hollow/<title slug>`, numbered when taken.
+    /// Empty: `burrow/<title slug>`, numbered when taken.
     #[serde(default)]
     pub branch: Option<String>,
     /// Empty: origin's default branch (after a fetch), else the repo's
@@ -815,7 +815,7 @@ pub struct Created {
 /// Error-message prefix for a create refused because its base is too far
 /// behind main (OC5).
 pub const STALE_BASE_ERROR: &str = "STALE_BASE";
-/// Default [`BasePolicy::limit`]: Orca's number. Hollow has no data of its
+/// Default [`BasePolicy::limit`]: Orca's number. Burrow has no data of its
 /// own yet on how far behind a lane's base can be before its merge hurts.
 pub const STALE_BASE_LIMIT: u32 = 20;
 
@@ -990,7 +990,7 @@ pub async fn create_with(
     // BI7: the repository's fingerprint before the connect touches anything,
     // for the first-connect draft's "nothing changed" line.
     let before = crate::first_connect::fingerprint_async(repo.clone()).await;
-    // Branch: explicit (must be new), else hollow/<slug>, numbered when taken.
+    // Branch: explicit (must be new), else burrow/<slug>, numbered when taken.
     let branch = match input
         .branch
         .as_deref()
@@ -1007,7 +1007,7 @@ pub async fn create_with(
             branch.to_string()
         }
         None => {
-            let stem = format!("hollow/{}", slug(&title, 40));
+            let stem = format!("burrow/{}", slug(&title, 40));
             let mut branch = stem.clone();
             let mut n = 2;
             while branch_exists(&repo, &branch).await {
@@ -1336,7 +1336,7 @@ pub(crate) fn bind_lane_for_test(vault: &Path, id: &str, name: &str, worktree: &
             name,
             Lane {
                 worktree: tree,
-                branch: "hollow/test-lane".into(),
+                branch: "burrow/test-lane".into(),
                 base: "main".into(),
                 created_at: Utc::now().to_rfc3339(),
                 removed_at: None,
@@ -1429,7 +1429,7 @@ fn reserve_for_removal(
     .map_err(|e| match e {
         crate::automated_history::BeginRunError::Busy(_) => LANE_BUSY.to_string(),
         crate::automated_history::BeginRunError::Failed(why) => {
-            format!("Hollow couldn't reserve this worktree to remove it: {why}")
+            format!("Burrow couldn't reserve this worktree to remove it: {why}")
         }
     })
 }
@@ -1477,7 +1477,7 @@ pub async fn remove(vault: &Path, id: &str, force: bool) -> Result<(), String> {
     remove_for(vault, id, force, None).await
 }
 
-/// [`remove`], also allowed while `caller` (a Hollow app caller's run id,
+/// [`remove`], also allowed while `caller` (a Burrow app caller's run id,
 /// PR A3) is the run holding the vault.
 pub(crate) async fn remove_for(
     vault: &Path,
@@ -1649,7 +1649,7 @@ pub(crate) fn bind_for_test(vault: &Path, id: &str, worktree: &Path) {
         Some(Binding {
             repo: worktree.to_string_lossy().into(),
             worktree: worktree.to_string_lossy().into(),
-            branch: "hollow/test".into(),
+            branch: "burrow/test".into(),
             base: "main".into(),
             created_at: Utc::now().to_rfc3339(),
             removed_at: None,
@@ -1673,7 +1673,7 @@ pub(crate) fn bind_repo_for_test(vault: &Path, id: &str, repo: &Path, worktree: 
         Some(Binding {
             repo: canon(repo).to_string_lossy().into(),
             worktree: canon(worktree).to_string_lossy().into(),
-            branch: "hollow/test".into(),
+            branch: "burrow/test".into(),
             base: "main".into(),
             created_at: Utc::now().to_rfc3339(),
             removed_at: None,
@@ -1700,7 +1700,7 @@ pub(crate) fn mark_removed_for_test(vault: &Path, id: &str) {
 /// The file a trashed build workspace keeps its binding in, inside its
 /// trashed folder (P1-41), so a restore brings back its worktree
 /// conversations and its branch line.
-const TRASHED_BINDING: &str = ".hollow-build-binding.json";
+const TRASHED_BINDING: &str = ".burrow-build-binding.json";
 
 /// Keep workspace `id`'s binding in its trashed folder `dir`, before
 /// [`forget`] drops it from the store (P1-41). Logged, never fatal.
@@ -1797,7 +1797,7 @@ const MAX_CANDIDATE_DIRS: usize = 600;
 
 /// Git repositories inside `projects` (the connected Projects folder): each
 /// top-level folder, and one level inside top-level folders that are not
-/// repositories themselves (`projects/personal/hollow`), sorted by name then
+/// repositories themselves (`projects/personal/burrow`), sorted by name then
 /// location. Cheap: a few small file reads per repository, no git spawn.
 pub fn repo_candidates(projects: &Path) -> Result<Vec<RepoCandidate>, String> {
     let root = projects
@@ -2080,9 +2080,9 @@ fn origin_url(config: &str) -> Option<String> {
     None
 }
 
-/// `<hollowHome>/Worktrees`, else `~/Hollow/Worktrees`.
-pub fn worktrees_root(hollow_home: Option<&str>) -> Result<PathBuf, String> {
-    let home = match hollow_home.map(str::trim).filter(|h| !h.is_empty()) {
+/// `<burrowHome>/Worktrees`, else `~/Burrow/Worktrees`.
+pub fn worktrees_root(burrow_home: Option<&str>) -> Result<PathBuf, String> {
+    let home = match burrow_home.map(str::trim).filter(|h| !h.is_empty()) {
         Some(home) => PathBuf::from(home),
         None => dirs::home_dir()
             .ok_or("No home folder")?
@@ -2116,7 +2116,7 @@ pub fn worktrees_root(hollow_home: Option<&str>) -> Result<PathBuf, String> {
 
 /// Marker inside `node_modules` holding the sha256 of the `package-lock.json`
 /// the install was made from.
-pub(crate) const LOCK_MARK: &str = ".hollow-lock-sha256";
+pub(crate) const LOCK_MARK: &str = ".burrow-lock-sha256";
 
 /// The most of a marker file that is read.
 const MARK_MAX_BYTES: u64 = 128;
@@ -2451,7 +2451,7 @@ pub(crate) async fn seed_new_worktree(worktree: &Path, roots: &[PathBuf]) -> See
         .into_iter()
         .filter(|c| is_apfs(&c.join("node_modules")))
         .collect();
-    let staging = Path::new(&git_dir).join("hollow-node-modules-seed");
+    let staging = Path::new(&git_dir).join("burrow-node-modules-seed");
     let (worktree, roots) = (worktree.to_path_buf(), roots.to_vec());
     tokio::task::spawn_blocking(move || {
         seed_node_modules_with(
@@ -2547,7 +2547,7 @@ pub(crate) mod tests {
         .unwrap();
         let w = made.workspace;
         let build = binding_for(&vault, &w.id).expect("bound");
-        assert_eq!(build.branch, "hollow/fix-the-about-page");
+        assert_eq!(build.branch, "burrow/fix-the-about-page");
         assert_eq!(build.base, "main");
         assert!(build.exists);
         assert_eq!(
@@ -2581,7 +2581,7 @@ pub(crate) mod tests {
         .await
         .unwrap();
         let b2 = binding_for(&vault, &again.workspace.id).unwrap();
-        assert_eq!(b2.branch, "hollow/fix-the-about-page-2");
+        assert_eq!(b2.branch, "burrow/fix-the-about-page-2");
         assert_ne!(b2.worktree, build.worktree);
     }
 
@@ -2650,7 +2650,7 @@ pub(crate) mod tests {
         assert!(refused.contains("20 commits behind main"), "{refused}");
         assert!(refused.contains("merge main"), "{refused}");
         assert!(workspaces::list(&vault).unwrap().is_empty());
-        assert!(!branch_exists(&repo, "hollow/stale").await);
+        assert!(!branch_exists(&repo, "burrow/stale").await);
         // The override branches from it anyway.
         let forced = BasePolicy {
             allow_stale: true,
@@ -2707,7 +2707,7 @@ pub(crate) mod tests {
         remove(&vault, &w.id, true).await.unwrap();
         assert!(!tree.exists());
         assert!(
-            branch_exists(&repo, "hollow/work").await,
+            branch_exists(&repo, "burrow/work").await,
             "the branch is kept"
         );
         let info = binding_for(&vault, &w.id).unwrap();
@@ -2768,7 +2768,7 @@ pub(crate) mod tests {
             .await
             .unwrap();
         assert_eq!(b.name, "lane-b");
-        assert_eq!(b.branch, "hollow/lanes-lane-b");
+        assert_eq!(b.branch, "burrow/lanes-lane-b");
         assert_eq!(b.base, primary.base);
         assert!(b.exists && Path::new(&b.worktree).join("README.md").exists());
         assert_ne!(
@@ -2825,7 +2825,7 @@ pub(crate) mod tests {
             .unwrap_err();
         assert!(busy.contains("working in this worktree"), "{busy}");
         // A lane turn's agent can't commit the primary's work through
-        // Hollow's build actions (review of #1599), even with the primary idle.
+        // Burrow's build actions (review of #1599), even with the primary idle.
         std::fs::write(Path::new(&primary.worktree).join("wip.txt"), "primary's").unwrap();
         let refused = crate::build_changes::commit_for(&vault, &w.id, "x", Some(held.id()))
             .await
@@ -2835,7 +2835,7 @@ pub(crate) mod tests {
         let told = workspaces::context(&vault, &tree).unwrap().unwrap();
         assert!(
             told.contains(&format!(
-                "git worktree {} on branch hollow/lanes-lane-b",
+                "git worktree {} on branch burrow/lanes-lane-b",
                 b.worktree
             )),
             "{told}"
@@ -2863,7 +2863,7 @@ pub(crate) mod tests {
             .unwrap();
         assert!(!tree.exists());
         assert!(
-            branch_exists(&repo, "hollow/lanes-lane-b").await,
+            branch_exists(&repo, "burrow/lanes-lane-b").await,
             "the branch is kept"
         );
         assert_eq!(worktree_lane(&vault, &tree), None);
@@ -2888,10 +2888,10 @@ pub(crate) mod tests {
 
     /// F6 part B: no schema bump. A v1 binding parses with no lanes and no
     /// port and is written back exactly as it was; a binding with lanes
-    /// still reads, primary intact, as the struct an older Hollow has.
+    /// still reads, primary intact, as the struct an older Burrow has.
     #[test]
-    fn a_v1_binding_reads_unchanged_and_an_older_hollow_keeps_the_primary() {
-        let v1 = r#"{"repo":"/r","worktree":"/w/a","branch":"hollow/a","base":"origin/main","createdAt":"2026-10-01T00:00:00Z"}"#;
+    fn a_v1_binding_reads_unchanged_and_an_older_burrow_keeps_the_primary() {
+        let v1 = r#"{"repo":"/r","worktree":"/w/a","branch":"burrow/a","base":"origin/main","createdAt":"2026-10-01T00:00:00Z"}"#;
         let binding: Binding = serde_json::from_str(v1).unwrap();
         assert!(binding.lanes.is_empty() && binding.port.is_none());
         let back: serde_json::Value = serde_json::to_value(&binding).unwrap();
@@ -2907,7 +2907,7 @@ pub(crate) mod tests {
             "lane-b".into(),
             Lane {
                 worktree: "/w/b".into(),
-                branch: "hollow/a-lane-b".into(),
+                branch: "burrow/a-lane-b".into(),
                 base: "origin/main".into(),
                 created_at: "2026-11-18T00:00:00Z".into(),
                 removed_at: None,
@@ -2923,7 +2923,7 @@ pub(crate) mod tests {
             .into(),
         })
         .unwrap();
-        // The binding as Hollow knew it before F6 part B.
+        // The binding as Burrow knew it before F6 part B.
         #[derive(Deserialize)]
         #[serde(rename_all = "camelCase")]
         struct OldBinding {
@@ -2948,7 +2948,7 @@ pub(crate) mod tests {
                 primary.worktree.as_str(),
                 primary.branch.as_str()
             ),
-            ("/r", "/w/a", "hollow/a")
+            ("/r", "/w/a", "burrow/a")
         );
         assert_eq!(primary.base, "origin/main");
         assert!(primary.removed_at.is_none());
@@ -3143,12 +3143,12 @@ pub(crate) mod tests {
     #[test]
     fn repo_candidates_find_nested_copies_and_identify_them() {
         let tmp = tempfile::Builder::new().prefix("cands-").tempdir().unwrap();
-        let main = tmp.path().join("personal/hollow");
+        let main = tmp.path().join("personal/burrow");
         std::fs::create_dir_all(main.join(".git/worktrees/wt")).unwrap();
         std::fs::write(main.join(".git/HEAD"), "ref: refs/heads/main\n").unwrap();
-        std::fs::write(main.join(".git/config"), "[core]\n\tbare = false\n[remote \"origin\"]\n\turl = https://user:tok@github.com/example-org/hollow-code.git\n").unwrap();
+        std::fs::write(main.join(".git/config"), "[core]\n\tbare = false\n[remote \"origin\"]\n\turl = https://user:tok@github.com/example-org/burrow-code.git\n").unwrap();
         // A linked worktree of the same repository, one level down elsewhere.
-        let wt = tmp.path().join("work/hollow");
+        let wt = tmp.path().join("work/burrow");
         std::fs::create_dir_all(&wt).unwrap();
         let gitdir = main.join(".git/worktrees/wt");
         std::fs::write(wt.join(".git"), format!("gitdir: {}\n", gitdir.display())).unwrap();
@@ -3165,7 +3165,7 @@ pub(crate) mod tests {
         );
         assert_eq!(
             c[0].remote.as_deref(),
-            Some("github.com/example-org/hollow-code")
+            Some("github.com/example-org/burrow-code")
         );
         assert_eq!(
             (c[1].parent.as_str(), c[1].branch.as_deref(), c[1].worktree),
@@ -3173,7 +3173,7 @@ pub(crate) mod tests {
         );
         assert_eq!(
             c[1].remote.as_deref(),
-            Some("github.com/example-org/hollow-code")
+            Some("github.com/example-org/burrow-code")
         );
     }
 
@@ -3233,7 +3233,7 @@ pub(crate) mod tests {
         let vault = tempfile::tempdir().unwrap();
         let worktree = tempfile::tempdir().unwrap();
         bind_for_test(vault.path(), "bw-old", worktree.path());
-        // The old shape, as an earlier Hollow wrote it.
+        // The old shape, as an earlier Burrow wrote it.
         let mut old =
             load().unwrap()[&session_store::vault_file_stem(vault.path())]["bw-old"].clone();
         old.runs_on = Some(LEGACY.into());
@@ -3696,7 +3696,7 @@ pub(crate) mod tests {
         // The staging folder is neither in the worktree nor in `git status`.
         let status = git(&wt, &["status", "--porcelain"], QUICK).await.unwrap();
         assert!(!status.contains("seed"), "{status}");
-        assert!(!wt.join(".node_modules-hollow-seed").exists());
+        assert!(!wt.join(".node_modules-burrow-seed").exists());
         // A changed lock in the repo: no seed, no failure.
         std::fs::write(repo.join("package-lock.json"), "{\"lockfileVersion\":2}").unwrap();
         sh(&repo, &["commit", "-q", "-am", "newer lock"]);
@@ -3711,8 +3711,8 @@ pub(crate) mod tests {
     #[tokio::test]
     async fn create_runs_an_approved_setup_hook_and_warns_for_an_edited_one() {
         let (_tmp, repo, vault, roots) = fixture();
-        std::fs::create_dir_all(repo.join(".hollow")).unwrap();
-        std::fs::write(repo.join(".hollow/setup.sh"), "touch made-by-hook\n").unwrap();
+        std::fs::create_dir_all(repo.join(".burrow")).unwrap();
+        std::fs::write(repo.join(".burrow/setup.sh"), "touch made-by-hook\n").unwrap();
         sh(&repo, &["add", "."]);
         sh(&repo, &["commit", "-q", "-m", "hook"]);
         let hash = crate::setup_hook::sha256_hex(b"touch made-by-hook\n");
@@ -3750,7 +3750,7 @@ pub(crate) mod tests {
         assert!(wt.join("made-by-hook").exists(), "the approved hook ran");
         // An edited hook asks again: not run, a warning.
         std::fs::write(
-            repo.join(".hollow/setup.sh"),
+            repo.join(".burrow/setup.sh"),
             "touch made-by-hook\ncurl x\n",
         )
         .unwrap();

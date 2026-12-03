@@ -16,7 +16,7 @@ import { mockAutomationWindows, mockSetAutomationWindows } from './mockAutomatio
 import { mockPhoneAccess, mockPhonePushTest } from './mockPhoneAccess';
 import { mockPeerState, mockPeers } from './mockPeers';
 import { mockPhoneLid } from './mockPhoneLid';
-import { mockCleanWorktrees, mockDiskGuard, mockHollowDatabases, mockInstallTargets, mockPruneInstallTargets, mockRemoveStaleIndexes, mockStaleIndexes, mockWorktreeHygiene } from './mockDiskCleanup';
+import { mockCleanWorktrees, mockDiskGuard, mockBurrowDatabases, mockInstallTargets, mockPruneInstallTargets, mockRemoveStaleIndexes, mockStaleIndexes, mockWorktreeHygiene } from './mockDiskCleanup';
 import { askCanvasFixtureTurns, isMockCanvasCommand, mockAskCanvasNeedsYou, mockCanvasCommand } from './mockCanvases';
 import { isMockTrackerCommand, mockTrackerCommand } from './mockTracker';
 import { isMockEventTriggersCommand, mockEventTriggersCommand } from './mockEventTriggers';
@@ -75,7 +75,7 @@ const mockComputerChat = () => ({ paused: mockComputerHeld !== null, takenOver: 
 // This Mac's default-denied apps (CU6), all blocked until allowed.
 const mockDeniedAllowed: Record<string, boolean> = {};
 let mockAgentDenied = [{ pattern: 'tracker.example.net', addedAt: '2026-11-20T01:00:00Z', by: 'chat s-20261120-mock' }];
-const mockDeniedApps = () => ['Terminal', 'iTerm', 'Ghostty', 'Warp', 'Alacritty', 'kitty', 'WezTerm', 'Script Editor', 'System Settings', 'Keychain Access', 'Passwords', '1Password', 'Bitwarden', 'LastPass', 'Dashlane', 'KeePassXC', 'Cua Driver', 'Hollow']
+const mockDeniedApps = () => ['Terminal', 'iTerm', 'Ghostty', 'Warp', 'Alacritty', 'kitty', 'WezTerm', 'Script Editor', 'System Settings', 'Keychain Access', 'Passwords', '1Password', 'Bitwarden', 'LastPass', 'Dashlane', 'KeePassXC', 'Cua Driver', 'Burrow']
   .map(label => ({ label, allowed: mockDeniedAllowed[label] === true }));
 /** Settings, Models, Self-hosted models (Q4; `{app data}/self-hosted-models.json`
  *  in the app): kept in memory, empty at first like a new install. A smoke
@@ -103,7 +103,7 @@ let mockSelfHostedJobs: Partial<Record<SelfHostedJobKind, string>> = {};
 const MOCK_JOB_KINDS: { kind: SelfHostedJobKind; label: string; about: string }[] = [
   { kind: 'extraction', label: 'Recording extraction', about: 'Promises, tasks, decisions and facts found in a kept recording transcript or a chat range.' },
   { kind: 'titles', label: 'Chat and session titles', about: "A new chat's model title after its first answer, and titles in the session list." },
-  { kind: 'learning', label: 'Learning extraction', about: 'The learnings Hollow proposes after your own chat turns.' },
+  { kind: 'learning', label: 'Learning extraction', about: 'The learnings Burrow proposes after your own chat turns.' },
   { kind: 'meetings', label: 'Meeting recaps and prep packs', about: 'Prepare, Recap and the prep pack a check-in writes before a meeting.' },
   { kind: 'profile', label: 'About-you scan', about: 'The About-you scan that reads what your agents know about you.' },
   { kind: 'heartbeat', label: 'Heartbeat', about: 'The background check of your vault every few minutes.' },
@@ -363,7 +363,7 @@ function usageSummaryAll(period: string): UsageSummary {
       }),
     ],
     byProject: [
-      usageBucket('mock-hollow', 'Hollow', {
+      usageBucket('mock-burrow', 'Burrow', {
         runs: 7, metered: 4, partial: 1, unknown: 1, inProgress: 1, inputTokens: 40_100, cachedInputTokens: 300_000,
         outputTokens: 4_000, reportedCostUsd: 0.42, estimatedCostUsd: 3.1,
       }),
@@ -408,7 +408,7 @@ const mockWorkspaceNote = (path: string): string | null => {
   if (written !== undefined) return written;
   try { return (JSON.parse(localStorage.getItem('mockWorkspaceNotes') ?? '{}') as Record<string, string>)[path] ?? null; } catch { return null; }
 };
-/** A change made outside Hollow (another editor, an agent, a sync), for the
+/** A change made outside Burrow (another editor, an agent, a sync), for the
  *  smoke tests: writes the mock file without an IPC call, so it is not in
  *  `__mockApiCalls`. The test then delivers `vault-changed` itself. */
 try {
@@ -459,7 +459,7 @@ function mockRunContextManifest(now: string, runId?: string | null, sessionKey?:
       },
       connectors: { engine: 'local', decisions: [] },
       jev: [],
-      capabilities: { ownedServers: ['hollow_vault'], connectors: [] },
+      capabilities: { ownedServers: ['burrow_vault'], connectors: [] },
       fallbacks: [],
       preparation: { retrievalMs: 12, connectorsMs: 1 },
     },
@@ -553,17 +553,17 @@ let mockQueueSeq = 0;
 const mockChatRows = new Map<number, RunQueueItem>();
 
 const project: Project = {
-  url: 'vault://projects/hollow-3-0.md',
-  name: 'Hollow 3.0',
+  url: 'vault://projects/burrow-3-0.md',
+  name: 'Burrow 3.0',
   status: 'Active',
   description: 'Ship the 3.0 foundation, safety defaults, and daily cockpit.',
   created: '2026-07-07',
-  vaultPath: 'projects/Hollow 3.0.md',
+  vaultPath: 'projects/Burrow 3.0.md',
   priority: 'P1',
   targetDate: '2026-07-31',
   deployedAt: null,
   currentState: 'The safety foundation is partially implemented and still needs end-to-end verification.',
-  desiredState: 'Hollow 3.0 ships with safe defaults and a dependable daily cockpit.',
+  desiredState: 'Burrow 3.0 ships with safe defaults and a dependable daily cockpit.',
   nonGoals: 'Rebuild every existing workspace in this project.',
   successEvidence: 'Smoke tests pass and the packaged app completes the core daily flow.',
   goalUrls: [],
@@ -592,7 +592,7 @@ const commitment: Commitment = {
   due: '2026-07-13',
   status: 'open',
   channel: 'meeting',
-  sourcePath: 'calendar/hollow-review.md',
+  sourcePath: 'calendar/burrow-review.md',
   created: NOW,
   fulfilledAt: null,
   fingerprint: 'mock-commitment-fingerprint',
@@ -786,7 +786,7 @@ const historyRun: HistoryRun = {
     text: true,
     notionMirror: false,
   }, {
-    vaultPath: 'projects/Hollow 3.0.md',
+    vaultPath: 'projects/Burrow 3.0.md',
     changeType: 'modify',
     beforeHash: 'mock-project-before',
     afterHash: 'mock-project-after',
@@ -863,7 +863,7 @@ const workflowRepoSidecar: RepoSidecar = {
 };
 
 /** One multi-stint session: started on Claude, moved to Codex. That shape is
- *  the whole point of Hollow-owned identity, so the harness exercises it. */
+ *  the whole point of Burrow-owned identity, so the harness exercises it. */
 /** `mockReplyWork=1` (overnight 11-12, C1 and C2): a finished reply that read
  *  three files in 1m 10s and wrote three, so the default conversation shows
  *  its file chips, its "Worked for 1m 10s" line and its row of actions. */
@@ -935,7 +935,7 @@ const tasks: Task[] = [
     daysUntilDue: 0,
     bucket: 'today',
     vaultPath: 'tasks/Finish artifact safety defaults.md',
-    labels: ['hollow', 'security'],
+    labels: ['burrow', 'security'],
     section: 'Foundation',
     dueTime: '14:00',
     durationMin: 45,
@@ -1022,10 +1022,10 @@ const vaultTree: VaultTree = {
   projects: {
     kind: 'folder',
     children: {
-      'Hollow 3.0.md': {
+      'Burrow 3.0.md': {
         kind: 'file',
-        name: 'Hollow 3.0.md',
-        path: 'projects/Hollow 3.0.md',
+        name: 'Burrow 3.0.md',
+        path: 'projects/Burrow 3.0.md',
         mtime: NOW,
         size: 420,
       },
@@ -1047,8 +1047,8 @@ const vaultTree: VaultTree = {
 
 const vaultItems: VaultItem[] = [
   {
-    path: 'projects/Hollow 3.0.md',
-    title: 'Hollow 3.0',
+    path: 'projects/Burrow 3.0.md',
+    title: 'Burrow 3.0',
     kind: 'project',
     surface: 'projects',
     folder: 'projects',
@@ -1078,18 +1078,18 @@ const vaultItems: VaultItem[] = [
 
 const graph: VaultGraph = {
   nodes: [
-    { id: 'projects/Hollow 3.0.md', label: 'Hollow 3.0', folder: 'projects', kind: 'project', inDegree: 0, outDegree: 1 },
+    { id: 'projects/Burrow 3.0.md', label: 'Burrow 3.0', folder: 'projects', kind: 'project', inDegree: 0, outDegree: 1 },
     { id: 'tasks/Finish artifact safety defaults.md', label: 'Finish artifact safety defaults', folder: 'tasks', kind: 'task', inDegree: 1, outDegree: 0 },
     { id: 'people/Jordan.md', label: 'Jordan', folder: 'people', kind: 'person', inDegree: 0, outDegree: 0 },
     { id: 'loose/Untitled.md', label: 'Untitled', folder: 'loose', kind: 'unfiled', inDegree: 0, outDegree: 0 },
   ],
-  edges: [{ source: 'projects/Hollow 3.0.md', target: 'tasks/Finish artifact safety defaults.md' }],
+  edges: [{ source: 'projects/Burrow 3.0.md', target: 'tasks/Finish artifact safety defaults.md' }],
 };
 
 const dashboard: Dashboard = {
   sessions: [],
   sessionsTotal: 0,
-  recentNotes: [{ name: 'Hollow 3.0.md', path: 'projects/Hollow 3.0.md', mtime: NOW, size: 420 }],
+  recentNotes: [{ name: 'Burrow 3.0.md', path: 'projects/Burrow 3.0.md', mtime: NOW, size: 420 }],
   tasks,
   tasksTotal: tasks.length,
   overdueCount: 1,
@@ -1103,18 +1103,18 @@ const dashboard: Dashboard = {
 
 const setupStatus: SetupStatus = {
   configured: true,
-  configPath: '/tmp/hollow/config.json',
+  configPath: '/tmp/burrow/config.json',
   configError: null,
-  vaultPath: '/tmp/hollow/vault',
+  vaultPath: '/tmp/burrow/vault',
   vaultExists: true,
 };
 
 const diagnostics: Diagnostics = {
-  vaultPath: '/tmp/hollow/vault',
+  vaultPath: '/tmp/burrow/vault',
   vaultExists: true,
-  configPath: '/tmp/hollow/config.json',
+  configPath: '/tmp/burrow/config.json',
   claudeBinary: '/usr/local/bin/claude',
-  debugLogDir: '/tmp/hollow/logs',
+  debugLogDir: '/tmp/burrow/logs',
   debugLogEnabled: false,
   debugLogFiles: 0,
 };
@@ -1213,8 +1213,8 @@ const notifications: Notification[] = [
   },
   {
     id: 'mock-notif-4', title: 'Two projects have no next action',
-    body: 'Hollow 3.0 and Vault cleanup both stalled.', kind: 'info', source: 'heartbeat',
-    actionLabel: 'Open project', actionUrl: 'vault:projects/Hollow 3.0.md',
+    body: 'Burrow 3.0 and Vault cleanup both stalled.', kind: 'info', source: 'heartbeat',
+    actionLabel: 'Open project', actionUrl: 'vault:projects/Burrow 3.0.md',
     created: agoIso(1560), read: true,
   },
   {
@@ -1394,12 +1394,12 @@ function mockScheduleProblem(schedule: string): { scheduleProblem?: string } {
 }
 
 /** The error of a run a usage budget stopped (Rust `budgets::stop_notice`). */
-const MOCK_BUDGET_STOP = 'Budget limit reached: the “morning-brief” automation reached its daily token limit (1,200 tokens of 1,000 tokens) during this run, so Hollow stopped it.';
+const MOCK_BUDGET_STOP = 'Budget limit reached: the “morning-brief” automation reached its daily token limit (1,200 tokens of 1,000 tokens) during this run, so Burrow stopped it.';
 
 /** The Morning Brief receipt, with `outsideEffects` per
  *  `localStorage.mockOutsideEffects` (plan completion L2): unset is an older
  *  receipt (unknown), `none` recorded nothing, `notion` a Notion page it
- *  created plus a `git push` and two shell commands Hollow can't see into. */
+ *  created plus a `git push` and two shell commands Burrow can't see into. */
 function mockWorkflowReceipt(): EvidenceReceiptWire {
   const sharedRecord = localStorage.getItem('mockRunRecord');
   if (sharedRecord) return { ...JSON.parse(sharedRecord), id: workflowReceipt.id, runId: workflowReceipt.runId, historyRunId: workflowReceipt.historyRunId, source: 'workflow', sourceId: 'morning-brief' } as EvidenceReceiptWire;
@@ -1486,10 +1486,10 @@ function mockAgentToolPath(): AgentToolPath {
   ] : [];
   return {
     entries: [
-      { dir: '/Users/you/.cargo/bin', from: 'hollow', exists: true },
-      { dir: '/Users/you/.local/bin', from: 'hollow', exists: true },
-      { dir: '/opt/homebrew/bin', from: 'hollow', exists: true },
-      { dir: '/usr/local/bin', from: 'hollow', exists: false },
+      { dir: '/Users/you/.cargo/bin', from: 'burrow', exists: true },
+      { dir: '/Users/you/.local/bin', from: 'burrow', exists: true },
+      { dir: '/opt/homebrew/bin', from: 'burrow', exists: true },
+      { dir: '/usr/local/bin', from: 'burrow', exists: false },
       ...shellDirs,
       { dir: '/usr/bin', from: 'inherited', exists: true },
       { dir: '/bin', from: 'inherited', exists: true },
@@ -1611,7 +1611,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
   if (isMockCanvasCommand(command)) return await mockCanvasCommand(command, args) as T;
   if (isMockTrackerCommand(command)) return mockTrackerCommand(command, args ?? {}) as T;
   if (isMockEventTriggersCommand(command)) return mockEventTriggersCommand(command, args ?? {}) as T;
-  // Move Hollow home (2026-11-12): fixtures and knobs in mockMoveHome.ts.
+  // Move Burrow home (2026-11-12): fixtures and knobs in mockMoveHome.ts.
   if (isMockMoveHomeCommand(command)) return mockMoveHomeCommand(command, args ?? {}) as T;
   // Settings, Context (CX17): fixture and knobs in mockContextLayers.ts.
   if (isMockContextLayersCommand(command)) return mockContextLayersCommand(command, args ?? {}) as T;
@@ -1651,9 +1651,9 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       else localStorage.removeItem('mockContentIndexOn');
       return mockContentIndexStatus(mockDirectoryState(NOW)) as T;
     }
-    case 'build_identity': return (localStorage.getItem('mockBuildIdentity') ? JSON.parse(localStorage.getItem('mockBuildIdentity')!) : { version: '0.5.3', commit: 'f1x7ure0000000000000000000000000000000000', shortCommit: 'f1x7ure', dirty: false, generatedAt: NOW, sourceFingerprint: 'mock', inputCount: 0, text: 'Hollow 0.5.3 · commit f1x7ure · built fixture · source mock…' }) as T;
+    case 'build_identity': return (localStorage.getItem('mockBuildIdentity') ? JSON.parse(localStorage.getItem('mockBuildIdentity')!) : { version: '0.5.3', commit: 'f1x7ure0000000000000000000000000000000000', shortCommit: 'f1x7ure', dirty: false, generatedAt: NOW, sourceFingerprint: 'mock', inputCount: 0, text: 'Burrow 0.5.3 · commit f1x7ure · built fixture · source mock…' }) as T;
     case 'set_directory_exclusion': {
-      // Synthetic: record the Hollow-side exclusion; matching files drop out
+      // Synthetic: record the Burrow-side exclusion; matching files drop out
       // when the inventory is read (mockDirectoryState filters them).
       const stored = JSON.parse(localStorage.getItem('mockDirectories') ?? 'null');
       const { files: _files, ...d } = mockDirectoryState(NOW);
@@ -1663,11 +1663,11 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       localStorage.setItem('mockDirectories', JSON.stringify(stored?.files ? { ...d, files: stored.files } : d));
       return mockDirectoryStatus(mockDirectoryState(NOW)) as T;
     }
-    case 'connect_hollow_home': {
+    case 'connect_burrow_home': {
       const home=String(args?.homePath??'').replace(/^~(?=\/|$)/,'/Users/you');
       if (!home.startsWith('/')) throw new Error('Use an absolute folder path');
       const projects=String(args?.existingProjects||`${home}/Projects`), vault=String(args?.existingVault||`${home}/Vault`);
-      if (args?.existingProjects && home.startsWith(`${projects}/`)) throw new Error(`The Hollow folder can't be inside the folder you're bringing in (${projects}).`);
+      if (args?.existingProjects && home.startsWith(`${projects}/`)) throw new Error(`The Burrow folder can't be inside the folder you're bringing in (${projects}).`);
       if (projects===vault || projects.startsWith(`${vault}/`) || vault.startsWith(`${projects}/`)) throw new Error('The Projects and Vault folders must not overlap');
       const c={version:1,pendingRestart:true,homePath:home,projectsPath:projects,vaultPath:vault,refreshedAt:NOW,projects:[],files:[],warnings:[]};
       localStorage.setItem('mockDirectories',JSON.stringify(c));return c as T;
@@ -1683,13 +1683,13 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       ];
       // Built-in connectors, opt-in so older specs keep their rows (mockBuiltins=1).
       const m365=localStorage.getItem('mockM365');
-      const builtin=(id:string,name:string,kind:'m365'|'plaud',ready:boolean,line:string)=>({...{id,name,description:'',transport:'builtin',command:'',args:[],url:'',serverId:'',iconUrl:'',envKeys:[],headerKeys:[],agents:['claude','codex'],chat:true,automations:false,mode:'relevant',autoApprove:true,enabled:true,origin:'hollow',updatedAt:NOW},...connectors.find((c:{id:string})=>c.id===id),builtin:{ready,kind,line}});
+      const builtin=(id:string,name:string,kind:'m365'|'plaud',ready:boolean,line:string)=>({...{id,name,description:'',transport:'builtin',command:'',args:[],url:'',serverId:'',iconUrl:'',envKeys:[],headerKeys:[],agents:['claude','codex'],chat:true,automations:false,mode:'relevant',autoApprove:true,enabled:true,origin:'burrow',updatedAt:NOW},...connectors.find((c:{id:string})=>c.id===id),builtin:{ready,kind,line}});
       const builtins=localStorage.getItem('mockBuiltins')==='1'?[
-        builtin('hollow_m365','Microsoft 365','m365',!!m365,m365?`Signed in to Microsoft as ${m365}. Works on every Claude account and in Codex.`:'Sign in to Microsoft once, here in Hollow.'),
+        builtin('burrow_m365','Microsoft 365','m365',!!m365,m365?`Signed in to Microsoft as ${m365}. Works on every Claude account and in Codex.`:'Sign in to Microsoft once, here in Burrow.'),
       ]:[];
       // The built-in Plaud (overnight S8) is opt-in too (mockPlaudBuiltin=1), so specs counting rows keep them.
-      if(localStorage.getItem('mockPlaudBuiltin')==='1')builtins.push(builtin('hollow_plaud','Plaud','plaud',localStorage.getItem('mockPlaudMcp')==='1',localStorage.getItem('mockPlaudMcp')==='1'?"Runs Plaud's MCP server on its own Plaud sign-in, on every Claude account and in Codex.":"Sign in to Plaud once, here in Hollow. Plaud's MCP server keeps its own sign-in, separate from Recordings'."));
-      const own=connectors.filter((c:{id:string})=>!c.id.startsWith('hollow_'));
+      if(localStorage.getItem('mockPlaudBuiltin')==='1')builtins.push(builtin('burrow_plaud','Plaud','plaud',localStorage.getItem('mockPlaudMcp')==='1',localStorage.getItem('mockPlaudMcp')==='1'?"Runs Plaud's MCP server on its own Plaud sign-in, on every Claude account and in Codex.":"Sign in to Plaud once, here in Burrow. Plaud's MCP server keeps its own sign-in, separate from Recordings'."));
+      const own=connectors.filter((c:{id:string})=>!c.id.startsWith('burrow_'));
       return {connectors:[...own,...builtins],discovered,problems:[],claudeaiError:null,claudeaiLogin:{email:'you@example.com',organization:'Example Team'}} as T;
     }
     case 'm365_sign_in': localStorage.setItem('mockM365','you@example.com');localStorage.removeItem('mockCalendarSignIn');return {signedIn:true,account:'you@example.com',files:!args?.calendarOnly,problem:null} as T;
@@ -1702,7 +1702,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       const input=args?.input as Record<string,any>;const all=JSON.parse(localStorage.getItem('mockConnectors')??'[]');
       if(!String(input.name??'').trim())throw new Error('Give the connector a name (up to 60 characters)');
       const id=input.id||String(input.name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-      const view={id,name:input.name,description:input.description??'',transport:input.transport,command:input.command??'',args:input.args??[],url:input.url??'',serverId:input.serverId??'',iconUrl:all.find((c:{id:string})=>c.id===id)?.iconUrl??'',envKeys:Object.keys(input.env??{}),headerKeys:Object.keys(input.headers??{}),agents:input.agents??[],chat:input.chat,automations:input.automations,mode:input.mode,autoApprove:input.autoApprove,enabled:input.enabled,origin:all.find((c:{id:string})=>c.id===id)?.origin??'hollow',updatedAt:NOW,oauth:!!input.oauth,oauthClientId:input.oauthClientId??'',oauthClientSecretSet:!!input.oauthClientId&&(input.oauthClientSecret===undefined?!!all.find((c:{id:string})=>c.id===id)?.oauthClientSecretSet:!!input.oauthClientSecret),keepClaudeai:!!input.keepClaudeai,remote:input.oauth?(all.find((c:{id:string})=>c.id===id)?.remote??{signedIn:false,problem:null}):undefined};
+      const view={id,name:input.name,description:input.description??'',transport:input.transport,command:input.command??'',args:input.args??[],url:input.url??'',serverId:input.serverId??'',iconUrl:all.find((c:{id:string})=>c.id===id)?.iconUrl??'',envKeys:Object.keys(input.env??{}),headerKeys:Object.keys(input.headers??{}),agents:input.agents??[],chat:input.chat,automations:input.automations,mode:input.mode,autoApprove:input.autoApprove,enabled:input.enabled,origin:all.find((c:{id:string})=>c.id===id)?.origin??'burrow',updatedAt:NOW,oauth:!!input.oauth,oauthClientId:input.oauthClientId??'',oauthClientSecretSet:!!input.oauthClientId&&(input.oauthClientSecret===undefined?!!all.find((c:{id:string})=>c.id===id)?.oauthClientSecretSet:!!input.oauthClientSecret),keepClaudeai:!!input.keepClaudeai,remote:input.oauth?(all.find((c:{id:string})=>c.id===id)?.remote??{signedIn:false,problem:null}):undefined};
       localStorage.setItem('mockConnectors',JSON.stringify([...all.filter((c:{id:string})=>c.id!==id),view]));return view as T;
     }
     case 'check_connectors': {
@@ -1713,11 +1713,11 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
         ?{id:c.id,state:'needsSignIn',detail:'OAuth token has been invalidated. Re-authentication is required.',...at}
         :{id:c.id,state:'connected',detail:null,...at}) as T;
     }
-    case 'connector_use_hollow_sign_in': {
+    case 'connector_use_burrow_sign_in': {
       const all=JSON.parse(localStorage.getItem('mockConnectors')??'[]');const src=all.find((c:{id:string})=>c.id===args?.id);
-      if(!src||src.transport!=='claudeAi')throw new Error("Only a claude.ai connector can move to Hollow's sign-in");
+      if(!src||src.transport!=='claudeAi')throw new Error("Only a claude.ai connector can move to Burrow's sign-in");
       const name=String(src.name).replace(/ for Claude$/i,'');const id=name.toLowerCase().replace(/[^a-z0-9]+/g,'_');
-      const view={...src,id,name,transport:'http',serverId:'',agents:['claude','codex'],origin:'hollow',oauth:true,oauthClientId:'',remote:{signedIn:false,problem:null}};
+      const view={...src,id,name,transport:'http',serverId:'',agents:['claude','codex'],origin:'burrow',oauth:true,oauthClientId:'',remote:{signedIn:false,problem:null}};
       localStorage.setItem('mockConnectors',JSON.stringify([...all,view]));return view as T;
     }
     case 'remote_connector_sign_in': case 'remote_connector_sign_out': {
@@ -1843,7 +1843,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       if (build?.state !== 'built') throw 'Build the app first';
       const log = JSON.parse(localStorage.getItem('mockBuildLog') ?? '[]'); log.push({ command, args }); localStorage.setItem('mockBuildLog', JSON.stringify(log));
       const release = { version: '0.6.100', notes: 'Brings 1 pull request since the installed build.\n#771 Name the installed release', pubDate: null, channel: mockUpdateSettings().channel, commit: build.commit ?? null, downgrade: false,
-        local: { workspaceId: String(args?.id), branch: build.branch ?? 'hollow/work', buildId: build.receipt?.buildId ?? 'build', dirty: false } };
+        local: { workspaceId: String(args?.id), branch: build.branch ?? 'burrow/work', buildId: build.receipt?.buildId ?? 'build', dirty: false } };
       localStorage.setItem('mockUpdateState', JSON.stringify({ phase: { phase: 'ready', release } }));
       saveMockUpdateSettings({ dismissedLocalBuild: null });
       return mockUpdateState() as T;
@@ -1881,7 +1881,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       if (settings.source === 'mac' && localStorage.getItem('mockMacCalendarPermission') === 'denied') return { connected: false, provider: 'mac', permission: 'denied', status: 'Calendar access is denied', fetchedAt: new Date().toISOString(), events: [], complete: false, error: null, source: 'Calendars on this Mac' } as T;
       if (localStorage.getItem('mockCalendarOff')) return { connected: false, fetchedAt: new Date().toISOString(), events: [], error: null, source: 'Microsoft 365 (not signed in)' } as T;
       // localStorage mockCalendarSignIn: Microsoft refused the stored sign-in (agenda::events_with's stored problem; overnight H6).
-      if (localStorage.getItem('mockCalendarSignIn')) return { connected: true, fetchedAt: new Date().toISOString(), events: [], complete: false, partial: null, error: 'Microsoft 365 needs signing in again in Hollow → Settings → Connectors (AADSTS50173)', source: 'Microsoft 365' } as T;
+      if (localStorage.getItem('mockCalendarSignIn')) return { connected: true, fetchedAt: new Date().toISOString(), events: [], complete: false, partial: null, error: 'Microsoft 365 needs signing in again in Burrow → Settings → Connectors (AADSTS50173)', source: 'Microsoft 365' } as T;
       const at = (dayOffset: number, h: number, m = 0) => { const d = new Date(); d.setDate(d.getDate() + dayOffset); d.setHours(h, m, 0, 0); return d.toISOString(); };
       const allDay = (dayOffset: number, days: number) => { const d = new Date(); d.setDate(d.getDate() + dayOffset); d.setHours(0, 0, 0, 0); const e = new Date(d); e.setDate(e.getDate() + days); return [d.toISOString(), e.toISOString()]; };
       const [os, oe] = allDay(2, 2);
@@ -1937,7 +1937,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
         review: {
           week, monday: at(0), sunday: at(6),
           stats: { accepted: 4, tasksDone: 9, prsMerged: 8, decisions: 2, spendUsd: 42.18 },
-          shipped: [line('Accepted “Q3 pricing sheet v2” in Atlas', 'workspaces/atlas/outputs/q3-pricing.md'), line('Done: Call Pat about the floor price', 'tasks/call-pat.md'), line('Merged example-org/hollow-code #526 (Commitments ledger)', null, 's-a'), line('Merged example-org/hollow-code #528 (Ask your vault)', null, 's-a')],
+          shipped: [line('Accepted “Q3 pricing sheet v2” in Atlas', 'workspaces/atlas/outputs/q3-pricing.md'), line('Done: Call Pat about the floor price', 'tasks/call-pat.md'), line('Merged example-org/burrow-code #526 (Commitments ledger)', null, 's-a'), line('Merged example-org/burrow-code #528 (Ask your vault)', null, 's-a')],
           inProgress: [line('Atlas: 6 runs in 3 conversations', null, 's-b')],
           slipped: [line('Send the vendor addendum (due Wed)', 'tasks/addendum.md')],
           decisions: [line('Q3 floor price is $14 a unit (Pat Smith)', 'decisions/q3-floor.md'), line('Overnight lanes run two toolchain slots', 'decisions/lanes.md')],
@@ -1947,7 +1947,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
           nextWeek: [line('Due Mon: Board pack', 'tasks/board-pack.md'), line('Due Wed: TipFlow push file reconcile', 'tasks/tipflow.md')],
           numbers: ['14 conversations active, 37 runs (2 failed)', 'Hours saved (estimate): 6.5 h from 4 accepted runs'],
           spendByDay: [3.2, 8.4, 6.1, 9.9, 7.3, 4.0, 3.28].map((usd, n) => ({ day: at(n), usd })),
-          spendByWorkspace: [{ workspace: 'hollow', title: 'hollow', usd: 24.1 }, { workspace: 'atlas', title: 'Atlas', usd: 11.6 }, { workspace: 'tipflow', title: 'TipFlow', usd: 6.48 }],
+          spendByWorkspace: [{ workspace: 'burrow', title: 'burrow', usd: 24.1 }, { workspace: 'atlas', title: 'Atlas', usd: 11.6 }, { workspace: 'tipflow', title: 'TipFlow', usd: 6.48 }],
           unpricedRuns: 0,
         },
       } as T;
@@ -2196,8 +2196,8 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     case 'prune_install_targets': return mockPruneInstallTargets(args) as T;
     case 'worktree_hygiene': return mockWorktreeHygiene() as T;
     case 'clean_worktrees': return mockCleanWorktrees(args) as T;
-    // Repo features R7b: Hollow's databases and Remove old indexes….
-    case 'hollow_databases': return mockHollowDatabases(args) as T;
+    // Repo features R7b: Burrow's databases and Remove old indexes….
+    case 'burrow_databases': return mockBurrowDatabases(args) as T;
     case 'stale_indexes': return mockStaleIndexes() as T;
     case 'remove_stale_indexes': return mockRemoveStaleIndexes(args) as T;
     case 'overnight_summary': {
@@ -2208,7 +2208,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
         night: '2026-10-09', from: '2026-10-10T00:00:00.000Z', to: '2026-10-10T12:00:00.000Z',
         ran: sample, runs: sample ? 12 : 0, conversations: sample ? 2 : 0, succeeded: sample ? 10 : 0,
         failed: sample ? [{ status: 'error', resultKind: 'error', failedChecks: 0, at: '2026-10-10T06:00:00Z', sessionKey: 'mock-lane-b', sessionTitle: 'Overnight lane B', source: 'chat' }] : [],
-        pullRequests: sample ? [{ repo: 'example-org/hollow-code', number: 451, action: 'merged', at: '2026-10-10T06:37:00Z', sessionKey: 'mock-lane-b', sessionTitle: 'Overnight lane B' }] : [],
+        pullRequests: sample ? [{ repo: 'example-org/burrow-code', number: 451, action: 'merged', at: '2026-10-10T06:37:00Z', sessionKey: 'mock-lane-b', sessionTitle: 'Overnight lane B' }] : [],
         commits: [], waiting: { total: sample ? 2 : 0, titles: [] }, report: null,
       } as T;
     }
@@ -2216,7 +2216,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       return { target: String(args?.target ?? '/mock/exports/Result.md'), sources: 2 } as T;
     }
     case 'settings_export': {
-      return { path: String(args?.path ?? '/mock/exports/hollow-settings.json'), count: 42, skipped: [] } as T;
+      return { path: String(args?.path ?? '/mock/exports/burrow-settings.json'), count: 42, skipped: [] } as T;
     }
     case 'settings_import_preview': {
       return {
@@ -2232,7 +2232,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     }
     case 'save_diagnostics': {
       const dir = String(args?.dir ?? '/mock/exports');
-      return { path: `${dir}/hollow-diagnostics-20261010-030405.zip`, bytes: 18432, entries: 6 } as T;
+      return { path: `${dir}/burrow-diagnostics-20261010-030405.zip`, bytes: 18432, entries: 6 } as T;
     }
     // CP1 turn checkpoints: none by default, as the backend answers for a chat
     // outside its own isolated worktree (`turn_checkpoints::isolation`'s text
@@ -2247,7 +2247,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     case 'chat_branch_info': return ((JSON.parse(localStorage.getItem('mockBranchInfo') ?? '{}') as Record<string, unknown>)[String(args?.key ?? '')] ?? null) as T;
     case 'restore_turn_checkpoint': {
       const ord = Number(args?.ord ?? 1);
-      return { ord, through: ord, restored: [], removed: [], branchResetTo: null, safetyRef: `refs/hollow/safety/mock-${ord}`, text: `Restored files to before turn ${ord}.` } as T;
+      return { ord, through: ord, restored: [], removed: [], branchResetTo: null, safetyRef: `refs/burrow/safety/mock-${ord}`, text: `Restored files to before turn ${ord}.` } as T;
     }
     // `mockAgentConversations` ({ [key]: AgentConversation }) answers per
     // conversation (a subagent's session view, COO rebuild L3).
@@ -2398,7 +2398,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       if (!/^https:\/\/./.test(entry.baseUrl) && !/^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?(\/|$)/.test(entry.baseUrl)) throw 'The address must start with https://, or http:// for this Mac (localhost or 127.0.0.1).';
       if (/^https?:\/\/[^/]*@/.test(entry.baseUrl)) throw "The address can't hold a user name or password (user@host).";
       if (/[?#]/.test(entry.baseUrl)) throw "The address can't have a query (?) or a fragment (#).";
-      if (entry.contextWindow < 110000 || entry.contextWindow > 10000000) throw "The context window must be between 110,000 and 10,000,000 tokens: Claude Code compacts at 100,000 tokens at the earliest, and a Hollow chat turn's first call is about 52,000.";
+      if (entry.contextWindow < 110000 || entry.contextWindow > 10000000) throw "The context window must be between 110,000 and 10,000,000 tokens: Claude Code compacts at 100,000 tokens at the earliest, and a Burrow chat turn's first call is about 52,000.";
       if (!entry.effortLevels.length) throw 'Choose at least one effort level.';
       if (args?.edit !== true && exists) throw `Another self-hosted model already uses the id "${entry.id}".`;
       if (args?.edit === true && !exists) throw `There is no self-hosted model with the id "${entry.id}" to edit.`;
@@ -2589,11 +2589,11 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     // `mockVaultNotes` (localStorage) seeds a whole vault index, e.g. a real vault's titles for a Library capture.
     // A note renamed, moved or trashed in Library (P1-18) leaves the list (`mockGoneNotes`); its new path joins it.
     case 'vault_notes_list': if ((window as unknown as { __mockDemoLibrary?: VaultItem[] }).__mockDemoLibrary) return withMovedNotes((window as unknown as { __mockDemoLibrary: VaultItem[] }).__mockDemoLibrary.filter(n => !mockGoneNotes.has(n.path)).map(n => ({ path: n.path, basename: n.path.split('/').pop()!.replace(/\.md$/, ''), title: n.title, summary: n.excerpt }))) as T;
-      if (localStorage.getItem('mockVaultNotes')) return withMovedNotes((JSON.parse(localStorage.getItem('mockVaultNotes')!) as { path: string; basename: string }[]).filter(n => !mockGoneNotes.has(n.path))) as T; return [{ path: 'projects/Hollow 3.0.md', basename: 'Hollow 3.0' }, ...[...mockWrittenNotes.keys()].filter(path => path !== 'projects/Hollow 3.0.md').map(path=>({path,basename:path.split('/').pop()!.replace(/\.md$/, '')}))].filter(n => !mockGoneNotes.has(n.path) && !n.path.startsWith('.trash/')) as T;
+      if (localStorage.getItem('mockVaultNotes')) return withMovedNotes((JSON.parse(localStorage.getItem('mockVaultNotes')!) as { path: string; basename: string }[]).filter(n => !mockGoneNotes.has(n.path))) as T; return [{ path: 'projects/Burrow 3.0.md', basename: 'Burrow 3.0' }, ...[...mockWrittenNotes.keys()].filter(path => path !== 'projects/Burrow 3.0.md').map(path=>({path,basename:path.split('/').pop()!.replace(/\.md$/, '')}))].filter(n => !mockGoneNotes.has(n.path) && !n.path.startsWith('.trash/')) as T;
     case 'vault_move_note': {
       const from = String(args?.from ?? ''), to = String(args?.to ?? '');
       if (mockWrittenNotes.has(to)) throw new Error(`destination exists: ${to}`);
-      const content = mockWrittenNotes.get(from) ?? '# Hollow 3.0\n\nFixture vault note.';
+      const content = mockWrittenNotes.get(from) ?? '# Burrow 3.0\n\nFixture vault note.';
       mockWrittenNotes.delete(from); mockMovedNotes.delete(from); mockGoneNotes.add(from);
       mockWrittenNotes.set(to, content); mockGoneNotes.delete(to); if (!to.startsWith('.trash/')) mockMovedNotes.add(to);
       return { path: to, content, mtime: NOW, size: content.length } as T;
@@ -2601,14 +2601,14 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     case 'vault_delete_note': {
       const path = String(args?.path ?? '');
       const trashed = `.trash/${Date.now()}-0-${path.split('/').pop()}`;
-      mockWrittenNotes.set(trashed, mockWrittenNotes.get(path) ?? '# Hollow 3.0\n\nFixture vault note.');
+      mockWrittenNotes.set(trashed, mockWrittenNotes.get(path) ?? '# Burrow 3.0\n\nFixture vault note.');
       mockWrittenNotes.delete(path); mockMovedNotes.delete(path); mockGoneNotes.add(path);
       return trashed as T;
     }
     case 'read_work_file':
     case 'vault_note': {
-      const notePath = String(args?.path ?? 'projects/Hollow 3.0.md');
-      const noteContent = mockWrittenNotes.get(notePath) ?? '# Hollow 3.0\n\nFixture vault note.';
+      const notePath = String(args?.path ?? 'projects/Burrow 3.0.md');
+      const noteContent = mockWrittenNotes.get(notePath) ?? '# Burrow 3.0\n\nFixture vault note.';
       return { path: notePath, content: noteContent, mtime: NOW, size: noteContent.length, revision: noteContent } as T;
     }
     case 'vault_create_note': {
@@ -2665,7 +2665,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       source: 'shared',
       sourceKind: 'user',
       plugin: null,
-      path: '/tmp/hollow/skills/release-notes/SKILL.md',
+      path: '/tmp/burrow/skills/release-notes/SKILL.md',
       description: 'Draft release notes from the run log.',
       version: null,
       writable: true,
@@ -2679,14 +2679,14 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     // NV3: a synthetic portability table (the backend's words in `skill_portability.rs`).
     case 'skill_portability_table': {
       const path = args?.path ? String(args.path) : null;
-      const rule = (id: string, channel: 'hollow' | 'native', effect: string, what: string, sentence: string, verifiedOn: string | null, status: string, unverifiedReason: string | null = null) => ({ id, channel, effect, what, sentence, verifiedOn, unverifiedReason, status });
-      const desc = rule('desc-cap-160', 'hollow', 'degraded', 'Index description cut at 160 characters', 'The turn\'s skill index cuts the description to 160 characters, so the agent sees only its start.', null, 'hollow');
+      const rule = (id: string, channel: 'burrow' | 'native', effect: string, what: string, sentence: string, verifiedOn: string | null, status: string, unverifiedReason: string | null = null) => ({ id, channel, effect, what, sentence, verifiedOn, unverifiedReason, status });
+      const desc = rule('desc-cap-160', 'burrow', 'degraded', 'Index description cut at 160 characters', 'The turn\'s skill index cuts the description to 160 characters, so the agent sees only its start.', null, 'burrow');
       const native = (id: string, what: string) => rule(id, 'native', 'unknown', what, 'Not verified for this version.', null, 'unverified', 'fixture: not verified');
       const agents = [['claude', 'Claude', '2.1.325', null], ['codex', 'Codex', '0.169.0', null], ['grok', 'Grok', '1.0.79', '1.0.46'], ['antigravity', 'Antigravity', '1.5.9', '1.2.15']] as const;
       return {
         skill: path ? 'release-notes' : null,
         agents: agents.map(([agent, label, installed, checked]) => {
-          const rules = [desc, ...(checked ? [rule('inline-8k-own-tools', 'hollow', 'degraded', 'Over 8 KB: opened by path', 'Over 8 KB the skill\'s text does not go inline; this agent has no read_skill and opens it by path.', checked, 'notVerifiedOnThisVersion')] : []), native(`native-${agent}`, `${label}\'s own loader`)];
+          const rules = [desc, ...(checked ? [rule('inline-8k-own-tools', 'burrow', 'degraded', 'Over 8 KB: opened by path', 'Over 8 KB the skill\'s text does not go inline; this agent has no read_skill and opens it by path.', checked, 'notVerifiedOnThisVersion')] : []), native(`native-${agent}`, `${label}\'s own loader`)];
           const long = path?.includes('long');
           return { agent, label, installed, rules, stale: !!checked, summary: path ? (long ? 'degraded' : 'loads') : null,
             findings: path ? [...(long ? [desc] : []), native(`native-${agent}`, '')].map(r => ({ rule: r.id, channel: r.channel, effect: r.effect, sentence: r.sentence, verifiedOn: r.verifiedOn, status: r.status })) : [] };
@@ -2699,7 +2699,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       const name = String(args?.name ?? '');
       const existing = mockCreatedSkills.findIndex(s => s.name === name);
       if (args?.createOnly !== false && (existing >= 0 || ['release-notes','humanizer'].includes(name))) throw new Error(`SKILL_EXISTS: /${name} already exists`);
-      const skill = { name, source: 'shared', sourceKind: 'user', plugin: null, path: `/tmp/hollow/skills/${name}/SKILL.md`, description: String(args?.description ?? ''), version: null, writable: true } as Skill;
+      const skill = { name, source: 'shared', sourceKind: 'user', plugin: null, path: `/tmp/burrow/skills/${name}/SKILL.md`, description: String(args?.description ?? ''), version: null, writable: true } as Skill;
       if (existing >= 0) mockCreatedSkills[existing] = skill;
       else mockCreatedSkills.push(skill);
       mockSkillFiles.set(skill.path, `---\nname: ${name}\ndescription: ${skill.description || name}\n---\n\n${String(args?.body ?? '').trimEnd()}\n`);
@@ -2730,7 +2730,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
         hasScripts: true,
         skipped: ['__MACOSX/pdf-tools/._SKILL.md'],
         folder: name,
-        existing: clash ? `/tmp/hollow/skills/${name}/SKILL.md` : null,
+        existing: clash ? `/tmp/burrow/skills/${name}/SKILL.md` : null,
         canReplace: clash,
         keepBothName: `${name}-2`,
       } as T;
@@ -2741,7 +2741,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       const installed = keep ? `${name}-2` : name;
       localStorage.setItem('mockSkillImportCommitted', JSON.stringify(args ?? {}));
       return {
-        skill: { name: installed, source: 'shared', sourceKind: 'user', plugin: null, path: `/tmp/hollow/skills/${installed}/SKILL.md`, description: 'Read and fill PDF forms.', version: null, writable: true },
+        skill: { name: installed, source: 'shared', sourceKind: 'user', plugin: null, path: `/tmp/burrow/skills/${installed}/SKILL.md`, description: 'Read and fill PDF forms.', version: null, writable: true },
         files: 3,
         hasScripts: true,
         replaced: args?.onClash === 'replace',
@@ -2750,7 +2750,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     }
     case 'discard_skill_import': return undefined as T;
     // Repo ideas 10-27 #2: release-notes has an import record (from a git
-    // checkout) with one file changed outside Hollow; every other shared
+    // checkout) with one file changed outside Burrow; every other shared
     // skill has none. `mockSkillUpdateError` makes Check for update refuse.
     case 'skill_provenance': case 'set_skill_note': {
       const name = String(args?.name ?? '');
@@ -2774,7 +2774,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
         token: 'fedcba9876543210fedcba9876543210', name, description: 'Draft release notes from the run log.',
         files: [{ path: 'SKILL.md', size: 900, script: false }, { path: 'scripts/draft.py', size: 1400, script: true }, { path: 'templates/notes.md', size: 300, script: false }],
         totalBytes: 2600, hasScripts: true, skipped: [], folder: null,
-        existing: `/tmp/hollow/skills/${name}/SKILL.md`, canReplace: true, keepBothName: `${name}-2`,
+        existing: `/tmp/burrow/skills/${name}/SKILL.md`, canReplace: true, keepBothName: `${name}-2`,
         update: {
           changes: { added: ['templates/notes.md'], removed: [], modified: ['scripts/draft.py'] }, scriptsChanged: ['scripts/draft.py'],
           diffs: [
@@ -2849,7 +2849,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       const refused = JSON.parse(localStorage.getItem('mockRefusedWorkflows') ?? '[]') as string[];
       // Tauri rejects invokes with plain strings, so the mock throws one too.
       if (refused.includes(slug)) {
-        throw `${WORKFLOW_REVIEW_REFUSAL_PREFIX} “${slug}” was changed outside Hollow's automation editor (Permission mode: acceptEdits → bypassPermissions). It will not run until you approve the change in Automations → Permission changes.`;
+        throw `${WORKFLOW_REVIEW_REFUSAL_PREFIX} “${slug}” was changed outside Burrow's automation editor (Permission mode: acceptEdits → bypassPermissions). It will not run until you approve the change in Automations → Permission changes.`;
       }
       // Paperclip PR 22: `localStorage.mockCancelledWorkflowRun = '1'` makes
       // Run now come back stopped, as a run the user cancelled mid-flight does;
@@ -2879,8 +2879,8 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     case 'backup_health': return {
       status: args?.managedElsewhere ? 'protected' : 'partial',
       summary: args?.managedElsewhere
-        ? 'At least one explicit backup signal is present. Hollow has not run or verified a restore.'
-        : 'A possible backup signal exists, but Hollow cannot treat it as proof of protection.',
+        ? 'At least one explicit backup signal is present. Burrow has not run or verified a restore.'
+        : 'A possible backup signal exists, but Burrow cannot treat it as proof of protection.',
       signals: [
         { id: 'cloud-path', label: 'Cloud-synced location', state: 'partial', detail: 'The vault is under a OneDrive-looking path; sync success is not verified.' },
         { id: 'git', label: 'Git remote', state: 'missing', detail: 'No enclosing repository with a configured remote was found.' },
@@ -2996,7 +2996,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       });
       return { ...item } as T;
     }
-    case 'codex_helper_status': return { status: 'verified', version: 'codex-cli 0.153.4', verifiedVersions: ['codex-cli 0.146.0', 'codex-cli 0.153.4'], served: 'probed', message: 'Codex helpers run tool-free on codex-cli 0.153.4, a version Hollow verified with its local check.' } as T;
+    case 'codex_helper_status': return { status: 'verified', version: 'codex-cli 0.153.4', verifiedVersions: ['codex-cli 0.146.0', 'codex-cli 0.153.4'], served: 'probed', message: 'Codex helpers run tool-free on codex-cli 0.153.4, a version Burrow verified with its local check.' } as T;
     // Reads that had no fixture, so browser preview threw on them (overnight
     // S5): empty answers, so each surface shows its empty state.
     case 'records_decisions': return JSON.parse(localStorage.getItem('mockDecisionRecords') ?? '[]') as T;
@@ -3059,7 +3059,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     case 'dictation_status':
     case 'dictation_authorize':
       return (localStorage.getItem('mockDictationOff')
-        ? { state: 'unavailable', locale: 'en-US', reason: 'On-device recognition isn’t available for en-US on this Mac, so dictation is off. Hollow never sends your voice to a network service.' }
+        ? { state: 'unavailable', locale: 'en-US', reason: 'On-device recognition isn’t available for en-US on this Mac, so dictation is off. Burrow never sends your voice to a network service.' }
         : { state: 'ready', locale: 'en-US', reason: null }) as T;
     case 'dictation_start': return Date.now() as T;
     case 'dictation_stop': return null as T;
@@ -3174,7 +3174,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     // Overnight N1: the runner's state; `mockRunnerStatus` overrides it.
     case 'runner_status': return mockRunnerStatus(!!args?.fresh) as T;
     // Remote runners 2 (2026-11-03): name or turn off the runner, check a
-    // typed host, record this Hollow as owner (`mockRunnerOwner`).
+    // typed host, record this Burrow as owner (`mockRunnerOwner`).
     case 'runner_set': {
       const host = typeof args?.host === 'string' && args.host.trim() ? args.host.trim() : null;
       if (host) localStorage.setItem('mockRemoteRunner', host); else localStorage.removeItem('mockRemoteRunner');
@@ -3265,10 +3265,10 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     case 'computer_stop_all': return 0 as T;
     case 'computer_doctor': return [
       { id: 'switch', label: 'Computer control', state: 'ok', line: 'On.', fix: null },
-      { id: 'broker', label: 'Hollow’s desktop link', state: 'ok', line: 'Listening.', fix: null },
-      { id: 'pin', label: 'Cua Driver', state: 'fail', line: 'Not set up: no pinned version.', fix: 'Hollow never installs the Driver itself. Put computer-engine.json in Hollow’s support folder.' },
+      { id: 'broker', label: 'Burrow’s desktop link', state: 'ok', line: 'Listening.', fix: null },
+      { id: 'pin', label: 'Cua Driver', state: 'fail', line: 'Not set up: no pinned version.', fix: 'Burrow never installs the Driver itself. Put computer-engine.json in Burrow’s support folder.' },
       { id: 'space', label: 'Free disk space', state: 'ok', line: '120 GB free.', fix: null },
-      { id: 'driver-permissions', label: 'Driver permissions', state: 'unknown', line: 'Not checked: Hollow can read what the Driver was granted only once it runs.', fix: 'In System Settings, Privacy and Security, give CuaDriver Accessibility and Screen Recording.' },
+      { id: 'driver-permissions', label: 'Driver permissions', state: 'unknown', line: 'Not checked: Burrow can read what the Driver was granted only once it runs.', fix: 'In System Settings, Privacy and Security, give CuaDriver Accessibility and Screen Recording.' },
     ] as T;
     case 'computer_chat_state': return mockComputerChat() as T;
     case 'computer_chat_frame': return (mockComputerChat().frameId == null ? null : MOCK_FRAME) as T;
@@ -3277,7 +3277,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     case 'host_scope_agent_denied': return mockAgentDenied as T;
     case 'host_scope_remove_agent_deny': mockAgentDenied = mockAgentDenied.filter(e => e.pattern !== String(args?.pattern)); return mockAgentDenied as T;
     case 'computer_set_app_allowed': mockDeniedAllowed[String(args?.label)] = args?.allowed === true; return mockDeniedApps() as T;
-    case 'agent_descriptors': return ['claude', 'codex', 'antigravity', 'grok'].map(id => ({ id, label: id === 'claude' ? 'Claude' : id === 'codex' ? 'Codex' : id === 'grok' ? 'Grok' : 'Antigravity', available: id !== 'antigravity', capabilities: { reportsContext: true, modelSelection: true, sessionResume: id !== 'antigravity', toolRestrictions: id === 'claude', ownedMcp: id === 'claude' || id === 'codex', structuredOutput: id !== 'antigravity', steer: id === 'claude' || id === 'codex', interrupt: true, fork: false, rollback: false, queue: true, pendingSurvivesRestart: true, unsupportedReasons: { ...(id === 'claude' || id === 'codex' ? {} : { steer: `${(id === 'claude' ? 'Claude' : id === 'codex' ? 'Codex' : id === 'grok' ? 'Grok' : 'Antigravity')} can't take a message mid-turn. Queue it for after, or Stop and send restarts it with your message.` }), fork: `Hollow can't branch a ${(id === 'claude' ? 'Claude' : id === 'codex' ? 'Codex' : id === 'grok' ? 'Grok' : 'Antigravity')} conversation yet: the adapter doesn't wire a session fork.`, rollback: `Hollow can't rewind a ${(id === 'claude' ? 'Claude' : id === 'codex' ? 'Codex' : id === 'grok' ? 'Grok' : 'Antigravity')} conversation yet: the adapter doesn't wire a session rollback.` }, effortLevels: ['low', 'medium', 'high', 'xhigh', 'max'], unavailableModes: {} } })) as T;
+    case 'agent_descriptors': return ['claude', 'codex', 'antigravity', 'grok'].map(id => ({ id, label: id === 'claude' ? 'Claude' : id === 'codex' ? 'Codex' : id === 'grok' ? 'Grok' : 'Antigravity', available: id !== 'antigravity', capabilities: { reportsContext: true, modelSelection: true, sessionResume: id !== 'antigravity', toolRestrictions: id === 'claude', ownedMcp: id === 'claude' || id === 'codex', structuredOutput: id !== 'antigravity', steer: id === 'claude' || id === 'codex', interrupt: true, fork: false, rollback: false, queue: true, pendingSurvivesRestart: true, unsupportedReasons: { ...(id === 'claude' || id === 'codex' ? {} : { steer: `${(id === 'claude' ? 'Claude' : id === 'codex' ? 'Codex' : id === 'grok' ? 'Grok' : 'Antigravity')} can't take a message mid-turn. Queue it for after, or Stop and send restarts it with your message.` }), fork: `Burrow can't branch a ${(id === 'claude' ? 'Claude' : id === 'codex' ? 'Codex' : id === 'grok' ? 'Grok' : 'Antigravity')} conversation yet: the adapter doesn't wire a session fork.`, rollback: `Burrow can't rewind a ${(id === 'claude' ? 'Claude' : id === 'codex' ? 'Codex' : id === 'grok' ? 'Grok' : 'Antigravity')} conversation yet: the adapter doesn't wire a session rollback.` }, effortLevels: ['low', 'medium', 'high', 'xhigh', 'max'], unavailableModes: {} } })) as T;
     case 'agent_available': return ['claude', 'codex'] as T;
     // A chat's file link takes the first place that holds the file
     // (2026-11-04). Every absolute path exists here, as its preview read
@@ -3562,7 +3562,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       const stem = (ext ? name.slice(0, dot) : name).replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^[.-]+|[.-]+$/g, '').slice(0, 48) || 'file';
       return `/mock/vault/.hollow-attachments/${stem}-1${ext}` as T;
     }
-    // Hollow's own Plaud sign-in (Recordings) follows `mockPlaudOff`, as Recordings' list does (P1-20).
+    // Burrow's own Plaud sign-in (Recordings) follows `mockPlaudOff`, as Recordings' list does (P1-20).
     case 'plaud_connected':
     case 'plaud_ping': return !localStorage.getItem('mockPlaudOff') as T;
     case 'plaud_logout': localStorage.setItem('mockPlaudOff', '1'); return undefined as T;
@@ -3586,7 +3586,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       const name = String(args?.name ?? 'New Theme');
       const source = String(args?.content ?? '');
       const pick = (key: string, fallback: string) => source.match(new RegExp(`^${key}\\s*=?\\s*"?(#[0-9a-fA-F]{3,8})`, 'm'))?.[1] ?? fallback;
-      const saved = { name, path: `/tmp/hollow/themes/${name}.theme`, source, isDark: /^is_dark\s*=?\s*(true|yes)/m.test(source), accent: pick('accent', '#c8761a'), foreground: pick('foreground', '#1c1408'), background: pick('background', '#f4ecd8'), cursor: null, selectionForeground: null, selectionBackground: null, colors: [], success: null, warning: null, error: null };
+      const saved = { name, path: `/tmp/burrow/themes/${name}.theme`, source, isDark: /^is_dark\s*=?\s*(true|yes)/m.test(source), accent: pick('accent', '#c8761a'), foreground: pick('foreground', '#1c1408'), background: pick('background', '#f4ecd8'), cursor: null, selectionForeground: null, selectionBackground: null, colors: [], success: null, warning: null, error: null };
       localStorage.setItem('mockCustomThemes', JSON.stringify([...themes.filter(t => t.name !== name), saved]));
       return saved as T;
     }
@@ -3595,7 +3595,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       localStorage.setItem('mockCustomThemes', JSON.stringify(themes.filter(t => t.name !== args?.name)));
       return undefined as T;
     }
-    case 'themes_dir_path': return '/tmp/hollow/themes' as T;
+    case 'themes_dir_path': return '/tmp/burrow/themes' as T;
     case 'mark_all_notifications_read': {
       const n = notifications.filter(row => !row.read).length;
       for (const row of notifications) row.read = true;
@@ -3770,7 +3770,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       return mockPhoneAccess(command, args) as T;
     case 'phone_push_test':
       return mockPhonePushTest() as T;
-    // Keep Hollow running with the lid closed (2026-11-05): off, on power,
+    // Keep Burrow running with the lid closed (2026-11-05): off, on power,
     // following the iPhone app's mock (`mockPhoneLid.ts`).
     case 'phone_lid_status':
     case 'phone_lid_set':
@@ -3801,7 +3801,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
         seededAt: '2026-10-13T03:30:00Z',
         error: null,
         workspaces: [
-          { id: 'local-hollow', title: 'hollow', status: 'active', work: false, personal: true },
+          { id: 'local-burrow', title: 'burrow', status: 'active', work: false, personal: true },
           { id: 'jbmine-1', title: 'jbmine', status: 'active', work: false, personal: false },
           { id: 'notion-34db', title: 'Claims AI System', status: 'Idea', work: true, personal: false },
         ],
@@ -3899,7 +3899,7 @@ function mockOwner(state: string): import('./types').RunnerOwner {
   const others = Number(localStorage.getItem('mockRunnerOtherKeys') ?? 0);
   const warnings: string[] = [];
   if (others) warnings.push(`${others} other SSH key${others === 1 ? '' : 's'} can log in as its runner account (~/.ssh/authorized_keys there): whoever holds ${others === 1 ? 'it' : 'one'} can run as that account and read what runs there, your turns' files and credentials included. Remove any you don't recognise.`);
-  if (state === 'other') warnings.push("Another Hollow recorded itself as this runner's owner (2026-10-01). A runner should serve one person: if that wasn't you from another Mac, stop using it here and check who can log in there.");
+  if (state === 'other') warnings.push("Another Burrow recorded itself as this runner's owner (2026-10-01). A runner should serve one person: if that wasn't you from another Mac, stop using it here and check who can log in there.");
   return { state: state === 'you' || state === 'other' ? state : 'none', recordedAt: state === 'none' ? null : '2026-11-03T19:00:00Z', keys: 1 + others, otherKeys: others, keyChanged: false, warnings };
 }
 
@@ -3915,12 +3915,12 @@ function mockSetupState(id: string, done: boolean): import('./runnerSetup').Runn
 function mockSetupPlan(given: import('./runnerSetup').RunnerSetupParams | undefined): import('./runnerSetup').RunnerSetupPlan {
   const g = given ?? ({} as import('./runnerSetup').RunnerSetupParams);
   const cloud = g.path === 'cloud';
-  const alias = g.alias || (cloud ? 'hollow-gcp' : localStorage.getItem('mockRemoteRunner') || 'hollow-runner');
+  const alias = g.alias || (cloud ? 'burrow-gcp' : localStorage.getItem('mockRemoteRunner') || 'burrow-runner');
   const params = {
-    path: cloud ? 'cloud' as const : 'mac' as const, admin: g.admin ?? '', alias, account: g.account || 'hollowworker', keyFile: g.keyFile || `~/.ssh/id_ed25519_${alias}`,
+    path: cloud ? 'cloud' as const : 'mac' as const, admin: g.admin ?? '', alias, account: g.account || 'burrowworker', keyFile: g.keyFile || `~/.ssh/id_ed25519_${alias}`,
     hostName: g.hostName || (g.admin?.includes('@') ? g.admin.split('@')[1] : ''), project: g.project ?? '', zone: g.zone || 'us-central1-a',
     machineType: g.machineType || 'e2-standard-8', diskGb: g.diskGb || 200, idleMinutes: g.idleMinutes || 30, hoursPerMonth: g.hoursPerMonth || 160,
-    billingAccount: g.billingAccount ?? '', budgetUsd: g.budgetUsd || 100, instance: g.instance || 'hollow-runner', serviceAccount: g.serviceAccount || 'hollow-runner',
+    billingAccount: g.billingAccount ?? '', budgetUsd: g.budgetUsd || 100, instance: g.instance || 'burrow-runner', serviceAccount: g.serviceAccount || 'burrow-runner',
   };
   const types = [
     { id: 'e2-standard-4', label: '4 vCPU, 16 GB', hourlyUsd: 0.134012, arm: false },
@@ -3936,9 +3936,9 @@ function mockSetupPlan(given: import('./runnerSetup').RunnerSetupParams | undefi
   const cmd = (on: import('./runnerSetup').RunnerSetupOn, who: string, shown: string, sudo = false) => ({ on, who, shown, sudo });
   const step = (id: string, title: string, why: string, changes: string[], confirm: string | null, check: import('./runnerSetup').RunnerSetupCmd[], apply: import('./runnerSetup').RunnerSetupCmd[]) =>
     ({ id, title, why, changes, confirm, check, apply, byHand: [] as import('./runnerSetup').RunnerSetupCmd[], byHandNote: null });
-  const use = step('use', 'Use it', `Hollow checks ${alias}, records itself as its owner, sends one test call there through hollow-slot --on ${alias}, and only then names it as this Mac's runner.`, ['names this Mac\'s runner'], null,
-    [cmd('hollow', 'Hollow', 'Hollow reads ~/.config/hollow/slot-remote: which runner this Mac uses.')],
-    [cmd('local', 'this Mac', `hollow-slot --on ${alias} sh -c 'uname -sm; node --version; cargo --version'`), cmd('hollow', 'Hollow', `Hollow writes ${alias} on its own line in ~/.config/hollow/slot-remote.`)]);
+  const use = step('use', 'Use it', `Burrow checks ${alias}, records itself as its owner, sends one test call there through burrow-slot --on ${alias}, and only then names it as this Mac's runner.`, ['names this Mac\'s runner'], null,
+    [cmd('burrow', 'Burrow', 'Burrow reads ~/.config/burrow/slot-remote: which runner this Mac uses.')],
+    [cmd('local', 'this Mac', `burrow-slot --on ${alias} sh -c 'uname -sm; node --version; cargo --version'`), cmd('burrow', 'Burrow', `Burrow writes ${alias} on its own line in ~/.config/burrow/slot-remote.`)]);
   const steps = cloud ? [
     step('gcloud', 'Google Cloud sign-in', `Setup runs gcloud on this Mac as you, in project ${params.project || 'your-project'}.`, [], null, [cmd('gcloud', 'gcloud on this Mac', "gcloud config list account '--format=value(core.account)'")], []),
     step('cloud', 'The machine', `A Debian 12 VM, ${params.machineType}, with no public address, reached only through IAP.`, ['creates a VM (billed)', 'creates a budget alert'], 'This creates the VM.',
@@ -3976,7 +3976,7 @@ function mockRunnerStatus(fresh: boolean): import('./types').RunnerStatus {
   const host = localStorage.getItem('mockRemoteRunner');
   const none = { host, state: 'none' as const, checkedAt: null, millis: null, message: null, machine: null, preflight: null, running: null, gateRunning: false, lastGate: null, owner: null };
   if (!host) return none;
-  // Smart routing 3: hollow-slot's latest decisions and the runner's tools.
+  // Smart routing 3: burrow-slot's latest decisions and the runner's tools.
   const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
   const routing: import('./types').RouteStatus = {
     decisions: [

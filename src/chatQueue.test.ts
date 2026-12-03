@@ -119,7 +119,7 @@ describe('Working, not Queued (2026-11-16)', () => {
 
   it('only a named limit, memory or another run puts it in Queued', () => {
     expect(turnStanding({ queueId: 7, started: false, waitingFor: 'memory' })).toBe('queued');
-    expect(turnStanding({ queueId: 7, started: false, waitingFor: 'a free chat slot: Hollow is at its limit of 10 chats at once (Settings → Chat → Chats at once)' })).toBe('queued');
+    expect(turnStanding({ queueId: 7, started: false, waitingFor: 'a free chat slot: Burrow is at its limit of 10 chats at once (Settings → Chat → Chats at once)' })).toBe('queued');
     expect(turnStanding({ queueId: 7, started: false, waitingFor: "a free chat slot: this workspace is at its limit of 5 chats at once" })).toBe('queued');
     expect(turnStanding({ queueId: 7, started: false, waitingFor: 'a free subagent slot: this chat is at its limit of 6 subagents at once' })).toBe('queued');
     // Once it runs the reason no longer applies.
@@ -132,9 +132,9 @@ describe('Working, not Queued (2026-11-16)', () => {
     const [action] = planQueuedChatRows([claimed], { ...idle, local: { ...queued(), adopted: false }, busy: true });
     expect(action).toMatchObject({ kind: 'update', waitingFor: null, started: false });
     // A queued row held by the 10-chat limit still carries its reason.
-    const held = row({ waitingReason: 'a free chat slot: Hollow is at its limit of 10 chats at once' });
+    const held = row({ waitingReason: 'a free chat slot: Burrow is at its limit of 10 chats at once' });
     const [update] = planQueuedChatRows([held], { ...idle, local: { ...queued(), adopted: false }, busy: true });
-    expect(update).toMatchObject({ kind: 'update', waitingFor: 'a free chat slot: Hollow is at its limit of 10 chats at once' });
+    expect(update).toMatchObject({ kind: 'update', waitingFor: 'a free chat slot: Burrow is at its limit of 10 chats at once' });
   });
 });
 
@@ -158,8 +158,8 @@ describe('queued-turn copy and drafts', () => {
   });
 
   it('a failure before start says it was not sent, once, without a doubled stop', () => {
-    expect(queuedFailureNotice('Hollow is busy: a stale run holds the vault; restart Hollow.'))
-      .toBe('Your queued message was not sent: Hollow is busy: a stale run holds the vault; restart Hollow. It is back in the composer.');
+    expect(queuedFailureNotice('Burrow is busy: a stale run holds the vault; restart Burrow.'))
+      .toBe('Your queued message was not sent: Burrow is busy: a stale run holds the vault; restart Burrow. It is back in the composer.');
     expect(queuedFailureNotice('  ')).toBe('Your queued message was not sent. It is back in the composer.');
     // A box that already held other text keeps it, and the notice says no more (2026-10-15).
     expect(queuedFailureNotice('busy', false)).toBe('Your queued message was not sent: busy.');

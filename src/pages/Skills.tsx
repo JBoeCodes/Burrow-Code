@@ -127,7 +127,7 @@ export function SkillsView(props: { headerActions?: JSX.Element }) {
     if (!s.writable) return;
     const ok = await showConfirm({
       title: `Delete user skill "${s.name}"?`,
-      body: 'Removes this writable skill from Hollow’s local skill library.',
+      body: 'Removes this writable skill from Burrow’s local skill library.',
       confirmLabel: 'Delete',
       danger: true,
     });
@@ -394,8 +394,8 @@ export function SkillsView(props: { headerActions?: JSX.Element }) {
           <Show when={creating()}>
             <div class="skill-form">
               <h2>{editing() ? 'Edit skill' : 'New skill'}</h2>
-              <Show when={editing()} fallback={<p class="work-muted">Saved to Hollow’s shared skill library (~/.agents/skills). No agent loads it by itself: a chat lists it to the agent when a request fits, and the skill’s Use in button asks the agent to read it.</p>}>
-                <p class="work-muted">Saves over this skill’s SKILL.md in Hollow’s shared skill library (~/.agents/skills). Its name stays; its other files are left alone.</p>
+              <Show when={editing()} fallback={<p class="work-muted">Saved to Burrow’s shared skill library (~/.agents/skills). No agent loads it by itself: a chat lists it to the agent when a request fits, and the skill’s Use in button asks the agent to read it.</p>}>
+                <p class="work-muted">Saves over this skill’s SKILL.md in Burrow’s shared skill library (~/.agents/skills). Its name stays; its other files are left alone.</p>
                 <Show when={extraHeader().length}><p class="skill-form-note" role="note">
                   <Show when={extraHeader().length}>Saving keeps only the name and description in this skill’s header, so {extraHeader().join(', ')} will go. </Show>
                 </p></Show>
@@ -421,7 +421,7 @@ export function SkillsView(props: { headerActions?: JSX.Element }) {
             <div class="skills-intro">
               <Icon name="zap" size={22} />
               <h2>Reusable instructions for your agents.</h2>
-              <p>Choose a skill to see what it does, who owns each copy and which agents can use it. Hollow doesn’t load skills into agents: a chat lists the shared skills that fit its request, which the agent reads whole when it needs one, and a skill’s Use in button asks the agent to read the one you choose (its text goes with the message when it is small). A provider’s own runtime may also load the skills installed for it.</p>
+              <p>Choose a skill to see what it does, who owns each copy and which agents can use it. Burrow doesn’t load skills into agents: a chat lists the shared skills that fit its request, which the agent reads whole when it needs one, and a skill’s Use in button asks the agent to read the one you choose (its text goes with the message when it is small). A provider’s own runtime may also load the skills installed for it.</p>
             </div>
           </Show>
         </section>
@@ -449,7 +449,7 @@ function SkillImportPanel(props: {
       <h2>{props.preview?.update ? 'Update skill' : 'Import skill'}</h2>
       <Show when={props.preview} fallback={
         <>
-          <p class="work-muted">Installs a .skill export, a .zip, a skill folder or a SKILL.md into Hollow’s shared skill library (~/.agents/skills), like New skill. You see what’s inside before anything is installed.</p>
+          <p class="work-muted">Installs a .skill export, a .zip, a skill folder or a SKILL.md into Burrow’s shared skill library (~/.agents/skills), like New skill. You see what’s inside before anything is installed.</p>
           <div class="skill-drop" aria-busy={props.busy ? 'true' : 'false'}>
             <Icon name="upload" size={22} />
             <p><strong>Drop a skill anywhere on this page</strong></p>
@@ -509,7 +509,7 @@ function SkillImportPanel(props: {
               <fieldset class="skill-import-clash">
                 <legend>A shared skill named {p().name} already exists.</legend>
                 <label><input type="radio" name="skill-import-clash" checked={props.clash === 'replace'} disabled={!p().canReplace} onChange={() => props.onClash('replace')} /> Replace it
-                  <small>{p().canReplace ? 'Its folder is swapped for this one; its old files go.' : 'It is a link, so Hollow won’t replace it.'}</small></label>
+                  <small>{p().canReplace ? 'Its folder is swapped for this one; its old files go.' : 'It is a link, so Burrow won’t replace it.'}</small></label>
                 <label><input type="radio" name="skill-import-clash" checked={props.clash === 'keep-both'} onChange={() => props.onClash('keep-both')} /> Keep both
                   <small>Installs this one as {p().keepBothName}.</small></label>
               </fieldset>
@@ -584,7 +584,7 @@ function SkillDetail(props: {
           </li>
         }</For>
       </ol>
-      {/* Only a copy Hollow manages (its folder is its name, not a link):
+      {/* Only a copy Burrow manages (its folder is its name, not a link):
           the record, update and note go by name (review of #1050). */}
       <Show when={current().source === 'shared' && current().writable}><SkillSource skill={current()} onCheckUpdate={props.onCheckUpdate} /></Show>
       <Show when={props.readError}>{e => <ErrorText class="skill-import-error skill-read-error" text={`Couldn’t read this skill: ${e()}`} />}</Show>
@@ -627,7 +627,7 @@ function SkillPortability(props: { path: string; rev: string }) {
               <th scope="row">{row.label}</th>
               <td><span class="skills-badge skill-portability-effect" data-effect={row.summary ?? 'unknown'}>{row.summary ? effectLabel(row.summary) : 'Not assessed'}</span></td>
               <td>
-                <For each={findingsOf(row, 'hollow')} fallback={<span class="work-muted">Nothing cut.</span>}>{f => <span class="skill-portability-note"><code>{f.rule}</code> {f.sentence}</span>}</For>
+                <For each={findingsOf(row, 'burrow')} fallback={<span class="work-muted">Nothing cut.</span>}>{f => <span class="skill-portability-note"><code>{f.rule}</code> {f.sentence}</span>}</For>
                 <For each={findingsOf(row, 'native')}>{f => <span class="skill-portability-note work-muted"><code>{f.rule}</code> {effectLabel(f.effect)}: {f.sentence}</span>}</For>
               </td>
               <td>
@@ -643,7 +643,7 @@ function SkillPortability(props: { path: string; rev: string }) {
             <h4>{row.label}</h4>
             <ul>
               <For each={rulesInOrder(row)}>{r => <li title={r.unverifiedReason ?? undefined}>
-                <code>{r.id}</code> {r.what} · {effectLabel(r.effect)} when it applies · {r.channel === 'hollow' ? 'Hollow’s delivery' : 'the CLI’s own loader'} · {statusTag(r.status, r.verifiedOn)}
+                <code>{r.id}</code> {r.what} · {effectLabel(r.effect)} when it applies · {r.channel === 'burrow' ? 'Burrow’s delivery' : 'the CLI’s own loader'} · {statusTag(r.status, r.verifiedOn)}
                 <Show when={r.unverifiedReason}>{why => <small class="skill-lint-fix">Why not verified: {why()}</small>}</Show>
               </li>}</For>
             </ul>
@@ -668,9 +668,9 @@ function sourceWords(r: NonNullable<SkillProvenance['record']>): string {
 
 const changeCount = (c: SkillFileChanges) => c.added.length + c.removed.length + c.modified.length;
 
-/** Repo ideas 10-27 #2: a shared skill's Source (Hollow's import record in
- *  its app data, or "Not imported by Hollow", never a warning), what changed
- *  outside Hollow since, Check for update… (Import's card, nothing replaced
+/** Repo ideas 10-27 #2: a shared skill's Source (Burrow's import record in
+ *  its app data, or "Not imported by Burrow", never a warning), what changed
+ *  outside Burrow since, Check for update… (Import's card, nothing replaced
  *  before its Install) and its local note. */
 function SkillSource(props: { skill: Skill; onCheckUpdate: (name: string) => void }) {
   const [view, { mutate }] = createResource(() => [props.skill.name, provenanceTick()] as const, ([name]) => api.skillProvenance(name));
@@ -700,11 +700,11 @@ function SkillSource(props: { skill: Skill; onCheckUpdate: (name: string) => voi
     <section class="skill-source" aria-label="Source">
       <h3 class="skill-subhead">Source</h3>
       <Show when={record()} fallback={<p class="work-muted">{view.error ? `Couldn’t read this skill’s import record: ${errMsg(view.error)}` : 'Reading the import record…'}</p>}>{v => <>
-        <Show when={v().record} fallback={<p class="work-muted skill-source-none">Not imported by Hollow</p>}>{r => <>
+        <Show when={v().record} fallback={<p class="work-muted skill-source-none">Not imported by Burrow</p>}>{r => <>
           <p class="skill-source-from">Imported {new Date(r().importedAt).toLocaleDateString()} from <span title={r().origin?.url ?? (r().from.kind === 'path' ? (r().from as { path: string }).path : undefined)}>{sourceWords(r())}</span></p>
           <Show when={v().changed && changeCount(v().changed!) > 0 ? v().changed : null}>{c => (
             <details class="skill-source-changed">
-              <summary><strong>Changed outside Hollow</strong>: {changeCount(c())} file{changeCount(c()) === 1 ? '' : 's'} since the import</summary>
+              <summary><strong>Changed outside Burrow</strong>: {changeCount(c())} file{changeCount(c()) === 1 ? '' : 's'} since the import</summary>
               <ul><For each={[...c().modified.map(f => ['changed', f]), ...c().added.map(f => ['added', f]), ...c().removed.map(f => ['removed', f])].slice(0, 20)}>{([kind, f]) => <li><span class="skills-badge">{kind}</span> {f}</li>}</For></ul>
             </details>
           )}</Show>

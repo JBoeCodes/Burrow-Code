@@ -246,7 +246,7 @@ async fn the_live_activity_routes_keep_a_token_per_phone_and_chat_and_delete_dro
     );
     assert_eq!(replaced[0].environment, "development");
 
-    // A chat Hollow doesn't list is ignored, still 204 (a 404 means no v1.2).
+    // A chat Burrow doesn't list is ignored, still 204 (a 404 means no v1.2).
     let resp = rig
         .call(
             "POST",
@@ -698,7 +698,7 @@ async fn next_job(rig: &mut PushRig, seconds: u64) -> push::Job {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_long_step_is_told_again_before_it_goes_stale_and_the_end_stops_that() {
     // Review M1: `stale-date` is ten minutes out and nothing else sends while
-    // one step simply runs long, so Hollow tells the activity again.
+    // one step simply runs long, so Burrow tells the activity again.
     let (mut rig, _phone, _activity) = live_rig().await;
     rig.pusher.set_live_refresh(1);
     let first = rig.now.load(Ordering::SeqCst);

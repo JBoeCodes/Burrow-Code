@@ -2,7 +2,7 @@
 // (`docs/reference/peers.md`). The pure reducers below are what the tests
 // hold; the store wraps them around `peer_machines`, `peer_sessions` and the
 // `peer-machines-changed` / `peer-chat-event` (kind `list`) events. Nothing
-// here is written anywhere: rows are dropped when Hollow quits, and a Mac's
+// here is written anywhere: rows are dropped when Burrow quits, and a Mac's
 // rows when it is forgotten or needs pairing.
 import { createSignal } from 'solid-js';
 import { invoke } from '../api';

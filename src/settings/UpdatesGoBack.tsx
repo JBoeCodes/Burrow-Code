@@ -51,7 +51,7 @@ export function UpdatesGoBack() {
       body: [
         restoreData ? `${lostSummary ?? 'Chats from after the update are not in the restored data.'} They are kept aside, not deleted.` : '',
         confirmedKeys ? `These stop: ${work().map(w => w.name).join(', ')}.` : '',
-        `Hollow quits and opens ${p.previous.version}. It skips ${p.willSkip} until a newer version is published.`,
+        `Burrow quits and opens ${p.previous.version}. It skips ${p.willSkip} until a newer version is published.`,
       ].filter(Boolean).join('\n\n'),
       confirmLabel: restoreData ? 'Go back and restore data' : 'Go back',
       danger: restoreData || !!confirmedKeys,
@@ -62,7 +62,7 @@ export function UpdatesGoBack() {
       if (!alive) return;
       switch (outcome.outcome) {
         case 'started':
-          setWork([]); setNotice(`Going back to ${outcome.version}. Hollow quits and opens it.`); break;
+          setWork([]); setNotice(`Going back to ${outcome.version}. Burrow quits and opens it.`); break;
         case 'workRunning': setWork(outcome.work); break;
         case 'workChanged':
           setWork(outcome.work); setNotice('Something else started. Check the list and choose again.'); break;
@@ -82,7 +82,7 @@ export function UpdatesGoBack() {
         return value?.verdict === 'needsRestore' ? value : undefined;
       };
       return <>
-        <Show when={p().previous}>{previous => <p class="settings-note">Hollow {p().runningVersion}{p().runningInstalledAt ? `, installed ${when(p().runningInstalledAt)}` : ''}. The previous version is {previous().version}{previous().installedAt ? `, installed ${when(previous().installedAt)}` : ''}.</p>}</Show>
+        <Show when={p().previous}>{previous => <p class="settings-note">Burrow {p().runningVersion}{p().runningInstalledAt ? `, installed ${when(p().runningInstalledAt)}` : ''}. The previous version is {previous().version}{previous().installedAt ? `, installed ${when(previous().installedAt)}` : ''}.</p>}</Show>
         <Show when={!p().available}><p class="settings-note">{p().disabledReason ?? 'Going back is not available on this Mac.'}</p></Show>
         <Show when={schema()}>{s => <>
           <p class="settings-note">{s().summary}</p>
@@ -90,9 +90,9 @@ export function UpdatesGoBack() {
           <Show when={!p().restoreAvailable}><p class="settings-note">{p().snapshot?.problem ?? "There's no intact copy of your chats from before the update."}</p></Show>
         </>}</Show>
         <Show when={p().indexesOff.length}><ul class="updates-card-list"><For each={p().indexesOff}>{line => <li>{line}</li>}</For></ul></Show>
-        <Show when={goingBack()}><p class="settings-note" role="status">Going back to {goingBackVersion()}. Hollow quits and opens it.</p></Show>
+        <Show when={goingBack()}><p class="settings-note" role="status">Going back to {goingBackVersion()}. Burrow quits and opens it.</p></Show>
         <Show when={waiting()}>
-          <p class="settings-note" role="status">Hollow goes back when chats finish.</p>
+          <p class="settings-note" role="status">Burrow goes back when chats finish.</p>
           <button type="button" class="btn" disabled={busy()} onClick={() => void act(cancelUpdateWait)}>Cancel going back</button>
         </Show>
         <Show when={work().length && !waiting()}>
@@ -112,7 +112,7 @@ export function UpdatesGoBack() {
       </>;
     }}</Show>
     <Show when={skipped()}><div class="settings-row">
-      <p class="settings-note">Skipping {skipped()}. Hollow offers it again when a newer version is published.</p>
+      <p class="settings-note">Skipping {skipped()}. Burrow offers it again when a newer version is published.</p>
       <button type="button" class="btn" disabled={busy() || goingBack()} onClick={() => void act(async () => { await api.updateUnskip(); await refreshUpdateState(); })}>Undo</button>
     </div></Show>
     <Show when={notice()}><p class="settings-note" role="status">{notice()}</p></Show>

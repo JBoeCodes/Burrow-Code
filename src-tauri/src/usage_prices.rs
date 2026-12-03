@@ -1,5 +1,5 @@
 //! One price table (master plan F2, 2026-10-08): per-million-token prices,
-//! each with a dated source, for the models Hollow runs.
+//! each with a dated source, for the models Burrow runs.
 //!
 //! **When it is used.** Only for a model the agent itself could not price:
 //! a Claude `modelUsage` entry whose `costBasis` is `unknown`

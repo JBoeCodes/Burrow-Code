@@ -4,12 +4,12 @@
     "title": "Results view",
     "status": "active",
     "path": "workspaces/local-results-view",
-    "cwd": "/Users/fixture/Hollow/Worktrees/hollow/results-view",
+    "cwd": "/Users/fixture/Burrow/Worktrees/burrow/results-view",
     "modified": "2026-10-03T09:00:00Z",
     "build": {
-      "repo": "/Users/fixture/Projects/hollow",
-      "worktree": "/Users/fixture/Hollow/Worktrees/hollow/results-view",
-      "branch": "hollow/results-view",
+      "repo": "/Users/fixture/Projects/burrow",
+      "worktree": "/Users/fixture/Burrow/Worktrees/burrow/results-view",
+      "branch": "burrow/results-view",
       "base": "origin/main",
       "exists": true,
       "runsOn": "runner"

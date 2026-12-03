@@ -30,12 +30,12 @@ describe('diff view preferences', () => {
     p.setDiffNumbers(false);
     expect(env.dataset.diffWrap).toBe('off');
     expect(env.dataset.diffNumbers).toBe('off');
-    expect(env.map.get('hollow.diff.wrap')).toBe('0');
+    expect(env.map.get('burrow.diff.wrap')).toBe('0');
     const again = await load();
     expect(again.diffWrap()).toBe(false);
     expect(env.dataset.diffWrap).toBe('off');
     again.setDiffWrap(true);
-    expect(env.map.has('hollow.diff.wrap')).toBe(false);
+    expect(env.map.has('burrow.diff.wrap')).toBe(false);
     expect(env.dataset.diffWrap).toBeUndefined();
   });
   it('the stylesheet answers both attributes', () => {
@@ -49,9 +49,9 @@ describe('where a web link opens', () => {
     const p = await load();
     expect(p.linkTarget()).toBe('preview');
     p.setLinkTarget('browser');
-    expect(env.map.get('hollow.links.target')).toBe('browser');
+    expect(env.map.get('burrow.links.target')).toBe('browser');
     expect((await load()).linkTarget()).toBe('browser');
-    env.map.set('hollow.links.target', 'elsewhere');
+    env.map.set('burrow.links.target', 'elsewhere');
     expect((await load()).linkTarget()).toBe('preview');
   });
   it('openWebLink reverses the default with ⌘ or Shift, and never sends a non-web link to the pane', () => {

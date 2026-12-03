@@ -196,7 +196,7 @@ fn skipped_services_say_why() {
     }
 }
 
-/// M5 PR2 review: `hollow serve` is the runner, so it never starts the chat
+/// M5 PR2 review: `burrow serve` is the runner, so it never starts the chat
 /// move trigger (a sleeping runner would move its chats to the MacBook), and
 /// neither does a candidate build, even one allowed background work.
 #[test]

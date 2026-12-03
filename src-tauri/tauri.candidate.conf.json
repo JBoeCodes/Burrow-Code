@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Hollow Candidate",
-  "mainBinaryName": "hollow",
-  "identifier": "com.hollow.app.candidate",
+  "productName": "Burrow Candidate",
+  "mainBinaryName": "burrow",
+  "identifier": "com.burrow.app.candidate",
   "bundle": {
     "fileAssociations": null
   }

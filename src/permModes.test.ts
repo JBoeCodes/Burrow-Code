@@ -11,7 +11,7 @@ import workflowsSource from './pages/Workflows.tsx?raw';
 // No agent has one since Antigravity's Auto came back (2026-11-20, Rust side
 // `antigravity_runs_auto_natively_and_only_bypass_skips_permissions`), but the
 // pickers keep the mechanism, so this fixture stays.
-const REASON = "Auto isn't available for Antigravity: its sandbox holds only shell commands, and its file tools wrote outside the working folder in Hollow's probe (agy 1.2.15). Choose Accept edits or Plan, or Skip permissions if it may run unrestricted.";
+const REASON = "Auto isn't available for Antigravity: its sandbox holds only shell commands, and its file tools wrote outside the working folder in Burrow's probe (agy 1.2.15). Choose Accept edits or Plan, or Skip permissions if it may run unrestricted.";
 const base: AgentDescriptor['capabilities'] = {
   modelSelection: true, sessionResume: true, toolRestrictions: false, ownedMcp: false, structuredOutput: true, effortLevels: [],
 };

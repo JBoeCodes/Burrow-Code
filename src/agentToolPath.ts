@@ -37,7 +37,7 @@ export function shellPathNote(shell: ShellPathRead): string | null {
   if (shell.state === 'pending') return 'Still reading your shell\'s PATH.';
   if (shell.state === 'failed') {
     const detail = shell.detail?.trim();
-    return `Hollow couldn't read your shell's PATH${detail ? ` (${detail})` : ''}. Agents get Hollow's default folders.`;
+    return `Burrow couldn't read your shell's PATH${detail ? ` (${detail})` : ''}. Agents get Burrow's default folders.`;
   }
   return null;
 }

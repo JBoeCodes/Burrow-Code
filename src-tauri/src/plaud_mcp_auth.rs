@@ -5,11 +5,11 @@
 //! its **own** OAuth sign-in in `~/.plaud/tokens-mcp.json`, separate from the
 //! `plaud` CLI's `~/.plaud/tokens.json` that Recordings use (`plaud.rs`), and
 //! it has no login command: `plaud-mcp install` / `setup` rewrite other
-//! apps' agent configs, so Hollow never runs them. Sign-in happens through
+//! apps' agent configs, so Burrow never runs them. Sign-in happens through
 //! the server's MCP `login` tool (it opens the browser and waits up to two
 //! minutes for the OAuth callback on port 8199), sign-out through `logout`.
 //!
-//! So Hollow speaks just enough MCP over stdio to call one tool: start the
+//! So Burrow speaks just enough MCP over stdio to call one tool: start the
 //! server in its own process group, `initialize`, `notifications/initialized`,
 //! one `tools/call`, read the answer, end the group. Bounded by a wait; on
 //! a timeout the answer says so in words.
@@ -27,7 +27,7 @@ use std::time::Duration;
 pub const PROGRAM: &str = "plaud-mcp";
 /// Its npm package, for a connector that runs it through `npx`.
 pub const PACKAGE: &str = "@plaud-ai/mcp";
-/// How long Hollow waits for a sign-in: the person is in the browser. The
+/// How long Burrow waits for a sign-in: the person is in the browser. The
 /// server's own limit (two minutes) usually answers first.
 pub const SIGN_IN_WAIT: Duration = Duration::from_secs(5 * 60);
 const SIGN_OUT_WAIT: Duration = Duration::from_secs(30);
@@ -52,7 +52,7 @@ pub fn signed_in_at(home: &Path) -> bool {
         .unwrap_or(false)
 }
 
-/// Where `plaud-mcp` is on the tool PATH (a Finder-launched Hollow has only
+/// Where `plaud-mcp` is on the tool PATH (a Finder-launched Burrow has only
 /// the system's).
 pub fn find_program(inherited: Option<&str>, home: &Path) -> Option<PathBuf> {
     find_program_on(&crate::self_install::tool_path(inherited, home))
@@ -156,7 +156,7 @@ async fn talk(child: &mut tokio::process::Child, tool: &str) -> Result<ToolAnswe
     let messages = [
         json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
             "protocolVersion": "2025-06-18", "capabilities": {},
-            "clientInfo": {"name": "hollow", "version": env!("CARGO_PKG_VERSION")}}}),
+            "clientInfo": {"name": "burrow", "version": env!("CARGO_PKG_VERSION")}}}),
         json!({"jsonrpc": "2.0", "method": "notifications/initialized"}),
         json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
             "params": {"name": tool, "arguments": {}}}),
@@ -257,14 +257,14 @@ fn sign_in_words(answer: &ToolAnswer) -> Result<(), String> {
 fn call_words(e: CallError, what: &str, wait: Duration) -> String {
     match e {
         CallError::TimedOut => format!(
-            "The Plaud {what} wasn't finished within {}, so Hollow stopped waiting. Try again when you're ready.",
+            "The Plaud {what} wasn't finished within {}, so Burrow stopped waiting. Try again when you're ready.",
             in_words(wait)
         ),
         CallError::Failed(why) if why.contains("stopped before") => format!(
             "Plaud's MCP server stopped before it answered, so the {what} didn't happen. Check that plaud-mcp runs in Terminal, then try again."
         ),
         CallError::Failed(_) => format!(
-            "Hollow couldn't talk to Plaud's MCP server, so the {what} didn't happen. Check that plaud-mcp runs in Terminal, then try again."
+            "Burrow couldn't talk to Plaud's MCP server, so the {what} didn't happen. Check that plaud-mcp runs in Terminal, then try again."
         ),
     }
 }
@@ -276,7 +276,7 @@ fn program_or_hint(path: &str) -> Result<PathBuf, String> {
     })
 }
 
-/// One Plaud browser sign-in at a time, across Hollow: this server's
+/// One Plaud browser sign-in at a time, across Burrow: this server's
 /// `login` and Recordings' `plaud login` (`plaud.rs`) both listen on port
 /// 8199, and a sign-out is refused while a sign-in is open (S8 review).
 static PLAUD_SIGN_IN: AtomicBool = AtomicBool::new(false);

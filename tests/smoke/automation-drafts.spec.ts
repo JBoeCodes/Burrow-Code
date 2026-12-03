@@ -151,7 +151,7 @@ for (const route of ['result', 'loaded result', 'canvases'] as const) test(`a ca
     expect((await readDestination()).library.slice(0, 3)).toEqual(['results', 'canvases', 'draft-fixture']);
   }
   // Notes is All's view (overnight 11-12 L4), so All is what was remembered.
-  expect(await page.evaluate(() => localStorage.getItem('hollow.library.mode'))).toBe('all');
+  expect(await page.evaluate(() => localStorage.getItem('burrow.library.mode'))).toBe('all');
 });
 
 test('first automation read failure offers Retry without a false empty state', async ({ page }) => {

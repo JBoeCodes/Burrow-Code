@@ -2,7 +2,7 @@
 //! (whose several accounts live in `claude_accounts`), and each CLI's own
 //! sign-in and sign-out commands.
 //!
-//! One account per provider: Hollow never stores these credentials. It reads
+//! One account per provider: Burrow never stores these credentials. It reads
 //! only what it shows (the signed-in email and plan) from each CLI's own
 //! files, and runs the CLI's own `login` / `logout`:
 //!
@@ -15,7 +15,7 @@
 //!   token (the SuperGrok OAuth login) carry the email. Sign in: `grok login
 //!   --oauth`. Sign out: `grok logout`.
 //! - **Antigravity**: no login command and no reliable account file, so it
-//!   counts as signed in when `agy models` answers (what Hollow's model list
+//!   counts as signed in when `agy models` answers (what Burrow's model list
 //!   already relies on). Signing in happens by running `agy` in Terminal.
 //!
 //! Only emails, plan names and booleans leave this module; tokens are read

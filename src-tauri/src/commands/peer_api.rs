@@ -65,7 +65,7 @@ const MESSAGE_ID_MAX: usize = 128;
 
 // ── What the window gets ─────────────────────────────────────────────────
 
-/// Which Hollow owns a chat (stamped by this Mac; the wire has no `home`).
+/// Which Burrow owns a chat (stamped by this Mac; the wire has no `home`).
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
@@ -92,7 +92,7 @@ pub(crate) struct PeerMachine {
     pub state: PeerState,
     /// Why it is offline, needs pairing or an update: a plain sentence.
     pub message: Option<String>,
-    /// When this Hollow last heard from it or failed to (this run only);
+    /// When this Burrow last heard from it or failed to (this run only);
     /// null until the first call.
     pub checked_at: Option<String>,
     /// The alias its tunnel is up through, when one is.
@@ -135,7 +135,7 @@ pub(crate) struct PeerMachinesView {
     pub this_mac: Option<MachineRef>,
     pub machines: Vec<PeerMachine>,
     /// The alias Pair a Mac offers first: this Mac's remote runner
-    /// (`~/.config/hollow/slot-remote`), when one is set.
+    /// (`~/.config/burrow/slot-remote`), when one is set.
     pub suggested_alias: Option<String>,
     /// M5 UI: the paired Mac Move to runner moves a chat to
     /// (`chat_move_trigger::pick_for_move`), when it lists `moves`; the
@@ -428,7 +428,7 @@ impl Hub {
             return Ok(hub.clone());
         }
         let machines = Machines::for_app()
-            .ok_or_else(|| local("Hollow couldn't find its support folder on this Mac."))?;
+            .ok_or_else(|| local("Burrow couldn't find its support folder on this Mac."))?;
         let hub = Self::new(HubSetup {
             machines: Arc::new(machines),
             socket_dir: None,
@@ -485,7 +485,7 @@ impl Hub {
             .into_iter()
             .find(|m| m.machine_id == machine_id)
             .ok_or_else(|| {
-                PeerError::NotFound("That Mac isn't paired with this Hollow.".into()).into()
+                PeerError::NotFound("That Mac isn't paired with this Burrow.".into()).into()
             })
     }
 
@@ -502,7 +502,7 @@ impl Hub {
     /// read the record before a pairing or a reorder never puts the old ones
     /// back. A pairing at another port than the tunnel's is refused before
     /// anything changes (moving a live tunnel would point its running
-    /// streams at another Hollow); nothing is torn down here.
+    /// streams at another Burrow); nothing is torn down here.
     fn peer_for(
         &self,
         machine_id: &str,
@@ -581,7 +581,7 @@ impl Hub {
             gone.stop_watching();
             gone.tunnel.close().await;
         }
-        Err(PeerError::NotFound("That Mac isn't paired with this Hollow.".into()).into())
+        Err(PeerError::NotFound("That Mac isn't paired with this Burrow.".into()).into())
     }
 
     fn dial(&self, record: &MachineRecord, peer: &Peer) -> Dial {
@@ -839,7 +839,7 @@ impl Hub {
     ///
     /// `address` is what the person typed: an ssh alias, `user@host`, a
     /// tailnet or dotted name or an IPv4 address, each with an optional
-    /// `:port` (Hollow's port there). It is checked first
+    /// `:port` (Burrow's port there). It is checked first
     /// ([`crate::peer_machines::parse_pair_address`]); the Mac is then
     /// reached the same way as any other, over the person's own ssh login.
     pub(crate) async fn pair(self: &Arc<Self>, address: &str) -> Result<PeerMachine, PeerFailure> {
@@ -868,7 +868,7 @@ impl Hub {
         true
     }
 
-    /// [`Hub::pair`] with the port its Hollow answers on there.
+    /// [`Hub::pair`] with the port its Burrow answers on there.
     pub(crate) async fn pair_at(
         self: &Arc<Self>,
         alias: &str,
@@ -1410,7 +1410,7 @@ impl Hub {
     }
 
     /// Lane M, at boot: watch again for each routed turn the file says still
-    /// waits (a turn that ended while Hollow was closed ends at the first
+    /// waits (a turn that ended while Burrow was closed ends at the first
     /// list, with its one notification). Idempotent: a turn already
     /// followed is not added twice.
     pub(crate) async fn resume_routed(self: &Arc<Self>) {
@@ -1706,14 +1706,14 @@ fn message_id(id: &str) -> Result<(), PeerFailure> {
     if ok {
         Ok(())
     } else {
-        Err(bad("That message id isn't one Hollow makes."))
+        Err(bad("That message id isn't one Burrow makes."))
     }
 }
 
-/// Peer commands answer only Hollow's main window.
+/// Peer commands answer only Burrow's main window.
 pub(crate) fn main_window(webview: &tauri::Webview) -> Result<(), PeerFailure> {
     if webview.label() != "main" {
-        return Err(local("Use another Mac's chats from Hollow's main window."));
+        return Err(local("Use another Mac's chats from Burrow's main window."));
     }
     Ok(())
 }

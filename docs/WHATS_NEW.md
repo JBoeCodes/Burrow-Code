@@ -9,13 +9,13 @@
 ### Read secrets from 1Password instead of the Keychain
 
 - **What:** an optional second place for a secret to live. Point the GitHub runner token, the Linear API key or a
-  Claude account's token at an `op://Vault/Item/field` reference and Hollow reads it from 1Password when it needs
-  it, through the 1Password command line tool. Hollow saves only the reference, never what 1Password returns, and
-  hides the value in logs. If 1Password is locked, not signed in or not installed, Hollow uses the Keychain value
+  Claude account's token at an `op://Vault/Item/field` reference and Burrow reads it from 1Password when it needs
+  it, through the 1Password command line tool. Burrow saves only the reference, never what 1Password returns, and
+  hides the value in logs. If 1Password is locked, not signed in or not installed, Burrow uses the Keychain value
   when there is one and says why when there isn't.
 - **Where:** Settings → Accounts → 1Password: the switch, Check, and one reference box per secret.
 - **Undo / turn off:** it is off until you turn it on. Turn the switch off, or press Use the Keychain on a secret,
-  and Hollow goes back to the Keychain. Nothing in the Keychain is changed or removed.
+  and Burrow goes back to the Keychain. Nothing in the Keychain is changed or removed.
 
 
 ### Run a terminal beside a chat
@@ -23,7 +23,7 @@
 - **What:** a shell in the side pane, in the chat's own folder. Open up to four per chat, each its own tab, and they
   keep running when you look at another tab or chat. It starts only when the chat's access mode lets its agent run
   commands outside a folder sandbox (Auto, Approve for me or Bypass); in Plan, Default, Accept edits, Read only and
-  the like it says so and does not start. Its environment carries no API keys, tokens or Hollow variables, only
+  the like it says so and does not start. Its environment carries no API keys, tokens or Burrow variables, only
   your home, user, language, time zone and a path. If you switch the chat to a mode that forbids it, its terminals
   end. It sends nothing off this Mac and an agent cannot type into it.
 - **Where:** a chat's card → Terminal, or the pane's + (New tab) → Terminal. Inside it: New terminal, Copy output,
@@ -31,7 +31,7 @@
   Esc and Tab go to the shell, so the pane's own close is the × beside its tab and Shift+Tab moves
   focus out of the terminal.
 - **Undo / turn off:** close a terminal with its ×, or the Terminal tab (it asks first while a shell is running):
-  every shell and what it started is hung up and then killed. Archiving or settling the chat and quitting Hollow end
+  every shell and what it started is hung up and then killed. Archiving or settling the chat and quitting Burrow end
   them too. Nothing starts a terminal for you.
 
 
@@ -71,7 +71,7 @@
 
 - **What:** a project can keep named commands (test, dev, lint) and run one with a click. Its output opens in
   the Preview pane beside the chat, where you can run it again or stop it. A script can have a shortcut, ⇧⌘ and
-  one letter or digit; keys macOS or Hollow already uses are greyed out in the list with the reason.
+  one letter or digit; keys macOS or Burrow already uses are greyed out in the list with the reason.
 - **Where:** the card beside a chat → Scripts → Add script, Run and Edit on each row. Add project script in the
   card header opens the same editor.
 - **Undo / turn off:** Edit → Delete removes a script. Stop ends a run; no script ever starts on its own.
@@ -163,13 +163,13 @@ menu: Finder, plus Visual Studio Code, Cursor, Zed, Windsurf, Sublime Text or
 Xcode when they are installed on this Mac. In a project, Add project script
 opens the script editor for a named command you can reuse.
 
-### Antigravity can use Hollow's tools and your shared connectors
+### Antigravity can use Burrow's tools and your shared connectors
 
-- **What:** an Antigravity chat gets the same Hollow tools as Claude and Codex (app, tasks,
+- **What:** an Antigravity chat gets the same Burrow tools as Claude and Codex (app, tasks,
   vault, questions) and the connectors you share with it, such as Linear. Each call shows an
   Allow card unless the chat is in Skip permissions. Automations and teammates still run without them.
 - **Where:** Settings, Connectors: tick Antigravity on a connector to share it; the chat's connector menu.
-- **Undo / turn off:** untick Antigravity on the connector; `HOLLOW_AGY_HEADLESS=1` keeps every turn on the old path.
+- **Undo / turn off:** untick Antigravity on the connector; `BURROW_AGY_HEADLESS=1` keeps every turn on the old path.
 
 ### Antigravity asks before it acts, and Auto works
 
@@ -178,23 +178,23 @@ opens the script editor for a named command you can reuse.
   and safe commands go ahead, writes outside it are refused). The usage ring shows the real context
   window. One-off runs (automations, teammates) still run without cards.
 - **Where:** the composer's permission menu and the chat's approval cards.
-- **Undo / turn off:** Deny the card; `HOLLOW_AGY_HEADLESS=1` in Hollow's environment keeps every Antigravity turn on the old path.
+- **Undo / turn off:** Deny the card; `BURROW_AGY_HEADLESS=1` in Burrow's environment keeps every Antigravity turn on the old path.
 
 ### Import a VS Code theme and choose your fonts
 
-- **What:** Edit themes can import a VS Code colour theme file. It opens in the theme editor as a new theme so you can check the colours; nothing is saved until you Save. Text font and Code font each take Hollow's default, a system look or a font name you type (it is used only if installed).
+- **What:** Edit themes can import a VS Code colour theme file. It opens in the theme editor as a new theme so you can check the colours; nothing is saved until you Save. Text font and Code font each take Burrow's default, a system look or a font name you type (it is used only if installed).
 - **Where:** Settings → General → Appearance → Theme → Edit themes… → Import VS Code theme…; Settings → General → Text font and Code font.
-- **Undo / turn off:** delete the imported theme in Edit themes; set a font back to Hollow default.
+- **Undo / turn off:** delete the imported theme in Edit themes; set a font back to Burrow default.
 
 ### Regenerate a chat's title
 
-- **What:** asks the chat's own agent for a new title from its first message and replaces the current one, a rename included. Hollow's own messages keep their labels.
+- **What:** asks the chat's own agent for a new title from its first message and replaces the current one, a rename included. Burrow's own messages keep their labels.
 - **Where:** a conversation's menu (the row's actions, or the dots beside its title) → Regenerate title.
 - **Undo / turn off:** Rename… puts any title back.
 
 ### Update every agent at once
 
-- **What:** Update all runs each agent's update one after another when two or more have one. A version Hollow knows breaks things is left out and asks first on its own row.
+- **What:** Update all runs each agent's update one after another when two or more have one. A version Burrow knows breaks things is left out and asks first on its own row.
 - **Where:** Settings → Accounts → Agent updates → Update all.
 - **Undo / turn off:** Restore on an agent's row goes back where its install method allows.
 
@@ -255,7 +255,7 @@ stays intact and other branches remain in the source. Scan limits and partial
 history are visible. Open Set up your iPhone on the welcome page to use the
 existing pairing QR and device controls.
 
-### One welcome page for Hollow
+### One welcome page for Burrow
 
 See agent readiness and Details together, browse the ACP registry with Add
 more agents, or Start without an agent. Optional imports, context and sources
@@ -327,7 +327,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### A banner and dock badge when a chat finishes or needs you
 
-- **What:** When a chat finishes, stops with an error or is waiting on you, Hollow shows one macOS banner and puts a number on its dock icon (chats waiting on you, plus finished chats you have not opened). It stays quiet for the chat you are looking at, for subagents, and for a burst of chats (they become one banner).
+- **What:** When a chat finishes, stops with an error or is waiting on you, Burrow shows one macOS banner and puts a number on its dock icon (chats waiting on you, plus finished chats you have not opened). It stays quiet for the chat you are looking at, for subagents, and for a burst of chats (they become one banner).
 - **Where:** Settings → General → **Chat announcements**. The banner also needs **macOS system notifications** on.
 - **Undo / turn off:** Turn Chat announcements off: the banners stop and the badge clears.
 
@@ -378,7 +378,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 - **What:** An agent that finds a site it should not read or open (a login page, a tracker) can add it to its own deny list with no approval, because that can only narrow what agents reach. Up to 100 sites; a typed or pasted address reduces to its host. The list is read at every check, so a block holds on the very next call. Only you can remove one.
 - **Where:** Settings → Connectors → Computer control → **Set up** → Sites agents blocked for themselves → **Remove**. No keyboard shortcut and no command-palette entry: the list lives in that sheet.
-- **Undo / turn off:** Remove puts a site back at once. Hollow's built-in webmail and banking list and your own host list are unchanged.
+- **Undo / turn off:** Remove puts a site back at once. Burrow's built-in webmail and banking list and your own host list are unchanged.
 
 
 ### Large task lists open fast
@@ -388,15 +388,15 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** Nothing to turn off; groups of 60 rows or fewer look as before.
 
 
-### Set up Hollow in five short steps
+### Set up Burrow in five short steps
 
-- **What:** After you choose the Hollow folder and restart, a setup sheet opens over the app: connect your context (the vault and your other context layers), find what's already here (import your Claude Code and Codex conversations, and scan for instruction and memory files), where your work lives (tasks stay in the vault unless you connect a task tracker), which agents are installed and signed in, and a first workspace or Chats. Every step can be skipped, and Back returns to the one before.
-- **Where:** It opens by itself after the first folder setup. Settings → Sources → Where your work lives → Run setup again → **Start setup** opens it again at the first step. People who set Hollow up before this see nothing new.
+- **What:** After you choose the Burrow folder and restart, a setup sheet opens over the app: connect your context (the vault and your other context layers), find what's already here (import your Claude Code and Codex conversations, and scan for instruction and memory files), where your work lives (tasks stay in the vault unless you connect a task tracker), which agents are installed and signed in, and a first workspace or Chats. Every step can be skipped, and Back returns to the one before.
+- **Where:** It opens by itself after the first folder setup. Settings → Sources → Where your work lives → Run setup again → **Start setup** opens it again at the first step. People who set Burrow up before this see nothing new.
 - **Undo / turn off:** Close the sheet to finish later; it opens at the first step you haven't done or skipped on the next launch. Nothing is imported or copied until you click Import or Accept, and Run setup again undoes nothing you set.
 
 ### Review the instructions and memory found on this Mac
 
-- **What:** Hollow can look through your Claude Code, Codex, Cursor, Gemini and Windsurf folders for instruction, rule, command, skill and memory files, and list them on one card together with the org facts learned in chats. Each item shows where it was found, a short excerpt (never for a file that looks like it holds a secret), any scan flags and a suggested layer: Personal copies it into your personal context, Project leaves it in that project's own repo, Organization opens a pull request after you confirm.
+- **What:** Burrow can look through your Claude Code, Codex, Cursor, Gemini and Windsurf folders for instruction, rule, command, skill and memory files, and list them on one card together with the org facts learned in chats. Each item shows where it was found, a short excerpt (never for a file that looks like it holds a secret), any scan flags and a suggested layer: Personal copies it into your personal context, Project leaves it in that project's own repo, Organization opens a pull request after you confirm.
 - **Where:** Library → Learnings → Found context → **Scan this Mac**. Each item has Accept, Change layer and Skip. There is no accept-all: every item is its own click.
 - **Undo / turn off:** Nothing is copied until you accept one item, and a copy never replaces a file already there; delete it from `memory/imported/` in your personal context to take it back. Skip moves an item under Skipped and Unskip brings it back. An organization pull request is closed on GitHub.
 
@@ -408,18 +408,18 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### Computer control: a settings sheet, chat controls and a Doctor
 
-- **What:** Settings, Connectors, Computer control has a **Set up** sheet: the switches for the sandbox Mac and This Mac's screen (off until you turn it on), the apps agents can never use on this Mac (terminals, System Settings, Keychain Access, password managers and Hollow itself) with an Allow and Block for each, **Stop all computer control**, and a Doctor that lists what is set up and what is not, with a fix to copy. In a chat that has used the desktop, a Desktop chip beside the message box and a Computer section in the side panel show what the agent last saw and its recent actions, with Pause, Take over, Hand back and Stop. The menu bar icon has Stop all computer control. A send, a payment, a delete or a password always asks, in every mode.
-- **Where:** Settings, Connectors, Built into Hollow, Computer control, Set up; the chat's message box; the side panel's Computer section; the menu bar icon.
-- **Undo / turn off:** Turn Computer control off in the same row, or press Stop. Nothing runs on a desktop until an engine is set up; no Cua Driver ships with Hollow, and none has run against this yet.
+- **What:** Settings, Connectors, Computer control has a **Set up** sheet: the switches for the sandbox Mac and This Mac's screen (off until you turn it on), the apps agents can never use on this Mac (terminals, System Settings, Keychain Access, password managers and Burrow itself) with an Allow and Block for each, **Stop all computer control**, and a Doctor that lists what is set up and what is not, with a fix to copy. In a chat that has used the desktop, a Desktop chip beside the message box and a Computer section in the side panel show what the agent last saw and its recent actions, with Pause, Take over, Hand back and Stop. The menu bar icon has Stop all computer control. A send, a payment, a delete or a password always asks, in every mode.
+- **Where:** Settings, Connectors, Built into Burrow, Computer control, Set up; the chat's message box; the side panel's Computer section; the menu bar icon.
+- **Undo / turn off:** Turn Computer control off in the same row, or press Stop. Nothing runs on a desktop until an engine is set up; no Cua Driver ships with Burrow, and none has run against this yet.
 
 
 # What's new: 2026-11-18
 
 ### Undo an agent's turn in a build chat
 
-- **What:** In a chat that has its own git worktree (no other chat works in that folder), Hollow keeps a hidden checkpoint before and after each turn. **Restore files to before this turn** puts the worktree back as it was before that turn and undoes it and every later turn. The agent then starts a fresh session without the undone turns; they stay in the transcript, and a note in the chat says what was undone.
+- **What:** In a chat that has its own git worktree (no other chat works in that folder), Burrow keeps a hidden checkpoint before and after each turn. **Restore files to before this turn** puts the worktree back as it was before that turn and undoes it and every later turn. The agent then starts a fresh session without the undone turns; they stay in the transcript, and a note in the chat says what was undone.
 - **Where:** The reply's More menu (the dots under a reply), in a chat working in its own worktree. Chats in a shared folder or a repository's main checkout don't show it.
-- **Undo / turn off:** Before restoring, Hollow saves the current state in a git ref (`refs/hollow/checkpoints/<chat>/restore-<time>`, named in the chat's note), so `git checkout <ref> -- .` brings it back. Files your `.gitignore` covers are never touched. Nothing to turn off: checkpoints are only taken in a chat's own worktree.
+- **Undo / turn off:** Before restoring, Burrow saves the current state in a git ref (`refs/burrow/checkpoints/<chat>/restore-<time>`, named in the chat's note), so `git checkout <ref> -- .` brings it back. Files your `.gitignore` covers are never touched. Nothing to turn off: checkpoints are only taken in a chat's own worktree.
 
 # What's new: 2026-11-17
 
@@ -446,7 +446,7 @@ Ready describes preparation, not confirmation that the agent read it.
 ### Pin, snooze and settle conversations
 
 - **What:** Pin keeps a chat handy. Snooze until takes a local date and time. Settle archives it with a reason and Undo; active work is protected.
-- **Where:** A conversation's actions menu. The sidebar's Pinned chats, Snoozed and Settled sections keep Open and Wake available. Automatic settlement is off by default; choose seven idle days or the verified open PR of the chat's build worktree. The policy applies once and checks while Hollow is open.
+- **Where:** A conversation's actions menu. The sidebar's Pinned chats, Snoozed and Settled sections keep Open and Wake available. Automatic settlement is off by default; choose seven idle days or the verified open PR of the chat's build worktree. The policy applies once and checks while Burrow is open.
 - **Undo / turn off:** Wake opens a snoozed or settled conversation. Unpin returns a pinned chat to its ordinary list. Settle and Snooze also offer Undo.
 
 ### Fold background work in the sidebar
@@ -481,25 +481,25 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### Open a chat on your Mac mini
 
-- **What:** Pair this Mac with another Mac that runs Hollow, such as your Mac mini, and open its chats here. A strip above Shared tools in the sidebar shows each Mac, whether it answers and how many chats run there; a Mac opens a list of its newest chats. A chat opens read live: you can send it a message, stop it, and answer its card, all at its own Mac. Its quick chats list under Quick chats with a small badge. Nothing else crosses: no files, tasks, notes or settings, and nothing about its chats is kept on this Mac.
+- **What:** Pair this Mac with another Mac that runs Burrow, such as your Mac mini, and open its chats here. A strip above Shared tools in the sidebar shows each Mac, whether it answers and how many chats run there; a Mac opens a list of its newest chats. A chat opens read live: you can send it a message, stop it, and answer its card, all at its own Mac. Its quick chats list under Quick chats with a small badge. Nothing else crosses: no files, tasks, notes or settings, and nothing about its chats is kept on this Mac.
 - **Where:** Settings → Devices → Macs → Pair a Mac (an SSH alias that reaches the other Mac). Then the sidebar's machine strip → the Mac → a chat. On the other Mac, Let another Mac connect shows a code, and Revoke unpairs.
 - **Undo / turn off:** Forget in Settings → Devices → Macs, or Revoke on the other Mac.
 
 ### An automation runs on one Mac
 
-- **What:** An automation can name the one Mac that runs it, so once a second Mac shares the vault each automation runs once, on its own Mac. One with no owner keeps running as before until another Mac is paired with this one; after that it runs nowhere and Hollow sends a notification saying so, once. The automations list says when one runs on another Mac, or on no Mac and how to fix it. Moving an automation to a Mac is a permission change you approve at Save, because each Mac has its own logins. Renaming this Mac keeps its automations.
+- **What:** An automation can name the one Mac that runs it, so once a second Mac shares the vault each automation runs once, on its own Mac. One with no owner keeps running as before until another Mac is paired with this one; after that it runs nowhere and Burrow sends a notification saying so, once. The automations list says when one runs on another Mac, or on no Mac and how to fix it. Moving an automation to a Mac is a permission change you approve at Save, because each Mac has its own logins. Renaming this Mac keeps its automations.
 - **Where:** Automations → an automation → Automation options → Edit → Inputs & scope → Runs on: Any Mac that holds it, This Mac, or a paired Mac. An agent can set it too (save_automation with runsOn "this", another Mac's name, or empty), and so can `runs_on: <machine name>` in the file, approved like any change.
 - **Undo / turn off:** Set Runs on back to Any Mac that holds it and save.
 
-### Update Hollow from one button
+### Update Burrow from one button
 
-- **What:** One place to update. When a new Hollow is downloaded and checked, an **Update** button shows in the top bar. Its popover names the version and channel (Main or Nightly) and what's new. **Restart to update** installs it and reopens Hollow when nothing runs; while a chat or automation runs it offers **Update when chats finish**, which waits as long as they take (no 30-minute limit any more) and can be cancelled from the button. **Not now** hides that version. A branch you build for testing (Changes → Hollow app → Build app) waits in the same button as **Local build of <branch>**, with its commit and what it brings, and installs the same way. The build workspace's Install and restart card and its banner are gone. An agent can still propose installing a branch build, but only from a card you allow, and it waits in the same button.
-- **Where:** The top bar's Update button. Changes → Hollow app → Show in Update button puts a finished build back after Not now. Settings → Updates for the channel.
-- **Undo / turn off:** Not now hides the button until the next version or build; Cancel stops a waiting update. The previous app stays at `/Applications/.Hollow.app.previous`.
+- **What:** One place to update. When a new Burrow is downloaded and checked, an **Update** button shows in the top bar. Its popover names the version and channel (Main or Nightly) and what's new. **Restart to update** installs it and reopens Burrow when nothing runs; while a chat or automation runs it offers **Update when chats finish**, which waits as long as they take (no 30-minute limit any more) and can be cancelled from the button. **Not now** hides that version. A branch you build for testing (Changes → Burrow app → Build app) waits in the same button as **Local build of <branch>**, with its commit and what it brings, and installs the same way. The build workspace's Install and restart card and its banner are gone. An agent can still propose installing a branch build, but only from a card you allow, and it waits in the same button.
+- **Where:** The top bar's Update button. Changes → Burrow app → Show in Update button puts a finished build back after Not now. Settings → Updates for the channel.
+- **Undo / turn off:** Not now hides the button until the next version or build; Cancel stops a waiting update. The previous app stays at `/Applications/.Burrow.app.previous`.
 
 ### Check a repo for secrets before you push
 
-- **What:** Install context check adds a local check to a repo (never committed) that stops a push carrying a secret, such as an API key. For the first week, a project doc that names your Mac or you is saved and noted for review, not refused; a secret is always refused. A Monthly context audit template checks every context and project repo and reports in Hollow.
+- **What:** Install context check adds a local check to a repo (never committed) that stops a push carrying a secret, such as an API key. For the first week, a project doc that names your Mac or you is saved and noted for review, not refused; a secret is always refused. A Monthly context audit template checks every context and project repo and reports in Burrow.
 - **Where:** Settings → Sources → Context → Context check: Install context check or Remove per repo. Automations → + New automation → Monthly context audit.
 - **Undo / turn off:** Remove takes the check out of that repo. The audit runs only once you save it as an automation.
 
@@ -517,7 +517,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### An automation can end
 
-- **What:** An automation can have an end: a date and time, or a number of runs. When the time passes, or the last run finishes, Hollow sets it to manual, writes a note saying when and why, and it never starts on its own again (you can still run it by hand). The Automations list shows "ends Fri 6 PM" or "ends after 3 runs" beside the schedule, and "ended" once it has stopped. Agents set it with `ends` or `afterRuns` on save_automation.
+- **What:** An automation can have an end: a date and time, or a number of runs. When the time passes, or the last run finishes, Burrow sets it to manual, writes a note saying when and why, and it never starts on its own again (you can still run it by hand). The Automations list shows "ends Fri 6 PM" or "ends after 3 runs" beside the schedule, and "ended" once it has stopped. Agents set it with `ends` or `afterRuns` on save_automation.
 - **Where:** Automations → an automation → Edit → Schedule → Ends at, or Or after this many runs.
 - **Undo / turn off:** Clear both fields and save. To run it again after it ended, pick a schedule and save.
 
@@ -531,10 +531,10 @@ Ready describes preparation, not confirmation that the agent read it.
 
 # What's new: 2026-11-12
 
-### Move Hollow home into one real folder
+### Move Burrow home into one real folder
 
-- **What:** Settings can now move your vault and your Projects folder into one real Hollow folder (`Vault`, `Projects`, `Projects/Personal`, `Repositories`, `Worktrees`, `Archive`), out of Documents or iCloud. Check the move changes nothing: it shows every folder that moves with its size and file count, the links left at the old places, the records updated to the new paths, name clashes and which copy keeps the name (the other goes to Archive), files that are in iCloud only (a folder in iCloud is copied out, not renamed, once its iCloud-only files are downloaded), chats and apps that must stop first, git worktrees to repair, agents' records, login items and scripts, and whether a backup covers the folder. Also move the folders beside the vault adds them to Projects. Quit and move stays disabled, with the reason, while another chat runs, and asks once more before Hollow quits, moves on the same disk and opens again. The panel then shows each step and the checks after the move.
-- **Where:** Settings → Sources → Hollow folder → Move Hollow home: Check the move, Quit and move…, Roll back…. Agents can preview it and, with a card you approve, run or roll it back.
+- **What:** Settings can now move your vault and your Projects folder into one real Burrow folder (`Vault`, `Projects`, `Projects/Personal`, `Repositories`, `Worktrees`, `Archive`), out of Documents or iCloud. Check the move changes nothing: it shows every folder that moves with its size and file count, the links left at the old places, the records updated to the new paths, name clashes and which copy keeps the name (the other goes to Archive), files that are in iCloud only (a folder in iCloud is copied out, not renamed, once its iCloud-only files are downloaded), chats and apps that must stop first, git worktrees to repair, agents' records, login items and scripts, and whether a backup covers the folder. Also move the folders beside the vault adds them to Projects. Quit and move stays disabled, with the reason, while another chat runs, and asks once more before Burrow quits, moves on the same disk and opens again. The panel then shows each step and the checks after the move.
+- **Where:** Settings → Sources → Burrow folder → Move Burrow home: Check the move, Quit and move…, Roll back…. Agents can preview it and, with a card you approve, run or roll it back.
 - **Undo / turn off:** Roll back… puts every folder and record back while nothing new has been written to the moved vault; if something has, it says what to copy out first.
 
 ### See what subagents are doing
@@ -563,7 +563,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### A second Linear team, Personal
 
-- **What:** Hollow can now sync and write a second Linear team beside Engineering: your own Personal (PER), opt-in. Other teams stay refused. Settings shows both teams; Tasks has a team filter and a team chip on each issue; new issues default to Engineering.
+- **What:** Burrow can now sync and write a second Linear team beside Engineering: your own Personal (PER), opt-in. Other teams stay refused. Settings shows both teams; Tasks has a team filter and a team chip on each issue; new issues default to Engineering.
 - **Where:** Settings → Task tracker; Tasks → team filter.
 - **Undo / turn off:** Leave the personal team unset in Settings and only Engineering syncs.
 
@@ -588,7 +588,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### Small follow-ups start a fresh subagent with a brief
 
-- **What:** When the COO or a project lead sends a short follow-up to a subagent whose conversation has grown large (300K tokens of context, or 70% of a smaller window its agent reports), Hollow starts a new subagent instead of continuing the long one. The new one gets the follow-up and a short brief: where the earlier chat left off, what was settled, and which files it changed. It runs on the same agent and model, in the same folder, and is told to make its file edits in one pass per file. Its row and header in the Subagents tab say Fresh chat with a brief, and hovering the row names the chat it came from. A longer message, a project lead's own chat and the COO's chat still continue as before.
+- **What:** When the COO or a project lead sends a short follow-up to a subagent whose conversation has grown large (300K tokens of context, or 70% of a smaller window its agent reports), Burrow starts a new subagent instead of continuing the long one. The new one gets the follow-up and a short brief: where the earlier chat left off, what was settled, and which files it changed. It runs on the same agent and model, in the same folder, and is told to make its file edits in one pass per file. Its row and header in the Subagents tab say Fresh chat with a brief, and hovering the row names the chat it came from. A longer message, a project lead's own chat and the COO's chat still continue as before.
 - **Where:** A chat's Subagents tab (the Subagents chip above its thread). Agents choose it with send_to_session's fresh option.
 - **Undo / turn off:** Nothing to turn off. An agent can pass fresh false to continue the long chat anyway, and the earlier chat stays in the list.
 
@@ -607,22 +607,22 @@ Ready describes preparation, not confirmation that the agent read it.
     - Remote runner, Runs on, Builds and tests, Overnight and worker chats, Runner GitHub access: Devices
     - App builds: Advanced, App builds and web backend
     - No-output watchdog, Run deadline: Advanced, Run limits
-    - Extraction model: Advanced, Hollow’s own model calls
+    - Extraction model: Advanced, Burrow’s own model calls
     - Agent updates: Accounts, Agent updates
     - Canvases, Enter sends, Retitle new chats, Permission mode for new chats: Chat
     - Claude accounts: add, edit, remove: Accounts, Claude
     - Spread usage, Move on at, Resume on another account, Check usage, In rotation: Usage, Limits
     - Codex, Antigravity and Grok sign-in; the Jev key: Accounts, Other providers and Jev
-    - Self-hosted models: Models, Self-hosted models (Background jobs: Advanced, Hollow’s own model calls)
+    - Self-hosted models: Models, Self-hosted models (Background jobs: Advanced, Burrow’s own model calls)
     - Skills: the catalog, New skill, Import skill: Library, Skills
   - Connections
     - Your connectors, Add connectors, GitHub, Microsoft 365: Connectors (one line each; Add a connector opens a sheet)
     - Service health table: Gone: each connector row shows its own state and Repair
     - Agenda calendar source and Calendar access: Connectors, Agenda calendar
-    - Built into Hollow, Teammate roles: Connectors, Built into Hollow (Edit roles opens a sheet)
+    - Built into Burrow, Teammate roles: Connectors, Built into Burrow (Edit roles opens a sheet)
     - Recordings (Plaud): Connectors, Recordings
     - Pair a device, paired devices, the iPhone app, Tailscale: Devices
-    - Keep Hollow running with the lid closed: Devices, iPhone app
+    - Keep Burrow running with the lid closed: Devices, iPhone app
     - Web app backend, push notifications key: Devices, Backend for the web app
   - Knowledge
     - Share with agents, Keep learning, Your profile: Personalization
@@ -642,7 +642,7 @@ Ready describes preparation, not confirmation that the agent read it.
   - System
     - Capability doctor, Backup evidence, Runtime, Disk space: Advanced, This Mac
     - Developer readouts, Debug logs, Diagnostics, Build identity: Advanced, Diagnostics
-    - Hollow folder, Bring existing folders: Sources, Hollow folder
+    - Burrow folder, Bring existing folders: Sources, Burrow folder
     - History & recovery: Library, History
     - Search inside project files, Search by meaning, the Jev checks: Advanced, Search & indexes
     - Prices, Export and Import settings: Advanced, Prices and Settings file
@@ -666,7 +666,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### Settings: one line each, and fifteen clutter rows gone
 
-- **What:** Every Settings row now has one line of help, 90 characters at most, and the section hints under each title are gone. A row that can do harm (Hollow app tools, the COO acting on its own, the Jev switches, the App builds runner) keeps its longer help behind its own More. Fifteen things that were never settings left, and each one is still where it belongs. Where it went:
+- **What:** Every Settings row now has one line of help, 90 characters at most, and the section hints under each title are gone. A row that can do harm (Burrow app tools, the COO acting on its own, the Jev switches, the App builds runner) keeps its longer help behind its own More. Fifteen things that were never settings left, and each one is still where it belongs. Where it went:
   - Start locally buttons (Create a workspace, Write a note, Add a task, Open Connections): the File menu, the command palette and Library's New note; first-run setup still offers them.
   - Help, All keys: the Help menu, the ? key, and Keyboard shortcuts' Show all keys.
   - Runtime capabilities: where an agent can't do something, its own control says why; Advanced, This Mac, Runtime lists each agent.
@@ -675,7 +675,7 @@ Ready describes preparation, not confirmation that the agent read it.
   - Startup warm-up: nothing was lost; Advanced, Diagnostics keeps Launch calls.
   - System health: Advanced, This Mac, Capability doctor, Run all checks.
   - The agent action ids under Disk space: the three cleanup buttons, which agents can still call.
-  - The kinds-of-access explainer (Accounts and Connectors), How Hollow adapts to you, and the background-work explainer: each row's own hint; the background-work explainer stays on Automations.
+  - The kinds-of-access explainer (Accounts and Connectors), How Burrow adapts to you, and the background-work explainer: each row's own hint; the background-work explainer stays on Automations.
   - Service health table: each connector's state chip and Repair.
   - The Debug logs on/off chip: Advanced, Diagnostics shows the log file count.
   - Local prioritizing, always on: Advanced, Search & indexes, Context prioritizer shows what each request kept.
@@ -725,20 +725,20 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### Settings search finds settings on other pages, and Library links to Search by meaning
 
-- **What:** Settings search now lists settings that live on another page, marked "in Library" or "in Automations", and choosing one opens that page. A search hit inside a closed group opens the group and lands on the row. The capability doctor's fix buttons go to the row that fixes the problem (Hollow folder, Accounts, Recordings, Task tracker, Backup evidence), not the section you are in. Library's search shows Turn on search by meaning while that switch is off, and it opens Settings on the switch.
+- **What:** Settings search now lists settings that live on another page, marked "in Library" or "in Automations", and choosing one opens that page. A search hit inside a closed group opens the group and lands on the row. The capability doctor's fix buttons go to the row that fixes the problem (Burrow folder, Accounts, Recordings, Task tracker, Backup evidence), not the section you are in. Library's search shows Turn on search by meaning while that switch is off, and it opens Settings on the switch.
 - **Where:** Settings, Find a setting. Library, the search box. Settings, System, Capability doctor.
 - **Undo / turn off:** Nothing to turn off. Search by meaning stays off until you switch it on.
 
 ### A side panel card, and tabs like a browser
 
-- **Compact sections:** Outputs, Subagents, Sources and Recall start closed with counts. Click a header to open just that section; Hollow remembers your choices. Recall titles open individually to show the full learning and its feedback buttons. Long sections scroll inside the card.
+- **Compact sections:** Outputs, Subagents, Sources and Recall start closed with counts. Click a header to open just that section; Burrow remembers your choices. Recall titles open individually to show the full learning and its feedback buttons. Long sections scroll inside the card.
 - **What:** On a chat with nothing open beside it, the side panel is a floating card: Outputs (the project's outputs/ files, or Create an output, which asks the chat for one), Subagents (a mark for each of up to four subagents, then "4 done" or "2 running, 5 done"; a click opens the Subagents tab) and Sources (the newest sources, + to attach one, View all to open SOURCES.md). Recall appears after Sources when the chat used recalled learnings, showing their statements and paths. Not relevant and Outdated add a correction request to your draft for review. The pane's tabs work like a browser's: each has its icon, name and ×, and + opens a New tab whose Tools are Files, Browser, Subagents and, in a build workspace, Changes; the one you pick opens in that tab. The Subagents tab lists Active and Done with each one's age, and a row opens its transcript with a back arrow and its model in the header.
 - **Where:** The card is visible in each chat while the side pane is closed. It updates as subagents work and outputs arrive. The top bar has one pane toggle. In the pane: + after the last tab, then Browser or another tool.
 - **Undo / turn off:** Opening the side pane hides the card; closing the pane brings it back. The card has no separate hide control.
 
 ### Upload your own icon, or have an agent draw one
 
-- **What:** The icon maker is gone. For Hollow's Dock icon and the COO's icon you now pick a PNG, JPEG or SVG, see it previewed at every size (and on the COO's status badges), and click Apply icon. Or click Generate a logo: an installed agent (Codex when it has room, else Claude, else another agent) draws four dithered logo options; pick one to preview it, then apply it the same way. Generating uses your plan's usage; closing the dialog stops the drawing. The bundled app icon presets stay.
+- **What:** The icon maker is gone. For Burrow's Dock icon and the COO's icon you now pick a PNG, JPEG or SVG, see it previewed at every size (and on the COO's status badges), and click Apply icon. Or click Generate a logo: an installed agent (Codex when it has room, else Claude, else another agent) draws four dithered logo options; pick one to preview it, then apply it the same way. Generating uses your plan's usage; closing the dialog stops the drawing. The bundled app icon presets stay.
 - **Where:** Settings, App and COO icons: Upload an icon or Generate a logo on each row. The COO: Actions for COO in the top bar, Change icon.
 - **Undo / turn off:** Reset to Fold (app icon) or Reset to default (COO icon), on the row or in the icon dialog.
 
@@ -750,7 +750,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### A reply ends with its files, how long it worked, and a quiet row
 
-- **What:** A finished reply's tool steps fold into one quiet line, "Worked for 1m 10s ›", from when the reply started to when it finished; click it to see the steps. The words written just before a question card stay on screen, and the reply's own text never folds. The files the reply changed sit as chips above that line, each with its type icon; hover one for its path, click it to open it beside the chat. Under the reply is one row: Copy, Useful and Not useful, Read aloud (click again to stop), Retry on the latest reply, ⋯ for the rest, and when it finished ("Sunday 11:27 PM"). Not useful asks for an optional one-line reason. Your vote helps Hollow find where it keeps falling short; there is no list of votes. Older replies show the row when you hover them. A subagent's transcript in the side panel has the same row (Copy, Useful and Not useful, Read aloud, the time), without Retry or ⋯.
+- **What:** A finished reply's tool steps fold into one quiet line, "Worked for 1m 10s ›", from when the reply started to when it finished; click it to see the steps. The words written just before a question card stay on screen, and the reply's own text never folds. The files the reply changed sit as chips above that line, each with its type icon; hover one for its path, click it to open it beside the chat. Under the reply is one row: Copy, Useful and Not useful, Read aloud (click again to stop), Retry on the latest reply, ⋯ for the rest, and when it finished ("Sunday 11:27 PM"). Not useful asks for an optional one-line reason. Your vote helps Burrow find where it keeps falling short; there is no list of votes. Older replies show the row when you hover them. A subagent's transcript in the side panel has the same row (Copy, Useful and Not useful, Read aloud, the time), without Retry or ⋯.
 - **Where:** Any finished reply in a conversation or chat.
 - **Undo / turn off:** Nothing to turn off. Click the other thumb to change a vote.
 
@@ -768,7 +768,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### Settings has a new list
 
-- **What:** Settings lists twelve sections, each named for what you look for: General, Chat, Models, Accounts, Personalization, Connectors, Sources, Background work, Devices, Usage, Keyboard shortcuts and Advanced. Every setting is still there and works as before; only where it sits changed. Interface is now General (with Run at login), Knowledge is Personalization, Automation is Background work, System is Advanced, and Chat, Accounts and Keyboard shortcuts are sections of their own. Chats at once moved to Chat, Agent updates to Accounts, the task tracker and the Hollow folder to Sources, and the paired devices to Devices. Advanced keeps its rows in closed groups (This Mac, Search & indexes, Hollow’s own model calls, Prices, Settings file, Diagnostics). Old links and searches still land on the right row.
+- **What:** Settings lists twelve sections, each named for what you look for: General, Chat, Models, Accounts, Personalization, Connectors, Sources, Background work, Devices, Usage, Keyboard shortcuts and Advanced. Every setting is still there and works as before; only where it sits changed. Interface is now General (with Run at login), Knowledge is Personalization, Automation is Background work, System is Advanced, and Chat, Accounts and Keyboard shortcuts are sections of their own. Chats at once moved to Chat, Agent updates to Accounts, the task tracker and the Burrow folder to Sources, and the paired devices to Devices. Advanced keeps its rows in closed groups (This Mac, Search & indexes, Burrow’s own model calls, Prices, Settings file, Diagnostics). Old links and searches still land on the right row.
 - **Where:** Settings: the list on the left. Find a setting opens the section, and the group inside Advanced, and lands on the row.
 - **Undo / turn off:** Nothing to turn off.
 
@@ -776,9 +776,9 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### Notion sync is removed; Notion stays readable as an archive
 
-- **What:** Hollow no longer syncs projects and tasks with Notion, and Hollow's own Notion connector is gone. Tasks and projects are tracked in Linear: the Tasks page lists them, and Sync now there reads Linear. Notion's official connector in the connector library stays and works like any other connector once it is signed in. A canvas goes to an issue with Attach to issue instead of Add to Notion page. Create in Notion, Move to Notion trash, Linked to Notion and the Notion row in Settings are gone. Workspaces that came from Notion are ordinary workspaces now: rename, archive and merge them like any other. Nothing was deleted: your files keep their Notion links as history, and the stored Notion key stays until you revoke it.
+- **What:** Burrow no longer syncs projects and tasks with Notion, and Burrow's own Notion connector is gone. Tasks and projects are tracked in Linear: the Tasks page lists them, and Sync now there reads Linear. Notion's official connector in the connector library stays and works like any other connector once it is signed in. A canvas goes to an issue with Attach to issue instead of Add to Notion page. Create in Notion, Move to Notion trash, Linked to Notion and the Notion row in Settings are gone. Workspaces that came from Notion are ordinary workspaces now: rename, archive and merge them like any other. Nothing was deleted: your files keep their Notion links as history, and the stored Notion key stays until you revoke it.
 - **Where:** Tasks: Sync now. Library, Results, Canvases, a canvas: Canvas actions, then Attach to issue. Settings, Connections, Your connectors: Notion's official connector, Sign in.
-- **Undo / turn off:** Nothing to turn off. Revoke Hollow's old Notion key in Notion's integration settings when you no longer need it.
+- **Undo / turn off:** Nothing to turn off. Revoke Burrow's old Notion key in Notion's integration settings when you no longer need it.
 
 ### Automations that start on an event, and leads that wake for new issues
 
@@ -800,19 +800,19 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### A Friday status for each tracked project
 
-- **What:** Once you turn it on, Hollow writes each tracked project's week every Friday at 3 PM: done this week, in progress, blocked or overdue, next up and the week's build log entries, from the issues Hollow mirrors (no model writes the facts). Each project's note goes in its outputs/status folder, the COO gets one digest of every project, the Herald picks up the digest's one-line summary, and one notification opens it. If you also turn on Status copy, the same status goes to Linear as each project's status update, once a week, team Engineering only; the note in Hollow is always written first.
+- **What:** Once you turn it on, Burrow writes each tracked project's week every Friday at 3 PM: done this week, in progress, blocked or overdue, next up and the week's build log entries, from the issues Burrow mirrors (no model writes the facts). Each project's note goes in its outputs/status folder, the COO gets one digest of every project, the Herald picks up the digest's one-line summary, and one notification opens it. If you also turn on Status copy, the same status goes to Linear as each project's status update, once a week, team Engineering only; the note in Burrow is always written first.
 - **Where:** Tasks, a project: Write status now. Settings, Connections, Task tracker: Friday status and Status copy.
 - **Undo / turn off:** Both switches are off until you turn them on. A status note is a file like any other; a copy in Linear is removed there.
 
 ### Attach a canvas to an issue
 
-- **What:** A saved canvas's menu has Attach to issue: find an issue, confirm, and Hollow attaches a copy of that version's HTML to the issue in Linear (team Engineering only). The canvas stays in Hollow, and attaching the same version to the same issue again adds nothing.
+- **What:** A saved canvas's menu has Attach to issue: find an issue, confirm, and Burrow attaches a copy of that version's HTML to the issue in Linear (team Engineering only). The canvas stays in Burrow, and attaching the same version to the same issue again adds nothing.
 - **Where:** Library, Results, Canvases, a canvas: Canvas actions, then Attach to issue.
 - **Undo / turn off:** Remove the attachment in Linear.
 
 ### One chat per project: its lead
 
-- **What:** Each project in the sidebar is one row, and clicking it opens the project's lead: the one conversation for that project. There is no list of chats under a project any more, nothing to fold, no + and no ⋯; right-click a project for its menu. The lead answers questions about its project and hands building, research, planning and writing to subagents, then ends its turn; when every subagent it started has finished (or one fails), Hollow wakes it once to report to you and record decisions in the project's notes ("Updated my notes"). When a long lead conversation hands over, the same row opens the new one, with the earlier ones linked at its top. A lead can't use the shell and only edits its project's WORKSPACE.md, PLAN.md, SOURCES.md and AGENTS.md (enforced on Claude; other agents are told). A project's other chats are under the lead's Subagents chip, in Earlier chats, where you can read and message them. Chats with no project now go to the COO: New chat and Home's Ask open it, and your old chats with no project are under the COO's Subagents chip, in Earlier chats. Nothing was moved or deleted. Where Hollow used to call that folder Chats it now says COO: search results, Running, a conversation's About, a canvas's Saved with the COO, and Add to project's Keep with the COO and Move to the COO.
+- **What:** Each project in the sidebar is one row, and clicking it opens the project's lead: the one conversation for that project. There is no list of chats under a project any more, nothing to fold, no + and no ⋯; right-click a project for its menu. The lead answers questions about its project and hands building, research, planning and writing to subagents, then ends its turn; when every subagent it started has finished (or one fails), Burrow wakes it once to report to you and record decisions in the project's notes ("Updated my notes"). When a long lead conversation hands over, the same row opens the new one, with the earlier ones linked at its top. A lead can't use the shell and only edits its project's WORKSPACE.md, PLAN.md, SOURCES.md and AGENTS.md (enforced on Claude; other agents are told). A project's other chats are under the lead's Subagents chip, in Earlier chats, where you can read and message them. Chats with no project now go to the COO: New chat and Home's Ask open it, and your old chats with no project are under the COO's Subagents chip, in Earlier chats. Nothing was moved or deleted. Where Burrow used to call that folder Chats it now says COO: search results, Running, a conversation's About, a canvas's Saved with the COO, and Add to project's Keep with the COO and Move to the COO.
 - **Where:** The sidebar's project rows. A lead's or the COO's Subagents chip above its thread, then Earlier chats. New chat at the top of the sidebar. Library → Conversations still lists every chat.
 - **Undo / turn off:** Nothing to turn off. Every chat is where it was; open any of them from Earlier chats or Library → Conversations.
 
@@ -830,7 +830,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### The Main agent is now the COO
 
-- **What:** The always-on agent behind the orb is called the COO everywhere: the top bar, its page, Settings, the palette, the menus, the tray and what agents call it. Each project's own conversation in the sidebar is its Lead. The COO is your first stop for prompts, conversations and questions: it answers what a few reads answer and runs Hollow's actions itself, and hands building, research, planning and writing to the project's lead or to a subagent, then reports when the work comes back. That is how it works by default; it can still do anything you can in Hollow. It also runs on any agent you have installed: its model menu, /agent and /model offer every provider, like any chat.
+- **What:** The always-on agent behind the orb is called the COO everywhere: the top bar, its page, Settings, the palette, the menus, the tray and what agents call it. Each project's own conversation in the sidebar is its Lead. The COO is your first stop for prompts, conversations and questions: it answers what a few reads answer and runs Burrow's actions itself, and hands building, research, planning and writing to the project's lead or to a subagent, then reports when the work comes back. That is how it works by default; it can still do anything you can in Burrow. It also runs on any agent you have installed: its model menu, /agent and /model offer every provider, like any chat.
 - **Where:** The orb at the top (⌘⇧M), Settings → Automation → COO, Settings → Usage → Budgets (COO daily hard stop), Settings → Interface → App and COO icons.
 - **Undo / turn off:** Nothing to turn off. Its conversations, standing orders and settings are unchanged; pick another model in its model menu to switch agent.
 
@@ -840,9 +840,9 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Where:** A chat that started a subagent: the Subagents chip above the thread, or a "Started a subagent" line in it. The Main agent page: More under its status.
 - **Undo / turn off:** Nothing to turn off. Close the tab with its ×.
 
-### Comment on an issue from Hollow
+### Comment on an issue from Burrow
 
-- **What:** An issue's Activity ends in a comment box. Your comment posts to Linear (team Engineering only) and joins the thread. A draft waits per issue until you post it, and a retry never posts it twice; if Hollow can't confirm a comment arrived, it says so and never sends it again.
+- **What:** An issue's Activity ends in a comment box. Your comment posts to Linear (team Engineering only) and joins the thread. A draft waits per issue until you post it, and a retry never posts it twice; if Burrow can't confirm a comment arrived, it says so and never sends it again.
 - **Where:** Tasks: an issue, then Comment under its Activity.
 - **Undo / turn off:** Delete or edit the comment in Linear.
 
@@ -860,7 +860,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### Tasks has views and filters like your tracker
 
-- **What:** Tasks has view tabs (My issues, All, Active, Backlog, By project, By assignee), a filter bar (status, priority, assignee, label, project, cycle, due date) and Display's Group (status, assignee, project, priority) and Order (priority, due date, last updated). Each window keeps its own view; a new window starts from the last one you chose. My issues shows what is assigned to whoever your Linear key belongs to, which Hollow reads on the next sync.
+- **What:** Tasks has view tabs (My issues, All, Active, Backlog, By project, By assignee), a filter bar (status, priority, assignee, label, project, cycle, due date) and Display's Group (status, assignee, project, priority) and Order (priority, due date, last updated). Each window keeps its own view; a new window starts from the last one you chose. My issues shows what is assigned to whoever your Linear key belongs to, which Burrow reads on the next sync.
 - **Where:** Tasks: the tabs above the list, Filter beside them, Group and Order at the end of the toolbar.
 - **Undo / turn off:** Remove a filter with its ×, or Clear filters. All with Group: Status is the default.
 
@@ -874,7 +874,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### Scheduled reports keep their setup and results
 
-- **What:** Eligible read-only automations can use a selected Claude account and up to eight text files, sharing the same usage-budget safeguards as company reports. New setup offers Automatic with an optional preferred account; existing pinned choices stay pinned. Hollow honors saved routing restrictions and records the actual account and reason before launch. Account choices shows that history without checking accounts or starting work. Original approved instructions remain available when you change the report setup. Saved reports reopen by their exact run, including after a restart; they remain model output until separately reviewed. An incomplete setup or uncertain cleanup stays held.
+- **What:** Eligible read-only automations can use a selected Claude account and up to eight text files, sharing the same usage-budget safeguards as company reports. New setup offers Automatic with an optional preferred account; existing pinned choices stay pinned. Burrow honors saved routing restrictions and records the actual account and reason before launch. Account choices shows that history without checking accounts or starting work. Original approved instructions remain available when you change the report setup. Saved reports reopen by their exact run, including after a restart; they remain model output until separately reviewed. An incomplete setup or uncertain cleanup stays held.
 - **Where:** Automations → Automation options → Scheduled report setup. Saved reports appear with the automation's run history. Preview describes the restricted route; Save as skill uses saved instructions.
 - **Undo / turn off:** Disable the automation to prevent future scheduled runs, or Stop run to request cancellation of current work. Changing setup creates a new version and does not silently rewrite already queued work. Saved reports and original instructions remain as evidence.
 
@@ -886,7 +886,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### Company reports leave room for conversation
 
-- **What:** Ready messages from you start before company workers. With at least two chat slots, company work leaves room for conversation; at a one-chat limit, work stays sequential. Report workers and reviewers receive bounded shares of your applicable hard usage budgets. New autonomous workflow grants protect room for supported pending user work, including known future work in the relevant period. Running autonomous scheduled reports can yield when your ready request needs their capacity. Hollow confirms cleanup and final usage before releasing unused room. A paused report can make one fresh continuation under current permission after your request finishes; uncertain records keep it held. Use Automation options → Stop pending work to prevent continuation, including when no process is running. Budget records distinguish that current protection from the decision saved for a prior attempt. Budget records show reserved and recorded usage, including historical attempts, with exact estimated costs. Unknown cleanup or incomplete usage records hold the affected budget for recovery. These controls do not measure remaining subscription tokens. Your workflow Run now requests stay distinct from automatically scheduled work. Workflows traced to your request move ahead of agent-started workflows when eligible, including their retries; retry delays and existing limits still apply.
+- **What:** Ready messages from you start before company workers. With at least two chat slots, company work leaves room for conversation; at a one-chat limit, work stays sequential. Report workers and reviewers receive bounded shares of your applicable hard usage budgets. New autonomous workflow grants protect room for supported pending user work, including known future work in the relevant period. Running autonomous scheduled reports can yield when your ready request needs their capacity. Burrow confirms cleanup and final usage before releasing unused room. A paused report can make one fresh continuation under current permission after your request finishes; uncertain records keep it held. Use Automation options → Stop pending work to prevent continuation, including when no process is running. Budget records distinguish that current protection from the decision saved for a prior attempt. Budget records show reserved and recorded usage, including historical attempts, with exact estimated costs. Unknown cleanup or incomplete usage records hold the affected budget for recovery. These controls do not measure remaining subscription tokens. Your workflow Run now requests stay distinct from automatically scheduled work. Workflows traced to your request move ahead of agent-started workflows when eligible, including their retries; retry delays and existing limits still apply.
 - **Where:** Work → Assignments → Budget records shows local usage evidence. Assignments and Running show waiting work. Settings → Usage → Budgets controls existing usage limits. Ordinary chat continues to warn about those limits. Automations → Automation options → Budget records shows each configured workflow's real attempts and historical allocation basis.
 - **Undo / turn off:** Stop a report from its assignment. Adjusting a budget cannot clear an uncertain attempt; this version has no recovery-clear control.
 
@@ -912,8 +912,8 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Where:** Library → Learnings, or the learning line in a chat. The Learnings tab shows how many wait. The bell and Needs you still count each pending learning, and its row opens that tab. Settings → Memory links there too.
 - **Undo / turn off:** Skipped and rejected items offer Review again. A bulk Save or Reject, or Save on one learning (edited or not), shows Undo for 10 seconds, and Undo last batch stays until nothing in that batch is left to undo.
 
-### Hollow looks for lessons while a chat rests
-- **What:** Hollow looks for a durable lesson after ten quiet minutes, every few turns in a long chat and around a handover. It works across models. When you say "remember that", "from now on" or "correction:", it looks right after that turn. Each suggestion needs its source quote; task packets and agent claims cannot become your preferences. Keys, tokens and passwords in what it reads are masked first. One unresolved capture per chat waits for review.
+### Burrow looks for lessons while a chat rests
+- **What:** Burrow looks for a durable lesson after ten quiet minutes, every few turns in a long chat and around a handover. It works across models. When you say "remember that", "from now on" or "correction:", it looks right after that turn. Each suggestion needs its source quote; task packets and agent claims cannot become your preferences. Keys, tokens and passwords in what it reads are masked first. One unresolved capture per chat waits for review.
 - **Where:** The learning line below its source reply and Library → Learnings. The bell and Needs you count each suggestion and open that tab. Settings → Memory links there.
 - **Undo / turn off:** Settings → Memory → Learning suggestions → Off. Capture never accepts a suggestion.
 
@@ -921,7 +921,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 - **What:** Chat search now finds replies, errors and short tool summaries as well as your messages and titles. Secrets are scrubbed before indexing. Your current project and work chats rank first. Agents receive matching saved memories before raw chat evidence, with nearby turns, request, outcome and handover links. The iPhone's Search uses the same index and leaves out work chats unless work data is shared with your devices.
 - **Where:** Sidebar Search chats, the command palette and the agent's conversation search.
-- **Undo / turn off:** No setting. The index is derived from Hollow's own transcripts.
+- **Undo / turn off:** No setting. The index is derived from Burrow's own transcripts.
 
 ### Tracked projects get a local workspace
 
@@ -948,7 +948,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### History snapshots reread only what changed
 
-- **What:** Once Hollow has taken one snapshot since it opened, History records a later turn by rereading only the files that changed. A file it did not see change keeps the copy it already stored, so restoring that turn still puts those bytes back. If it is not sure what changed, it reads the whole vault, as it did before.
+- **What:** Once Burrow has taken one snapshot since it opened, History records a later turn by rereading only the files that changed. A file it did not see change keeps the copy it already stored, so restoring that turn still puts those bytes back. If it is not sure what changed, it reads the whole vault, as it did before.
 - **Where:** Nothing to click. It happens when an agent turn starts and when it finishes.
 - **Undo / turn off:** No setting.
 
@@ -990,7 +990,7 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** No setting.
 
 ### Friction is no longer a page, and routine exit codes stop counting
-- **What:** Settings → Usage no longer has a Friction section or a Friction jump link. It listed 1,194 patterns and nothing was ever done from it; most were a command that exited with a code, which is routine. Hollow still counts where chats keep hitting the same wall, and an agent can ask for the list (`friction.list`) or draft a fix on a card (`friction.draft_fix`, always asks). A bare shell exit code now counts only when a test, typecheck or lint failed, or when it recurs in 3 or more chats on 2 or more days. The list puts new and growing patterns first.
+- **What:** Settings → Usage no longer has a Friction section or a Friction jump link. It listed 1,194 patterns and nothing was ever done from it; most were a command that exited with a code, which is routine. Burrow still counts where chats keep hitting the same wall, and an agent can ask for the list (`friction.list`) or draft a fix on a card (`friction.draft_fix`, always asks). A bare shell exit code now counts only when a test, typecheck or lint failed, or when it recurs in 3 or more chats on 2 or more days. The list puts new and growing patterns first.
 - **Where:** Nothing to click: the Friction section is gone from Settings → Usage. The weekly review reads the list and offers a fix on a card.
 - **Undo / turn off:** No setting. The counts and the nightly recount are unchanged apart from the filter.
 
@@ -1012,7 +1012,7 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** Undo on the saved learning removes its line; no setting.
 
 ### Memory is checked before it's saved, and every change is logged
-- **What:** Before a learning is queued, saved, edited in the review card or added to About you, Hollow checks its words for prompt injection (instructions aimed at the next model), a stored secret or a command that sends one out, and hidden characters. A learning that trips the check isn't saved and says which kind and where, never repeating the text. Every capture, save and undo is written to a change log with who did it, which chat, and the text before and after; the log sits outside your vault, and if its latest entry ever stops adding up Hollow stops saving memory until it does.
+- **What:** Before a learning is queued, saved, edited in the review card or added to About you, Burrow checks its words for prompt injection (instructions aimed at the next model), a stored secret or a command that sends one out, and hidden characters. A learning that trips the check isn't saved and says which kind and where, never repeating the text. Every capture, save and undo is written to a change log with who did it, which chat, and the text before and after; the log sits outside your vault, and if its latest entry ever stops adding up Burrow stops saving memory until it does.
 - **Where:** In the Learning suggestions and About you cards, as the message you see when a save is refused. The log is read by the Learnings tab that comes next; nothing to open yet.
 - **Undo / turn off:** No setting. Reword the learning and save it again.
 
@@ -1032,8 +1032,8 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** No setting.
 
 ### Quick notes from your iPhone
-- **What:** The iPhone app can send a short note. Hollow saves it as a new note in your Library, titled by its first line or a title you give, and never replaces a note you have. One iPhone can make 200 a day.
-- **Where:** The iPhone app's next build; nothing new on the Mac. An older Hollow makes the app say to update.
+- **What:** The iPhone app can send a short note. Burrow saves it as a new note in your Library, titled by its first line or a title you give, and never replaces a note you have. One iPhone can make 200 a day.
+- **Where:** The iPhone app's next build; nothing new on the Mac. An older Burrow makes the app say to update.
 - **Undo / turn off:** Delete the note like any other, or turn the iPhone app off in Settings → Connections → Companion devices.
 
 ### Replies stream without redrawing what's done
@@ -1057,7 +1057,7 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** No setting.
 
 ### Code blocks wrap, and tables copy
-- **What:** Every code block in a reply has a **wrap** button beside copy: long lines wrap instead of scrolling sideways, in every block at once, and Hollow remembers the choice. Tables in replies now have borders and a header row, scroll inside their own box when they are wider than the chat (they used to push the whole chat sideways), and have a **Copy table** button that copies tab-separated text, which pastes into Numbers or Sheets as cells, and the table itself, which pastes as a table into Pages, Docs or mail. The chat's name above the thread now lines up with the thread's left edge.
+- **What:** Every code block in a reply has a **wrap** button beside copy: long lines wrap instead of scrolling sideways, in every block at once, and Burrow remembers the choice. Tables in replies now have borders and a header row, scroll inside their own box when they are wider than the chat (they used to push the whole chat sideways), and have a **Copy table** button that copies tab-separated text, which pastes into Numbers or Sheets as cells, and the table itself, which pastes as a table into Pages, Docs or mail. The chat's name above the thread now lines up with the thread's left edge.
 - **Where:** The header of any code block in a reply (wrap, copy), and the line above any table in a reply (Copy table).
 - **Undo / turn off:** Click wrap again to scroll long lines. Nothing to turn off for tables.
 
@@ -1077,17 +1077,17 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** Nothing to turn off. Actions and permissions work as before.
 
 ### Buttons on your iPhone's notifications
-- **What:** A Hollow notification on your iPhone has buttons. One for a finished turn has Reply (type a message into that chat, right from the notification) and Open. One for a question card with a single question and two to four options has a button for each option, so you can answer without opening the app. Replying and answering need the iPhone unlocked (Face ID or your passcode first, when it is locked). The option labels travel through Apple's push service like a notification's title and body do. When Hollow can't take it (the chat is busy, the question was already answered, the Mac is asleep) the app says so in a notification, and a reply that didn't go is kept as that chat's draft.
-- **Where:** Your iPhone's lock screen and Notification Center: pull down or press and hold a Hollow notification. It needs the iPhone app's next build and Push notifications set up in Settings → Connections → Companion devices → iPhone app.
-- **Undo / turn off:** No setting. Notifications stay off in iOS Settings → Notifications → Hollow; Remove key in Hollow stops them all.
+- **What:** A Burrow notification on your iPhone has buttons. One for a finished turn has Reply (type a message into that chat, right from the notification) and Open. One for a question card with a single question and two to four options has a button for each option, so you can answer without opening the app. Replying and answering need the iPhone unlocked (Face ID or your passcode first, when it is locked). The option labels travel through Apple's push service like a notification's title and body do. When Burrow can't take it (the chat is busy, the question was already answered, the Mac is asleep) the app says so in a notification, and a reply that didn't go is kept as that chat's draft.
+- **Where:** Your iPhone's lock screen and Notification Center: pull down or press and hold a Burrow notification. It needs the iPhone app's next build and Push notifications set up in Settings → Connections → Companion devices → iPhone app.
+- **Undo / turn off:** No setting. Notifications stay off in iOS Settings → Notifications → Burrow; Remove key in Burrow stops them all.
 
 ### A running turn on your iPhone's lock screen
-- **What:** When you send a message from the iPhone app (or open a chat while its turn runs), the turn shows on the iPhone's lock screen and in the Dynamic Island: the chat's name, its workspace, a timer, and what it is doing now ("Editing files", "Running a command", "Waiting for your answer"). It ends with the turn, saying whether it finished, was stopped or hit an error, and a tap opens the chat. The app keeps it current while it is open, and Hollow refreshes it every few minutes so a long step never reads as out of date. With the app closed, Hollow updates it through Apple's push service, using the same key as notifications, and tells Apple only the step's name: never a file, a command or any of the chat's text.
+- **What:** When you send a message from the iPhone app (or open a chat while its turn runs), the turn shows on the iPhone's lock screen and in the Dynamic Island: the chat's name, its workspace, a timer, and what it is doing now ("Editing files", "Running a command", "Waiting for your answer"). It ends with the turn, saying whether it finished, was stopped or hit an error, and a tap opens the chat. The app keeps it current while it is open, and Burrow refreshes it every few minutes so a long step never reads as out of date. With the app closed, Burrow updates it through Apple's push service, using the same key as notifications, and tells Apple only the step's name: never a file, a command or any of the chat's text.
 - **Where:** The iPhone's lock screen and Dynamic Island. Settings in the iPhone app has the switch (Settings → Live Activities). With the app closed it needs the iPhone app's next build and Push notifications set up in Settings → Connections → Companion devices → iPhone app; without the key it still updates while the app is open.
-- **Undo / turn off:** The Live Activities switch in the iPhone app's Settings, or iOS Settings → Hollow → Live Activities. Hollow keeps the activity's token in memory only, drops it when the turn ends, and forgets it on Unpair or when you revoke the iPhone.
+- **Undo / turn off:** The Live Activities switch in the iPhone app's Settings, or iOS Settings → Burrow → Live Activities. Burrow keeps the activity's token in memory only, drops it when the turn ends, and forgets it on Unpair or when you revoke the iPhone.
 
 ### Photos and files from your iPhone
-- **What:** Hollow takes photos, camera pictures, scanned documents and files from the iPhone app, alone or with a message, and shows the files a chat's messages carried (sent from the iPhone or from the chat box here) to the iPhone as thumbnails and file chips. Each file is saved where Hollow's own chat box keeps its attachments (the chat folder's hidden `.hollow-attachments` folder) and is named to the agent the same way, so the agent opens it with its file tools. A message holds up to 10 files and 50 MB, a file up to 25 MB. Hollow reads the file itself to know what it is, so a name or a label from the phone never makes a file an image.
+- **What:** Burrow takes photos, camera pictures, scanned documents and files from the iPhone app, alone or with a message, and shows the files a chat's messages carried (sent from the iPhone or from the chat box here) to the iPhone as thumbnails and file chips. Each file is saved where Burrow's own chat box keeps its attachments (the chat folder's hidden `.hollow-attachments` folder) and is named to the agent the same way, so the agent opens it with its file tools. A message holds up to 10 files and 50 MB, a file up to 25 MB. Burrow reads the file itself to know what it is, so a name or a label from the phone never makes a file an image.
 - **Where:** Nothing new to open here: the files arrive in the chat on this Mac as part of the message. The iPhone app must be on and an iPhone paired (Settings → Connections → Companion devices → iPhone app).
 - **Undo / turn off:** No setting of its own: turning the iPhone app off, or revoking the iPhone, stops it. A file stays in its chat's folder until you delete it there.
 
@@ -1107,8 +1107,8 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** No setting. Renaming from the sidebar row still works as before.
 
 ### Tasks on your iPhone
-- **What:** Hollow now serves your tasks to the iPhone app: the open ones grouped Overdue, Today, This week, Later and No date, finishing one (a repeating task moves to its next date instead), adding one, and changing its title, date, time or priority. Every change goes through the same writer Hollow's own task tools use, so a task that changed on your Mac after you opened it is never overwritten, one iPhone can make at most 200 tasks a day, and nothing here can delete a task. The Tasks tab that uses this arrives with the iPhone app's next build; until then nothing changes on the phone.
-- **Where:** Nothing new on the Mac. The iPhone app's Tasks tab, once installed; pairing stays in Settings → Connections → Companion devices → iPhone app. With a Hollow that has no task routes the tab says to update Hollow.
+- **What:** Burrow now serves your tasks to the iPhone app: the open ones grouped Overdue, Today, This week, Later and No date, finishing one (a repeating task moves to its next date instead), adding one, and changing its title, date, time or priority. Every change goes through the same writer Burrow's own task tools use, so a task that changed on your Mac after you opened it is never overwritten, one iPhone can make at most 200 tasks a day, and nothing here can delete a task. The Tasks tab that uses this arrives with the iPhone app's next build; until then nothing changes on the phone.
+- **Where:** Nothing new on the Mac. The iPhone app's Tasks tab, once installed; pairing stays in Settings → Connections → Companion devices → iPhone app. With a Burrow that has no task routes the tab says to update Burrow.
 - **Undo / turn off:** Finishing a task by mistake has an Undo in the app. Turn the iPhone app off in Settings → Connections → Companion devices → iPhone app, or revoke the iPhone.
 
 ### Save a whole conversation as a note
@@ -1122,7 +1122,7 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** No setting. Nothing reads until you ask.
 
 ### Canvases on your iPhone
-- **What:** Hollow can serve your chats' canvases to the Hollow iPhone app, which draws them itself with Hollow's own canvas kit, in light and dark, instead of a row saying to open them on the Mac. A canvas runs its scripts with no internet, as on the Mac. An ask-canvas's Send on the phone sends your answers the way its Send on the Mac does, and the canvas then shows as answered in both places; only its newest version can send. The app also lists a workspace's saved canvases.
+- **What:** Burrow can serve your chats' canvases to the Burrow iPhone app, which draws them itself with Burrow's own canvas kit, in light and dark, instead of a row saying to open them on the Mac. A canvas runs its scripts with no internet, as on the Mac. An ask-canvas's Send on the phone sends your answers the way its Send on the Mac does, and the canvas then shows as answered in both places; only its newest version can send. The app also lists a workspace's saved canvases.
 - **Where:** In the iPhone app, while Settings → Connections → Companion devices → iPhone app is on.
 - **Undo / turn off:** No setting of its own: turning the iPhone app off, or revoking the iPhone, stops it with everything else.
 
@@ -1135,7 +1135,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### Quieter Results and empty views
 - **What:** Library document covers have one frame. Empty and loading views use quieter surfaces, with wrapping action buttons. Shared buttons stay still when pressed and use fill feedback.
-- **Where:** Library → Results, empty and loading views, and shared buttons throughout Hollow.
+- **Where:** Library → Results, empty and loading views, and shared buttons throughout Burrow.
 - **Undo / turn off:** No separate setting. Text size and motion preferences still apply.
 
 ### Quieter Settings
@@ -1145,7 +1145,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### Consistent page headings
 - **What:** Page headings share one compact title size. Work, Automations, Needs you and Settings now use the compact header spacing already used by Tasks and Library, leaving more room for their content.
-- **Where:** Page headings throughout Hollow. Text size still applies in Settings → Interface.
+- **Where:** Page headings throughout Burrow. Text size still applies in Settings → Interface.
 - **Undo / turn off:** No separate setting.
 
 ### Steadier filters and actions
@@ -1154,7 +1154,7 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** No separate setting. Motion preferences still apply.
 
 ### A clearer Main agent header
-- **What:** The Main agent's page header is one status line and at most two links, and each number says what it counts. "Waiting on you in 1 conversation" counts its own conversations, as the orb's badge does (the bell counts everything waiting across Hollow). "6 check-ins today · next when something new comes up" replaces "No upcoming check-in · 6 today": a check-in runs only when something new came up, or as the day's first. Show its day is now Show details. The second row is gone: running chats it started are in the status line, everything waiting is the bell, and the actions it took on its own are a link in Show details → Today. In the top bar, a workspace's origin ("Hollow workspace", "Notion project") no longer shows cut off beside its name (hover the name for it), and on the Main agent page the bar no longer repeats "Waiting on you".
+- **What:** The Main agent's page header is one status line and at most two links, and each number says what it counts. "Waiting on you in 1 conversation" counts its own conversations, as the orb's badge does (the bell counts everything waiting across Burrow). "6 check-ins today · next when something new comes up" replaces "No upcoming check-in · 6 today": a check-in runs only when something new came up, or as the day's first. Show its day is now Show details. The second row is gone: running chats it started are in the status line, everything waiting is the bell, and the actions it took on its own are a link in Show details → Today. In the top bar, a workspace's origin ("Burrow workspace", "Notion project") no longer shows cut off beside its name (hover the name for it), and on the Main agent page the bar no longer repeats "Waiting on you".
 - **Where:** The Main agent page (the orb at the top right) and the top bar. Change icon… moved to the top bar's ⋯ menu (Actions for Main agent) on that page.
 - **Undo / turn off:** No setting. Change icon… is also in Settings → Interface → Appearance → App and Main agent icons.
 
@@ -1169,46 +1169,46 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** No setting. Hide conversations and Show conversations are also in a project's ⋯ and its right-click menu.
 
 ### Up to 25 chats at once
-- **What:** Settings now lets you run up to 25 chats at once across Hollow (it stopped at 10) and up to 10 at once in one workspace (it stopped at 5). Nothing changes until you change it: the numbers stay 10 and 5, more chats wait in line, and none starts while your Mac is short of memory.
+- **What:** Settings now lets you run up to 25 chats at once across Burrow (it stopped at 10) and up to 10 at once in one workspace (it stopped at 5). Nothing changes until you change it: the numbers stay 10 and 5, more chats wait in line, and none starts while your Mac is short of memory.
 - **Where:** Settings → Automation → Chats running at once and Chats at once in one workspace.
 - **Undo / turn off:** Set the numbers back to 10 and 5, or lower. A lower number holds new chats and never stops one that is running.
 
 ### Browse your workspaces on iPhone
-- **What:** The Hollow iPhone app's next build has a Workspaces tab: your pinned workspaces first, then the rest, each with its status, its chats and its next step. A workspace opens with its outcome, plan, documents, chats and Results, and a file opens right on the phone: Markdown rendered, CSV as a table, PDFs, images and text, with Share. It only reads: nothing on the phone changes a workspace or accepts a Result. A file over 10 MB that isn't text stays on the Mac.
-- **Where:** On iPhone, the Workspaces tab. Pairing stays in Settings → Connections → Companion devices → iPhone app. With a Hollow that has no workspace routes the tab says to update Hollow.
+- **What:** The Burrow iPhone app's next build has a Workspaces tab: your pinned workspaces first, then the rest, each with its status, its chats and its next step. A workspace opens with its outcome, plan, documents, chats and Results, and a file opens right on the phone: Markdown rendered, CSV as a table, PDFs, images and text, with Share. It only reads: nothing on the phone changes a workspace or accepts a Result. A file over 10 MB that isn't text stays on the Mac.
+- **Where:** On iPhone, the Workspaces tab. Pairing stays in Settings → Connections → Companion devices → iPhone app. With a Burrow that has no workspace routes the tab says to update Burrow.
 - **Undo / turn off:** Turn the iPhone app off in Settings → Connections → Companion devices → iPhone app, or revoke the iPhone.
 
 ### Search your chats and workspaces on iPhone
-- **What:** The Hollow iPhone app's next build has a Search tab. Type a few words and it lists the workspaces whose title, status, outcome or next step hold them, and the chats whose title or one of your own messages does, with the part of your message that matched. It searches what you wrote, not the answers, in the same way the search on the Mac does, and only reads.
-- **Where:** On iPhone, the Search tab. Pairing stays in Settings → Connections → Companion devices → iPhone app. With a Hollow that has no search route the tab says to update Hollow.
+- **What:** The Burrow iPhone app's next build has a Search tab. Type a few words and it lists the workspaces whose title, status, outcome or next step hold them, and the chats whose title or one of your own messages does, with the part of your message that matched. It searches what you wrote, not the answers, in the same way the search on the Mac does, and only reads.
+- **Where:** On iPhone, the Search tab. Pairing stays in Settings → Connections → Companion devices → iPhone app. With a Burrow that has no search route the tab says to update Burrow.
 - **Undo / turn off:** Turn the iPhone app off in Settings → Connections → Companion devices → iPhone app, or revoke the iPhone.
 
 # What's new: 2026-11-05
 
-### Keep Hollow running with the lid closed
-- **What:** Close your MacBook's lid and Hollow keeps running, so your iPhone keeps reaching your chats. It works while the iPhone app is on and an iPhone is paired, and by default only on power: unplugged, closing the lid sleeps the Mac as usual, and a Mac already closed goes to sleep within 10 seconds of losing power (a check of its own sees to that, and it waits on nothing else the helper does). Tick On battery too to keep it awake on battery as well; a closed Mac that can't sleep can get hot in a bag and runs its battery down. The section says in words whether you can close the lid now. macOS asks for your password when you turn it on, off, or change On battery too: Hollow installs a small helper (two background items) that turns system sleep off while Hollow asks, which it does only while it runs with a phone paired, and turns it back on otherwise. If the helper ever stops, the section says so instead of promising sleep, and a helper from an older Hollow gets Update the helper (one password prompt).
-- **Where:** Settings → Connections → Companion devices → iPhone app → Keep Hollow running with the lid closed.
-- **Undo / turn off:** Off until you turn it on. Turning it off (with your password) removes the helper and turns system sleep back on. Turning the iPhone app off or revoking the last iPhone lets the Mac sleep again without a prompt, and so does quitting Hollow. If system sleep was turned off some other way, Hollow says so and leaves it alone; if Hollow's helper is gone and left sleep off, Turn sleep back on fixes it. Without Hollow, an administrator removes it in Terminal: `sudo launchctl bootout system/com.hollow.app.lid-closed`, `sudo launchctl bootout system/com.hollow.app.lid-closed-restore` and `sudo rm /Library/LaunchDaemons/com.hollow.app.lid-closed.plist /Library/LaunchDaemons/com.hollow.app.lid-closed-restore.plist`, then `sudo pmset -a disablesleep 0` if `/Library/Application Support/Hollow/lid-closed-sleep-disabled` exists, and last `sudo rm -rf "/Library/Application Support/Hollow"`.
+### Keep Burrow running with the lid closed
+- **What:** Close your MacBook's lid and Burrow keeps running, so your iPhone keeps reaching your chats. It works while the iPhone app is on and an iPhone is paired, and by default only on power: unplugged, closing the lid sleeps the Mac as usual, and a Mac already closed goes to sleep within 10 seconds of losing power (a check of its own sees to that, and it waits on nothing else the helper does). Tick On battery too to keep it awake on battery as well; a closed Mac that can't sleep can get hot in a bag and runs its battery down. The section says in words whether you can close the lid now. macOS asks for your password when you turn it on, off, or change On battery too: Burrow installs a small helper (two background items) that turns system sleep off while Burrow asks, which it does only while it runs with a phone paired, and turns it back on otherwise. If the helper ever stops, the section says so instead of promising sleep, and a helper from an older Burrow gets Update the helper (one password prompt).
+- **Where:** Settings → Connections → Companion devices → iPhone app → Keep Burrow running with the lid closed.
+- **Undo / turn off:** Off until you turn it on. Turning it off (with your password) removes the helper and turns system sleep back on. Turning the iPhone app off or revoking the last iPhone lets the Mac sleep again without a prompt, and so does quitting Burrow. If system sleep was turned off some other way, Burrow says so and leaves it alone; if Burrow's helper is gone and left sleep off, Turn sleep back on fixes it. Without Burrow, an administrator removes it in Terminal: `sudo launchctl bootout system/com.burrow.app.lid-closed`, `sudo launchctl bootout system/com.burrow.app.lid-closed-restore` and `sudo rm /Library/LaunchDaemons/com.burrow.app.lid-closed.plist /Library/LaunchDaemons/com.burrow.app.lid-closed-restore.plist`, then `sudo pmset -a disablesleep 0` if `/Library/Application Support/Burrow/lid-closed-sleep-disabled` exists, and last `sudo rm -rf "/Library/Application Support/Burrow"`.
 
 ### Notifications and question cards on your iPhone
-- **What:** The Hollow iPhone app's next build can tell you when a turn you sent finishes or a question card waits for you, answer a question card on the phone (tap an option, pick several, or type), list every chat waiting for an answer at the top, and start a chat on the Mac mini runner. Notifications go straight from Hollow on your Mac through Apple's push service, signed with a key from your Apple developer account that Hollow keeps in the Keychain. A finished turn is told only for a message you sent, from the Mac or the phone: never for overnight work, the Main agent's check-ins and reports, or a chat an agent started. A question card is told whatever asked it, overnight work included, because it waits for you; your iPhone's Focus settings keep quiet hours quiet. Nothing goes for a chat you have open on the phone. An answer from the phone does what the card's Send does on the Mac. Choosing the Mac mini for a new chat sets that workspace's Runs on, as choosing it in a new chat on the Mac does.
+- **What:** The Burrow iPhone app's next build can tell you when a turn you sent finishes or a question card waits for you, answer a question card on the phone (tap an option, pick several, or type), list every chat waiting for an answer at the top, and start a chat on the Mac mini runner. Notifications go straight from Burrow on your Mac through Apple's push service, signed with a key from your Apple developer account that Burrow keeps in the Keychain. A finished turn is told only for a message you sent, from the Mac or the phone: never for overnight work, the Main agent's check-ins and reports, or a chat an agent started. A question card is told whatever asked it, overnight work included, because it waits for you; your iPhone's Focus settings keep quiet hours quiet. Nothing goes for a chat you have open on the phone. An answer from the phone does what the card's Send does on the Mac. Choosing the Mac mini for a new chat sets that workspace's Runs on, as choosing it in a new chat on the Mac does.
 - **Where:** Settings → Connections → Companion devices → iPhone app → Push notifications: Import key, Send test notification and Remove key. The rest is in the iPhone app.
 - **Undo / turn off:** Remove key stops every notification; an iPhone turns its own off in iOS Settings. Runs on goes back in the workspace's new chat or its Changes tab.
 
 # What's new: 2026-11-04
 
 ### Your chats on your iPhone
-- **What:** Hollow can serve your chats to the Hollow iPhone app over your tailnet. The iPhone lists your chats, reads one, follows a running answer as it is written, sends a message, starts a chat in a workspace and stops a turn. You pair it once with an 8-character code or a QR code; Hollow keeps only a fingerprint of its key, never the key, and only your own Tailscale account can use it. A message from the iPhone runs with the permissions that chat shows in Hollow on your Mac, or in Plan, which only reads, when Hollow couldn't save your permission choices. Until Hollow's window has loaded after it starts, a message runs with the permissions Hollow last saved for that chat. While the chat is still answering, the iPhone keeps your message and asks you to send it when the turn ends.
+- **What:** Burrow can serve your chats to the Burrow iPhone app over your tailnet. The iPhone lists your chats, reads one, follows a running answer as it is written, sends a message, starts a chat in a workspace and stops a turn. You pair it once with an 8-character code or a QR code; Burrow keeps only a fingerprint of its key, never the key, and only your own Tailscale account can use it. A message from the iPhone runs with the permissions that chat shows in Burrow on your Mac, or in Plan, which only reads, when Burrow couldn't save your permission choices. Until Burrow's window has loaded after it starts, a message runs with the permissions Burrow last saved for that chat. While the chat is still answering, the iPhone keeps your message and asks you to send it when the turn ends.
 - **Where:** Settings → Connections → Companion devices → iPhone app: the switch, Publish on Tailscale and Pair an iPhone. A paired iPhone shows in the device list above it, with Revoke.
-- **Undo / turn off:** Off until you turn it on. Turning the switch off stops every paired iPhone at once, Stop publishing takes it off your tailnet, and Revoke signs one iPhone out. If Tailscale forwards Hollow's port as raw TCP, which doesn't say who is calling, Settings shows it as a problem: Stop publishing removes one Tailscale saved, and for one a tailscale serve still running in a terminal or a Tailscale service holds, Settings says how to stop it. Stop publishing never touches what another app serves on port 8443.
+- **Undo / turn off:** Off until you turn it on. Turning the switch off stops every paired iPhone at once, Stop publishing takes it off your tailnet, and Revoke signs one iPhone out. If Tailscale forwards Burrow's port as raw TCP, which doesn't say who is calling, Settings shows it as a problem: Stop publishing removes one Tailscale saved, and for one a tailscale serve still running in a terminal or a Tailscale service holds, Settings says how to stop it. Stop publishing never touches what another app serves on port 8443.
 
 ### Files a chat names open in the side pane
-- **What:** Click a file an agent made or named and it opens in the Preview pane beside your page. Hollow now looks for it in every folder the chat works in (its own, the project's folder and worktree, the repositories its turns changed, the vault), so a path written relative to another folder, or one from a turn that ran on the Mac mini, opens instead of saying the file may have moved. A path written in the reply's words, not only in backticks, is clickable too. A reply's changed-file chip and its run details open the file there as well; a Result's Accept and Ask for a revision are on the chip's right-click Open in Results and the reply's ⋯. When no folder holds the file, a notice says why: deleted or moved, cleared with the turn's scratch folder, or left on the Mac mini.
+- **What:** Click a file an agent made or named and it opens in the Preview pane beside your page. Burrow now looks for it in every folder the chat works in (its own, the project's folder and worktree, the repositories its turns changed, the vault), so a path written relative to another folder, or one from a turn that ran on the Mac mini, opens instead of saying the file may have moved. A path written in the reply's words, not only in backticks, is clickable too. A reply's changed-file chip and its run details open the file there as well; a Result's Accept and Ask for a revision are on the chip's right-click Open in Results and the reply's ⋯. When no folder holds the file, a notice says why: deleted or moved, cleared with the turn's scratch folder, or left on the Mac mini.
 - **Where:** Any chat: file names in replies, tool rows, the changed-file chips under a reply and its run details.
 - **Undo / turn off:** No setting. Close the pane with its ×.
 
-### Drop files anywhere in Hollow
-- **What:** Drag a file from Finder onto any part of Hollow's window, not only the message box, and it attaches to your chat, ready to send to the agent with your message. If the chat is behind another page (Settings, Library), Hollow brings it back first; on Home, a new chat opens holding the file. A dashed outline says where the drop goes while you drag. A folder is still refused in words, and the message box's own limits hold (20 MB a file, 10 files and 50 MB a message).
+### Drop files anywhere in Burrow
+- **What:** Drag a file from Finder onto any part of Burrow's window, not only the message box, and it attaches to your chat, ready to send to the agent with your message. If the chat is behind another page (Settings, Library), Burrow brings it back first; on Home, a new chat opens holding the file. A dashed outline says where the drop goes while you drag. A folder is still refused in words, and the message box's own limits hold (20 MB a file, 10 files and 50 MB a message).
 - **Where:** The whole window while you drag a file over it.
 - **Undo / turn off:** No setting. Remove an attached file with its ×; nothing is sent until you send.
 
@@ -1258,7 +1258,7 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** No setting. Follow the link again when ready to leave the editor.
 
 ### Attach any file to a message
-- **What:** Any file now attaches to a chat message, not only an image: choose + → Attach files… (several at once), drop files on the message box, or paste a file you copied. A PNG, JPEG, GIF or WebP image still shows as a thumbnail. Any other file, other image types included, shows as a chip with its name and size, Saving… while Hollow keeps a copy in the chat's folder (a hidden `.hollow-attachments` folder that git ignores, up to 20 MB a file), and × to remove it. When you send, the agent gets each file's original name and the path of its copy, so it can open it, and your message shows the file as a chip that opens in the Preview pane. Pasted text still pastes as text. A message holds up to 10 attachments and 50 MB in all. A folder, an empty file or a file over 20 MB is refused with a note saying why. In a workspace chat the + menu also has Add to Sources…, which adds a file to the workspace's Sources instead of one message, and a dropped folder's note offers it too.
+- **What:** Any file now attaches to a chat message, not only an image: choose + → Attach files… (several at once), drop files on the message box, or paste a file you copied. A PNG, JPEG, GIF or WebP image still shows as a thumbnail. Any other file, other image types included, shows as a chip with its name and size, Saving… while Burrow keeps a copy in the chat's folder (a hidden `.hollow-attachments` folder that git ignores, up to 20 MB a file), and × to remove it. When you send, the agent gets each file's original name and the path of its copy, so it can open it, and your message shows the file as a chip that opens in the Preview pane. Pasted text still pastes as text. A message holds up to 10 attachments and 50 MB in all. A folder, an empty file or a file over 20 MB is refused with a note saying why. In a workspace chat the + menu also has Add to Sources…, which adds a file to the workspace's Sources instead of one message, and a dropped folder's note offers it too.
 - **Where:** The message box in any chat: + → Attach files…, drag and drop, or paste. Add to Sources… is in a workspace chat's + menu.
 - **Undo / turn off:** No setting. Remove a file with its × before you send.
 
@@ -1298,7 +1298,7 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** Close the bell with Escape or click outside. Opening it never accepts or dismisses an item.
 
 ### Your messages: a cleaner bubble, Edit and Retry
-- **What:** Your messages in a chat are now a quiet bubble fitted to their words, without the "Prompt" label and the full-width band. Hover over one (or Tab to it) and a row under it shows when you sent it ("10:21 PM", or "Nov 3, 10:21 PM" on an older day, with the full date on hover), Copy, which copies the words you see, and on your last message Edit, which puts it back in the message box, before anything you had already typed, for you to change and send. Hollow can't rewrite a conversation, so the edited message goes as a new message and the earlier answer stays. Edit shows only when nothing is running and nothing is queued. Under the latest reply, once it has finished, a Retry button sends your last message again as a new message, as Retry already did after a failed reply, and the reply's More menu has Retry with each other agent. Retry and Edit send only words, so they aren't offered for a message Hollow wrote for you, such as Continue, a question card's answers or the message that continues on another agent after one ran out of usage, nor for one that went with images, files or a shared page while the conversation stays open; after a failed reply to one of those, the failure row still shows, without Retry. A conversation you reopen keeps only each message's words, so there Retry and Edit are offered for a message that had images, files or a shared page and send its words alone. In a conversation you reopen, each message shows the time its turn started.
+- **What:** Your messages in a chat are now a quiet bubble fitted to their words, without the "Prompt" label and the full-width band. Hover over one (or Tab to it) and a row under it shows when you sent it ("10:21 PM", or "Nov 3, 10:21 PM" on an older day, with the full date on hover), Copy, which copies the words you see, and on your last message Edit, which puts it back in the message box, before anything you had already typed, for you to change and send. Burrow can't rewrite a conversation, so the edited message goes as a new message and the earlier answer stays. Edit shows only when nothing is running and nothing is queued. Under the latest reply, once it has finished, a Retry button sends your last message again as a new message, as Retry already did after a failed reply, and the reply's More menu has Retry with each other agent. Retry and Edit send only words, so they aren't offered for a message Burrow wrote for you, such as Continue, a question card's answers or the message that continues on another agent after one ran out of usage, nor for one that went with images, files or a shared page while the conversation stays open; after a failed reply to one of those, the failure row still shows, without Retry. A conversation you reopen keeps only each message's words, so there Retry and Edit are offered for a message that had images, files or a shared page and send its words alone. In a conversation you reopen, each message shows the time its turn started.
 - **Where:** Any chat: hover over your message for the time, Copy and Edit; the latest reply's footer for Retry, and its More menu for Retry with another agent.
 - **Undo / turn off:** No setting.
 
@@ -1333,7 +1333,7 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** Escape or × closes it and the sidebar is as you left it.
 
 ### A long Projects list stays short
-- **What:** With more than four projects in the sidebar, each project's chats start folded, except the project you have open and any project holding a chat you pinned, so Chats stays in view and your pins show. A project with a pinned chat also stays listed past the newest eight. Unpin a chat from its ⋯ and its project stays open and listed where you are. A folded project still shows when one of its chats is working or needs you. Point at a project to see its arrow and +; click the arrow to keep it open or folded, and Hollow remembers that choice.
+- **What:** With more than four projects in the sidebar, each project's chats start folded, except the project you have open and any project holding a chat you pinned, so Chats stays in view and your pins show. A project with a pinned chat also stays listed past the newest eight. Unpin a chat from its ⋯ and its project stays open and listed where you are. A folded project still shows when one of its chats is working or needs you. Point at a project to see its arrow and +; click the arrow to keep it open or folded, and Burrow remembers that choice.
 - **Where:** The sidebar → Projects.
 - **Undo / turn off:** Click a project's arrow to unfold it for good.
 
@@ -1360,14 +1360,14 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** Leave the model out of the bake-off, or switch it off in Settings → Agents → Self-hosted models.
 
 ### Self-hosted models on Codex
-- **What:** A self-hosted model can now run on Codex as well as on Claude. In Settings, each self-hosted model has an API style: Anthropic's Messages API runs it on Claude, as before, and OpenAI's Responses API runs it on Codex, where it shows in the Codex part of a chat's model menu as "<name> · self-hosted". Choose it and that chat's turns run Codex on your own server through Hollow's local forwarder, with Hollow's tools, streaming answers and Stop. Codex runs there with a Codex home of its own that Hollow keeps for that model, never your own Codex settings, so no ChatGPT sign-in, OpenAI key or ChatGPT connector goes near your server, Codex's own usage reporting to OpenAI is off, and its sessions stay in that home so the chat continues where it left off. If that home ever holds a sign-in or settings Hollow didn't put there, or this Mac has organisation-managed Codex settings, the turn stops and names the file instead. As with a self-hosted model on Claude, the chat runs on this Mac whatever Runs on says, and its usage reads billed by GPU time. Effort goes to the nearest level the model takes (for Qwen, High runs as Medium). A model set to one API style isn't offered under the other agent, and a chat that asks for it there stops with a message saying where to choose it. An OpenAI-style model can't use one of OpenAI's own model names (serve it under another name). Removing the model keeps its Codex home, with its Codex conversations, in Hollow's app data; the confirmation names the folder. Background jobs still run on Claude, so they offer only Anthropic-style models, and a job kind sent to a model that later became OpenAI-style is held instead of running elsewhere. Test checks an OpenAI-style model with one Responses call. Codex shows a note on each turn that it has no details for the model's id; that is expected.
+- **What:** A self-hosted model can now run on Codex as well as on Claude. In Settings, each self-hosted model has an API style: Anthropic's Messages API runs it on Claude, as before, and OpenAI's Responses API runs it on Codex, where it shows in the Codex part of a chat's model menu as "<name> · self-hosted". Choose it and that chat's turns run Codex on your own server through Burrow's local forwarder, with Burrow's tools, streaming answers and Stop. Codex runs there with a Codex home of its own that Burrow keeps for that model, never your own Codex settings, so no ChatGPT sign-in, OpenAI key or ChatGPT connector goes near your server, Codex's own usage reporting to OpenAI is off, and its sessions stay in that home so the chat continues where it left off. If that home ever holds a sign-in or settings Burrow didn't put there, or this Mac has organisation-managed Codex settings, the turn stops and names the file instead. As with a self-hosted model on Claude, the chat runs on this Mac whatever Runs on says, and its usage reads billed by GPU time. Effort goes to the nearest level the model takes (for Qwen, High runs as Medium). A model set to one API style isn't offered under the other agent, and a chat that asks for it there stops with a message saying where to choose it. An OpenAI-style model can't use one of OpenAI's own model names (serve it under another name). Removing the model keeps its Codex home, with its Codex conversations, in Burrow's app data; the confirmation names the folder. Background jobs still run on Claude, so they offer only Anthropic-style models, and a job kind sent to a model that later became OpenAI-style is held instead of running elsewhere. Test checks an OpenAI-style model with one Responses call. Codex shows a note on each turn that it has no details for the model's id; that is expected.
 - **Where:** Settings → Agents → Self-hosted models → Add a self-hosted model or Edit → API style. Then a chat's model button → Codex → the model's "· self-hosted" row (the palette's Switch model… opens the same menu).
 - **Undo / turn off:** Set the API style back to Anthropic's Messages API, choose another model in the menu, or switch the model off in Settings.
 
 ### Background jobs on a self-hosted model
-- **What:** Hollow's own model calls can run on a self-hosted model, chosen per kind: Recording extraction, Chat and session titles, Learning extraction, Meeting recaps and prep packs, the About-you scan and the Heartbeat. Each stays As now until you choose a model, so the kinds that read private data (HR, payroll, claims, recordings with personal data) can go to Qwen while the rest stay where they are. A kind sent to a model runs only there, through Hollow's local forwarder with a key made for that one job. While the model is asleep its jobs wait, and Hollow wakes it once for all of them when the oldest has waited 30 minutes, when you press Run them now, or right after the model answers a chat; waiting jobs survive a quit. While the model is switched off or removed they are skipped with a note, never sent to Claude instead. Before waking it, Hollow drops jobs that no longer need running, and a job stays queued until it succeeds. One that fails is tried again after 30 minutes, then after an hour, and asking for the same job again doesn't hurry that; after three failures it is listed for you with Try again and Discard. Automatic re-asks, such as the session list's titles, a chat's title and learning suggestions, a check-in's prep pack and the heartbeat, don't restart a job that gave up, so a job the model can't do doesn't keep waking it; your own request, such as Prepare, Recap, Keep transcript or an About-you scan you start, does. An automatic re-ask never undoes yours: a check-in's prep pack joining your waiting Prepare rewrite leaves it a rewrite. The heartbeat's Run now that waits for its model runs when the model wakes, even outside work hours, as it would at once; it doesn't run if a beat ran after you pressed it or a budget holds the heartbeat (the Activity ledger says it was dropped, and a Run now a budget already holds is refused with its reason instead of waiting), and switching the heartbeat off drops a Run now that is still waiting. A job that waits says when Hollow tries it again, with the day when it isn't today ("tomorrow at 00:30"), and Try again names the model the job now waits for. If you set a kind back to As now, even while its model is starting, its waiting jobs are held and listed with Run as now and Discard, so nothing private moves to Claude without your click. With two copies of Hollow open, they never run the same waiting job twice. If the choices file is damaged, every kind is held until it is fixed. A chat on a self-hosted model now gets its title and learning suggestions from that same model when you send those kinds to it, and none of these jobs' results go to Jev's duplicate check.
+- **What:** Burrow's own model calls can run on a self-hosted model, chosen per kind: Recording extraction, Chat and session titles, Learning extraction, Meeting recaps and prep packs, the About-you scan and the Heartbeat. Each stays As now until you choose a model, so the kinds that read private data (HR, payroll, claims, recordings with personal data) can go to Qwen while the rest stay where they are. A kind sent to a model runs only there, through Burrow's local forwarder with a key made for that one job. While the model is asleep its jobs wait, and Burrow wakes it once for all of them when the oldest has waited 30 minutes, when you press Run them now, or right after the model answers a chat; waiting jobs survive a quit. While the model is switched off or removed they are skipped with a note, never sent to Claude instead. Before waking it, Burrow drops jobs that no longer need running, and a job stays queued until it succeeds. One that fails is tried again after 30 minutes, then after an hour, and asking for the same job again doesn't hurry that; after three failures it is listed for you with Try again and Discard. Automatic re-asks, such as the session list's titles, a chat's title and learning suggestions, a check-in's prep pack and the heartbeat, don't restart a job that gave up, so a job the model can't do doesn't keep waking it; your own request, such as Prepare, Recap, Keep transcript or an About-you scan you start, does. An automatic re-ask never undoes yours: a check-in's prep pack joining your waiting Prepare rewrite leaves it a rewrite. The heartbeat's Run now that waits for its model runs when the model wakes, even outside work hours, as it would at once; it doesn't run if a beat ran after you pressed it or a budget holds the heartbeat (the Activity ledger says it was dropped, and a Run now a budget already holds is refused with its reason instead of waiting), and switching the heartbeat off drops a Run now that is still waiting. A job that waits says when Burrow tries it again, with the day when it isn't today ("tomorrow at 00:30"), and Try again names the model the job now waits for. If you set a kind back to As now, even while its model is starting, its waiting jobs are held and listed with Run as now and Discard, so nothing private moves to Claude without your click. With two copies of Burrow open, they never run the same waiting job twice. If the choices file is damaged, every kind is held until it is fixed. A chat on a self-hosted model now gets its title and learning suggestions from that same model when you send those kinds to it, and none of these jobs' results go to Jev's duplicate check.
 - **Where:** Settings → Agents → Self-hosted models → Background jobs: a model for each kind, "N jobs waiting for <name>" with Run them now, and held jobs with Run as now or Try again, and Discard.
-- **Undo / turn off:** Set a kind back to As now. The choices are `self-hosted-jobs.json` in Hollow's app data; waiting jobs are `self-hosted-job-queue.json`.
+- **Undo / turn off:** Set a kind back to As now. The choices are `self-hosted-jobs.json` in Burrow's app data; waiting jobs are `self-hosted-job-queue.json`.
 
 ### A self-hosted model's usage reads billed by GPU time
 - **What:** A turn on a self-hosted model records its tokens under the model's served name, and its usage in the chat shows the token count with no price: the hover note says it is billed by GPU time on that endpoint, not per token. It is never shown as $0 and never priced as if it were a Claude model. Usage totals, the overnight budget and the morning report count such turns as billed by GPU time rather than unknown, so a self-hosted night turn never stops the night's budget.
@@ -1375,7 +1375,7 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** No setting.
 
 ### A self-hosted model's chat runs on this Mac
-- **What:** A chat on a self-hosted model now runs on this Mac even when Runs on sends turns to the runner: a workspace's own Runs on, Settings' Runs on, or Overnight and worker chats. Hollow serves the model through this Mac's local forwarder and signs in to it here, so the runner can't use it. The turn's first line says so, for example "The runner (runner-host) can't use Qwen3.8 27B: Hollow serves it through this Mac's local forwarder and signs in with this Mac's gcloud, so this turn runs on this Mac." With Runs on set to the runner but no runner set up, it says that instead. Nothing is sent to the runner for that turn, with one exception: a turn the chat still had running there when Hollow quit is stopped and brought back first, as for any message, and its line follows the first one. The first line also says what of an earlier turn is still on the runner: if the runner didn't answer (or wasn't asked, because it didn't answer minutes ago), that turn's work is still there and a later message in the chat brings it back once the runner answers; if its work couldn't come back, only a turn there on a model that isn't self-hosted brings it back. Runs on itself doesn't change: turns on a model that isn't self-hosted in the same chat or workspace still go to the runner, and the Runs on help in a workspace and in Settings says a self-hosted model's turns stay on this Mac.
+- **What:** A chat on a self-hosted model now runs on this Mac even when Runs on sends turns to the runner: a workspace's own Runs on, Settings' Runs on, or Overnight and worker chats. Burrow serves the model through this Mac's local forwarder and signs in to it here, so the runner can't use it. The turn's first line says so, for example "The runner (runner-host) can't use Qwen3.8 27B: Burrow serves it through this Mac's local forwarder and signs in with this Mac's gcloud, so this turn runs on this Mac." With Runs on set to the runner but no runner set up, it says that instead. Nothing is sent to the runner for that turn, with one exception: a turn the chat still had running there when Burrow quit is stopped and brought back first, as for any message, and its line follows the first one. The first line also says what of an earlier turn is still on the runner: if the runner didn't answer (or wasn't asked, because it didn't answer minutes ago), that turn's work is still there and a later message in the chat brings it back once the runner answers; if its work couldn't come back, only a turn there on a model that isn't self-hosted brings it back. Runs on itself doesn't change: turns on a model that isn't self-hosted in the same chat or workspace still go to the runner, and the Runs on help in a workspace and in Settings says a self-hosted model's turns stay on this Mac.
 - **Where:** Chats on a self-hosted model whose Runs on is the runner; nothing to set.
 - **Undo / turn off:** No setting. Choose a model that isn't self-hosted in the chat's model menu to run there.
 
@@ -1385,39 +1385,39 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** Turn off in the same row stops using the runner. What an Apply made stays on that machine: each step's commands say what it changed.
 
 ### A self-hosted chat shows when its model is starting
-- **What:** A chat on a self-hosted model, such as Qwen on Cloud Run, has a line above the message box saying whether the model is up. Before anything wakes it, it reads "Qwen3.8 27B sleeps when idle" with a Start now button. Hollow wakes the model when you start typing or send a message in that chat, at most once every 2 minutes, or when you press Start now; opening, scrolling or reading a chat never does, and neither does typing a / command such as /model, because its GPU costs money while it is up. The line says Checking for a few seconds; if the model is asleep it then says it is starting, about 4 minutes, and counts the time so far, and a message you send meanwhile waits for it, with no error. Then it says the model is ready, or what went wrong in plain words. Two chats on one model share one start, and a reloaded window picks up a start that is already running. The usage ring measures the chat against the model's own window (131,072 tokens for Qwen), not 200K.
+- **What:** A chat on a self-hosted model, such as Qwen on Cloud Run, has a line above the message box saying whether the model is up. Before anything wakes it, it reads "Qwen3.8 27B sleeps when idle" with a Start now button. Burrow wakes the model when you start typing or send a message in that chat, at most once every 2 minutes, or when you press Start now; opening, scrolling or reading a chat never does, and neither does typing a / command such as /model, because its GPU costs money while it is up. The line says Checking for a few seconds; if the model is asleep it then says it is starting, about 4 minutes, and counts the time so far, and a message you send meanwhile waits for it, with no error. Then it says the model is ready, or what went wrong in plain words. Two chats on one model share one start, and a reloaded window picks up a start that is already running. The usage ring measures the chat against the model's own window (131,072 tokens for Qwen), not 200K.
 - **Where:** Above the message box in a chat on a self-hosted model; Start now is on that line.
 - **Undo / turn off:** No setting. To stop wakes, switch the model off in Settings → Agents → Self-hosted models.
 
 ### Chat with a self-hosted model
-- **What:** Each self-hosted model you switch on is in a chat's model menu under Claude, named like "Qwen3.8 27B · self-hosted". Choose it and that chat's turns run on your own server through Hollow's local forwarder, with Hollow's tools, streaming answers and Stop as on any Claude turn; your Claude sign-in never goes there, and a turn never moves to another Claude account. If the model was switched off or removed, or its list can't be read, the turn stops with a message saying why instead of using another model. Moving a chat between a self-hosted model and a Claude model starts a fresh session with the conversation so far. The first turn after the model has been idle can wait several minutes while it starts. Settings' default model, the extraction model and an automation's model don't take them (Background jobs sends Hollow's own calls to one instead), and a chat set to run on the Mac mini runs them on this Mac (see A self-hosted model's chat runs on this Mac). In such a chat, claude.ai connectors and Claude teammates stay out (they would use your Claude login), and the chat keeps its first title and its turns aren't used for learning suggestions unless Background jobs sends those kinds to that same model.
+- **What:** Each self-hosted model you switch on is in a chat's model menu under Claude, named like "Qwen3.8 27B · self-hosted". Choose it and that chat's turns run on your own server through Burrow's local forwarder, with Burrow's tools, streaming answers and Stop as on any Claude turn; your Claude sign-in never goes there, and a turn never moves to another Claude account. If the model was switched off or removed, or its list can't be read, the turn stops with a message saying why instead of using another model. Moving a chat between a self-hosted model and a Claude model starts a fresh session with the conversation so far. The first turn after the model has been idle can wait several minutes while it starts. Settings' default model, the extraction model and an automation's model don't take them (Background jobs sends Burrow's own calls to one instead), and a chat set to run on the Mac mini runs them on this Mac (see A self-hosted model's chat runs on this Mac). In such a chat, claude.ai connectors and Claude teammates stay out (they would use your Claude login), and the chat keeps its first title and its turns aren't used for learning suggestions unless Background jobs sends those kinds to that same model.
 - **Where:** A chat's model button → Claude → the model's "· self-hosted" row (the palette's Switch model… opens the same menu). Switch models on in Settings → Agents → Self-hosted models.
 - **Undo / turn off:** Choose another model in the menu, or switch the model off in Settings.
 
 ### App builds can compile on the remote runner
-- **What:** Build app in a Hollow build workspace can compile Hollow on the remote runner instead of this Mac, so this Mac stays free while it builds. The runner has no signing key, so this Mac signs the finished app with its own identity before Install and restart, which works as usual. If the runner can't build it, it builds here. It is off until you turn it on. Use it only with a runner you control, since what it builds gets this Mac's signature and Hollow's permissions, and try one build there by hand first, since the runner may use an older macOS SDK than this Mac.
+- **What:** Build app in a Burrow build workspace can compile Burrow on the remote runner instead of this Mac, so this Mac stays free while it builds. The runner has no signing key, so this Mac signs the finished app with its own identity before Install and restart, which works as usual. If the runner can't build it, it builds here. It is off until you turn it on. Use it only with a runner you control, since what it builds gets this Mac's signature and Burrow's permissions, and try one build there by hand first, since the runner may use an older macOS SDK than this Mac.
 - **Where:** Settings → Agents & models → App builds, under Builds and tests.
 - **Undo / turn off:** Set App builds back to This Mac.
 
 ### Database tests can run on the Mac mini
 - **What:** An agent can run a test suite that needs a database with its own throwaway Postgres, on the Mac mini or on this Mac, wherever its build and test commands go. The database exists only while the command runs and is deleted after, and the usual database settings point at it, not at a real one. Portal's whole integration suite now runs on the Mac mini this way.
-- **Where:** Build and test commands in any chat that can run commands (`hollow-slot --postgres <command>`).
+- **Where:** Build and test commands in any chat that can run commands (`burrow-slot --postgres <command>`).
 - **Undo / turn off:** No setting. Leave out `--postgres` to use a database you started yourself.
 
 ### Self-hosted models in Settings
-- **What:** Settings keeps a list of models you run on your own GPU or server, such as Qwen on Cloud Run served by vLLM. Each one has a name, address, served model id, context window, the effort levels it offers and how Hollow signs in to it (a token command such as `gcloud auth print-identity-token`, or none). Use the Qwen on Cloud Run preset, beside Add or inside the form, fills the form for Qwen3.8 27B (Settings search finds it too). Test wakes the model through Hollow's local forwarder, checks that its model list names it and its window matches, and asks it for one token: while it runs it says "Starting the model, this can take about 5 minutes", then shows the health check and first byte times or the error. Each one switched on is offered in chats (see Chat with a self-hosted model).
+- **What:** Settings keeps a list of models you run on your own GPU or server, such as Qwen on Cloud Run served by vLLM. Each one has a name, address, served model id, context window, the effort levels it offers and how Burrow signs in to it (a token command such as `gcloud auth print-identity-token`, or none). Use the Qwen on Cloud Run preset, beside Add or inside the form, fills the form for Qwen3.8 27B (Settings search finds it too). Test wakes the model through Burrow's local forwarder, checks that its model list names it and its window matches, and asks it for one token: while it runs it says "Starting the model, this can take about 5 minutes", then shows the health check and first byte times or the error. Each one switched on is offered in chats (see Chat with a self-hosted model).
 - **Where:** Settings → Agents → Self-hosted models (Add a self-hosted model, then each model's Test, Edit, Remove and on/off switch).
-- **Undo / turn off:** Switch a model off, or Remove it. The list is `self-hosted-models.json` in Hollow's app data.
+- **Undo / turn off:** Switch a model off, or Remove it. The list is `self-hosted-models.json` in Burrow's app data.
 
 ### A remote runner is yours alone
-- **What:** Settings → Agents & models has a Remote runner row. It says Off until you set one up: Set up takes the SSH host of a computer of yours that stays on, Check asks it how it is without changing anything, and Use this runner saves it. Hollow ships no machine names, so a new Hollow never reaches anyone's runner. Once set, Record me as owner marks the runner as yours, and its state warns when another SSH key can log in there, when another Hollow recorded itself, or when no owner is recorded; hollow-slot says the same about extra keys. Runs on's choice and the turn notices now say Remote runner and the runner's name instead of Mac mini.
+- **What:** Settings → Agents & models has a Remote runner row. It says Off until you set one up: Set up takes the SSH host of a computer of yours that stays on, Check asks it how it is without changing anything, and Use this runner saves it. Burrow ships no machine names, so a new Burrow never reaches anyone's runner. Once set, Record me as owner marks the runner as yours, and its state warns when another SSH key can log in there, when another Burrow recorded itself, or when no owner is recorded; burrow-slot says the same about extra keys. Runs on's choice and the turn notices now say Remote runner and the runner's name instead of Mac mini.
 - **Where:** Settings → Agents & models → Remote runner.
 - **Undo / turn off:** Turn off in the same row; Runs on goes back to this Mac for everything.
 
 ### Builds and tests pick the Mac mini or this Mac
 - **What:** When the Mac mini is set up as this Mac's runner, an agent's build and test commands decide for themselves where to run, and each says where and why in its first line, such as "on the Mac mini (gate, usually 3 min; this Mac 72% free)". Gates, Rust builds, whole test suites, typechecks, lints and builds go to the Mac mini; one test file, anything that needs this Mac (its database, gcloud, GitHub, the keychain, files outside the checkout) and anything that writes into the checkout stay here. A command also stays here when the Mac mini lacks a tool it needs, and comes back here when the Mac mini is busy and this Mac isn't. Settings shows the latest decisions and what the Mac mini has.
 - **Where:** Settings → Agents & models → Builds and tests, under Runs on. Build and test commands in any chat that can run commands.
-- **Undo / turn off:** Set Builds and tests to This Mac (a command that asks for the Mac mini itself still goes), or write `off` in `~/.config/hollow/slot-remote`.
+- **Undo / turn off:** Set Builds and tests to This Mac (a command that asks for the Mac mini itself still goes), or write `off` in `~/.config/burrow/slot-remote`.
 
 ### Mac mini turns can open pull requests and reach Google Cloud
 - **What:** A workspace can let its turns on the Mac mini push, open and merge pull requests, and use Google Cloud. Both are off until you turn them on for that workspace. GitHub uses a fine-grained token you make for the runner (saved in this Mac's Keychain) or, if you choose, this Mac's gh login. Google Cloud uses your account without production changes by default, your full account, or a service account you name. The credential stays on this Mac and reaches the Mac mini one git, gh or gcloud call at a time; nothing is stored there. The turn's first line says what it can reach.
@@ -1430,16 +1430,16 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** No setting.
 
 ### Import a source opens the Add sheet
-- **What:** Import a source, quick capture and Add are one sheet. Library's ⋯ → Import a source, the palette, ⌘⌥⇧I and the menu-bar icon open Add set to Library source, with optional Domain and Purpose; ⌘⌥⇧T opens it set to Task, reading the line as before (fri 4pm · for 90m · p1 · #project · @label). Enter adds a task or imports a single link; imports run in the Activity dock, and a failed one puts your text back. After a save from another app, Hollow steps back to it. The two separate quick windows are gone.
+- **What:** Import a source, quick capture and Add are one sheet. Library's ⋯ → Import a source, the palette, ⌘⌥⇧I and the menu-bar icon open Add set to Library source, with optional Domain and Purpose; ⌘⌥⇧T opens it set to Task, reading the line as before (fri 4pm · for 90m · p1 · #project · @label). Enter adds a task or imports a single link; imports run in the Activity dock, and a failed one puts your text back. After a save from another app, Burrow steps back to it. The two separate quick windows are gone.
 - **Where:** Library → ⋯ → Import a source; New → Add… → Library source or Task; ⌘⌥⇧I, ⌘⌥⇧T or the menu-bar icon from any app.
 - **Undo / turn off:** No setting. Settings → Interface → Keyboard shortcuts changes or removes ⌘⌥⇧I and ⌘⌥⇧T, and a key you set for either before keeps working.
 
-### A Mac mini turn goes on when Hollow quits
-- **What:** If Hollow quits while a turn runs on the Mac mini, Continue picks that run up there: the rest of its output, then its work. Any other message first brings its work back.
+### A Mac mini turn goes on when Burrow quits
+- **What:** If Burrow quits while a turn runs on the Mac mini, Continue picks that run up there: the rest of its output, then its work. Any other message first brings its work back.
 - **Where:** That conversation's Continue, or Waiting on you → Resume.
 
 ### Settings in seven sections
-- **What:** Settings lists seven sections instead of fourteen: Interface, Agents, Connections, Knowledge, Automation, Usage and System. Nothing is gone and no setting changed: each former section now sits whole, under its own heading, inside the section it belongs with. Keyboard shortcuts is in Interface; Chat, Accounts and Skills are in Agents (Agents & models' rows come first); Companion devices moved from System to Connections; Search & indexes is in Knowledge (About you & memory's new name); the Hollow folder and History & recovery are at the end of System. Settings search, the command palette and every link that used to open one of the old sections (Edit in the model menu, Manage key, a notification) land on its heading in the new place. A new Settings opens on Interface.
+- **What:** Settings lists seven sections instead of fourteen: Interface, Agents, Connections, Knowledge, Automation, Usage and System. Nothing is gone and no setting changed: each former section now sits whole, under its own heading, inside the section it belongs with. Keyboard shortcuts is in Interface; Chat, Accounts and Skills are in Agents (Agents & models' rows come first); Companion devices moved from System to Connections; Search & indexes is in Knowledge (About you & memory's new name); the Burrow folder and History & recovery are at the end of System. Settings search, the command palette and every link that used to open one of the old sections (Edit in the model menu, Manage key, a notification) land on its heading in the new place. A new Settings opens on Interface.
 - **Where:** Settings (the index on the left; below 860 px, the section picker).
 - **Undo / turn off:** No setting. Search Settings by the old name to find any former section.
 
@@ -1449,14 +1449,14 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** No setting.
 
 ### Conversation history is in Library
-- **What:** Conversation history is no longer a page of its own: it is Library's last tab, Conversations, with the same list, search and project filter, working folder, open conversation and message box, and About this conversation. Show archived is now a Hollow · Archived switch above the list. Settings' Conversation history button, a project's "N older in Conversation history" in the sidebar and a Library file's conversations open the tab, and Back and Forward step to and from it. Opening Library from the sidebar still shows the view you had there before.
+- **What:** Conversation history is no longer a page of its own: it is Library's last tab, Conversations, with the same list, search and project filter, working folder, open conversation and message box, and About this conversation. Show archived is now a Burrow · Archived switch above the list. Settings' Conversation history button, a project's "N older in Conversation history" in the sidebar and a Library file's conversations open the tab, and Back and Forward step to and from it. Opening Library from the sidebar still shows the view you had there before.
 - **Where:** Library → Conversations (also Settings → System → History & recovery → Conversation history).
 - **Undo / turn off:** No setting. Your conversations, archived ones included, are unchanged.
 
 ### One Ask: every question is a chat
-- **What:** Asking has one place: Ask anything on Your work. Where to ask offers Across all my work (the Main agent, on its page) and Quick chat (a new conversation; Add to project starts it in a project instead). Answer from my notes (the Ask your vault view) and Plan it in Hollow (the Ask Hollow dialog) are gone: ask in a chat, which answers from your notes and does the work in the conversation. A chat reply's More actions now has Save as note: in a project it saves the reply into that project's Results (`outputs/answers/`), elsewhere into the Library (`library/`), never over a file that is already there, and the message that says where has Open. A sentence typed in the command bar gets one Ask row, sent where Ask anything is set to send. Ask anything… in the command bar, and g v, open the field. Plans Ask Hollow already ran stay in History & recovery, with Undo.
+- **What:** Asking has one place: Ask anything on Your work. Where to ask offers Across all my work (the Main agent, on its page) and Quick chat (a new conversation; Add to project starts it in a project instead). Answer from my notes (the Ask your vault view) and Plan it in Burrow (the Ask Burrow dialog) are gone: ask in a chat, which answers from your notes and does the work in the conversation. A chat reply's More actions now has Save as note: in a project it saves the reply into that project's Results (`outputs/answers/`), elsewhere into the Library (`library/`), never over a file that is already there, and the message that says where has Open. A sentence typed in the command bar gets one Ask row, sent where Ask anything is set to send. Ask anything… in the command bar, and g v, open the field. Plans Ask Burrow already ran stay in History & recovery, with Undo.
 - **Where:** Your work → Ask anything → Where to ask; a reply's More actions → Save as note.
-- **Undo / turn off:** No setting. If you had last chosen Answer from my notes, Ask starts on Quick chat; if Plan it in Hollow, on Across all my work.
+- **Undo / turn off:** No setting. If you had last chosen Answer from my notes, Ask starts on Quick chat; if Plan it in Burrow, on Across all my work.
 
 ### A reply's cited lines open at those lines
 - **What:** When a chat reply names a file with a line, such as `docs/plan.md:42`, `src/app.ts:10-20` or a link ending in `#L12`, clicking it opens the file in the Preview pane at those lines: its source, with the cited lines marked and scrolled into view. A line range such as `src/app.ts:10-20` is now a file link too. A file named without a line still opens at its top.
@@ -1476,12 +1476,12 @@ Ready describes preparation, not confirmation that the agent read it.
 # What's new: 2026-11-02
 
 ### Commits made on the Mac mini are yours
-- **What:** Commits an agent makes in a turn on the Mac mini now carry the same git name and email this Mac uses for that worktree (a work identity included, where your git config picks one for that repository), instead of a made-up "Hollow runner" one. Gates and tests sent to the Mac mini get it too. If this Mac has no complete git name and email for the worktree, the turn's first line says so and the Mac mini's default is used.
+- **What:** Commits an agent makes in a turn on the Mac mini now carry the same git name and email this Mac uses for that worktree (a work identity included, where your git config picks one for that repository), instead of a made-up "Burrow runner" one. Gates and tests sent to the Mac mini get it too. If this Mac has no complete git name and email for the worktree, the turn's first line says so and the Mac mini's default is used.
 - **Where:** Turns set to run on the Mac mini (Runs on: Mac mini), and overnight and worker chats that go there.
 - **Undo / turn off:** No setting. Set `user.name` and `user.email` in the worktree's git config to change who commits.
 
 ### The morning report says what's still on the Mac mini
-- **What:** A night-queue item whose turn ran on the Mac mini but whose work didn't come back (the return failed, or Hollow quit before the turn finished) now says so in the morning report: its work is still on the Mac mini, and the next turn there from that conversation brings it back (set the workspace's Runs on to Mac mini first if it runs on this Mac).
+- **What:** A night-queue item whose turn ran on the Mac mini but whose work didn't come back (the return failed, or Burrow quit before the turn finished) now says so in the morning report: its work is still on the Mac mini, and the next turn there from that conversation brings it back (set the workspace's Runs on to Mac mini first if it runs on this Mac).
 - **Where:** Automations → Last night (the item's line), and the written morning report.
 - **Undo / turn off:** No setting.
 
@@ -1521,7 +1521,7 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** No setting. It shows only while a runner is set up.
 
 ### Mac mini turns survive a dropped connection
-- **What:** A turn running on the Mac mini keeps going when the connection to it drops, for example when this Mac sleeps or changes networks. Hollow reconnects on its own and picks the turn's output up where it left off, so nothing shows twice or goes missing, and the agent keeps Hollow's tools (a tool call caught by the drop gets an error instead of hanging). Stop still ends the turn there. If Hollow quits mid-turn, the turn goes on there until the next turn in that folder, which stops it and brings its work back on a separate branch.
+- **What:** A turn running on the Mac mini keeps going when the connection to it drops, for example when this Mac sleeps or changes networks. Burrow reconnects on its own and picks the turn's output up where it left off, so nothing shows twice or goes missing, and the agent keeps Burrow's tools (a tool call caught by the drop gets an error instead of hanging). Stop still ends the turn there. If Burrow quits mid-turn, the turn goes on there until the next turn in that folder, which stops it and brings its work back on a separate branch.
 - **Where:** Any turn set to run on the Mac mini (Runs on: Mac mini).
 - **Undo / turn off:** No setting. Set Runs on to This Mac to run turns here.
 
@@ -1553,8 +1553,8 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** No setting. Paste or drag an image to attach it as before; typing / still lists the commands.
 
 ### Tests and gates can run on another Mac
-- **What:** An agent can run a test or merge gate on another Mac set up as a build runner, with `hollow-slot --remote <command>`, so this Mac's memory and processors stay free. The exact files go along, committed or not, the output streams back, and Stop stops it there too. When the other Mac doesn't answer or is short of memory or disk, the command runs here and the agent is told why.
-- **Where:** Build and test commands in any chat that can run commands. The runner is an SSH host named on one line of `~/.config/hollow/slot-remote`; a build that runs here mentions it.
+- **What:** An agent can run a test or merge gate on another Mac set up as a build runner, with `burrow-slot --remote <command>`, so this Mac's memory and processors stay free. The exact files go along, committed or not, the output streams back, and Stop stops it there too. When the other Mac doesn't answer or is short of memory or disk, the command runs here and the agent is told why.
+- **Where:** Build and test commands in any chat that can run commands. The runner is an SSH host named on one line of `~/.config/burrow/slot-remote`; a build that runs here mentions it.
 - **Undo / turn off:** Write `off` in that file, or delete it.
 
 # What's new: 2026-10-30
@@ -1565,7 +1565,7 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** Stop a worker from its chat. Stopping the parent turn stops the workers it started in that turn.
 
 ### Local projects without Notion setup
-- **What:** Agent guidance now uses Hollow's local project tools for ordinary project requests. A missing legacy folder no longer tells the agent that Notion is required.
+- **What:** Agent guidance now uses Burrow's local project tools for ordinary project requests. A missing legacy folder no longer tells the agent that Notion is required.
 - **Where:** Ask a main agent to find or create a project, or use the Projects plus button.
 - **Undo / turn off:** No setting. Notion project creation remains a separate request.
 
@@ -1586,7 +1586,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 # What's new: 2026-10-28
 
-### Fold for Hollow and Main agent
+### Fold for Burrow and Main agent
 - **What:** A dithered, layered doorway is the stock app icon and matching Main agent artwork. Existing uploads stay yours.
 - **Existing default:** Cut Glass previously stored no override, so anyone using that default now sees Fold. Choose Cut Glass from the presets to keep the earlier look.
 - **Where:** Settings → Interface → Appearance. App icon offers Fold (default), Threshold, Cut Glass, Aurora and Monolith. The stock mark appears in the Dock, Finder, top-left brand and favicon; Main agent keeps its status ring and badges.
@@ -1610,7 +1610,7 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** Nothing to turn off; a chat that gives no such line shows "No status line".
 
 ### Import a link with any agent
-- **What:** Hollow reads a public web page itself, signed out, and hands its text to your agent, so importing a link works with Codex as well as Claude Code. Pages behind a sign-in are refused; YouTube links work as before.
+- **What:** Burrow reads a public web page itself, signed out, and hands its text to your agent, so importing a link works with Codex as well as Claude Code. Pages behind a sign-in are refused; YouTube links work as before.
 - **Where:** Library → ⋯ → Import a source → Link, or New → Add… with a link.
 - **Undo / turn off:** Nothing to turn on; local and private addresses are never fetched.
 
@@ -1624,8 +1624,8 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Where:** Settings → Connectors → Services.
 - **Undo / turn off:** Cancel a setup draft; use each service's existing controls to change or disconnect access.
 
-### Warnings for agent versions known to break Hollow
-- **What:** Hollow carries a short list of agent CLI versions known to break it, each with a reason. Agent updates flags one you have, warns before updating to one, and Automatic won't install one by itself.
+### Warnings for agent versions known to break Burrow
+- **What:** Burrow carries a short list of agent CLI versions known to break it, each with a reason. Agent updates flags one you have, warns before updating to one, and Automatic won't install one by itself.
 - **Where:** Settings → Agents & models → Agent updates.
 - **Undo / turn off:** Warnings only: Update anyway still installs a listed version, and Restore can go back.
 
@@ -1645,7 +1645,7 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** No setting of its own; Settings → Chat → Canvases sets how often canvases appear.
 
 ### Know where a skill came from
-- **What:** Hollow remembers where each skill you import came from (the file, folder or git repository and commit) and says when its files changed outside Hollow. Check for update… shows what a new version changes before anything is replaced, and a local note stays in the skill through updates.
+- **What:** Burrow remembers where each skill you import came from (the file, folder or git repository and commit) and says when its files changed outside Burrow. Check for update… shows what a new version changes before anything is replaced, and a local note stays in the skill through updates.
 - **Where:** Settings → Skills → a shared skill → Source.
 - **Undo / turn off:** Nothing updates by itself; Cancel on the update card keeps the installed copy, and Remove note takes the note out.
 
@@ -1755,7 +1755,7 @@ Ready describes preparation, not confirmation that the agent read it.
 - **Undo / turn off:** Theme and text-size choices remain available; saved tasks and views stay intact.
 
 ### Claude answers start sooner
-- **What:** Claude starts up while Hollow gathers your context, instead of after it.
+- **What:** Claude starts up while Burrow gathers your context, instead of after it.
 - **Where:** Every Claude chat.
 - **Undo / turn off:** No setting.
 
@@ -1816,7 +1816,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### A quieter workbench
 - **What:** Paper and graphite planes, compact controls and glyph doorway art; no pointer spotlights.
-- **Where:** Throughout Hollow; doorway art on Home and empty chats.
+- **Where:** Throughout Burrow; doorway art on Home and empty chats.
 - **Undo / turn off:** Settings → Interface keeps theme, density, motion and texture choices. Accessibility wins.
 
 # What's new: 2026-10-26
@@ -1883,7 +1883,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### A more welcoming start
 - **What:** Small architectural illustrations and a visual release cover.
-- **Where:** Empty views across Hollow; Settings → What’s new.
+- **Where:** Empty views across Burrow; Settings → What’s new.
 - **Undo / turn off:** Existing actions and motion preferences stay in place.
 
 ### Clearer utility pages
@@ -1893,7 +1893,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### Canvases feel at home
 - **What:** Clearer numbers, solid callouts, calm charts, timelines and comparisons.
-- **Where:** Existing canvases throughout Hollow.
+- **Where:** Existing canvases throughout Burrow.
 - **Undo / turn off:** No setting.
 
 ### Calmer notices and questions
@@ -1958,7 +1958,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 ### A shared material language
 - **What:** Fine edges, clearer Glass, optical titles and steady counters.
-- **Where:** Buttons, fields, menus and dialogs throughout Hollow.
+- **Where:** Buttons, fields, menus and dialogs throughout Burrow.
 - **Undo / turn off:** Existing appearance and accessibility choices still apply.
 
 ### A clearer day and week
@@ -1979,7 +1979,7 @@ Ready describes preparation, not confirmation that the agent read it.
 ### An open window stays reachable
 - **What:** A focused window stays reachable despite stale tray state.
 - **Fixed 2026-11-16:** Opening a browser tab no longer makes approval cards
-  or navigation report that Hollow's visible window is closed. Dock, tray and
+  or navigation report that Burrow's visible window is closed. Dock, tray and
   menu reopening keep working with browser tabs attached.
 - **Where:** Agent navigation and approval cards; Dock, tray and menu reopening.
 - **Undo / turn off:** Close to tray and approval choices stay.
@@ -1996,7 +1996,7 @@ Ready describes preparation, not confirmation that the agent read it.
 
 # What's new: 2026-10-25
 
-Changes prepared for the next Hollow build.
+Changes prepared for the next Burrow build.
 
 ### Dictation stops when it can't help
 - **What:** Sending/editing stops dictation; click/Esc cancels startup. Errors link to Privacy.
@@ -2094,7 +2094,7 @@ Changes prepared for the next Hollow build.
 - **Undo / turn off:** Delete again moves it back to the trash.
 
 ### Pick which interrupted chats to resume
-- **What:** After Hollow quits mid-turn, Resume interrupted chats lists each chat with a tick, its workspace, agent, model and permission mode (and Ultracode when it's on), so you can resume some and leave the rest for later; Not now holds the focus. Chats an agent started that the same quit stopped are listed below with Open, never resumed from here. The message after a resume names every chat that didn't resume and why. A chat Hollow's quit cut short shows a pause mark and "interrupted" (Hollow quit before this turn finished. Open it and press Continue.) instead of a red "failed".
+- **What:** After Burrow quits mid-turn, Resume interrupted chats lists each chat with a tick, its workspace, agent, model and permission mode (and Ultracode when it's on), so you can resume some and leave the rest for later; Not now holds the focus. Chats an agent started that the same quit stopped are listed below with Open, never resumed from here. The message after a resume names every chat that didn't resume and why. A chat Burrow's quit cut short shows a pause mark and "interrupted" (Burrow quit before this turn finished. Open it and press Continue.) instead of a red "failed".
 - **Where:** Review → Interrupted by a restart → Resume N interrupted chats; the sidebar's conversation rows and the workspace map.
 - **Undo / turn off:** Untick a chat or press Not now; unticked chats stay in Review to resume later.
 
@@ -2109,7 +2109,7 @@ Changes prepared for the next Hollow build.
 - **Undo / turn off:** No setting needed; the outline appears when using the keyboard.
 
 ### Steering says what happened, in words
-- **What:** A message sent into a running turn that doesn't go in says why: the turn hadn't started or was finishing, the agent can't take one mid-turn, or the message was too long or the turn already took 20. Enter queues on its own, and the hint says why (a long draft, a queued turn, an image, or Hollow still checking the agent). A steer the agent didn't take shows its reason, with Send as next message and Put back in the box. While a turn runs, /model, /agent, /cwd and /permissions with a value, /new, /mcp and /plugin aren't sent as words: Hollow says to send them once the turn ends, and your text stays. /help and the bare commands still answer at once. In the Main agent drawer, Stop matches the chat's and reports a failed stop, and Enter follows your send key.
+- **What:** A message sent into a running turn that doesn't go in says why: the turn hadn't started or was finishing, the agent can't take one mid-turn, or the message was too long or the turn already took 20. Enter queues on its own, and the hint says why (a long draft, a queued turn, an image, or Burrow still checking the agent). A steer the agent didn't take shows its reason, with Send as next message and Put back in the box. While a turn runs, /model, /agent, /cwd and /permissions with a value, /new, /mcp and /plugin aren't sent as words: Burrow says to send them once the turn ends, and your text stays. /help and the bare commands still answer at once. In the Main agent drawer, Stop matches the chat's and reports a failed stop, and Enter follows your send key.
 - **Where:** A conversation while a turn runs: the hint under the message box, Send options, and a steer row that wasn't taken; the Main agent drawer.
 - **Undo / turn off:** Send options still picks Queue for after or Stop and send for one message.
 
@@ -2139,17 +2139,17 @@ Changes prepared for the next Hollow build.
 - **Undo / turn off:** Show all clears system focus. Turn List off to return to the map; Cancel leaves a merge or archive unchanged, and Archive offers Undo.
 
 ### Settings asks before dropping unsaved changes
-- **What:** Opening another Settings section while a form has unsaved changes (Hollow folder, Automation windows, Agent defaults, a custom theme, the companion backend, the disk-space warning) asks first: Keep editing, or discard and go. Leaving Settings itself still doesn't ask. A new section opens at its top with its heading focused, and until Hollow quits Settings reopens on the section you left. Find a setting now reaches every control it lists (swarm limits, account failover, Import skill, the icon presets by name), Enter opens the top hit, and the search stays above the section picker in narrow windows. Interface's switches, Search inside project files and effort say Saved; Agent defaults frames what its Save keeps.
+- **What:** Opening another Settings section while a form has unsaved changes (Burrow folder, Automation windows, Agent defaults, a custom theme, the companion backend, the disk-space warning) asks first: Keep editing, or discard and go. Leaving Settings itself still doesn't ask. A new section opens at its top with its heading focused, and until Burrow quits Settings reopens on the section you left. Find a setting now reaches every control it lists (swarm limits, account failover, Import skill, the icon presets by name), Enter opens the top hit, and the search stays above the section picker in narrow windows. Interface's switches, Search inside project files and effort say Saved; Agent defaults frames what its Save keeps.
 - **Where:** Settings → any section; Settings → Find a setting.
 - **Undo / turn off:** Keep editing returns to the form with your changes; nothing is saved or dropped until you choose.
 
 ### Notices wait for you and keep a history
-- **What:** Notices pause while Hollow is behind another window or you hover or focus them. App messages keeps the last 50 notices from this session, including dismissed ones, with Copy. Install results stay until dismissed and offer Reveal log.
+- **What:** Notices pause while Burrow is behind another window or you hover or focus them. App messages keeps the last 50 notices from this session, including dismissed ones, with Copy. Install results stay until dismissed and offer Reveal log.
 - **Where:** Review → Recent notifications → App messages; install results appear in the notice stack.
 - **Undo / turn off:** Dismiss closes a notice without removing its history. Undo remains available only on the live notice; the history clears when the app session ends.
 
 ### Plaud's two sign-ins are named apart
-- **What:** Hollow says plainly how meetings reach it: Recordings in Hollow uses Hollow's own Plaud sign-in and copies nothing unless you choose Keep a transcript copy; Plaud tools for agents come from the Plaud connector, with its own sign-in; calendar comes from the source you connect. The Plaud row shows both statuses together, and Disconnect asks first. Signed out, Library → Recordings' Sign in to Plaud for Recordings lands on that sign-in's Connect.
+- **What:** Burrow says plainly how meetings reach it: Recordings in Burrow uses Burrow's own Plaud sign-in and copies nothing unless you choose Keep a transcript copy; Plaud tools for agents come from the Plaud connector, with its own sign-in; calendar comes from the source you connect. The Plaud row shows both statuses together, and Disconnect asks first. Signed out, Library → Recordings' Sign in to Plaud for Recordings lands on that sign-in's Connect.
 - **Where:** Settings → Connectors → Recordings; Library → Recordings.
 - **Undo / turn off:** Cancel keeps you signed in; Connect signs in again after a Disconnect.
 
@@ -2169,7 +2169,7 @@ Changes prepared for the next Hollow build.
 - **Undo / turn off:** Escape clears an overlay draft. In Add, use Discard draft; Escape keeps its text for later. An operation already submitted may still finish.
 
 ### Rename, move and trash notes in Library
-- **What:** Rename a note, move it to another folder, or move it to the vault's trash without leaving Hollow. A rename warns when other notes link to the note by name. A note's single line breaks now read the same in Library, the preview window and Skills, and "Linked from" shows note titles.
+- **What:** Rename a note, move it to another folder, or move it to the vault's trash without leaving Burrow. A rename warns when other notes link to the note by name. A note's single line breaks now read the same in Library, the preview window and Skills, and "Linked from" shows note titles.
 - **Where:** Library → a note's ⋯, or File actions in the reader. Snapshots and a workspace's own files don't offer these.
 - **Undo / turn off:** Undo right after Move to trash puts the note back. Rename or move it again to change it back.
 
@@ -2209,7 +2209,7 @@ Changes prepared for the next Hollow build.
 - **Undo / turn off:** Choose Manual, remove a trigger, or cancel before saving. Settings links wait until window changes are saved or discarded.
 
 ### Spending caps in one list, and the Main agent’s day in one line
-- **What:** Settings → Usage → Budgets lists the caps Hollow keeps above your own budgets: the Main agent's daily
+- **What:** Settings → Usage → Budgets lists the caps Burrow keeps above your own budgets: the Main agent's daily
   hard stop and the overnight cap (spend, limit and state, changed right there) and the bake-off monthly cap
   (read-only). Automation's cap inputs became links to those rows. The Main agent's band says what today cost on its
   own and for what you asked, with Change hard stop.
@@ -2218,7 +2218,7 @@ Changes prepared for the next Hollow build.
 
 ### Review has one entry, an honest count and ⌘5
 - **What:** the top bar's bell is gone; the sidebar's Review row is the one way in, with the same count ("–" until
-  Hollow has read what waits, or after a read fails). Unsaved file drafts are counted apart, after ten idle minutes
+  Burrow has read what waits, or after a read fails). Unsaved file drafts are counted apart, after ten idle minutes
   with no editor open, and wait in All waiting, where Discard (with Undo) drops one. ⌘5 opens Review.
 - **Where:** sidebar → Review (⌘5); Go → Review; Review → All waiting → Unsaved drafts → Discard.
 - **Undo / turn off:** Discard's Undo brings the draft back; change ⌘5 in Settings → Keyboard shortcuts (a ⌘5 you
@@ -2249,7 +2249,7 @@ Changes prepared for the next Hollow build.
 
 ### Notion-linked tasks move by drag, menu and bulk edits too
 - **What:** a task linked to Notion now takes a drag to a Board column or a day, its menu's Move to and Due items,
-  and bulk Complete, Reopen, Move to and due dates the way its tick does: Hollow picks the matching option in your
+  and bulk Complete, Reopen, Move to and due dates the way its tick does: Burrow picks the matching option in your
   Notion database (In progress becomes your "Doing") and offers Undo. A column with no matching option doesn't light
   up, and the menu item says why it's off. Conflicts show dates and names instead of code.
 - **Where:** Rail → Tasks (Board, Next 7 days, a row's ⋯, the bulk bar, the task's panel → Edit other fields).
@@ -2280,7 +2280,7 @@ What the night of 10-23/24 added, from the polish plan. Installed with `aac51c9b
 - **Undo / turn off:** Hide its day closes the band. Edit standing orders changes the restored file.
 
 ### Ask says what Enter does
-- **What:** The two-line Ask field explains each destination and remembers your last choice. Across all my work sends to the Main agent drawer; ⌥-Enter only drafts. Plan it in Hollow and Answer from my notes open windows with matching names.
+- **What:** The two-line Ask field explains each destination and remembers your last choice. Across all my work sends to the Main agent drawer; ⌥-Enter only drafts. Plan it in Burrow and Answer from my notes open windows with matching names.
 - **Where:** Your work → Ask anything → Where to ask.
 - **Undo / turn off:** press ⌥-Enter (or hold ⌥ and click Put it in the box) to place a question without sending it.
 
@@ -2300,7 +2300,7 @@ What the night of 10-23/24 added, from the polish plan. Installed with `aac51c9b
 - **Undo / turn off:** nothing to turn off.
 
 ### Choose the calendar Agenda reads
-- **What:** use Calendars on this Mac, Hollow's Microsoft 365 sign-in, or Off. Mac calendars also supply Today and meeting prep, with a choice of calendars to include. Hollow reads events and never changes them.
+- **What:** use Calendars on this Mac, Burrow's Microsoft 365 sign-in, or Off. Mac calendars also supply Today and meeting prep, with a choice of calendars to include. Burrow reads events and never changes them.
 - **Where:** Settings → Connectors → Agenda calendar. If macOS denies access, Open System Settings and then Refresh calendars.
 - **Undo:** choose Microsoft 365 to return to the previous source, or Off to stop calendar reads. Tasks and local focus blocks remain available.
 
@@ -2343,7 +2343,7 @@ What the night of 10-22/23 added, from the polish plan. Installed with `8bb59a92
 
 ### The side panel remembers where you were in each workspace
 - **What:** switching workspaces no longer sends the side panel back to Overview on the Workspace tab. Each
-  workspace's panel opens on the section, tab and wide reading you left it on, for as long as Hollow is open; a
+  workspace's panel opens on the section, tab and wide reading you left it on, for as long as Burrow is open; a
   workspace you haven't opened yet starts on Overview. Opening a result or the plan from elsewhere still goes there.
   In a narrow panel, a tab that isn't selected shows a dot when it has something new.
 - **Where:** a workspace's side panel: the sections under Workspace, the wide reading, and the side tab (Files and
@@ -2364,22 +2364,22 @@ What the night of 10-22/23 added, from the polish plan. Installed with `8bb59a92
 - **Where:** Library (a note's reader and editor); the command palette (⌘K); Today → Prepare; Conversation files.
 - **Undo / turn off:** nothing to turn off.
 
-### The Hollow app switch says what agents can do
-- **What:** the Hollow app switch now says that agents can see and change Hollow (workspaces, chats, automations,
+### The Burrow app switch says what agents can do
+- **What:** the Burrow app switch now says that agents can see and change Burrow (workspaces, chats, automations,
   settings, builds and installs), and that deleting, accounts and anything that leaves this Mac ask you first, except
   in Bypass, where only a short always-ask list still asks. It no longer says every call is logged, since no view
   shows such a log. Agents can no longer move a brief's older entries into an archive: Brief → Section options →
   **Archive older entries…** is the one way, and it is yours.
-- **Where:** Settings → Connectors → Built into Hollow (Hollow app); a workspace's Brief → Section options (⋯).
-- **Undo / turn off:** the switch turns the Hollow app tools off for agents.
+- **Where:** Settings → Connectors → Built into Burrow (Burrow app); a workspace's Brief → Section options (⋯).
+- **Undo / turn off:** the switch turns the Burrow app tools off for agents.
 
 ### The Main agent keeps answering beside your page
-- **What:** Open beside keeps the selected conversation's live answer and Stop button. Hollow's wakes are expandable notes, and quiet check-ins use plain words. The drawer has its own permission mode; changing it starts a fresh native session with the retained conversation context.
+- **What:** Open beside keeps the selected conversation's live answer and Stop button. Burrow's wakes are expandable notes, and quiet check-ins use plain words. The drawer has its own permission mode; changing it starts a fresh native session with the retained conversation context.
 - **Where:** Main agent → Open beside your page. After its answer, Continue here brings back the composer when no work is pending. Open the Main agent's space returns to its full controls and pending messages.
 - **Undo:** close the drawer or reopen the Main agent's space.
 
 ### A reply can't look verified when its checks are stale or missing
-- **What:** when a reply says its checks pass but Hollow saw no check after its last edit (or its last check
+- **What:** when a reply says its checks pass but Burrow saw no check after its last edit (or its last check
   failed), the line under the reply now says so, for example "Says it passes · no check after its last edit".
   Checks that ran before the last change ("Checks out of date")
   and cites to lines or files that don't exist or can't be found ("2 cites don't resolve") show there too. "Not verified" shows only when the reply claimed it was done, fixed, or that its checks pass, and nothing confirmed it. Click it to open the
@@ -2437,7 +2437,7 @@ What the night of 10-22/23 added, from the polish plan. Installed with `8bb59a92
 - **What:** with **Keep learning** off, opening Settings → About you no longer reads what your agents know on its
   own (it did every few days, while the screen said "Only when you ask"). With it on, a read that starts when you
   open the page says which agent is reading ("Reading now with Claude"). Claude history in Chat stops re-listing
-  your sessions and titling new ones once you switch to Hollow conversations, hide the conversations list or leave
+  your sessions and titling new ones once you switch to Burrow conversations, hide the conversations list or leave
   the page; it titles only the top 40 rows it shows, and catches up when you come back.
 - **Where:** Settings → About you (Keep learning, Learn about me / Look again); Chat → Claude history.
 - **Undo / turn off:** turn Keep learning on to read again every few days; Look again reads now.
@@ -2445,7 +2445,7 @@ What the night of 10-22/23 added, from the polish plan. Installed with `8bb59a92
 ### A file dropped on the message box is attached or refused in words
 - **What:** dropping a PDF, a log or any other file that isn't an image on a chat's message box now says "Only images
   attach to a message. Add files in Sources." with an **Add to Sources…** button that opens the file picker (a
-  dropped file carries no path Hollow can copy). Before, nothing happened and nothing said why. While you drag, the
+  dropped file carries no path Burrow can copy). Before, nothing happened and nothing said why. While you drag, the
   box reads "Images only here" when it can tell none of the files is an image. Images attach as before.
 - **Where:** any workspace chat's message box. In a quick chat or on the Chat page the notice has no button (no
   workspace Sources to add to).
@@ -2455,7 +2455,7 @@ What the night of 10-22/23 added, from the polish plan. Installed with `8bb59a92
 - **What:** the buttons under Recent notifications are **Mark these read** and **Clear these**, and they act only on the
   notifications the list shows. Failures waiting in Review → Failures stay unread and stay listed. **Clear these**
   asks first, with the count ("Remove 12 notifications? Failures waiting in Review stay."). When the notification
-  file fills up, Hollow drops read and ordinary notifications first and keeps unread failures; if even those pile
+  file fills up, Burrow drops read and ordinary notifications first and keeps unread failures; if even those pile
   past 1,000, the oldest fold into one "N older failures were trimmed" failure. When more than 200 are kept, the
   list says "Newest 200 of N".
 - **Where:** Review → Recent notifications.
@@ -2465,7 +2465,7 @@ What the night of 10-22/23 added, from the polish plan. Installed with `8bb59a92
 - **What:** typing "calendar" (or "agenda", "schedule", "meetings") in the command palette offers **Open Agenda
   (Tasks)**. An old link or saved page that pointed at the calendar opens Tasks → Agenda instead of a Library folder.
   Agents open the same pages the `g` keys do (Agenda, Running, Commitments, Runbooks, Weekly review, Usage and the
-  rest), are told the page that opened, and get "retired; use agenda" for pages Hollow no longer has.
+  rest), are told the page that opened, and get "retired; use agenda" for pages Burrow no longer has.
 - **Where:** the command palette (the top bar's Search anything button, or ⌘K); Tasks → Agenda.
 - **Undo / turn off:** nothing to turn off.
 
@@ -2478,7 +2478,7 @@ What the night of 10-22/23 added, from the polish plan. Installed with `8bb59a92
 - **Undo / turn off:** nothing to turn off.
 
 ### New running work gets a fresh restart choice
-- **What:** saving a Notion connection checks running work again before restarting. If another run starts while the confirmation is open, Hollow names it and asks again. A failed check keeps your saved connection and leaves Hollow running.
+- **What:** saving a Notion connection checks running work again before restarting. If another run starts while the confirmation is open, Burrow names it and asks again. A failed check keeps your saved connection and leaves Burrow running.
 - **Where:** Settings → Connectors → Configure Notion connection → Save connection & restart.
 - **Undo:** choose Restart later or Cancel in the second choice; the connection remains saved for your next restart.
 
@@ -2510,8 +2510,8 @@ What the night of 10-22/23 added, from the polish plan. Installed with `8bb59a92
 - **Where:** Settings → Skills → New skill; Automations → Edit → Save as skill; a meeting's Prep or Recap → Write it again; Settings → Interface → Appearance.
 - **Undo:** Cancel keeps the existing work. Skill replacement is outside History; save under a new name to keep both. Open a meeting note to keep a copy before replacing edits.
 
-### Installing Hollow always asks you first
-- **What:** an agent can no longer install a new build of Hollow without your say, even in a **Bypass** chat. Its
+### Installing Burrow always asks you first
+- **What:** an agent can no longer install a new build of Burrow without your say, even in a **Bypass** chat. Its
   install card shows in the chat, and nothing installs until you press Allow. Automations and check-ins still
   can't install at all. Bypass's description in Settings now lists six actions that always ask.
 - **Where:** the install card in the chat that asked; Settings → Agents → permission mode descriptions.
@@ -2521,7 +2521,7 @@ What the night of 10-22/23 added, from the polish plan. Installed with `8bb59a92
 - **What:** when a reply leaves a pull request open, the suggestion in the empty message box (Merge, Merge and install,
   Deploy, or the agent's own "Merge and install" line) is no longer sent by one Enter. The first Enter, or a click on
   the button (now named **Place suggestion**), puts the words in the box; a second Enter sends them. Merge and install
-  is offered only in a Hollow build workspace, and `npm install` in a reply no longer counts as a plan to install.
+  is offered only in a Burrow build workspace, and `npm install` in a reply no longer counts as a plan to install.
 - **Where:** any chat's message box after a reply; the hint under it reads "↵ place to check · Tab edit · Esc dismiss".
 - **Undo / turn off:** nothing to turn off. Other suggestions still send on one Enter.
 
@@ -2530,7 +2530,7 @@ What the night of 10-22/23 added, from the polish plan. Installed with `8bb59a92
 - **Where:** Build workspace → Changes. Existing actions and draft fields stay in place.
 - **Undo:** Reading changes nothing; cancel any action's confirmation to leave the repository alone.
 
-### A source Hollow couldn't read says so
+### A source Burrow couldn't read says so
 - **What:** when Today or Weekly review can't read the calendar (for example when the Microsoft 365 sign-in has
   expired), commitments, last night or what waits on you, the card says "Couldn't read …" with the reason and a
   **Retry** button, instead of "No meetings today" or "Nothing waits on you". An expired sign-in also offers
@@ -2541,7 +2541,7 @@ What the night of 10-22/23 added, from the polish plan. Installed with `8bb59a92
 
 ### Quit without losing track of running work
 - **What:** Quit asks before stopping runs. An approved install shows what it is waiting for and can be cancelled. An interrupted-chat offer survives another restart while still eligible.
-- **Where:** Quit in the app or menu bar; Cancel install in the banner or Changes → Hollow app. Notion's connection confirmation offers Save now, restart later.
+- **Where:** Quit in the app or menu bar; Cancel install in the banner or Changes → Burrow app. Notion's connection confirmation offers Save now, restart later.
 - **Undo:** choose Cancel or Keep running in the menu bar to leave work running. Cancel install keeps the finished build available.
 
 ### Today keeps the right day
@@ -2556,7 +2556,7 @@ What the night of 10-22/23 added, from the polish plan. Installed with `8bb59a92
 
 Full details are in the [October 18 to 21 archive](history/WHATS_NEW-2026-10-18-to-21.md).
 
-### Four Hollow app icons
+### Four Burrow app icons
 Cut Glass is the new stock icon.
 
 ### Steer a chat while it works
@@ -2570,7 +2570,7 @@ Full details are in the [October 18 to 21 archive](history/WHATS_NEW-2026-10-18-
 Like pinned chats in the ChatGPT app, a pinned workspace sits in a **Pinned** group at the top of the sidebar, above Workspaces, and is listed only there.
 
 ### Your own app and Main agent icons
-Upload a PNG, JPEG, static SVG or modern ICNS, or make an icon with a shape, colours, Hollow mark, emoji, letters or symbol.
+Upload a PNG, JPEG, static SVG or modern ICNS, or make an icon with a shape, colours, Burrow mark, emoji, letters or symbol.
 
 ### Ask ⌄ leaves the top bar
 The small **Ask ⌄** beside the Main agent's orb is gone, because each place it offered has its own button: a workspace's own message box, the orb for the Main agent, and **New → New quick chat**.
@@ -2582,7 +2582,7 @@ Up to 10 chats run at once (5 in one workspace), up from 3.
 When several chats work in one workspace folder at once, each chat's run record and Results credit only the files its own edits named.
 
 ### Chats in one workspace keep each other's brief edits
-When two conversations run in one workspace and one writes WORKSPACE.md, PLAN.md or SOURCES.md back from an older copy, the other's lost edit isn't gone: when the run ends, that version is kept beside the file as a conflict copy for you to pick from (Hollow doesn't rewrite the file, in case the removal was on purpose).
+When two conversations run in one workspace and one writes WORKSPACE.md, PLAN.md or SOURCES.md back from an older copy, the other's lost edit isn't gone: when the run ends, that version is kept beside the file as a conflict copy for you to pick from (Burrow doesn't rewrite the file, in case the removal was on purpose).
 
 ### Clearer view controls
 Destination tabs keep an underline; task scopes, result filters and Running layouts share quiet pills.
@@ -2627,7 +2627,7 @@ A new project can start in your Notion Projects database, arriving here with its
 When "What this install brings" couldn't be compared (for example the installed base commit is unavailable), the panel shows that reason instead of "0 pull requests, 0 direct commits".
 
 ### Install questions read the right checkout
-When you ask an agent whether `origin/main` is ready to install, or what the next install would bring, it now reads the Hollow checkout the installed app was built from (the last install's build workspace) instead of whichever known checkout sorted first, and names it.
+When you ask an agent whether `origin/main` is ready to install, or what the next install would bring, it now reads the Burrow checkout the installed app was built from (the last install's build workspace) instead of whichever known checkout sorted first, and names it.
 
 ### Integrity check counts files it couldn't open
 After Check integrity, the summary says how many files couldn't be opened ("1 couldn't be opened."), and no longer says "Every file checked ok." when any couldn't, including when none could.
@@ -2678,14 +2678,14 @@ One Workspace tab and one line of section chips replace the repeated section men
 ### The tool-folder list no longer waits on a stalled network folder
 A folder on a network share that stops answering used to hold the list open on "Reading the folders…".
 
-### A broken PDF in Sources can't keep stopping Hollow
-Hollow reads the PDFs and Office files in a workspace's `sources/` folder on every message.
+### A broken PDF in Sources can't keep stopping Burrow
+Burrow reads the PDFs and Office files in a workspace's `sources/` folder on every message.
 
 ### Skill descriptions without a stray "> "
 HyperFrames, humanizer and seven other skills whose description spans several lines no longer start with "> " or "| ".
 
 ### A busy Codex retries once instead of stopping
-When OpenAI says "Selected model is at capacity" (or another outage stops a Codex, Grok or Antigravity turn), Hollow waits a minute or two and resumes the same conversation once.
+When OpenAI says "Selected model is at capacity" (or another outage stops a Codex, Grok or Antigravity turn), Burrow waits a minute or two and resumes the same conversation once.
 
 ### Codex chats show how full their context is
 A Codex chat's usage ring now fills like a Claude one, for example "231k/258.4k", and offers **Continue in a new conversation** past 75%.
@@ -2697,7 +2697,7 @@ Codex reports tokens but no price, so its runs showed no cost.
 A Plan, Brief, Overview or Sources canvas view opened from Results or the Library's Canvases now restores the tabs, sorting and open sections you left in the panel.
 
 ### The Main agent starts fresh after an hour away
-When a Main agent chat already holds 350K or more and you come back after more than an hour, Hollow starts a fresh Claude session with the recent conversation and its task state.
+When a Main agent chat already holds 350K or more and you come back after more than an hour, Burrow starts a fresh Claude session with the recent conversation and its task state.
 
 ### "Tests pass" with nothing to back it is flagged
 When an agent's last reply says its tests or checks pass but it ran no check after its last edit (or its last check failed), the run record's verification line gets a chip saying so.
@@ -2707,16 +2707,16 @@ When an agent's last reply says its tests or checks pass but it ran no check aft
 Full details are in the [October 18 to 21 archive](history/WHATS_NEW-2026-10-18-to-21.md).
 
 ### Agents find project files by what they say
-Once you switch it on, Hollow keeps a word index of the text in your connected project files, PDFs and Office files included, so an agent's evidence comes from the files whose contents match the request, not only from file names and the newest files.
+Once you switch it on, Burrow keeps a word index of the text in your connected project files, PDFs and Office files included, so an agent's evidence comes from the files whose contents match the request, not only from file names and the newest files.
 
-### Hollow reads the PDFs and Office files in your projects
-PDFs, Word, PowerPoint and Excel files in your connected projects and in a workspace's `sources/` now open to their text, and agents get passages from them with line numbers they can cite, the same for Claude, Codex and Grok because Hollow does the reading on this Mac.
+### Burrow reads the PDFs and Office files in your projects
+PDFs, Word, PowerPoint and Excel files in your connected projects and in a workspace's `sources/` now open to their text, and agents get passages from them with line numbers they can cite, the same for Claude, Codex and Grok because Burrow does the reading on this Mac.
 
 ### Recap a meeting after it ends
 Write a timecoded recap from a linked Plaud recording and add checked proposals to Review.
 
-### See Hollow's databases, and remove other vaults' old indexes
-A new **Hollow's databases** list shows the SQLite files Hollow keeps on this Mac: your conversations, the search and meaning-search indexes and the companion ledger, each with whose it is (this vault, another vault, or Hollow), its size, its WAL and its version.
+### See Burrow's databases, and remove other vaults' old indexes
+A new **Burrow's databases** list shows the SQLite files Burrow keeps on this Mac: your conversations, the search and meaning-search indexes and the companion ledger, each with whose it is (this vault, another vault, or Burrow), its size, its WAL and its version.
 
 ### Export with a workspace or custom canvas look
 PNG, PDF and flow SVG can use App theme, This workspace's look, or a custom theme on this Mac.
@@ -2728,7 +2728,7 @@ When a long agent chat's last turn ended past 300K, 350K, 400K or another 100K s
 Read a saved text Result or a What's new release one section at a time, in the same full-screen player as the Welcome tour.
 
 ### The Run record checks the lines a reply cites
-When a conversation turn or an automation run ends, Hollow checks every `path:line` its final reply names: whether the file exists, whether the line is in it, and whether the run actually read that file and line.
+When a conversation turn or an automation run ends, Burrow checks every `path:line` its final reply names: whether the file exists, whether the line is in it, and whether the run actually read that file and line.
 
 ### See what a finished build brings before installing
 The install confirmation names the build's pull requests, notes about checks not done by hand, and any commits it drops from the installed base recorded when it finished.
@@ -2737,7 +2737,7 @@ The install confirmation names the build's pull requests, notes about checks not
 An agent that needs a figure or a decision from earlier in a long chat (its own or another one) can search that conversation instead of rereading it: it gets up to 12 short snippets, each with its turn number and, for a tool result, the tool's id, then reads just those turns in full.
 
 ### Give one workspace its own canvas look
-Canvases can use a custom theme's palette while the rest of Hollow keeps the app theme.
+Canvases can use a custom theme's palette while the rest of Burrow keeps the app theme.
 
 ### The usage ring says what fills the context, and offers a fresh start
 The usage ring's Context section gains two collapsed sections.
@@ -2752,10 +2752,10 @@ Save a static, scalable flow drawing with its labels and chosen colours.
 A long-running agent turn used to hand over at a median of 615K tokens, well past the 350K point where each call gets slower and dearer, because nothing told it the figure.
 
 ### Mermaid flowcharts draw in replies and files
-A Mermaid flowchart becomes a Hollow diagram, with a line saying what the conversion kept or left out.
+A Mermaid flowchart becomes a Burrow diagram, with a line saying what the conversion kept or left out.
 
 ### Agents ask a long saved log for what they need
-A Claude or Codex agent can save a long command output (a failing build, a test run) or a big export into its run's scratch folder and ask Hollow's file reader for just the part it needs, such as the error or the total: it gets the matching lines and the last 40 lines instead of the whole file, which costs a few hundred bytes instead of tens of KB.
+A Claude or Codex agent can save a long command output (a failing build, a test run) or a big export into its run's scratch folder and ask Burrow's file reader for just the part it needs, such as the error or the total: it gets the matching lines and the last 40 lines instead of the whole file, which costs a few hundred bytes instead of tens of KB.
 
 ### Save a canvas as image or PDF
 Save a canvas as PNG or PDF in your workspace's Results.
@@ -2764,14 +2764,14 @@ Save a canvas as PNG or PDF in your workspace's Results.
 When an agent summarizes its own history to make room (a compaction), the summary can drop your "always/never" rules and the steps it already finished.
 
 ### Search indexes no longer keep a big leftover file
-Hollow's keyword and meaning-search indexes each keep a side file of recent changes (`-wal`), which never shrank: on this Mac it had reached 90 MB beside the keyword index and 30 MB beside the meaning one.
+Burrow's keyword and meaning-search indexes each keep a side file of recent changes (`-wal`), which never shrank: on this Mac it had reached 90 MB beside the keyword index and 30 MB beside the meaning one.
 
 # What's new: 2026-10-17 (evening)
 
 Full details are in the [October 13 to 17 archive](history/WHATS_NEW-2026-10-13-to-17.md).
 
 ### Videos play in the side panel and in Results
-An mp4, m4v or mov an agent makes (or any you open) now plays inside Hollow, with the usual controls: play, scrub, volume and fullscreen.
+An mp4, m4v or mov an agent makes (or any you open) now plays inside Burrow, with the usual controls: play, scrub, volume and fullscreen.
 
 ### Videos play right under the reply that made them
 When an agent makes or names a video (an mp4, m4v or mov, rendered by any tool, even through a script), it now shows under its reply as a player, with Open in QuickTime Player, Reveal in Finder and Open in side panel.
@@ -2784,7 +2784,7 @@ A video in a workspace's Results now shows a still from the video on its card in
 Full details are in the [October 13 to 17 archive](history/WHATS_NEW-2026-10-13-to-17.md).
 
 ### An agent no longer waits two minutes on a card you can't see
-When Hollow's window is closed to the tray and an agent in a chat asks, through Hollow's app tools, to do something that needs your Allow, it's told at once that nobody can see the card and to ask you in its reply or a suggestion instead.
+When Burrow's window is closed to the tray and an agent in a chat asks, through Burrow's app tools, to do something that needs your Allow, it's told at once that nobody can see the card and to ask you in its reply or a suggestion instead.
 
 ### Context in one place
 The composer's usage ring shows recorded message shares, one Last turn heading and an explained Cache section. Folder and connectors keeps two resource lines with a Settings link. Project notes remain in the side panel's Files picker.
@@ -2796,29 +2796,29 @@ Before, only the Main agent was woken when a chat it started finished; any other
 A new agent setting can make Claude and Codex compact their conversation at 300K, 400K or 600K tokens instead of their own default.
 
 ### Build slots in every chat that can run commands
-Every chat turn that can run commands (any mode but Plan; Antigravity only in Bypass all) now gets Hollow's `hollow-slot` tool and this Mac's build limits (8 Rust jobs, 4 test workers), not only build workspaces.
+Every chat turn that can run commands (any mode but Plan; Antigravity only in Bypass all) now gets Burrow's `burrow-slot` tool and this Mac's build limits (8 Rust jobs, 4 test workers), not only build workspaces.
 
 # What's new: 2026-10-16
 
 Full details are in the [October 13 to 17 archive](history/WHATS_NEW-2026-10-13-to-17.md).
 
 ### Agent updates wait for a tool you started in Terminal
-Hollow doesn't update an agent's command-line tool while something is using it.
+Burrow doesn't update an agent's command-line tool while something is using it.
 
 ### Make a canvas view of a workspace section
 A workspace's Overview, Brief, Plan and Sources sections, when they have no canvas view yet, show **Make a canvas view**.
 
 ### Automations say when a schedule can't be read
-An automation whose schedule was edited by hand (or by an agent) into something Hollow can't read never runs on schedule.
+An automation whose schedule was edited by hand (or by an agent) into something Burrow can't read never runs on schedule.
 
 ### Undo last batch stays after the snackbar
 After you accept or reject several learnings at once, **Undo last batch** (for example "Undo last batch (2 learnings rejected)") stays above the list once the 10-second Undo has gone, so a mistaken batch can still be put back.
 
 ### Companion backend: says when it can't be reached
-When the companion backend stops answering, Settings now says **Can't reach the backend** instead of "Waiting for the backend", and explains in a plain sentence: Hollow couldn't reach the address, so check it, that the backend is running and that this Mac can reach it.
+When the companion backend stops answering, Settings now says **Can't reach the backend** instead of "Waiting for the backend", and explains in a plain sentence: Burrow couldn't reach the address, so check it, that the backend is running and that this Mac can reach it.
 
 ### See the folders agents can run tools from
-A list of every folder agents look in for command-line tools, in order, each labelled with where it came from: Hollow's own folders, your shell's PATH (what `~/.zshrc` adds), the PATH Hollow was started with, or the system folders.
+A list of every folder agents look in for command-line tools, in order, each labelled with where it came from: Burrow's own folders, your shell's PATH (what `~/.zshrc` adds), the PATH Burrow was started with, or the system folders.
 
 ### Remove finished worktrees keeps a build waiting to install
 **Remove finished worktrees…** no longer removes the worktree of a build that has finished and is waiting to install, so **Install and restart** no longer fails with "The worktree is gone".
@@ -2828,13 +2828,13 @@ A list of every folder agents look in for command-line tools, in order, each lab
 Full details are in the [October 13 to 17 archive](history/WHATS_NEW-2026-10-13-to-17.md).
 
 ### Agent updates wait for bunx and bun run too
-Hollow doesn't update an agent's command-line tool while something is using it.
+Burrow doesn't update an agent's command-line tool while something is using it.
 
 ### Changed files: clearer names, Results from run details
 When two files a reply changed have the same name, each now shows its folder, on the file and in the reply's ⋯ menu.
 
 ### Companion fixes: Discard always answers, removing a backend forgets it
-**Discard it** on an "Old change from a device" card now always tells the device the change was dropped, even if the card's text was changed after Hollow made it.
+**Discard it** on an "Old change from a device" card now always tells the device the change was dropped, even if the card's text was changed after Burrow made it.
 
 # What's new: 2026-10-15
 
@@ -2853,10 +2853,10 @@ Open looks at what a file really is before opening it, following any link.
 When an agent changes Learning suggestions, the extraction model or Retitle new chats for you (on its card, when your permission mode asks), Settings shows the new value at once.
 
 ### A signed-out calendar says how to fix it
-When Microsoft 365 has ended Hollow's sign-in, Today and the Agenda now say "Microsoft 365 needs you to sign in again" instead of "Calendar unavailable", with an **Open Connectors** button that takes you to where you sign in.
+When Microsoft 365 has ended Burrow's sign-in, Today and the Agenda now say "Microsoft 365 needs you to sign in again" instead of "Calendar unavailable", with an **Open Connectors** button that takes you to where you sign in.
 
 ### Old changes from your devices ask first
-A change a companion device sent more than 14 days before Hollow sees it (a phone that was offline for weeks, say) is no longer made on its own.
+A change a companion device sent more than 14 days before Burrow sees it (a phone that was offline for weeks, say) is no longer made on its own.
 
 ### Free disk space from Settings
 Settings → System → Disk space now has two buttons that free space, instead of only naming the cleanups for an agent.
@@ -2869,7 +2869,7 @@ Full details are in the [October 13 to 17 archive](history/WHATS_NEW-2026-10-13-
 When an agent asks you questions, the card now takes the message box's place and asks one at a time ("1 of 3").
 
 ### Test the companion backend connection
-**Test connection** says in one sentence whether the backend for the web app answers and takes your token: connected (with how many devices and tasks it has), token refused, another Hollow is connected, or the address can't be reached.
+**Test connection** says in one sentence whether the backend for the web app answers and takes your token: connected (with how many devices and tasks it has), token refused, another Burrow is connected, or the address can't be reached.
 
 ### Plainer words: "Run record" instead of "receipt"
 The record of what a run changed and did is now called its **run record** (the chat's "Evidence receipt" is now "Run record").

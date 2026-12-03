@@ -228,7 +228,7 @@ async fn fetch(mut url: Url) -> Result<String, String> {
             .no_proxy()
             .https_only(true)
             .connect_timeout(CONNECT_TIMEOUT)
-            .user_agent(concat!("Hollow/", env!("CARGO_PKG_VERSION")));
+            .user_agent(concat!("Burrow/", env!("CARGO_PKG_VERSION")));
         if ip_literal(&host).is_none() {
             // Pin the connection to the addresses just checked.
             let addrs = resolve_public(&host).await?;
@@ -506,7 +506,7 @@ mod tests {
         }
     }
 
-    /// Video plays only from the local `hollow-media` scheme (inline video,
+    /// Video plays only from the local `burrow-media` scheme (inline video,
     /// 2026-10-17): never `https:`, `data:` or `blob:`. See media.rs.
     #[test]
     fn shipped_csp_plays_media_only_from_the_local_scheme() {
@@ -524,7 +524,7 @@ mod tests {
                 .find(|d| d.starts_with("media-src "))
                 .unwrap_or_else(|| panic!("{key} has no media-src directive"));
             assert_eq!(
-                media, "media-src 'self' hollow-media: http://hollow-media.localhost",
+                media, "media-src 'self' burrow-media: http://burrow-media.localhost",
                 "{key}: {media}"
             );
         }

@@ -31,7 +31,7 @@ describe('Canvases choice (Canvas C3 wave 2 C4)', () => {
   });
 
   it('travels with the conversation', () => {
-    expect(chatCanvasesStorageKey('s-1')).toBe('hollow.canvases.s-1');
+    expect(chatCanvasesStorageKey('s-1')).toBe('burrow.canvases.s-1');
     // A new chat keeps what was chosen before its first send, under its new key.
     expect(chatCanvasesOnKeyChange(null, 's-new', 'most', null)).toEqual({ choice: 'most', persist: true });
     // A new chat with no choice reads nothing.

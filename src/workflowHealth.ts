@@ -213,8 +213,8 @@ export function failureFix(input: {
   }
   if (input.permissionHold === 'unavailable') {
     return {
-      reason: 'Hollow can’t read its automation permission records, so every automation is paused.',
-      fix: 'Repair or move the permission records, then restart Hollow.',
+      reason: 'Burrow can’t read its automation permission records, so every automation is paused.',
+      fix: 'Repair or move the permission records, then restart Burrow.',
       action: 'none', actionLabel: null,
     };
   }
@@ -236,7 +236,7 @@ export function failureFix(input: {
       ? `${agent} could not sign in. Its run record shows the run changed nothing before it stopped.`
       : input.changedAnything === 'some'
         ? `${agent} could not sign in, after the run had already changed something: see What happened below.`
-        : `${agent} could not sign in. Hollow can’t tell from the error whether the run changed anything first${shown ? ': see What happened below' : ''}.`;
+        : `${agent} could not sign in. Burrow can’t tell from the error whether the run changed anything first${shown ? ': see What happened below' : ''}.`;
     return {
       reason,
       fix: shown

@@ -117,7 +117,7 @@ test('html outside a workspace opens locked, asks only after a refusal, and has 
   await line.getByRole('button', { name: 'Run scripts' }).click();
   await expect(firstArtifact(page)).toHaveAttribute('data-sandbox', 'canvas');
   // Outside the app Canvas renders without scripts and says so.
-  await expect(line).toContainText('Scripts run only in the Hollow app');
+  await expect(line).toContainText('Scripts run only in the Burrow app');
   await artifactMenu(page, 'Allow internet for this HTML');
   await expect(firstArtifact(page)).toHaveAttribute('data-sandbox', 'interactive');
   await expect(frame.locator('body')).toHaveAttribute('data-script-ran', '1');
@@ -153,7 +153,7 @@ test('View source lives in the menu and on ⌥⌘U', async ({ page }) => {
 test('canvas mode outside the app falls back to Offline and says so', async ({ page }) => {
   await page.goto('/?mock=1&window=smoke-artifact');
   await artifactMenu(page, 'Run scripts in this HTML');
-  await expect(firstArtifact(page).locator('.artifact-ask')).toContainText('Scripts run only in the Hollow app; showing this without them.');
+  await expect(firstArtifact(page).locator('.artifact-ask')).toContainText('Scripts run only in the Burrow app; showing this without them.');
   const frame = page.frameLocator('iframe[title="Rendered HTML artifact"]').first();
   await expect(frame.getByRole('heading', { name: 'Artifact safety fixture' })).toBeVisible();
   await expect(frame.locator('body')).not.toHaveAttribute('data-script-ran', '1');
@@ -195,7 +195,7 @@ for (const variant of [
 
     await page.goto('/?mock=1');
     await expect(page.getByLabel('Main navigation')).toBeVisible();
-    await testInfo.attach(`hollow-${variant.name}.png`, {
+    await testInfo.attach(`burrow-${variant.name}.png`, {
       body: await page.screenshot({ fullPage: true }),
       contentType: 'image/png',
     });

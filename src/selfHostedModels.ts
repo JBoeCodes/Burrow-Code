@@ -142,7 +142,7 @@ export function entryFrom(
   const tokens = Number(window);
   if (tokens < limits.min || tokens > limits.max) {
     const n = (v: number) => v.toLocaleString('en-US');
-    return { error: `The context window must be between ${n(limits.min)} and ${n(limits.max)} tokens: Claude Code compacts at 100,000 tokens at the earliest, and a Hollow chat turn's first call is about 52,000.` };
+    return { error: `The context window must be between ${n(limits.min)} and ${n(limits.max)} tokens: Claude Code compacts at 100,000 tokens at the earliest, and a Burrow chat turn's first call is about 52,000.` };
   }
   let auth: SelfHostedEntry['auth'] = { kind: 'none' };
   if (draft.authKind === 'tokenCommand') {
@@ -173,11 +173,11 @@ export function windowText(tokens: number): string {
 
 /** Self-hosted models Q9 review: what Remove's confirmation says. An
  *  OpenAI-style model's Codex home, with its Codex conversations, stays in
- *  Hollow's app data: Hollow never deletes it. */
+ *  Burrow's app data: Burrow never deletes it. */
 export function removeBody(entry: SelfHostedEntry): string {
-  const base = 'Hollow forgets this endpoint and stops its local forwarder. The model and its server are not changed.';
+  const base = 'Burrow forgets this endpoint and stops its local forwarder. The model and its server are not changed.';
   if (apiStyleOf(entry.apiStyle) !== 'openai') return base;
-  return `${base} Its Codex home, with this model's Codex conversations, stays in Hollow's app data (self-hosted-codex/${entry.id}); delete that folder yourself if you no longer want them.`;
+  return `${base} Its Codex home, with this model's Codex conversations, stays in Burrow's app data (self-hosted-codex/${entry.id}); delete that folder yourself if you no longer want them.`;
 }
 
 /** The row's second line: served model, window, how it signs in and (Q9)
@@ -256,7 +256,7 @@ export function selfHostedEntryId(model: string): string | null {
 /** The select's value for "As now" (the kind runs where it runs today). */
 export const AS_NOW = '';
 
-/** A job kind's choices: As now, then every switched-on model Hollow can
+/** A job kind's choices: As now, then every switched-on model Burrow can
  *  run (Anthropic style). The saved model stays listed when it can't run
  *  now (off, removed, another style), so the select shows what is saved. */
 export function jobOptions(row: SelfHostedJobRow, entries: readonly SelfHostedEntry[]): { value: string; label: string }[] {
@@ -282,12 +282,12 @@ function minutesSince(iso: string, now: Date): number {
   return Number.isNaN(at) ? 0 : Math.max(0, Math.floor((now.getTime() - at) / 60_000));
 }
 
-/** The waiting line's second line: what Hollow is doing about them. */
+/** The waiting line's second line: what Burrow is doing about them. */
 export function waitingDetail(w: SelfHostedWaiting, now: Date = new Date()): string {
   if (w.draining) return `Waking ${w.name ?? w.entry} and running them. ${TEST_RUNNING}`;
   const waited = minutesSince(w.oldestAt, now);
   const since = waited < 1 ? 'The oldest came in just now.' : `The oldest has waited ${waited} min.`;
-  const when = 'Hollow wakes the model once one has waited 30 minutes, or right after the model answers a chat.';
+  const when = 'Burrow wakes the model once one has waited 30 minutes, or right after the model answers a chat.';
   return w.lastError ? `${since} The last try stopped: ${w.lastError}` : `${since} ${when}`;
 }
 
@@ -307,7 +307,7 @@ export function heldLine(h: SelfHostedHeldJob): string {
 /** What Try again did (Q10 review round 4): its model's run started now,
  *  or one was under way and the next takes the job. Q10 follow-up: the
  *  model is the one the job waits for now (Try again moves a job whose kind
- *  goes elsewhere since), and when Hollow couldn't tell whether a run is
+ *  goes elsewhere since), and when Burrow couldn't tell whether a run is
  *  under way it says only that the next one runs it. */
 export function retryResult(r: SelfHostedRetry): string {
   const model = r.name ?? r.entry;
@@ -325,7 +325,7 @@ export function heldDetail(h: SelfHostedHeldJob, now: Date = new Date()): string
   const model = h.name ?? h.entry;
   const waited = minutesSince(h.queuedAt, now);
   const since = waited < 1 ? 'Queued just now' : `Queued ${waited} min ago`;
-  if (h.running) return `${since} for ${model}. Hollow is running it now.`;
+  if (h.running) return `${since} for ${model}. Burrow is running it now.`;
   const error = h.lastError ? ` Last error: ${h.lastError}` : '';
   const failed = `It failed ${h.attempts} ${h.attempts === 1 ? 'time' : 'times'}`;
   if (h.canTryAgain) return `${since} for ${model}. ${failed}: Try again runs it on the model once more (after a run of it already under way), or Discard drops it.${error}`;

@@ -50,6 +50,6 @@
 .recording-proposals strong { display: block; color: var(--ink); font: 500 var(--fs-body)/1.35 var(--ui); }
 .recording-proposals small { color: var(--muted); font-size: var(--fs-caption); }
 .recording-created { margin: 0; color: var(--success); font-size: var(--fs-meta); }
-@container hollow-window (max-width: 68.75em) { .recording-body { grid-template-columns: minmax(0, 1fr); } }
-@container hollow-window (max-width: 53.75em) { .recordings { grid-template-columns: minmax(0, 1fr); } .recordings-list { max-height: clamp(120px,28vh,240px); overflow-y: auto; border-right: 0; border-bottom: 1px solid var(--hairline-soft); } .recording-head, .recording-body { padding-inline: var(--sp-4); } }
+@container burrow-window (max-width: 68.75em) { .recording-body { grid-template-columns: minmax(0, 1fr); } }
+@container burrow-window (max-width: 53.75em) { .recordings { grid-template-columns: minmax(0, 1fr); } .recordings-list { max-height: clamp(120px,28vh,240px); overflow-y: auto; border-right: 0; border-bottom: 1px solid var(--hairline-soft); } .recording-head, .recording-body { padding-inline: var(--sp-4); } }
 }

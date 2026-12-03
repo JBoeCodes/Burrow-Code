@@ -1,5 +1,5 @@
 //! Export a Result as Markdown (overnight F6): the person saves one of a
-//! workspace's Results to a `.md` file they pick, outside Hollow, with where
+//! workspace's Results to a `.md` file they pick, outside Burrow, with where
 //! it came from and its sources listed after it. Local only: nothing is sent.
 //!
 //! The file is the Result's own text (a Markdown Result as written; another
@@ -275,7 +275,7 @@ fn export(
     let text = render(&result, id, &body, &sources);
     let stamp = chrono::Utc::now().timestamp_nanos_opt().unwrap_or_default();
     let tmp = target.with_file_name(format!(
-        ".hollow-result-{}-{stamp}.partial",
+        ".burrow-result-{}-{stamp}.partial",
         std::process::id()
     ));
     {

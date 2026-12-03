@@ -62,7 +62,7 @@ test('no chip until the chat has used the desktop, then the chip and the control
   await installEventBridge(page);
   await openWorkspace(page);
   await expect(page.getByText('Computer control: Desktop')).toHaveCount(0);
-  await sendTurn(page, 'Open Notes', [{ type: 'toolUse', id: 'tu-1', name: 'mcp__hollow_computer__click', input: { x: 1, y: 2 } }]);
+  await sendTurn(page, 'Open Notes', [{ type: 'toolUse', id: 'tu-1', name: 'mcp__burrow_computer__click', input: { x: 1, y: 2 } }]);
   const trigger = page.getByRole('button', { name: /Computer control: Desktop/ }).or(page.locator('summary[aria-label^="Computer control"]'));
   await expect(trigger.first()).toBeVisible();
   await trigger.first().click();
@@ -80,7 +80,7 @@ test('no chip until the chat has used the desktop, then the chip and the control
 test('the side panel Computer section shows the frame, the actions with their tier and the controls', async ({ page }) => {
   await installEventBridge(page);
   await openWorkspace(page);
-  await sendTurn(page, 'Open Notes', [{ type: 'toolUse', id: 'tu-1', name: 'mcp__hollow_computer__click', input: { x: 1, y: 2 } }]);
+  await sendTurn(page, 'Open Notes', [{ type: 'toolUse', id: 'tu-1', name: 'mcp__burrow_computer__click', input: { x: 1, y: 2 } }]);
   const card = page.locator('#side-panel-card');
   await card.getByRole('button', { name: /Computer/ }).click();
   await expect(card.getByRole('img', { name: 'What the agent last saw on the desktop' })).toBeVisible();

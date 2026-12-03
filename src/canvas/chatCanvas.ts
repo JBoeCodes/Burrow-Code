@@ -1,5 +1,5 @@
 /**
- * Chat canvases (Canvas C3, wave 2 C1): what a `hollow-canvas` fence shows in
+ * Chat canvases (Canvas C3, wave 2 C1): what a `burrow-canvas` fence shows in
  * a reply, and how it meets the canvas store. Pure apart from the injected
  * store calls, so the node Vitest suite covers it; `components/ChatCanvas.tsx`
  * renders it.
@@ -93,15 +93,15 @@ export function canvasFixRequest(root: Pick<CanvasRoot, 'id' | 'title'> | null, 
   const quoted = JSON.stringify(excerpt(error));
   const which = root?.title && root.id
     ? `The canvas "${excerpt(root.title, 120)}" (id ${root.id})`
-    : root?.id ? `The canvas ${root.id}` : 'The hollow-canvas fence in your last reply';
+    : root?.id ? `The canvas ${root.id}` : 'The burrow-canvas fence in your last reply';
   const same = root?.id ? ' with the same id' : '';
-  return `${which} is broken: ${quoted}. Please send a corrected hollow-canvas fence${same}.`;
+  return `${which} is broken: ${quoted}. Please send a corrected burrow-canvas fence${same}.`;
 }
 
 /** Bounded plain-text correction draft; reserve the same-id instruction. */
 export function canvasLayoutRequest(root: Pick<CanvasRoot, 'id' | 'title'>, flowLabel: string, findings: readonly { text: string }[]): string {
   const plain = (s: string, max: number) => excerpt(s.replace(/[<>]/g, ''), max);
-  const ending = '\nPlease send a corrected hollow-canvas fence with the same id; shorter labels, groups ([Name] … []) or direction="right" usually fix them.';
+  const ending = '\nPlease send a corrected burrow-canvas fence with the same id; shorter labels, groups ([Name] … []) or direction="right" usually fix them.';
   const heading = `The canvas "${plain(root.title, 120)}" (id ${plain(root.id, 64)}) has ${findings.length} layout findings in its diagram "${plain(flowLabel, 120)}":\n`;
   const rows = findings.map((f, i) => `${i + 1}. ${plain(f.text, 300)}`).join('\n');
   return heading + excerpt(rows, 2000 - heading.length - ending.length) + ending;

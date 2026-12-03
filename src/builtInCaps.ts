@@ -1,4 +1,4 @@
-/** The spending caps Hollow keeps for you (P1-07), listed in Settings, Usage
+/** The spending caps Burrow keeps for you (P1-07), listed in Settings, Usage
  *  → Budgets above your own budgets: the Main agent's daily hard stop and the
  *  overnight cap (both edited there). The bake-off monthly cap went with the
  *  bake-off runner (11-10, S6), and the last night's spend with the night queue. */

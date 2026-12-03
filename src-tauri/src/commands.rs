@@ -131,7 +131,7 @@ pub async fn setup_restart(
     if let Some(keys) = confirmed_keys {
         let vault = app
             .try_state::<AppState>()
-            .ok_or("Hollow state is unavailable; restart was not requested")?
+            .ok_or("Burrow state is unavailable; restart was not requested")?
             .config
             .vault_path
             .clone();
@@ -213,7 +213,7 @@ async fn blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> 
         .map_err(|e| format!("background read failed: {e}"))
 }
 
-/// [`vault_tree`] for the `hollow_app` broker, which runs off the main thread.
+/// [`vault_tree`] for the `burrow_app` broker, which runs off the main thread.
 pub fn vault_tree_now(state: State<'_, AppState>) -> HashMap<String, vault::VaultNode> {
     vault::build_tree(&state.config.vault_path)
 }
@@ -305,7 +305,7 @@ pub async fn vault_items(
     blocking(move || vault_index::list_items(&vault)).await
 }
 
-/// [`vault_items`] for the `hollow_app` broker.
+/// [`vault_items`] for the `burrow_app` broker.
 pub fn vault_items_now(state: State<'_, AppState>) -> Vec<vault_index::VaultItem> {
     vault_index::list_items(&state.config.vault_path)
 }
@@ -328,7 +328,7 @@ fn protected_before(vault: &std::path::Path, rel: &str) -> Option<Vec<u8>> {
 }
 
 // The Library editor's note IPCs are user actions (an agent can't invoke
-// Tauri IPC), so their writes of protected files are attributed to Hollow:
+// Tauri IPC), so their writes of protected files are attributed to Burrow:
 // editing `me/Guardrails.md` in the Library while a run is active does not
 // flag that run. `note_host_vault_write` ignores unprotected paths.
 
@@ -535,7 +535,7 @@ pub async fn vault_notes_list(state: State<'_, AppState>) -> Result<Vec<NoteRef>
     blocking(move || vault::notes_list(&vault)).await
 }
 
-/// [`vault_notes_list`] for the `hollow_app` broker.
+/// [`vault_notes_list`] for the `burrow_app` broker.
 pub fn vault_notes_list_now(state: State<'_, AppState>) -> Vec<NoteRef> {
     vault::notes_list(&state.config.vault_path)
 }
@@ -799,7 +799,7 @@ pub async fn run_activation_scan(
 /// successful approval is allowed to persist.
 ///
 /// Only a person resolves a review item (owner decision 2026-10-02): this is
-/// the review inbox's own click, never a `hollow_app` action
+/// the review inbox's own click, never a `burrow_app` action
 /// (`app_actions::PERSON_RESOLVES`).
 #[tauri::command]
 pub async fn resolve_review_item(
@@ -841,7 +841,7 @@ pub async fn resolve_review_item(
     // the daemon and sent now), then the plain rejection.
     if item.kind == crate::companion_inbox::OLD_OP_KIND && action == "reject" {
         let store = crate::companion_inbox::Store::for_app()
-            .ok_or("Hollow's support folder is unavailable.")?;
+            .ok_or("Burrow's support folder is unavailable.")?;
         let (vault, item) = (vault.clone(), item.clone());
         let discarded = tauri::async_runtime::spawn_blocking(move || {
             crate::companion_inbox::discard_old_op(&vault, &store, &item, chrono::Local::now())
@@ -890,7 +890,7 @@ pub async fn resolve_review_item(
             return activation::resolve(&vault, &id, "accept", edited_payload);
         }
         "heartbeat_send" | "reply_draft" | "meeting_followup" | "external_send" => {
-            return Err("Messaging has been removed from Hollow.".into());
+            return Err("Messaging has been removed from Burrow.".into());
         }
         // Meeting follow-up suggestions came from Outlook meeting notes,
         // removed with Outlook on 2026-09-26. Reject leaves the card sticky.
@@ -923,7 +923,7 @@ pub async fn resolve_review_item(
         "companion_conflict" => {
             // Blocking (it reads and writes vault files): off the async runtime.
             let store = crate::companion_inbox::Store::for_app()
-                .ok_or("Hollow's support folder is unavailable.")?;
+                .ok_or("Burrow's support folder is unavailable.")?;
             let (vault, item) = (vault.clone(), item.clone());
             tauri::async_runtime::spawn_blocking(move || {
                 crate::companion_inbox::accept_conflict(&vault, &store, &item, chrono::Local::now())
@@ -936,7 +936,7 @@ pub async fn resolve_review_item(
         // backend op's receipt is owed to the daemon and sent now.
         "companion_old_op" => {
             let store = crate::companion_inbox::Store::for_app()
-                .ok_or("Hollow's support folder is unavailable.")?;
+                .ok_or("Burrow's support folder is unavailable.")?;
             let (vault, item) = (vault.clone(), item.clone());
             let applied = tauri::async_runtime::spawn_blocking(move || {
                 crate::companion_inbox::accept_old_op(&vault, &store, &item, chrono::Local::now())
@@ -949,7 +949,7 @@ pub async fn resolve_review_item(
         "heartbeat_task" => {
             resolve_heartbeat_task(state, id.clone(), true).await?;
         }
-        // A hollow_tasks suggestion (Paperclip PR 12): the shared idempotent
+        // A burrow_tasks suggestion (Paperclip PR 12): the shared idempotent
         // create keyed by the item's fingerprint, so a double accept (or a
         // re-accept after a crash) creates exactly one task.
         "agent_task" => crate::task_broker::accept_agent_task(&vault, &item, edited_payload)?,
@@ -1321,7 +1321,7 @@ fn bucket_from_days(d: Option<i64>) -> String {
 fn enrich_tasks(state: &AppState, mut items: Vec<Task>) -> TasksResponse {
     // Which fields a tracker issue owns, so TaskModal locks them.
     vault_tasks::mark_task_locks(&state.config.vault_path, &mut items);
-    // Where each task lives, in words (H4b): "Tracked in Linear", "Stored in Hollow".
+    // Where each task lives, in words (H4b): "Tracked in Linear", "Stored in Burrow".
     sources_api::label_tasks_for(state, &mut items);
     for t in items.iter_mut() {
         let d = days_until_due(&t.due);
@@ -1957,7 +1957,7 @@ pub async fn chat_send(
     state: State<'_, AppState>,
     prompt: String,
     session_id: Option<String>,
-    // Hollow's own session key from the previous turn's `runStarted` event.
+    // Burrow's own session key from the previous turn's `runStarted` event.
     // Absent on a fresh conversation; `chat::accept_turn` mints one.
     session_key: Option<String>,
     cwd: Option<String>,
@@ -1975,7 +1975,7 @@ pub async fn chat_send(
     // continues from (Continue from summary, a folder-vanished reset),
     // oldest first. Absent (older frontends) is none.
     continued_from: Option<Vec<String>>,
-    // Overnight 9 A1: a request Hollow wrote that the person sent unchanged
+    // Overnight 9 A1: a request Burrow wrote that the person sent unchanged
     // (`canvas`, `canvasRefresh`, `explain`). It only lowers what the turn
     // settles and teaches; an unknown value is the person's own words.
     canned: Option<String>,
@@ -2007,7 +2007,7 @@ pub async fn chat_send(
         continued_from: continued_from.unwrap_or_default(),
         unattended: false,
         // The person typed it: the only send that teaches (fewer learnings).
-        // Hollow's own words, sent unchanged, don't.
+        // Burrow's own words, sent unchanged, don't.
         typed: canned.is_none(),
         host_asker: None,
         canned,
@@ -2802,7 +2802,7 @@ pub fn chat_ack_held_failed(session_key: String, held_id: String) -> Result<bool
     crate::steering::ack_failed(&session_key, &held_id)
 }
 
-/// One chat send: the `chat_send` arguments, plus how many `hollow_app`
+/// One chat send: the `chat_send` arguments, plus how many `burrow_app`
 /// session starts deep the turn runs (0 for the user's own send; see
 /// `app_sessions`).
 #[derive(Debug, Clone, Default)]
@@ -2829,7 +2829,7 @@ pub(crate) struct ChatSendInput {
     pub unattended: bool,
     /// [`chat::ChatSendRequest::typed`]: only [`chat_send`] sets it.
     pub typed: bool,
-    /// [`chat::ChatSendRequest::host_asker`]: only a turn Hollow queues
+    /// [`chat::ChatSendRequest::host_asker`]: only a turn Burrow queues
     /// itself sets it (`main_agent::queue_wake_as`, `wake_me::run_due`).
     pub host_asker: Option<&'static str>,
     /// [`chat::ChatSendRequest::canned`]: only [`chat_send`] sets it.
@@ -2851,7 +2851,7 @@ pub(crate) fn chat_effort(effort: Option<String>) -> Result<Option<String>, Stri
 }
 
 /// Every chat's own reasoning effort, `[sessionKey, level]`: the window reads
-/// it once at start into its cache (the store is Rust's, so runs Hollow
+/// it once at start into its cache (the store is Rust's, so runs Burrow
 /// starts itself resolve it too).
 #[tauri::command]
 pub async fn chat_efforts_list(
@@ -2880,7 +2880,7 @@ pub async fn chat_effort_set(
 }
 
 /// The one-time move of the webview's old per-chat levels (localStorage
-/// `hollow.effort.<key>`) into the store: only chats without one yet. Returns
+/// `burrow.effort.<key>`) into the store: only chats without one yet. Returns
 /// how many were kept.
 #[tauri::command]
 pub async fn chat_efforts_import(
@@ -2895,7 +2895,7 @@ pub async fn chat_efforts_import(
     .map_err(|e| e.to_string())?
 }
 
-/// The body of [`chat_send`], shared with the Hollow app tools' session
+/// The body of [`chat_send`], shared with the Burrow app tools' session
 /// starters (PR A2). `app` is only for the `enqueued` event; `None` (tests)
 /// skips it.
 pub(crate) async fn send_chat(
@@ -3089,9 +3089,9 @@ pub fn agent_descriptors() -> Vec<crate::agent::AgentDescriptor> {
     crate::agent::descriptors()
 }
 
-/// Whether the installed Codex runs Hollow's tool-free helpers (agent
+/// Whether the installed Codex runs Burrow's tool-free helpers (agent
 /// effectiveness F9, wave 4 · V1): its version, asked once per binary, and
-/// whether Hollow verified that version (`codex_probe`). Settings, Models
+/// whether Burrow verified that version (`codex_probe`). Settings, Models
 /// shows the sentence.
 #[tauri::command]
 pub async fn codex_helper_status() -> crate::codex_probe::CodexHelperStatus {
@@ -3127,7 +3127,7 @@ pub async fn update_agent_cli(
     crate::agent_cli::update(&agent, now.unwrap_or(false)).await
 }
 
-/// Reinstall the version before Hollow's last update, where the install
+/// Reinstall the version before Burrow's last update, where the install
 /// method can (Claude Code's installer, npm, Grok).
 #[tauri::command]
 pub async fn restore_agent_cli(agent: String) -> Result<crate::agent_cli::AgentCliStatus, String> {
@@ -3396,7 +3396,7 @@ pub(crate) async fn set_resume_at(
 /// P1c: the scheduler tick's resume of every paused chat whose time has come
 /// (`chat_pause::due`), each through the Resume claim under an automatic
 /// token naming its attempt, so a chat the person is resuming, or that an
-/// earlier tick queued, is never resumed twice. A time missed while Hollow
+/// earlier tick queued, is never resumed twice. A time missed while Burrow
 /// was closed comes due at the first tick after launch. Review fixes: a
 /// definitive refusal (not paused, gone) drops the time; a transient failure
 /// retries on the next tick up to `chat_pause::MAX_AUTO_ATTEMPTS`, then
@@ -3517,7 +3517,7 @@ pub async fn chat_preview_file(
     session_key: Option<String>,
 ) -> Result<ChatPreviewFile, String> {
     if webview.label() != "main" {
-        return Err("File preview is only available in Hollow's main window.".into());
+        return Err("File preview is only available in Burrow's main window.".into());
     }
     let vault = state.config.vault_path.clone();
     tokio::task::spawn_blocking(move || {
@@ -3538,7 +3538,7 @@ pub async fn pdf_preview_page(
     session_key: Option<String>,
 ) -> Result<crate::pdf_preview::PdfPage, String> {
     if webview.label() != "main" {
-        return Err("PDF preview is only available in Hollow's main window.".into());
+        return Err("PDF preview is only available in Burrow's main window.".into());
     }
     let vault = state.config.vault_path.clone();
     static SLOTS: std::sync::LazyLock<std::sync::Arc<tokio::sync::Semaphore>> =
@@ -3571,7 +3571,7 @@ pub async fn office_preview(
     session_key: Option<String>,
 ) -> Result<crate::office_preview::OfficePreview, String> {
     if webview.label() != "main" {
-        return Err("Office preview is only available in Hollow's main window.".into());
+        return Err("Office preview is only available in Burrow's main window.".into());
     }
     let vault = state.config.vault_path.clone();
     static SLOTS: std::sync::LazyLock<std::sync::Arc<tokio::sync::Semaphore>> =
@@ -3589,7 +3589,7 @@ pub async fn office_preview(
     .map_err(|_| "This file could not be previewed. Retry.".to_string())?
 }
 
-/// A token for playing one video through the `hollow-media` scheme (see
+/// A token for playing one video through the `burrow-media` scheme (see
 /// media.rs). Only the main webview may ask: `tauri::Webview` is the calling
 /// webview, so a child webview inside the main window is not mistaken for
 /// it. `session_key` adds that conversation's folder and its receipts'
@@ -3673,7 +3673,7 @@ pub(crate) fn quicktime_target<'a>(
     }
 }
 
-/// Open a previewed artifact outside Hollow: in the OS default app, or
+/// Open a previewed artifact outside Burrow: in the OS default app, or
 /// revealed in Finder/file manager when `reveal` is true. An open is decided
 /// on the path's canonical target (`open_guard`, overnight H4 and R1): a
 /// folder or bundle, a Finder alias, a runnable extension, or an executable
@@ -3811,7 +3811,7 @@ pub fn write_user_skill(
     create_only: Option<bool>,
 ) -> Result<skills::Skill, String> {
     let skill = skills::write_user_skill(&name, &description, &body, create_only.unwrap_or(true))?;
-    // Hollow's own edit: not "changed outside Hollow" (repo ideas 10-27 #2).
+    // Burrow's own edit: not "changed outside Burrow" (repo ideas 10-27 #2).
     if let Some(home) = dirs::home_dir() {
         let _ = crate::skill_provenance::refresh_after_edit(&home, &name);
     }
@@ -3826,7 +3826,7 @@ pub fn delete_user_skill(name: String) -> Result<(), String> {
 }
 
 /// Repo ideas 2026-10-27 #2: a shared skill's import record (or none: "Not
-/// imported by Hollow"), what changed outside Hollow, and its local note.
+/// imported by Burrow"), what changed outside Burrow, and its local note.
 #[tauri::command]
 pub async fn skill_provenance(name: String) -> Result<crate::skill_provenance::View, String> {
     tauri::async_runtime::spawn_blocking(move || crate::skill_provenance::view(&name))
@@ -3861,7 +3861,7 @@ pub(crate) fn stage_skill_update_card(
             .to_string();
     let view = crate::skill_provenance::view(&name)?;
     let record = view.record.ok_or_else(|| {
-        format!("Hollow has no import record for {name}; import the new version with skills.import_skill. Nothing was fetched.")
+        format!("Burrow has no import record for {name}; import the new version with skills.import_skill. Nothing was fetched.")
     })?;
     let (line, to) = match (&record.origin, &record.from) {
         (Some(origin), _) => (
@@ -3877,7 +3877,7 @@ pub(crate) fn stage_skill_update_card(
         }
     };
     Ok(Some(
-        crate::app_actions::Card::new(format!("Hollow app tools: check {name} for an update"))
+        crate::app_actions::Card::new(format!("Burrow app tools: check {name} for an update"))
             .line(line)
             .line("Nothing is installed: installing stays skills.import_skill's own card.")
             .to(to),
@@ -3935,7 +3935,7 @@ pub fn discard_skill_import(token: String) -> Result<(), String> {
 
 // ── Debug logs ───────────────────────────────────────────────────────────
 
-/// Wipe `~/.cache/hollow/*.log`. Returns how many files were removed.
+/// Wipe `~/.cache/burrow/*.log`. Returns how many files were removed.
 /// Surface from a settings/diagnostics panel so users can clear cached
 /// email/calendar/Teams model output without using the shell.
 #[tauri::command]
@@ -3995,9 +3995,9 @@ pub fn ingest_cancel() {
 }
 
 // ── Custom themes ───────────────────────────────────────────────────
-// `*.theme` palette files under `dirs::config_dir() / Hollow / themes /`.
+// `*.theme` palette files under `dirs::config_dir() / Burrow / themes /`.
 // The format is kitty-style key/value (see [`themes::parse_theme`]); the
-// frontend applies them by deriving the full set of Hollow design tokens
+// frontend applies them by deriving the full set of Burrow design tokens
 // from `accent` / `foreground` / `background` plus the ANSI palette.
 
 #[tauri::command]
@@ -4103,7 +4103,7 @@ pub fn delete_workflow(state: State<'_, AppState>, slug: String) -> Result<(), S
 /// Kick off a single run of the workflow with its selected agent. Streams
 /// progress via the `workflow-event` channel; resolves with the final status
 /// payload once the run completes (or errors / is cancelled). Rejects with
-/// "Hollow is busy: <holder> holds the vault; …" while any writer holds the
+/// "Burrow is busy: <holder> holds the vault; …" while any writer holds the
 /// full-vault lease; it never waits or queues.
 #[tauri::command]
 pub async fn run_workflow(
@@ -4309,8 +4309,8 @@ pub fn set_window_vibrancy(app: AppHandle, enabled: bool, dark: bool) -> Result<
 /// Stamp the `AssociatedBundleIdentifiers` launchd key onto the per-user
 /// LaunchAgent plist the autostart plugin writes. Without it, macOS Login Items
 /// attributes the agent to its bare program — our self-signed binary — and shows
-/// the lowercase executable name ("hollow") with a generic icon. The key points
-/// the OS at our app bundle so the row renders as "Hollow" with the app icon
+/// the lowercase executable name ("burrow") with a generic icon. The key points
+/// the OS at our app bundle so the row renders as "Burrow" with the app icon
 /// instead. (It does NOT change the "unidentified developer" grouping — that's
 /// inherent to the self-signed cert with no Team ID, fixable only with a real
 /// Developer ID + notarization.) Best-effort + idempotent: presentation only, so
@@ -4318,7 +4318,7 @@ pub fn set_window_vibrancy(app: AppHandle, enabled: bool, dark: bool) -> Result<
 ///
 /// It also repairs a login item whose program no longer exists. The plugin
 /// records whichever binary called `enable()`, so enabling from a dev build
-/// left `ProgramArguments[0]` pointing at a `target/debug/hollow` that was
+/// left `ProgramArguments[0]` pointing at a `target/debug/burrow` that was
 /// later deleted: launchd refused it with exit 78 (EX_CONFIG) at every login
 /// while Settings still showed "Run at login" as on (found 2026-09-25). See
 /// [`repair_login_item`] for the rules.
@@ -4411,7 +4411,7 @@ pub fn set_run_on_startup(app: tauri::AppHandle, enabled: bool) -> Result<bool, 
     if enabled {
         manager.enable().map_err(|e| e.to_string())?;
         // Re-attribute the freshly-written plist to our bundle so Login Items
-        // shows "Hollow" + icon rather than the bare "hollow" binary.
+        // shows "Burrow" + icon rather than the bare "burrow" binary.
         brand_login_item(&app);
     } else {
         manager.disable().map_err(|e| e.to_string())?;
@@ -4419,7 +4419,7 @@ pub fn set_run_on_startup(app: tauri::AppHandle, enabled: bool) -> Result<bool, 
     manager.is_enabled().map_err(|e| e.to_string())
 }
 
-/// Whether Hollow is currently registered to launch at login.
+/// Whether Burrow is currently registered to launch at login.
 #[tauri::command]
 pub fn run_on_startup_status(app: tauri::AppHandle) -> bool {
     use tauri_plugin_autostart::ManagerExt;
@@ -4578,14 +4578,14 @@ pub fn set_computer_control_enabled(enabled: bool, sandbox: Option<bool>, this_m
 }
 
 /// Sync the Settings "Ask your vault" toggle into the backend so chat Claude
-/// runs only attach the read-only `hollow_vault` search server when enabled.
+/// runs only attach the read-only `burrow_vault` search server when enabled.
 #[tauri::command]
 pub fn set_vault_mcp_enabled(enabled: bool) {
     crate::vault_mcp::set_vault_mcp_enabled(enabled);
 }
 
 /// Sync the Settings "Look up code" toggle (CC2): runs attach the read-only
-/// `hollow_code_context` server only while it is on.
+/// `burrow_code_context` server only while it is on.
 #[tauri::command]
 pub fn set_code_context_mcp_enabled(enabled: bool) {
     crate::code_context_mcp::set_code_context_mcp_enabled(enabled);
@@ -4610,7 +4610,7 @@ pub async fn directories_status(
             .unwrap_or_else(|| active.clone());
         let mut c = crate::directory_connections::status(&selected)?;
         c.home_path = map
-            .get("hollowHome")
+            .get("burrowHome")
             .and_then(|v| v.as_str())
             .unwrap_or_default()
             .to_string();
@@ -4621,7 +4621,7 @@ pub async fn directories_status(
     .map_err(|e| e.to_string())?
 }
 #[tauri::command]
-pub async fn connect_hollow_home(
+pub async fn connect_burrow_home(
     home_path: String,
     existing_projects: String,
     existing_vault: String,
@@ -4676,8 +4676,8 @@ pub async fn open_project_workspace(
 pub fn build_identity() -> crate::app_menu::BuildIdentity {
     crate::app_menu::build_identity()
 }
-/// Leave a folder in the Projects folder out of Hollow's index (or bring it
-/// back), then rescan. Hollow-side only: nothing is written into the folder.
+/// Leave a folder in the Projects folder out of Burrow's index (or bring it
+/// back), then rescan. Burrow-side only: nothing is written into the folder.
 #[tauri::command]
 pub async fn set_directory_exclusion(
     relative: String,
@@ -4695,7 +4695,7 @@ pub async fn set_directory_exclusion(
 /// path query, project and file state, paginated with offset/limit. The
 /// first page of a query also carries direct lookups outside the listed
 /// inventory (`direct`). `state` is `text`, `extracted` (a PDF or Office
-/// file Hollow reads), `tooLarge` or `needsReader`.
+/// file Burrow reads), `tooLarge` or `needsReader`.
 #[tauri::command]
 pub async fn connected_files(
     query: Option<String>,
@@ -5141,7 +5141,7 @@ mod command_boundary_tests {
 
     fn login_dict(program: &str, branded: bool) -> plist::Dictionary {
         let mut dict = plist::Dictionary::new();
-        dict.insert("Label".into(), plist::Value::String("Hollow".into()));
+        dict.insert("Label".into(), plist::Value::String("Burrow".into()));
         dict.insert(
             "ProgramArguments".into(),
             plist::Value::Array(vec![
@@ -5152,7 +5152,7 @@ mod command_boundary_tests {
         if branded {
             dict.insert(
                 "AssociatedBundleIdentifiers".into(),
-                plist::Value::Array(vec![plist::Value::String("com.hollow.app".into())]),
+                plist::Value::Array(vec![plist::Value::String("com.burrow.app".into())]),
             );
         }
         dict
@@ -5168,7 +5168,7 @@ mod command_boundary_tests {
     }
 
     fn fake_bundle_exe(temp: &TempDir) -> std::path::PathBuf {
-        let exe = temp.path().join("Hollow.app/Contents/MacOS/hollow");
+        let exe = temp.path().join("Burrow.app/Contents/MacOS/burrow");
         fs::create_dir_all(exe.parent().unwrap()).unwrap();
         fs::write(&exe, "").unwrap();
         exe
@@ -5178,44 +5178,44 @@ mod command_boundary_tests {
     fn login_item_with_a_missing_program_is_repointed_at_the_installed_bundle() {
         let temp = TempDir::new().unwrap();
         let exe = fake_bundle_exe(&temp);
-        let missing = temp.path().join("hollow/src-tauri/target/debug/hollow");
+        let missing = temp.path().join("burrow/src-tauri/target/debug/burrow");
         let mut dict = login_dict(missing.to_str().unwrap(), true);
-        assert!(repair_login_item(&mut dict, "com.hollow.app", Some(&exe)));
+        assert!(repair_login_item(&mut dict, "com.burrow.app", Some(&exe)));
         assert_eq!(
             program_args(&dict),
             vec![exe.to_string_lossy().into_owned(), "--hidden".to_string()]
         );
         // Idempotent: a second pass finds nothing to do.
-        assert!(!repair_login_item(&mut dict, "com.hollow.app", Some(&exe)));
+        assert!(!repair_login_item(&mut dict, "com.burrow.app", Some(&exe)));
     }
 
     #[test]
     fn login_item_repair_never_installs_a_dev_binary_or_replaces_a_live_program() {
         let temp = TempDir::new().unwrap();
-        let missing = temp.path().join("gone/hollow");
-        let dev = temp.path().join("target/debug/hollow");
+        let missing = temp.path().join("gone/burrow");
+        let dev = temp.path().join("target/debug/burrow");
         fs::create_dir_all(dev.parent().unwrap()).unwrap();
         fs::write(&dev, "").unwrap();
         let mut dict = login_dict(missing.to_str().unwrap(), true);
-        assert!(!repair_login_item(&mut dict, "com.hollow.app", Some(&dev)));
+        assert!(!repair_login_item(&mut dict, "com.burrow.app", Some(&dev)));
         assert_eq!(program_args(&dict)[0], missing.to_string_lossy());
 
         // A program that exists is kept even when another bundle is running.
         let exe = fake_bundle_exe(&temp);
         let mut live = login_dict(dev.to_str().unwrap(), true);
-        assert!(!repair_login_item(&mut live, "com.hollow.app", Some(&exe)));
+        assert!(!repair_login_item(&mut live, "com.burrow.app", Some(&exe)));
         assert_eq!(program_args(&live)[0], dev.to_string_lossy());
     }
 
     #[test]
     fn login_item_branding_is_added_once() {
         let temp = TempDir::new().unwrap();
-        let dev = temp.path().join("hollow");
+        let dev = temp.path().join("burrow");
         fs::write(&dev, "").unwrap();
         let mut dict = login_dict(dev.to_str().unwrap(), false);
-        assert!(repair_login_item(&mut dict, "com.hollow.app", None));
+        assert!(repair_login_item(&mut dict, "com.burrow.app", None));
         assert!(dict.contains_key("AssociatedBundleIdentifiers"));
-        assert!(!repair_login_item(&mut dict, "com.hollow.app", None));
+        assert!(!repair_login_item(&mut dict, "com.burrow.app", None));
     }
 
     fn assist_input(action: &str, project_url: Option<&str>) -> AssistInput {

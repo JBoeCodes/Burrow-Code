@@ -1,4 +1,4 @@
-//! Which Hollow-owned MCP servers attach to a run, per surface (Paperclip
+//! Which Burrow-owned MCP servers attach to a run, per surface (Paperclip
 //! PR 13; cross-m34 §4). One place decides, so the chat brief, the Claude
 //! preapprovals (`agent::owned_preapprovals`), Codex's approval mode and a
 //! later fingerprint of the server names all agree.
@@ -11,15 +11,15 @@
 //! - Chat with Antigravity: the same servers as Claude and Codex, handed to
 //!   `agy acp` in `session/new` for this chat only (2026-11-20). Its
 //!   workflows and teammates run `agy -p`, which takes none; with
-//!   `HOLLOW_AGY_HEADLESS` set it is a chat without owned MCP again, and
-//!   question cards fall back to a fenced `hollow-questions` block
+//!   `BURROW_AGY_HEADLESS` set it is a chat without owned MCP again, and
+//!   question cards fall back to a fenced `burrow-questions` block
 //!   (`questions_fenced`).
 //! - Chat and workflows, with an owned-MCP agent: task tools
-//!   (`hollow_tasks`, Paperclip PR 12) while Settings, Agent tools, Task
+//!   (`burrow_tasks`, Paperclip PR 12) while Settings, Agent tools, Task
 //!   tools is on and the GUI's task broker is listening, read-only or
 //!   read-write by the caller's [`TasksAccess`] (a `plan` run reads only).
-//! - Chat and workflows, with an owned-MCP agent: Hollow app tools
-//!   (`hollow_app`, PR A1) while Settings, Connectors, Built into Hollow, Hollow app is on and
+//! - Chat and workflows, with an owned-MCP agent: Burrow app tools
+//!   (`burrow_app`, PR A1) while Settings, Connectors, Built into Burrow, Burrow app is on and
 //!   the GUI's app broker is listening, at the caller's [`AppAccess`]; a
 //!   tool-restricted workflow only when its allowed tools name the server
 //!   (`AppAccess::for_workflow` returns `None` otherwise).
@@ -28,7 +28,7 @@
 //!   control (nobody can answer its confirm dialogs).
 //!   `workflows::prepare_spawn` builds its config here.
 //! - Chat in a build workspace's worktree (Build PR B6), not in `plan`
-//!   mode: services (`hollow_services`), while the GUI's service broker
+//!   mode: services (`burrow_services`), while the GUI's service broker
 //!   listens, with a grant tied to the turn's run id, chat and mode. Never
 //!   for workflows. Preapproved in `auto` and bypass only
 //!   (`agent::OWNED_MODE_PREAPPROVED`); outside bypass every service it
@@ -43,7 +43,7 @@ use crate::usage_ledger::{DelegateParent, Surface};
 use serde_json::{json, Map, Value};
 use std::path::Path;
 
-/// Whether a chat with `agent` gets `hollow_vault` (and so its
+/// Whether a chat with `agent` gets `burrow_vault` (and so its
 /// `read_source` reader): an agent with owned MCP while Ask your vault is
 /// on. The same rule [`server_map_for`] attaches by, decided before the
 /// workspace envelope is built (agent effectiveness F3 part 2).
@@ -51,14 +51,14 @@ pub(crate) fn chat_has_vault_reader(agent: crate::agent::AgentKind) -> bool {
     crate::agent::capabilities(agent).owned_mcp && crate::vault_mcp::vault_mcp_enabled()
 }
 
-/// Which Hollow capabilities a spawn actually attached, for the environment
+/// Which Burrow capabilities a spawn actually attached, for the environment
 /// brief and the workspace capability list, so the agent is told exactly (and
 /// only) what it has.
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct AttachedCaps {
     /// Vetted local computer controls are attached.
     pub(crate) computer: bool,
-    /// `hollow_vault` (read-only `search_vault`) is attached.
+    /// `burrow_vault` (read-only `search_vault`) is attached.
     pub(crate) vault: bool,
     /// Per-teammate: the team server attaches when any other CLI is
     /// installed, but lists a delegation target only for an installed one, so
@@ -67,26 +67,26 @@ pub(crate) struct AttachedCaps {
     pub(crate) team_codex: bool,
     pub(crate) team_antigravity: bool,
     pub(crate) team_grok: bool,
-    /// `hollow_code_context` (read-only callers, impact and reads of the
+    /// `burrow_code_context` (read-only callers, impact and reads of the
     /// cwd's checkout, CC2) is attached.
     pub(crate) code_context: bool,
-    /// `hollow_questions` (`ask_user_questions`) is attached.
+    /// `burrow_questions` (`ask_user_questions`) is attached.
     pub(crate) questions: bool,
-    /// `hollow_tasks` is attached (Paperclip PR 12).
+    /// `burrow_tasks` is attached (Paperclip PR 12).
     pub(crate) tasks: bool,
     /// The attached task server lists only its read tools (plan mode, or a
     /// tool-restricted automation).
     pub(crate) tasks_read_only: bool,
-    /// `hollow_app` is attached (PR A1).
+    /// `burrow_app` is attached (PR A1).
     pub(crate) app: bool,
     /// The attached app server can only read (plan mode, or
     /// an automation limited to reading).
     pub(crate) app_read_only: bool,
-    /// `hollow_services` is attached (Build PR B6: a chat in a build
+    /// `burrow_services` is attached (Build PR B6: a chat in a build
     /// worktree, not in plan mode).
     pub(crate) services: bool,
     /// No owned MCP: the agent is told to end its reply with a fenced
-    /// `hollow-questions` block instead.
+    /// `burrow-questions` block instead.
     pub(crate) questions_fenced: bool,
     /// The agent these were attached for ([`server_map_for`]): the
     /// capability index ends with its line of the per-provider contract
@@ -105,13 +105,13 @@ impl AttachedCaps {
     #[cfg(test)]
     pub(crate) fn server_names(&self) -> Vec<&'static str> {
         [
-            (self.questions, "hollow_questions"),
-            (self.vault, "hollow_vault"),
+            (self.questions, "burrow_questions"),
+            (self.vault, "burrow_vault"),
             (self.code_context, crate::code_context_mcp::SERVER_NAME),
             (self.app, crate::app_mcp::SERVER_NAME),
             (self.tasks, crate::tasks_mcp::SERVER_NAME),
-            (self.computer, "hollow_computer"),
-            (self.teamwork(), "hollow_team"),
+            (self.computer, "burrow_computer"),
+            (self.teamwork(), "burrow_team"),
             (self.services, crate::services_mcp::SERVER_NAME),
         ]
         .into_iter()
@@ -123,14 +123,14 @@ impl AttachedCaps {
 /// Every owned server name [`AttachedCaps::server_names`] can give.
 #[cfg(test)]
 pub(crate) const OWNED_SERVER_NAMES: [&str; 8] = [
-    "hollow_questions",
-    "hollow_vault",
-    "hollow_code_context",
-    "hollow_app",
-    "hollow_tasks",
-    "hollow_computer",
-    "hollow_team",
-    "hollow_services",
+    "burrow_questions",
+    "burrow_vault",
+    "burrow_code_context",
+    "burrow_app",
+    "burrow_tasks",
+    "burrow_computer",
+    "burrow_team",
+    "burrow_services",
 ];
 
 /// Serialises the tests that flip a process-wide server switch
@@ -139,7 +139,7 @@ pub(crate) const OWNED_SERVER_NAMES: [&str; 8] = [
 #[cfg(test)]
 pub(crate) static SERVER_TOGGLES: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-/// A chat in one of Hollow's own scratch folders for read-only model calls
+/// A chat in one of Burrow's own scratch folders for read-only model calls
 /// (a pressure-test persona) runs bare (overnight S7):
 /// everything it may use is in its prompt, and plan mode alone still
 /// attached vault search, app and task reads and the question tool, so a
@@ -148,7 +148,7 @@ pub(crate) fn bare_scratch(vault: &std::path::Path, cwd: &std::path::Path) -> bo
     crate::stakeholder_sim::owns_scratch(vault, cwd)
 }
 
-/// No Hollow server and nothing attached, for a [`bare_scratch`] chat.
+/// No Burrow server and nothing attached, for a [`bare_scratch`] chat.
 pub(crate) fn for_bare(
     bare: bool,
     servers: Map<String, Value>,
@@ -179,8 +179,8 @@ pub(crate) fn for_unattended(
 ) -> (Map<String, Value>, AttachedCaps) {
     if unattended {
         for name in [
-            "hollow_team",
-            "hollow_computer",
+            "burrow_team",
+            "burrow_computer",
             crate::services_mcp::SERVER_NAME,
         ] {
             servers.remove(name);
@@ -195,21 +195,21 @@ pub(crate) fn for_unattended(
     (servers, caps)
 }
 
-/// The Hollow servers a run on `parent.surface` attaches, as an mcpServers
+/// The Burrow servers a run on `parent.surface` attaches, as an mcpServers
 /// map, and what that attached. `perm` is the run's canonical permission
 /// mode, `cwd` its working folder (the team and computer servers'
-/// `HOLLOW_VAULT`), `vault_root` the configured vault. The vault server gets
+/// `BURROW_VAULT`), `vault_root` the configured vault. The vault server gets
 /// `vault_root` and, separately, the connected project `cwd` is scoped to
 /// (`vault_mcp::server_entry`; agent effectiveness F1).
 ///
 /// A `plan` (read-only) run gets no teamwork: a delegate always runs with
 /// write access, so it would be a way around the read-only mode. The Claude
-/// and Codex preapprovals leave `hollow_team` out for plan too
+/// and Codex preapprovals leave `burrow_team` out for plan too
 /// (`agent::owned_preapprovals`), for any caller that attaches it anyway.
 ///
-/// `tasks` is what the task server (whose `HOLLOW_VAULT_ROOT` is
+/// `tasks` is what the task server (whose `BURROW_VAULT_ROOT` is
 /// `vault_root`) may do in this run (`TasksAccess::for_chat` /
-/// `for_workflow`). `app` is what the Hollow app server may do, or `None`
+/// `for_workflow`). `app` is what the Burrow app server may do, or `None`
 /// when it must not attach (`AppAccess::for_chat` / `for_workflow`).
 pub(crate) fn server_map_for(
     agent: AgentKind,
@@ -311,7 +311,7 @@ pub(crate) fn server_map_for(
     (servers, caps)
 }
 
-/// `hollow_code_context` (CC2): read only, so plan and unattended runs keep
+/// `burrow_code_context` (CC2): read only, so plan and unattended runs keep
 /// it; only when the toggle is on and `cwd` is a git checkout outside the
 /// vault (`code_context_mcp::server_entry`).
 fn attach_code_context(
@@ -364,7 +364,7 @@ fn attach_tasks(
     }
 }
 
-/// The Hollow app server at the run's grant (access, depth, permission
+/// The Burrow app server at the run's grant (access, depth, permission
 /// mode). Nothing when `grant` is `None`, the switch is off or the broker
 /// isn't listening.
 fn attach_app(
@@ -397,8 +397,8 @@ mod tests {
     #[test]
     fn a_bare_chat_attaches_nothing() {
         let mut servers = Map::new();
-        servers.insert("hollow_vault".into(), json!({}));
-        servers.insert("hollow_app".into(), json!({}));
+        servers.insert("burrow_vault".into(), json!({}));
+        servers.insert("burrow_app".into(), json!({}));
         let caps = AttachedCaps {
             computer: true,
             services: true,
@@ -436,7 +436,7 @@ mod tests {
                 None,
             );
             let questions = servers
-                .get("hollow_questions")
+                .get("burrow_questions")
                 .expect("chat attaches question cards");
             assert_eq!(questions["args"], json!(["questions-mcp"]));
             assert!(caps.questions && !caps.questions_fenced);
@@ -457,7 +457,7 @@ mod tests {
                 TasksAccess::ReadWrite,
                 None,
             );
-            for never in ["hollow_questions", "hollow_computer", "hollow_vault"] {
+            for never in ["burrow_questions", "burrow_computer", "burrow_vault"] {
                 assert!(
                     !servers.contains_key(never),
                     "workflows never attach {never}"
@@ -475,7 +475,7 @@ mod tests {
             None,
         );
         // Antigravity chats take the owned servers over ACP (2026-11-20).
-        assert!(servers.contains_key("hollow_questions"));
+        assert!(servers.contains_key("burrow_questions"));
         assert!(caps.questions && !caps.questions_fenced);
         for surface in [
             Surface::Heartbeat,
@@ -509,7 +509,7 @@ mod tests {
                     None,
                 );
                 assert!(
-                    !servers.contains_key("hollow_team") && !caps.teamwork(),
+                    !servers.contains_key("burrow_team") && !caps.teamwork(),
                     "{surface:?}"
                 );
             }
@@ -522,7 +522,7 @@ mod tests {
                 TasksAccess::ReadOnly,
                 None,
             );
-            assert!(servers.contains_key("hollow_questions"));
+            assert!(servers.contains_key("burrow_questions"));
         }
         assert_eq!(merge(Map::new()), None);
     }
@@ -547,7 +547,7 @@ mod tests {
         .await
         .unwrap();
         let tree = std::path::PathBuf::from(made.workspace.cwd.clone());
-        let sock = std::path::PathBuf::from("/tmp/hollow/services-7.sock");
+        let sock = std::path::PathBuf::from("/tmp/burrow/services-7.sock");
         crate::services::with_attach_override(Some(sock.clone()), || {
             for agent in [AgentKind::Claude, AgentKind::Codex] {
                 let (servers, caps) = server_map_for(
@@ -560,21 +560,21 @@ mod tests {
                     None,
                 );
                 let entry = servers
-                    .get("hollow_services")
+                    .get("burrow_services")
                     .expect("a build worktree chat gets services");
                 assert_eq!(entry["args"], json!(["services-mcp"]));
                 assert_eq!(
-                    entry["env"]["HOLLOW_SERVICES_SOCK"],
+                    entry["env"]["BURROW_SERVICES_SOCK"],
                     json!(sock.to_string_lossy())
                 );
                 assert_eq!(
-                    entry["env"]["HOLLOW_SERVICES_RUN"],
+                    entry["env"]["BURROW_SERVICES_RUN"],
                     json!("run-1"),
                     "the grant names its run"
                 );
-                assert_eq!(entry["env"]["HOLLOW_SERVICES_CHAT"], json!("scope"));
+                assert_eq!(entry["env"]["BURROW_SERVICES_CHAT"], json!("scope"));
                 assert_eq!(
-                    entry["env"]["HOLLOW_SERVICES_PERM"],
+                    entry["env"]["BURROW_SERVICES_PERM"],
                     json!("bypassPermissions")
                 );
                 assert!(caps.services);
@@ -588,7 +588,7 @@ mod tests {
                     None,
                 );
                 assert_eq!(
-                    servers["hollow_services"]["env"]["HOLLOW_SERVICES_PERM"],
+                    servers["burrow_services"]["env"]["BURROW_SERVICES_PERM"],
                     json!("auto"),
                     "auto's grant can't claim bypass"
                 );
@@ -602,7 +602,7 @@ mod tests {
                     None,
                 );
                 assert!(
-                    !servers.contains_key("hollow_services") && !caps.services,
+                    !servers.contains_key("burrow_services") && !caps.services,
                     "never read-only"
                 );
                 let (servers, _) = server_map_for(
@@ -615,7 +615,7 @@ mod tests {
                     None,
                 );
                 assert!(
-                    !servers.contains_key("hollow_services"),
+                    !servers.contains_key("burrow_services"),
                     "never automations"
                 );
                 let (servers, _) = server_map_for(
@@ -628,7 +628,7 @@ mod tests {
                     None,
                 );
                 assert!(
-                    !servers.contains_key("hollow_services"),
+                    !servers.contains_key("burrow_services"),
                     "not outside a worktree"
                 );
             }
@@ -645,12 +645,12 @@ mod tests {
             assert!(
                 !crate::agent::owned_preapprovals(Some(&config), "acceptEdits")
                     .iter()
-                    .any(|s| s.contains("hollow_services")),
+                    .any(|s| s.contains("burrow_services")),
                 "not preapproved in acceptEdits"
             );
             assert!(
                 crate::agent::owned_preapprovals(Some(&config), "bypassPermissions")
-                    .contains(&"mcp__hollow_services"),
+                    .contains(&"mcp__burrow_services"),
                 "bypass approves everything (2026-10-02)"
             );
         });
@@ -665,7 +665,7 @@ mod tests {
                 None,
             );
             assert!(
-                !servers.contains_key("hollow_services"),
+                !servers.contains_key("burrow_services"),
                 "no broker, no server"
             );
         });
@@ -678,7 +678,7 @@ mod tests {
     #[test]
     fn task_tools_attach_to_owned_chat_and_workflow_runs_only() {
         let (cwd, root) = (Path::new("/tmp/work"), Path::new("/vault"));
-        let sock = std::path::PathBuf::from("/tmp/hollow/tasks-7.sock");
+        let sock = std::path::PathBuf::from("/tmp/burrow/tasks-7.sock");
         crate::tasks_mcp::with_attach_override(true, Some(sock.clone()), || {
             for agent in [AgentKind::Claude, AgentKind::Codex] {
                 for surface in [Surface::Chat, Surface::Workflow] {
@@ -689,18 +689,18 @@ mod tests {
                         let (servers, caps) =
                             server_map_for(agent, perm, cwd, root, &parent(surface), access, None);
                         let entry = servers
-                            .get("hollow_tasks")
+                            .get("burrow_tasks")
                             .unwrap_or_else(|| panic!("{agent:?} {surface:?} {perm}"));
                         assert_eq!(entry["args"], json!(["tasks-mcp"]));
                         let env = &entry["env"];
-                        assert_eq!(env["HOLLOW_TASKS_ACCESS"], json!(wire));
+                        assert_eq!(env["BURROW_TASKS_ACCESS"], json!(wire));
                         assert_eq!(
-                            env["HOLLOW_VAULT_ROOT"],
+                            env["BURROW_VAULT_ROOT"],
                             json!("/vault"),
                             "the vault root, never the cwd"
                         );
-                        assert_eq!(env["HOLLOW_TASKS_SOCK"], json!(sock.to_string_lossy()));
-                        assert_eq!(env["HOLLOW_RUN_SURFACE"], json!(surface.as_str()));
+                        assert_eq!(env["BURROW_TASKS_SOCK"], json!(sock.to_string_lossy()));
+                        assert_eq!(env["BURROW_RUN_SURFACE"], json!(surface.as_str()));
                         assert!(caps.tasks);
                         assert_eq!(caps.tasks_read_only, access == TasksAccess::ReadOnly);
                     }
@@ -718,7 +718,7 @@ mod tests {
                     None,
                 );
                 assert_eq!(
-                    servers.contains_key("hollow_tasks") && caps.tasks,
+                    servers.contains_key("burrow_tasks") && caps.tasks,
                     attached,
                     "Antigravity {surface:?}"
                 );
@@ -751,11 +751,11 @@ mod tests {
                 TasksAccess::ReadWrite,
                 None,
             );
-            servers.insert("hollow_team".into(), json!({ "command": "team" }));
+            servers.insert("burrow_team".into(), json!({ "command": "team" }));
             let merged: Value = serde_json::from_str(&merge(servers).unwrap()).unwrap();
             let map = merged["mcpServers"].as_object().unwrap();
-            assert_eq!(map["hollow_team"]["command"], json!("team"));
-            assert_eq!(map["hollow_tasks"]["args"], json!(["tasks-mcp"]));
+            assert_eq!(map["burrow_team"]["command"], json!("team"));
+            assert_eq!(map["burrow_tasks"]["args"], json!(["tasks-mcp"]));
         });
         // Switched off, or no broker listening: nothing attaches.
         for (on, sock) in [(false, Some(sock)), (true, None)] {
@@ -769,26 +769,26 @@ mod tests {
                     TasksAccess::ReadWrite,
                     None,
                 );
-                assert!(!servers.contains_key("hollow_tasks") && !caps.tasks);
+                assert!(!servers.contains_key("burrow_tasks") && !caps.tasks);
             });
         }
         assert_eq!(merge(Map::new()), None);
         let mut one = Map::new();
-        one.insert("hollow_questions".into(), json!({ "command": "x" }));
+        one.insert("burrow_questions".into(), json!({ "command": "x" }));
         assert_eq!(
             merge(one).unwrap(),
-            r#"{"mcpServers":{"hollow_questions":{"command":"x"}}}"#
+            r#"{"mcpServers":{"burrow_questions":{"command":"x"}}}"#
         );
     }
 
-    /// Hollow app tools (PR A1) attach to Claude and Codex chats and
+    /// Burrow app tools (PR A1) attach to Claude and Codex chats and
     /// workflows at the caller's access, never when the caller says `None`,
     /// never to Antigravity or the other surfaces, and only while the switch
     /// is on and the broker listens.
     #[test]
     fn app_tools_attach_at_the_callers_access() {
         let (cwd, root) = (Path::new("/tmp/work"), Path::new("/vault"));
-        let sock = std::path::PathBuf::from("/tmp/hollow/app-7.sock");
+        let sock = std::path::PathBuf::from("/tmp/burrow/app-7.sock");
         crate::app_mcp::with_attach_override(true, Some(sock.clone()), || {
             for agent in [AgentKind::Claude, AgentKind::Codex] {
                 for surface in [Surface::Chat, Surface::Workflow] {
@@ -803,14 +803,14 @@ mod tests {
                             Some(AppGrant::new(access, 0, "acceptEdits")),
                         );
                         let entry = servers
-                            .get("hollow_app")
+                            .get("burrow_app")
                             .unwrap_or_else(|| panic!("{agent:?} {surface:?}"));
                         assert_eq!(entry["args"], json!(["app-mcp"]));
-                        assert_eq!(entry["env"]["HOLLOW_APP_ACCESS"], json!(wire));
-                        assert_eq!(entry["env"]["HOLLOW_APP_DEPTH"], json!("0"));
-                        assert_eq!(entry["env"]["HOLLOW_APP_PERM"], json!("acceptEdits"));
+                        assert_eq!(entry["env"]["BURROW_APP_ACCESS"], json!(wire));
+                        assert_eq!(entry["env"]["BURROW_APP_DEPTH"], json!("0"));
+                        assert_eq!(entry["env"]["BURROW_APP_PERM"], json!("acceptEdits"));
                         assert_eq!(
-                            entry["env"]["HOLLOW_APP_SOCK"],
+                            entry["env"]["BURROW_APP_SOCK"],
                             json!(sock.to_string_lossy())
                         );
                         assert!(caps.app);
@@ -826,7 +826,7 @@ mod tests {
                         None,
                     );
                     assert!(
-                        !servers.contains_key("hollow_app") && !caps.app,
+                        !servers.contains_key("burrow_app") && !caps.app,
                         "None never attaches"
                     );
                 }
@@ -841,7 +841,7 @@ mod tests {
                 Some(AppGrant::new(AppAccess::Write, 0, "acceptEdits")),
             );
             assert!(
-                servers.contains_key("hollow_app"),
+                servers.contains_key("burrow_app"),
                 "an Antigravity chat takes app tools over ACP"
             );
             for surface in [
@@ -873,7 +873,7 @@ mod tests {
             );
             let config = merge(servers).unwrap();
             assert!(crate::agent::owned_preapprovals(Some(&config), "plan")
-                .contains(&"mcp__hollow_app"));
+                .contains(&"mcp__burrow_app"));
         });
         for (on, sock) in [(false, Some(sock)), (true, None)] {
             crate::app_mcp::with_attach_override(on, sock, || {
@@ -886,20 +886,20 @@ mod tests {
                     TasksAccess::ReadWrite,
                     Some(AppGrant::new(AppAccess::Write, 0, "acceptEdits")),
                 );
-                assert!(!servers.contains_key("hollow_app") && !caps.app);
+                assert!(!servers.contains_key("burrow_app") && !caps.app);
             });
         }
     }
 
     /// S03 (red first): the vault server is told whether the same chat has
-    /// hollow_app (`HOLLOW_VAULT_APP`), so its lexical-only reply can name
+    /// burrow_app (`BURROW_VAULT_APP`), so its lexical-only reply can name
     /// `run_action vault.retrieve`; only told, never given a channel.
     #[test]
-    fn the_vault_entry_says_whether_the_chat_has_hollow_app() {
+    fn the_vault_entry_says_whether_the_chat_has_burrow_app() {
         let _toggles = SERVER_TOGGLES.lock().unwrap_or_else(|e| e.into_inner());
         crate::vault_mcp::set_vault_mcp_enabled(true);
         let (cwd, root) = (Path::new("/tmp/work"), Path::new("/vault"));
-        let sock = std::path::PathBuf::from("/tmp/hollow/app-8.sock");
+        let sock = std::path::PathBuf::from("/tmp/burrow/app-8.sock");
         let flag = |grant: Option<AppGrant>| {
             let (servers, caps) = server_map_for(
                 AgentKind::Claude,
@@ -911,9 +911,9 @@ mod tests {
                 grant,
             );
             let vault = servers
-                .get("hollow_vault")
+                .get("burrow_vault")
                 .expect("chat attaches the vault");
-            assert_eq!(vault["env"].get("HOLLOW_APP_SOCK"), None, "no app channel");
+            assert_eq!(vault["env"].get("BURROW_APP_SOCK"), None, "no app channel");
             (caps.app, vault["env"][crate::vault_mcp::ENV_APP].clone())
         };
         crate::app_mcp::with_attach_override(true, Some(sock.clone()), || {
@@ -925,7 +925,7 @@ mod tests {
             }
             assert_eq!(flag(None), (false, json!("")));
         });
-        // The switch off or no broker: no hollow_app, so no flag.
+        // The switch off or no broker: no burrow_app, so no flag.
         for (on, sock) in [(false, Some(sock)), (true, None)] {
             crate::app_mcp::with_attach_override(on, sock, || {
                 assert_eq!(
@@ -937,7 +937,7 @@ mod tests {
     }
 
     /// CC2: Claude and Codex chats and workflows in a git checkout get
-    /// `hollow_code_context` rooted at its top level; Grok and Antigravity
+    /// `burrow_code_context` rooted at its top level; Grok and Antigravity
     /// never (no owned MCP: the CLI twin instead); the toggle off, a cwd
     /// in the vault or outside git attach nothing. Plan keeps it, bare
     /// removes it, unattended keeps it.
@@ -971,9 +971,9 @@ mod tests {
                         json!(root.to_string_lossy())
                     );
                     assert!(caps.code_context, "{agent:?} {perm}");
-                    assert!(caps.server_names().contains(&"hollow_code_context"));
+                    assert!(caps.server_names().contains(&"burrow_code_context"));
                     let (kept, kept_caps) = for_unattended(true, servers.clone(), caps);
-                    assert!(kept.contains_key("hollow_code_context") && kept_caps.code_context);
+                    assert!(kept.contains_key("burrow_code_context") && kept_caps.code_context);
                     let (bare, bare_caps) = for_bare(true, servers, caps);
                     assert!(bare.is_empty() && !bare_caps.code_context);
                 }
@@ -986,7 +986,7 @@ mod tests {
             &sub,
             vault.path(),
         );
-        assert!(!servers.contains_key("hollow_code_context") && !caps.code_context);
+        assert!(!servers.contains_key("burrow_code_context") && !caps.code_context);
         // The cwd inside the vault, or outside any checkout.
         let (servers, _) = attach(
             AgentKind::Claude,
@@ -995,7 +995,7 @@ mod tests {
             &sub,
             repo.path(),
         );
-        assert!(!servers.contains_key("hollow_code_context"));
+        assert!(!servers.contains_key("burrow_code_context"));
         let (servers, _) = attach(
             AgentKind::Claude,
             "acceptEdits",
@@ -1003,7 +1003,7 @@ mod tests {
             vault.path(),
             Path::new("/nonexistent"),
         );
-        assert!(!servers.contains_key("hollow_code_context"));
+        assert!(!servers.contains_key("burrow_code_context"));
         crate::code_context_mcp::set_code_context_mcp_enabled(false);
         let (servers, caps) = attach(
             AgentKind::Codex,
@@ -1013,6 +1013,6 @@ mod tests {
             vault.path(),
         );
         crate::code_context_mcp::set_code_context_mcp_enabled(true);
-        assert!(!servers.contains_key("hollow_code_context") && !caps.code_context);
+        assert!(!servers.contains_key("burrow_code_context") && !caps.code_context);
     }
 }

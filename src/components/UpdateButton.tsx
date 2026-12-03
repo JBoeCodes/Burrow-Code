@@ -19,7 +19,7 @@ export function UpdateButton() {
   const [open, setOpen] = createSignal(false);
   const [workRunning, setWorkRunning] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
-  const id = `hollow-update-${createUniqueId()}`;
+  const id = `burrow-update-${createUniqueId()}`;
   let trigger: HTMLButtonElement | undefined;
   let panel: HTMLDivElement | undefined;
   let wasWaiting = false;
@@ -102,8 +102,8 @@ export function UpdateButton() {
         <Show when={updateRelease()}>{release => <>
           <header class="update-popover-heading">
             <Show when={release().local} fallback={
-              <h2 id={`${id}-heading`}><span class="sr-only">Hollow update: </span>Hollow {release().version} {updateState()?.phase.phase === 'ready' || updateState()?.phase.phase === 'installing' ? 'is ready' : 'is being prepared'}</h2>
-            }>{local => <h2 id={`${id}-heading`}><span class="sr-only">Hollow update: </span>Local build of {local().branch}</h2>}</Show>
+              <h2 id={`${id}-heading`}><span class="sr-only">Burrow update: </span>Burrow {release().version} {updateState()?.phase.phase === 'ready' || updateState()?.phase.phase === 'installing' ? 'is ready' : 'is being prepared'}</h2>
+            }>{local => <h2 id={`${id}-heading`}><span class="sr-only">Burrow update: </span>Local build of {local().branch}</h2>}</Show>
             <span class="update-channel">{release().local ? 'Local' : release().channel === 'nightly' ? 'Nightly' : 'Main'}</span>
           </header>
           <Show when={release().local}>{local => <p>Version {release().version}, commit {(release().commit ?? '').slice(0, 12)}{local().dirty ? ', with uncommitted changes' : ''}</p>}</Show>
@@ -113,7 +113,7 @@ export function UpdateButton() {
         <Show when={updateWaiting()} fallback={
           <Show when={hasWork()}><p role="status">Chats are running: {updateWork().map(work => work.name).join(', ') || 'Checking running chats'}</p></Show>
         }>
-          <p role="status">Waiting for chats to finish. Hollow restarts by itself when they end, however long that takes.</p>
+          <p role="status">Waiting for chats to finish. Burrow restarts by itself when they end, however long that takes.</p>
         </Show>
         <Show when={updateError()}>{error => <ErrorText text={error()} class="update-error" />}</Show>
         <Show when={installing()} fallback={<div class="update-actions">
@@ -130,7 +130,7 @@ export function UpdateButton() {
             void act(dismissUpdate);
           }}>Not now</button></Show>
         </div>}>
-          <p role="status">Restarting Hollow to update...</p>
+          <p role="status">Restarting Burrow to update...</p>
         </Show>
       </div>
     </Portal></Show>

@@ -1,7 +1,7 @@
 //! The core host seam (M1 PR 1). What a core service (the run queue pump,
 //! chat turns, workflows, the heartbeat, the COO timer, notifications, the
 //! phone API) needs from the process it runs in: the GUI app
-//! (`tauri::AppHandle`) or, from M1 PR 2, `hollow serve`, which runs the core
+//! (`tauri::AppHandle`) or, from M1 PR 2, `burrow serve`, which runs the core
 //! with no window server (M0 found Tauri's `.setup` never runs without one).
 //!
 //! Across the daemon path the handle is used for five things: emit to every
@@ -47,8 +47,8 @@ pub(crate) trait CoreHost: Send + Sync + 'static {
     fn gui(&self) -> Option<&tauri::AppHandle>;
     /// This host as an owned [`Core`] (each impl is a cheap clone handle).
     fn core(&self) -> Core;
-    /// What Hollow app tool handlers run on when this host has no GUI
-    /// handle (`hollow serve`, M1 PR 5). None: the broker refuses them.
+    /// What Burrow app tool handlers run on when this host has no GUI
+    /// handle (`burrow serve`, M1 PR 5). None: the broker refuses them.
     fn action_host(&self) -> Option<Box<dyn crate::app_actions::Host>> {
         None
     }
@@ -85,7 +85,7 @@ impl Managed for AppState {
 pub(crate) struct Core(Arc<dyn CoreHost>);
 
 impl Core {
-    /// A host that is not the GUI's `AppHandle` (`hollow serve`, tests).
+    /// A host that is not the GUI's `AppHandle` (`burrow serve`, tests).
     pub(crate) fn new(host: impl CoreHost) -> Self {
         Self(Arc::new(host))
     }

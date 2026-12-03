@@ -68,7 +68,7 @@ async function openChat(page: Page) {
   await showChat(page);
 }
 
-async function openConversation(page: Page, _source: 'hollow', title: string) {
+async function openConversation(page: Page, _source: 'burrow', title: string) {
   const search = page.getByRole('textbox', { name: 'Search conversations' });
   if (!await search.isVisible()) {
     await page.getByRole('button', { name: 'Show conversations', exact: true }).click();
@@ -86,7 +86,7 @@ function assistantTurns(page: Page) {
 // (overnight 11-12, C2, #1307; `replyActions.canVote`).
 test('a finished reply has Copy, Useful and Not useful', async ({ page }) => {
   await openChat(page);
-  await openConversation(page, 'hollow', 'Wire the session store');
+  await openConversation(page, 'burrow', 'Wire the session store');
   const answer = assistantTurns(page).filter({ hasText: 'The shared conversation record is ready.' });
   await expect(answer).toHaveCount(1);
   await expect(answer.getByRole('button', { name: 'Useful', exact: true })).toHaveCount(1);
@@ -125,7 +125,7 @@ test('an artifact summary takes a vote like any finished reply', async ({ page }
   await openChat(page);
   await page.evaluate(async moduleUrl => {
     const artifacts = await import(moduleUrl);
-    await artifacts.continueArtifactSession('s-20260811-fixture1', 'projects/Hollow 3.0.md', true);
+    await artifacts.continueArtifactSession('s-20260811-fixture1', 'projects/Burrow 3.0.md', true);
   }, '/src/store/artifactSessions.ts');
   await showChat(page);
   const answer = assistantTurns(page).filter({ hasText: 'Updated the project outcome.' });

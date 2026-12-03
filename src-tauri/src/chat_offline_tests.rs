@@ -518,7 +518,7 @@ fn an_append_is_checked_on_the_receiving_mac() {
     assert_eq!(refused(&b), "bad_request");
     // Nothing landed from any of them.
     assert_eq!(runs(&two.b, &k).len(), 2);
-    // An effort Hollow doesn't know is dropped, never refused.
+    // An effort Burrow doesn't know is dropped, never refused.
     let mut b = bundle.clone();
     b.turns[0].effort = Some("ultra".into());
     assert_eq!(

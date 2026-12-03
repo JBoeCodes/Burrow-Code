@@ -1,6 +1,6 @@
-//! Hollow's databases (repo features R7b): the SQLite files Hollow keeps in
-//! its app support folder, for Settings, Advanced, Hollow's databases and the
-//! `system.hollow_databases` action, and the other vaults' rebuildable
+//! Burrow's databases (repo features R7b): the SQLite files Burrow keeps in
+//! its app support folder, for Settings, Advanced, Burrow's databases and the
+//! `system.burrow_databases` action, and the other vaults' rebuildable
 //! indexes that Settings, Advanced, Disk space, Remove old indexes… (or
 //! `system.remove_stale_indexes`, behind a card) removes.
 //!
@@ -34,7 +34,7 @@
 //!
 //! An index is offered for removal only when nothing uses it: another
 //! vault's, unchanged for an hour, and with no SQLite connection in another
-//! process (a second Hollow with that vault open). The last is read from the
+//! process (a second Burrow with that vault open). The last is read from the
 //! `-shm`'s dead-man-switch byte, on which every WAL connection holds a
 //! shared lock ([`shm_in_use`]); an idle connection may write nothing for
 //! hours, and a TRUNCATE checkpoint leaves its `-wal` empty. A removal
@@ -70,7 +70,7 @@ pub fn support_root() -> Option<PathBuf> {
 
 #[cfg(test)]
 pub fn support_root() -> Option<PathBuf> {
-    Some(crate::test_temp::process_dir("hollow-test-databases-"))
+    Some(crate::test_temp::process_dir("burrow-test-databases-"))
 }
 
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq, PartialOrd, Ord)]
@@ -156,7 +156,7 @@ pub struct DbFile {
     pub error: Option<String>,
 }
 
-/// What `hollow_databases` answers.
+/// What `burrow_databases` answers.
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct Report {
@@ -231,7 +231,7 @@ fn rfc3339(t: SystemTime) -> String {
 }
 
 /// `Second-brain` from `Second-brain-0123456789abcdef`: the vault folder name
-/// of a `<name>-<16 hex>` stem, the only shape Hollow names a per-vault
+/// of a `<name>-<16 hex>` stem, the only shape Burrow names a per-vault
 /// file; `None` for any other name.
 fn vault_stem_name(stem: &str) -> Option<&str> {
     match stem.rsplit_once('-') {
@@ -326,7 +326,7 @@ pub(crate) fn shm_in_use(db: &Path) -> bool {
 }
 
 /// Whose the per-vault file at `path` is, by its name alone; `None` for a
-/// name Hollow never gives one (so it is never offered). A project index's
+/// name Burrow never gives one (so it is never offered). A project index's
 /// owner is the vault stem before `.projects-` (R14b).
 fn named_owner(kind: DbKind, path: &Path, this: &str) -> Option<(Owner, Option<String>)> {
     if kind == DbKind::ProjectIndex {
@@ -591,7 +591,7 @@ pub fn report(support: &Path, vault: &Path, check: bool) -> Report {
 /// vault's own indexes look like another's: refused instead.
 fn this_stem(vault: &Path) -> Result<String, String> {
     std::fs::canonicalize(vault).map_err(|e| {
-        format!("Hollow can't resolve this vault's folder ({e}), so it can't tell its indexes from other vaults'. Nothing was removed.")
+        format!("Burrow can't resolve this vault's folder ({e}), so it can't tell its indexes from other vaults'. Nothing was removed.")
     })?;
     Ok(crate::session_store::vault_file_stem(vault))
 }
@@ -770,7 +770,7 @@ fn stale_at(
         set.extend(parts);
     }
     for (kind, path) in db_files(support) {
-        // Only names Hollow gives a vault's file (`<name>-<16 hex>`, or a
+        // Only names Burrow gives a vault's file (`<name>-<16 hex>`, or a
         // project index's `<name>-<16 hex>.projects-<16 hex>`).
         let Some((Owner::OtherVault, Some(owner_name))) = named_owner(kind, &path, &this) else {
             continue;
@@ -792,7 +792,7 @@ fn stale_at(
                 path: shown,
                 kind,
                 owner_name,
-                why: "open in this Hollow".into(),
+                why: "open in this Burrow".into(),
             });
             continue;
         }
@@ -801,7 +801,7 @@ fn stale_at(
                 path: shown,
                 kind,
                 owner_name,
-                why: "open in another Hollow".into(),
+                why: "open in another Burrow".into(),
             });
             continue;
         }
@@ -921,7 +921,7 @@ fn remove_at(
         // database. If it can't be renamed, nothing of this index is touched.
         // A crash before the last delete leaves `<db>.removing`, which the
         // next plan offers once it is an hour old (`INTERRUPTED`).
-        // The plan above was checked before the loop: a Hollow that opened
+        // The plan above was checked before the loop: a Burrow that opened
         // this file while earlier files were being removed keeps it. A
         // connection opened between this probe and the
         // rename is the window left (closing it needs a lock on the
@@ -1019,7 +1019,7 @@ pub fn describe(plan: &Plan) -> Vec<String> {
     let n = plan.files.len();
     let mut lines = vec![
         format!(
-            "Removes {n} {} of other vaults from {}, {} in all. They are rebuilt from that vault if Hollow opens it again (meaning search embeds every note again).",
+            "Removes {n} {} of other vaults from {}, {} in all. They are rebuilt from that vault if Burrow opens it again (meaning search embeds every note again).",
             if n == 1 { "index" } else { "indexes" },
             plan.folder,
             size(plan.bytes)
@@ -1077,7 +1077,7 @@ mod tests {
 
     fn bed() -> Bed {
         let dir = tempfile::Builder::new()
-            .prefix("hollow-databases-")
+            .prefix("burrow-databases-")
             .tempdir()
             .unwrap();
         let support = dir.path().join("support");
@@ -1452,13 +1452,13 @@ mod tests {
 
     /// The child side of [`Holder`] (an_index_open_in_another_process_is_kept
     /// and an_index_opened_after_the_plan_is_kept): holds a WAL connection
-    /// open on `HOLLOW_TEST_HOLD_DB`, idle with an empty `-wal` (what R7a's
+    /// open on `BURROW_TEST_HOLD_DB`, idle with an empty `-wal` (what R7a's
     /// TRUNCATE checkpoint leaves), until its stdin closes. Does nothing
     /// otherwise.
     #[test]
-    #[ignore = "a child-process helper, not a test; an_index_open_in_another_process_is_kept and an_index_opened_after_the_plan_is_kept run it with HOLLOW_TEST_HOLD_DB"]
+    #[ignore = "a child-process helper, not a test; an_index_open_in_another_process_is_kept and an_index_opened_after_the_plan_is_kept run it with BURROW_TEST_HOLD_DB"]
     fn hold_open_helper() {
-        let Some(db) = std::env::var_os("HOLLOW_TEST_HOLD_DB") else {
+        let Some(db) = std::env::var_os("BURROW_TEST_HOLD_DB") else {
             return;
         };
         let conn = Connection::open(&db).unwrap();
@@ -1489,12 +1489,12 @@ mod tests {
             let mut child = std::process::Command::new(std::env::current_exe().unwrap())
                 .args([
                     "--exact",
-                    "hollow_databases::tests::hold_open_helper",
+                    "burrow_databases::tests::hold_open_helper",
                     "--ignored",
                     "--nocapture",
                     "--test-threads=1",
                 ])
-                .env("HOLLOW_TEST_HOLD_DB", db)
+                .env("BURROW_TEST_HOLD_DB", db)
                 .stdin(std::process::Stdio::piped())
                 .stdout(std::process::Stdio::piped())
                 .spawn()
@@ -1520,7 +1520,7 @@ mod tests {
         }
     }
 
-    /// Another Hollow with that vault open, idle for hours: its index has an
+    /// Another Burrow with that vault open, idle for hours: its index has an
     /// old `.db` and an empty `-wal`, and must not be offered. POSIX locks
     /// don't conflict within a process, so the holder is a child process
     /// (this test binary running `hold_open_helper`).
@@ -1539,7 +1539,7 @@ mod tests {
             plan.files.is_empty(),
             "offered while open elsewhere: {plan:?}"
         );
-        assert_eq!(kept, ["open in another Hollow"]);
+        assert_eq!(kept, ["open in another Burrow"]);
         // Closed: the same file, as old, is offered.
         set_age(&db, OLD);
         assert_eq!(stale_indexes(&b.support, &b.vault).unwrap().files.len(), 1);
@@ -1615,7 +1615,7 @@ mod tests {
         assert!(out.failed[1].1.contains("meanwhile"), "{out:?}");
     }
 
-    /// A Hollow that opens an index after the list was made keeps it: the
+    /// A Burrow that opens an index after the list was made keeps it: the
     /// removal probes again just before each rename.
     #[test]
     fn an_index_opened_after_the_plan_is_kept() {
@@ -1705,7 +1705,7 @@ mod tests {
         let plan = stale_at(&b.support, &b.vault, now, &engaged).unwrap();
         assert!(plan.files.is_empty(), "{plan:?}");
         let kept: Vec<&str> = plan.kept.iter().map(|k| k.why.as_str()).collect();
-        assert_eq!(kept, ["open in this Hollow"]);
+        assert_eq!(kept, ["open in this Burrow"]);
         // Removal plans the same way: the engaged file stays.
         let out = remove_at(&b.support, &b.vault, &plan.hash, now, &engaged, &mut |_| {}).unwrap();
         assert!(out.removed.is_empty() && db.exists());
@@ -1752,7 +1752,7 @@ mod tests {
 
     #[test]
     fn vault_names_come_from_stems() {
-        assert_eq!(vault_name("hollow-vault-1d1d4c39cd10e040"), "hollow-vault");
+        assert_eq!(vault_name("burrow-vault-1d1d4c39cd10e040"), "burrow-vault");
         assert_eq!(vault_name("applied"), "applied");
         assert_eq!(vault_name("x-notsixteenhexdigit"), "x-notsixteenhexdigit");
     }

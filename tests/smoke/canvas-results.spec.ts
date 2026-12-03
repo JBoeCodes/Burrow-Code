@@ -14,7 +14,7 @@ import { openWorkspaceResult, previewPane, resultReviewBar } from './choose';
 
 const DIR = 'workspaces/local-q3-review/outputs/canvases';
 const body = (title: string, inner: string) => `<hc-canvas id="release-status" title="${title}">\n${inner}\n</hc-canvas>\n`;
-const sidecar = (title: string, revision: number) => JSON.stringify({ hollowCanvas: 1, id: 'release-status', title, revision, fenceSha256: 'f'.repeat(64), revisions: [] });
+const sidecar = (title: string, revision: number) => JSON.stringify({ burrowCanvas: 1, id: 'release-status', title, revision, fenceSha256: 'f'.repeat(64), revisions: [] });
 
 /** Writes the canvas's three files into the mock vault, as the store would. */
 async function saveCanvas(page: Page, title: string, revision: number, inner: string) {

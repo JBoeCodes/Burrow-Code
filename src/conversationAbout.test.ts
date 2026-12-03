@@ -11,7 +11,7 @@ describe('conversationAbout', () => {
     const a = conversationAbout({ kind: 'workspace', workspaceTitle: 'Q3 review', agent: 'claude', nativeSession: true, turns: 4, session: { adopted: false, resumable: 'native', stints: [stint('claude')], agent: 'claude' } });
     expect(a.kind).toBe('Workspace conversation');
     expect(text(a)).toContain('Belongs to: Q3 review');
-    expect(text(a)).toContain('Kept in: Hollow keeps the whole conversation; Q3 review keeps a summary in its sessions folder.');
+    expect(text(a)).toContain('Kept in: Burrow keeps the whole conversation; Q3 review keeps a summary in its sessions folder.');
     expect(text(a)).toMatch(/Continues: Claude resumes its own session/);
   });
 

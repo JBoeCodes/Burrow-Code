@@ -10,7 +10,7 @@
 //! worktree's files (tracked and untracked; ignored files are left out) are
 //! written as a commit through a temporary index (seeded from the real one,
 //! so only changed files are hashed) and kept under the hidden ref
-//! `refs/hollow/checkpoints/<key>/<ord>/before|after`. The real index, the
+//! `refs/burrow/checkpoints/<key>/<ord>/before|after`. The real index, the
 //! branch and the files are never touched by a checkpoint. A failed
 //! checkpoint is logged and never fails a turn.
 //!
@@ -24,7 +24,7 @@
 //! restore itself can be undone with git), moves the branch back when the
 //! turn or a later one committed (the commits stay reachable from that safety
 //! ref), puts every changed file back and removes files added since. Then
-//! Hollow rewinds the conversation itself: the native session is closed
+//! Burrow rewinds the conversation itself: the native session is closed
 //! (`session_store::restart_stint`), so the next turn starts a fresh one,
 //! and a `checkpoint_restore` event leaves the undone turns out of the
 //! history that fresh session receives (`session_store::conversation_entries`).
@@ -40,7 +40,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 /// Where the hidden refs live (shared by every worktree of a repository).
-pub(crate) const REF_ROOT: &str = "refs/hollow/checkpoints";
+pub(crate) const REF_ROOT: &str = "refs/burrow/checkpoints";
 /// The `session_store` event kind a restore writes.
 pub(crate) const RESTORE_EVENT: &str = "checkpoint_restore";
 
@@ -157,7 +157,7 @@ pub(crate) fn snapshot(top: &Path, message: &str) -> Result<String, String> {
     let head = rev(top, "HEAD^{commit}");
     let real = run(git(top).args(["rev-parse", "--path-format=absolute", "--git-path", "index"]))?;
     let tmp = tempfile::Builder::new()
-        .prefix("hollow-checkpoint-")
+        .prefix("burrow-checkpoint-")
         .tempfile()
         .map_err(|e| e.to_string())?;
     let index = tmp.path().to_path_buf();
@@ -172,10 +172,10 @@ pub(crate) fn snapshot(top: &Path, message: &str) -> Result<String, String> {
     let tree = with_index(&["write-tree"])?;
     let mut commit = git(top);
     commit
-        .env("GIT_AUTHOR_NAME", "Hollow checkpoint")
-        .env("GIT_AUTHOR_EMAIL", "checkpoint@hollow.invalid")
-        .env("GIT_COMMITTER_NAME", "Hollow checkpoint")
-        .env("GIT_COMMITTER_EMAIL", "checkpoint@hollow.invalid")
+        .env("GIT_AUTHOR_NAME", "Burrow checkpoint")
+        .env("GIT_AUTHOR_EMAIL", "checkpoint@burrow.invalid")
+        .env("GIT_COMMITTER_NAME", "Burrow checkpoint")
+        .env("GIT_COMMITTER_EMAIL", "checkpoint@burrow.invalid")
         .args(["commit-tree", &tree, "-m", message]);
     if let Some(h) = &head {
         commit.args(["-p", h]);
@@ -200,7 +200,7 @@ fn record(
         Err(_) => return Ok(()),
     };
     let branch = branch_of(&top);
-    let message = format!("Hollow checkpoint {key} turn {ord} {side}\n\n{BRANCH_TAG}{branch}");
+    let message = format!("Burrow checkpoint {key} turn {ord} {side}\n\n{BRANCH_TAG}{branch}");
     let sha = snapshot(&top, &message)?;
     // A before checkpoint that outran its wait is never written: the agent
     // may already be editing.
@@ -487,7 +487,7 @@ pub(crate) fn restore(
 
     let now = snapshot(
         &top,
-        &format!("Hollow checkpoint {key} before restore to {ord}"),
+        &format!("Burrow checkpoint {key} before restore to {ord}"),
     )?;
     let changes = run_z(git(&top).args([
         "diff",
@@ -686,7 +686,7 @@ pub(crate) struct BranchFiles {
 pub(crate) fn files_since(vault: &Path, key: &str, ord: i64) -> Option<BranchFiles> {
     let top = isolation(vault, key).ok()?;
     let checkpoint = rev(&top, &format!("{}^{{commit}}", ref_name(key, ord, "after")))?;
-    let changed = snapshot(&top, "Hollow branch point check")
+    let changed = snapshot(&top, "Burrow branch point check")
         .and_then(|now| diff_names(&top, &checkpoint, &now));
     match changed {
         Ok(changed) => Some(BranchFiles {
@@ -702,9 +702,9 @@ pub(crate) fn files_since(vault: &Path, key: &str, ord: i64) -> Option<BranchFil
 }
 
 /// Where a branch's checkpoint is kept.
-pub(crate) const BRANCH_REF_ROOT: &str = "refs/hollow/branches";
+pub(crate) const BRANCH_REF_ROOT: &str = "refs/burrow/branches";
 
-/// Keep `sha` reachable as `refs/hollow/branches/<branch>` (create-only).
+/// Keep `sha` reachable as `refs/burrow/branches/<branch>` (create-only).
 pub(crate) fn keep_for_branch(top: &Path, branch: &str, sha: &str) -> Result<String, String> {
     if !crate::agent_sessions::is_safe_session_key(branch) {
         return Err("unsafe branch key".into());

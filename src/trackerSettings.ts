@@ -5,7 +5,7 @@
 
 import type { TrackerStatus } from './generated/ipc';
 
-/** The shared team Hollow may read and write, per provider: Engineering,
+/** The shared team Burrow may read and write, per provider: Engineering,
  *  where real project work lives and your team sees it. Settings offers no
  *  other as the shared team (guardrail 2026-11-07). */
 export const ALLOWED_TEAMS: Record<string, { id: string; key: string; name: string }> = {
@@ -13,13 +13,13 @@ export const ALLOWED_TEAMS: Record<string, { id: string; key: string; name: stri
 };
 
 /** The personal team beside it: Personal (PER), items only the person and
- *  Hollow use. Settings' "Add Personal" button saves exactly this id and
+ *  Burrow use. Settings' "Add Personal" button saves exactly this id and
  *  key; there is no free-text team field. */
 export const PERSONAL_TEAMS: Record<string, { id: string; key: string; name: string }> = {
   linear: { id: '22222222-2222-4222-8222-222222222222', key: 'PER', name: 'Personal' },
 };
 
-/** The only team keys Hollow accepts anywhere (Rust refuses any other). */
+/** The only team keys Burrow accepts anywhere (Rust refuses any other). */
 export const ALLOWED_TEAM_KEYS = ['ENG', 'PER'] as const;
 export type TeamKey = (typeof ALLOWED_TEAM_KEYS)[number];
 export const isTeamKey = (key: string | null | undefined): key is TeamKey => !!key && (ALLOWED_TEAM_KEYS as readonly string[]).includes(key);
@@ -67,7 +67,7 @@ export function personalTeamLabel(s: Pick<TrackerStatus, 'provider' | 'personalT
   return `team ${s.personalTeamKey}`;
 }
 
-/** Whether the saved team is the one Hollow may use. */
+/** Whether the saved team is the one Burrow may use. */
 export function teamAllowed(s: Pick<TrackerStatus, 'provider' | 'teamId'>): boolean {
   const allowed = s.provider ? ALLOWED_TEAMS[s.provider] : undefined;
   return !!allowed && s.teamId === allowed.id;

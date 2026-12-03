@@ -78,7 +78,7 @@ pub fn diagnostics(state: State<'_, AppState>) -> Diagnostics {
         })
         .unwrap_or(0);
     let debug_log_enabled = matches!(
-        std::env::var("HOLLOW_DEBUG_LOG").ok().as_deref(),
+        std::env::var("BURROW_DEBUG_LOG").ok().as_deref(),
         Some("1") | Some("true") | Some("yes") | Some("on"),
     );
     let context_health = crate::context_layers::health(&vault_path);
@@ -124,14 +124,14 @@ pub(crate) async fn write_diagnostics(
     .map_err(|e| e.to_string())?
 }
 
-/// Disk space and Hollow's largest folders (overnight D1). Read-only; sizing
+/// Disk space and Burrow's largest folders (overnight D1). Read-only; sizing
 /// runs `du` for up to 20 s.
 #[tauri::command]
 pub async fn disk_guard(
     threshold_gb: Option<u64>,
     state: State<'_, AppState>,
 ) -> Result<crate::disk_guard::Report, String> {
-    let home = dirs::home_dir().ok_or("Hollow can't find your home folder.")?;
+    let home = dirs::home_dir().ok_or("Burrow can't find your home folder.")?;
     let worktrees = crate::disk_guard::worktrees_root(&state.config_path);
     let vault = state.config.vault_path.clone();
     crate::vault::spawn_blocking_logged(move || {
@@ -173,22 +173,22 @@ pub fn disk_threshold() -> u64 {
 }
 
 fn databases_support() -> Result<std::path::PathBuf, String> {
-    crate::hollow_databases::support_root()
-        .ok_or_else(|| "Hollow can't find its app support folder.".to_string())
+    crate::burrow_databases::support_root()
+        .ok_or_else(|| "Burrow can't find its app support folder.".to_string())
 }
 
-/// Settings, Advanced, Hollow's databases (repo features R7b): every SQLite
+/// Settings, Advanced, Burrow's databases (repo features R7b): every SQLite
 /// file in the app support folder; with `check`, each one's quick_check and
 /// table row counts. Read-only connections; changes nothing.
 #[tauri::command]
-pub async fn hollow_databases(
+pub async fn burrow_databases(
     check: Option<bool>,
     state: State<'_, AppState>,
-) -> Result<crate::hollow_databases::Report, String> {
+) -> Result<crate::burrow_databases::Report, String> {
     let support = databases_support()?;
     let vault = state.config.vault_path.clone();
     crate::vault::spawn_blocking_logged(move || {
-        crate::hollow_databases::report(&support, &vault, check.unwrap_or(false))
+        crate::burrow_databases::report(&support, &vault, check.unwrap_or(false))
     })
     .await
     .map_err(|e| e.to_string())
@@ -199,11 +199,11 @@ pub async fn hollow_databases(
 #[tauri::command]
 pub async fn stale_indexes(
     state: State<'_, AppState>,
-) -> Result<crate::hollow_databases::Plan, String> {
+) -> Result<crate::burrow_databases::Plan, String> {
     let support = databases_support()?;
     let vault = state.config.vault_path.clone();
     crate::vault::spawn_blocking_logged(move || {
-        crate::hollow_databases::stale_indexes(&support, &vault)
+        crate::burrow_databases::stale_indexes(&support, &vault)
     })
     .await
     .map_err(|e| e.to_string())?
@@ -215,11 +215,11 @@ pub async fn stale_indexes(
 pub async fn remove_stale_indexes(
     expected_hash: String,
     state: State<'_, AppState>,
-) -> Result<crate::hollow_databases::Removed, String> {
+) -> Result<crate::burrow_databases::Removed, String> {
     let support = databases_support()?;
     let vault = state.config.vault_path.clone();
     crate::vault::spawn_blocking_logged(move || {
-        crate::hollow_databases::remove_stale_indexes(&support, &vault, &expected_hash)
+        crate::burrow_databases::remove_stale_indexes(&support, &vault, &expected_hash)
     })
     .await
     .map_err(|e| e.to_string())?

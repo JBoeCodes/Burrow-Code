@@ -12,7 +12,7 @@ export function requestedTexture(value: string | null): CanvasTexture {
  * wins, including unknown values (plain). The host forwards its app policy;
  * frame media queries independently veto it. */
 export function textureOf(el: Element): CanvasTexture {
-  const host = (window as unknown as { hollowCanvas?: { readonly textureAllowed?: boolean } }).hollowCanvas;
+  const host = (window as unknown as { burrowCanvas?: { readonly textureAllowed?: boolean } }).burrowCanvas;
   if (host?.textureAllowed !== true) return 'plain';
   try { if (matchMedia(TEXTURE_VETO).matches) return 'plain'; } catch { return 'plain'; }
   const request = el.closest('[texture]');
@@ -35,8 +35,8 @@ export function watchTextures(callback: () => void): () => void {
       const observer = new MutationObserver(changed);
       cleanups.push(() => observer.disconnect());
       observer.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['texture'] });
-      cleanups.push(() => removeEventListener('hollow-texture', changed));
-      addEventListener('hollow-texture', changed);
+      cleanups.push(() => removeEventListener('burrow-texture', changed));
+      addEventListener('burrow-texture', changed);
       cleanups.push(() => media.removeEventListener('change', changed));
       media.addEventListener('change', changed);
       stop = cleanup;

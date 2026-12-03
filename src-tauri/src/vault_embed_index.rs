@@ -84,7 +84,7 @@ impl EmbedIndex {
             eprintln!(
                 "[embed index] semantic (embedding) index schema {stored} is newer than this \
                  build's {SCHEMA_VERSION}: the index is left as it is and semantic search stays \
-                 off. If no newer build will run again (e.g. a branch build wrote it), quit Hollow \
+                 off. If no newer build will run again (e.g. a branch build wrote it), quit Burrow \
                  and delete this vault's file in <app support>/EmbedIndex/ (<vault name>-<hash>.db, \
                  with any -wal/-shm beside it); the next launch rebuilds it (a full re-embed)"
             );
@@ -539,7 +539,7 @@ impl EmbedIndex {
     /// The best cosine of `qvec` with note `path`'s statement: its embedded
     /// body chunks before the first heading (meaning-ranked recall, OF26). A
     /// learning (`vault_learning::write_context`) puts its statement there
-    /// and the "Why Hollow proposed this" and "Source excerpt" sections under
+    /// and the "Why Burrow proposed this" and "Source excerpt" sections under
     /// headings; the excerpt is raw conversation, which can sit close to a
     /// request the learning has nothing to do with (OF26 review), so neither
     /// counts. A long statement split into several chunks counts its closest
@@ -866,7 +866,7 @@ fn index_root() -> Option<PathBuf> {
 
 #[cfg(test)]
 fn index_root() -> Option<PathBuf> {
-    Some(crate::test_temp::process_dir("hollow-test-embedindex-"))
+    Some(crate::test_temp::process_dir("burrow-test-embedindex-"))
 }
 
 /// Its stem must stay `session_store::vault_file_stem` (see
@@ -939,7 +939,7 @@ pub fn semantic_status(vault: &Path) -> (bool, usize, usize) {
 
 /// Whether this process can answer a semantic query for `vault` right now:
 /// the switch is on, the index is engaged here for this vault and holds at
-/// least one embedded chunk. `Err` carries the reason, in Hollow's words.
+/// least one embedded chunk. `Err` carries the reason, in Burrow's words.
 pub(crate) fn semantic_ready(vault: &Path) -> Result<(), &'static str> {
     if !is_semantic_enabled() {
         return Err("semantic search is off");
@@ -1077,14 +1077,14 @@ pub(crate) fn recall_contended() -> bool {
     RECALL_PACE.contended()
 }
 
-/// Whether a `hollow-recall-embed` thread is still running
+/// Whether a `burrow-recall-embed` thread is still running
 /// ([`meaning_within`]): at most one at a time.
 static RECALL_IN_FLIGHT: AtomicBool = AtomicBool::new(false);
 
 /// Whether a turn's recall could rank by meaning at all, from what is cheap
 /// and never waits on a lock: semantic search on and the bundled model
 /// installed. Whether the index is engaged for the vault ([`semantic_ready`],
-/// under [`ENGAGED`]) is read on the `hollow-recall-embed` thread, inside
+/// under [`ENGAGED`]) is read on the `burrow-recall-embed` thread, inside
 /// the bounded wait.
 pub(crate) fn meaning_available() -> bool {
     if !is_semantic_enabled() {
@@ -1099,7 +1099,7 @@ pub(crate) fn meaning_available() -> bool {
 /// `embed_model`'s one-entry query cache hands retrieval the same vector),
 /// then every global learning's statement cosine read from this process's
 /// engaged index under one lock ([`EmbedIndex::statement_cosines`]), all on
-/// a `hollow-recall-embed` thread waited for [`RECALL_MEANING_WAIT`] at most
+/// a `burrow-recall-embed` thread waited for [`RECALL_MEANING_WAIT`] at most
 /// ([`RECALL_SLOW_WAIT`] while recalls keep arriving late, [`RecallPace`]; second review: the turn's own thread takes no lock that can block).
 /// Nothing when semantic search can't answer for `vault`
 /// ([`meaning_available`], [`semantic_ready`]): recall then ranks as before.
@@ -1211,7 +1211,7 @@ fn meaning_of(err: crate::embed_model::EmbedError) -> crate::vault_learning::Rec
     }
 }
 
-/// Clears its flag when dropped: on its `hollow-recall-embed` thread before
+/// Clears its flag when dropped: on its `burrow-recall-embed` thread before
 /// the answer is sent, or with the work if the thread never started.
 struct InFlight(&'static AtomicBool);
 
@@ -1221,7 +1221,7 @@ impl Drop for InFlight {
     }
 }
 
-/// `work`'s answer, run on its own thread (`hollow-recall-embed`) and
+/// `work`'s answer, run on its own thread (`burrow-recall-embed`) and
 /// waited for `wait` at most: past it, [`RecallMeaning::TimedOut`] and the
 /// thread runs on to its end (what it embeds lands in the query cache).
 /// While an earlier thread on `in_flight` still runs, also `TimedOut` at
@@ -1251,7 +1251,7 @@ where
     let guard = InFlight(in_flight);
     let (tx, answer) = std::sync::mpsc::channel();
     std::thread::Builder::new()
-        .name("hollow-recall-embed".into())
+        .name("burrow-recall-embed".into())
         .spawn(move || {
             let result = work();
             // Before the answer: whoever receives it can start the next.
@@ -1506,7 +1506,7 @@ mod tests {
         );
         if let Some(real) = dirs::data_dir() {
             assert!(
-                !db.starts_with(real.join("Hollow")),
+                !db.starts_with(real.join("Burrow")),
                 "test db path must not sit under the live app data dir, got {db:?}"
             );
         }
@@ -1727,21 +1727,21 @@ mod tests {
     /// word heuristic of [`leaks`]), so they're reported, not asserted; only a
     /// changed line count fails it, since that is exact.
     #[test]
-    #[ignore = "reads a vault copy: HOLLOW_HTML_LEAK_VAULT=<copy without restricted/>"]
+    #[ignore = "reads a vault copy: BURROW_HTML_LEAK_VAULT=<copy without restricted/>"]
     fn html_leak_counts_on_a_real_vault() {
-        let Some(vault) = std::env::var("HOLLOW_HTML_LEAK_VAULT")
+        let Some(vault) = std::env::var("BURROW_HTML_LEAK_VAULT")
             .ok()
             .map(|v| v.trim().to_string())
             .filter(|v| !v.is_empty())
         else {
-            eprintln!("html leak counts: HOLLOW_HTML_LEAK_VAULT is unset; skipped");
+            eprintln!("html leak counts: BURROW_HTML_LEAK_VAULT is unset; skipped");
             return;
         };
         let vault = PathBuf::from(vault);
-        assert!(vault.is_dir(), "HOLLOW_HTML_LEAK_VAULT is not a folder");
+        assert!(vault.is_dir(), "BURROW_HTML_LEAK_VAULT is not a folder");
         assert!(
             !vault.components().any(|c| c.as_os_str() == "restricted"),
-            "HOLLOW_HTML_LEAK_VAULT lies inside a restricted folder"
+            "BURROW_HTML_LEAK_VAULT lies inside a restricted folder"
         );
         let mut files = Vec::new();
         html_files(&vault, &mut files);
@@ -2139,7 +2139,7 @@ mod tests {
             &vault,
             rel,
             "Deploy only after the staging smoke check passes.\n\n\
-             ## Why Hollow proposed this\n\nThe person asked for it twice.\n\n\
+             ## Why Burrow proposed this\n\nThe person asked for it twice.\n\n\
              ## Source excerpt\n\n> can we ship the release to production today?\n",
         );
         let headed = write_note(&vault, "notes/a.md", "## One\nalpha\n\n## Two\nbeta");
@@ -2155,7 +2155,7 @@ mod tests {
             headings,
             vec![
                 None,
-                section("Why Hollow proposed this"),
+                section("Why Burrow proposed this"),
                 section("Source excerpt")
             ]
         );

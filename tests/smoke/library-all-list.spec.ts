@@ -87,7 +87,7 @@ test('Library opens on All: one list, filters, search, and a click previews in t
   await expect(tab(page, 'All')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'Back to All', exact: true })).toBeVisible();
   await expect(page.locator('.library-reader')).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('hollow.library.mode'))).toBe('all');
+  expect(await page.evaluate(() => localStorage.getItem('burrow.library.mode'))).toBe('all');
 });
 
 test('one source failing keeps the rest of All and offers its own Retry', async ({ page }) => {

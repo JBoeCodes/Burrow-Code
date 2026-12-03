@@ -1,6 +1,6 @@
 // The "Share About you with agents" switch at launch (wave 2 follow-up).
 //
-// The backend persists the switch (`operator-context.json` in Hollow's
+// The backend persists the switch (`operator-context.json` in Burrow's
 // app-data folder) and its value is the source of truth: chat turns and
 // workflow runs read it, including ones that start before this window has
 // loaded. The window adopts the backend's value at launch and pushes only an

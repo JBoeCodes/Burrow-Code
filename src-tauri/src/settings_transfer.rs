@@ -1,5 +1,5 @@
 //! Settings export and import (overnight F7): the person's own copy of
-//! Hollow's settings, to move them to another Mac or back up a setup.
+//! Burrow's settings, to move them to another Mac or back up a setup.
 //!
 //! **What travels.** Every key in [`crate::settings_keys::KEYS`] (the same
 //! registry agents' `get_settings` reads) except secrets: a `Type::Secret`
@@ -16,7 +16,7 @@
 //! **Not carried:** [`PERSONAL`] keys (palette history, folded workspace
 //! ids) mean nothing on another Mac; `shortcuts` travels as its settings
 //! only (`enabled`, `keys`), never its computed warnings. A value the file
-//! leaves at its default (null) is not a reset: Hollow can't put a key back
+//! leaves at its default (null) is not a reset: Burrow can't put a key back
 //! to its default from a file, so the preview says so.
 //!
 //! **Who.** Three Tauri commands (the file pickers are the window's part) and
@@ -38,7 +38,7 @@ use std::path::Path;
 
 /// The file's format version.
 pub(crate) const FORMAT: u64 = 1;
-/// The largest settings file Hollow reads.
+/// The largest settings file Burrow reads.
 const MAX_FILE: u64 = 1024 * 1024;
 
 /// One setting the import would change.
@@ -284,7 +284,7 @@ async fn current(cx: &Cx) -> (Map<String, Value>, Vec<String>) {
 /// The file an export writes.
 pub(crate) fn file_body(values: &Map<String, Value>, exported_at: &str) -> Value {
     json!({
-        "hollowSettings": FORMAT,
+        "burrowSettings": FORMAT,
         "exportedAt": exported_at,
         "appVersion": env!("CARGO_PKG_VERSION"),
         "settings": values,
@@ -299,9 +299,9 @@ pub(crate) fn plan(
     current: &Map<String, Value>,
     unreadable: &[String],
 ) -> Result<Preview, String> {
-    if file.get("hollowSettings").and_then(Value::as_u64) != Some(FORMAT) {
+    if file.get("burrowSettings").and_then(Value::as_u64) != Some(FORMAT) {
         return Err(
-            "That isn't a Hollow settings file (it has no \"hollowSettings\": 1). Nothing changed."
+            "That isn't a Burrow settings file (it has no \"burrowSettings\": 1). Nothing changed."
                 .into(),
         );
     }
@@ -316,7 +316,7 @@ pub(crate) fn plan(
         let Some(key) = keys::find(name) else {
             ignored.push(Ignored {
                 key: name.clone(),
-                why: "not a setting this version of Hollow has".into(),
+                why: "not a setting this version of Burrow has".into(),
             });
             continue;
         };
@@ -337,7 +337,7 @@ pub(crate) fn plan(
         if unreadable.iter().any(|k| k == name) {
             ignored.push(Ignored {
                 key: name.clone(),
-                why: "Hollow couldn't read its current value, so it can't show the change".into(),
+                why: "Burrow couldn't read its current value, so it can't show the change".into(),
             });
             continue;
         }
@@ -437,9 +437,13 @@ fn read_file(path: &str) -> Result<Value, String> {
         .read_to_string(&mut text)
         .map_err(|e| format!("Couldn't read the settings file: {e}"))?;
     if text.len() as u64 > MAX_FILE {
-        return Err("That file is too large to be a Hollow settings file. Nothing changed.".into());
+        return Err("That file is too large to be a Burrow settings file. Nothing changed.".into());
     }
-    serde_json::from_str(&text).map_err(|e| format!("The settings file isn't valid JSON: {e}"))
+    let mut value: Value = serde_json::from_str(&text)
+        .map_err(|e| format!("The settings file isn't valid JSON: {e}"))?;
+    // An export made before the rename carries the old format key.
+    crate::legacy_names::current_keys(&mut value);
+    Ok(value)
 }
 
 /// Run `work` the way the broker runs actions: on a blocking thread, with
@@ -493,7 +497,7 @@ pub(crate) async fn export_to(
         // a link left at that name), then renamed over it.
         let stamp = chrono::Utc::now().timestamp_nanos_opt().unwrap_or_default();
         let tmp = target.with_file_name(format!(
-            ".hollow-settings-{}-{stamp}.partial",
+            ".burrow-settings-{}-{stamp}.partial",
             std::process::id()
         ));
         {
@@ -694,7 +698,7 @@ pub(crate) fn import_card(
     if preview.changes.is_empty() {
         return Err("Nothing in that file would change a setting. Nothing was applied.".into());
     }
-    let mut card = app_actions::Card::new("Hollow app tools: import settings from a file")
+    let mut card = app_actions::Card::new("Burrow app tools: import settings from a file")
         .line(format!("File: {path}"));
     for line in card_lines(&preview) {
         card = card.line(line);
@@ -716,7 +720,7 @@ mod tests {
     #[test]
     fn a_plan_lists_real_changes_and_says_why_it_ignores_the_rest() {
         let file = json!({
-            "hollowSettings": 1,
+            "burrowSettings": 1,
             "exportedAt": "2026-10-10T10:00:00Z",
             "settings": {
                 "theme": "dark",
@@ -760,7 +764,7 @@ mod tests {
 
     #[test]
     fn the_hash_binds_the_values_and_the_current_state() {
-        let file = |theme: &str| json!({ "hollowSettings": 1, "settings": { "theme": theme } });
+        let file = |theme: &str| json!({ "burrowSettings": 1, "settings": { "theme": theme } });
         let light = current_of(&[("theme", json!("light"))]);
         let a = plan(&file("dark"), &light, &[]).unwrap().hash;
         assert_eq!(a, plan(&file("dark"), &light, &[]).unwrap().hash, "stable");
@@ -783,13 +787,13 @@ mod tests {
     }
 
     #[test]
-    fn only_a_hollow_settings_file_is_read() {
+    fn only_a_burrow_settings_file_is_read() {
         let empty = Map::new();
         assert!(plan(&json!({ "settings": {} }), &empty, &[])
             .unwrap_err()
-            .contains("isn't a Hollow settings file"));
-        assert!(plan(&json!({ "hollowSettings": 2, "settings": {} }), &empty, &[]).is_err());
-        assert!(plan(&json!({ "hollowSettings": 1 }), &empty, &[])
+            .contains("isn't a Burrow settings file"));
+        assert!(plan(&json!({ "burrowSettings": 2, "settings": {} }), &empty, &[]).is_err());
+        assert!(plan(&json!({ "burrowSettings": 1 }), &empty, &[])
             .unwrap_err()
             .contains("no \"settings\""));
         assert!(read_file("relative.json")
@@ -814,7 +818,7 @@ mod tests {
         }
         values.insert("theme".into(), json!("dark"));
         let body = file_body(&values, "2026-10-10T10:00:00Z");
-        assert_eq!(body["hollowSettings"], json!(1));
+        assert_eq!(body["burrowSettings"], json!(1));
         let back = plan(&body, &current_of(&[("theme", json!("dark"))]), &[]).unwrap();
         assert!(back.changes.is_empty() && back.ignored.is_empty());
         assert_eq!(back.unchanged, 1);
@@ -826,7 +830,7 @@ mod tests {
 
     #[test]
     fn defaults_personal_keys_and_unreadable_values_are_left_alone_with_a_reason() {
-        let file = json!({ "hollowSettings": 1, "settings": {
+        let file = json!({ "burrowSettings": 1, "settings": {
             "agents.model.claude": null,
             "agents.model.codex": null,
             "paletteRecents": { "ids": ["vault:notes/a.md"] },
@@ -878,7 +882,7 @@ mod tests {
             v
         };
         assert_eq!(portable("shortcuts", shortcut(true)), shortcut(false));
-        let file = json!({ "hollowSettings": 1, "settings": {
+        let file = json!({ "burrowSettings": 1, "settings": {
             "shortcuts": shortcut(true),
             "theme": "dark",
             "heartbeat.enabled": true,
@@ -896,5 +900,23 @@ mod tests {
             .map(|c| (c.key.as_str(), c.asks))
             .collect();
         assert_eq!(order, [("heartbeat.enabled", true), ("theme", false)]);
+    }
+
+    /// An export made before the 2026-12-02 rename carries the old format
+    /// key: read from disk, it plans like today's.
+    #[test]
+    fn an_export_from_before_the_rename_still_imports() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        let mut file = serde_json::Map::new();
+        file.insert(
+            crate::legacy_names::old_json_key("burrowSettings").into(),
+            json!(1),
+        );
+        file.insert("settings".into(), json!({ "theme": "dark" }));
+        std::fs::write(&path, serde_json::to_vec(&file).unwrap()).unwrap();
+        let read = read_file(&path.to_string_lossy()).unwrap();
+        assert_eq!(read["burrowSettings"], json!(1));
+        assert!(plan(&read, &Map::new(), &[]).is_ok());
     }
 }

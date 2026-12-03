@@ -58,7 +58,7 @@ test('opening, focusing, a restored draft and switching chats wake nothing; typi
   // Another chat on the same model shows the same idle chip.
   await newProject(page, 'Qwen second');
   await expect(chip).toHaveAttribute('data-state', 'idle');
-  // A / command is Hollow's own until it is sent.
+  // A / command is Burrow's own until it is sent.
   await composer.fill('/model');
   expect(await wakes(page)).toBe(0);
 

@@ -1,8 +1,8 @@
-# Code context (`hollow_code_context`, CC2, CC3, CC4, CC5)
+# Code context (`burrow_code_context`, CC2, CC3, CC4, CC5)
 
 Agents in a git checkout ask "who calls this" and "what breaks if I change it" in
 one small call instead of reading whole files and grepping. Design and spike
-(CC1): the hollow workspace's `outputs/code-context-2026-11/design.md`. Built in
+(CC1): the burrow workspace's `outputs/code-context-2026-11/design.md`. Built in
 CC2 (2026-11-18); worktree overlays and the shared base index in CC3
 (2026-11-18, [below](#worktree-overlays-and-the-base-index-cc3)); slices with
 handles and deltas in CC4 (2026-11-18, [below](#slices-handles-and-deltas-cc4)); `changes`
@@ -78,7 +78,7 @@ refused `unknown argument "qualifer"; did you mean "qualifier"?` (code
 0.26.13 with the Rust 0.24.2, TypeScript 0.23.2 and Python 0.25.0 grammars (all
 MIT, pinned exactly in `src-tauri/Cargo.toml`). One SQLite file per checkout
 (`files`, `names`, `nodes`, `edges`, `sym_fts` FTS5 over split identifiers,
-`meta`), in the OS cache folder under `hollow/code-index/<12-hex of the root>`,
+`meta`), in the OS cache folder under `burrow/code-index/<12-hex of the root>`,
 never inside a tracked tree. A call rebuilds it when the listed files' paths,
 sizes or modified times changed (`ensure`): a full rebuild into a new file,
 swapped in by atomic rename. Since CC3 that full index is the fallback: a
@@ -176,40 +176,40 @@ successful build prunes this index's temp files older than an hour.
 
 ### Building the base on the Mac mini
 
-`hollow code-context build-base --repo <path> --commit <sha> --out <file>`
+`burrow code-context build-base --repo <path> --commit <sha> --out <file>`
 indexes that commit into `<file>` (temp file, then rename) and prints one JSON
 line: `commit`, `out`, `sha256`, `bytes`, `files`, `nodes`, `edges`,
 `skippedOverCap`, `timedOut`, `schema`, `parsers`, `seconds` (exit 1 on a
-refusal, 2 on usage). Its deadline is 900 s. `hollow code-context import-base
+refusal, 2 on usage). Its deadline is 900 s. `burrow code-context import-base
 <file>` copies a base into this Mac's index folder for the current checkout's
 repository. The source must be a regular file (not a symlink or FIFO) of at
 most 2 GiB; the copy is 0644. It checks that private copy: exactly a base's
 tables and indexes with the same SQL (no view, no trigger), definition ids
 1..=n and contiguous per file, every edge's file, source and target present,
-SQLite `quick_check`, `kind=base`, this Hollow's schema and parser versions, a
+SQLite `quick_check`, `kind=base`, this Burrow's schema and parser versions, a
 commit this repository has, and every file path readable and of its language,
 the (path, size) set equal to the commit's filtered `git ls-tree`. It refuses
 otherwise ("nothing was imported"), then swaps it in by atomic rename and
 prints `imported`, `commit`, `sha256`, `bytes`, `replaced`. Both commands
 refuse the home folder and a root that holds or sits inside the vault.
 
-The runner has no installed Hollow, so a lane or the orchestrator builds it
+The runner has no installed Burrow, so a lane or the orchestrator builds it
 there from the checkout with `cargo run` (a debug build of the branch's code;
 the runner keeps that worktree's build folder), from the checkout's top level:
 
 ```sh
 base=$(git merge-base HEAD origin/HEAD)
-hollow-slot --remote --fetch src-tauri/target/code-index/base.sqlite \
+burrow-slot --remote --fetch src-tauri/target/code-index/base.sqlite \
   sh -c "cd src-tauri && cargo run --quiet -- code-context build-base --repo .. --commit $base --out target/code-index/base.sqlite"
-/Applications/Hollow.app/Contents/MacOS/hollow code-context import-base src-tauri/target/code-index/base.sqlite
+/Applications/Burrow.app/Contents/MacOS/burrow code-context import-base src-tauri/target/code-index/base.sqlite
 ```
 
 `src-tauri/target/` is ignored, so the file never reaches git; `--fetch`
 brings it back over the same path here. On the work tailnet use `--on
-runner-host-lan` for `--remote`. Until the installed Hollow has CC3, run the last
-line as `(cd src-tauri && hollow-slot --here cargo run --quiet -- code-context
+runner-host-lan` for `--remote`. Until the installed Burrow has CC3, run the last
+line as `(cd src-tauri && burrow-slot --here cargo run --quiet -- code-context
 import-base target/code-index/base.sqlite)`. Nothing is installed on the mini
-and no job or service runs there: a scheduled base build, or a `hollow` binary
+and no job or service runs there: a scheduled base build, or a `burrow` binary
 on the runner, is a manual step left for Alex.
 
 ## Slices, handles and deltas (CC4)
@@ -372,25 +372,25 @@ spec (`tests/smoke/provider-usage.spec.ts`) was listed as a vitest file; a
 
 ## Transports and attach
 
-- **MCP** `hollow_code_context`: the hidden `code-context-mcp` subcommand
+- **MCP** `burrow_code_context`: the hidden `code-context-mcp` subcommand
   (`code_context_mcp.rs`, stdio), and the shared MCP endpoint
   (`shared_mcp_host.rs`), for Claude and Codex.
-- **CLI twin** `hollow code-context <tool> '<json>'` (`hollow code-context tools`
+- **CLI twin** `burrow code-context <tool> '<json>'` (`burrow code-context tools`
   prints the schemas): stdout is the MCP result's text blocks, one per line,
-  byte for byte (exit 1 on a refusal); the root is `HOLLOW_CODE_ROOT`, else the
+  byte for byte (exit 1 on a refusal); the root is `BURROW_CODE_ROOT`, else the
   cwd's git top level, refused like the attached server's (below; the vault is
-  `HOLLOW_CODE_VAULT`, else config.json's). The Settings toggle is app state
+  `BURROW_CODE_VAULT`, else config.json's). The Settings toggle is app state
   the CLI can't read; its help says so. Grok and Antigravity are told the command in the
   capability contract's `NO_OWNED` line. Never reads stdin.
 - **Attach** (`mcp_attach::server_map_for`): chats and workflows of an owned-MCP
   agent (Claude, Codex) whose cwd is inside a git work tree and not inside the
   vault, whose git root is not the home folder and does not hold the vault
   (`code_context::root_refusal`, also checked by the server on every call with
-  `HOLLOW_CODE_VAULT` from the entry), while Settings → Connectors → "Look up code: callers and impact"
+  `BURROW_CODE_VAULT` from the entry), while Settings → Connectors → "Look up code: callers and impact"
   (`codeContextMcpEnabled`, action
   `settings.agent-tools.set_code_context_mcp_enabled`) is on. Read only, so plan
   and unattended runs keep it and it is preapproved in every mode; a bare run
-  drops it with everything else. `HOLLOW_CODE_ROOT` is the cwd's git top level.
+  drops it with everything else. `BURROW_CODE_ROOT` is the cwd's git top level.
 
 ## Left for later
 

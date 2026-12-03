@@ -29,10 +29,10 @@ async function seed(page: Page) {
     } });
     if (sessionStorage.getItem('noteAloudSeeded')) return;
     sessionStorage.setItem('noteAloudSeeded', '1');
-    localStorage.removeItem('hollow.railCollapsed');
-    localStorage.removeItem('hollow.workspace');
+    localStorage.removeItem('burrow.railCollapsed');
+    localStorage.removeItem('burrow.workspace');
     localStorage.removeItem('mockWorkspaceNotes');
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(['alpha-1']));
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(['alpha-1']));
     localStorage.setItem('mockWorkspaces', JSON.stringify([{ id: 'alpha-1', title: 'Alpha', status: 'active', path: 'workspaces/alpha-1', cwd: c, modified: '2026-09-26T12:00:00Z' }]));
     localStorage.setItem('mockWorkspaceSessions', JSON.stringify([s, o]));
     const mk = (x: { createdAt: string }, ask: string) => [

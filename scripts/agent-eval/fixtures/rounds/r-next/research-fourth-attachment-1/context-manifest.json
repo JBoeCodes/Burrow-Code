@@ -122,8 +122,8 @@
     ],
     "capabilities": {
       "ownedServers": [
-        "hollow_vault",
-        "hollow_tasks"
+        "burrow_vault",
+        "burrow_tasks"
       ],
       "connectors": [
         "mail"

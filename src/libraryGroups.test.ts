@@ -22,7 +22,7 @@ describe('Library groups (2026-10-01)', () => {
     note('library/work/articles/default.md', 'Engineering', 'The team remit.'),
     note('library/work/articles/company-budget-and-scale.md', '2027 budgets and company scale'),
     note('library/work/people/apex-partners.md', 'Apex Partners', 'Apex Partners (advisory): Morgan Cho.'),
-    note('learnings/provider-agnostic.md', 'Hollow work must not depend on…', 'Hollow work must not depend on a particular provider.'),
+    note('learnings/provider-agnostic.md', 'Burrow work must not depend on…', 'Burrow work must not depend on a particular provider.'),
   ];
   const groups = groupLibrary(notes);
 

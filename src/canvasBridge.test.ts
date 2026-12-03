@@ -20,7 +20,7 @@ describe('canvas bridge v1: child messages', () => {
   it('accepts each supported kind with exactly its fields', () => {
     expect(parseChildMessage(v1('size', { h: 320 }))).toEqual({ ok: true, message: { kind: 'size', h: 320 } });
     expect(parseChildMessage(v1('error', { message: 'x is not defined (line 3)' }))).toEqual({ ok: true, message: { kind: 'error', message: 'x is not defined (line 3)' } });
-    expect(parseChildMessage(v1('navigate', { target: ' Projects/Hollow ' }))).toEqual({ ok: true, message: { kind: 'navigate', target: 'Projects/Hollow' } });
+    expect(parseChildMessage(v1('navigate', { target: ' Projects/Burrow ' }))).toEqual({ ok: true, message: { kind: 'navigate', target: 'Projects/Burrow' } });
     expect(parseChildMessage(v1('open', { href: ' https://example.com/a ' }))).toEqual({ ok: true, message: { kind: 'open', href: 'https://example.com/a', link: 'web' } });
     expect(parseChildMessage(v1('open', { href: 'mailto:a@b.c' }))).toEqual({ ok: true, message: { kind: 'open', href: 'mailto:a@b.c', link: 'mail' } });
   });
@@ -218,7 +218,7 @@ describe('canvas bridge v1: the refusal log record (Canvas C6 P1)', () => {
   });
 
   it('logs refusals of this frame only: not another window\'s message, not the person\'s own choice', () => {
-    // Nor Hollow's own send failing after it took the draft (2026-10-15).
+    // Nor Burrow's own send failing after it took the draft (2026-10-15).
     for (const reason of ['source', 'origin', 'confirm', 'cancelled', 'not-sent', 'send-failed'] as const) expect(bridgeRefusal(draft, reason, null, null)).toBeNull();
     for (const reason of LOGGED_REASONS) expect(bridgeRefusal(draft, reason, null, null)?.reason).toBe(reason);
     expect(CHILD_KINDS).toEqual(['size', 'settled', 'error', 'navigate', 'open', 'blocked', 'source', 'state', 'draft', 'ask-invalid', 'design']);
@@ -238,7 +238,7 @@ describe('canvas bridge v1: the refusal log record (Canvas C6 P1)', () => {
 describe('canvas bridge v1: the draft gate (Canvas C4 A2; question cards 2026-10-14)', () => {
   const open = { ask: true, locked: false, host: null, requested: true, pending: false, now: 10_000, last: null };
 
-  it('takes a draft only as the reply to Hollow\'s own Send, from an unlocked, current ask-canvas', () => {
+  it('takes a draft only as the reply to Burrow\'s own Send, from an unlocked, current ask-canvas', () => {
     expect(draftRefusal(open)).toBeNull();
     expect(draftRefusal({ ...open, ask: false })).toBe('not-ask');
     expect(draftRefusal({ ...open, locked: true })).toBe('locked');
@@ -350,8 +350,8 @@ describe('canvas bridge v1: init (host → child, Canvas C3)', () => {
     expect(RUNTIME_JS).toContain("d.kind !== 'init'");
     expect(RUNTIME_JS).toContain('/^[a-z0-9-]{1,64}$/');
     expect(RUNTIME_JS).toContain(`> ${LIMITS.stateBytes}`);
-    expect(RUNTIME_JS).toContain("'hollow-init'");
-    expect(RUNTIME_JS).toContain("defineProperty(window, 'hollowCanvas'");
+    expect(RUNTIME_JS).toContain("'burrow-init'");
+    expect(RUNTIME_JS).toContain("defineProperty(window, 'burrowCanvas'");
     // Only one init per document: a later one is ignored.
     expect(RUNTIME_JS).toMatch(/if \(info\) return;/);
   });

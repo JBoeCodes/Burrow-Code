@@ -15,7 +15,7 @@ import { settled } from './settle';
 const narrow = (page: Page) => (page.viewportSize()?.width ?? 1000) <= 860;
 const calls = (page: Page, command: string) => page.evaluate(c => window.__mockApiCalls?.[c] ?? 0, command);
 const cleanups = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('mockDiskCleanups') ?? '[]'));
-const folders = (page: Page) => page.getByRole('list', { name: "Hollow's largest folders" });
+const folders = (page: Page) => page.getByRole('list', { name: "Burrow's largest folders" });
 const PRUNE = 'Delete old install builds…';
 const CLEAN = 'Remove finished worktrees…';
 
@@ -33,17 +33,17 @@ async function openDiskSpace(page: Page) {
 test('Disk space: Delete old install builds… previews, Cancel deletes nothing, Delete deletes the list and measures again', async ({ page }) => {
   await openDiskSpace(page);
   await page.getByRole('button', { name: 'Check disk space' }).click();
-  await expect(folders(page)).toContainText('hollow-install-target-old-lane');
-  await expect(page.getByText('120 GB free · Hollow warns under 50 GB')).toBeVisible();
+  await expect(folders(page)).toContainText('burrow-install-target-old-lane');
+  await expect(page.getByText('120 GB free · Burrow warns under 50 GB')).toBeVisible();
 
   const button = page.getByRole('button', { name: PRUNE });
   await button.click();
   const dialog = page.getByRole('dialog', { name: 'Delete 2 old install build folders?' });
   await expect(dialog).toBeVisible();
   // Every folder that goes, with its measured size; every one that stays, and why.
-  await expect(dialog).toContainText('hollow-install-target-old-lane, last used 2026-10-03 · 12 GB');
-  await expect(dialog).toContainText('hollow-install-target-spike, last used 2026-09-28 · 8.0 GB');
-  await expect(dialog).toContainText('hollow-install-target-main (built the installed app');
+  await expect(dialog).toContainText('burrow-install-target-old-lane, last used 2026-10-03 · 12 GB');
+  await expect(dialog).toContainText('burrow-install-target-spike, last used 2026-09-28 · 8.0 GB');
+  await expect(dialog).toContainText('burrow-install-target-main (built the installed app');
   await expect(dialog).toContainText('Deletes 2 install build folders in ~/Library/Caches, about 20 GB as last measured.');
   await expect(dialog).toContainText('The apps in /Applications are not touched.');
   await expect(dialog).not.toContainText('Sizes unknown');
@@ -57,7 +57,7 @@ test('Disk space: Delete old install builds… previews, Cancel deletes nothing,
   await expect(dialog).toBeHidden();
   await expect(page.getByText('Nothing was deleted.', { exact: true })).toBeVisible();
   expect(await calls(page, 'prune_install_targets')).toBe(0);
-  await expect(folders(page)).toContainText('hollow-install-target-old-lane');
+  await expect(folders(page)).toContainText('burrow-install-target-old-lane');
 
   const measuredBefore = await calls(page, 'disk_guard');
   await button.click();
@@ -66,8 +66,8 @@ test('Disk space: Delete old install builds… previews, Cancel deletes nothing,
   // Exactly the previewed list: the mock got the preview's hash.
   expect(await cleanups(page)).toEqual([{ command: 'prune_install_targets', expectedHash: 'mock-targets-2' }]);
   // Measured again: the folders are gone and more space is free.
-  await expect(page.getByText('140 GB free · Hollow warns under 50 GB')).toBeVisible();
-  await expect(folders(page)).not.toContainText('hollow-install-target-old-lane');
+  await expect(page.getByText('140 GB free · Burrow warns under 50 GB')).toBeVisible();
+  await expect(folders(page)).not.toContainText('burrow-install-target-old-lane');
   expect(await calls(page, 'disk_guard')).toBeGreaterThan(measuredBefore);
 });
 
@@ -78,7 +78,7 @@ test('Disk space: Remove finished worktrees… by keyboard, Esc removes nothing,
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Remove 1 finished worktree and 1 "~" folder?' });
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('/Users/mock/Hollow/Worktrees/Hollow/finished-lane [n15/finished-lane] (workspace build-finished-lane) — also deletes node_modules, dist');
+  await expect(dialog).toContainText('/Users/mock/Burrow/Worktrees/Burrow/finished-lane [n15/finished-lane] (workspace build-finished-lane) — also deletes node_modules, dist');
   await expect(dialog).toContainText('Deletes 1 "~" folder of stray build output (1.5 GB):');
   await expect(dialog).toContainText('Kept: 1 worktree');
   await expect(dialog).toContainText('Not touched: 1 branch with commits no remote has.');
@@ -103,7 +103,7 @@ test('Disk space: Remove finished worktrees… by keyboard, Esc removes nothing,
   await expect(page.getByText('Removed 2 worktrees and folders.', { exact: true })).toBeVisible();
   expect(await cleanups(page)).toEqual([{ command: 'clean_worktrees', expectedHash: 'mock-worktrees-2' }]);
   // Not measured before: the cleanup measures, and the worktree is gone.
-  await expect(page.getByText('126 GB free · Hollow warns under 50 GB')).toBeVisible();
+  await expect(page.getByText('126 GB free · Burrow warns under 50 GB')).toBeVisible();
   await expect(folders(page)).not.toContainText('finished-lane');
 });
 
@@ -131,7 +131,7 @@ test('Disk space: Settings left and reopened while a removal runs measures again
   await page.evaluate(() => (window as unknown as { __releaseClean: () => void }).__releaseClean());
   // When it ends, this panel (not the one that started it) measures, once.
   await expect(page.getByText('Removed 2 worktrees and folders.', { exact: true })).toBeVisible();
-  await expect(page.getByText('126 GB free · Hollow warns under 50 GB')).toBeVisible();
+  await expect(page.getByText('126 GB free · Burrow warns under 50 GB')).toBeVisible();
   await expect(folders(page)).not.toContainText('finished-lane');
   expect(await calls(page, 'disk_guard')).toBe(measured + 1);
 });
@@ -165,7 +165,7 @@ test('Disk space: a list that changed since the dialog deletes nothing and says 
   expect(await cleanups(page)).toEqual([{ command: 'prune_install_targets', expectedHash: 'mock-targets-2' }]);
   await expect(page.getByText(/^Deleted \d/)).toHaveCount(0);
   // It measures again after any delete attempt (the buttons wait for it).
-  await expect(page.getByText('140 GB free · Hollow warns under 50 GB')).toBeVisible();
+  await expect(page.getByText('140 GB free · Burrow warns under 50 GB')).toBeVisible();
   // Pressing again shows the new list: nothing left, and the alert clears.
   await page.getByRole('button', { name: PRUNE }).click();
   await expect(page.getByText('Nothing to delete: every install build folder is kept. Nothing changed.')).toBeVisible();
@@ -176,29 +176,29 @@ test("Disk space: when running programs can't be read, Remove finished worktrees
   await page.addInitScript(() => localStorage.setItem('mockDiskInUseUnknown', '1'));
   await openDiskSpace(page);
   await page.getByRole('button', { name: CLEAN }).click();
-  await expect(page.getByText("Hollow couldn't read which programs are running, so no worktree is removed. Nothing changed.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Burrow couldn't read which programs are running, so no worktree is removed. Nothing changed.", { exact: true })).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(await calls(page, 'clean_worktrees')).toBe(0);
 });
 
-// Repo features R7b: Hollow's databases (read-only) and Disk space's third
+// Repo features R7b: Burrow's databases (read-only) and Disk space's third
 // cleanup, Remove old indexes… (mockDiskCleanup.ts `mockStaleIndexes`).
 const INDEXES = 'Remove old indexes…';
-const databases = (page: Page) => page.getByRole('list', { name: "Hollow's databases" });
-// Hollow's databases sit in Advanced's closed Diagnostics group (Settings PR 3).
+const databases = (page: Page) => page.getByRole('list', { name: "Burrow's databases" });
+// Burrow's databases sit in Advanced's closed Diagnostics group (Settings PR 3).
 const openAdvanced = (page: Page) => openAdvancedGroup(page, 'diagnostics');
 
-test('Hollow’s databases: Measure lists the four kinds with owners, Check integrity counts rows and changes nothing', async ({ page }) => {
+test('Burrow’s databases: Measure lists the four kinds with owners, Check integrity counts rows and changes nothing', async ({ page }) => {
   await openDiskSpace(page);
   await openAdvanced(page);
-  await expect(page.getByRole('heading', { name: "Hollow's databases" })).toBeVisible();
+  await expect(page.getByRole('heading', { name: "Burrow's databases" })).toBeVisible();
   await page.getByRole('button', { name: 'Measure', exact: true }).click();
   const list = databases(page);
   await expect(list).toContainText('Conversations · this vault · 439 MB');
   await expect(list).toContainText("Conversations · Second-brain: another vault's conversations · kept");
   await expect(list).toContainText('Search index · this vault · 86 MB + 16 MB WAL · version 2');
   await expect(list).toContainText("Meaning-search index · Second-brain: another vault's");
-  await expect(list).toContainText('Companion ledger · Hollow');
+  await expect(list).toContainText('Companion ledger · Burrow');
   // Measuring runs no check and no counts.
   await expect(list).not.toContainText('Integrity');
   // No delete button here: the last line points to Disk space.
@@ -217,7 +217,7 @@ test('Disk space: Remove old indexes… lists other vaults’ indexes, Cancel re
   await button.click();
   const dialog = page.getByRole('dialog', { name: 'Remove 3 old indexes?' });
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('Removes 3 indexes of other vaults from /Users/mock/Library/Application Support/Hollow, 270 MB in all.');
+  await expect(dialog).toContainText('Removes 3 indexes of other vaults from /Users/mock/Library/Application Support/Burrow, 270 MB in all.');
   await expect(dialog).toContainText('• Second-brain-20f08a1b2c3d4e5f.db (Second-brain, search index, last changed 2026-09-30) · 120 MB');
   await expect(dialog).toContainText('• Second-brain-20f08a1b2c3d4e5f.db (Second-brain, meaning-search index, last changed 2026-09-30) · 90 MB');
   await expect(dialog).toContainText("(Second-brain, conversations): another vault's conversations: never removed");
@@ -234,9 +234,9 @@ test('Disk space: Remove old indexes… lists other vaults’ indexes, Cancel re
   await page.getByRole('dialog', { name: 'Remove 3 old indexes?' }).getByRole('button', { name: 'Remove', exact: true }).click();
   await expect(page.getByText('Removed 3 old indexes, 270 MB.', { exact: true })).toBeVisible();
   expect(await cleanups(page)).toEqual([{ command: 'remove_stale_indexes', expectedHash: 'mock-indexes-3' }]);
-  // Measured again, and Hollow's databases no longer lists them.
+  // Measured again, and Burrow's databases no longer lists them.
   await expect.poll(() => calls(page, 'disk_guard')).toBeGreaterThan(measuredBefore);
-  // Hollow's databases, including Measure, sit in the closed Diagnostics group.
+  // Burrow's databases, including Measure, sit in the closed Diagnostics group.
   await openAdvanced(page);
   await page.getByRole('button', { name: 'Measure', exact: true }).click();
   await expect(databases(page)).not.toContainText('Vault-3a14c0ffee123456');

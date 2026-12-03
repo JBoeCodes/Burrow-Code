@@ -389,7 +389,7 @@ pub(crate) fn resolve_team(config: &Config, requested: Option<&str>) -> Result<S
 
 /// [`resolve_team`] with the team routing rule (`linear::team_for`, T1):
 /// on Linear a named team must be AI or HOL (LP, PRO and the rest are
-/// refused before any request), and with none named, Hollow-only work goes
+/// refused before any request), and with none named, Burrow-only work goes
 /// to the personal team, tracked work to the shared one.
 pub(crate) fn resolve_routed(
     config: &Config,
@@ -410,8 +410,8 @@ pub(crate) fn resolve_routed(
     let want = match (named, work) {
         (Some(want), _) => want,
         (None, Work::Tracked) => return Ok(shared),
-        (None, Work::HollowOnly) if config.tracker.personal_team_id.is_some() => PERSONAL_TEAM_KEY,
-        (None, Work::HollowOnly) => return Err("Hollow-only work (a commitment, agent or hollow-lesson label) goes to team Personal, which isn't set up here; name teamKey AI to file it in the shared team. Nothing was sent.".into()),
+        (None, Work::BurrowOnly) if config.tracker.personal_team_id.is_some() => PERSONAL_TEAM_KEY,
+        (None, Work::BurrowOnly) => return Err("Burrow-only work (a commitment, agent or burrow-lesson label) goes to team Personal, which isn't set up here; name teamKey AI to file it in the shared team. Nothing was sent.".into()),
     };
     let named = |id: &Option<String>, key: &Option<String>| {
         id.as_deref() == Some(want) || key.as_deref().is_some_and(|k| k.eq_ignore_ascii_case(want))
@@ -434,7 +434,7 @@ pub(crate) fn resolve_routed(
             return Ok(personal.to_string());
         }
     }
-    Err("Hollow works only with its shared team and, when set up, its personal team (Personal). Nothing was sent.".into())
+    Err("Burrow works only with its shared team and, when set up, its personal team (Personal). Nothing was sent.".into())
 }
 
 /// The team a mirrored issue (by id or key) or project belongs to, for
@@ -723,7 +723,7 @@ pub(crate) async fn history_with(
         .issue
         .as_ref()
         .filter(|i| state.has_team(&i.team_id))
-        .ok_or("Only an issue of the team Hollow syncs has a history here.")?;
+        .ok_or("Only an issue of the team Burrow syncs has a history here.")?;
     if record.remote_missing {
         return Err("The tracker no longer has this issue.".into());
     }
@@ -789,8 +789,8 @@ pub(super) fn edit_local_in_lease(
     edit: TrackerEdit,
     local: &Values,
 ) -> Result<TrackerWriteOutcome, String> {
-    if state.stored_in_hollow {
-        return Err(STORED_IN_HOLLOW.into());
+    if state.stored_in_burrow {
+        return Err(STORED_IN_BURROW.into());
     }
     restore_staged(root, state)?;
     let mut record = state
@@ -1093,7 +1093,7 @@ async fn create_unaudited(
                 state.creates.get_mut(agent_key).unwrap().error = Some(error.to_string());
                 save(root, &state)?;
                 request_soon();
-                return Ok(TrackerWriteOutcome { id: None, key: None, path: None, queued: true, note: "The create's outcome is unconfirmed. Hollow will check the tracker before retrying.".into() });
+                return Ok(TrackerWriteOutcome { id: None, key: None, path: None, queued: true, note: "The create's outcome is unconfirmed. Burrow will check the tracker before retrying.".into() });
             }
         }
     }
@@ -1516,7 +1516,7 @@ pub(super) fn finish_track_in(
     if let Some(record) = state.records.get(&made.id) {
         if record.path != path {
             return Err(format!(
-                "This project is already mirrored at {}; Hollow left {path} alone.",
+                "This project is already mirrored at {}; Burrow left {path} alone.",
                 record.path
             ));
         }
@@ -1589,7 +1589,7 @@ pub(super) fn finish_track_ins(root: &Path, state: &mut Ledger) -> Result<(), St
     Ok(())
 }
 
-/// Longest comment Hollow posts, in UTF-8 bytes (the adapter's own limit).
+/// Longest comment Burrow posts, in UTF-8 bytes (the adapter's own limit).
 pub(crate) const COMMENT_MAX: usize = 2_000;
 
 pub(crate) async fn comment(
@@ -1680,7 +1680,7 @@ async fn comment_unaudited(
         .issue
         .as_ref()
         .filter(|i| i.team_id == state.scope)
-        .ok_or("Only an issue of the team Hollow syncs can take a comment.")?;
+        .ok_or("Only an issue of the team Burrow syncs can take a comment.")?;
     if record.kind != "task" || record.state != "active" || record.remote_missing {
         return Err("Only an available tracker issue can take a comment.".into());
     }
@@ -1755,13 +1755,13 @@ async fn comment_unaudited(
         key: Some(key),
         path: Some(record.path.clone()),
         queued: false,
-        // Attempted with no receipt and no error: Hollow stopped while
+        // Attempted with no receipt and no error: Burrow stopped while
         // sending. It may have posted; it is never sent again.
         note: entry.error.clone().unwrap_or_else(|| {
             if entry.comment_id.is_some() {
                 "Comment posted.".into()
             } else {
-                "The comment is unconfirmed: Hollow stopped while sending it. It will not be resent; check the tracker before writing it again.".into()
+                "The comment is unconfirmed: Burrow stopped while sending it. It will not be resent; check the tracker before writing it again.".into()
             }
         }),
     })

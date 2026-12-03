@@ -211,7 +211,7 @@ interface ConversationTarget {
   title: string | null;
   /** The title shown, which Rename… starts from. */
   shown: string;
-  /** Its workspace (Quick chats included), or null for a Hollow folder chat. */
+  /** Its workspace (Quick chats included), or null for a Burrow folder chat. */
   workspaceId: string | null;
   archived?: boolean;
   /** How this home opens it, and why it can't right now. */

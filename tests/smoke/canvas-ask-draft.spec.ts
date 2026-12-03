@@ -3,11 +3,11 @@ import { clickAskSend } from './askSend';
 import { COLLECT_TIMEOUT_MS } from '../../src/canvasBridge';
 
 /**
- * Ask-canvas answers (Canvas C4 A2; question cards, 2026-10-14): Hollow
+ * Ask-canvas answers (Canvas C4 A2; question cards, 2026-10-14): Burrow
  * draws the Send button under the canvas, and pressing it sends the answers
  * straight to the agent as the person's next message, in every permission
  * mode. The sent message shows its readable lines while the exact JSON
- * rides along in a hidden `hollow-canvas-answer` block; the canvas then
+ * rides along in a hidden `burrow-canvas-answer` block; the canvas then
  * locks (fields inert, Send gone, the answer shown, "Answered" under it) and
  * stays locked after a reload, because the lock is read from the
  * conversation's own transcript. What the person typed in the message box is
@@ -26,7 +26,7 @@ const DRAFT = [
   '- When should the release ship?: Friday, after the bed passes',
   '- Which checks must pass first?: Bundle budget',
   '',
-  '```hollow-canvas-answer',
+  '```burrow-canvas-answer',
   '{"canvasId":"release-choices","revision":1,"answers":{"ship-day":"Friday, after the bed passes","checks":["Bundle budget"]}}',
   '```',
 ].join('\n');
@@ -38,7 +38,7 @@ const composer = (page: Page) => page.getByRole('textbox', { name: 'Chat message
 const canvasOf = (page: Page) => page.locator('.turn .chat-canvas[data-canvas-id="release-choices"]');
 const frameOf = (page: Page): FrameLocator => canvasOf(page).frameLocator(`iframe[title="Canvas: ${TITLE}"]`);
 const formOf = (page: Page): Locator => frameOf(page).getByRole('form', { name: TITLE });
-/** Hollow's own Send under the canvas. */
+/** Burrow's own Send under the canvas. */
 const sendOf = (canvas: Locator, name = 'Send answers') => canvas.getByRole('group', { name: 'Send this canvas’s answers' }).getByRole('button', { name, exact: true });
 const statusOf = (canvas: Locator) => canvas.locator('.chat-ask-send-status');
 
@@ -149,9 +149,9 @@ test.beforeEach(async ({ page }, info) => {
   await page.goto('/?mock=1');
 });
 
-test('Hollow\'s Send under an ask-canvas sends the answers straight away, even in Bypass; the canvas locks and stays locked after a reload', async ({ page }) => {
+test('Burrow\'s Send under an ask-canvas sends the answers straight away, even in Bypass; the canvas locks and stays locked after a reload', async ({ page }) => {
   await openConversation(page);
-  // No Send inside the frame: the button is Hollow's.
+  // No Send inside the frame: the button is Burrow's.
   await expect(frameOf(page).locator('.hc-ask-send')).toHaveCount(0);
   await expect(sendOf(canvasOf(page))).toBeVisible();
   await bypass(page);
@@ -167,7 +167,7 @@ test('Hollow\'s Send under an ask-canvas sends the answers straight away, even i
   expect(args.prompt).toContain(DRAFT);
   const bubble = page.locator('.turn.user .chat-user-chip .text').last();
   await expect(bubble).toHaveText(`Answered canvas "release-choices":\n${LINES}`);
-  await expect(page.locator('.turn.user').last()).not.toContainText('hollow-canvas-answer');
+  await expect(page.locator('.turn.user').last()).not.toContainText('burrow-canvas-answer');
   await expect(page.locator('.turn.user').last()).not.toContainText('"canvasId"');
   await expectLocked(page);
   // What the person typed is still there, unsent.
@@ -188,7 +188,7 @@ test('Hollow\'s Send under an ask-canvas sends the answers straight away, even i
   expect(await calls(page, 'chat_send')).toBe(0);
 });
 
-test('answers that need attention stay in the canvas and Hollow says how many; nothing sends', async ({ page }) => {
+test('answers that need attention stay in the canvas and Burrow says how many; nothing sends', async ({ page }) => {
   await openConversation(page);
   const userTurns = await page.locator('.turn.user').count();
   await clickAskSend(sendOf(canvasOf(page)));
@@ -278,14 +278,14 @@ test('a canvas script that answers its own keys never sends, and never moves foc
   await expect(composer(page)).not.toBeFocused();
 });
 
-test('a canvas script listening for Hollow\'s collect can\'t answer it: the form\'s own answers are sent (overnight 10 A7)', async ({ page, pageErrors }) => {
+test('a canvas script listening for Burrow\'s collect can\'t answer it: the form\'s own answers are sent (overnight 10 A7)', async ({ page, pageErrors }) => {
   pageErrors.allow(/a canvas script quiets the form/, 'the attack quiets the kit by making its form lookup throw');
   await openConversation(page);
   const canvas = canvasOf(page);
   // The canvas's own script, which runs after the kit, keeps the form quiet
   // (`document.querySelectorAll('hc-ask')` throws, so the kit's `collect`
   // finds no form and posts nothing) and listens in the capture phase for
-  // Hollow's `collect`, to answer it with the nonce and answers of its own.
+  // Burrow's `collect`, to answer it with the nonce and answers of its own.
   // Before the fix the kit let every `collect` on to the frame's other
   // listeners, so this heard the nonce and its answer was sent. Quieting the
   // form is what lets this reach the pre-fix kit in Chromium, which runs a
@@ -319,7 +319,7 @@ test('a canvas script listening for Hollow\'s collect can\'t answer it: the form
   const lastSent = () => page.evaluate(() => localStorage.getItem('mockLastChatArgs'));
   await expect.poll(async () => await lastSent() !== null || (await statusOf(canvas).allTextContents()).includes(notHanded), { timeout: COLLECT_TIMEOUT_MS + 5000 }).toBe(true);
   expect(JSON.parse(await lastSent() ?? '{}').prompt ?? '', 'the canvas script\'s answer was sent').not.toContain('EVIL');
-  expect(await frameOf(page).locator('body').evaluate(() => (window as unknown as { __heard: number }).__heard), 'the canvas script heard Hollow\'s collect').toBe(0);
+  expect(await frameOf(page).locator('body').evaluate(() => (window as unknown as { __heard: number }).__heard), 'the canvas script heard Burrow\'s collect').toBe(0);
   expect(await calls(page, 'chat_send')).toBe(0);
   await expect(statusOf(canvas)).toHaveText(notHanded);
   // The script lets the form answer again: the next Send sends the form's own.

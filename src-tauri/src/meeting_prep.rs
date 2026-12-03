@@ -2,7 +2,7 @@
 //! each matched to the workspaces that could prepare for it, with what those
 //! already have. A read action for the Main agent; it changes nothing.
 //!
-//! - **Events** come from the Agenda's own read (`agenda::events_with`, never kept: Hollow's
+//! - **Events** come from the Agenda's own read (`agenda::events_with`, never kept: Burrow's
 //!   Microsoft 365 sign-in, read-only `calendarView`). Not signed in is a
 //!   state, said in `calendar`, not an error. Cancelled and all-day events
 //!   are left out.

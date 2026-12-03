@@ -3,7 +3,7 @@
 //! command is the person's Settings click; the COO reaches each through its
 //! own `settings.agents.*` action (the `agent_*` functions below, COO parity
 //! L13), which never returns the token command. Every change and Test also answers only
-//! Hollow's main window (Q4 review), as PDF preview and canvas items do: a
+//! Burrow's main window (Q4 review), as PDF preview and canvas items do: a
 //! `md-preview-*` document window can call app commands.
 //! Q6's wake (`self_hosted_wake`) is the
 //! person's keystroke, send or Start now in a chat on the model, or the
@@ -11,7 +11,7 @@
 //! model spends money.
 //!
 //! Q10: Background jobs (`self_hosted_jobs`): which self-hosted model each
-//! kind of Hollow's own model call goes to, Run them now, and a held job's
+//! kind of Burrow's own model call goes to, Run them now, and a held job's
 //! Run as now, Try again and Discard. Every command that changes anything
 //! answers the main window only; the COO's actions ask on their cards.
 
@@ -21,10 +21,10 @@ use crate::self_hosted_registry::{
 };
 use crate::self_hosted_wake::{SelfHostedWake, SelfHostedWakeStatus};
 
-/// Refuses a call from any window but Hollow's main one.
+/// Refuses a call from any window but Burrow's main one.
 fn main_window(webview: &tauri::Webview) -> Result<(), String> {
     if webview.label() != "main" {
-        return Err("Change self-hosted models in Hollow's main window.".into());
+        return Err("Change self-hosted models in Burrow's main window.".into());
     }
     Ok(())
 }
@@ -89,7 +89,7 @@ pub async fn test_self_hosted_model(
 
 /// Wake a chat's self-hosted model (Q6): its forwarder, then its health
 /// path, waiting through a cold start; at most one wake per entry per
-/// 2 minutes, and a call while one runs shares it. Hollow's main window
+/// 2 minutes, and a call while one runs shares it. Burrow's main window
 /// only (Q6 review): a `md-preview-*` document window can call app commands.
 #[tauri::command]
 pub async fn wake_self_hosted_model(
@@ -97,7 +97,7 @@ pub async fn wake_self_hosted_model(
     id: String,
 ) -> Result<SelfHostedWake, String> {
     if webview.label() != "main" {
-        return Err("Start self-hosted models in Hollow's main window.".into());
+        return Err("Start self-hosted models in Burrow's main window.".into());
     }
     crate::self_hosted_wake::wake(id).await
 }
@@ -110,7 +110,7 @@ pub async fn self_hosted_wake_status(
     id: String,
 ) -> Result<Option<SelfHostedWakeStatus>, String> {
     if webview.label() != "main" {
-        return Err("Start self-hosted models in Hollow's main window.".into());
+        return Err("Start self-hosted models in Burrow's main window.".into());
     }
     Ok(crate::self_hosted_wake::status(&id))
 }
@@ -164,7 +164,7 @@ pub async fn run_self_hosted_job_as_now(
 
 /// Try again (Q10 review round 2): a job that gave up waits again, its
 /// attempts cleared. A drain of its model starts now (`started`), unless
-/// one already runs in this or another Hollow process (`underWay`); then
+/// one already runs in this or another Burrow process (`underWay`); then
 /// the next drain runs it (review round 4, R3), as when the drain lock
 /// can't be probed (neither). `entry` and `name`: the model it waits for
 /// now (Q10 follow-up).
@@ -200,7 +200,7 @@ pub async fn discard_self_hosted_job(
 // token command that turns up in a result (an error that quotes it) is
 // replaced. A token command goes IN only as the `tokenCommand` secret param.
 //
-// Errors an agent reads are Hollow's own words (L13 review): a model's
+// Errors an agent reads are Burrow's own words (L13 review): a model's
 // answer can echo the bearer token, a token command's stderr can quote its
 // secret arguments, and a malformed registry's serde text can quote any of
 // the file. So the registry's read errors, Test's and a wake's errors and
@@ -219,7 +219,7 @@ const HIDDEN: &str = registry::HIDDEN_TOKEN_COMMAND;
 const DETAILS_IN_SETTINGS: &str = "Settings, Models, Self-hosted models shows the details";
 
 /// What an agent reads for an unreadable or malformed registry file.
-pub(crate) const AGENT_REGISTRY_ERROR: &str = "The self-hosted models list can't be read or doesn't match this Hollow's format (self-hosted-registry). Every change is refused until it is fixed or moved aside; Settings, Models, Self-hosted models shows the details.";
+pub(crate) const AGENT_REGISTRY_ERROR: &str = "The self-hosted models list can't be read or doesn't match this Burrow's format (self-hosted-registry). Every change is refused until it is fixed or moved aside; Settings, Models, Self-hosted models shows the details.";
 
 /// Every text of a saved token command, for [`scrub`].
 fn token_texts(entries: &[SelfHostedEntry]) -> Vec<String> {
@@ -265,7 +265,7 @@ pub(crate) fn agent_error(error: &str, secrets: &[String]) -> String {
 /// A result as the COO sees it: serialized, then scrubbed of token commands.
 fn clean<T: Serialize>(result: Result<T, String>, secrets: &[String]) -> Result<Value, String> {
     let value = serde_json::to_value(result.map_err(|e| agent_error(&e, secrets))?)
-        .map_err(|_| "Hollow couldn't encode the result.".to_string())?;
+        .map_err(|_| "Burrow couldn't encode the result.".to_string())?;
     Ok(scrub(value, secrets))
 }
 
@@ -285,7 +285,7 @@ pub(crate) fn mask_models(mut models: SelfHostedModels) -> Result<Value, String>
         *why = registry::hide_token_commands(why, &secrets);
     }
     let mut value = serde_json::to_value(&models)
-        .map_err(|_| "Hollow couldn't encode the result.".to_string())?;
+        .map_err(|_| "Burrow couldn't encode the result.".to_string())?;
     let mask = |entry: &mut Value| {
         let set = entry
             .pointer("/auth/kind")
@@ -321,7 +321,7 @@ pub(crate) fn agent_test_result(mut test: SelfHostedTest) -> SelfHostedTest {
     }
     let ok = |s: u16| (200..300).contains(&s);
     test.error = Some(match (test.health_status, test.status) {
-        (None, _) => format!("Hollow couldn't reach the model (self-hosted-health): its forwarder, its token command or the health check failed. {DETAILS_IN_SETTINGS} (Test)."),
+        (None, _) => format!("Burrow couldn't reach the model (self-hosted-health): its forwarder, its token command or the health check failed. {DETAILS_IN_SETTINGS} (Test)."),
         (Some(h), _) if !ok(h) => format!("The health check answered {h} (self-hosted-health). {DETAILS_IN_SETTINGS} (Test)."),
         (Some(_), Some(s)) if !ok(s) => format!("The model answered {s} to the 1-token request (self-hosted-request). {DETAILS_IN_SETTINGS} (Test)."),
         (Some(_), _) => format!("The 1-token request didn't finish (self-hosted-request): the model stopped, was switched off or didn't answer in time. {DETAILS_IN_SETTINGS} (Test)."),
@@ -618,7 +618,7 @@ pub(crate) fn save_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String> {
     };
     let edit = a.0.get("edit").and_then(Value::as_bool).unwrap_or(false);
     Ok(Some(
-        Card::new("Hollow app tools: save a self-hosted model")
+        Card::new("Burrow app tools: save a self-hosted model")
             .line(format!(
                 "{} the self-hosted model {} ({}).",
                 if edit { "Replace" } else { "Add" },
@@ -633,7 +633,7 @@ pub(crate) fn save_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String> {
 pub(crate) fn remove_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String> {
     let (label, _) = entry_label(&arg(a, "id"));
     Ok(Some(
-        Card::new("Hollow app tools: remove a self-hosted model").line(format!(
+        Card::new("Burrow app tools: remove a self-hosted model").line(format!(
             "Remove {label} and stop its forwarder. Chats and background jobs set to it stop working."
         )),
     ))
@@ -649,13 +649,13 @@ pub(crate) fn set_job_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String> {
         _ => format!("Send {kind} calls back to where they run today (As now)."),
     };
     Ok(Some(
-        Card::new("Hollow app tools: route background model calls").line(line),
+        Card::new("Burrow app tools: route background model calls").line(line),
     ))
 }
 
 pub(crate) fn run_as_now_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String> {
     Ok(Some(
-        Card::new("Hollow app tools: run a held job as now").line(format!(
+        Card::new("Burrow app tools: run a held job as now").line(format!(
             "Send held job {} to where its kind runs today, which may be a hosted model. Private data in it goes there.",
             arg(a, "id")
         )),
@@ -664,7 +664,7 @@ pub(crate) fn run_as_now_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String
 
 pub(crate) fn discard_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String> {
     Ok(Some(
-        Card::new("Hollow app tools: discard a background job").line(format!(
+        Card::new("Burrow app tools: discard a background job").line(format!(
             "Drop queued job {} without running it. It cannot be brought back.",
             arg(a, "id")
         )),
@@ -674,7 +674,7 @@ pub(crate) fn discard_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String> {
 pub(crate) fn test_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String> {
     let (label, address) = entry_label(&arg(a, "id"));
     Ok(Some(
-        Card::new("Hollow app tools: test a self-hosted model")
+        Card::new("Burrow app tools: test a self-hosted model")
             .line(format!(
                 "Wake {label} and send it a 1-token request. A cold GPU can take minutes and costs money while it is up."
             ))
@@ -685,7 +685,7 @@ pub(crate) fn test_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String> {
 pub(crate) fn wake_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String> {
     let (label, address) = entry_label(&arg(a, "id"));
     Ok(Some(
-        Card::new("Hollow app tools: wake a self-hosted model")
+        Card::new("Burrow app tools: wake a self-hosted model")
             .line(format!(
                 "Start {label} and wait through a cold start. Its GPU costs money while it is up."
             ))
@@ -696,7 +696,7 @@ pub(crate) fn wake_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String> {
 pub(crate) fn run_now_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String> {
     let (label, address) = entry_label(&arg(a, "entry"));
     Ok(Some(
-        Card::new("Hollow app tools: run background jobs now")
+        Card::new("Burrow app tools: run background jobs now")
             .line(format!(
                 "Wake {label} and run every job waiting for it. Costs GPU time and sends the jobs' private data (recordings, chats, vault text) to it."
             ))
@@ -708,7 +708,7 @@ pub(crate) fn retry_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String> {
     let id = arg(a, "id");
     let (label, address) = entry_label(&job_entry(&id));
     Ok(Some(
-        Card::new("Hollow app tools: retry a background job")
+        Card::new("Burrow app tools: retry a background job")
             .line(format!(
                 "Run job {id} again on {label}, waking it. Costs GPU time and sends the job's private data to it."
             ))

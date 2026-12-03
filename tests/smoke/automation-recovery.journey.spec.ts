@@ -2,7 +2,7 @@
  * Automation recovery (plan completion L2, 2026-10-13; review V03 and UI/UX
  * journey 4 "Delegate safely"): from a failed automation, using visible
  * controls only, read what the run did (changed files, results, checks,
- * known cost, recorded outside effects, what Hollow can't see), recover in
+ * known cost, recorded outside effects, what Burrow can't see), recover in
  * the failing run's context, and retry without repeating completed outside
  * actions. Then the one explanation of scheduled automations, the heartbeat,
  * Main agent check-ins and window jobs. Tonight was cut overnight 11-08 S4.
@@ -52,7 +52,7 @@ test('click-only: a failed run says what it did; a sign-in error never reads as 
   await expect(outcome).toContainText('Checks failed');
   await expect(outcome).toContainText('$0.18');
   // A receipt from before outside effects were recorded is unknown, not none.
-  await expect(outcome).toContainText('from before Hollow recorded what runs do beyond their files');
+  await expect(outcome).toContainText('from before Burrow recorded what runs do beyond their files');
   await expect(outcome).toContainText('Not recorded for this run.');
   await expect(outcome.getByRole('button', { name: 'Run again without repeating' })).toHaveCount(0);
   await noHorizontalScroll(page);
@@ -71,11 +71,11 @@ test('click-only: outside actions are listed and the guarded retry carries the f
   await expect(effects).toContainText('Notion · create page “Morning brief 2026-07-07”');
   await expect(effects.locator('[data-outcome="done"]')).toContainText('won’t repeat');
   await expect(effects.locator('[data-outcome="uncertain"]')).toContainText('may have happened');
-  await expect(outcome.getByRole('list', { name: 'Calls Hollow can’t see into' })).toContainText('2 shell commands');
+  await expect(outcome.getByRole('list', { name: 'Calls Burrow can’t see into' })).toContainText('2 shell commands');
   await expect(outcome).toContainText('can’t see what 2 calls did');
 
   const retry = outcome.getByRole('group', { name: 'Running it again' });
-  await expect(retry).toContainText('Hollow refuses the identical call for the one it runs itself');
+  await expect(retry).toContainText('Burrow refuses the identical call for the one it runs itself');
   await expect(retry).toContainText('check the other one before running again');
   await retry.getByRole('button', { name: 'Run again without repeating' }).click();
   await expect.poll(() => lastRun(page)).toEqual({ slug: 'morning-brief', retryOf: 'run-workflow-1' });

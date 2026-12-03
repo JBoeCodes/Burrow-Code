@@ -59,7 +59,7 @@ describe('subagent words', () => {
   });
   it('never leaks raw commands or unknown tool payloads into activity labels', () => {
     expect(activityWords({ name: 'Bash', target: 'workspaces; for f in local-secret; do cat "$f"; done' })).toBe('Working in the terminal');
-    expect(activityWords({ name: 'functions.exec_command', target: 'hollow-slot --remote npm run gate' })).toBe('Running the checks');
+    expect(activityWords({ name: 'functions.exec_command', target: 'burrow-slot --remote npm run gate' })).toBe('Running the checks');
     expect(activityWords({ name: 'Bash', target: 'cat > private.txt' })).toBe('Working in the terminal');
     expect(activityWords({ name: 'Bash', target: 'npm test && git push' })).toBe('Working in the terminal');
     expect(activityWords({ name: 'Bash', target: 'cargo fmt' })).toBe('Formatting the code');
@@ -229,14 +229,14 @@ describe('subagent words', () => {
 
   it('reads start_session and send_to_session calls, with the key from the result', () => {
     expect(firstWords('Review   the company\nplan for gaps in pricing and the overview', 5)).toBe('Review the company plan for…');
-    expect(subagentCall('mcp__hollow_app__start_session', { workspace: 'w', prompt: 'Review the pricing page' }, '{"sessionKey":"s-20261110-a","queuePosition":0}'))
+    expect(subagentCall('mcp__burrow_app__start_session', { workspace: 'w', prompt: 'Review the pricing page' }, '{"sessionKey":"s-20261110-a","queuePosition":0}'))
       .toEqual({ kind: 'start', label: 'Started a subagent: Review the pricing page', sessionKey: 's-20261110-a' });
-    expect(subagentCall('mcp__hollow_app__start_session', { prompt: 'x' }, null)?.sessionKey).toBeNull();
-    expect(subagentCall('mcp__hollow_app__run_action', { id: 'sessions.start', args: { prompt: 'Audit the docs' } }, '{"sessionKey":"s-2"}'))
+    expect(subagentCall('mcp__burrow_app__start_session', { prompt: 'x' }, null)?.sessionKey).toBeNull();
+    expect(subagentCall('mcp__burrow_app__run_action', { id: 'sessions.start', args: { prompt: 'Audit the docs' } }, '{"sessionKey":"s-2"}'))
       .toEqual({ kind: 'start', label: 'Started a subagent: Audit the docs', sessionKey: 's-2' });
-    expect(subagentCall('mcp__hollow_app__send_to_session', { session: 's-3', prompt: 'Also check the footer' }, 'Error: busy'))
+    expect(subagentCall('mcp__burrow_app__send_to_session', { session: 's-3', prompt: 'Also check the footer' }, 'Error: busy'))
       .toEqual({ kind: 'message', label: 'Messaged a subagent: Also check the footer', sessionKey: 's-3' });
-    expect(subagentCall('mcp__hollow_app__run_action', { id: 'tasks.create' }, null)).toBeNull();
+    expect(subagentCall('mcp__burrow_app__run_action', { id: 'tasks.create' }, null)).toBeNull();
     expect(subagentCall('mcp__other__start_session', {}, null)).toBeNull();
     expect(subagentCall('Agent', { description: 'x' }, null)).toBeNull();
   });

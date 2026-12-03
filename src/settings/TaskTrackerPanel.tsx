@@ -1,5 +1,5 @@
 // Settings, Sources, Task tracker (overhaul A14, board S2). The tracker
-// Hollow mirrors projects and tasks from: provider, the one allowed team,
+// Burrow mirrors projects and tasks from: provider, the one allowed team,
 // the API key's state (saved, pasted or copied from Keychain; it never
 // comes back to the window), last and next sync, the last error, requests
 // left this hour, edits waiting to send, Sync now and the pull interval.
@@ -82,14 +82,14 @@ export function TaskTrackerPanel(props: { onStatus?: (status: TrackerStatus) => 
   });
   const useTeam = () => void act(() => {
     const team = allowed();
-    if (!team) throw new Error('Hollow has no team it may use for this tracker.');
+    if (!team) throw new Error('Burrow has no team it may use for this tracker.');
     return setTrackerSettings({ teamId: team.id, teamKey: team.key });
   });
   // "Add Personal": the one personal team Settings offers, saved with its fixed id and key.
   const personal = () => (s()?.provider ? PERSONAL_TEAMS[s()!.provider!] : undefined);
   const addPersonalTeam = () => void act(() => {
     const team = personal();
-    if (!team) throw new Error('Hollow has no personal team for this tracker.');
+    if (!team) throw new Error('Burrow has no personal team for this tracker.');
     return setTrackerSettings({ personalTeamId: team.id, personalTeamKey: team.key });
   }, 'Personal added. Its items appear in Tasks after the next sync.');
   const saveKey = () => void act(async () => {
@@ -98,7 +98,7 @@ export function TaskTrackerPanel(props: { onStatus?: (status: TrackerStatus) => 
     const next = await setTrackerKey(key);
     setPasted('');
     return next;
-  }, 'Key saved in Hollow’s Keychain bundle.');
+  }, 'Key saved in Burrow’s Keychain bundle.');
   const keychain = () => void act(() => copyKeychainTrackerKey(), 'Key copied from Keychain.');
   const removeKey = () => void (async () => {
     if (!await showConfirm({
@@ -119,14 +119,14 @@ export function TaskTrackerPanel(props: { onStatus?: (status: TrackerStatus) => 
     return trackerStatus();
   });
   const setInterval_ = (minutes: string) => void act(() => setTrackerSettings({ pollSeconds: Number(minutes) * 60 }));
-  // A18: the Friday status (notes in Hollow) and its optional tracker copy.
+  // A18: the Friday status (notes in Burrow) and its optional tracker copy.
   const setFriday = (on: boolean) => void act(() => setTrackerSettings({ fridayStatus: on }));
   const setPostStatus = (on: boolean) => void act(() => setTrackerSettings({ postStatusUpdates: on }));
 
   const keyWords = () => {
     switch (s()?.key) {
-      case 'saved': return 'Saved in Hollow’s Keychain bundle.';
-      case 'unreadable': return 'Hollow can’t read its saved credentials. Allow Keychain access, or save the key again.';
+      case 'saved': return 'Saved in Burrow’s Keychain bundle.';
+      case 'unreadable': return 'Burrow can’t read its saved credentials. Allow Keychain access, or save the key again.';
       default: return 'No key saved.';
     }
   };
@@ -156,7 +156,7 @@ export function TaskTrackerPanel(props: { onStatus?: (status: TrackerStatus) => 
                       <code class="task-tracker-value" aria-labelledby="task-tracker-link-k">{setup().value}</code>
                       <Button size="sm" variant="secondary" onClick={() => void copyLink()} title="Copies the link to paste into Linear">Copy</Button>
                     </div>
-                    <p class="settings-row-v task-tracker-sub">In Linear, open Settings, then the coding tools, add a Custom link and paste this as its URL. Clicking it on an issue opens Hollow on that issue’s project chat (or the COO) with a draft ready. Nothing is sent until you press Send.</p>
+                    <p class="settings-row-v task-tracker-sub">In Linear, open Settings, then the coding tools, add a Custom link and paste this as its URL. Clicking it on an issue opens Burrow on that issue’s project chat (or the COO) with a draft ready. Nothing is sent until you press Send.</p>
                   </details>
                 )}
               </Show>
@@ -181,7 +181,7 @@ export function TaskTrackerPanel(props: { onStatus?: (status: TrackerStatus) => 
                     {label => <span class="task-tracker-value" data-personal-team={st().personalTeamKey}>{label()}</span>}
                   </Show>
                 </div>
-                <MoreFold><p class="settings-row-v task-tracker-sub">The shared team ({st().teamKey ?? 'ENG'}) is real project work, and your team sees it. Your own team is for items that only involve you and Hollow. Not shared with the team. Hollow reads and writes these teams only; nothing from another team reaches your vault.</p></MoreFold>
+                <MoreFold><p class="settings-row-v task-tracker-sub">The shared team ({st().teamKey ?? 'ENG'}) is real project work, and your team sees it. Your own team is for items that only involve you and Burrow. Not shared with the team. Burrow reads and writes these teams only; nothing from another team reaches your vault.</p></MoreFold>
                 <div class="task-tracker-field">
                   <span class="task-tracker-label">API key</span>
                   <span class="task-tracker-value" data-key={st().key}>{keyWords()}</span>
@@ -200,7 +200,7 @@ export function TaskTrackerPanel(props: { onStatus?: (status: TrackerStatus) => 
                 </div>
                 <details class="settings-fold task-tracker-sync-fold" open={st().outbox > 0}><summary>Sync details</summary><dl class="task-tracker-sync" aria-label="Sync">
                   <div><dt>Last sync</dt><dd>{syncWhen(st().lastSync, now())}</dd></div>
-                  <div><dt>Next sync</dt><dd>{st().state === 'ready' || st().state === 'error' ? syncWhen(st().nextSync, now(), 'when Hollow next checks') : 'after setup'}</dd></div>
+                  <div><dt>Next sync</dt><dd>{st().state === 'ready' || st().state === 'error' ? syncWhen(st().nextSync, now(), 'when Burrow next checks') : 'after setup'}</dd></div>
                   <div><dt>Requests left</dt><dd>{requestsLeft(st()) ?? 'not reported yet'}</dd></div>
                   <Show when={st().outbox > 0}>
                     <div><dt>Waiting to send</dt><dd>{st().outbox} edit{st().outbox === 1 ? '' : 's'}</dd></div>
@@ -229,11 +229,11 @@ export function TaskTrackerPanel(props: { onStatus?: (status: TrackerStatus) => 
                     <Switch checked={st().postStatusUpdates} disabled={busy()} label={`Also post it to ${st().displayName ?? 'the tracker'} as a project update`} onChange={setPostStatus} />
                     <span class="task-tracker-value">Also post it to {st().displayName ?? 'the tracker'} as a project update</span>
                   </div>
-                  <MoreFold><p class="settings-row-v task-tracker-sub">The status goes into Hollow first: each project’s outputs/status, the COO’s digest and a notification. The copy is optional, team {st().teamKey ?? 'ENG'} only. A project’s Write status now writes one at any time.</p></MoreFold>
+                  <MoreFold><p class="settings-row-v task-tracker-sub">The status goes into Burrow first: each project’s outputs/status, the COO’s digest and a notification. The copy is optional, team {st().teamKey ?? 'ENG'} only. A project’s Write status now writes one at any time.</p></MoreFold>
                 </details>
               </Show>
               <Show when={st().restartNeeded}>
-                <p class="settings-row-warn">Saved. The new tracker settings apply after Hollow restarts.</p>
+                <p class="settings-row-warn">Saved. The new tracker settings apply after Burrow restarts.</p>
               </Show>
               <Show when={st().problems.length}>
                 <ul class="settings-row-warn task-tracker-problems" aria-label="Ignored settings">

@@ -8,7 +8,7 @@
 import type { TrackerViewRow } from './generated/ipc';
 import { isTeamKey } from './trackerSettings';
 
-/** Team keys shown as choices, in the order given (shared first); keys Hollow doesn't accept are dropped. */
+/** Team keys shown as choices, in the order given (shared first); keys Burrow doesn't accept are dropped. */
 export function teamChoices(teamKeys: readonly string[] | null | undefined): string[] {
   return [...new Set((teamKeys ?? []).filter(isTeamKey))];
 }

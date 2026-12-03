@@ -30,7 +30,7 @@
 //! there (or on a model error) keeps what it wrote and the old entries it
 //! didn't reach, and the next refresh goes on from there.
 //!
-//! **The index.** `FolderAbstracts/<vault stem>.json` in Hollow's support
+//! **The index.** `FolderAbstracts/<vault stem>.json` in Burrow's support
 //! folder (beside `EmbedIndex/`), never in a layer's own files: delete it
 //! and the next refresh rebuilds it. Entries by root id, then by the path
 //! inside the root (`""` for the root itself).
@@ -148,7 +148,7 @@ fn index_root() -> Option<PathBuf> {
 #[cfg(test)]
 fn index_root() -> Option<PathBuf> {
     Some(crate::test_temp::process_dir(
-        "hollow-test-folder-abstracts-",
+        "burrow-test-folder-abstracts-",
     ))
 }
 
@@ -558,7 +558,7 @@ pub(crate) async fn refresh_now(
         }
     }
     let _release = Release;
-    let path = index_path(&vault).ok_or("Hollow's support folder isn't available.")?;
+    let path = index_path(&vault).ok_or("Burrow's support folder isn't available.")?;
     let only = only.map(|o| o.trim().to_string()).filter(|o| !o.is_empty());
     let (path_c, only_c) = (path.clone(), only.clone());
     let (mut index, planned) = crate::shared_mcp::blocking(move || {

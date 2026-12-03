@@ -143,8 +143,8 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByRole('region', { name: FALLBACK, exact: true }).locator('iframe').scrollIntoViewIfNeeded();
     await expect(fallback.getByText('Install waits for the bed.')).toBeVisible();
     await expect(fallback.locator('[data-hc-ready]')).toHaveCount(0);
-    expect(await fallback.locator('main').evaluate(() => typeof (window as unknown as { HollowKit?: unknown }).HollowKit)).toBe('undefined');
-    for (const text of ['Lane B: 30', 'Mon: 12, 8', 'Rust | 2,077 | 12', 'Second panel text.', 'const name = "Hollow";']) {
+    expect(await fallback.locator('main').evaluate(() => typeof (window as unknown as { BurrowKit?: unknown }).BurrowKit)).toBe('undefined');
+    for (const text of ['Lane B: 30', 'Mon: 12, 8', 'Rust | 2,077 | 12', 'Second panel text.', 'const name = "Burrow";']) {
       await expect(fallback.getByText(text)).toBeVisible();
     }
     await expect.poll(() => fallback.locator('body').evaluate(b => getComputedStyle(b).color)).toBe(ink);

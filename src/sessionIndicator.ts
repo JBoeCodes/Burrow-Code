@@ -26,9 +26,9 @@ export const SESSION_STATE_WORDS: Record<LiveSessionState, string> = {
   paused: 'Paused',
 };
 
-/** What an interrupted conversation's mark says (P1-40): Hollow's quit cut
+/** What an interrupted conversation's mark says (P1-40): Burrow's quit cut
  *  its turn short; nothing failed, and Continue picks it up. */
-export const INTERRUPTED_HINT = 'Hollow quit before this turn finished. Open it and press Continue.';
+export const INTERRUPTED_HINT = 'Burrow quit before this turn finished. Open it and press Continue.';
 
 /** A conversation's state from the live evidence. Waiting beats failed
  *  beats interrupted beats running beats queued: a turn paused on a card is
@@ -171,10 +171,10 @@ export interface SessionStateIndex {
 /** The words recovery ends a cut-short turn with (`run_queue.rs`
  *  INTERRUPTED_RUNNING / INTERRUPTED_QUEUED), for a feed entry whose queue
  *  row has aged out. */
-const QUIT_ERROR = /^Hollow (stopped|quit) before /;
+const QUIT_ERROR = /^Burrow (stopped|quit) before /;
 
 /** Failed means the conversation's latest turn ended in an error, and
- *  interrupted that Hollow's quit cut it short (P1-40; same token, so
+ *  interrupted that Burrow's quit cut it short (P1-40; same token, so
  *  opening either marks it seen): its newest run-queue row says so, or its feed entry (the
  *  latest turn) carries an error and is no longer running. A feed entry
  *  names its queue row when it has one, and then the row decides: a row that
@@ -197,7 +197,7 @@ export function sessionStateIndex(ev: SessionEvidence): SessionStateIndex {
     if (!prev || row.id > prev.id) latest.set(key, { id: row.id, status: row.status });
   }
   const failures = new Map<string, string>();
-  // Of those, the ones Hollow's quit cut short (P1-40): interrupted, not failed.
+  // Of those, the ones Burrow's quit cut short (P1-40): interrupted, not failed.
   const quit = new Set<string>();
   for (const [key, row] of latest) {
     if (row.status === 'failed' || row.status === 'interrupted') failures.set(key, `q:${row.id}`);

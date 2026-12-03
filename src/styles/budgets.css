@@ -84,7 +84,7 @@
   list-style: none;
 }
 
-/* The caps Hollow keeps for you (P1-07), above your own budgets. */
+/* The caps Burrow keeps for you (P1-07), above your own budgets. */
 .budgets-list.budgets-fixed { margin-bottom: var(--sp-3); }
 .budgets-fixed-row { padding: var(--sp-4); background: var(--material-solid); border: 1px solid var(--material-edge); border-radius: var(--r-lg); box-shadow: var(--elev-edge); }
 .budgets-fixed-row .budgets-scope { flex: 1 1 16em; }

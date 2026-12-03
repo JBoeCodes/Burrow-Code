@@ -118,7 +118,7 @@ test('keyboard only: read a recording, its summary and its transcript', async ({
 });
 
 test('focus comes back to the row after an asynchronous dialog closes', async ({ page }) => {
-  // The resume confirm opens only after Hollow re-reads the interrupted chats.
+  // The resume confirm opens only after Burrow re-reads the interrupted chats.
   await page.goto('/?mock=1&demo=1&scenario=interrupted');
   await expect(page.locator('.home-project-row').first()).toBeVisible();
   // U3: the top bar's bell, then its See all needs you (the rail's Review

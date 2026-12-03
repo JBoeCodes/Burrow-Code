@@ -2,7 +2,7 @@
   "machineId": "m-8d21c4be90f17a3e",
   "slug": "mac-mini",
   "name": "Mac mini",
-  "app": "hollow",
+  "app": "burrow",
   "api": 1,
   "peerApi": 1,
   "version": "0.5.17",

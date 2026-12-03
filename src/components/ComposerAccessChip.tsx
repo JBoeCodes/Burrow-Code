@@ -9,7 +9,7 @@ import { ActionMenu } from './ActionMenu';
 import { Icon } from '../icons';
 import { accessChipName, accessMenuItems } from '../composerBar';
 import { permModeNote, permModeOptions, permModeUnavailable } from '../permModes';
-import { agentModeChips, agentModeDanger, agentModeDescriptions, agentModeLabels, agentModeOrder, hollowCardsLine, shownMode } from '../agentPermModes';
+import { agentModeChips, agentModeDanger, agentModeDescriptions, agentModeLabels, agentModeOrder, burrowCardsLine, shownMode } from '../agentPermModes';
 import {
   chatAgent, chatBusy, chatSessionLoading, chatPermissionMode, setChatPermissionModePersistent,
   confirmPermissionModeChange, currentAgentCapabilities, sameChatAsNow, type ChatPermissionMode,
@@ -38,7 +38,7 @@ export function ComposerAccessChip() {
     danger: agentModeDanger(chatAgent()),
     locked: locked(),
     note: permModeNote(labels()[mode()], agentModeDescriptions(chatAgent())[mode()], currentAgentCapabilities(), mode()),
-    footer: hollowCardsLine(chatAgent(), currentAgentCapabilities()?.ownedMcp),
+    footer: burrowCardsLine(chatAgent(), currentAgentCapabilities()?.ownedMcp),
     onPick: next => void pick(next),
   });
   return (

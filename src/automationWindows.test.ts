@@ -30,7 +30,7 @@ describe('automation windows editor model (overnight S10)', () => {
     expect(splitLabel('Quiet hours (no time here)')).toBe('Quiet hours (no time here)');
   });
 
-  it('strips only the hours part Hollow composes, never the person\'s own parentheses', () => {
+  it('strips only the hours part Burrow composes, never the person\'s own parentheses', () => {
     expect(splitLabel('Standup (9:30 with Bob)')).toBe('Standup (9:30 with Bob)');
     expect(splitLabel('Standup (9:30 with Bob) (weekdays 09:30–09:45)')).toBe('Standup (9:30 with Bob)');
     expect(splitLabel('Call (until 18:00–19:00 maybe)')).toBe('Call (until 18:00–19:00 maybe)');

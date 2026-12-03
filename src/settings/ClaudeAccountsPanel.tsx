@@ -4,7 +4,7 @@
  *
  * Only accounts added here are listed and routed. Each is a
  * token minted with `claude setup-token` while signed in as that account,
- * stored in Hollow's Keychain item; it goes in once and never comes back
+ * stored in Burrow's Keychain item; it goes in once and never comes back
  * over IPC. Routing (One account or Spread usage), each account's meters
  * and In rotation are in Usage, Limits since Settings PR 8; this list keeps
  * add, edit, remove and a link row there.
@@ -83,7 +83,7 @@ export function ClaudeAccountsPanel() {
   async function remove(a: ClaudeAccount) {
     const confirmed = await showConfirm({
       title: `Remove ${a.label}?`,
-      body: 'Hollow deletes its token from the Keychain and stops using the account. The token itself stays valid until you revoke it on claude.ai.',
+      body: 'Burrow deletes its token from the Keychain and stops using the account. The token itself stays valid until you revoke it on claude.ai.',
       confirmLabel: 'Remove account',
       danger: true,
     });
@@ -177,8 +177,8 @@ export function ClaudeAccountsPanel() {
                 </label>
                 <Show when={tokenProblem(token())}>{p => <span class="claude-acct-hint">{p()}</span>}</Show>
                 <p class="claude-acct-note">
-                  The token is stored in your macOS Keychain and never shown again. Hollow checks it with a
-                  one-token request, then uses it only for Claude runs Hollow starts.
+                  The token is stored in your macOS Keychain and never shown again. Burrow checks it with a
+                  one-token request, then uses it only for Claude runs Burrow starts.
                 </p>
                 <div class="claude-acct-actions">
                   <button

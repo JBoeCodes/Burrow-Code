@@ -49,7 +49,7 @@
   .update-error { color: var(--error); }
   .update-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-3); }
   .update-actions .btn { white-space: normal; height: auto; min-height: 32px; }
-  @container hollow-window (max-width: 53.75em) {
+  @container burrow-window (max-width: 53.75em) {
     .update-waiting-label { display: none; }
   }
 }

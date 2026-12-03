@@ -78,7 +78,7 @@ export function importMermaid(input: string): ImportFlow {
   if (!header) {
     const first = text.replace(/^\s*%%[^\n]*(?:\n|$)/gm, '').trim().split(/\s/)[0] || 'empty diagram';
     const kinds: Record<string, string> = { sequenceDiagram: 'sequence diagram', classDiagram: 'class diagram', stateDiagram: 'state diagram', 'stateDiagram-v2': 'state diagram', erDiagram: 'entity relationship diagram', gitGraph: 'Git graph', gantt: 'Gantt chart', pie: 'pie chart', journey: 'user journey', mindmap: 'mind map' };
-    return fail(kinds[first] ?? first, 'Hollow draws Mermaid flowcharts.');
+    return fail(kinds[first] ?? first, 'Burrow draws Mermaid flowcharts.');
   }
   if (header[2]) lines.unshift(header[2]);
   const orientation = header[1] ?? 'TD';
@@ -187,8 +187,8 @@ export function importMermaid(input: string): ImportFlow {
   const left = [...omitted].map(([name, n]) => `${n} ${name}${n === 1 ? '' : 's'}`);
   let note = `Drawn from Mermaid: ${shapes} shapes → ${parsed.nodes.length} nodes, ${parsed.edges.length} links.`;
   if (left.length) note += ` Left out: ${left.join(', ')}.`;
-  if (parsed.droppedNodes) note += ` ${parsed.droppedNodes} node${parsed.droppedNodes === 1 ? '' : 's'} not shown; Hollow draws at most 60.`;
-  if (parsed.droppedLinks + excessEdges) note += ` ${parsed.droppedLinks + excessEdges} link${parsed.droppedLinks + excessEdges === 1 ? '' : 's'} not shown; Hollow draws at most 120.`;
+  if (parsed.droppedNodes) note += ` ${parsed.droppedNodes} node${parsed.droppedNodes === 1 ? '' : 's'} not shown; Burrow draws at most 60.`;
+  if (parsed.droppedLinks + excessEdges) note += ` ${parsed.droppedLinks + excessEdges} link${parsed.droppedLinks + excessEdges === 1 ? '' : 's'} not shown; Burrow draws at most 120.`;
   if (/BT|RL/i.test(orientation)) note += ` Direction ${orientation.toUpperCase()} drawn ${direction === 'right' ? 'left-right' : 'top-down'}.`;
   return { ok: true, flow, direction, title, note, counts: { shapes, nodes: parsed.nodes.length, links: parsed.edges.length, droppedNodes: parsed.droppedNodes, droppedLinks: parsed.droppedLinks + excessEdges } };
 }

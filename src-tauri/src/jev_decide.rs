@@ -1,6 +1,6 @@
 //! Optional Jev decisions on suggestion cards: "is this proposal already
 //! here?" The agent (or extractor) still writes every suggestion; Jev only
-//! answers a typed choice per proposal, and Hollow's code branches on it.
+//! answers a typed choice per proposal, and Burrow's code branches on it.
 //!
 //! Local rules always run first and are unchanged: exact fingerprints and
 //! title slugs drop exact repeats. With **Settings, Context prioritizer,

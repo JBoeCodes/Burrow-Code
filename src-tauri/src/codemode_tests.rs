@@ -440,7 +440,7 @@ fn no_ambient_power_is_reachable() {
 
 #[test]
 fn a_script_cannot_start_a_nested_run() {
-    for name in ["codemode.run", "run_code", "mcp__hollow_app__run_code"] {
+    for name in ["codemode.run", "run_code", "mcp__burrow_app__run_code"] {
         let fake = Fake::default();
         let script = format!(
             "try {{ callTool({name:?}, {{ script: 'return 1' }}); return 'ran'; }} catch (e) {{ return e.message; }}"
@@ -713,7 +713,7 @@ fn a_write_action_in_a_read_only_run_is_refused_and_audited() {
     bed.finish();
 }
 
-/// With Hollow app tools switched off, an inner call is refused like a
+/// With Burrow app tools switched off, an inner call is refused like a
 /// direct one.
 #[test]
 fn the_switch_applies_to_inner_calls() {
@@ -918,7 +918,7 @@ fn a_declined_card_ends_the_run_and_a_retry_loop_asks_once() {
 }
 
 /// CM1c: `codemode.run` through `app_broker::dispatch` (what the shared HTTP
-/// endpoint, the app socket and `hollow serve` all call): the script runs
+/// endpoint, the app socket and `burrow serve` all call): the script runs
 /// as the caller, the outer call and each inner call are audited, a card is
 /// still shown for an Always-ask inner action in Bypass, a declined card
 /// stops the script, and the answer is the report.

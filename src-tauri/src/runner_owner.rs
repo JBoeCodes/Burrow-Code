@@ -1,19 +1,19 @@
 //! Owner-only runners (remote runners item 2, 2026-11-03). A remote runner
-//! belongs to one person. Hollow ships no host or account name: a runner
-//! exists only once this Mac names one in `~/.config/hollow/slot-remote`
+//! belongs to one person. Burrow ships no host or account name: a runner
+//! exists only once this Mac names one in `~/.config/burrow/slot-remote`
 //! (Settings, Devices, Remote runner, [`set_runner`]), and
 //! `scripts/check-no-host-names.test.mjs` keeps such names out of shipped
 //! code.
 //!
-//! The runner records its owner in `~/hollow-remote/owner.json` there
+//! The runner records its owner in `~/burrow-remote/owner.json` there
 //! ([`record_owner`]): the SHA256 fingerprint of the SSH key this Mac
-//! connects with, this Hollow's install id ([`install_id`]) and when. The
+//! connects with, this Burrow's install id ([`install_id`]) and when. The
 //! runner status check (`remote_status`) reads that record and the
 //! fingerprints of every key the runner account lets in
 //! (`~/.ssh/authorized_keys` and `authorized_keys2`), and [`judge`] turns
 //! them into warnings: a key that is neither the owner's nor this Mac's, an
-//! owner record another Hollow wrote, entries that aren't readable keys.
-//! `hollow-slot --remote` warns about extra keys from its capability line
+//! owner record another Burrow wrote, entries that aren't readable keys.
+//! `burrow-slot --remote` warns about extra keys from its capability line
 //! (`keys=`, `others=`, `owner=`; `build_slots::SLOT_TOOL`'s `r_prep`).
 //!
 //! Recording and naming the runner are the person's clicks in Settings
@@ -29,12 +29,12 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 /// The owner record's path under the runner account's home.
-pub(crate) const OWNER_FILE: &str = "hollow-remote/owner.json";
+pub(crate) const OWNER_FILE: &str = "burrow-remote/owner.json";
 /// How long recording the owner may take (ssh's own connect timeout is 10 s).
 const RECORD_TIMEOUT: Duration = Duration::from_secs(30);
 
-/// This Hollow's install id: 32 lowercase hex characters in app data
-/// `install-id`, made on first use. It names this Hollow in a runner's
+/// This Burrow's install id: 32 lowercase hex characters in app data
+/// `install-id`, made on first use. It names this Burrow in a runner's
 /// owner record; it is no secret and grants nothing.
 pub(crate) fn install_id() -> Result<String, String> {
     let path = crate::agent_settings::app_data_dir()?.join("install-id");
@@ -71,22 +71,22 @@ pub(crate) fn valid_fingerprint(fp: &str) -> bool {
     })
 }
 
-/// `~/.config/hollow/slot-remote` (`XDG_CONFIG_HOME` when set), the file
-/// `hollow-slot --remote` and remote sessions read their runner from.
+/// `~/.config/burrow/slot-remote` (`XDG_CONFIG_HOME` when set), the file
+/// `burrow-slot --remote` and remote sessions read their runner from.
 pub(crate) fn slot_remote_path() -> Option<PathBuf> {
     std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .or_else(|| dirs::home_dir().map(|h| h.join(".config")))
-        .map(|base| base.join("hollow").join("slot-remote"))
+        .map(|base| base.join("burrow").join("slot-remote"))
 }
 
 /// Name `host` as this Mac's runner (`None`: turn it off), writing
 /// `slot-remote`; returns the runner now in use. Turning off keeps the old
-/// host as a comment. Refused while `HOLLOW_SLOT_REMOTE` is set, which wins
+/// host as a comment. Refused while `BURROW_SLOT_REMOTE` is set, which wins
 /// over the file.
 pub(crate) fn set_runner(host: Option<&str>) -> Result<Option<String>, String> {
-    if std::env::var_os("HOLLOW_SLOT_REMOTE").is_some() {
-        return Err("HOLLOW_SLOT_REMOTE is set in Hollow's environment, and it wins over ~/.config/hollow/slot-remote. Unset it and restart Hollow to choose the runner here.".into());
+    if std::env::var_os("BURROW_SLOT_REMOTE").is_some() {
+        return Err("BURROW_SLOT_REMOTE is set in Burrow's environment, and it wins over ~/.config/burrow/slot-remote. Unset it and restart Burrow to choose the runner here.".into());
     }
     let path = slot_remote_path().ok_or("Couldn't find the home folder.")?;
     set_runner_at(&path, host, crate::remote_session::configured_runner())?;
@@ -105,7 +105,7 @@ pub(crate) fn set_runner_at(
     host: Option<&str>,
     was: Option<String>,
 ) -> Result<(), String> {
-    let header = "# Hollow's remote runner: the SSH host on the first line that isn't a comment\n# (Settings, Devices, Remote runner). off means none.\n";
+    let header = "# Burrow's remote runner: the SSH host on the first line that isn't a comment\n# (Settings, Devices, Remote runner). off means none.\n";
     let text = match host.map(str::trim) {
         Some(h)
             if crate::remote_session::valid_host(h) && !matches!(h, "off" | "local" | "none") =>
@@ -127,7 +127,7 @@ pub(crate) fn set_runner_at(
     crate::vault::atomic_write(path, text.as_bytes())
 }
 
-/// What this Hollow is to a runner: its install id (`None` when it can't
+/// What this Burrow is to a runner: its install id (`None` when it can't
 /// be read) and the fingerprints of every key this Mac may offer it.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct Mine {
@@ -136,7 +136,7 @@ pub(crate) struct Mine {
 }
 
 impl Mine {
-    /// This Hollow as `host` sees it, through `ssh -G` (`ssh` is the ssh
+    /// This Burrow as `host` sees it, through `ssh -G` (`ssh` is the ssh
     /// binary to ask; tests pass a stand-in).
     pub(crate) fn for_host(ssh: &str, host: &str) -> Mine {
         Mine {
@@ -323,7 +323,7 @@ fn remote_sh(script: &str) -> String {
 /// names the key that actually opens it.
 const AUTHORIZED_FPS_SH: &str = "kg=/usr/bin/ssh-keygen; [ -x \"$kg\" ] || kg=ssh-keygen; for f in \"$HOME/.ssh/authorized_keys\" \"$HOME/.ssh/authorized_keys2\"; do [ -f \"$f\" ] && \"$kg\" -l -E sha256 -f \"$f\" 2>/dev/null; done; exit 0";
 
-/// Record this Hollow as `host`'s owner: `~/hollow-remote/owner.json` there
+/// Record this Burrow as `host`'s owner: `~/burrow-remote/owner.json` there
 /// (0600, replaced whole), through `ssh` (a stand-in in tests). The key it
 /// names is the first one this Mac may offer that the runner account's
 /// authorized_keys holds (else the first one this Mac offers). The person's
@@ -354,13 +354,13 @@ pub(crate) fn record_owner(ssh: &str, host: &str) -> Result<OwnerRecord, String>
         install_id: install_id()?,
         key,
         at: chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
-        by: format!("Hollow {}", env!("CARGO_PKG_VERSION")),
+        by: format!("Burrow {}", env!("CARGO_PKG_VERSION")),
     };
     let body = serde_json::to_string(&record).map_err(|e| e.to_string())? + "\n";
     let dir = OWNER_FILE
         .rsplit_once('/')
         .map(|(d, _)| d)
-        .unwrap_or("hollow-remote");
+        .unwrap_or("burrow-remote");
     let write = format!(
         "umask 077; d=\"$HOME/{dir}\"; t=\"$d/.owner.json.$$\"; mkdir -p \"$d\" || exit 1; if cat > \"$t\" && mv -f \"$t\" \"$HOME/{OWNER_FILE}\"; then exit 0; fi; rm -f \"$t\"; exit 1"
     );
@@ -382,8 +382,8 @@ pub(crate) fn record_owner(ssh: &str, host: &str) -> Result<OwnerRecord, String>
 #[derive(Debug, Clone, Serialize, PartialEq, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct RunnerOwner {
-    /// `you` (this Hollow, or another Hollow on this Mac using the same
-    /// key, recorded it), `other` (another Hollow did) or `none` (no
+    /// `you` (this Burrow, or another Burrow on this Mac using the same
+    /// key, recorded it), `other` (another Burrow did) or `none` (no
     /// readable record there).
     pub state: &'static str,
     /// When the owner was recorded (the record's own `at`).
@@ -394,7 +394,7 @@ pub struct RunnerOwner {
     /// Of those, how many are neither the owner's nor this Mac's; `None`
     /// when that can't be told.
     pub other_keys: Option<u64>,
-    /// This Hollow is the owner, but the record names a key this Mac no
+    /// This Burrow is the owner, but the record names a key this Mac no
     /// longer offers (record again).
     pub key_changed: bool,
     /// What to look at, worst first.
@@ -407,7 +407,7 @@ const KEYS_LISTED: usize = 50;
 /// The status probe's answer (`owner`: the record's installId, key and at;
 /// `keys`: unique fingerprints, at most 50; `keyCount`: how many unique;
 /// `keyLines`: key lines in the files; `keysRead`: fingerprints read,
-/// repeats included), judged against this Hollow (`mine`). Fields of the
+/// repeats included), judged against this Burrow (`mine`). Fields of the
 /// wrong type count as absent.
 pub(crate) fn judge(probe: &Value, mine: &Mine) -> RunnerOwner {
     let owner = probe.get("owner");
@@ -426,7 +426,7 @@ pub(crate) fn judge(probe: &Value, mine: &Mine) -> RunnerOwner {
         state: match (owner_id, mine.install_id.as_deref()) {
             (None, _) => "none",
             (Some(theirs), Some(ours)) if theirs == ours => "you",
-            // Another instance of Hollow on this Mac (a candidate or review
+            // Another instance of Burrow on this Mac (a candidate or review
             // build keeps its own app data) connects with the same key.
             _ if key_is_mine => "you",
             _ => "other",
@@ -438,7 +438,7 @@ pub(crate) fn judge(probe: &Value, mine: &Mine) -> RunnerOwner {
     };
     if out.state == "other" {
         out.warnings.push(format!(
-            "Another Hollow recorded itself as this runner's owner{}. A runner should serve one person: if that wasn't you from another Mac, stop using it here and check who can log in there.",
+            "Another Burrow recorded itself as this runner's owner{}. A runner should serve one person: if that wasn't you from another Mac, stop using it here and check who can log in there.",
             out.recorded_at
                 .as_deref()
                 .map(|at| format!(" ({})", at.get(..10).unwrap_or(at)))

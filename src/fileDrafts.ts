@@ -3,17 +3,17 @@
  *
  * The editor used to keep drafts in memory and sessionStorage, which a quit
  * or crash loses. Drafts now live in localStorage (WKWebView keeps it in the
- * app's data store across launches) under `hollow.fileDraft.<path>`, with the
+ * app's data store across launches) under `burrow.fileDraft.<path>`, with the
  * baseline the draft started from and when it was last changed, so a restart
  * can offer recovery and a later save can still detect an external edit.
- * Older sessionStorage drafts (`hollow.file.<path>`) are migrated on read.
+ * Older sessionStorage drafts (`burrow.file.<path>`) are migrated on read.
  * Dismissing a draft is explicit; nothing is discarded silently.
  */
 
 export interface FileDraft { text: string; baseline: string; savedAt: string }
 
-const PREFIX = 'hollow.fileDraft.';
-const LEGACY = 'hollow.file.';
+const PREFIX = 'burrow.fileDraft.';
+const LEGACY = 'burrow.file.';
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>;
 const local = (): Store | null => { try { return localStorage; } catch { return null; } };

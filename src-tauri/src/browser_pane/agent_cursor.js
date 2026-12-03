@@ -1,6 +1,6 @@
 (() => {
   const data = __PAYLOAD__;
-  const key = '__hollowInspectionMarker';
+  const key = '__burrowInspectionMarker';
   const old = globalThis[key];
   const clear = () => { const current = globalThis[key]; if (current) current.dispose(); };
   if (!data || location.href !== data.url || innerWidth !== data.point.width || innerHeight !== data.point.height

@@ -52,11 +52,11 @@
  * (`srcdocMode`).
  *
  * App theme tokens are exposed one-way as `--app-*` CSS variables so artifacts
- * match Hollow without being able to mutate it, and are kept current over the
+ * match Burrow without being able to mutate it, and are kept current over the
  * canvas bridge (`watchFrameTheme`, `src/canvasBridge.ts`). Canvas C2 widened
  * the set from 9 tokens to the full colour palette (`THEME_TOKENS`).
  *
- * Canvas C2 (kit@1): every artifact document also inlines the Hollow Canvas
+ * Canvas C2 (kit@1): every artifact document also inlines the Burrow Canvas
  * Kit (`src/canvas/kit/`, built into `generated/` by
  * `scripts/build-canvas-kit.mjs`): its stylesheet, and its script after the
  * runtime. In Canvas and Interactive the kit script runs under
@@ -109,9 +109,9 @@ export const ARTIFACT_MODES: readonly ArtifactMode[] = ['offline', 'canvas', 'im
 // tauri.conf.json's script-src by scripts/sync-sandbox-csp.mjs. They are for the app CSP only,
 // which a srcdoc fallback inherits: no artifact policy may list them (an
 // external script carrying one as `integrity` would load; SRI repair).
-export const SANDBOX_RUNTIME_HASH = "'sha256-WrspaX7PYrE0J+5diIJgEEywjQGwmtqRd3zkfcRzjlY='";
-export const KIT_SCRIPT_HASH = "'sha256-0eTRAvSdeXh94UmhzFAlXCO9bvLT4CZT51UpZq9zXTI='";
-export const KIT_ASK_SCRIPT_HASH = "'sha256-atkEmkPt3QP1zhMwseb0Es0KYM9F/GyK0uMW3Al/GM4='";
+export const SANDBOX_RUNTIME_HASH = "'sha256-Fk9YSfrEJJIVUFWta526g41jRMXTxAxqpZVub4pkam4='";
+export const KIT_SCRIPT_HASH = "'sha256-MaVHmuP5WrFRNCyt8LBWYgKM9QK/meW87Eow3u/tbkI='";
+export const KIT_ASK_SCRIPT_HASH = "'sha256-C2BL+RBWIuUNfIHuuhwdgbr84ai7M8uUVxzHpluHl4w='";
 
 /** Whether a mode runs the artifact's own scripts. Links a scripted frame asks
  *  to open always need the host's confirmation (`openFrameLink`). */

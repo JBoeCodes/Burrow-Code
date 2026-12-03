@@ -122,7 +122,7 @@ export function taskEditChanges(
   if (normalizeLabels(initial.labels).join('\n') !== labels.join('\n')) out.labels = labels;
   if (changed(initial.description, current.description)) out.description = current.description.trim();
   if (JSON.stringify(initial.subtasks) !== JSON.stringify(current.subtasks)) out.subtasks = current.subtasks;
-  // Blockers are Hollow-only (never tracker-locked); sent only when the list
+  // Blockers are Burrow-only (never tracker-locked); sent only when the list
   // itself changed, compared as URLs case-insensitively in order.
   const blockers = (list: string[]) => list.map(u => u.trim()).filter(Boolean);
   const blockersKey = (list: string[]) => blockers(list).map(u => u.toLowerCase()).join('\n');

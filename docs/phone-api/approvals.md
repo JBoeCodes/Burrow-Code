@@ -18,21 +18,21 @@ approval keys. An `Approval`:
 
 | Field | |
 |---|---|
-| `id` | the card's id, `apr-<launch>-<n>`: an opaque string, unique across Hollow's restarts |
+| `id` | the card's id, `apr-<launch>-<n>`: an opaque string, unique across Burrow's restarts |
 | `sessionKey`, `chatTitle` | the chat that asked, or `null` for a card no chat owns |
 | `title`, `action` | the card's text as the Mac shows it |
 | `kind` | `app`, `app-external`, `computer` or `mail` |
 | `createdAt`, `expiresAt` | RFC 3339; when the wait ends unanswered |
 | `digest` | SHA-256, 64 lower-case hex digits, of `title + "\n\n" + action` (UTF-8) |
 
-An older Hollow answers 404 for the route: the app hides the setting and says to update Hollow on the Mac.
+An older Burrow answers 404 for the route: the app hides the setting and says to update Burrow on the Mac.
 
 `GET /v1/waiting` gains items with `kind: "approval"`, one per card, before the chat question items: `questionId` is the
 card id, `preview` the card title, `sessionKey` empty when no chat owns the card. An older app skips the kind.
 
 The event stream sends `approvals` (data `{}`) to phones when a card appears or resolves; the app reads the list again.
 The hello's `events` list includes it. A new push event `approval` ("<chat title>" and the card title) goes only to a
-phone that is enrolled and registered for it (`POST /v1/push` with no `events` registers every event Hollow sends).
+phone that is enrolled and registered for it (`POST /v1/push` with no `events` registers every event Burrow sends).
 
 ## Enrollment
 
@@ -42,7 +42,7 @@ phone that is enrolled and registered for it (`POST /v1/push` with no `events` r
 2. The phone builds the message, UTF-8, lines joined by `\n`, no trailing newline:
 
    ```
-   hollow-approval-key-v1
+   burrow-approval-key-v1
    <deviceId>
    <approveKey>
    <denyKey>
@@ -58,7 +58,7 @@ phone that is enrolled and registered for it (`POST /v1/push` with no `events` r
    200 `{"fingerprint": "a1b2 c3d4", "enrolledAt"}` (fixture `enroll-response.json`); the fingerprint is the first 8
    hex digits of SHA-256(approve point followed by deny point), the same on both screens.
 
-Hollow checks in this order, and stops at the first failure: the window is open for this phone (403
+Burrow checks in this order, and stops at the first failure: the window is open for this phone (403
 `approvals_closed`); the challenge is this phone's open one, unused and unexpired (409 `challenge_expired`, fixture
 `error-challenge-expired.json`; the attempt uses the challenge up whatever follows); the proof, constant time (403
 `wrong_code` with `attemptsLeft`, five close the window); both keys are on the P-256 curve and differ (400
@@ -66,7 +66,7 @@ Hollow checks in this order, and stops at the first failure: the window is open 
 that names no secret). A refused attestation counts toward the window's five like a wrong proof (so the code's holder can't probe attestations for ten minutes). The keys must be canonical base64url (no padding): a key is compared by its text later.
 
 The attestation follows Apple's "Validating apps that connect to your server": the `x5c` chain (credential certificate
-and intermediate, nothing else) verifies to Apple's App Attestation root CA, pinned in Hollow
+and intermediate, nothing else) verifies to Apple's App Attestation root CA, pinned in Burrow
 (`src-tauri/src/phone_access/apple_app_attestation_root.der`, SHA-256
 `1cb9823ba28ba6ad2d33a006941de2ae4f513ef1d4e831b9f7e0fa7b6242c932`, from
 `https://www.apple.com/certificateauthority/Apple_App_Attestation_Root_CA.pem`); the credential certificate's
@@ -90,7 +90,7 @@ This phone turns approvals off: 204, and its keys are gone. Turning off twice is
    message, UTF-8, lines joined by `\n`, no trailing newline:
 
    ```
-   hollow-approval-v1
+   burrow-approval-v1
    <deviceId>
    <approval id>
    <nonce>
@@ -106,10 +106,10 @@ This phone turns approvals off: 204, and its keys are gone. Turning off twice is
    the signature is base64url of the DER) → 200 `{"resolved": "allowed" | "denied"}` (fixture
    `decision-response.json`).
 
-Hollow checks in this order and stops at the first failure: the phone has keys (403 `approval_key_required`); the nonce
+Burrow checks in this order and stops at the first failure: the phone has keys (403 `approval_key_required`); the nonce
 is an open challenge of this phone's for this card (409 `approval_expired`); the card is still pending (409
 `approval_closed`); the sent digest is the card's current one (409 `approval_changed`: read the card again and sign the
-new text, the same challenge still stands); then the signature over the message Hollow rebuilds from its own copy of the
+new text, the same challenge still stands); then the signature over the message Burrow rebuilds from its own copy of the
 challenge, with the approve key for `allow` and the deny key for `deny` (400 `bad_signature`; fixtures
 `error-*.json`). The nonce is used up before the card resolves. A bad signature burns its challenge; five within ten
 minutes from one phone drop its keys, and the Mac's row says so. A changed card, an expired challenge or a closed card
@@ -121,12 +121,12 @@ Alex's iPhone with Face ID at 7:42 AM").
 
 Two limits, stated plainly: the five-strike rule means a holder of a copied bearer token can make the real phone lose its
 keys (a denial of service, never an approval; the person turns approvals on again at the Mac), and "with Face ID" in
-a receipt is what the key's policy guarantees (the approve key signs only after Face ID), not something Hollow can
+a receipt is what the key's policy guarantees (the approve key signs only after Face ID), not something Burrow can
 observe.
 
 ## When a card waits for a phone
 
-While any phone has approvals on: a hollow_app card waits even when the Mac's window is closed to the tray (it is
+While any phone has approvals on: a burrow_app card waits even when the Mac's window is closed to the tray (it is
 shown when the window opens, and pushed to the phone); every card waits 5 minutes (a setting, 2 to 15 minutes, in the
 phone's row in Settings) instead of 120 seconds, which holds an unanswered turn up to 3 minutes longer. For computer and
 mail cards the timer lives in the MCP client: a client that sends `"waitFromBroker": true` gets a first line
@@ -137,4 +137,4 @@ nothing changes.
 ## Stored
 
 `Device.approvalKeys` in `phone.json`: `{approveKey, denyKey, fingerprint, enrolledAt}`; absent for a phone without
-approvals and in a file an older Hollow wrote.
+approvals and in a file an older Burrow wrote.

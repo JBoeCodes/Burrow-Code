@@ -11,11 +11,11 @@
 //! makes Claude Code's two Messages calls through the forwarder with the
 //! run key (sent on stdin to curl, never on argv), and prints Claude Code's
 //! stream-json for one tool call and the answer. What it does not cover:
-//! Claude Code's own request shapes and SSE parsing, and the Hollow MCP
+//! Claude Code's own request shapes and SSE parsing, and the Burrow MCP
 //! server answering the tool call (the stand-in reports the call and its
 //! result the way Claude Code does). The opt-in
-//! [`real_claude_code_calls_hollow_tasks_through_the_forwarder`] covers both
-//! with the installed `claude` and the built `hollow` binary.
+//! [`real_claude_code_calls_burrow_tasks_through_the_forwarder`] covers both
+//! with the installed `claude` and the built `burrow` binary.
 use super::*;
 use crate::self_hosted_registry::{preset, SelfHostedAuth, SelfHostedEntry};
 
@@ -40,11 +40,11 @@ case "$*" in *fake-*) fail "a credential reached argv" ;; esac
 call() {
   printf 'Authorization: Bearer %s\n' "$ANTHROPIC_AUTH_TOKEN" | curl -sS -N -o "$D/$2" -w '%{http_code}' -H @- -H 'content-type: application/json' -H 'anthropic-version: 2023-06-01' --data-binary @"$D/$1" "$ANTHROPIC_BASE_URL/v1/messages"
 }
-echo '{"type":"system","subtype":"init","session_id":"sess-q5","model":"qwen3.8-27b","tools":["mcp__hollow_tasks__list_tasks"]}'
+echo '{"type":"system","subtype":"init","session_id":"sess-q5","model":"qwen3.8-27b","tools":["mcp__burrow_tasks__list_tasks"]}'
 status=$(call one.json one.sse) || fail "the first call failed"
 [ "$status" = 200 ] || fail "the first call answered $status"
-grep -q '"name":"mcp__hollow_tasks__list_tasks"' "$D/one.sse" || fail "no tool call came back"
-echo '{"type":"assistant","message":{"id":"msg-q1","type":"message","role":"assistant","model":"qwen3.8-27b","content":[{"type":"tool_use","id":"toolu-q1","name":"mcp__hollow_tasks__list_tasks","input":{"status":"open"}}]},"session_id":"sess-q5"}'
+grep -q '"name":"mcp__burrow_tasks__list_tasks"' "$D/one.sse" || fail "no tool call came back"
+echo '{"type":"assistant","message":{"id":"msg-q1","type":"message","role":"assistant","model":"qwen3.8-27b","content":[{"type":"tool_use","id":"toolu-q1","name":"mcp__burrow_tasks__list_tasks","input":{"status":"open"}}]},"session_id":"sess-q5"}'
 echo '{"type":"user","message":{"role":"user","content":[{"tool_use_id":"toolu-q1","type":"tool_result","content":"2 open tasks: Ship Q5; Write the build log."}]},"session_id":"sess-q5"}'
 status=$(call two.json two.sse) || fail "the second call failed"
 [ "$status" = 200 ] || fail "the second call answered $status"
@@ -55,17 +55,17 @@ printf '{"type":"result","subtype":"success","is_error":false,"result":"%s","ses
 cat > /dev/null
 "#;
 
-/// The stand-in's first call: the question and the one Hollow tool.
-const FIRST_CALL: &str = r#"{"model":"qwen3.8-27b","max_tokens":1024,"stream":true,"messages":[{"role":"user","content":"Which tasks are open?"}],"tools":[{"name":"mcp__hollow_tasks__list_tasks","description":"List tasks","input_schema":{"type":"object"}}]}"#;
+/// The stand-in's first call: the question and the one Burrow tool.
+const FIRST_CALL: &str = r#"{"model":"qwen3.8-27b","max_tokens":1024,"stream":true,"messages":[{"role":"user","content":"Which tasks are open?"}],"tools":[{"name":"mcp__burrow_tasks__list_tasks","description":"List tasks","input_schema":{"type":"object"}}]}"#;
 /// Its second: the tool call and its result.
-const SECOND_CALL: &str = r#"{"model":"qwen3.8-27b","max_tokens":1024,"stream":true,"messages":[{"role":"user","content":"Which tasks are open?"},{"role":"assistant","content":[{"type":"tool_use","id":"toolu-q1","name":"mcp__hollow_tasks__list_tasks","input":{"status":"open"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu-q1","content":"2 open tasks: Ship Q5; Write the build log."}]}],"tools":[{"name":"mcp__hollow_tasks__list_tasks","description":"List tasks","input_schema":{"type":"object"}}]}"#;
+const SECOND_CALL: &str = r#"{"model":"qwen3.8-27b","max_tokens":1024,"stream":true,"messages":[{"role":"user","content":"Which tasks are open?"},{"role":"assistant","content":[{"type":"tool_use","id":"toolu-q1","name":"mcp__burrow_tasks__list_tasks","input":{"status":"open"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu-q1","content":"2 open tasks: Ship Q5; Write the build log."}]}],"tools":[{"name":"mcp__burrow_tasks__list_tasks","description":"List tasks","input_schema":{"type":"object"}}]}"#;
 
 /// The endpoint's streamed answer to the first call: one tool call.
 const TOOL_SSE: &str = concat!(
     "event: message_start\n",
     r#"data: {"type":"message_start","message":{"id":"msg_q1","type":"message","role":"assistant","model":"qwen3.8-27b","content":[],"stop_reason":null,"stop_sequence":null,"usage":{"input_tokens":40,"output_tokens":0}}}"#,
     "\n\nevent: content_block_start\n",
-    r#"data: {"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"toolu_q1","name":"mcp__hollow_tasks__list_tasks","input":{}}}"#,
+    r#"data: {"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"toolu_q1","name":"mcp__burrow_tasks__list_tasks","input":{}}}"#,
     "\n\nevent: content_block_delta\n",
     r#"data: {"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"status\":\"open\"}"}}"#,
     "\n\nevent: content_block_stop\n",
@@ -328,11 +328,11 @@ async fn status_with(base: &str, key: &str) -> u16 {
 
 /// Q5's verify: a chat turn on `self-hosted:<id>` resolves the saved entry,
 /// runs the real Claude command (stood in for) through the forwarder, gets
-/// a Hollow tool call and then the answer from the endpoint, and completes
-/// through Hollow's own stream parsing. The endpoint never sees the run
+/// a Burrow tool call and then the answer from the endpoint, and completes
+/// through Burrow's own stream parsing. The endpoint never sees the run
 /// key, and the key is refused once the turn lets go of it.
 #[tokio::test]
-async fn a_self_hosted_chat_turn_calls_a_hollow_tool_and_answers() {
+async fn a_self_hosted_chat_turn_calls_a_burrow_tool_and_answers() {
     let endpoint = endpoint(false).await;
     save_entry("q5-turn", &endpoint.base);
     let run = crate::self_hosted::turn_route(AgentKind::Claude, Some("self-hosted:q5-turn"))
@@ -397,7 +397,7 @@ async fn a_self_hosted_chat_turn_calls_a_hollow_tool_and_answers() {
     assert!(stream.assistant.contains(ANSWER), "{}", stream.assistant);
     let tools = attempted.sink.of_type("toolUse");
     assert_eq!(tools.len(), 1, "{}", attempted.sink.text());
-    assert_eq!(tools[0]["name"], "mcp__hollow_tasks__list_tasks");
+    assert_eq!(tools[0]["name"], "mcp__burrow_tasks__list_tasks");
     assert_eq!(attempted.sink.of_type("toolResult").len(), 1);
     assert_eq!(attempted.evidence.tool_calls_seen(), Some(1));
     assert!(attempted.sink.text().contains(ANSWER));
@@ -912,26 +912,26 @@ async fn a_settled_stale_turn_records_the_note_first_and_says_what_is_left() {
     assert!(settled_notices(None, None, true, || panic!("read"), key).is_empty());
 }
 
-/// Opt-in (`cargo build --bin hollow && cargo test --lib real_claude_code
+/// Opt-in (`cargo build --bin burrow && cargo test --lib real_claude_code
 /// -- --ignored`): the installed `claude` itself runs a self-hosted turn
-/// against the stub endpoint through the real forwarder, with Hollow's
-/// `hollow_tasks` server (the built `hollow` binary, read-only on the test
-/// vault) attached: it calls `mcp__hollow_tasks__list_tasks`, sends the
+/// against the stub endpoint through the real forwarder, with Burrow's
+/// `burrow_tasks` server (the built `burrow` binary, read-only on the test
+/// vault) attached: it calls `mcp__burrow_tasks__list_tasks`, sends the
 /// server's answer back and finishes with the endpoint's reply. Costs
 /// nothing: no call leaves this Mac. Ignored by default because it needs
 /// both binaries.
 #[tokio::test]
-#[ignore = "needs the installed claude and the built hollow binary; cargo build --bin hollow, then cargo test --lib real_claude_code -- --ignored"]
-async fn real_claude_code_calls_hollow_tasks_through_the_forwarder() {
+#[ignore = "needs the installed claude and the built burrow binary; cargo build --bin burrow, then cargo test --lib real_claude_code -- --ignored"]
+async fn real_claude_code_calls_burrow_tasks_through_the_forwarder() {
     let claude = crate::agent::installed_binary(AgentKind::Claude)
-        .expect("claude isn't installed where Hollow looks for it");
+        .expect("claude isn't installed where Burrow looks for it");
     let exe = std::env::current_exe().unwrap();
-    let hollow = exe
+    let burrow = exe
         .parent()
         .and_then(Path::parent)
-        .map(|dir| dir.join("hollow"))
+        .map(|dir| dir.join("burrow"))
         .filter(|bin| bin.is_file())
-        .expect("build the app binary first: cargo build --bin hollow");
+        .expect("build the app binary first: cargo build --bin burrow");
     eprintln!("real claude: {}", claude.display());
     let endpoint = endpoint(false).await;
     save_entry("q5-real", &endpoint.base);
@@ -954,7 +954,7 @@ async fn real_claude_code_calls_hollow_tasks_through_the_forwarder() {
         tool_limits: Default::default(),
     };
     let (name, tasks) = crate::tasks_mcp::entry_for(
-        &hollow,
+        &burrow,
         &vault.join("no-broker.sock"),
         vault,
         &parent,
@@ -1004,7 +1004,7 @@ async fn real_claude_code_calls_hollow_tasks_through_the_forwarder() {
     assert!(
         tools
             .iter()
-            .any(|t| t["name"] == "mcp__hollow_tasks__list_tasks"),
+            .any(|t| t["name"] == "mcp__burrow_tasks__list_tasks"),
         "{}",
         attempted.sink.text()
     );
@@ -1021,7 +1021,7 @@ async fn real_claude_code_calls_hollow_tasks_through_the_forwarder() {
     assert!(answered.body.contains("toolu_q1"));
     assert!(
         !answered.body.contains("No such tool"),
-        "hollow_tasks answered: {}",
+        "burrow_tasks answered: {}",
         answered.body
     );
     let _ = attempted.ledger.finish(LedgerOutcome::Success);
@@ -1037,12 +1037,12 @@ async fn real_claude_code_calls_hollow_tasks_through_the_forwarder() {
 /// Codex home); the rest is the built command's argv. It checks the
 /// self-hosted parts of its argv and environment, makes Codex's two
 /// `POST /v1/responses` calls through the forwarder at the provider's
-/// `base_url` with the run key from `HOLLOW_SELF_HOSTED_KEY` (on stdin to
-/// curl, never argv), and prints Codex's `--json` lines for one Hollow tool
+/// `base_url` with the run key from `BURROW_SELF_HOSTED_KEY` (on stdin to
+/// curl, never argv), and prints Codex's `--json` lines for one Burrow tool
 /// call and the answer.
 const CODEX_STAND_IN: &str = r#"D=$(dirname "$0")
 fail() { printf 'stand-in: %s\n' "$1" >&2; exit 4; }
-case "${HOLLOW_SELF_HOSTED_KEY:-}" in hsr_*) ;; *) fail "no run key" ;; esac
+case "${BURROW_SELF_HOSTED_KEY:-}" in hsr_*) ;; *) fail "no run key" ;; esac
 [ "${CODEX_HOME:-}" = "$(cat "$D/home.txt")" ] || fail "CODEX_HOME is ${CODEX_HOME:-unset}"
 [ -d "$CODEX_HOME" ] || fail "the Codex home wasn't made"
 [ ! -e "$CODEX_HOME/auth.json" ] || fail "a sign-in is in the Codex home"
@@ -1055,8 +1055,8 @@ for arg in "$@"; do
   [ "$prev" = -m ] && model=$arg
   [ "$prev" = --disable ] && [ "$arg" = apps ] && apps=1
   case "$arg" in
-    'model_provider="hollow-self-hosted"') provider=1 ;;
-    model_providers.hollow-self-hosted=*) base=$(printf '%s' "$arg" | sed -n 's/.*base_url="\([^"]*\)".*/\1/p') ;;
+    'model_provider="burrow-self-hosted"') provider=1 ;;
+    model_providers.burrow-self-hosted=*) base=$(printf '%s' "$arg" | sed -n 's/.*base_url="\([^"]*\)".*/\1/p') ;;
   esac
   prev=$arg
 done
@@ -1066,15 +1066,15 @@ done
 case "$base" in http://127.0.0.1:*/v1) ;; *) fail "base_url is $base" ;; esac
 case "$*" in *fake-*) fail "a credential reached argv" ;; *hsr_*) fail "the run key reached argv" ;; esac
 call() {
-  printf 'Authorization: Bearer %s\n' "$HOLLOW_SELF_HOSTED_KEY" | curl -sS -N -o "$D/$2" -w '%{http_code}' -H @- -H 'content-type: application/json' -H 'accept: text/event-stream' --data-binary @"$D/$1" "$base/responses"
+  printf 'Authorization: Bearer %s\n' "$BURROW_SELF_HOSTED_KEY" | curl -sS -N -o "$D/$2" -w '%{http_code}' -H @- -H 'content-type: application/json' -H 'accept: text/event-stream' --data-binary @"$D/$1" "$base/responses"
 }
 echo '{"type":"thread.started","thread_id":"0199b9a0-9c0d-7e00-8000-00000000c0de"}'
 echo '{"type":"turn.started"}'
 status=$(call one.json one.sse) || fail "the first call failed"
 [ "$status" = 200 ] || fail "the first call answered $status"
-grep -q '"namespace":"mcp__hollow_tasks","name":"list_tasks"' "$D/one.sse" || fail "no tool call came back"
-echo '{"type":"item.started","item":{"id":"item_0","type":"mcp_tool_call","server":"hollow_tasks","tool":"list_tasks","arguments":{"status":"open"},"result":null,"error":null,"status":"in_progress"}}'
-echo '{"type":"item.completed","item":{"id":"item_0","type":"mcp_tool_call","server":"hollow_tasks","tool":"list_tasks","arguments":{"status":"open"},"result":{"content":[{"type":"text","text":"2 open tasks: Ship Q9; Write the build log."}],"structured_content":null},"error":null,"status":"completed"}}'
+grep -q '"namespace":"mcp__burrow_tasks","name":"list_tasks"' "$D/one.sse" || fail "no tool call came back"
+echo '{"type":"item.started","item":{"id":"item_0","type":"mcp_tool_call","server":"burrow_tasks","tool":"list_tasks","arguments":{"status":"open"},"result":null,"error":null,"status":"in_progress"}}'
+echo '{"type":"item.completed","item":{"id":"item_0","type":"mcp_tool_call","server":"burrow_tasks","tool":"list_tasks","arguments":{"status":"open"},"result":{"content":[{"type":"text","text":"2 open tasks: Ship Q9; Write the build log."}],"structured_content":null},"error":null,"status":"completed"}}'
 status=$(call two.json two.sse) || fail "the second call failed"
 [ "$status" = 200 ] || fail "the second call answered $status"
 text=$(sed -n 's/.*"type":"response.output_text.delta".*"delta":"\([^"]*\)".*/\1/p' "$D/two.sse")
@@ -1083,20 +1083,20 @@ printf '{"type":"item.completed","item":{"id":"item_1","type":"agent_message","t
 echo '{"type":"turn.completed","usage":{"input_tokens":40,"cached_input_tokens":0,"output_tokens":12,"reasoning_output_tokens":0}}'
 "#;
 
-/// Codex's first Responses call: the question and the one Hollow tool, in
+/// Codex's first Responses call: the question and the one Burrow tool, in
 /// the `namespace` shape Codex 0.164 sends an MCP server's tools in
 /// (probed 2026-11-03 against a loopback stub).
-const CODEX_FIRST_CALL: &str = r#"{"model":"qwen3.8-27b","stream":true,"store":false,"input":[{"type":"message","role":"user","content":[{"type":"input_text","text":"Which tasks are open?"}]}],"tools":[{"type":"namespace","name":"mcp__hollow_tasks","description":"Tools in the mcp__hollow_tasks namespace.","tools":[{"type":"function","name":"list_tasks","description":"List tasks","strict":false,"parameters":{"type":"object"}}]}],"tool_choice":"auto","parallel_tool_calls":true}"#;
+const CODEX_FIRST_CALL: &str = r#"{"model":"qwen3.8-27b","stream":true,"store":false,"input":[{"type":"message","role":"user","content":[{"type":"input_text","text":"Which tasks are open?"}]}],"tools":[{"type":"namespace","name":"mcp__burrow_tasks","description":"Tools in the mcp__burrow_tasks namespace.","tools":[{"type":"function","name":"list_tasks","description":"List tasks","strict":false,"parameters":{"type":"object"}}]}],"tool_choice":"auto","parallel_tool_calls":true}"#;
 /// Its second: the call and its output, the whole history again
 /// (`store: false`).
-const CODEX_SECOND_CALL: &str = r#"{"model":"qwen3.8-27b","stream":true,"store":false,"input":[{"type":"message","role":"user","content":[{"type":"input_text","text":"Which tasks are open?"}]},{"type":"function_call","call_id":"call_q9","namespace":"mcp__hollow_tasks","name":"list_tasks","arguments":"{\"status\":\"open\"}"},{"type":"function_call_output","call_id":"call_q9","output":[{"type":"input_text","text":"2 open tasks: Ship Q9; Write the build log."}]}],"tools":[{"type":"namespace","name":"mcp__hollow_tasks","description":"Tools in the mcp__hollow_tasks namespace.","tools":[{"type":"function","name":"list_tasks","description":"List tasks","strict":false,"parameters":{"type":"object"}}]}],"tool_choice":"auto","parallel_tool_calls":true}"#;
+const CODEX_SECOND_CALL: &str = r#"{"model":"qwen3.8-27b","stream":true,"store":false,"input":[{"type":"message","role":"user","content":[{"type":"input_text","text":"Which tasks are open?"}]},{"type":"function_call","call_id":"call_q9","namespace":"mcp__burrow_tasks","name":"list_tasks","arguments":"{\"status\":\"open\"}"},{"type":"function_call_output","call_id":"call_q9","output":[{"type":"input_text","text":"2 open tasks: Ship Q9; Write the build log."}]}],"tools":[{"type":"namespace","name":"mcp__burrow_tasks","description":"Tools in the mcp__burrow_tasks namespace.","tools":[{"type":"function","name":"list_tasks","description":"List tasks","strict":false,"parameters":{"type":"object"}}]}],"tool_choice":"auto","parallel_tool_calls":true}"#;
 
 /// The endpoint's Responses stream for the first call: one tool call.
 const CODEX_TOOL_SSE: &str = concat!(
     "event: response.created\n",
     r#"data: {"type":"response.created","response":{"id":"resp_q9a"}}"#,
     "\n\nevent: response.output_item.done\n",
-    r#"data: {"type":"response.output_item.done","output_index":0,"item":{"type":"function_call","id":"fc_q9","call_id":"call_q9","namespace":"mcp__hollow_tasks","name":"list_tasks","arguments":"{\"status\":\"open\"}"}}"#,
+    r#"data: {"type":"response.output_item.done","output_index":0,"item":{"type":"function_call","id":"fc_q9","call_id":"call_q9","namespace":"mcp__burrow_tasks","name":"list_tasks","arguments":"{\"status\":\"open\"}"}}"#,
     "\n\nevent: response.completed\n",
     r#"data: {"type":"response.completed","response":{"id":"resp_q9a","usage":{"input_tokens":40,"output_tokens":9,"total_tokens":49}}}"#,
     "\n\n",
@@ -1159,7 +1159,7 @@ fn built_for_codex(spec: &agent::RunSpec, key: &str) -> Command {
         .collect();
     assert!(argv
         .iter()
-        .any(|a| a == r#"model_provider="hollow-self-hosted""#));
+        .any(|a| a == r#"model_provider="burrow-self-hosted""#));
     assert!(
         !argv.iter().any(|a| a.contains(key)),
         "the key is never on argv"
@@ -1170,11 +1170,11 @@ fn built_for_codex(spec: &agent::RunSpec, key: &str) -> Command {
 /// Q9's verify: a Codex chat turn on an `openai` entry resolves it (Claude
 /// refuses it with where to choose it), runs the real Codex command (stood
 /// in for) through the forwarder in the entry's own Codex home, gets a
-/// Hollow tool call and then the answer from the endpoint's Responses
-/// stream, and completes through Hollow's own Codex parsing. The endpoint
+/// Burrow tool call and then the answer from the endpoint's Responses
+/// stream, and completes through Burrow's own Codex parsing. The endpoint
 /// never sees the run key, and the key is refused once the turn lets go.
 #[tokio::test]
-async fn a_self_hosted_codex_turn_calls_a_hollow_tool_and_answers() {
+async fn a_self_hosted_codex_turn_calls_a_burrow_tool_and_answers() {
     let endpoint = codex_endpoint().await;
     save_entry_as(
         "q9-turn",
@@ -1251,7 +1251,7 @@ async fn a_self_hosted_codex_turn_calls_a_hollow_tool_and_answers() {
     );
     let tools = attempted.sink.of_type("toolUse");
     assert_eq!(tools.len(), 1, "{}", attempted.sink.text());
-    assert_eq!(tools[0]["name"], "mcp__hollow_tasks__list_tasks");
+    assert_eq!(tools[0]["name"], "mcp__burrow_tasks__list_tasks");
     assert_eq!(attempted.sink.of_type("toolResult").len(), 1);
     assert!(attempted.sink.text().contains(CODEX_ANSWER));
 
@@ -1289,7 +1289,7 @@ async fn a_self_hosted_codex_turn_calls_a_hollow_tool_and_answers() {
     crate::self_hosted_forwarder::stop("q9-turn");
 }
 
-/// A stub Responses endpoint that answers a Hollow tool call the way Codex
+/// A stub Responses endpoint that answers a Burrow tool call the way Codex
 /// asks for it: a `function_call` in the tool's `namespace` for the first
 /// call, then the answer once the call's output comes back.
 async fn codex_endpoint() -> Endpoint {
@@ -1333,40 +1333,40 @@ fn relaunch(real: &Command, program: &Path, map: impl Fn(String) -> String) -> C
     cmd
 }
 
-/// Opt-in (`cargo build --bin hollow && cargo test --lib real_codex --
+/// Opt-in (`cargo build --bin burrow && cargo test --lib real_codex --
 /// --ignored`): the installed `codex` itself runs a self-hosted turn
 /// against a stub Responses endpoint through the real forwarder, in the
-/// entry's own Codex home, with Hollow's `hollow_tasks` server (the built
-/// `hollow` binary, read-only on the test vault) attached: it calls
+/// entry's own Codex home, with Burrow's `burrow_tasks` server (the built
+/// `burrow` binary, read-only on the test vault) attached: it calls
 /// `list_tasks`, sends the server's answer back and finishes with the
 /// endpoint's reply. The endpoint never sees the run key, and Codex's
-/// request carries its built-in tools and Hollow's namespace only, no
+/// request carries its built-in tools and Burrow's namespace only, no
 /// connector tools. Costs nothing: no call leaves this Mac. Skips (with a
 /// line saying why) when either binary is missing.
 #[tokio::test]
-#[ignore = "needs the installed codex and the built hollow binary; cargo build --bin hollow, then cargo test --lib real_codex -- --ignored"]
-async fn real_codex_calls_hollow_tasks_through_the_forwarder() {
+#[ignore = "needs the installed codex and the built burrow binary; cargo build --bin burrow, then cargo test --lib real_codex -- --ignored"]
+async fn real_codex_calls_burrow_tasks_through_the_forwarder() {
     let Some(codex) = crate::agent::installed_binary(AgentKind::Codex) else {
-        eprintln!("skipped: codex isn't installed where Hollow looks for it");
+        eprintln!("skipped: codex isn't installed where Burrow looks for it");
         return;
     };
     let exe = std::env::current_exe().unwrap();
-    let Some(hollow) = exe
+    let Some(burrow) = exe
         .parent()
         .and_then(Path::parent)
-        .map(|dir| dir.join("hollow"))
+        .map(|dir| dir.join("burrow"))
         .filter(|bin| bin.is_file())
     else {
-        eprintln!("skipped: build the app binary first (cargo build --bin hollow)");
+        eprintln!("skipped: build the app binary first (cargo build --bin burrow)");
         return;
     };
     eprintln!("real codex: {}", codex.display());
-    // A freshly linked `hollow` starts slowly the first time (about a
+    // A freshly linked `burrow` starts slowly the first time (about a
     // second on the Mac mini), and Codex 0.164.0 sends its first request
     // without waiting for an MCP server that isn't up, so the first run
-    // after a build would miss Hollow's tools. One start first (`mcp-launch`
+    // after a build would miss Burrow's tools. One start first (`mcp-launch`
     // with no arguments prints its usage and exits).
-    let _ = std::process::Command::new(&hollow)
+    let _ = std::process::Command::new(&burrow)
         .arg(crate::run_auth::LAUNCH_SUBCOMMAND)
         .output();
     let endpoint = codex_endpoint().await;
@@ -1395,7 +1395,7 @@ async fn real_codex_calls_hollow_tasks_through_the_forwarder() {
         tool_limits: Default::default(),
     };
     let (name, tasks) = crate::tasks_mcp::entry_for(
-        &hollow,
+        &burrow,
         &vault.join("no-broker.sock"),
         vault,
         &parent,
@@ -1432,11 +1432,11 @@ async fn real_codex_calls_hollow_tasks_through_the_forwarder() {
                     .map(|a| a.to_string_lossy().into_owned())
                     .collect();
                 assert!(!argv.iter().any(|a| a.contains(&key)));
-                // Codex starts Hollow's servers through `<this program>
+                // Codex starts Burrow's servers through `<this program>
                 // mcp-launch`; under test this program is the test binary,
                 // so the built app binary stands in for it.
                 relaunch(&cmd, &codex, |arg| {
-                    arg.replace(&test_exe, &hollow.to_string_lossy())
+                    arg.replace(&test_exe, &burrow.to_string_lossy())
                 })
             },
             &NoAccounts,
@@ -1461,7 +1461,7 @@ async fn real_codex_calls_hollow_tasks_through_the_forwarder() {
     assert!(
         tools
             .iter()
-            .any(|t| t["name"] == "mcp__hollow_tasks__list_tasks"),
+            .any(|t| t["name"] == "mcp__burrow_tasks__list_tasks"),
         "{}\ncalls: {calls:?}\nstderr: {:?}",
         attempted.sink.text(),
         driven.stderr_tail
@@ -1474,7 +1474,7 @@ async fn real_codex_calls_hollow_tasks_through_the_forwarder() {
     );
     assert!(calls.iter().all(|c| c.path == "/v1/responses"), "{calls:?}");
     assert!(calls.iter().all(|c| !c.head.contains("hsr_")));
-    // Only Codex's own tools and Hollow's namespace: no connector tools.
+    // Only Codex's own tools and Burrow's namespace: no connector tools.
     let first: serde_json::Value = serde_json::from_str(&calls[0].body).unwrap();
     let names: Vec<String> = first["tools"]
         .as_array()
@@ -1492,7 +1492,7 @@ async fn real_codex_calls_hollow_tasks_through_the_forwarder() {
         names
             .iter()
             .filter(|n| n.starts_with("mcp__"))
-            .all(|n| n == "mcp__hollow_tasks"),
+            .all(|n| n == "mcp__burrow_tasks"),
         "{names:?}"
     );
     let answered = calls

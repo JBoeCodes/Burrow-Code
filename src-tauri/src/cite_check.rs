@@ -526,7 +526,7 @@ pub struct ReceiptCites {
     /// Nothing seen here opened the file.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub not_opened: u32,
-    /// Not opened as far as Hollow can see, but a delegation ran or the agent
+    /// Not opened as far as Burrow can see, but a delegation ran or the agent
     /// reports no tool calls, so it may have been read.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub unknown: u32,
@@ -1593,7 +1593,7 @@ mod tests {
 
     /// R14a review, red first: a PDF's raw bytes (31 lines in the fixture)
     /// are not what a cite into it counts; its extracted text's lines are,
-    /// and only once Hollow has read it (never parsed here).
+    /// and only once Burrow has read it (never parsed here).
     #[test]
     fn a_document_counts_its_extracted_lines_or_is_unknown() {
         let dir = tempfile::tempdir().unwrap();

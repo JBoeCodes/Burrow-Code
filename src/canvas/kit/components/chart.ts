@@ -14,7 +14,7 @@
  *  it) is what VoiceOver reads, and the source rows are the no-script
  *  fallback. One transform-only entrance reveals cached marks; axes stay still.
  *
- *  Redraws on the runtime's `hollow-theme` event and on size changes, which
+ *  Redraws on the runtime's `burrow-theme` event and on size changes, which
  *  it detects from the window `resize` event and the kit's `hc-reflow` (never
  *  ResizeObserver, which dies in sandboxed WKWebView frames), plus a DPR
  *  change. A chart in a hidden panel draws when the panel is shown. */
@@ -64,8 +64,8 @@ function wire(): void {
   // A native <details> opening reveals a chart too (toggle doesn't bubble).
   addEventListener('toggle', () => schedule(false), true);
   addEventListener('load', () => schedule(false));
-  addEventListener('hollow-theme', () => schedule(true));
-  addEventListener('hollow-init', () => schedule(true));
+  addEventListener('burrow-theme', () => schedule(true));
+  addEventListener('burrow-init', () => schedule(true));
   const watchDpr = () => {
     try {
       matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { schedule(true); watchDpr(); }, { once: true });
@@ -393,7 +393,7 @@ export class HcChart extends KitElement {
     let texture = false;
     try { texture = matchMedia(TEXTURE).matches; } catch { /* no matchMedia */ }
     const dither = textureOf(this) === 'dither';
-    const gain = (window as unknown as { hollowCanvas?: { textureLevel?: string } }).hollowCanvas?.textureLevel === 'quiet' ? 0.6 : 1;
+    const gain = (window as unknown as { burrowCanvas?: { textureLevel?: string } }).burrowCanvas?.textureLevel === 'quiet' ? 0.6 : 1;
     const { categories: cats, series } = this._data;
     const S = this._shown;
     const n = cats.length;

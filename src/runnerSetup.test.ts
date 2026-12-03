@@ -19,14 +19,14 @@ describe('runner setup words', () => {
   it('says who runs a command', () => {
     expect(onLabel({ on: 'admin', who: 'admin@your-mac.local (admin login)', shown: '', sudo: false })).toBe('On admin@your-mac.local (admin login)');
     expect(onLabel({ on: 'local', who: 'this Mac', shown: '', sudo: false })).toBe('On this Mac');
-    expect(onLabel({ on: 'hollow', who: 'Hollow', shown: '', sudo: false })).toBe('Hollow itself');
+    expect(onLabel({ on: 'burrow', who: 'Burrow', shown: '', sudo: false })).toBe('Burrow itself');
   });
 
   it('fills only blank fields', () => {
     const typed = { ...blankSetupParams('mac'), admin: 'admin@a.local', account: 'mine' };
-    const filled = { ...blankSetupParams('mac'), admin: 'x', alias: 'hollow-runner', account: 'hollowworker', keyFile: '~/.ssh/id_ed25519_hollow-runner' };
+    const filled = { ...blankSetupParams('mac'), admin: 'x', alias: 'burrow-runner', account: 'burrowworker', keyFile: '~/.ssh/id_ed25519_burrow-runner' };
     const out = fillBlanks(typed, filled);
-    expect([out.admin, out.alias, out.account, out.keyFile]).toEqual(['admin@a.local', 'hollow-runner', 'mine', '~/.ssh/id_ed25519_hollow-runner']);
+    expect([out.admin, out.alias, out.account, out.keyFile]).toEqual(['admin@a.local', 'burrow-runner', 'mine', '~/.ssh/id_ed25519_burrow-runner']);
     const cloud = fillBlanks(blankSetupParams('cloud'), { ...blankSetupParams('cloud'), diskGb: 200, path: 'mac' });
     expect([cloud.diskGb, cloud.path]).toEqual([200, 'cloud']);
   });
@@ -43,9 +43,9 @@ describe('runner setup words', () => {
   });
 
   it('names the project, the machine and the estimate before Create', () => {
-    const params = { ...blankSetupParams('cloud'), project: 'my-project-123', instance: 'hollow-runner', zone: 'us-central1-a', budgetUsd: 80, idleMinutes: 30 };
+    const params = { ...blankSetupParams('cloud'), project: 'my-project-123', instance: 'burrow-runner', zone: 'us-central1-a', budgetUsd: 80, idleMinutes: 30 };
     const c = createConfirm(params, estimate);
-    expect(c.title).toBe('Create hollow-runner in my-project-123?');
+    expect(c.title).toBe('Create burrow-runner in my-project-123?');
     expect(c.body).toContain('Project: my-project-123');
     expect(c.body).toContain('Machine: e2-standard-8');
     expect(c.body).toContain('about $66.75 a month');

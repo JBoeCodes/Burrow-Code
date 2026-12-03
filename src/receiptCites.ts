@@ -4,7 +4,7 @@
 import type { ReceiptCitesWire, ReceiptCiteWire } from './executionReceipt';
 
 /** Each status, in the row's order, and how it reads after a count or on a
- *  listed cite. `unknown` is a file Hollow saw nothing open while a subagent,
+ *  listed cite. `unknown` is a file Burrow saw nothing open while a subagent,
  *  Workflow run or teammate ran, or for an agent that reports no tool calls. */
 const CITE_WORDS = {
   seen: 'seen',

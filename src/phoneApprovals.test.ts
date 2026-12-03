@@ -13,7 +13,7 @@ describe('approvalsLine', () => {
 });
 
 describe('APPROVAL_WAIT_CHOICES', () => {
-  it('stay inside the range Hollow accepts (2 to 15 minutes) and include the 5 minute default', () => {
+  it('stay inside the range Burrow accepts (2 to 15 minutes) and include the 5 minute default', () => {
     expect(APPROVAL_WAIT_CHOICES.map(c => c.seconds)).toEqual([120, 300, 600, 900]);
   });
 });

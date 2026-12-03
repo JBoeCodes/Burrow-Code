@@ -108,10 +108,10 @@ then the Self-hosted models part, `selfhosted`, the list and Add only),
 **Accounts** (`accounts`: Claude accounts and
 Spread usage, Other providers, Jev, then Agent updates from Agents),
 **Personalization** (`personalization`, was Knowledge), **Connectors**
-(`connectors`: the library, Built into Hollow,
+(`connectors`: the library, Built into Burrow,
 Recordings, then a "Skills are in Library" link row: Skills are in Library, Skills),
 **Sources** (`sources`: Tasks and projects with the standalone
-`TaskTrackerPanel`, then the Hollow folder part, `vault`, then Context, `layers`, a closed group with one row per context layer, CX17), **Background work**
+`TaskTrackerPanel`, then the Burrow folder part, `vault`, then Context, `layers`, a closed group with one row per context layer, CX17), **Background work**
 (`background`: Scheduled automations, one link row "Automations, windows and the run queue are on the Automations page", the heartbeat and the COO's rows, swarm model included), **Devices**
 (`devices`: `CompanionDevicesPanel` whole, web backend and push key included,
 then the runner: Remote runner, and once one is set up Runs on, Builds and
@@ -147,13 +147,13 @@ New theme, the editor, Open themes folder; closing with a draft asks first),
 Superhuman Mail, GitHub and Custom connector) and the connector form
 (**Add a custom connector**, **Edit a connector**, **Connect GitHub**), the
 self-hosted model form (**Add** or **Edit a self-hosted model**), **Add a Claude
-account** and **Teammate roles** (the Edit roles button in Hollow's tools; roles
+account** and **Teammate roles** (the Edit roles button in Burrow's tools; roles
 still save as you leave each field). The budget form is inline in Usage, Budgets (`components/BudgetsPanel.tsx`). **Theme** is
 one menu (`settings/themeMenu.ts`: Match macOS, Light, Dark, Glass light, Glass
 dark, then your themes); the stock cards are gone. **Keyboard shortcuts** has two
 tabs, Commands and Go to keys (`settings/shortcutTabs.ts`), with Reset all to
 defaults and Show all keys in the toolbar (Keys inside a surface are not listed here;
-the ? card lists them). Connector rows are one line (what Hollow tested and where it applies
+the ? card lists them). Connector rows are one line (what Burrow tested and where it applies
 are in the row's details). Merged rows (`settings/MergedRow.tsx`, `Mini`: a
 visible label that also names its control for search through
 `data-settings-control`): Beat spacing and daily limit (Minimum minutes between
@@ -168,7 +168,7 @@ it is run once, after the last Settings PR lands.
 **Height pass (S5b-2, 2026-11-12), at 1440 by 900 with that fixture:** Connectors 1.28
 screens (was 2.20), Keyboard shortcuts under 1.3 (1.72), Accounts 1.22 (1.69), Usage's
 Limits 1.29 (1.46), Sources about 1.29 (1.39). Rows are one line with the help beside the
-name (wrapping under on a narrow window): connector rows and Hollow's tools
+name (wrapping under on a narrow window): connector rows and Burrow's tools
 (`connectors-library.css`), an account and each agent-update row (`claude-accounts.css`),
 Commands' rows and group captions (`shortcuts-panel.css`). A section's own group heading
 carries its hint on the same line (`settings-graph.css`). Connectors' Services block is
@@ -197,20 +197,20 @@ across all four form pieces, so two pieces saving at once cannot revert each oth
 prop: the section's name says it (its save-note line stays). A row's help is one
 line, 90 characters at most (a subhead's `hint=`, the `settings-row-v` under a row,
 a connector tool's `<small>`, a `LeadText` or link row's `text=`); longer help sits
-in the row's own `MoreFold` and only on risky rows (Hollow app tools, the COO's Act
+in the row's own `MoreFold` and only on risky rows (Burrow app tools, the COO's Act
 on its own, the Jev switches, App builds and the other runner rows).
 `settings/hintBudget.test.ts` scans the Settings sources for it and for a section
 hint. `tests/smoke/settings-height.spec.ts` also holds the twelve sections to a ceiling
 of visible words with folds closed (3,400 now; the plan's 2,500 once Models shrinks). Plan 5.1's cuts (C1 to C15) are gone, each with
 its new home (the label decides first: `CUT_LABELS` in `settingsResolve.ts` sends
 an old deep link or search to the place the capability lives): Bake-off monthly cap
-(already gone), Start locally (Hollow folder; the File menu and palette), Help's
+(already gone), Start locally (Burrow folder; the File menu and palette), Help's
 All keys (Keyboard shortcuts' Show all keys; `All keys` resolves there from any
 section, `Help` only from Keyboard shortcuts or the old System, since 11-13), Runtime capabilities (Advanced, Runtime), the Danger mode row and
 Revert to Edits only (the composer's permission menu, `/permissions`; Chat keeps
 Permission mode for new chats), Keys inside a surface (the ? card), Startup warm-up
 (Diagnostics), System health (Capability doctor), Disk space's "Or ask an agent"
-ids, `AccessKinds` (both places), How Hollow adapts to you (`PersonalizationMap`),
+ids, `AccessKinds` (both places), How Burrow adapts to you (`PersonalizationMap`),
 the background-work explainer in Settings (it stays on Automations), the Service
 health table (`ServiceHealth`), the Debug logs on/off chip (the log file count
 stays), the Local prioritizing row and the Artwork preview. The doctor's
@@ -224,14 +224,14 @@ id `settings-group-<id>`, its title an `h3` in the summary): **This Mac**
 Runtime with the Codex helpers readout, Disk space, then a History & recovery
 link row to Library, History), **Search & indexes** (the `indexes` part is
 itself the group: `SettingsPart group` renders a `details` whose summary is
-the part head), **Hollow’s own model calls** (Extraction model and Background jobs,
+the part head), **Burrow’s own model calls** (Extraction model and Background jobs,
 `SelfHostedModelsPanel part="jobs"`), **Run limits** (each agent's no-output
 watchdog and run deadline, Save run limits), **App builds and web backend**
 (App builds with Save app builds, and a row that opens Devices on Backend for
 the web app, which still lives there), Prices (its own disclosure, as before),
 **Settings file** and **Diagnostics** (Diagnostics bundle, Build identity,
 Folders agents can run tools from, Launch calls, Debug logs,
-Hollow's databases). The Developer readouts and Advanced folds are gone. A
+Burrow's databases). The Developer readouts and Advanced folds are gone. A
 jump or search hit to a row inside a group opens it (the jump opens every
 `details` around the row; a group's chevron is drawn with borders, so it never
 joins the heading's name). The swarm model and value baselines have no group
@@ -258,7 +258,7 @@ A **part** is a former section kept whole (`parts` in the registry,
 would take as one row) whose id stays the old one (`settings-<oldId>`, so
 `#settings-vault` selector still matches), with an `h3`
 heading (`.settings-part-head`, `tabindex="-1"`) and its own
-`RecoverableView`. Parts now: Self-hosted models (Models, lazy), Hollow folder (Sources) and
+`RecoverableView`. Parts now: Self-hosted models (Models, lazy), Burrow folder (Sources) and
 Search & indexes (Advanced, a group). Skills and History & recovery are in Library
 (below). A lazy body mounts the first time it comes within 800 px of the
 visible Settings body or when a jump wants it. A jump to a control names its
@@ -282,7 +282,7 @@ the connector ids → Connectors, `selfhosted` → Models,
 `feedback` → Usage. `shortcuts`, `chat` and `accounts` are sections again.
 `SETTINGS_ALIAS_CONTROLS` names the control each lands on (`doctor` →
 Capability doctor, `startup` → Run at login, `heartbeat` → Silent heartbeat,
-`debug` → Debug logs, `vault` → Hollow folder, and the parts' headings).
+`debug` → Debug logs, `vault` → Burrow folder, and the parts' headings).
 **A label decides first** (plan section 6): `resolveSettingsTarget` resolves
 the id, then `settingsSectionForLabel` sends the jump to the section that
 shows the label, so `('defaults', 'Agent updates')` opens Accounts,
@@ -310,7 +310,7 @@ parts vault, history, skills and selfhosted. `settings.get` with an id that is n
 returns exactly the keys it returned before the twelve-section list (`LEGACY_SECTIONS` and
 `LEGACY_ALIASES`, frozen from `b0ed05aea`; `defaults` still gives all 23 of
 Agents' keys), and its keyless lines match the section the id resolves to
-(`paths` explains Sources and the Hollow folder).
+(`paths` explains Sources and the Burrow folder).
 `accounts`, `chat` and `shortcuts` were retired ids before the twelve (they
 read Agents' 23 keys, Agents' again, and Interface's 12) and are live
 sections now, so `settings.get` returns their own keys only: `accounts` gives
@@ -389,7 +389,7 @@ A switch starts the new section at its top and focuses its `h2`
 (`tabindex="-1"`); the open section is remembered for the session, so
 Settings reopens where it was left. Forms that keep a local draft until
 their own Save call `registerDirty(id, isDirty, label)`
-(`settings/settingsDirty.ts`): Hollow folder, Agent
+(`settings/settingsDirty.ts`): Burrow folder, Agent
 defaults (not while its save runs), the custom theme editor (once its name or
 text differs from what it opened with), the companion
 Backend connection and What the backend copies, the Disk space warning, and
@@ -416,7 +416,7 @@ among Settings' own control labels (a vitest guard). A hit inside a closed
 `<details>` (System's Advanced fold) opens every fold above it first
 (`openFoldsAround` in `settingsJump.ts`), then lands on the row and focuses its
 control. Each capability-doctor check carries `fixSection` and `fixControl`
-from `CAPABILITY_HOMES` (`capabilityDoctor.ts`): vault to System, Hollow folder;
+from `CAPABILITY_HOMES` (`capabilityDoctor.ts`): vault to System, Burrow folder;
 agents to Advanced, Runtime (none found: Accounts); Plaud to
 Connections, Recordings; tracker to Connections, Task tracker; personal context (PX7) to Context, Personal; backup to System,
 Backup management (its checkbox). Leaving Settings for a page hit asks the
@@ -440,12 +440,12 @@ guard strips comments before checking a label is on screen.
 ### Companion apps (T0 + W1 bridge, 2026-10-12)
 
 Small apps (the Mac menu-bar app first; then the web app; phones once the Apple Developer Program is a yes) live in a
-separate repo, `~/Hollow/Repositories/hollow-companion` (private GitHub `example-user/hollow-companion`). Hollow stays the only writer of vault Markdown: a paired
-device writes a signed, write-once op into `.hollow-sync/inbox/<deviceId>/<opId>.json`; `companion_inbox.rs` verifies it
+separate repo, `~/Burrow/Repositories/burrow-companion` (private GitHub `example-user/burrow-companion`). Burrow stays the only writer of vault Markdown: a paired
+device writes a signed, write-once op into `.burrow-sync/inbox/<deviceId>/<opId>.json`; `companion_inbox.rs` verifies it
 (ECDSA P-256 via `ring`, key in `<support>/Companion/devices.json`), applies it once (ledger
 `<support>/Companion/applied.db`) through the task broker's validation under a short `companion-` lease, merges a stale
 edit per field, sends true overlaps to Waiting on you as `companion_conflict` (Use the device's value / Keep the Mac's),
-and writes `.hollow-sync/receipts/…`. An op whose signed `at` is more than 14 days old (design §3.6) is held instead,
+and writes `.burrow-sync/receipts/…`. An op whose signed `at` is more than 14 days old (design §3.6) is held instead,
 on both roads (`deliver`): its envelope waits in the ledger database's `held` table, a `companion_old_op` card (Old
 change from a device: Apply it / Discard it) asks, and the device gets no receipt until the person decides; Apply it
 re-verifies and applies it once through the same path (only while the card's fingerprint, `opKind` and `sentAt`
@@ -453,12 +453,12 @@ still match the held op; a broker refusal closes the card), Discard it answers `
 op its fingerprint names); a later copy of a held op is
 never opened, and revoking the device drops its held ops and cards. Ops wait in the inbox while a run holds the vault. Pairing: Settings → Devices
 → Companion devices shows a one-time code kept only in memory (user-only commands in the command map).
-`.hollow-sync/` is protected from Hollow's own agent write gates; the signature is the real boundary. Contract and
-fixtures: `docs/COMPANION_PROTOCOL.md`, `docs/companion-op.schema.json`, `hollow companion-fixtures <dir>`; debug builds
-also have `hollow companion-apply <temp vault> <store> [code]` for end-to-end tests (refuses non-temp vaults).
+`.burrow-sync/` is protected from Burrow's own agent write gates; the signature is the real boundary. Contract and
+fixtures: `docs/COMPANION_PROTOCOL.md`, `docs/companion-op.schema.json`, `burrow companion-fixtures <dir>`; debug builds
+also have `burrow companion-apply <temp vault> <store> [code]` for end-to-end tests (refuses non-temp vaults).
 
 **Backend road (W1, `companion_bridge.rs`).** For the web app (and phones later), devices post the same signed
-envelopes to `hollow-companiond` (in the companion repo's server folder; its contract is BACKEND_API.md in that repo's docs). Hollow is its
+envelopes to `burrow-companiond` (in the companion repo's server folder; its contract is BACKEND_API.md in that repo's docs). Burrow is its
 one applier client: a tokio task long-polls `/api/v1/applier/poll`, runs each op's exact envelope text through
 `companion_inbox::deliver` (the same verification, broker path and **ledger** as the inbox, under the inbox's pass
 lock, so an op on both roads applies once; a repeat counts the conflict cards its first apply raised, so a cancelled
@@ -473,18 +473,18 @@ that op. Configured in Settings → Devices → Companion devices → Backend (U
 `<support>/Companion/backend.json` 0600; `http://` only to 127.0.0.1/localhost, else `https://`; an empty token
 keeps the saved one only for the same origin); off when absent. The long-poll and the mirror pusher run side by side:
 a mirror failure shows in Settings and never stops ops from applying; the mirror goes in batches under 1 MiB and skips
-files the daemon would refuse (over 256 KiB, odd paths). Each request carries `X-Hollow-Applier`
-(`<support>/Companion/applier-id`): the daemon lets one Hollow at a time be its applier. Backend pairing always needs
+files the daemon would refuse (over 256 KiB, odd paths). Each request carries `X-Burrow-Applier`
+(`<support>/Companion/applier-id`): the daemon lets one Burrow at a time be its applier. Backend pairing always needs
 the open code, even for a known device, and the decision names the request's ticket.
-`companion_backend_status`/`_set`/`_repush` are user-only (the token lets a client act as this Hollow).
+`companion_backend_status`/`_set`/`_repush` are user-only (the token lets a client act as this Burrow).
 
-**Backend v2 (overnight 10-12/13, `companion_docs.rs`).** Every applier call says `X-Hollow-Bridge: 2` and
-`X-Hollow-Kinds` (= `companion_inbox::APPLIED_KINDS`; the daemon hands an applier no other kind, so add a kind there
+**Backend v2 (overnight 10-12/13, `companion_docs.rs`).** Every applier call says `X-Burrow-Bridge: 2` and
+`X-Burrow-Kinds` (= `companion_inbox::APPLIED_KINDS`; the daemon hands an applier no other kind, so add a kind there
 only together with its handler). On its own loop beside the task mirror, a document pusher copies what the scope
 allows to `PUT /api/v2/applier/docs` every 15 s (backing off on errors, skipping a path the daemon refuses),
 incrementally by hash (it starts from the
 daemon's `GET` index; a 404 or a page instead of JSON means an older daemon: no documents, nothing else changes). Scope:
-`<support>/Companion/scope.json` (`includeWorkData` off; `personalWorkspaces`, seeded once with Hollow's own and clearly
+`<support>/Companion/scope.json` (`includeWorkData` off; `personalWorkspaces`, seeded once with Burrow's own and clearly
 personal workspaces, never `notion-*`, `linear-*` or a work name), changed only in Settings → Devices → Companion devices → Backend → What the
 backend copies (`companion_scope_get`/`_set`, user-only). Personal: `notes/`, `library/notes/`, and each listed
 workspace's brief/plan/sources/agents, `outputs/**`, `sources/**` (recordings = `sources/recording-*.md`). Work data
@@ -500,36 +500,36 @@ tailnet user for an applier token (`POST /api/v2/applier/claim`) and saves URL +
 the fallback. **Test connection** (ST5, `companion_backend_test`, user-only; next to Re-send for the saved
 connection, next to Save for a typed URL + token) saves nothing: `GET /api/v1/health` (no token: is a companion
 backend there?) then `GET /api/v1/applier/status` with the token, as the bridge sends it (with a good token it claims or
-renews this Hollow's applier lease there for 90 s, as connecting would); the answer is one plain sentence (connected with device/task counts, refused token, another Hollow is
+renews this Burrow's applier lease there for 90 s, as connecting would); the answer is one plain sentence (connected with device/task counts, refused token, another Burrow is
 the applier, not a companion backend, can't reach the host). A blank token reuses the saved token only for the saved
-address. The backend offers a code only while no Hollow is connected, and a claim rotates its token (any other
+address. The backend offers a code only while no Burrow is connected, and a claim rotates its token (any other
 holder is cut off). Devices can also send `note.create`/`note.edit`/`note.append`/`workspace.append` (`companion_notes.rs`, in
 `APPLIED_KINDS`): every target passes the same rules and scope with no symlink or letter-case mismatch on its path;
 a stale `note.edit` saves the device's version as a sibling copy and answers `conflict`. Debug builds
-have `hollow companion-bridge-once <temp vault> <store> <url> <token> [code]`; the companion repo's
+have `burrow companion-bridge-once <temp vault> <store> <url> <token> [code]`; the companion repo's
 e2e-localhost script drives the whole loop on localhost with it.
 
-**iPhone app (the phone chat API, 2026-11-04, `phone_access.rs`).** The Hollow iPhone app (in the companion repo's
+**iPhone app (the phone chat API, 2026-11-04, `phone_access.rs`).** The Burrow iPhone app (in the companion repo's
 `ios/` folder) lists chats, reads one, follows a running turn live, sends a message, starts a chat in a workspace and
-stops a turn, over a small HTTP API Hollow serves on `127.0.0.1:47680` only; `tailscale serve --bg --https=8443
-http://127.0.0.1:47680` publishes it to the tailnet (never Funnel: Hollow refuses Funnel's traffic, and any request
+stops a turn, over a small HTTP API Burrow serves on `127.0.0.1:47680` only; `tailscale serve --bg --https=8443
+http://127.0.0.1:47680` publishes it to the tailnet (never Funnel: Burrow refuses Funnel's traffic, and any request
 without this Mac's Tailscale user unless it came straight from this Mac). The contract and its fixtures are
-`docs/PHONE_CHAT_API.md` and `docs/phone-api-fixtures/`, the same files in both repos; the tests compare Hollow's
+`docs/PHONE_CHAT_API.md` and `docs/phone-api-fixtures/`, the same files in both repos; the tests compare Burrow's
 shapes to the fixtures as JSON values. Settings → Devices → Companion devices → iPhone app holds the switch (off
-by default; once on, it starts with Hollow), the server and Tailscale lines (listening, or the bind error; published,
+by default; once on, it starts with Burrow), the server and Tailscale lines (listening, or the bind error; published,
 Funnel, or another target on 8443, from `tailscale serve status --json`; a raw `--tcp` forward to 47680 on any port,
 saved, foreground or a service's, is a problem, since it passes on nothing of the caller and its requests would pass
 as this Mac's own), Publish on Tailscale / Stop publishing (which also removes each saved forward with `tailscale
 serve --tcp=<port> off`, every step tried past a refusal and none after a timeout, turns 8443 off only when it serves
-Hollow, never another app's, changes nothing when the status can't be read, and reads Tailscale again after a
+Burrow, never another app's, changes nothing when the status can't be read, and reads Tailscale again after a
 failure; `off` reaches only the saved config, so a foreground forward gets a line saying to stop its `tailscale
 serve` with Control-C in its terminal, and a service's the exact `tailscale serve --service=<name> --tcp=<port>
 off` to run, with the CLI's full path when no PATH folder holds `tailscale`, or the steps in words for a name that
 isn't `svc:` and lower-case letters, digits and hyphens, with no button),
 Check again (reads Tailscale now), and Pair an iPhone: an 8-character code for 10 minutes or one use, the base URL
-and a QR code of the `hollow-companion://pair` link (an SVG from the `qrcode` crate, shown as an image). Paired
+and a QR code of the `burrow-companion://pair` link (an SVG from the `qrcode` crate, shown as an image). Paired
 phones join the one device list above (`iPhone app · <model>`, paired, last seen, Revoke); revoking removes the token
-hash and closes the phone's event streams. While the switch is on with a phone paired, Hollow copies every chat event
+hash and closes the phone's event streams. While the switch is on with a phone paired, Burrow copies every chat event
 into a live view of each running turn (`phone_access/live.rs`), whatever streams are open, so a stream swap or a while
 in the background loses nothing; switching off or revoking the last phone drops them. A phone's send is the composer's (`commands::send_unless_busy`, typed, depth 0,
 the chat's agent, model, folder and native session; a chat with a turn queued or running, or a message the window holds
@@ -552,25 +552,25 @@ Companion devices opens and when asked, and the record keeps (`phone_access_new_
 `_new_chat_mode` and `_chat_modes` are user-only and refuse any window but the main one (the status returns the open
 code).
 
-**Keep Hollow running with the lid closed (2026-11-05, `phone_access/lid.rs`, `settings/PhoneLidClosed.tsx`).** A
+**Keep Burrow running with the lid closed (2026-11-05, `phone_access/lid.rs`, `settings/PhoneLidClosed.tsx`).** A
 switch in the iPhone app section, off by default; turning it on needs the iPhone app on, turning it off always works.
 macOS keeps a closed lid awake only with system sleep disabled (`pmset -a disablesleep 1`, root, kept across
 restarts), and while that is set it refuses every sleep, `pmset sleepnow` included, so the switch installs two root
 LaunchDaemons, each with its `sh` inline in its plist, after one macOS administrator prompt (`osascript`, the person's
-click), and Off removes both after another. The helper (`com.hollow.app.lid-closed`, every 10 seconds and when the
+click), and Off removes both after another. The helper (`com.burrow.app.lid-closed`, every 10 seconds and when the
 armed folder changes) disables system sleep only while an `armed.<pid>` file names a process running the executable it
 was installed for, by the kernel's path for that pid (`lsof -b`, never the name `ps` shows, which a process sets), and
 the Mac is on power or On battery too is ticked (baked into the plists, so changing it prompts again); otherwise it **On battery too stops at 10% charge** (ENG-139): below it the helper no longer wants sleep off, so it turns sleep back on and sleeps a closed Mac; an unreadable charge leaves the rule as it was. Off turns sleep back on (marker) before it empties the armed folder. Update the helper is offered only with the iPhone app on.
-turns sleep back on, only when its marker (`/Library/Application Support/Hollow/lid-closed-sleep-disabled`) says it
-turned it off, and sleeps a closed Mac on battery. The restore check (`com.hollow.app.lid-closed-restore`, at load and
+turns sleep back on, only when its marker (`/Library/Application Support/Burrow/lid-closed-sleep-disabled`) says it
+turned it off, and sleeps a closed Mac on battery. The restore check (`com.burrow.app.lid-closed-restore`, at load and
 every 10 seconds as its own job) does only the unplugged half: off power without On battery too, with the marker, it
 turns sleep back on and sleeps a closed Mac, reading no folder and looking up no pid. When both find the marker, only
-the pass whose `rm` removes it sleeps the Mac, so a second `sleepnow` can't land after the wake. Hollow keeps its own
+the pass whose `rm` removes it sleeps the Mac, so a second `sleepnow` can't land after the wake. Burrow keeps its own
 `armed.<pid>` only while the iPhone app is on and a phone is paired (only the copy the helper serves arms or clears the
 folder), and holds `caffeinate -i -w <pid>` under the same conditions. The armed folder,
-`/Library/Application Support/Hollow/lid-closed-armed`, is root's, made by the install with one ACL entry that lets the
+`/Library/Application Support/Burrow/lid-closed-armed`, is root's, made by the install with one ACL entry that lets the
 person add and remove files but not folders, so it can't be swapped for a link or mounted over. Its files are still
-the person's, and Hollow's executable also runs as its MCP servers, so while the helper is installed any of their
+the person's, and Burrow's executable also runs as its MCP servers, so while the helper is installed any of their
 processes can hold it armed; only the plists' power rule limits that. A helper pass has no time bound: unplugged
 without On battery too it doesn't read the folder, otherwise it looks up four names at most, but one `lsof` lookup can
 wait on a file system a process of the person's serves (the kernel stats each file the pid maps; `-b` stops only
@@ -579,33 +579,33 @@ power for as long as it keeps that lookup waiting. Unplugged, the restore check 
 all the same, and a helper pass reads the power source and `SleepDisabled` again after its lookups, so one that was
 held up never turns sleep off after an unplug. Without a `"SleepDisabled" = ` line from `ioreg` neither turns sleep
 off or sleeps the Mac, but both still turn it back on with the marker when it shouldn't be off. The install goes ahead
-only when `/Library/Application Support/Hollow` is absent or a real folder of root's (then root:wheel 755 with no ACL)
+only when `/Library/Application Support/Burrow` is absent or a real folder of root's (then root:wheel 755 with no ACL)
 and no link stands at the armed folder, the marker or a last-pass file; a pass reads the folder only while none is a
 link and writes nothing while one is. Every finished pass (and the install) touches its last-pass file
-(`/Library/Application Support/Hollow/lid-closed-last-pass`, `lid-closed-restore-last-pass`), and the status gives
-their ages and how long ago Hollow stopped asking, so Settings never says the lid sleeps the Mac while sleep is still
+(`/Library/Application Support/Burrow/lid-closed-last-pass`, `lid-closed-restore-last-pass`), and the status gives
+their ages and how long ago Burrow stopped asking, so Settings never says the lid sleeps the Mac while sleep is still
 off, or can't be read with the marker set: it says sleep should be back within 10 seconds, and after 30 seconds
 without a pass of either daemon that the helper isn't running and Off turns sleep back on; it promises that unplugging
-sleeps a closed Mac only while the restore check passes. Installed plists that differ from the two this Hollow writes,
+sleeps a closed Mac only while the restore check passes. Installed plists that differ from the two this Burrow writes,
 or one of them missing, show Update the helper (one prompt for both). Sleep disabled by anyone else is named and left
-alone; Hollow's marker without its helper offers Turn sleep back on. `phone_lid_status` and `phone_lid_set` are
-user-only, main window only. **Removing it without Hollow** (an administrator, in Terminal):
-`sudo launchctl bootout system/com.hollow.app.lid-closed`,
-`sudo launchctl bootout system/com.hollow.app.lid-closed-restore`,
-`sudo rm /Library/LaunchDaemons/com.hollow.app.lid-closed.plist /Library/LaunchDaemons/com.hollow.app.lid-closed-restore.plist`,
-then `sudo pmset -a disablesleep 0` when `/Library/Application Support/Hollow/lid-closed-sleep-disabled` exists, and
-last `sudo rm -rf "/Library/Application Support/Hollow"` (only this helper keeps files there). What only a real click
+alone; Burrow's marker without its helper offers Turn sleep back on. `phone_lid_status` and `phone_lid_set` are
+user-only, main window only. **Removing it without Burrow** (an administrator, in Terminal):
+`sudo launchctl bootout system/com.burrow.app.lid-closed`,
+`sudo launchctl bootout system/com.burrow.app.lid-closed-restore`,
+`sudo rm /Library/LaunchDaemons/com.burrow.app.lid-closed.plist /Library/LaunchDaemons/com.burrow.app.lid-closed-restore.plist`,
+then `sudo pmset -a disablesleep 0` when `/Library/Application Support/Burrow/lid-closed-sleep-disabled` exists, and
+last `sudo rm -rf "/Library/Application Support/Burrow"` (only this helper keeps files there). What only a real click
 checks: the prompt, both daemons' load, the ACL as root and their passes on real hardware.
 
 **iPhone app v1.1 (2026-11-05).** Four additions, in the contract's v1.1 section. `GET /v1/waiting` lists every chat
 with a pending question card (the chats whose `needsAnswer` is true), newest card first, and a turn's card carries
-its id, which `POST /v1/sessions/{key}/questions/{id}/answer` names: Hollow maps the phone's answers onto the card's
+its id, which `POST /v1/sessions/{key}/questions/{id}/answer` names: Burrow maps the phone's answers onto the card's
 own answer, resolves the card against the native session the send resumes (`interactions::resolve`) and sends
-Hollow's answer text verbatim as the chat's next typed turn, as the window's card Send does; a card that can't be
+Burrow's answer text verbatim as the chat's next typed turn, as the window's card Send does; a card that can't be
 answered is 409 `question_closed`, a busy chat 409 `busy`, and a send that can't be queued, or an answer row taken
 out of the queue before it starts (`live::AnswerTurns`), opens the card again. Push (`phone_access/push.rs`): a phone
-registers its APNs token (`POST`/`DELETE /v1/push`, kept on its record, gone with a revoke); Hollow signs an ES256 JWT
-with the `.p8` key the person imports into Hollow's Keychain item (`secret_store` key `apns`), signs it again once its
+registers its APNs token (`POST`/`DELETE /v1/push`, kept on its record, gone with a revoke); Burrow signs an ES256 JWT
+with the `.p8` key the person imports into Burrow's Keychain item (`secret_store` key `apns`), signs it again once its
 `iat` is 50 minutes old by the wall clock (an `Instant` stops while the Mac sleeps), and the system `curl` sends over
 HTTP/2 with the URL, headers and body on its stdin, never its argv; a push Apple refuses with `ExpiredProviderToken`
 goes once more with a fresh JWT. A turn the person sent that ends pushes `turnFinished` (`runStarted`'s `attended`,
@@ -622,15 +622,15 @@ true for any workspace but the built-ins while a runner is set up; `/v1/me`'s `r
 checked again in the background when over five minutes old.
 
 **iPhone app v1.2: notification actions (2026-11-07, `docs/phone-api/notification-actions.md`).** No route: the push
-payload gains what the app needs for buttons. `turnFinished` names `aps.category` `hollow.turn` (Reply, Open);
-`push::card_actions` gives a `question` push `hollow.question`, `mutable-content` 1 and a `card` (`questionId`, `itemId`,
+payload gains what the app needs for buttons. `turnFinished` names `aps.category` `burrow.turn` (Reply, Open);
+`push::card_actions` gives a `question` push `burrow.question`, `mutable-content` 1 and a `card` (`questionId`, `itemId`,
 `options` of `id` and a label cut to 40 characters) only when the card asks one `single` question with 2 to 4 options
 whose ids are non-empty, at most 40 characters and not repeated (a confirmation card and a verdicts card with one item
 qualify; multi, text, several questions and checkbox cards don't), and the app's notification service extension turns
 the options into buttons. Replying is a send and an option an answer, through the v1.1 routes; the app's side, its
-refusals and the older-Hollow behaviour are in the contract. A test notification and any other question are unchanged.
+refusals and the older-Burrow behaviour are in the contract. A test notification and any other question are unchanged.
 **iPhone app v1.2: attachments (2026-11-07).** Contract `docs/phone-api/attachments.md`, fixtures in
-`docs/phone-api-fixtures/attachments/` (identical in `hollow-companion`); `phone_access/attachments.rs` owns it. An
+`docs/phone-api-fixtures/attachments/` (identical in `burrow-companion`); `phone_access/attachments.rs` owns it. An
 upload (`POST /v1/sessions/{key}/attachments` or `/v1/workspaces/{id}/attachments` for a chat that doesn't exist yet)
 is the file's raw bytes: up to 25 MiB (the only routes past the 256 KiB body limit; read within five minutes and
 never idle for 60 seconds, three at a time, a fourth waits 20 seconds for a place and is then 503; the place goes with
@@ -639,7 +639,7 @@ the phone's connection closes and hyper drops the handler; a refusal that
 comes before the body is read drains the body first so the phone hears it), saved by `chat::attachments_dir` and `chat::unique_attachment_suffix`, the helpers
 the Mac composer's `save_attachment` shares, into the chat folder's hidden `.hollow-attachments/` with the composer's
 refusals (an unsafe or missing folder), written under a hidden `.<suffix>.part` name and renamed when whole (the
-id search and `inside` pass over a dot name, so a part a crash left is never an attachment). Hollow reads the bytes (`attachments::sniff`: PNG, JPEG, GIF and WebP are
+id search and `inside` pass over a dot name, so a part a crash left is never an attachment). Burrow reads the bytes (`attachments::sniff`: PNG, JPEG, GIF and WebP are
 `image`, everything else `file`; HEIC, PDF, zip, MP4/MOV, M4A and text are known) and a name or `Content-Type` never
 decides the kind or, for a known binary type, the extension; a repeated `clientUploadId` for the same chat or
 workspace returns the first answer (the save and the remembered answer run to the end in their own task, as a send
@@ -647,7 +647,7 @@ does).
 There is no staging registry: an id is `at-` and 16 hex characters of the SHA-256 of the real attachments folder and
 the file name, so a send (`attachmentIds`, at most 10, 50 MiB together; the words may be empty) lists the folder to
 find its files, a restart loses nothing, and a missing one is 404 `attachment_gone` before anything is queued. The
-prompt Hollow composes is the composer's (`attachments::blocks`, held to `composePayload` by a test): the intent, the
+prompt Burrow composes is the composer's (`attachments::blocks`, held to `composePayload` by a test): the intent, the
 words, an `<attached-images>` block, an `<attached-files>` block. Turns record their files: when a turn starts,
 `chat::execute_turn` hands the composed prompt to `attachments::record_turn`, which keeps the names (never paths) of
 the files its trailing blocks name that are plain files directly inside the chat's attachments folder (links,
@@ -655,7 +655,7 @@ folders and files elsewhere are skipped, so a block naming `~/.ssh/id_ed25519` r
 `turns.attachments` column, for a turn from the phone, the window or an agent alike. `GET /v1/sessions/{key}` puts
 them on the user turns (`attachments::fill`; `available: false` once the file is gone) and
 `GET /v1/sessions/{key}/attachments/{id}` serves one, only a file a turn of that chat carried and only from that
-folder (`Reply::Bytes`: the type Hollow worked out, `nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`,
+folder (`Reply::Bytes`: the type Burrow worked out, `nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`,
 an ASCII `Content-Disposition` name, `inline` for an `image` and `attachment` for every other file, never over 50 MiB).
 The file is opened by `open_served` (`O_NOFOLLOW | O_NONBLOCK`, plus `O_NOFOLLOW_ANY` on macOS so a link anywhere in
 the resolved path is refused; a regular file judged on the opened handle, so a link swapped in after `inside` looked
@@ -663,7 +663,7 @@ is never read) and read whole into memory, so four downloads run at once
 (`DOWNLOADS_AT_ONCE`, a fifth waits 20 seconds and is 503) and the place rides with the response body until it is
 written.
 **iPhone app v1.2: Live Activity (2026-11-07, `docs/phone-api/live-activity.md`).** The app starts and updates a running
-turn's Live Activity itself while it is open; Hollow's half is for when it is closed. `POST /v1/live-activity` takes
+turn's Live Activity itself while it is open; Burrow's half is for when it is closed. `POST /v1/live-activity` takes
 `{sessionKey, token, environment}` (the activity's push token; `DELETE ?session=<key>` or with none drops it) and keeps it in
 `phone_access/live_activity.rs`'s `Activities`, **in memory only**: one per phone and chat, 8 chats per phone, 12 hours,
 gone at the turn's end, on Apple's 410 or `BadDeviceToken`, on `DELETE /v1/push` (Unpair) and on a revoke (checked at
@@ -687,7 +687,7 @@ What pairing gives a phone, what revoking does, and what stays the person's job.
 The full route list, with each route's scope, is `routes::ROUTES` in `src-tauri/src/phone_access/routes.rs`. The wire
 contract ([PHONE_CHAT_API.md](../PHONE_CHAT_API.md)) is shared with the iPhone repository, so this note lives here.
 
-- **What a paired phone can do.** Read every chat Hollow lists (titles, previews, whole transcripts) and follow a
+- **What a paired phone can do.** Read every chat Burrow lists (titles, previews, whole transcripts) and follow a
   running turn; send a message to an existing chat, start a chat in a workspace and stop a running turn; answer an open
   question card ([v1.1](../PHONE_CHAT_API.md#post-v1sessionskeyquestionsquestionidanswer)); read the workspace list, one
   workspace's outcome, plan and a file preview, and search ([workspaces](../phone-api/workspaces.md),
@@ -703,18 +703,18 @@ contract ([PHONE_CHAT_API.md](../PHONE_CHAT_API.md)) is shared with the iPhone r
   Enclave (Allow behind Face ID, each time), so a copied bearer token approves nothing
   ([approvals](../phone-api/approvals.md), `phone_access/approvals_api.rs`). While a phone has approvals on, cards also
   wait while the window is closed and longer (5 minutes by default).
-- **What it cannot do.** Change Hollow's settings or secrets, or pair, revoke or list another device: none of those is
+- **What it cannot do.** Change Burrow's settings or secrets, or pair, revoke or list another device: none of those is
   a phone route (`routes::ROUTES`). Turning approvals on needs the Mac.
 - **Revoking.** Settings, Devices, Companion devices, Revoke removes the phone's record (`store::revoke`). The token
   is checked on every request and again at each effect's commit point, so a revoked phone's next request gets 401 and
   nothing it had in flight lands ([Who may call](../PHONE_CHAT_API.md#who-may-call); `phone_access/revoke_tests.rs`).
-  Its open event streams, push registration and Live Activity tokens go with it (`phone_access::revoke`). Hollow
+  Its open event streams, push registration and Live Activity tokens go with it (`phone_access::revoke`). Burrow
   never contacts the phone to say so. That is the verified part: the Mac refuses the token whether or not the phone
   is online.
 - **Revoking while the phone is offline: only part of this is verified.** What the iPhone app already holds is out of
-  Hollow's reach. The token stays in the phone's Keychain, and the widget snapshot (chat titles and question
+  Burrow's reach. The token stays in the phone's Keychain, and the widget snapshot (chat titles and question
   previews) stays there until the app is next refused and empties it
-  ([widgets](../phone-api/widgets.md#the-snapshot)). Hollow cannot wipe either remotely, so for a lost phone, revoke
+  ([widgets](../phone-api/widgets.md#the-snapshot)). Burrow cannot wipe either remotely, so for a lost phone, revoke
   it and also sign out or erase the phone itself. What the app does offline beyond the widget snapshot lives in the
   iPhone repository and was not checked here.
 - **The pairing code and link are bearer credentials.** Whoever opens the link or types the code first, while the
@@ -722,7 +722,7 @@ contract ([PHONE_CHAT_API.md](../PHONE_CHAT_API.md)) is shared with the iPhone r
   there is one at a time (`store::PAIRING_MINUTES`, `MAX_WRONG_CODES`; [Pairing](../PHONE_CHAT_API.md#pairing)). The
   link carries the code and the address, not a token. The token it produces has **no expiry**: it works until the
   phone is revoked. Don't post a pairing QR code or link, and cancel a window you no longer need.
-- **Where the token is exposed.** Hollow keeps only its SHA-256 (`phone.json`, mode 0600); the phone keeps the token
+- **Where the token is exposed.** Burrow keeps only its SHA-256 (`phone.json`, mode 0600); the phone keeps the token
   in the Keychain. Whoever copies it from a phone backup or a log can call every route above until the phone is
   revoked. The token is not the only gate: a tailnet request carrying another user's login is refused 403, and the API
   is never published through Funnel ([Who may call](../PHONE_CHAT_API.md#who-may-call),
@@ -918,12 +918,12 @@ row (a sentence, `looksLikeSentence`) asks the same way (`askHere`), its hint na
 New chat in <project> after Add to project); **Ask anything…** (`act:ask-vault`; a typed sentence fills an empty field), `g v` and
 the agent's `navigate` page `ask-vault` open Work with the field focused (`openHomeAsk`, set once the navigation
 is accepted). A saved
-`hollow.ask.lastScope` of `notes` reads as `quick`, `hollow` as `main`. A chat reply's **More actions → Save as note**
+`burrow.ask.lastScope` of `notes` reads as `quick`, `burrow` as `main`. A chat reply's **More actions → Save as note**
 (`store/replyNote.ts`, paths from `turnFooter.ts` `replyNotePath`) writes it into the workspace's `outputs/answers/`,
 or `library/` from a chat in Chats or the Main agent, never over a file, with a toast whose Open shows it in the Preview
-pane. The Ask your vault view (A6) and the Ask Hollow dialog (A2) were removed; their backends (`vault_answer.rs`,
-`ask_hollow.rs`) stay registered, and past Ask Hollow runs stay in History & recovery. Design:
-[docs/ASK_YOUR_VAULT.md](../ASK_YOUR_VAULT.md), [docs/ASK_HOLLOW.md](../ASK_HOLLOW.md).
+pane. The Ask your vault view (A6) and the Ask Burrow dialog (A2) were removed; their backends (`vault_answer.rs`,
+`ask_burrow.rs`) stay registered, and past Ask Burrow runs stay in History & recovery. Design:
+[docs/ASK_YOUR_VAULT.md](../ASK_YOUR_VAULT.md), [docs/ASK_BURROW.md](../ASK_BURROW.md).
 
 ### Commitments ledger (overnight 10-11 A5)
 
@@ -1012,7 +1012,7 @@ actions → Show file history in Notes keeps the per-note one). Each sits behind
 its own `RecoverableView`. Neither carries its own page header, so Library's
 h1 stays the only title. The Settings copies are gone:
 these tabs are the one home. `skillOpenRequest` is consumed by whichever
-catalog is on screen. Both tabs are remembered in `hollow.library.mode`
+catalog is on screen. Both tabs are remembered in `burrow.library.mode`
 (`REMEMBERED_LIBRARY_MODES`, `store/libraryModeState.ts`) and kept by a `vault`
 Back step like any tab. The palette's **Library: Skills** and **Library:
 History** open them through `openLibraryTab(mode)` (`store/libraryMode.ts`),
@@ -1075,7 +1075,7 @@ filter, thumbnails, review, canvas detail with Compare versions, "x of y"); with
 search, linking, task proposals). While one is open the strip shows All
 selected and **Back to All** (`← All`, `.library-back-all`) sits above it,
 returning to the filter it was opened from (`libraryAllFilter`, reset on leaving
-Library). Opening one saves `all` in `hollow.library.mode`; a saved `notes`,
+Library). Opening one saves `all` in `burrow.library.mode`; a saved `notes`,
 `results` or `recordings` opens All. A Notes collection that holds a view's
 files links to it (Open Recordings, Open Results). Palette: **Library: Notes**,
 **Library: Results**, **Library: Recordings** (`openLibraryTab`).
@@ -1128,7 +1128,7 @@ filter ("Only <workspace>" · Show all), search, the Working folder picker, the
 full `ChatBody` composer for vault-level chats, and About this conversation.
 Its heading row is an h2 "Conversation history" (Library keeps the page's
 h1) with Conversations, Skills and New chat; the open conversation's title is
-an h3. Show archived became a two-way **Hollow · Archived** `Segmented`
+an h3. Show archived became a two-way **Burrow · Archived** `Segmented`
 switch (group "Conversation list") over the same archived filter.
 
 The page id `chat` stays the way in: `currentPage('chat')` is `vault`, and
@@ -1150,7 +1150,7 @@ pane's Ask to fix. The tab is a step of its own: picking it goes through
 A `vault` step keeps the tab it showed when it was left (`NavEntry.libraryView`,
 `keepLibraryView`), so Back and Forward reopen that tab. Any other way into
 Library (its rail row, ⌘3, a note or collection link) leaves Conversations
-for the view it was opened from, and `hollow.library.mode` never stores it,
+for the view it was opened from, and `burrow.library.mode` never stores it,
 so launch uses Results by default or the person's remembered view.
 
 ### Session import
@@ -1167,11 +1167,11 @@ the palette action are lane IMPORT-UI's and are not built yet.
 | `session_import_sources` | plumbing | Claude Code, Codex, ChatGPT, claude.ai and Gemini: the first two with their default folders (`~/.claude/projects`; `$CODEX_HOME/sessions`, else `~/.codex/sessions`) and whether each exists; the export sources have `export: true` and no default folder (the person picks the export). Nothing inside is read. |
 | `inspect_session_import` | user-only | Starts reading one folder (the default or one the person picks) on one reader thread and answers at once with the import id. For `source: "chatgpt"` `root` is required: the export's `.zip` or its unzipped folder (see ChatGPT below). |
 | `session_import_status` | read action `sessions.session_import_status` (experimental) | One import's progress (`inspecting`, `ready`, `committing`, `committed`, `cancelled`, `failed`), or every staged one's, plus the committed batches. |
-| `list_session_import` | plumbing | The staged manifest: per conversation its title, dates, message and turn counts, size, project folder, destination workspace, status (`new`, `alreadyImported`, `updated`, `newVersion`, `hollowOwn`, `subagent`, `unsupported`) and whether it is picked by default. |
+| `list_session_import` | plumbing | The staged manifest: per conversation its title, dates, message and turn counts, size, project folder, destination workspace, status (`new`, `alreadyImported`, `updated`, `newVersion`, `burrowOwn`, `subagent`, `unsupported`) and whether it is picked by default. |
 | `preview_session_import` | plumbing | The first and last 5 turns of one conversation, texts cut to 2,000 characters. |
 | `commit_session_import` | user-only | Imports the picked ids (default: the manifest's selection) with an optional workspace for the whole batch and `keepOutOfSearch`. One transaction per conversation. Answers with counts, failures and the new session keys. |
 | `cancel_session_import` | plumbing | Stops a running pass or deletes a staged one. |
-| `continue_imported_session` | user-only | Continue in Hollow (N26). See below. |
+| `continue_imported_session` | user-only | Continue in Burrow (N26). See below. |
 | `native_resume_offer` | plumbing | H8: `{available, reason, cliVersion, cwd}` for one imported chat: can Continue fork its Claude Code session. Reads only `claude --version`/`--help` text (no model call, cached per binary) and the source file's name and first 64 KB. |
 | `continue_imported_session_native` | user-only | H8: Continue by native fork-resume. Answers like `continue_imported_session` plus `resumeSessionId`. Refuses with the reason when the offer is false; the caller then uses `continue_imported_session`. |
 | `set_session_import_search` | user-only | N25's Keep out of agent search switch for one import batch. |
@@ -1257,7 +1257,7 @@ secret-like or block-flagged file, a file the scan didn't read, a layer whose cl
 Personal copies into the personal clone at `memory/imported/<agent>/<rel>` (`.md` added when
 missing; a project's file gets the project's name in between) through
 `memory_guard::check_layer_in_root`, create-new, after checking the file's SHA-256 still matches the
-scan. Project writes nothing (a suggested pull request in that repo; Hollow opens nothing). Org
+scan. Project writes nothing (a suggested pull request in that repo; Burrow opens nothing). Org
 confirms with `showConfirm`, then opens a CX8 pull request (`attended: true`): an org fact's own
 request, or a scanned file as `ai-tools/imported/<agent>/<rel>`; the fact then leaves the queue.
 Skip and Accept are recorded in app data `context-review.json`, never the vault.
@@ -1292,7 +1292,7 @@ original dates, version, "Updated from ..." note) is set on every list and
 read path and on search hits. An imported record is read-only:
 `session_store::start_turn` refuses a turn there.
 
-**Continue in Hollow** takes the agent, model, workspace, mode and effort
+**Continue in Burrow** takes the agent, model, workspace, mode and effort
 the person picks. It makes an empty chat with `parentKey` set to the
 imported chat and `forkKind` `import`. The composer opens it with those
 settings; the model and mode are echoed back, since a chat stores them per
@@ -1314,7 +1314,7 @@ bundle) and `import_native` records the source id. The composer sends
 `resumeSessionId` as the first turn's resume id; `chat.rs` sets
 `RunExtras.fork_resume` for exactly that id and `agent::build_claude` adds
 `--fork-session`. The CLI writes the fork and announces its own id, which
-replaces the stint's, so later turns resume plainly. Hollow writes nothing
+replaces the stint's, so later turns resume plainly. Burrow writes nothing
 under `~/.claude`. Codex never resumes natively (it appends to the source
 rollout and keeps its sandbox).
 
@@ -1323,7 +1323,7 @@ read-only. The walker (`session_import/walker.rs`) refuses a root that is a
 link and never follows one below it. It stops at its file, byte, depth and
 time budget and says which one. Staging (`<app support>/Imports/<id>/`, never
 the vault) is deleted after a clean commit, on Cancel, or after 7 days.
-Hollow's own sessions (any `stints.harness_session_id`) are never imported.
+Burrow's own sessions (any `stints.harness_session_id`) are never imported.
 A batch is at most 5,000 conversations, and one conversation keeps at most 8
 MB of text (older turns become a "Shortened" line). Imported chats are
 searchable by agents unless the batch is kept out. Tests never read `$HOME`;
@@ -1339,7 +1339,7 @@ keyword Mission Control) open the same view (`components/MissionControl.tsx`,
 lazy, `styles/mission-control.css`), with an Orbit
 view (a star per workspace, a satellite per turn on CSS-only orbits; queued
 turns still on a dashed outer ring; automations their own star) and a List
-view (`V`, remembered in `hollow.missionView`). Data: the run queue
+view (`V`, remembered in `burrow.missionView`). Data: the run queue
 (`store/runQueue.ts`: live rows plus the newest 20 finished, so "Finished
 today" is today's among those) and the live feed (`store/missionControl.ts`,
 a `chat-event` listener from launch, and since overnight 10-11/12 A7 a
@@ -1380,7 +1380,7 @@ the runtime accepts it only from the parent. API, caps and verification: [CANVAS
 
 **macOS gate temp paths:** script fixtures use Unix sockets and no-extension CommonJS
 Node stubs. A deep TMPDIR exceeds the socket pathname limit; repo ESM ancestry can also
-break the stubs. Keep frontend script-test TMPDIR in Hollow's short private scratch.
+break the stubs. Keep frontend script-test TMPDIR in Burrow's short private scratch.
 For Cargo tests, create an owned worktree-local `.tv/` (with a CommonJS package.json),
 and a short `scratch/t` symlink to it. A scratch PATH wrapper for cargo sets TMPDIR to
 that alias before execing the real cargo. Files stay inside the worktree; socket strings

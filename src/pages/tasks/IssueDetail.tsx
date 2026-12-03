@@ -92,7 +92,7 @@ export function IssueDetail(props: {
     setNote('');
     try {
       const outcome = await editTrackerItem(fieldEdit(base ?? d.issue, field, value));
-      setNote(outcome.queued ? `Saved here. It sends to ${props.displayName} when Hollow can reach it.` : outcome.note);
+      setNote(outcome.queued ? `Saved here. It sends to ${props.displayName} when Burrow can reach it.` : outcome.note);
       mutate(await trackerIssue(props.id));
       props.onChanged();
       return true;
@@ -110,7 +110,7 @@ export function IssueDetail(props: {
     if (!d) return;
     if (!await showConfirm({
       title: `Archive ${d.issue.key} in ${props.displayName}?`,
-      body: `${d.issue.title}\n\nIt leaves the team's active lists in ${props.displayName}. Hollow keeps its file with its last values.`,
+      body: `${d.issue.title}\n\nIt leaves the team's active lists in ${props.displayName}. Burrow keeps its file with its last values.`,
       confirmLabel: 'Archive',
       danger: true,
     })) return;
@@ -497,7 +497,7 @@ function CommentBox(props: { issueId: string; displayName: string; disabled: boo
       <textarea class="input issue-comment-input" aria-label="Comment" rows={3} placeholder={`Leave a comment in ${props.displayName}…`}
         value={text()} disabled={busy() || props.disabled} aria-invalid={tooLong() ? 'true' : undefined} onInput={e => remember(e.currentTarget.value)} />
       <div class="issue-comment-actions">
-        <span class="issue-muted">{props.disabled ? 'This issue can’t take comments from Hollow.' : tooLong() ? `Too long: ${bytes().toLocaleString('en-US')} of 2,000 bytes` : `Posts to ${props.displayName}; the team sees it.`}</span>
+        <span class="issue-muted">{props.disabled ? 'This issue can’t take comments from Burrow.' : tooLong() ? `Too long: ${bytes().toLocaleString('en-US')} of 2,000 bytes` : `Posts to ${props.displayName}; the team sees it.`}</span>
         <Button type="submit" size="sm" variant="primary" disabled={busy() || !text().trim() || tooLong() || props.disabled}>{busy() ? 'Posting…' : 'Comment'}</Button>
       </div>
       <Show when={note()}>{n => <p class="issue-detail-banner" role="status">{n()}</p>}</Show>

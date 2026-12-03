@@ -18,9 +18,9 @@ describe('file drafts survive a restart (next-level P08)', () => {
   });
   it('migrates an older session-only draft so the next launch finds it', () => {
     const s = mem(), legacy = mem();
-    legacy.setItem('hollow.file.notes/x.md', JSON.stringify({ text: 'draft', baseline: 'orig' }));
+    legacy.setItem('burrow.file.notes/x.md', JSON.stringify({ text: 'draft', baseline: 'orig' }));
     expect(readDraft('notes/x.md', s, legacy)?.text).toBe('draft');
-    expect(legacy.getItem('hollow.file.notes/x.md')).toBeNull();
+    expect(legacy.getItem('burrow.file.notes/x.md')).toBeNull();
     expect(readDraft('notes/x.md', s, mem())?.baseline).toBe('orig');
   });
   it('reports a full store instead of pretending the draft is safe', () => {

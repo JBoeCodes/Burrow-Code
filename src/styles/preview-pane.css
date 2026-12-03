@@ -67,7 +67,7 @@
 .side-canvas-scroll { flex: 1; padding-bottom: 52px; overscroll-behavior: contain; overflow-anchor: none; }
 .side-canvas-back { position: absolute; z-index: 2; bottom: var(--sp-3); right: var(--sp-4); display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--hairline); border-radius: var(--r-pill); background: var(--surface-raised); color: var(--ink); font: 500 var(--fs-meta) var(--ui); box-shadow: var(--elev-1); cursor: pointer; }
 .side-canvas-back:hover { border-color: var(--primary); }
-@container hollow-window (max-width: 68.75em) {
+@container burrow-window (max-width: 68.75em) {
   .canvas-split:has(> .preview-pane) > .page { display: none; }
   .canvas-split > .preview-pane { flex: 1; width: auto; border-left: 0; }
   .canvas-split > .preview-pane > .resize-handle { display: none; }

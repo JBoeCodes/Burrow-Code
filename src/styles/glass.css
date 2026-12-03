@@ -28,7 +28,7 @@ html[data-glass] body { background: transparent; }
 /* The conversation-first shell paints the canvas colour on its own frame
    (`workbench.css`, `shell.css`): without these the window stayed opaque and
    glass looked like plain light/dark (P1, 2026-09-30). */
-html[data-glass] .hollow-shell,
+html[data-glass] .burrow-shell,
 html[data-glass] .work-page,
 html[data-glass] .work-conversation,
 html[data-glass] .canvas,
@@ -50,7 +50,7 @@ html[data-glass] .split-aside {
 }
 /* A compact rail overlaps app text, not the native desktop. Keep its reading
    plane opaque instead of compositing the page through its navigation. */
-@container hollow-window (max-width: 53.75em) {
+@container burrow-window (max-width: 53.75em) {
   html[data-glass] .work-rail:not(.collapsed) { background: var(--surface-soft); }
 }
 /* Short chrome text gets a faint halo so it survives over a busy wallpaper. */

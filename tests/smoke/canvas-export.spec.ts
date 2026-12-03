@@ -56,7 +56,7 @@ test('a gallery canvas exports its selected revision and options', async ({ page
   expect(request.source).toContain('Build 2');
   expect(request.state).toEqual({ tab: 'Details' });
   expect(await page.evaluate(() => window.__mockApiCalls?.canvas_export)).toBe(1);
-  await page.screenshot({ path: `${process.env.HOLLOW_SCRATCH_DIR ?? test.info().outputDir}/canvas-export-success.png` });
+  await page.screenshot({ path: `${process.env.BURROW_SCRATCH_DIR ?? test.info().outputDir}/canvas-export-success.png` });
   await dialog.getByRole('combobox', { name: 'Format', exact: true }).click();
   await page.getByRole('option', { name: 'PDF document', exact: true }).click();
   await expect(dialog.getByRole('status')).toContainText('2× pixels');
@@ -85,11 +85,11 @@ for (const look of ['Light', 'Dark']) test(`exports one selected static flow as 
   }, request.svg);
   expect(parsed.errors).toBe(0);
   expect(parsed.nodes).toBeGreaterThan(2);
-  await page.screenshot({ path: `${process.env.HOLLOW_SCRATCH_DIR ?? test.info().outputDir}/flow-svg-${look.toLowerCase()}.png` });
+  await page.screenshot({ path: `${process.env.BURROW_SCRATCH_DIR ?? test.info().outputDir}/flow-svg-${look.toLowerCase()}.png` });
   // Verify the actual generated file renders without the app or kit.
   await page.goto(`data:image/svg+xml,${encodeURIComponent(request.svg)}`);
   await expect(page.locator('svg')).toBeVisible();
-  await page.screenshot({ path: `${process.env.HOLLOW_SCRATCH_DIR ?? test.info().outputDir}/flow-svg-file-${look.toLowerCase()}.png` });
+  await page.screenshot({ path: `${process.env.BURROW_SCRATCH_DIR ?? test.info().outputDir}/flow-svg-file-${look.toLowerCase()}.png` });
 });
 
 test('offers no SVG for non-flows or flow-looking script/template text', async ({ page }) => {
@@ -157,7 +157,7 @@ for (const theme of ['light', 'dark', 'glass']) test(`export dialog ${theme} and
   expect(request.state).toEqual({ tab: 'Changed' });
   expect(request.look).toBe('match');
   expect(request.scheme).toBe(theme === 'light' ? 'light' : 'dark');
-  await page.screenshot({ path: `${process.env.HOLLOW_SCRATCH_DIR ?? test.info().outputDir}/canvas-export-${theme}.png` });
+  await page.screenshot({ path: `${process.env.BURROW_SCRATCH_DIR ?? test.info().outputDir}/canvas-export-${theme}.png` });
 });
 
 test('gallery comparison exports each side with only the current saved state', async ({ page }) => {
@@ -183,7 +183,7 @@ for (const custom of [false, true]) test(`storeless capture host renders chart a
   const calls: Array<{ command: string; args: Record<string, unknown> }> = [];
   const nodes = Array.from({ length: 40 }, (_, i) => `n${i}: Step ${i + 1}`).join('\n');
   const links = Array.from({ length: 39 }, (_, i) => `n${i} -> n${i + 1}`).join('\n');
-  const source = `<hc-canvas id="capture-test" title="Capture test"><hc-chart type="bar" label="Painted chart">A: 10\nB: 25</hc-chart><hc-flow label="Forty steps">${nodes}\n${links}</hc-flow><p id="saved"></p><script>window.firstCanvasColor=getComputedStyle(document.documentElement).getPropertyValue('--app-canvas');addEventListener('hollow-init',()=>document.querySelector('#saved').textContent=hollowCanvas.get('tab'))</script></hc-canvas>`;
+  const source = `<hc-canvas id="capture-test" title="Capture test"><hc-chart type="bar" label="Painted chart">A: 10\nB: 25</hc-chart><hc-flow label="Forty steps">${nodes}\n${links}</hc-flow><p id="saved"></p><script>window.firstCanvasColor=getComputedStyle(document.documentElement).getPropertyValue('--app-canvas');addEventListener('burrow-init',()=>document.querySelector('#saved').textContent=burrowCanvas.get('tab'))</script></hc-canvas>`;
   await page.exposeFunction('captureInvoke', (command: string, args: Record<string, unknown>) => {
     calls.push({ command, args });
     if (command === 'canvas_capture_job') return { width: 800, request: { source, format: 'png', preset: 'doc', look: custom ? 'match' : 'light', scheme: 'light', theme: custom ? [['--app-canvas', '#fef0d0'], ['--app-ink', '#112233'], ['--app-surface', '#fef0d0'], ['--app-primary', '</style><script>window.badTheme=true</script>']] : [], state: { tab: 'Remembered view' } } };
@@ -216,7 +216,7 @@ for (const custom of [false, true]) test(`storeless capture host renders chart a
   });
   expect(painted).toBe(true);
   await expect(page.frameLocator('iframe').locator('hc-flow svg')).toContainText('Step 40');
-  await page.screenshot({ path: `${process.env.HOLLOW_SCRATCH_DIR ?? test.info().outputDir}/canvas-capture-host.png`, fullPage: true });
+  await page.screenshot({ path: `${process.env.BURROW_SCRATCH_DIR ?? test.info().outputDir}/canvas-capture-host.png`, fullPage: true });
 });
 
 const paper = { name: 'Paper / A', source: '', accent: '#aaaaaa', foreground: '#999999', background: '#fef0d0', isDark: false, colors: Array(16).fill(null), cursor: null, selectionForeground: null, selectionBackground: null, success: null, warning: null, error: null };
@@ -244,7 +244,7 @@ for (const format of ['PNG image', 'PDF document', 'SVG flow']) test(`workspace 
   expect(Object.fromEntries(request.theme)['--app-canvas']).toBe(paper.background);
   expect(Object.fromEntries(request.theme)['--app-ink']).not.toBe(paper.foreground);
   if (format === 'SVG flow') expect(request.svg).toContain('rgba(254,240,208,1)');
-  await page.screenshot({ path: `${process.env.HOLLOW_SCRATCH_DIR ?? test.info().outputDir}/r16b-${format.slice(0,3)}.png` });
+  await page.screenshot({ path: `${process.env.BURROW_SCRATCH_DIR ?? test.info().outputDir}/r16b-${format.slice(0,3)}.png` });
 });
 
 test('custom export choice does not change the workspace; missing theme refuses and app fallback works', async ({ page }) => {

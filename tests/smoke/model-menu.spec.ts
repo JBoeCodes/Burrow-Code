@@ -60,7 +60,7 @@ for (const height of [480, 600]) test(`ordinary model search stays below the tit
   await page.setViewportSize({ width: 720, height });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(height => {
-    localStorage.setItem('hollow.studio.textScale', height === 600 ? '125' : '100');
+    localStorage.setItem('burrow.studio.textScale', height === 600 ? '125' : '100');
     localStorage.setItem('mockCodexCatalogError', 'once');
   }, height);
   await openChat(page);

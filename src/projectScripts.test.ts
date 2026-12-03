@@ -14,7 +14,7 @@ describe('script chords pass the chord guard (4.5, A10)', () => {
     }
   });
 
-  it('refuses every macOS chord of that shape and every one a Hollow command holds', () => {
+  it('refuses every macOS chord of that shape and every one a Burrow command holds', () => {
     for (const c of Object.keys(MAC_RESERVED).filter(c => /^CmdOrCtrl\+Shift\+[A-Z0-9]$/.test(c))) {
       expect(scriptChordProblem(c, []), c).toMatch(/on a Mac/);
     }
@@ -37,7 +37,7 @@ describe('script chords pass the chord guard (4.5, A10)', () => {
     expect(scriptForChord(ev(free, { shiftKey: false }), [a])).toBeNull();
     expect(scriptForChord(ev(free, { altKey: true }), [a])).toBeNull();
     expect(scriptForChord(ev(free, { metaKey: false }), [a])).toBeNull();
-    // A script saved with a chord a Hollow command holds today does not run.
+    // A script saved with a chord a Burrow command holds today does not run.
     expect(scriptForChord(ev('Z'), [script('b', 'CmdOrCtrl+Shift+Z')])).toBeNull();
   });
 });

@@ -272,7 +272,7 @@ export function ChatUsageMenu(props: { onContinue?: () => void } = {}) {
                 fallback={
                   <Show
                     when={!optedIn() && !accounts()?.nextAccount}
-                    fallback={<p class="usage-menu-note">Plan limits appear after Hollow's next Claude turn.</p>}
+                    fallback={<p class="usage-menu-note">Plan limits appear after Burrow's next Claude turn.</p>}
                   >
                     <p class="usage-menu-note">
                       Read your plan's limits from Claude Code's login (macOS may ask for Keychain access).

@@ -40,7 +40,7 @@ const NO_MEMORY_SCAN: usize = 600;
 pub(crate) struct TurnKind {
     /// No one watches it (a night item, an isolated wake).
     pub unattended: bool,
-    /// The person sent it, rather than an agent or Hollow.
+    /// The person sent it, rather than an agent or Burrow.
     pub person_sent: bool,
     /// How many agents deep it is (0 for a person's own chat).
     pub app_depth: u32,

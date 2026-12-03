@@ -306,7 +306,7 @@ export async function syncBrowserUrl(id: string) {
   } catch { /* closed meanwhile */ }
 }
 
-/** A web link clicked in Hollow (a reply, a service's port, a pull request):
+/** A web link clicked in Burrow (a reply, a service's port, a pull request):
  *  in the Preview pane's web mode, beside whatever page is showing (the pane
  *  loads it, store/preview.ts); in the default browser when ⌘ / Shift is
  *  held or it isn't http(s). */

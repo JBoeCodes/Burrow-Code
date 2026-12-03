@@ -304,7 +304,7 @@ pub(crate) fn fence_tag() -> String {
 pub(crate) fn prompt(question: &str, history: &[PriorTurn], found: &[Found], tag: &str) -> String {
     let (open, close) = (format!("<<<{tag}"), format!("{tag}>>>"));
     let mut out = format!(
-        "You answer a question from the person's own notes (their Hollow vault and connected projects).\n\
+        "You answer a question from the person's own notes (their Burrow vault and connected projects).\n\
          Use ONLY the numbered passages below. Put the passage number in square brackets right after each claim it supports, like [2]; cite two as [1][3].\n\
          If the passages don't answer the question, say so plainly in one sentence and don't guess.\n\
          A passage marked historical is out of date: prefer the current one.\n\

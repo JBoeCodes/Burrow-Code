@@ -4,7 +4,7 @@ export type DraftValues = Record<string, unknown>;
 export interface TaskDraft<T = DraftValues> { draft: T; base: T; hash?: string | null; id?: string | null }
 type Sections = { local?: TaskDraft; mapped?: TaskDraft };
 export function taskDraftKey(url: string): string {
-  return `hollow.task-drafts.${url.replace(/^vault:\/*/, '').replace(/^\/+/, '')}`;
+  return `burrow.task-drafts.${url.replace(/^vault:\/*/, '').replace(/^\/+/, '')}`;
 }
 export function readTaskDraft<T>(url: string, section: keyof Sections): TaskDraft<T> | null {
   try {

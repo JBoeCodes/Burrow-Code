@@ -54,7 +54,7 @@ describe('chat move words', () => {
     const titles: Record<string, string> = { a: 'Alpha', b: 'Beta', c: 'Gamma', d: 'Delta', e: 'Echo' };
     const title = (k: string) => titles[k];
     const plain = forgetBody('Mac mini', MINI, [], title);
-    expect(plain).toBe('This Mac stops opening Mac mini’s chats and deletes its key. Hollow unpairs there too when it answers. Nothing on Mac mini is deleted.');
+    expect(plain).toBe('This Mac stops opening Mac mini’s chats and deletes its key. Burrow unpairs there too when it answers. Nothing on Mac mini is deleted.');
     const one = forgetBody('Mac mini', MINI, [home('a', 'leaving'), home('x', 'leaving', false, 'm-other')], title);
     expect(one).toContain('One chat is still moving there: “Alpha”. It runs on this Mac again; Mac mini may keep a copy if it took it.');
     const many = forgetBody('Mac mini', MINI, ['a', 'b', 'c', 'd'].map(k => home(k, 'leaving', k === 'b')).concat(home('e', 'away'), home('f', 'arrived')), title);

@@ -1,4 +1,4 @@
-/** Ask-canvas Send (question cards, 2026-10-14): what Hollow says under a
+/** Ask-canvas Send (question cards, 2026-10-14): what Burrow says under a
  *  canvas when its Send can't go, and the Send button's words. Pure, so the
  *  node suite reads it directly. */
 import type { DraftRefusal } from '../canvasBridge';
@@ -20,11 +20,11 @@ export function askRefusalStatus(r: DraftRefusal): AskSendStatus {
     // answers already going (from the side panel's copy, say) or a
     // conversation still opening.
     case 'busy': return { text: 'These answers are already on their way, or the conversation is still opening. Try again in a moment.', tone: 'warning', retry: true };
-    // Hollow took the answers but couldn't send them: the canvas keeps them
+    // Burrow took the answers but couldn't send them: the canvas keeps them
     // (P1-33; they went to the message box before).
     case 'not-sent': return NOT_SENT_STATUS;
     case 'send-failed': return { text: 'Your answers weren’t sent. Try again.', tone: 'warning', retry: true };
-    default: return { text: 'Hollow couldn’t read these answers.', tone: 'danger', retry: true };
+    default: return { text: 'Burrow couldn’t read these answers.', tone: 'danger', retry: true };
   }
 }
 

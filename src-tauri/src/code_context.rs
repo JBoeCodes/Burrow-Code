@@ -1,4 +1,4 @@
-//! `hollow_code_context`'s nine tools: `map`, `symbols`, `callers`,
+//! `burrow_code_context`'s nine tools: `map`, `symbols`, `callers`,
 //! `callees`, `impact` and `read` (CC2), `slice` (CC4,
 //! `code_context_slice.rs`), and `changes` and `affected_tests` (CC5,
 //! `code_context_changes.rs`) over the checkout's code index (`code_index`). One surface, shared by every transport: the MCP stdio
@@ -23,11 +23,11 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
 /// The checkout root the server reads (`server_entry` writes it).
-pub const ENV_ROOT: &str = "HOLLOW_CODE_ROOT";
+pub const ENV_ROOT: &str = "BURROW_CODE_ROOT";
 /// Where the index files live (tests; the OS cache folder otherwise).
-pub const ENV_INDEX_DIR: &str = "HOLLOW_CODE_INDEX_DIR";
+pub const ENV_INDEX_DIR: &str = "BURROW_CODE_INDEX_DIR";
 /// The vault root, so the server refuses a checkout that holds it.
-pub const ENV_VAULT: &str = "HOLLOW_CODE_VAULT";
+pub const ENV_VAULT: &str = "BURROW_CODE_VAULT";
 
 /// This server's default text budget (CC1 design 2.2 rule 4).
 pub(crate) const DEFAULT_MAX_BYTES: usize = 16 * 1024;
@@ -47,7 +47,7 @@ const ARG_INDEX: &str = "\u{0}indexFingerprint";
 pub(crate) struct Target {
     pub root: PathBuf,
     pub index_dir: Option<PathBuf>,
-    /// The vault root (`HOLLOW_CODE_VAULT`): a root that holds it, or sits
+    /// The vault root (`BURROW_CODE_VAULT`): a root that holds it, or sits
     /// inside it, is refused.
     pub vault: Option<PathBuf>,
 }
@@ -69,13 +69,13 @@ impl Target {
 }
 
 /// Why `root` may not be served: it is the home folder, or it holds or
-/// sits inside the vault (the vault has `hollow_vault`). `None` when it may.
+/// sits inside the vault (the vault has `burrow_vault`). `None` when it may.
 pub(crate) fn root_refusal(root: &Path, vault: Option<&Path>) -> Option<String> {
     let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     let root = canon(root);
     if dirs::home_dir().is_some_and(|home| canon(&home) == root) {
         return Some(format!(
-            "REFUSED: `{}` is the home folder, not a project checkout; hollow_code_context reads a project's own git checkout only. Nothing was read.",
+            "REFUSED: `{}` is the home folder, not a project checkout; burrow_code_context reads a project's own git checkout only. Nothing was read.",
             root.display()
         ));
     }
@@ -83,7 +83,7 @@ pub(crate) fn root_refusal(root: &Path, vault: Option<&Path>) -> Option<String> 
         let vault = canon(vault);
         if vault.starts_with(&root) || root.starts_with(&vault) {
             return Some(format!(
-                "REFUSED: `{}` holds or sits inside the vault, which hollow_code_context never reads (use hollow_vault). Nothing was read.",
+                "REFUSED: `{}` holds or sits inside the vault, which burrow_code_context never reads (use burrow_vault). Nothing was read.",
                 root.display()
             ));
         }
@@ -215,7 +215,7 @@ fn prepare(name: &str, args: &Value, target: &Target) -> Result<Prepared, String
     }
     let map = check_args(name, spec, &probe)?;
     if target.root.as_os_str().is_empty() {
-        return Err(format!("{name}: hollow_code_context is unavailable here: no checkout root ({ENV_ROOT}). Nothing was read."));
+        return Err(format!("{name}: burrow_code_context is unavailable here: no checkout root ({ENV_ROOT}). Nothing was read."));
     }
     if let Some(why) = root_refusal(&target.root, target.vault.as_deref()) {
         return Err(format!("{name}: {why}"));

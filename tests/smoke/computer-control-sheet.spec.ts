@@ -3,7 +3,7 @@ import { expect, test, type Page } from './fixtures/test';
 import { choose } from './choose';
 
 /**
- * Cua CU7: Settings → Connectors → Built into Hollow → Computer control →
+ * Cua CU7: Settings → Connectors → Built into Burrow → Computer control →
  * Set up. The sheet holds the Basic verbs, Sandbox Mac and This Mac's screen
  * switches, Stop all and the Doctor's checks. Mock only (`computer_status`
  * and `computer_stop_all` in src/mockApi.ts).

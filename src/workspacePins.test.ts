@@ -29,9 +29,9 @@ describe('pinned workspaces (2026-10-21)', () => {
     expect(dropPosition(pins, 'b', 'z', true)).toBeNull();
   });
   it('says what changed', () => {
-    expect(pinAnnouncement('pin', 'Hollow')).toBe('Pinned Hollow');
-    expect(pinAnnouncement('unpin', 'Hollow')).toBe('Unpinned Hollow');
-    expect(pinAnnouncement('move', 'Hollow', 2, 3)).toBe('Moved Hollow to 2 of 3 in Pinned');
+    expect(pinAnnouncement('pin', 'Burrow')).toBe('Pinned Burrow');
+    expect(pinAnnouncement('unpin', 'Burrow')).toBe('Unpinned Burrow');
+    expect(pinAnnouncement('move', 'Burrow', 2, 3)).toBe('Moved Burrow to 2 of 3 in Pinned');
   });
 });
 

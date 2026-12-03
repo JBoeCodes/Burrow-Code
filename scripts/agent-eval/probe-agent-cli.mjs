@@ -1,4 +1,4 @@
-// A $0 probe of three agent-CLI facts Hollow rests on (OF22), read from the
+// A $0 probe of three agent-CLI facts Burrow rests on (OF22), read from the
 // wire so a CLI upgrade that changes one shows up:
 //
 //   node scripts/agent-eval/probe-agent-cli.mjs [--json out.json]
@@ -28,11 +28,11 @@
 // `blockedTelemetry`) also stops the probe (exit 4). Codex runs only when
 // `codexPinned` agrees its config can reach nothing but the stub; otherwise
 // it records `{probed: false, reason}`. Env `PROBE_CODEX_DISABLE=probe-only`
-// drops Hollow's inherited `--disable` list from the Codex run (codexArgs).
+// drops Burrow's inherited `--disable` list from the Codex run (codexArgs).
 //
 // Output is names, counts, offsets and byte sizes; no request, prompt or tool
 // text is printed or written. Exit 0 clean; 1 a run failed, was inconclusive,
-// or an agent asked for was not probed; 3 a fact Hollow relies on changed
+// or an agent asked for was not probed; 3 a fact Burrow relies on changed
 // (`drift`, which outranks 1); 4 the tripwire saw traffic other than blocked
 // telemetry; 2 bad arguments.
 import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -57,7 +57,7 @@ export const CONTROL_SERVER = 'control';
 export const CODEX_PROVIDER = 'probe-stub';
 export const GROK_MODEL = 'probe-stub';
 const VERSION_TIMEOUT_MS = 15_000;
-/** Codex features off, as Hollow's tool-free helpers turn them off (the list
+/** Codex features off, as Burrow's tool-free helpers turn them off (the list
  *  codex-cli 0.162.1 accepted: `codex_transform::DISABLED_FEATURES`), so no
  *  connector, plugin, browser or memory reaches for the network. MCP stays on. */
 export const CODEX_DISABLED = [
@@ -67,7 +67,7 @@ export const CODEX_DISABLED = [
   'tool_suggest', 'workspace_dependencies', 'current_time_reminder', 'token_budget',
   'enable_request_compression', 'hooks',
 ];
-/** Features the probe turns off on top of Hollow's list (all four are
+/** Features the probe turns off on top of Burrow's list (all four are
  *  feature names in codex-cli 0.163.0's binary): tool search, so the MCP
  *  tools are offered in `tools` rather than deferred behind a search, and
  *  runtime metrics and remote model discovery, which reach for OpenAI. */
@@ -366,7 +366,7 @@ function summariseOther(o, agent) {
     // Codex: which `--disable` set the run used, and whether the built-in
     // `update_plan` (forced on) was listed, which tells "no tools sent at
     // all" from "MCP tools missing".
-    ...(agent === 'codex' ? { codexDisable: o.codexDisable ?? 'hollow', updatePlanListed: names.includes('update_plan') } : {}),
+    ...(agent === 'codex' ? { codexDisable: o.codexDisable ?? 'burrow', updatePlanListed: names.includes('update_plan') } : {}),
     // Whether the CLI passed the MCP `_meta` on to the model's tool list.
     metaForwarded: bodies.some((b) => JSON.stringify(b?.tools ?? []).includes('anthropic/alwaysLoad')),
     // It ran clean with the flagged tool and the control tools on offer.
@@ -466,17 +466,17 @@ export function codexConfig({ port, node = process.execPath, stub = STUB_MCP }) 
   ].join('\n');
 }
 
-/** The Codex `--disable` set: `hollow` (Hollow's inherited list plus the
+/** The Codex `--disable` set: `burrow` (Burrow's inherited list plus the
  *  probe's, the default) or `probe-only` (the probe's four alone), chosen by
  *  env `PROBE_CODEX_DISABLE=probe-only`. The experiment for a run that sent
- *  no tools at all: does one of Hollow's 24 take the MCP tools with it? With
+ *  no tools at all: does one of Burrow's 24 take the MCP tools with it? With
  *  fewer features off, more of Codex may reach for the network; the tripwire
  *  still stops that (exit 4). */
-export const CODEX_DISABLE_MODES = ['hollow', 'probe-only'];
+export const CODEX_DISABLE_MODES = ['burrow', 'probe-only'];
 
 export function codexDisableMode(env = process.env) {
   const v = env.PROBE_CODEX_DISABLE;
-  if (v === undefined || v === '') return 'hollow';
+  if (v === undefined || v === '') return 'burrow';
   if (!CODEX_DISABLE_MODES.includes(v)) throw new Error(`PROBE_CODEX_DISABLE is one of ${CODEX_DISABLE_MODES.join(', ')}`);
   return v;
 }
@@ -486,7 +486,7 @@ export function codexDisableMode(env = process.env) {
  *  forced on (its presence in the request tells "tools sent at all" from
  *  "MCP tools missing"), the disabled features of `disable` (above), then
  *  the prompt. */
-export const codexArgs = (prompt = 'probe', { disable = 'hollow' } = {}) => [
+export const codexArgs = (prompt = 'probe', { disable = 'burrow' } = {}) => [
   'exec', '--skip-git-repo-check', '--ephemeral', '--ignore-rules', '--strict-config', '--json', '--color', 'never', '--sandbox', 'read-only',
   '-c', 'tools.update_plan.enabled=true',
   ...(disable === 'probe-only' ? CODEX_PROBE_DISABLED : [...CODEX_DISABLED, ...CODEX_PROBE_DISABLED]).flatMap((f) => ['--disable', f]),
@@ -552,7 +552,7 @@ export function grokConfig({ port, node = process.execPath, stub = STUB_MCP }) {
 }
 
 /** A complete Responses event stream for one assistant message (the shape
- *  Hollow's Codex fixture answers with, `codex_transform.rs`). */
+ *  Burrow's Codex fixture answers with, `codex_transform.rs`). */
 export function responsesSse(text = 'done') {
   const events = [
     { type: 'response.created', response: { id: 'resp_probe' } },
@@ -660,7 +660,7 @@ export function runClaudeMode(mode, { bin = DEFAULT_BIN, keep = false, timeoutMs
 /** One `codex exec` against the stub's Responses API, with a fresh
  *  CODEX_HOME whose config.toml names the stub provider and MCP servers;
  *  `disable` picks the `--disable` set (codexDisableMode). */
-export function runCodex({ bin = CODEX_BIN, keep = false, timeoutMs = TIMEOUT_MS, disable = 'hollow' } = {}) {
+export function runCodex({ bin = CODEX_BIN, keep = false, timeoutMs = TIMEOUT_MS, disable = 'burrow' } = {}) {
   return inTemp('probe-agent-cli-codex-', keep, async (root) => {
     const home = join(root, 'codex-home');
     const cwd = join(root, 'project');

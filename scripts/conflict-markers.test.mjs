@@ -5,7 +5,7 @@
 // there, found 2026-10-10 (overnight S5). A marker is one at the start of a
 // line followed by a space and a label, as git writes them; a bare `=======`
 // is a Markdown heading underline and isn't checked. `tests/fixtures/` is
-// skipped: Hollow writes conflict markers into vault notes itself (the
+// skipped: Burrow writes conflict markers into vault notes itself (the
 // conflict resolver), so a fixture may hold them on purpose.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -59,7 +59,7 @@ test('no tracked text file holds a merge-conflict marker', () => {
 });
 
 test('binary and missing files are skipped, text is read', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'hollow-markers-'));
+  const dir = mkdtempSync(join(tmpdir(), 'burrow-markers-'));
   try {
     writeFileSync(join(dir, 'a.bin'), Buffer.from([0x3c, 0, 0x3c]));
     writeFileSync(join(dir, 'a.txt'), 'plain');

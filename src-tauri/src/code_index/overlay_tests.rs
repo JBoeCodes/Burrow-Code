@@ -674,7 +674,7 @@ fn assume_unchanged_and_skip_worktree_edits_are_seen() {
 }
 
 /// The measurement in the CC3 PR and build log (not part of the suite):
-/// `HOLLOW_CC3_MEASURE=<a hollow checkout> cargo test --lib
+/// `BURROW_CC3_MEASURE=<a burrow checkout> cargo test --lib
 /// code_index::overlay::tests::measure -- --ignored --nocapture`. A shared
 /// clone of it gets five worktrees, each with 20 code files changed; prints
 /// the base build (through build-base and import-base), each overlay, and
@@ -682,7 +682,7 @@ fn assume_unchanged_and_skip_worktree_edits_are_seen() {
 #[test]
 #[ignore = "measurement, run by hand: base and overlay times and sizes on this repo (docs/CODE_CONTEXT.md)"]
 fn measure() {
-    let Ok(src) = std::env::var("HOLLOW_CC3_MEASURE") else {
+    let Ok(src) = std::env::var("BURROW_CC3_MEASURE") else {
         return;
     };
     let tmp = tempfile::tempdir().unwrap();

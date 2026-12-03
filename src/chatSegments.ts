@@ -8,34 +8,35 @@
  */
 
 import { CANVAS_FENCE } from './canvas/names';
+import { currentFenceName } from './legacyNames';
 
 /** The fence language of a whiteboard, removed on 2026-10-07 (diagrams are
  *  `hc-flow` canvases now). An old one in a conversation shows as its JSON
  *  source under a one-line notice; nothing is lost and nothing is drawn. */
-export const RETIRED_BOARD_FENCE = 'hollow-whiteboard';
-export const RETIRED_BOARD_NOTE = "*Whiteboards were removed from Hollow. This is the board's source.*";
+export const RETIRED_BOARD_FENCE = 'burrow-whiteboard';
+export const RETIRED_BOARD_NOTE = "*Whiteboards were removed from Burrow. This is the board's source.*";
 
 /** The fence language of a question-card request (Paperclip PR 13). */
-export const QUESTION_FENCE = 'hollow-questions';
+export const QUESTION_FENCE = 'burrow-questions';
 /** The fence language of the suggested next message (src/shipActions.ts). */
-export const NEXT_FENCE = 'hollow-next';
-/** Fences Hollow reads instead of showing. */
+export const NEXT_FENCE = 'burrow-next';
+/** Fences Burrow reads instead of showing. */
 const HIDDEN_FENCES: readonly string[] = [QUESTION_FENCE, NEXT_FENCE];
 
 export type Segment =
   | { kind: 'md'; text: string }
   | { kind: 'code'; lang: string; code: string }
   | { kind: 'html'; lang: string; code: string }
-  /** A `hollow-canvas` fence (Canvas C3). `closed`: its closing fence line
+  /** A `burrow-canvas` fence (Canvas C3). `closed`: its closing fence line
    *  has arrived, which `parseCanvasFence` needs to tell drawing from ready. */
   | { kind: 'canvas'; lang: string; code: string; closed: boolean };
 
 /**
  * Split an assistant/system message into ordered segments so each renders
  * with the right surface: prose → MarkdownView, a ```html/```svg fence →
- * HtmlArtifact (sandboxed iframe), an old hollow-whiteboard → a notice and its
+ * HtmlArtifact (sandboxed iframe), an old burrow-whiteboard → a notice and its
  * JSON as a code block,
- * hollow-canvas → a canvas (skeleton while it streams, then the sandboxed
+ * burrow-canvas → a canvas (skeleton while it streams, then the sandboxed
  * frame; `ChatCanvas`), any other ``` fence → CodeBlock (label +
  * copy). Markdown is split only at fences, never at blank lines.
  *
@@ -62,10 +63,12 @@ export function parseSegments(text: string): Segment[] {
       const fenceChar = open[1][0];
       const fenceLen = open[1].length;
       const info = open[2].trim();
-      const lang = info.split(/\s/)[0].toLowerCase();
-      // Reserved Hollow fences require a bare language, matching the shared
+      const written = info.split(/\s/)[0].toLowerCase();
+      // An old chat's fence reads as today's name (the 2026-12-02 rename).
+      const lang = currentFenceName(written);
+      // Reserved Burrow fences require a bare language, matching the shared
       // hidden-fence contract. Attributes are ordinary visible source.
-      const bare = info.toLowerCase() === lang;
+      const bare = info.toLowerCase() === written;
       const closeRe = new RegExp('^[ \\t]*' + (fenceChar === '`' ? '`' : '~') + '{' + fenceLen + ',}[ \\t]*\\r?$');
       const body: string[] = [];
       let j = i + 1;
@@ -81,16 +84,16 @@ export function parseSegments(text: string): Segment[] {
       // suggested next message: the card and the composer render them, so
       // the raw block never shows in the transcript. While streaming, an
       // empty open fence at the very end whose language is still being typed
-      // ("hollow-ne") is held back too, so it doesn't flash as a code block.
-      const typing = !closed && j === i + 1 && lang.startsWith('hollow-') && HIDDEN_FENCES.some(f => f.startsWith(lang));
+      // ("burrow-ne") is held back too, so it doesn't flash as a code block.
+      const typing = !closed && j === i + 1 && lang.startsWith('burrow-') && HIDDEN_FENCES.some(f => f.startsWith(lang));
       if (bare && (HIDDEN_FENCES.includes(lang) || typing)) {
         i = closed ? j + 1 : j;
         continue;
       }
-      // A canvas fence whose language is still being typed ("hollow-canv")
+      // A canvas fence whose language is still being typed ("burrow-canv")
       // is a pending canvas, so it never flashes as a code block either.
-      const typingCanvas = !closed && j === i + 1 && lang.startsWith('hollow-c') && CANVAS_FENCE.startsWith(lang);
-      if (!bare && lang.startsWith('hollow-')) {
+      const typingCanvas = !closed && j === i + 1 && lang.startsWith('burrow-c') && CANVAS_FENCE.startsWith(lang);
+      if (!bare && lang.startsWith('burrow-')) {
         segs.push({ kind: 'code', lang, code });
       } else if (lang === CANVAS_FENCE || typingCanvas) {
         segs.push({ kind: 'canvas', lang: CANVAS_FENCE, code, closed });
@@ -170,8 +173,8 @@ export function splitNextFence(text: string): { text: string; blocks: string[][]
 
 /** The lines inside each `lang` block of `text`, and the text without those
  *  blocks (closed, or left open at the end): the hidden-block convention
- *  `hollow-next` set (an assistant's suggestion) and an ask-canvas's answer
- *  (`hollow-canvas-answer`, in a user message; `canvas/askAnswer.ts`) share.
+ *  `burrow-next` set (an assistant's suggestion) and an ask-canvas's answer
+ *  (`burrow-canvas-answer`, in a user message; `canvas/askAnswer.ts`) share.
  *  Rust strips both from vault session records and the learning job's input
  *  (`next_step::strip`), by the same fence rules: both pass
  *  `canvas/hiddenFences.golden.json` (Canvas C6 P1). */

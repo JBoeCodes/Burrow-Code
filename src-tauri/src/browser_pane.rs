@@ -6,7 +6,7 @@
 //!
 //! Security: Tauri treats a page as *local*, and lets it call every app
 //! command, when its URL is the app's own protocol, the dev URL, or a custom
-//! scheme Hollow registered (`artifact:`). `classify` therefore lets a tab's
+//! scheme Burrow registered (`artifact:`). `classify` therefore lets a tab's
 //! main frame and subframes reach only the web (http/https) plus the
 //! document-internal `about:`/`data:`/`blob:`, and never those hosts. wry
 //! consults the navigation handler for every frame, not just the top one.
@@ -49,7 +49,7 @@ pub enum Verdict {
     Deny,
 }
 
-/// Schemes no page may hand anywhere: scripts, files, and Hollow's own
+/// Schemes no page may hand anywhere: scripts, files, and Burrow's own
 /// protocols (a tab on one would be treated as the app itself).
 const NEVER_HANDED_OFF: &[&str] = &[
     "javascript",
@@ -59,7 +59,7 @@ const NEVER_HANDED_OFF: &[&str] = &[
     "asset",
     "ipc",
     "artifact",
-    "hollow-media",
+    "burrow-media",
 ];
 
 /// What a tab may load. `dev` is the dev-server origin, local only in dev.
@@ -92,11 +92,11 @@ fn refusal(url: &Url, dev: Option<&Url>) -> Option<String> {
     match classify(url, dev) {
         Verdict::Allow if web || url.scheme() == "about" => None,
         Verdict::Deny if web && dev.is_some_and(|d| d.origin() == url.origin()) => Some(
-            "That address is Hollow's own development server, which its browser never opens."
+            "That address is Burrow's own development server, which its browser never opens."
                 .into(),
         ),
         Verdict::Deny if web => {
-            Some("That address belongs to Hollow itself, so its browser never opens it.".into())
+            Some("That address belongs to Burrow itself, so its browser never opens it.".into())
         }
         _ => Some(format!(
             "The browser opens web pages only (http or https), not {}.",
@@ -286,7 +286,7 @@ fn hand_off(app: &AppHandle, url: &Url, ask: bool) {
     let opener = app.clone();
     app.dialog()
         .message(format!(
-            "A page in Hollow's browser wants to open another app with this link:\n\n{target}"
+            "A page in Burrow's browser wants to open another app with this link:\n\n{target}"
         ))
         .title("Open another app?")
         .kind(MessageDialogKind::Warning)
@@ -1807,7 +1807,7 @@ pub(crate) fn note_agent_inspection(
 /// of at most `max` UTF-16 units: Annotate's element inspection and Include
 /// page text. Not wry's `eval_with_callback`: that runs in the page's world
 /// and JSON-serialises any answer with an `unwrap`, so a page that patched
-/// `JSON.stringify` to return `NaN` would abort Hollow (review of #1052).
+/// `JSON.stringify` to return `NaN` would abort Burrow (review of #1052).
 #[cfg(target_os = "macos")]
 mod isolated {
     use block2::RcBlock;
@@ -1893,7 +1893,7 @@ pub fn browser_grant_tab(
     title: String,
 ) -> Result<crate::tab_grants::Grant, String> {
     if webview.label() != "main" {
-        return Err("Share a tab from Hollow's main window.".into());
+        return Err("Share a tab from Burrow's main window.".into());
     }
     tab(&app, &tab_id)?;
     crate::tab_grants::grant(&tab_id, &session_key, &title)
@@ -1903,7 +1903,7 @@ pub fn browser_grant_tab(
 #[tauri::command]
 pub fn browser_revoke_tab(webview: tauri::Webview, tab_id: String) -> Result<(), String> {
     if webview.label() != "main" {
-        return Err("Stop sharing from Hollow's main window.".into());
+        return Err("Stop sharing from Burrow's main window.".into());
     }
     crate::tab_grants::revoke(&tab_id);
     agent_cursor::forget(&tab_id);
@@ -1982,7 +1982,7 @@ mod tests {
     #[test]
     fn other_apps_links_ask_and_app_schemes_never_leave() {
         // An app's sign-in callback or an editor link is handed to that app
-        // after a question; Hollow's own schemes and scripts never are.
+        // after a question; Burrow's own schemes and scripts never are.
         for s in [
             "vscode://file/Users/me/a.ts:3",
             "myapp://oauth/callback?code=1",
@@ -1997,7 +1997,7 @@ mod tests {
             "asset://localhost/x",
             "ipc://localhost/x",
             "artifact://localhost/abc",
-            "hollow-media://localhost/a.mp4",
+            "burrow-media://localhost/a.mp4",
         ] {
             assert_eq!(classify(&u(s), None), Verdict::Deny, "{s}");
         }
@@ -2019,9 +2019,9 @@ mod tests {
         assert_eq!(refusal(&u("https://example.com/"), Some(&dev)), None);
         assert_eq!(refusal(&u("about:blank"), None), None);
         let own = refusal(&u("http://localhost:1420/"), Some(&dev)).unwrap();
-        assert!(own.contains("Hollow's own development server"), "{own}");
+        assert!(own.contains("Burrow's own development server"), "{own}");
         let app = refusal(&u("https://tauri.localhost/"), None).unwrap();
-        assert!(app.contains("belongs to Hollow"), "{app}");
+        assert!(app.contains("belongs to Burrow"), "{app}");
         let other = refusal(&u("ftp://example.com/a"), None).unwrap();
         assert!(other.contains("not ftp"), "{other}");
     }
@@ -2520,7 +2520,7 @@ mod tests {
 
     #[test]
     fn downloads_never_overwrite_or_escape_the_folder() {
-        let dir = crate::test_temp::process_dir("hollow-browser-dl-");
+        let dir = crate::test_temp::process_dir("burrow-browser-dl-");
         std::fs::create_dir_all(&dir).unwrap();
         let first = download_target(&dir, &u("https://x.test/files/report%20q3.pdf?x=1"));
         assert_eq!(first, dir.join("report q3.pdf"));

@@ -2,7 +2,7 @@
 
 Completed provider-reported reasoning appears in a native Thinking disclosure,
 closed by default. `AgentCapabilities.reasoning` gates capture; redacted blocks
-and subagent reasoning are omitted. A bounded `hollow:reasoning` panel snapshot
+and subagent reasoning are omitted. A bounded `burrow:reasoning` panel snapshot
 is accepted only for the live run and selected conversation. It updates the
 first assistant row of that run. `ConversationTurn.reasoning` restores the same
 separate field from durable transcript JSON (older records default to empty).
@@ -76,7 +76,7 @@ changes; loading, empty and failure stay distinct.
 ### Workspace draft persistence
 
 `store/conversationDrafts.ts` stores composer text under
-`hollow.conversationDrafts.v1`: an ordered array of `{id,text,legacy?,stashOwner?}` rows.
+`burrow.conversationDrafts.v1`: an ordered array of `{id,text,legacy?,stashOwner?}` rows.
 IDs are `session:<key>` or `new:<workspaceId>`; session drafts follow a chat
 when it moves projects. At most 100 drafts and one million text characters
 are retained, expiring oldest entries first. A larger current draft stays
@@ -188,7 +188,7 @@ changes, preventing one note's retained history from appearing under another.
 
 `store/customIcons.ts` shares app and Main agent thumbnails with separate stale-read
 guards, one initial read per target and one native change listener. App updates also
-set the existing favicon; Reset restores its original URL/type. HollowMark and the
+set the existing favicon; Reset restores its original URL/type. BurrowMark and the
 Main agent indicator consume those signals without adding reads per instance.
 
 [`store.ts`](../../src/store.ts) is a compatibility facade: it re-exports
@@ -268,7 +268,7 @@ prompt. The inherited clean-to-dirty race during an animated jump remains open.
 
 ### Chat (global, survives navigation)
 
-Live proposed plans use `hollow:proposedPlan {runId,text}` panels. The backend
+Live proposed plans use `burrow:proposedPlan {runId,text}` panels. The backend
 captures only explicit `ExitPlanMode` / `exit_plan_mode` tool events with a
 nonblank `input.plan` payload behind the `planProposals`
 adapter capability, main thread only. A Plan-mode successful or permission-denied
@@ -298,7 +298,7 @@ thumbnail and byte accounting on every input route, then rechecks total limits.
 Phone saves describe the converted bytes as image/png. Invalid or oversized
 conversions fail explicitly before saving. Other attachments keep existing caps.
 Reply-only `replyRichText.ts` adds `$inline$` and `$$` block math, GitHub alert
-blockquotes and exact `hollow://conversation/<key>` link chips. KaTeX runs with
+blockquotes and exact `burrow://conversation/<key>` link chips. KaTeX runs with
 trust disabled, bounded input/expansion/size, and native MathML output. The
 existing sanitizer keeps its HTML profile with an explicit MathML tag/attribute
 allowlist; SVG, embedding and network math tags are not enabled. Raw authored
@@ -308,7 +308,7 @@ One shared click ticket spans reply components. Conversation ownership and the
 workspace request token are checked across target lookup and workspace reads;
 intentional source unmount on navigation does not cancel the accepted request.
 The ordinary note/file renderers keep their existing Markdown behavior.
-Context preparation emits `hollow:handoff` panels for fresh follow-ups and failed
+Context preparation emits `burrow:handoff` panels for fresh follow-ups and failed
 resume retries. `runId`, `state` (pending, complete, unavailable) and `entries`
 are compiler evidence only. Complete means a nonempty continuity block survived
 prompt fitting, not agent receipt. The selected live run owns one replaceable
@@ -351,7 +351,7 @@ bound `value` (Solid would write the saved name over the typing on every refresh
 sessions; a draft handed back after the row left the list and returned keeps its caret at the
 end instead of being selected), and opening another conversation ends the edit. In an empty box ↑ walks
 `recallList(chatTurns, chatHistory())` (`messageActions.ts`): this conversation's own
-messages newest first, skipping Hollow's own turns and any message whose text holds an
+messages newest first, skipping Burrow's own turns and any message whose text holds an
 attachment block, then the earlier prompts from every chat. It is read per key press, never
 as a memo (a memo would read every turn on every streamed token), and the history place
 resets when another conversation opens.
@@ -364,7 +364,7 @@ one row per family, since `opus[1m]` and the pinned ID an alias resolves to are 
 model; the family in use left out, however it is named; with Claude's `newestByFamily` the
 families come first, then self-hosted models, then the rest, so the four rows are Opus,
 Fable, Sonnet and Haiku less the one in use; an empty model, the CLI's own default, excludes
-nothing, since Hollow doesn't know what it resolves to; four at most). The latest
+nothing, since Burrow doesn't know what it resolves to; four at most). The latest
 reply's `TurnFooter` takes them as `retryModels` (More: "Retry with <model>", after the
 agents), and the failed-turn row has a "Retry with another model" `ActionMenu`. Both end in
 `retry(agent?, at, model?)`, which calls `setChatModelPersistent(model)` before the send, so the
@@ -447,7 +447,7 @@ indented less than the item's text (`itemText`, not the fence's own indent).
 **Code blocks and tables in a reply (overnight 11-07, D1).** `CodeBlock.tsx` has a **wrap**
 toggle beside copy: one setting for every block (`aria-pressed`, `.is-wrapped` →
 `pre-wrap` with `overflow-wrap: anywhere`), kept per machine in `localStorage`
-`hollow.codeWrap` (`'1'` or absent). It lives in the module, not `store/prefs.ts`, because
+`burrow.codeWrap` (`'1'` or absent). It lives in the module, not `store/prefs.ts`, because
 `prefs.ts` is in the launch chunk (under 1 KB of its budget left) and only a reply reads it.
 Copy still copies the code as written. `ReplyMarkdown.tsx`'s `transform` wraps each `<table>`
 in `.reply-table`: a bar with **Copy table** (the button rides in the HTML, its click is
@@ -538,7 +538,7 @@ access chip and the model menu's Permissions row in the shared composer, the
 in the chat's agent's words (`confirmPermissionModeChange(next, agent)`, names
 from `agentPermModes.ts`; Grok's Auto asks too, its sandbox is off).
 Every chat surface names modes from `agentPermModes.ts` (each agent's own
-names, chip names, one line each and `hollowCardsLine`); `PERM_MODE_LABELS`
+names, chip names, one line each and `burrowCardsLine`); `PERM_MODE_LABELS`
 stays only for automations, which pick no agent's words. A person's agent
 switch goes through `switchChatAgent` (nearest mode there, one flashed line;
 never into a mode that skips every check unless the chat was in one);
@@ -561,7 +561,7 @@ and shows a short footer error. Writes remain ordered per chat and retain the
 existing cache refresh behavior; a chat without a storage key resolves success.
 
 Per-chat permission memory (chat-first port) lives in `permModes.ts`:
-one bounded `hollow.chat.modes.v1` record holds the latest 500 choices. The
+one bounded `burrow.chat.modes.v1` record holds the latest 500 choices. The
 in-process choice wins over older durable data if storage writes fail. Older
 evicted choices fall back to the latest recorded execution mode; unknown modes
 start in Accept edits (`acceptEdits`). A one-time migration retains the last visible pre-upgrade
@@ -571,7 +571,7 @@ Workspace and Conversation history restores resume native only when the known
 recorded mode is in the selected one's class (`permModes.ts` `modeClass`, the
 backend's `chat_resume::mode_class`: Plan, the acting modes, or Grok's sandbox
 profiles; 2026-11-04, so an Edits-only check-in and a Bypass chat share one),
-otherwise retained Hollow context starts a fresh native session. History is conservative while pending or failed; stale
+otherwise retained Burrow context starts a fresh native session. History is conservative while pending or failed; stale
 responses cannot change the newer conversation. Live background snapshots restore
 their own mode before buffered events. Settings owns one new-chat mode per agent
 (2026-11-12): Auto for Claude and Codex and Accept edits for Grok and
@@ -642,13 +642,13 @@ look verified but isn't gets a check chip there (`receiptAttentionLabel`:
 an unbacked pass claim, stale or unverified checks, cites that don't
 resolve) that opens and focuses its Run record (P0-23). **Whiteboards
 were removed on 2026-10-07** (diagrams are `hc-flow` canvases): an old
-`hollow-whiteboard` fence shows as a one-line notice and its JSON
+`burrow-whiteboard` fence shows as a one-line notice and its JSON
 (`chatSegments.ts` `RETIRED_BOARD_FENCE`); there is no board view, editor,
 side-panel card, Library Boards view, Results preview, board command or app
 action, `jev.whiteboard` setting or Jev layout use. A leftover `.board.json`
 in `outputs/` is listed as data. The canvas id rule lives in
 `canvas_fence::valid_canvas_id`. History: Whiteboards.
-**Canvases** (`hollow-canvas` fences, Canvas C3) render in place in every
+**Canvases** (`burrow-canvas` fences, Canvas C3) render in place in every
 chat (`components/ChatCanvas.tsx`, `src/canvas/chatCanvas.ts`): nothing extra
 until the root tag closes, then a "Drawing <title>…" skeleton at the root's
 `height`, then the canvas in Canvas mode as soon as the fence ends, even
@@ -684,7 +684,7 @@ hand focus back to the version label (`keepFocus`, once the revision has
 loaded) and say the change in the canvas's mounted live region
 (`.chat-canvas-live`; Results' canvas too). The person's view state (bridge `state`) is saved
 from the current revision and restored through bridge `init`, also on the
-next revision. **Ask-canvases** (C4 A2, `src/canvas/askAnswer.ts`): Hollow's
+next revision. **Ask-canvases** (C4 A2, `src/canvas/askAnswer.ts`): Burrow's
 own Send under the frame sends the answers as the person's next message
 (`ChatBody`'s `sendFromCanvas`, also for the Preview pane's expanded copy via
 `registerCanvasAnswers`; question cards, #628, 2026-10-14). Before that, Send
@@ -702,7 +702,7 @@ message box; the canvas offers Send now and Take them back
 `answerLine` and Rust `push_line` share `src/canvas/answerLines.golden.json`;
 a question card's own answers are the question, then the answer)
 and the exact JSON `{canvasId, revision, answers}` in a fenced
-`hollow-canvas-answer` block. The block is hidden like `hollow-next`
+`burrow-canvas-answer` block. The block is hidden like `burrow-next`
 (`splitHiddenFence`): the user bubble shows `visibleUserText`, Rust's
 `next_step::strip` drops both blocks from vault session records, the agent's
 prompt keeps it; since C6 P1 the learning job's prompt and the About-you
@@ -733,7 +733,7 @@ Preview pane and SmokeHarness have no scope, so their frames are always live.
 ChatBody still publishes its scope (`publishWorkspaceFrames`) and
 `SlotOptions.pinned` remains, but the curated section view that joined it as
 a pinned slot is gone (COO rebuild L4).
-**Canvas focus (10-11):** a turn that finishes with a `hollow-canvas` fence
+**Canvas focus (10-11):** a turn that finishes with a `burrow-canvas` fence
 (ask-canvases and broken ones too) scrolls the top of the reply's LAST canvas
 to 16 px under the scroller's top instead of the bottom; tall canvases align
 their top. The rules are the pure `src/canvasFocus.ts` (`replyCanvas`,
@@ -800,17 +800,17 @@ flash resets its scroll to the top; read `.latest` once `state` is ready
 Chat → Canvases (Off / When it helps / Most replies, `AgentSettings.canvases`)
 or the chat's own choice in the model menu's Canvases row
 (`src/canvasFrequency.ts`; kept per conversation as
-`hollow.canvases.<session key>` and sent as `chat_send`'s `canvases`, which
-rides in the queued payload and wins over the setting; a turn a `hollow_app`
+`burrow.canvases.<session key>` and sent as `chat_send`'s `canvases`, which
+rides in the queued payload and wins over the setting; a turn a `burrow_app`
 agent sends uses the setting). Saving Agents & models carries the live
 Canvases value, never resets it. **Receipts** record each reply's
-`canvases: {count, bytes}` (its `hollow-canvas` fences and body bytes,
+`canvases: {count, bytes}` (its `burrow-canvas` fences and body bytes,
 `canvas_fence::reply_canvases`, pinned to `parseSegments` by
 `src/canvas/replyCanvases.golden.json`); the footer shows "2 canvases ·
 14 KB". `scripts/canvas-real-reply.mjs` is the **billed** real-reply probe
 (free dry run by default; `--billed` sends one Claude and one Codex call;
 since G1 it sends the fixture's `turn.visualGuide` block ahead of its visual
-request, as Hollow would):
+request, as Burrow would):
 never run it without the owner's go-ahead. See CANVAS_C3.md,
 revisions and state,
 frame budget and
@@ -861,7 +861,7 @@ turn's `steers` before its answer (`chatHydrate.ts`, `components/ConversationHis
 whenever the pane is closed. It does not take focus or have dismissal state.
 Wide chats reserve space beside the transcript; below 900px or 60em the
 card shrinks with a matching transcript inset. Sections start collapsed and
-save independent choices in `hollow.sideCard.sections.v1`. Recall items disclose
+save independent choices in `burrow.sideCard.sections.v1`. Recall items disclose
 their text and feedback individually. Long sections scroll inside the bounded
 card; short content takes only its own height. Both motion preferences
 remove its short entrance. Subagents uses the shared live read; workspace file
@@ -920,7 +920,7 @@ Resolve/Reopen and Delete. `src/reviewNotes.ts` is the pure model: a note is
 sentAt? }`; `reanchor` runs whenever the file text changes; `composeBatch` makes
 the one message (header naming the file, `Line N: "<line, 120 chars>"` plus the
 note, a closing sentence; resolved notes never; 12,000 characters). Storage:
-`localStorage` `hollow.reviewNotes.v1`, `{ files: [{ path, updatedAt, notes }] }`,
+`localStorage` `burrow.reviewNotes.v1`, `{ files: [{ path, updatedAt, notes }] }`,
 at most 200 notes a file and 40 files (oldest dropped), parsed tolerantly. The
 footer's **Send N notes to chat** calls `ChatPreview.sendNotes`: bring a composer
 page on screen (as Ask the agent to fix), `appendToChatDraft` (never sends), a
@@ -966,7 +966,7 @@ tabs, one app-wide list; at the cap the tab shown longest ago closes,
 window and a service's **Open :port** open here; ⌘- or Shift-click uses the
 default browser. A `file:` address or an absolute path typed in the address
 field opens that file in the pane's file mode. Agents open a page with
-`hollow_app` `navigate` (page `browser`). Each tab is a native child webview
+`burrow_app` `navigate` (page `browser`). Each tab is a native child webview
 of `main` (`browser_pane.rs`), so `BrowserPane.tsx` measures placement every
 frame and hides the page while anything is drawn over it (the sample grid, or
 any menu, listbox, tooltip, dialog or popover overlapping it); notices move
@@ -976,7 +976,7 @@ WebKit sends a load event only once the server answered and wry has no
 failed-load hook, so a page stays hidden behind "Loading…" until its first
 event (`committed`); a server on this Mac (localhost, 127.x, [::1], 0.0.0.0)
 is probed before a tab opens it ("Nothing is answering at localhost:5173");
-any other page Hollow opens or reloads gets `NO_ANSWER_MS` (20 s) before
+any other page Burrow opens or reloads gets `NO_ANSWER_MS` (20 s) before
 "Couldn't open" with Try again (a navigation the page starts itself, a link
 or a script, sends nothing until its server answers, so it has no limit);
 Stop ends a load, and one that never answered says so; that load's start
@@ -994,7 +994,7 @@ is `browserReview.ts` (`tabAfterEvent`, `unanswered`, `stoppedTab`,
 dev origin, because Tauri gives app-protocol pages every app command. Mail
 and phone links open the default app; another app's link (`vscode:`, an
 app's sign-in callback) opens only after a native question naming the exact
-address (`Verdict::Ask`); `file:`, scripts and Hollow's own schemes never
+address (`Verdict::Ask`); `file:`, scripts and Burrow's own schemes never
 leave; at most 3 hand-offs a minute. `Info.plist` lifts App Transport
 Security for web view content only (`NSAllowsArbitraryLoadsInWebContent`),
 so plain-http sites load. Downloads go to `~/Downloads`; `window.open` opens
@@ -1160,7 +1160,7 @@ is false while the end is cut so the pill stays. Scroll loading needs reader inp
 (`readerRecently`): a scroll the app made never loads. The budget (turns drawn, DOM nodes, frames,
 heap, open time) is `scripts/perf-budgets.mjs`, measured by `scripts/perf-transcript.mjs`. **New since you
 were here** (`chatVisitMark.ts`, `chat/visitMark.ts`, `chat/ThreadVisitWatermark.tsx`): leaving a
-conversation records how many turns were seen (`hollow.chatVisits.v1` in localStorage, 200
+conversation records how many turns were seen (`burrow.chatVisits.v1` in localStorage, 200
 conversations, never fewer than before; at the end of the thread everything drawn counts, otherwise what
 was on screen after a 300 ms pause); opening one with more turns shows a divider before the first new
 turn (Dismiss clears it; a first visit shows none). Smoke: `tests/smoke/long-chat.spec.ts`.
@@ -1319,9 +1319,9 @@ failure, with the raw text under a "Details" disclosure on the snackbar
 (`Snackbar.detail`), and stays at least 7 s. A raw error counts only at the
 start of the message or right after a `: ` / ` — ` separator, and only in its
 raw shape. So a title the person chose (`Moved "database is locked.md"…`), a
-plain "timed out" or "Permission denied by the person" is left alone. Hollow's
+plain "timed out" or "Permission denied by the person" is left alone. Burrow's
 own error codes (`TASK_CONFLICT: `, `WRITE_CONFLICT: `…, listed one by one in
-`HOLLOW_ERROR_CODES`, so a key the person typed such as `GITHUB_TOKEN: ` stays) at a
+`BURROW_ERROR_CODES`, so a key the person typed such as `GITHUB_TOKEN: ` stays) at a
 segment start are dropped from the text, and the message as it came goes under
 Details (night ST10); callers keep matching the code on the raw message
 (`isTaskConflict`, `isSourceChanged`). **Words:** `scripts/check-plain-words.mjs`
@@ -1398,10 +1398,10 @@ diffs `sessionStatesNow()` (`store/sessionStates.ts`) and applies the pure rules
 [`threadNotifications.ts`](../../src/threadNotifications.ts): a chat going running or queued to idle is a
 **finish**, to `failed` a **failure**, anything to `waiting` **needs you**. The first snapshot announces
 nothing. Quiet rules: switch off (Settings → General → **Chat announcements**, `store/threadAnnounce.ts`,
-localStorage `hollow.chatAnnounce`, default on); never a subagent (a chat the sessions list has not shown yet waits for the flush, after a re-read, and is dropped if still unknown); never the chat on screen while the
+localStorage `burrow.chatAnnounce`, default on); never a subagent (a chat the sessions list has not shown yet waits for the flush, after a re-read, and is dropped if still unknown); never the chat on screen while the
 window is focused (`windowAway`); one banner per chat per 20 s. Events inside 1.5 s become one banner, re-checked at the flush (a chat that ran again was a flap)
 (`bannerFor`: the chat's title for one, counts for several). The banner is the `announce_chat_native`
 command (no notification record; it still honours the macOS system notifications switch,
 `notifications::native_enabled`); the **dock badge** is `set_dock_badge` (`badgeCount`: chats waiting on
 you or failed, plus finished chats not opened, capped at 99; switch off clears it, opening the chat in a
-focused window clears its mark). Both commands are webview-bridge only (not Hollow app tools).
+focused window clears its mark). Both commands are webview-bridge only (not Burrow app tools).

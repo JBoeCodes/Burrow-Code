@@ -40,7 +40,7 @@ const emit = (page: Page, payload: Record<string, unknown>) => page.evaluate(eve
 const calls = (page: Page, command: string) => page.evaluate(c => window.__mockApiCalls?.[c] ?? 0, command);
 
 const PROSE = (n: number, word: string) => Array.from({ length: n }, (_, i) => `${word} paragraph ${i + 1} of the notes.`).join('\n\n');
-const CANVAS = '```hollow-canvas\n<hc-canvas id="long-status" title="Long status" height="300">\n  <p>Still on track</p>\n</hc-canvas>\n```';
+const CANVAS = '```burrow-canvas\n<hc-canvas id="long-status" title="Long status" height="300">\n  <p>Still on track</p>\n</hc-canvas>\n```';
 const scroller = (page: Page) => page.locator('.work-conversation .chat-scroll');
 // A person presses Show earlier from the top of the drawn turns, where the button is. Playwright's click does
 // not scroll a view that is pinned to the bottom (the button counts as reachable), and the pinned view then
@@ -192,7 +192,7 @@ test('scrolling to the start of what is drawn loads earlier turns by itself, at 
 
 test('a conversation with turns you have not seen shows where they start, and Dismiss clears it', async ({ page }) => {
   // The mock's long thread has 1,000 turns; the stored visit says 990 were seen.
-  await page.addInitScript(() => localStorage.setItem('hollow.chatVisits.v1', JSON.stringify({ 's-demo-longthread': { seen: 990, at: 1 } })));
+  await page.addInitScript(() => localStorage.setItem('burrow.chatVisits.v1', JSON.stringify({ 's-demo-longthread': { seen: 990, at: 1 } })));
   await openLongThread(page);
   const mark = page.locator('.chat-visit-mark');
   await expect(mark).toHaveCount(1);
@@ -206,7 +206,7 @@ test('leaving a conversation records how far you read, so a first visit shows no
   await openLongThread(page);
   await expect(page.locator('.chat-visit-mark')).toHaveCount(0);
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: /^Projects/ }).click();
-  const seen = await page.evaluate(() => JSON.parse(localStorage.getItem('hollow.chatVisits.v1') ?? '{}')['s-demo-longthread']?.seen);
+  const seen = await page.evaluate(() => JSON.parse(localStorage.getItem('burrow.chatVisits.v1') ?? '{}')['s-demo-longthread']?.seen);
   expect(seen).toBe(1000);
 });
 

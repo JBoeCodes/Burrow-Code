@@ -79,7 +79,7 @@ describe('the Add keys behind a dialog', () => {
 afterEach(() => { vi.clearAllMocks(); spies.takes.mockReturnValue(false); spies.modal.mockReturnValue(false); spies.palette.mockImplementation(() => false); });
 
 // P1-47: the menu's Back and Forward (⌘[ ⌘]) reach the menu when the side
-// panel's native page has the keys; there they step the page, not Hollow.
+// panel's native page has the keys; there they step the page, not Burrow.
 describe('the native menu', () => {
   it('Back and Forward step the browser page while it has the keys', () => {
     spies.takes.mockReturnValue(true);
@@ -88,7 +88,7 @@ describe('the native menu', () => {
     expect(spies.go.mock.calls).toEqual([['back'], ['forward']]);
     expect(spies.run).not.toHaveBeenCalled();
   });
-  it('anywhere else they move Hollow, and other items never go to the page', () => {
+  it('anywhere else they move Burrow, and other items never go to the page', () => {
     runNativeMenu('go-back', spies.run);
     spies.takes.mockReturnValue(true);
     runNativeMenu('go-tasks', spies.run);

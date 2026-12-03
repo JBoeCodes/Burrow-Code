@@ -14,7 +14,7 @@ import { formatTokens } from './usageFormat';
 const ONE_MILLION = 1_000_000;
 
 /**
- * The model's context window in tokens, or null when Hollow can't tell.
+ * The model's context window in tokens, or null when Burrow can't tell.
  * Claude: 1M for a `[1m]` model, else 200k (bumped to 1M when a turn already
  * used more, which only a 1M session can). A window the agent reported
  * itself (`reported`: Codex's, from its rollout, overnight 9 A10) wins.
@@ -179,7 +179,7 @@ function estimate(bytes: number): string {
   return `≈${formatTokens(Math.round(bytes / 4))} tokens est.`;
 }
 
-/** `mcp__hollow_vault__read_source` → `read_source`; `other` → `Other`. */
+/** `mcp__burrow_vault__read_source` → `read_source`; `other` → `Other`. */
 function toolName(tool: string): string {
   return tool === 'other' ? 'Other' : tool.split('__').pop() || tool;
 }

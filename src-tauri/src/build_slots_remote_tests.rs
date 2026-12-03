@@ -1,8 +1,8 @@
-//! `hollow-slot --remote` / `--on <host>` (2026-11-01, the remote runner):
+//! `burrow-slot --remote` / `--on <host>` (2026-11-01, the remote runner):
 //! the checkout's exact state goes to the host, the command runs there in the
 //! host's own slots, output and the exit code come back, and anything that
 //! keeps it from running there runs it here instead. A stand-in `ssh`
-//! (`HOLLOW_SLOT_SSH`) plays the host: it runs the remote command with
+//! (`BURROW_SLOT_SSH`) plays the host: it runs the remote command with
 //! `zsh`, the login shell there, in a fake home, with only the variables a
 //! login there would have, so these tests need no second machine.
 
@@ -38,12 +38,12 @@ case "$*" in
   *--job-receive*) [ -z "$FAKE_RECEIVE_SLEEP" ] || sleep "$FAKE_RECEIVE_SLEEP" ;;
 esac
 cd "$FAKE_HOME" || exit 255
-exec env -i HOME="$FAKE_HOME" PATH="$FAKE_PATH" HOLLOW_BUILD_SLOT_DIR="$FAKE_SLOTS" HOLLOW_REMOTE_TMP="$FAKE_TMP" HOLLOW_REMOTE_KEEP="${FAKE_KEEP:-8}" HOLLOW_REMOTE_MIN_FREE_GB="${FAKE_MIN_FREE_GB:-0}" ${FAKE_DF:+HOLLOW_REMOTE_DF="$FAKE_DF"} HOLLOW_REMOTE_PG_DIRS="${FAKE_PG_DIRS:-}" HOLLOW_SLOT_POLL_SECS=1 HOLLOW_SLOT_MIN_FREE_PCT="${FAKE_MIN_FREE_PCT:-0}" ${FAKE_SYSCTL:+HOLLOW_SLOT_SYSCTL="$FAKE_SYSCTL"} ${FAKE_NO_LOCKF:+HOLLOW_SLOT_NO_LOCKF=1} ${FAKE_FLOCK:+HOLLOW_SLOT_FLOCK="$FAKE_FLOCK"} ${FAKE_PERL5LIB:+PERL5LIB="$FAKE_PERL5LIB"} ${FAKE_PERL5OPT:+PERL5OPT="$FAKE_PERL5OPT"} /bin/zsh -f -c "$*"
+exec env -i HOME="$FAKE_HOME" PATH="$FAKE_PATH" BURROW_BUILD_SLOT_DIR="$FAKE_SLOTS" BURROW_REMOTE_TMP="$FAKE_TMP" BURROW_REMOTE_KEEP="${FAKE_KEEP:-8}" BURROW_REMOTE_MIN_FREE_GB="${FAKE_MIN_FREE_GB:-0}" ${FAKE_DF:+BURROW_REMOTE_DF="$FAKE_DF"} BURROW_REMOTE_PG_DIRS="${FAKE_PG_DIRS:-}" BURROW_SLOT_POLL_SECS=1 BURROW_SLOT_MIN_FREE_PCT="${FAKE_MIN_FREE_PCT:-0}" ${FAKE_SYSCTL:+BURROW_SLOT_SYSCTL="$FAKE_SYSCTL"} ${FAKE_NO_LOCKF:+BURROW_SLOT_NO_LOCKF=1} ${FAKE_FLOCK:+BURROW_SLOT_FLOCK="$FAKE_FLOCK"} ${FAKE_PERL5LIB:+PERL5LIB="$FAKE_PERL5LIB"} ${FAKE_PERL5OPT:+PERL5OPT="$FAKE_PERL5OPT"} /bin/zsh -f -c "$*"
 "#;
 
-/// A host's `hollow-run-preflight` that says no.
+/// A host's `burrow-run-preflight` that says no.
 const REFUSING_PREFLIGHT: &str =
-    "#!/bin/sh\necho 'hollow-run-preflight: not taking work: only 3 GB free' >&2\nexit 1\n";
+    "#!/bin/sh\necho 'burrow-run-preflight: not taking work: only 3 GB free' >&2\nexit 1\n";
 
 struct Remote {
     dir: tempfile::TempDir,
@@ -57,7 +57,7 @@ impl Remote {
             .tempdir()
             .unwrap();
         let root = dir.path();
-        std::fs::write(root.join("hollow-slot"), SLOT_TOOL).unwrap();
+        std::fs::write(root.join("burrow-slot"), SLOT_TOOL).unwrap();
         for sub in [
             "bin",
             "host",
@@ -109,9 +109,9 @@ impl Remote {
     fn repo(&self) -> PathBuf {
         self.path().join("repo")
     }
-    /// The host's `~/hollow-remote`.
+    /// The host's `~/burrow-remote`.
     fn host_root(&self) -> PathBuf {
-        self.path().join("host").join("hollow-remote")
+        self.path().join("host").join("burrow-remote")
     }
     fn git(&self, cwd: &Path, args: &[&str]) -> String {
         let out = Command::new("git")
@@ -144,23 +144,23 @@ impl Remote {
             ],
         );
     }
-    /// `hollow-slot <args>` from `cwd`, with the stand-in ssh, this rig's
+    /// `burrow-slot <args>` from `cwd`, with the stand-in ssh, this rig's
     /// slots, the host's PATH (`host-bin` first, for a preflight), and no
-    /// runner set up unless `HOME`'s config or `HOLLOW_SLOT_REMOTE` says so.
+    /// runner set up unless `HOME`'s config or `BURROW_SLOT_REMOTE` says so.
     fn cmd(&self, cwd: &Path, args: &[&str]) -> Command {
         let mut cmd = Command::new("/bin/sh");
-        cmd.arg(self.path().join("hollow-slot"))
+        cmd.arg(self.path().join("burrow-slot"))
             .args(args)
             .current_dir(cwd)
             .env("PATH", "/usr/bin:/bin:/usr/sbin:/sbin")
             .env("HOME", self.path().join("home"))
             .env("GIT_CONFIG_GLOBAL", "/dev/null")
             .env("GIT_CONFIG_NOSYSTEM", "1")
-            .env("HOLLOW_SLOT_SSH", self.path().join("bin").join("fake-ssh"))
-            .env("HOLLOW_BUILD_SLOT_DIR", self.path().join("slots"))
-            .env("HOLLOW_SLOT_MIN_FREE_PCT", "0")
+            .env("BURROW_SLOT_SSH", self.path().join("bin").join("fake-ssh"))
+            .env("BURROW_BUILD_SLOT_DIR", self.path().join("slots"))
+            .env("BURROW_SLOT_MIN_FREE_PCT", "0")
             .env_remove("CODEX_SANDBOX_NETWORK_DISABLED")
-            .env("HOLLOW_SLOT_POLL_SECS", "1")
+            .env("BURROW_SLOT_POLL_SECS", "1")
             .env("FAKE_HOME", self.path().join("host"))
             .env(
                 "FAKE_PATH",
@@ -175,35 +175,35 @@ impl Remote {
             // test kills the call before it can clean up.
             .env("TMPDIR", self.path().join("tmp"))
             .env("RIG_LOCAL_ONLY", "this Mac only")
-            .env_remove("HOLLOW_SLOT_REMOTE")
+            .env_remove("BURROW_SLOT_REMOTE")
             // Routing (2026-11-03): no setting, no database or gcloud
             // variables from the test's own environment, and mains power,
             // so a laptop on battery doesn't move the rig's runs.
-            .env_remove("HOLLOW_SLOT_ROUTE")
-            .env_remove("HOLLOW_SLOT_PG")
-            .env_remove("HOLLOW_SLOT_PG_TMP")
-            .env_remove("HOLLOW_SLOT_LONG_SECS")
+            .env_remove("BURROW_SLOT_ROUTE")
+            .env_remove("BURROW_SLOT_PG")
+            .env_remove("BURROW_SLOT_PG_TMP")
+            .env_remove("BURROW_SLOT_LONG_SECS")
             // A stand-in command takes no time: without this, its history
             // would keep every heavy one here (a test sets it to see that).
-            .env("HOLLOW_SLOT_QUICK_SECS", "0")
-            .env_remove("HOLLOW_SLOT_DOWN_SECS")
+            .env("BURROW_SLOT_QUICK_SECS", "0")
+            .env_remove("BURROW_SLOT_DOWN_SECS")
             .env_remove("DATABASE_URL")
             .env_remove("GOOGLE_APPLICATION_CREDENTIALS")
             .env(
-                "HOLLOW_SLOT_PMSET",
+                "BURROW_SLOT_PMSET",
                 self.path().join("bin").join("fake-pmset"),
             )
             .env_remove("XDG_CONFIG_HOME")
-            .env_remove("HOLLOW_SLOT_HOLDER_PID")
-            .env_remove("HOLLOW_SLOT_CARGO_PID")
-            .env_remove("HOLLOW_SLOT_CARGO")
-            .env_remove("HOLLOW_SLOT_LABEL")
-            .env_remove("HOLLOW_SLOT_SAY_ON")
-            .env_remove("HOLLOW_SLOT_NO_LOCKF")
-            .env_remove("HOLLOW_SLOT_FLOCK")
-            .env_remove("HOLLOW_SLOT_MEMINFO")
-            .env_remove("HOLLOW_SLOT_SETUP")
-            .env_remove("HOLLOW_SLOT_SETUP_SAY")
+            .env_remove("BURROW_SLOT_HOLDER_PID")
+            .env_remove("BURROW_SLOT_CARGO_PID")
+            .env_remove("BURROW_SLOT_CARGO")
+            .env_remove("BURROW_SLOT_LABEL")
+            .env_remove("BURROW_SLOT_SAY_ON")
+            .env_remove("BURROW_SLOT_NO_LOCKF")
+            .env_remove("BURROW_SLOT_FLOCK")
+            .env_remove("BURROW_SLOT_MEMINFO")
+            .env_remove("BURROW_SLOT_SETUP")
+            .env_remove("BURROW_SLOT_SETUP_SAY")
             .env_remove("GIT_DIR")
             .env_remove("GIT_INDEX_FILE")
             .env_remove("GIT_OBJECT_DIRECTORY")
@@ -425,7 +425,7 @@ fn bounded(
 /// The processes a hung call left, with lsof's pipes and FIFOs for each:
 /// the call (while it runs) and its descendants, and the rig's own
 /// processes and theirs, those whose program or script is in the rig's
-/// folder (its `hollow-slot`, the stand-in ssh, the host's tool). Never a
+/// folder (its `burrow-slot`, the stand-in ssh, the host's tool). Never a
 /// process that only mentions the folder further on (a `tail -f` of a rig
 /// file, an agent's prompt quoting it).
 struct Left {
@@ -560,7 +560,7 @@ fn a_remote_run_sends_the_exact_tree_and_returns_the_exit_code() {
     assert!(id.starts_with("repo-"), "named after the worktree: {id}");
     let pwd = text.lines().next().unwrap_or_default();
     assert!(
-        pwd.ends_with(&format!("/hollow-remote/work/{id}/sub")),
+        pwd.ends_with(&format!("/burrow-remote/work/{id}/sub")),
         "the same subfolder, on the host: {pwd}"
     );
     assert!(
@@ -684,7 +684,7 @@ fn a_run_the_host_cant_take_runs_here_instead() {
     // What to check for that error (overnight N2).
     assert!(
         said.contains(
-            "hollow-slot: it is on but not taking SSH connections: Remote Login is off there"
+            "burrow-slot: it is on but not taking SSH connections: Remote Login is off there"
         ),
         "{said}"
     );
@@ -693,14 +693,14 @@ fn a_run_the_host_cant_take_runs_here_instead() {
         "in one of this Mac's slots: {said}"
     );
 
-    let preflight = rig.path().join("host-bin").join("hollow-run-preflight");
+    let preflight = rig.path().join("host-bin").join("burrow-run-preflight");
     std::fs::write(&preflight, REFUSING_PREFLIGHT).unwrap();
     std::fs::set_permissions(&preflight, std::fs::Permissions::from_mode(0o755)).unwrap();
     let out = rig.run(&repo, &["--on", "fakehost", "sh", "-c", here]);
     assert_eq!(out.status.code(), Some(5));
     assert_eq!(stdout(&out), "local=this Mac only\n", "ran here");
     assert!(
-        stderr(&out).contains("fakehost isn't taking work now (hollow-run-preflight: not taking work: only 3 GB free); running on this Mac instead"),
+        stderr(&out).contains("fakehost isn't taking work now (burrow-run-preflight: not taking work: only 3 GB free); running on this Mac instead"),
         "{}",
         stderr(&out)
     );
@@ -729,7 +729,7 @@ fn a_run_the_host_cant_take_runs_here_instead() {
     );
     let out = rig
         .cmd(&repo, &["--remote", "true"])
-        .env("HOLLOW_SLOT_REMOTE", "off")
+        .env("BURROW_SLOT_REMOTE", "off")
         .output_within()
         .unwrap();
     assert!(out.status.success());
@@ -765,14 +765,14 @@ fn a_run_the_host_cant_take_runs_here_instead() {
     assert!(repo.join(".git").join("HEAD").exists());
 }
 
-/// The runner set up in `~/.config/hollow/slot-remote` (comments and blank
+/// The runner set up in `~/.config/burrow/slot-remote` (comments and blank
 /// lines skipped) is the one `--remote` uses, and a plain build then says
 /// where it runs and why (smart routing, 2026-11-03; before, a build here
 /// named `--remote`).
 #[test]
 fn the_configured_runner_is_used_and_named() {
     let rig = Remote::new();
-    let config = rig.path().join("home").join(".config").join("hollow");
+    let config = rig.path().join("home").join(".config").join("burrow");
     std::fs::create_dir_all(&config).unwrap();
     std::fs::write(
         config.join("slot-remote"),
@@ -782,7 +782,7 @@ fn the_configured_runner_is_used_and_named() {
     let out = rig.run(&rig.repo(), &["--remote", "pwd"]);
     assert!(out.status.success(), "{}", stderr(&out));
     assert!(
-        stdout(&out).contains("/hollow-remote/work/"),
+        stdout(&out).contains("/burrow-remote/work/"),
         "{}",
         stdout(&out)
     );
@@ -794,20 +794,20 @@ fn the_configured_runner_is_used_and_named() {
     let out = rig.run(&rig.repo(), &["true"]);
     assert!(
         stderr(&out).contains(
-            "hollow-slot: on this Mac (true: no timing for it yet, so it runs here this time)"
+            "burrow-slot: on this Mac (true: no timing for it yet, so it runs here this time)"
         ),
         "{}",
         stderr(&out)
     );
     assert!(
-        !stderr(&out).contains("hollow-slot --remote <command>"),
+        !stderr(&out).contains("burrow-slot --remote <command>"),
         "the routing line replaces the old hint: {}",
         stderr(&out)
     );
-    // HOLLOW_SLOT_REMOTE wins over the file.
+    // BURROW_SLOT_REMOTE wins over the file.
     let out = rig
         .cmd(&rig.repo(), &["--remote", "true"])
-        .env("HOLLOW_SLOT_REMOTE", "down")
+        .env("BURROW_SLOT_REMOTE", "down")
         .output_within()
         .unwrap();
     assert!(
@@ -831,11 +831,11 @@ fn fetched_paths_and_a_clean_trees_gate_record_come_back() {
     std::fs::write(repo.join(".gitignore"), "ignored.txt\nreport/\n").unwrap();
     std::fs::create_dir_all(repo.join("sub").join("report")).unwrap();
     std::fs::write(repo.join("sub").join("report").join("old.txt"), "stale").unwrap();
-    let write = "c=$(git rev-parse --path-format=absolute --git-common-dir)/hollow-gate-records; mkdir -p \"$c\"; \
+    let write = "c=$(git rev-parse --path-format=absolute --git-common-dir)/burrow-gate-records; mkdir -p \"$c\"; \
                  printf '{\\n  \"commit\": \"%s\"\\n}\\n' \"$(git rev-parse HEAD)\" > \"$c/$(printf %064d 0 | tr 0 a).json\"; \
                  printf '{\\n  \"commit\": \"%s\"\\n}\\n' 0123 > \"$c/$(printf %064d 0 | tr 0 b).json\"; \
                  mkdir -p report; echo fresh > report/new.txt; echo one > one.txt";
-    let records = common.join("hollow-gate-records");
+    let records = common.join("burrow-gate-records");
     let good = records.join(format!("{}.json", "a".repeat(64)));
     let other = records.join(format!("{}.json", "b".repeat(64)));
 
@@ -979,7 +979,7 @@ fn only_what_this_run_wrote_comes_back_and_nested_fetches_keep_their_files() {
         "the stale copy stays there: {said}"
     );
     assert!(
-        said.contains("hollow-slot: out on ")
+        said.contains("burrow-slot: out on ")
             && said.contains(
                 "is older than this run (the command didn't write it), so it wasn't copied back"
             ),
@@ -1059,7 +1059,7 @@ fn a_failed_copy_back_restores_the_old_copy_or_says_where_it_is() {
     std::fs::create_dir(&fake).unwrap();
     make_executable(
         &fake.join("mv"),
-        "#!/bin/sh\ncase \"$1\" in\n  */back/wt/*) mkdir -p \"$2\" && echo part > \"$2/part.txt\"; echo 'mv: no room' >&2; exit 1 ;;\n  *.hollow-slot-old.*) [ -z \"$FAKE_MV_KEEP\" ] || { echo 'mv: refused' >&2; exit 1; } ;;\nesac\nexec /bin/mv \"$@\"\n",
+        "#!/bin/sh\ncase \"$1\" in\n  */back/wt/*) mkdir -p \"$2\" && echo part > \"$2/part.txt\"; echo 'mv: no room' >&2; exit 1 ;;\n  *.burrow-slot-old.*) [ -z \"$FAKE_MV_KEEP\" ] || { echo 'mv: refused' >&2; exit 1; } ;;\nesac\nexec /bin/mv \"$@\"\n",
     );
     let path = format!("{}:/usr/bin:/bin:/usr/sbin:/sbin", fake.display());
     let write = "mkdir -p out; echo new > out/new.txt";
@@ -1090,7 +1090,7 @@ fn a_failed_copy_back_restores_the_old_copy_or_says_where_it_is() {
         std::fs::read_dir(repo)
             .unwrap()
             .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
-            .filter(|n| n.contains("hollow-slot-old"))
+            .filter(|n| n.contains("burrow-slot-old"))
             .collect()
     };
     assert!(aside(&repo).is_empty(), "nothing left aside: {said}");
@@ -1105,7 +1105,7 @@ fn a_failed_copy_back_restores_the_old_copy_or_says_where_it_is() {
     assert!(out.status.success(), "{said}");
     let left = aside(&repo);
     assert_eq!(left.len(), 1, "{said}");
-    assert!(left[0].starts_with(".out.hollow-slot-old."), "{left:?}");
+    assert!(left[0].starts_with(".out.burrow-slot-old."), "{left:?}");
     let kept = repo.join(&left[0]);
     // git names the checkout by its real path (/private/var on macOS).
     assert!(
@@ -1131,7 +1131,7 @@ fn a_copy_back_skips_a_taken_aside_name_and_deletes_its_own_old_copy() {
     let repo = rig.repo();
     std::fs::write(
         repo.join(".gitignore"),
-        "ignored.txt\nout/\n.out.hollow-slot-old.*\n",
+        "ignored.txt\nout/\n.out.burrow-slot-old.*\n",
     )
     .unwrap();
     rig.commit(&repo, "ignore out");
@@ -1147,7 +1147,7 @@ fn a_copy_back_skips_a_taken_aside_name_and_deletes_its_own_old_copy() {
         "mkdir -p out; echo new > out/new.txt",
     ];
     // The call keeps this shell's pid (exec), so the first name it tries,
-    // .out.hollow-slot-old.<pid>.1, is taken before it starts.
+    // .out.burrow-slot-old.<pid>.1, is taken before it starts.
     let base = rig.cmd(&repo, &args);
     let mut cmd = Command::new("/bin/sh");
     for (k, v) in base.get_envs() {
@@ -1159,8 +1159,8 @@ fn a_copy_back_skips_a_taken_aside_name_and_deletes_its_own_old_copy() {
     let out = cmd
         .current_dir(&repo)
         .arg("-c")
-        .arg("d=.out.hollow-slot-old.$$.1; mkdir \"$d\" && echo earlier > \"$d/old.txt\" && exec /bin/sh \"$0\" \"$@\"")
-        .arg(rig.path().join("hollow-slot"))
+        .arg("d=.out.burrow-slot-old.$$.1; mkdir \"$d\" && echo earlier > \"$d/old.txt\" && exec /bin/sh \"$0\" \"$@\"")
+        .arg(rig.path().join("burrow-slot"))
         .args(args)
         .output_within()
         .unwrap();
@@ -1175,7 +1175,7 @@ fn a_copy_back_skips_a_taken_aside_name_and_deletes_its_own_old_copy() {
     let left: Vec<String> = std::fs::read_dir(&repo)
         .unwrap()
         .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
-        .filter(|n| n.contains("hollow-slot-old"))
+        .filter(|n| n.contains("burrow-slot-old"))
         .collect();
     assert_eq!(left.len(), 1, "only the earlier one: {left:?} {said}");
     assert!(left[0].ends_with(".1"), "{left:?}");
@@ -1439,7 +1439,7 @@ fn stopping_the_call_stops_the_command_on_the_host() {
             let mut cmd = rig.cmd(&repo, &["--on", "fakehost", "sh", "-c", &script]);
             if no_lockf {
                 cmd.env("FAKE_NO_LOCKF", "1")
-                    .env("HOLLOW_SLOT_NO_LOCKF", "1");
+                    .env("BURROW_SLOT_NO_LOCKF", "1");
             }
             let err = std::fs::File::create(rig.path().join("first.err")).unwrap();
             let mut first = cmd
@@ -1478,7 +1478,7 @@ fn stopping_the_call_stops_the_command_on_the_host() {
             if no_lockf {
                 second_cmd
                     .env("FAKE_NO_LOCKF", "1")
-                    .env("HOLLOW_SLOT_NO_LOCKF", "1");
+                    .env("BURROW_SLOT_NO_LOCKF", "1");
             }
             let second_err = rig.path().join("second.err");
             let second = second_cmd
@@ -1586,7 +1586,7 @@ fn with_cargo_toml(rig: &Remote) {
 
 /// A new worktree's build folder on the host starts as a clone of the newest
 /// one of the same repository's there (it tracks a Cargo.toml), and the host
-/// keeps only its newest `HOLLOW_REMOTE_KEEP` worktree folders (with their
+/// keeps only its newest `BURROW_REMOTE_KEEP` worktree folders (with their
 /// build folders), plus no build folder left without a worktree.
 #[test]
 fn a_host_keeps_its_newest_worktrees_and_clones_a_build_folder_for_a_new_one() {
@@ -1703,7 +1703,7 @@ fn a_cloned_build_folder_names_itself_in_its_build_outputs() {
     assert!(!String::from_utf8_lossy(&bin).contains("/targets/tree-b-"));
 }
 
-/// A stand-in `df` for the host (`HOLLOW_REMOTE_DF`): each call answers the
+/// A stand-in `df` for the host (`BURROW_REMOTE_DF`): each call answers the
 /// next line of `<dir>/df.seq` as the free KB (the last line once they run
 /// out), counting its calls in `<dir>/df.n`.
 pub(crate) fn fake_df(dir: &Path) -> PathBuf {
@@ -1728,7 +1728,7 @@ pub(crate) fn df_answers(dir: &Path, kb: &[u64]) {
 const GB: u64 = 1_048_576;
 
 /// Free space on the host (overnight N5): while its disk is under
-/// `HOLLOW_REMOTE_MIN_FREE_GB`, a run drops the least recently used worktree
+/// `BURROW_REMOTE_MIN_FREE_GB`, a run drops the least recently used worktree
 /// folders unused for an hour, with their build folders, saying so, until
 /// the disk is back over it; never its own, one another call holds, or one
 /// used within the hour; and a remote session's build folder
@@ -1910,7 +1910,7 @@ fn a_host_whose_preflight_refuses_is_pruned_and_asked_again() {
     let bin = rig.path().join("host-bin");
     std::fs::create_dir_all(&bin).unwrap();
     make_executable(
-        &bin.join("hollow-run-preflight"),
+        &bin.join("burrow-run-preflight"),
         &format!(
             "#!/bin/sh\nif [ -d '{}' ]; then echo 'no host=fake free=12GB under 20GB'; exit 1; fi\necho 'ok host=fake free=50GB'\n",
             work.join(&used).display()
@@ -1956,7 +1956,7 @@ fn starting(rig: &Remote) -> usize {
 /// Memory floor (2026-11-01): a run here, a fallback included, doesn't start
 /// while less than 30% of memory is free. Once it holds its slot it waits,
 /// saying so once, starts once memory is back, and refuses with 69 (freeing
-/// the slot) after more than `HOLLOW_SLOT_MEMORY_WAIT` seconds under the
+/// the slot) after more than `BURROW_SLOT_MEMORY_WAIT` seconds under the
 /// floor; a dev server the same. Time queued behind both slots doesn't count.
 /// The reading falls back to `memory_pressure -Q` where `sysctl` is refused
 /// (Codex's sandbox). A floor of 0, or no reading, never waits. Stand-ins for
@@ -1981,10 +1981,10 @@ fn a_run_here_waits_for_memory_and_refuses_after_its_wait() {
     let touch = format!("touch '{}'", ran.display());
     let floor = |args: &[&str], wait: &str| {
         let mut cmd = rig.cmd(&repo, args);
-        cmd.env_remove("HOLLOW_SLOT_MIN_FREE_PCT")
-            .env("HOLLOW_SLOT_SYSCTL", &sysctl)
-            .env("HOLLOW_SLOT_MEMORY_PRESSURE", &pressure)
-            .env("HOLLOW_SLOT_MEMORY_WAIT", wait);
+        cmd.env_remove("BURROW_SLOT_MIN_FREE_PCT")
+            .env("BURROW_SLOT_SYSCTL", &sysctl)
+            .env("BURROW_SLOT_MEMORY_PRESSURE", &pressure)
+            .env("BURROW_SLOT_MEMORY_WAIT", wait);
         cmd
     };
 
@@ -2002,7 +2002,7 @@ fn a_run_here_waits_for_memory_and_refuses_after_its_wait() {
         "{said}"
     );
     assert!(
-        !said.contains("hollow-slot --remote"),
+        !said.contains("burrow-slot --remote"),
         "no runner set up, so none suggested: {said}"
     );
     assert_eq!(said.matches("waiting:").count(), 1, "said once: {said}");
@@ -2062,7 +2062,7 @@ fn a_run_here_waits_for_memory_and_refuses_after_its_wait() {
     });
     let queued_err = rig.path().join("queued.err");
     let mut queued = floor(&["sh", "-c", &touch], "1")
-        .env("HOLLOW_SLOT_NO_LOCKF", "1")
+        .env("BURROW_SLOT_NO_LOCKF", "1")
         .stdout(std::process::Stdio::null())
         .stderr(std::fs::File::create(&queued_err).unwrap())
         .spawn()
@@ -2087,16 +2087,16 @@ fn a_run_here_waits_for_memory_and_refuses_after_its_wait() {
     // A Rust build waits at the cargo lock (holding both locks), is refused
     // the same way, and leaves both free; the variable never reaches a command.
     let out = floor(&["sh", "-c", &touch], "1")
-        .env("HOLLOW_SLOT_CARGO", "1")
+        .env("BURROW_SLOT_CARGO", "1")
         .output_within()
         .unwrap();
     assert_eq!(out.status.code(), Some(69), "{}", stderr(&out));
     assert!(!ran.exists());
     std::fs::write(&level, "64\n").unwrap();
-    let show = "echo \"mem=${HOLLOW_SLOT_MEM-unset}\"";
+    let show = "echo \"mem=${BURROW_SLOT_MEM-unset}\"";
     for cargo in ["0", "1"] {
         let out = floor(&["sh", "-c", show], "1")
-            .env("HOLLOW_SLOT_CARGO", cargo)
+            .env("BURROW_SLOT_CARGO", cargo)
             .output_within()
             .unwrap();
         assert!(out.status.success(), "{}", stderr(&out));
@@ -2123,7 +2123,7 @@ fn a_run_here_waits_for_memory_and_refuses_after_its_wait() {
 
     std::fs::write(&level, "5\n").unwrap();
     let out = floor(&["true"], "60")
-        .env("HOLLOW_SLOT_MIN_FREE_PCT", "0")
+        .env("BURROW_SLOT_MIN_FREE_PCT", "0")
         .output_within()
         .unwrap();
     assert!(out.status.success());
@@ -2188,8 +2188,8 @@ fn a_stop_while_the_command_starts_still_reaches_its_group() {
     let lib = rig.path().join("perl-lib");
     std::fs::create_dir(&lib).unwrap();
     std::fs::write(
-        lib.join("HollowSlowStart.pm"),
-        "package HollowSlowStart;\nselect(undef, undef, undef, 1.5);\n1;\n",
+        lib.join("BurrowSlowStart.pm"),
+        "package BurrowSlowStart;\nselect(undef, undef, undef, 1.5);\n1;\n",
     )
     .unwrap();
     let pid_file = rig.path().join("host-pid");
@@ -2197,7 +2197,7 @@ fn a_stop_while_the_command_starts_still_reaches_its_group() {
     let mut call = rig
         .cmd(&repo, &["--on", "fakehost", "sh", "-c", &script])
         .env("FAKE_PERL5LIB", &lib)
-        .env("FAKE_PERL5OPT", "-MHollowSlowStart")
+        .env("FAKE_PERL5OPT", "-MBurrowSlowStart")
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .spawn()
@@ -2254,20 +2254,20 @@ fn each_host_worktree_keeps_a_port_no_other_one_has() {
 /// A gate's run record (`scripts/gate-run.mjs`) comes back to this
 /// checkout's gate history whether the tree was clean or not, so gate-stats
 /// here counts gates run there; a name gate-run.mjs wouldn't write doesn't.
-/// The command gets this checkout's own HEAD (`HOLLOW_REMOTE_HEAD`, never a
+/// The command gets this checkout's own HEAD (`BURROW_REMOTE_HEAD`, never a
 /// snapshot's) and whether it had uncommitted changes.
 #[test]
 fn a_gates_run_record_comes_back_clean_tree_or_not() {
     let rig = Remote::new();
     let repo = rig.repo();
-    let runs = repo.join(".git").join("hollow-gate-runs");
+    let runs = repo.join(".git").join("burrow-gate-runs");
     let good = "2026-11-01T22-15-03-123Z-0123abcd.json";
     let others = "2026-11-01T22-15-04-000Z-0123abcd.json";
     // Records name their checkout (gate-run.mjs's `checkout`); one from
     // another worktree on the host, which shares the repository, stays there.
     let write = format!(
-        "c=$(git rev-parse --path-format=absolute --git-common-dir)/hollow-gate-runs; mkdir -p \"$c\"; \
-         printf '{{\"commit\": \"%s\", \"dirty\": %s, \"checkout\": \"%s\"}}\\n' \"$HOLLOW_REMOTE_HEAD\" \"$HOLLOW_REMOTE_DIRTY\" \"$PWD\" > \"$c/{good}\"; \
+        "c=$(git rev-parse --path-format=absolute --git-common-dir)/burrow-gate-runs; mkdir -p \"$c\"; \
+         printf '{{\"commit\": \"%s\", \"dirty\": %s, \"checkout\": \"%s\"}}\\n' \"$BURROW_REMOTE_HEAD\" \"$BURROW_REMOTE_DIRTY\" \"$PWD\" > \"$c/{good}\"; \
          printf '{{\"checkout\": \"/elsewhere\"}}\\n' > \"$c/{others}\"; \
          echo x > \"$c/not-a-run.json\""
     );
@@ -2347,7 +2347,7 @@ fn a_results_pack_with_a_symlinked_folder_is_refused() {
         assert!(!repo.join("out.txt").exists(), "{linked}");
         assert!(!repo
             .join(".git")
-            .join("hollow-gate-runs")
+            .join("burrow-gate-runs")
             .join(name)
             .exists());
     }
@@ -2377,7 +2377,7 @@ fn a_sandbox_without_network_runs_here_and_says_why() {
     );
     assert!(rig.host_work().is_empty(), "nothing ran on the host");
 
-    let config = rig.path().join("home").join(".config").join("hollow");
+    let config = rig.path().join("home").join(".config").join("burrow");
     std::fs::create_dir_all(&config).unwrap();
     std::fs::write(config.join("slot-remote"), "fakehost\n").unwrap();
     let out = rig
@@ -2391,7 +2391,7 @@ fn a_sandbox_without_network_runs_here_and_says_why() {
         stderr(&out)
     );
     assert!(
-        !stderr(&out).contains("hollow-slot --remote"),
+        !stderr(&out).contains("burrow-slot --remote"),
         "{}",
         stderr(&out)
     );
@@ -2401,7 +2401,7 @@ fn a_sandbox_without_network_runs_here_and_says_why() {
 fn step_seconds(said: &str, what: &str, step: &str) -> Option<u64> {
     let line = said
         .lines()
-        .find(|l| l.starts_with(&format!("hollow-slot: {what} took ")))?;
+        .find(|l| l.starts_with(&format!("burrow-slot: {what} took ")))?;
     let list = line.split_once(": ").map(|(_, rest)| rest)?;
     let list = list.split_once(": ").map(|(_, rest)| rest)?;
     list.split(", ")
@@ -2412,7 +2412,7 @@ fn step_seconds(said: &str, what: &str, step: &str) -> Option<u64> {
 
 /// Overnight N3 (2026-11-02): one Phase 1 gate call spent 20 s before its
 /// command with nothing said. Each setup step is timed on both sides, and
-/// when they add up to `HOLLOW_SLOT_SETUP_SAY` (5) seconds or more the host
+/// when they add up to `BURROW_SLOT_SETUP_SAY` (5) seconds or more the host
 /// says one line naming the steps of a second or more: this side's (a slow
 /// preflight, here) and the host's own (waiting for the folder another run
 /// from this checkout holds). A quick call says nothing.
@@ -2420,15 +2420,15 @@ fn step_seconds(said: &str, what: &str, step: &str) -> Option<u64> {
 fn a_slow_setup_says_which_steps_took_the_time() {
     let rig = Remote::new();
     let repo = rig.repo();
-    let preflight = rig.path().join("host-bin").join("hollow-run-preflight");
+    let preflight = rig.path().join("host-bin").join("burrow-run-preflight");
     make_executable(
         &preflight,
-        "#!/bin/sh\nsleep 3\necho 'hollow-run-preflight: ok'\n",
+        "#!/bin/sh\nsleep 3\necho 'burrow-run-preflight: ok'\n",
     );
-    let env = "echo ran; env | grep '^HOLLOW_SLOT_SETUP' || echo none";
+    let env = "echo ran; env | grep '^BURROW_SLOT_SETUP' || echo none";
     let out = rig
         .cmd(&repo, &["--on", "fakehost", "sh", "-c", env])
-        .env("HOLLOW_SLOT_SETUP_SAY", "2")
+        .env("BURROW_SLOT_SETUP_SAY", "2")
         .output_within()
         .unwrap();
     let said = stderr(&out);
@@ -2444,7 +2444,7 @@ fn a_slow_setup_says_which_steps_took_the_time() {
     // Said before the command, which runs once setup is over.
     let line = said
         .lines()
-        .position(|l| l.starts_with("hollow-slot: setup took "))
+        .position(|l| l.starts_with("burrow-slot: setup took "))
         .unwrap();
     let slot = said
         .lines()
@@ -2476,7 +2476,7 @@ fn a_slow_setup_says_which_steps_took_the_time() {
     let second_err = rig.path().join("second.err");
     let second = rig
         .cmd(&repo, &["--on", "fakehost", "echo", "second"])
-        .env("HOLLOW_SLOT_SETUP_SAY", "2")
+        .env("BURROW_SLOT_SETUP_SAY", "2")
         .stdout(std::process::Stdio::piped())
         .stderr(std::fs::File::create(&second_err).unwrap())
         .spawn()
@@ -2499,7 +2499,7 @@ fn a_slow_setup_says_which_steps_took_the_time() {
     // The run's own ssh login, timed from this side's clock.
     let out = rig
         .cmd(&repo, &["--on", "fakehost", "true"])
-        .env("HOLLOW_SLOT_SETUP_SAY", "2")
+        .env("BURROW_SLOT_SETUP_SAY", "2")
         .env("FAKE_LOGIN_SLEEP", "2")
         .output_within()
         .unwrap();
@@ -2512,7 +2512,7 @@ fn a_slow_setup_says_which_steps_took_the_time() {
     // loaded machine can't make it slow enough to say it).
     let out = rig
         .cmd(&repo, &["--on", "fakehost", "true"])
-        .env("HOLLOW_SLOT_SETUP_SAY", "60")
+        .env("BURROW_SLOT_SETUP_SAY", "60")
         .output_within()
         .unwrap();
     assert!(out.status.success(), "{}", stderr(&out));
@@ -2543,7 +2543,7 @@ fn a_slow_wrap_up_says_what_held_it() {
     until("the leftover is ended", || !alive(&left));
 }
 
-/// The host's job folders (`~/hollow-remote/jobs/job-*`).
+/// The host's job folders (`~/burrow-remote/jobs/job-*`).
 fn host_jobs(rig: &Remote) -> Vec<String> {
     std::fs::read_dir(rig.host_root().join("jobs"))
         .map(|d| {
@@ -2584,7 +2584,7 @@ fn a_job_sends_its_files_runs_there_and_brings_back_what_it_fetches() {
     assert!(said.contains("as a job with the files it sends"), "{said}");
     let pwd = text.lines().next().unwrap_or_default();
     assert!(
-        pwd.contains("/host/hollow-remote/jobs/job-"),
+        pwd.contains("/host/burrow-remote/jobs/job-"),
         "ran in the job's folder: {text}"
     );
     assert!(!text.contains("has not-sent"), "only what it sends: {text}");
@@ -2861,7 +2861,7 @@ fn a_dropped_job_never_runs_and_a_started_one_is_never_dropped() {
     assert!(out.status.success(), "{}", stderr(&out));
     let host = rig.path().join("host");
     let jobs = rig.host_root().join("jobs");
-    let tool = rig.host_root().join("bin").join("hollow-slot");
+    let tool = rig.host_root().join("bin").join("burrow-slot");
     // Spawned, not `output_within`, which reads from /dev/null: a late
     // receive gets its pack (review of #1169).
     let host_tool = |args: &[&str], stdin: std::process::Stdio| {
@@ -2934,7 +2934,7 @@ fn the_command_there_commits_as_this_macs_identity() {
     let argv = rig.path().join("argv.log");
     let script =
         "git commit -q --allow-empty -m there && git log -1 --format='%an <%ae> | %cn <%ce>'; \
-                  ls \"$HOME/hollow-remote/work\" | grep -c 'ident$'; true";
+                  ls \"$HOME/burrow-remote/work\" | grep -c 'ident$'; true";
     let out = rig
         .cmd(&repo, &["--on", "fakehost", "/bin/sh", "-c", script])
         .env("FAKE_ARGV_LOG", &argv)
@@ -3002,7 +3002,7 @@ fn the_command_there_commits_as_this_macs_identity() {
 /// Smart routing (2026-11-03): with a runner set up, a plain call decides.
 /// The rig's runner is `fakehost`, named in the fake home's slot-remote.
 fn with_runner(rig: &Remote, host: &str) {
-    let config = rig.path().join("home").join(".config").join("hollow");
+    let config = rig.path().join("home").join(".config").join("burrow");
     std::fs::create_dir_all(&config).unwrap();
     std::fs::write(config.join("slot-remote"), format!("{host}\n")).unwrap();
 }
@@ -3015,9 +3015,9 @@ fn route_history(rig: &Remote) -> String {
     std::fs::read_to_string(rig.path().join("slots").join("route-history")).unwrap_or_default()
 }
 
-/// Ran on the host: its worktree folders live under `hollow-remote/work`.
+/// Ran on the host: its worktree folders live under `burrow-remote/work`.
 fn ran_there(out: &Output) -> bool {
-    stdout(out).contains("/hollow-remote/work/")
+    stdout(out).contains("/burrow-remote/work/")
 }
 
 /// Lock files held by perl for `secs` seconds; killed when dropped, so a
@@ -3076,7 +3076,7 @@ fn auto_routing_sends_heavy_work_there_and_keeps_the_rest_here() {
     assert!(out.status.success(), "{}", stderr(&out));
     assert!(ran_there(&out), "{}", stdout(&out));
     assert!(
-        stderr(&out).contains("hollow-slot: on the runner (cargo test"),
+        stderr(&out).contains("burrow-slot: on the runner (cargo test"),
         "{}",
         stderr(&out)
     );
@@ -3085,7 +3085,7 @@ fn auto_routing_sends_heavy_work_there_and_keeps_the_rest_here() {
     assert!(out.status.success(), "{}", stderr(&out));
     assert!(!ran_there(&out), "{}", stdout(&out));
     assert!(
-        stderr(&out).contains("hollow-slot: on this Mac (vitest on named files; sending it to the runner would take about as long)"),
+        stderr(&out).contains("burrow-slot: on this Mac (vitest on named files; sending it to the runner would take about as long)"),
         "{}",
         stderr(&out)
     );
@@ -3112,12 +3112,12 @@ fn auto_routing_sends_heavy_work_there_and_keeps_the_rest_here() {
         (
             &[
                 "env",
-                "HOLLOW_REGENERATE_PROMPTS=1",
+                "BURROW_REGENERATE_PROMPTS=1",
                 "sh",
                 "-c",
                 "pwd; : cargo test",
             ][..],
-            "it writes files into this checkout (HOLLOW_REGENERATE_PROMPTS)",
+            "it writes files into this checkout (BURROW_REGENERATE_PROMPTS)",
         ),
         (
             &["sh", "-c", "pwd; : cargo fmt"][..],
@@ -3141,14 +3141,14 @@ fn auto_routing_sends_heavy_work_there_and_keeps_the_rest_here() {
         ),
         (
             &["sh", "-c", "pwd; : mlx_whisper talk.m4a"][..],
-            "a transcription reads and writes media here; hollow-slot --send <its files> --fetch <its output> runs it on the runner",
+            "a transcription reads and writes media here; burrow-slot --send <its files> --fetch <its output> runs it on the runner",
         ),
     ] {
         let out = rig.run(&repo, args);
         assert!(out.status.success(), "{args:?}: {}", stderr(&out));
         assert!(!ran_there(&out), "{args:?}: {}", stdout(&out));
         assert!(
-            stderr(&out).contains(&format!("hollow-slot: on this Mac ({why})")),
+            stderr(&out).contains(&format!("burrow-slot: on this Mac ({why})")),
             "{args:?}: {}",
             stderr(&out)
         );
@@ -3213,7 +3213,7 @@ fn auto_routing_sends_heavy_work_there_and_keeps_the_rest_here() {
     assert!(log.contains("\there\tit runs git"), "{log}");
 }
 
-/// --here keeps a run here, HOLLOW_SLOT_ROUTE (Builds and tests, once Settings has it)
+/// --here keeps a run here, BURROW_SLOT_ROUTE (Builds and tests, once Settings has it)
 /// moves a run either way (needs still win: git stays here), --send asks
 /// for the runner, and contradictory flags are refused. Without a runner,
 /// nothing is decided or said.
@@ -3225,7 +3225,7 @@ fn flags_and_the_setting_choose_where_and_say_so() {
     assert!(out.status.success());
     assert!(!ran_there(&out));
     assert!(
-        !stderr(&out).contains("hollow-slot: on "),
+        !stderr(&out).contains("burrow-slot: on "),
         "no runner, no line: {}",
         stderr(&out)
     );
@@ -3235,13 +3235,13 @@ fn flags_and_the_setting_choose_where_and_say_so() {
     let out = rig.run(&repo, &["--here", "sh", "-c", "pwd; : cargo test"]);
     assert!(!ran_there(&out));
     assert!(
-        stderr(&out).contains("hollow-slot: on this Mac (asked for with --here)"),
+        stderr(&out).contains("burrow-slot: on this Mac (asked for with --here)"),
         "{}",
         stderr(&out)
     );
     let out = rig
         .cmd(&repo, &["sh", "-c", "pwd; : cargo test"])
-        .env("HOLLOW_SLOT_ROUTE", "this-mac")
+        .env("BURROW_SLOT_ROUTE", "this-mac")
         .output_within()
         .unwrap();
     assert!(!ran_there(&out));
@@ -3252,7 +3252,7 @@ fn flags_and_the_setting_choose_where_and_say_so() {
     );
     let out = rig
         .cmd(&repo, &["sh", "-c", "pwd; : npx vitest run src/a.test.ts"])
-        .env("HOLLOW_SLOT_ROUTE", "mac-mini")
+        .env("BURROW_SLOT_ROUTE", "mac-mini")
         .output_within()
         .unwrap();
     assert!(ran_there(&out), "{}", stderr(&out));
@@ -3261,11 +3261,11 @@ fn flags_and_the_setting_choose_where_and_say_so() {
         "{}",
         stderr(&out)
     );
-    // M6: the runner's new name reads the same (Hollow still sets mac-mini,
+    // M6: the runner's new name reads the same (Burrow still sets mac-mini,
     // which older installed copies understand).
     let out = rig
         .cmd(&repo, &["sh", "-c", "pwd; : npx vitest run src/a.test.ts"])
-        .env("HOLLOW_SLOT_ROUTE", "runner")
+        .env("BURROW_SLOT_ROUTE", "runner")
         .output_within()
         .unwrap();
     assert!(ran_there(&out), "{}", stderr(&out));
@@ -3276,14 +3276,14 @@ fn flags_and_the_setting_choose_where_and_say_so() {
     );
     let out = rig
         .cmd(&repo, &["sh", "-c", "pwd; : git log"])
-        .env("HOLLOW_SLOT_ROUTE", "mac-mini")
+        .env("BURROW_SLOT_ROUTE", "mac-mini")
         .output_within()
         .unwrap();
     assert!(!ran_there(&out), "{}", stderr(&out));
     // --auto overrides the setting.
     let out = rig
         .cmd(&repo, &["--auto", "sh", "-c", "pwd; : cargo build"])
-        .env("HOLLOW_SLOT_ROUTE", "this-mac")
+        .env("BURROW_SLOT_ROUTE", "this-mac")
         .output_within()
         .unwrap();
     assert!(ran_there(&out), "{}", stderr(&out));
@@ -3325,7 +3325,7 @@ fn flags_and_the_setting_choose_where_and_say_so() {
     let out = rig.run(&repo, &["--help"]);
     assert_eq!(out.status.code(), Some(0));
     assert!(
-        stdout(&out).starts_with("usage: hollow-slot"),
+        stdout(&out).starts_with("usage: burrow-slot"),
         "{}",
         stdout(&out)
     );
@@ -3337,7 +3337,7 @@ fn flags_and_the_setting_choose_where_and_say_so() {
 }
 
 /// History: a command of no known kind runs here until it is known; once
-/// its usual time is past HOLLOW_SLOT_LONG_SECS it goes to the runner. One
+/// its usual time is past BURROW_SLOT_LONG_SECS it goes to the runner. One
 /// that changed the checkout when it ran stays here, and a run there that
 /// changed the checkout says which paths stayed there (not --fetch paths)
 /// and is remembered the same way.
@@ -3349,7 +3349,7 @@ fn history_moves_slow_commands_there_and_keeps_writers_here() {
     let slow = &["sh", "-c", "pwd"][..];
     let out = rig
         .cmd(&repo, slow)
-        .env("HOLLOW_SLOT_LONG_SECS", "0")
+        .env("BURROW_SLOT_LONG_SECS", "0")
         .output_within()
         .unwrap();
     assert!(!ran_there(&out));
@@ -3370,7 +3370,7 @@ fn history_moves_slow_commands_there_and_keeps_writers_here() {
     // One passing run is not enough for a command of no known kind.
     let out = rig
         .cmd(&repo, slow)
-        .env("HOLLOW_SLOT_LONG_SECS", "0")
+        .env("BURROW_SLOT_LONG_SECS", "0")
         .output_within()
         .unwrap();
     assert!(!ran_there(&out), "{}", stderr(&out));
@@ -3381,7 +3381,7 @@ fn history_moves_slow_commands_there_and_keeps_writers_here() {
     );
     let out = rig
         .cmd(&repo, slow)
-        .env("HOLLOW_SLOT_LONG_SECS", "0")
+        .env("BURROW_SLOT_LONG_SECS", "0")
         .output_within()
         .unwrap();
     assert!(ran_there(&out), "{}", stderr(&out));
@@ -3390,14 +3390,14 @@ fn history_moves_slow_commands_there_and_keeps_writers_here() {
         "{}",
         stderr(&out)
     );
-    // A heavy kind whose usual time is under HOLLOW_SLOT_QUICK_SECS stays.
+    // A heavy kind whose usual time is under BURROW_SLOT_QUICK_SECS stays.
     let heavy = &["sh", "-c", "pwd; : cargo check"][..];
     assert!(ran_there(&rig.run(&repo, heavy)));
     // 60, not the default 5: under a full gate's load the stand-in run
     // there can take several seconds.
     let out = rig
         .cmd(&repo, heavy)
-        .env("HOLLOW_SLOT_QUICK_SECS", "60")
+        .env("BURROW_SLOT_QUICK_SECS", "60")
         .output_within()
         .unwrap();
     assert!(!ran_there(&out), "{}", stderr(&out));
@@ -3421,13 +3421,13 @@ fn history_moves_slow_commands_there_and_keeps_writers_here() {
     let writer = &["sh", "-c", "echo w; cp kept.txt made-here.txt"][..];
     let out = rig
         .cmd(&repo, writer)
-        .env("HOLLOW_SLOT_LONG_SECS", "0")
+        .env("BURROW_SLOT_LONG_SECS", "0")
         .output_within()
         .unwrap();
     assert!(!ran_there(&out));
     let out = rig
         .cmd(&repo, writer)
-        .env("HOLLOW_SLOT_LONG_SECS", "0")
+        .env("BURROW_SLOT_LONG_SECS", "0")
         .output_within()
         .unwrap();
     assert!(!ran_there(&out), "{}", stderr(&out));
@@ -3450,7 +3450,7 @@ fn history_moves_slow_commands_there_and_keeps_writers_here() {
     assert!(out.status.success(), "{}", stderr(&out));
     let said = stderr(&out);
     assert!(said.contains("on the runner (cargo test"), "{said}");
-    assert!(said.contains("the command changed 2 path(s) in the checkout on fakehost, which don't come back here (made-there.txt out/r.txt); to change them here, run it with hollow-slot --here"), "{said}");
+    assert!(said.contains("the command changed 2 path(s) in the checkout on fakehost, which don't come back here (made-there.txt out/r.txt); to change them here, run it with burrow-slot --here"), "{said}");
     // Known to write now, so it stays here, heavy or not (review of #1113).
     let out = rig.run(&repo, &["sh", "-c", ": cargo test; true"]);
     assert!(!ran_there(&out), "{}", stderr(&out));
@@ -3507,17 +3507,17 @@ fn pressure_here_sends_known_work_there() {
     make_executable(&sysctl, "#!/bin/sh\necho 12\n");
     let out = rig
         .cmd(&repo, quick)
-        .env("HOLLOW_SLOT_MIN_FREE_PCT", "30")
-        .env("HOLLOW_SLOT_SYSCTL", &sysctl)
+        .env("BURROW_SLOT_MIN_FREE_PCT", "30")
+        .env("BURROW_SLOT_SYSCTL", &sysctl)
         .output_within()
         .unwrap();
     assert!(ran_there(&out), "{}", stderr(&out));
     assert!(stderr(&out).contains("on the runner (vitest on named files; this Mac has 12% of its memory free, under its 30% floor)"), "{}", stderr(&out));
     let out = rig
         .cmd(&repo, &["sh", "-c", "pwd; : some-tool"])
-        .env("HOLLOW_SLOT_MIN_FREE_PCT", "30")
-        .env("HOLLOW_SLOT_SYSCTL", &sysctl)
-        .env("HOLLOW_SLOT_MEMORY_WAIT", "0")
+        .env("BURROW_SLOT_MIN_FREE_PCT", "30")
+        .env("BURROW_SLOT_SYSCTL", &sysctl)
+        .env("BURROW_SLOT_MEMORY_WAIT", "0")
         .output_within()
         .unwrap();
     assert!(!ran_there(&out), "{}", stderr(&out));
@@ -3545,7 +3545,7 @@ fn pressure_here_sends_known_work_there() {
 }
 
 /// A runner that didn't answer is skipped by automatic runs for
-/// HOLLOW_SLOT_DOWN_SECS (300) without waiting on ssh again; --remote still
+/// BURROW_SLOT_DOWN_SECS (300) without waiting on ssh again; --remote still
 /// tries, and an answer clears the note.
 #[test]
 fn a_runner_that_didnt_answer_is_skipped_for_a_while() {
@@ -3597,7 +3597,7 @@ fn a_runner_that_didnt_answer_is_skipped_for_a_while() {
     let out = rig
         .cmd(&repo, heavy)
         .env("FAKE_ARGV_LOG", &argv)
-        .env("HOLLOW_SLOT_DOWN_SECS", "0")
+        .env("BURROW_SLOT_DOWN_SECS", "0")
         .output_within()
         .unwrap();
     assert!(
@@ -3627,13 +3627,13 @@ fn a_call_inside_a_slot_is_not_routed_again() {
     let rig = Remote::new();
     with_runner(&rig, "fakehost");
     let repo = rig.repo();
-    let tool = rig.path().join("hollow-slot");
+    let tool = rig.path().join("burrow-slot");
     let inner = format!("/bin/sh {} sh -c 'pwd; : npx vitest run'", tool.display());
     let out = rig.run(&repo, &["--here", "sh", "-c", &inner]);
     assert!(out.status.success(), "{}", stderr(&out));
     assert!(!ran_there(&out), "{}", stdout(&out));
     let said = stderr(&out);
-    assert_eq!(said.matches("hollow-slot: on ").count(), 1, "{said}");
+    assert_eq!(said.matches("burrow-slot: on ").count(), 1, "{said}");
     assert!(
         said.contains("running in the build slot of the command that called it"),
         "{said}"
@@ -3654,7 +3654,7 @@ fn a_runner_without_a_tool_the_command_needs_keeps_it_here() {
     assert!(out.status.success(), "{}", stderr(&out));
     assert!(!ran_there(&out), "{}", stdout(&out));
     assert!(
-        stderr(&out).contains("hollow-slot: the runner has no Postgres, which this command needs; running on this Mac instead"),
+        stderr(&out).contains("burrow-slot: the runner has no Postgres, which this command needs; running on this Mac instead"),
         "{}",
         stderr(&out)
     );
@@ -3698,7 +3698,7 @@ fn a_runner_without_a_tool_the_command_needs_keeps_it_here() {
     let out = rig
         .cmd(&repo, pg)
         .env("FAKE_PG_DIRS", &pgdir)
-        .env("HOLLOW_SLOT_CAPS_SECS", "0")
+        .env("BURROW_SLOT_CAPS_SECS", "0")
         .output_within()
         .unwrap();
     assert!(ran_there(&out), "{}", stderr(&out));
@@ -3742,7 +3742,7 @@ fn a_runner_that_lets_other_keys_in_is_warned_about() {
     let warned = |out: &std::process::Output| {
         stderr(out)
             .lines()
-            .filter(|l| l.starts_with("hollow-slot: warning: fakehost lets "))
+            .filter(|l| l.starts_with("burrow-slot: warning: fakehost lets "))
             .map(str::to_string)
             .collect::<Vec<_>>()
     };
@@ -3913,7 +3913,7 @@ fn two_gates_run_at_once_on_a_runner_with_a_build_folder_each() {
 /// R0: the memory watch. While the host has under 30% of its memory free the
 /// second lane is off (a gate waits for lane 0 and says why), and it starts
 /// the moment memory is back. The count the preparation reads
-/// (`--remote-lanes`) follows the reading, and `HOLLOW_SLOT_RUST_LANES=1` in
+/// (`--remote-lanes`) follows the reading, and `BURROW_SLOT_RUST_LANES=1` in
 /// the runner's own login keeps it to one.
 #[test]
 fn a_low_memory_runner_falls_back_to_one_rust_lane() {
@@ -4001,31 +4001,31 @@ fn a_low_memory_runner_falls_back_to_one_rust_lane() {
 
     // The lane count the preparation reports.
     let one = Command::new("/bin/sh")
-        .arg(rig.path().join("hollow-slot"))
+        .arg(rig.path().join("burrow-slot"))
         .arg("--remote-lanes")
         .env_clear()
         .env("PATH", "/usr/bin:/bin:/usr/sbin")
-        .env("HOLLOW_SLOT_SYSCTL", &sysctl)
-        .env("HOLLOW_SLOT_RUST_LANES", "1")
+        .env("BURROW_SLOT_SYSCTL", &sysctl)
+        .env("BURROW_SLOT_RUST_LANES", "1")
         .output_within()
         .unwrap();
     assert_eq!(stdout(&one), "1\n");
     let two = Command::new("/bin/sh")
-        .arg(rig.path().join("hollow-slot"))
+        .arg(rig.path().join("burrow-slot"))
         .arg("--remote-lanes")
         .env_clear()
         .env("PATH", "/usr/bin:/bin:/usr/sbin")
-        .env("HOLLOW_SLOT_SYSCTL", &sysctl)
+        .env("BURROW_SLOT_SYSCTL", &sysctl)
         .output_within()
         .unwrap();
     assert_eq!(stdout(&two), "2\n", "a runner's default, memory 80%");
     std::fs::write(&level, "12\n").unwrap();
     let low = Command::new("/bin/sh")
-        .arg(rig.path().join("hollow-slot"))
+        .arg(rig.path().join("burrow-slot"))
         .arg("--remote-lanes")
         .env_clear()
         .env("PATH", "/usr/bin:/bin:/usr/sbin")
-        .env("HOLLOW_SLOT_SYSCTL", &sysctl)
+        .env("BURROW_SLOT_SYSCTL", &sysctl)
         .output_within()
         .unwrap();
     assert_eq!(stdout(&low), "1\n", "memory 12%: lane 1 is off");
@@ -4043,14 +4043,14 @@ fn a_command_that_fails_there_and_passes_here_stays_here() {
     for _ in 0..2 {
         let out = rig
             .cmd(&repo, local)
-            .env("HOLLOW_SLOT_LONG_SECS", "0")
+            .env("BURROW_SLOT_LONG_SECS", "0")
             .output_within()
             .unwrap();
         assert!(out.status.success(), "{}", stderr(&out));
     }
     let out = rig
         .cmd(&repo, local)
-        .env("HOLLOW_SLOT_LONG_SECS", "0")
+        .env("BURROW_SLOT_LONG_SECS", "0")
         .output_within()
         .unwrap();
     assert_eq!(out.status.code(), Some(1), "failed there: {}", stderr(&out));
@@ -4061,7 +4061,7 @@ fn a_command_that_fails_there_and_passes_here_stays_here() {
     );
     let out = rig
         .cmd(&repo, local)
-        .env("HOLLOW_SLOT_LONG_SECS", "0")
+        .env("BURROW_SLOT_LONG_SECS", "0")
         .output_within()
         .unwrap();
     assert!(out.status.success(), "{}", stderr(&out));
@@ -4073,7 +4073,7 @@ fn a_command_that_fails_there_and_passes_here_stays_here() {
     );
 }
 
-/// HOLLOW_SLOT_ROUTE=mac-mini (the Builds and tests setting) also skips a runner that didn't
+/// BURROW_SLOT_ROUTE=mac-mini (the Builds and tests setting) also skips a runner that didn't
 /// answer a moment ago, instead of waiting out ssh each call.
 #[test]
 fn the_setting_skips_a_runner_that_didnt_answer() {
@@ -4084,7 +4084,7 @@ fn the_setting_skips_a_runner_that_didnt_answer() {
     let quick = &["sh", "-c", "pwd; : npx vitest run src/a.test.ts"][..];
     let out = rig
         .cmd(&repo, quick)
-        .env("HOLLOW_SLOT_ROUTE", "mac-mini")
+        .env("BURROW_SLOT_ROUTE", "mac-mini")
         .env("FAKE_ARGV_LOG", &argv)
         .output_within()
         .unwrap();
@@ -4096,7 +4096,7 @@ fn the_setting_skips_a_runner_that_didnt_answer() {
     let calls = std::fs::read_to_string(&argv).unwrap().lines().count();
     let out = rig
         .cmd(&repo, quick)
-        .env("HOLLOW_SLOT_ROUTE", "mac-mini")
+        .env("BURROW_SLOT_ROUTE", "mac-mini")
         .env("FAKE_ARGV_LOG", &argv)
         .output_within()
         .unwrap();
@@ -4121,14 +4121,14 @@ fn a_command_that_cant_start_there_or_a_failed_setup_runs_here() {
     let rig = Remote::new();
     with_runner(&rig, "fakehost");
     let repo = rig.repo();
-    let missing = &["sh", "-c", "pwd; : cargo test; hollow-no-such-tool-here"][..];
+    let missing = &["sh", "-c", "pwd; : cargo test; burrow-no-such-tool-here"][..];
     let out = rig.run(&repo, missing);
     assert_eq!(out.status.code(), Some(127), "{}", stderr(&out));
     assert!(ran_there(&out), "{}", stderr(&out));
     let out = rig.run(&repo, missing);
     assert!(!ran_there(&out), "{}", stderr(&out));
     assert!(
-        stderr(&out).contains("on this Mac (cargo test couldn't start on the runner last time (exit 127), so it runs here; hollow-slot --remote tries it there again)"),
+        stderr(&out).contains("on this Mac (cargo test couldn't start on the runner last time (exit 127), so it runs here; burrow-slot --remote tries it there again)"),
         "{}",
         stderr(&out)
     );
@@ -4168,7 +4168,7 @@ fn a_writer_is_remembered_and_rewrites_count() {
     let rewrite = &["sh", "-c", "echo again; printf more | tee -a kept.txt"][..];
     let out = rig
         .cmd(&repo, rewrite)
-        .env("HOLLOW_SLOT_LONG_SECS", "0")
+        .env("BURROW_SLOT_LONG_SECS", "0")
         .output_within()
         .unwrap();
     assert!(!ran_there(&out));
@@ -4190,7 +4190,7 @@ fn a_writer_is_remembered_and_rewrites_count() {
     .unwrap();
     let out = rig
         .cmd(&repo, rewrite)
-        .env("HOLLOW_SLOT_LONG_SECS", "0")
+        .env("BURROW_SLOT_LONG_SECS", "0")
         .output_within()
         .unwrap();
     assert!(!ran_there(&out), "{}", stderr(&out));
@@ -4264,7 +4264,7 @@ fn a_linux_runner_keeps_macos_work_here() {
     assert!(out.status.success(), "{}", stderr(&out));
     assert!(!ran_there(&out), "{}", stdout(&out));
     assert!(
-        stderr(&out).contains("hollow-slot: the runner runs Linux and this command needs macOS; running on this Mac instead"),
+        stderr(&out).contains("burrow-slot: the runner runs Linux and this command needs macOS; running on this Mac instead"),
         "{}",
         stderr(&out)
     );
@@ -4336,7 +4336,7 @@ fn a_linux_runner_keeps_macos_work_here() {
     std::fs::remove_file(rig.host_root().join("caps-tools")).unwrap();
     let out = rig
         .cmd(&repo, gate)
-        .env("HOLLOW_SLOT_CAPS_SECS", "0")
+        .env("BURROW_SLOT_CAPS_SECS", "0")
         .output_within()
         .unwrap();
     assert!(ran_there(&out), "{}", stderr(&out));
@@ -4357,7 +4357,7 @@ fn a_linux_runner_keeps_macos_work_here() {
 
 /// A Linux runner's memory floor (2026-11-03): with no sysctl or
 /// memory_pressure reading, MemAvailable over MemTotal in /proc/meminfo
-/// (`HOLLOW_SLOT_MEMINFO` stands in for it) is the free percentage; a
+/// (`BURROW_SLOT_MEMINFO` stands in for it) is the free percentage; a
 /// meminfo with no MemAvailable is no reading, which never waits.
 #[test]
 fn the_memory_floor_reads_proc_meminfo_on_linux() {
@@ -4368,11 +4368,11 @@ fn the_memory_floor_reads_proc_meminfo_on_linux() {
     let touch = format!("touch '{}'", ran.display());
     let floor = || {
         let mut cmd = rig.cmd(&repo, &["sh", "-c", &touch]);
-        cmd.env_remove("HOLLOW_SLOT_MIN_FREE_PCT")
-            .env("HOLLOW_SLOT_SYSCTL", "/usr/bin/false")
-            .env("HOLLOW_SLOT_MEMORY_PRESSURE", "/usr/bin/false")
-            .env("HOLLOW_SLOT_MEMINFO", &meminfo)
-            .env("HOLLOW_SLOT_MEMORY_WAIT", "1");
+        cmd.env_remove("BURROW_SLOT_MIN_FREE_PCT")
+            .env("BURROW_SLOT_SYSCTL", "/usr/bin/false")
+            .env("BURROW_SLOT_MEMORY_PRESSURE", "/usr/bin/false")
+            .env("BURROW_SLOT_MEMINFO", &meminfo)
+            .env("BURROW_SLOT_MEMORY_WAIT", "1");
         cmd.output_within().unwrap()
     };
     std::fs::write(
@@ -4403,7 +4403,7 @@ fn the_memory_floor_reads_proc_meminfo_on_linux() {
     assert!(ran.exists(), "no reading: no wait");
 }
 
-/// util-linux flock(1) as hollow-slot calls it on a Linux runner, played by
+/// util-linux flock(1) as burrow-slot calls it on a Linux runner, played by
 /// perl: `[-o] [-n] [-E <code>] <file> <command...>`, a flock(2) lock (the
 /// real one's kind, which perl's and lockf's see), the command's exit code,
 /// and each call's arguments logged to FLOCK_LOG.
@@ -4426,7 +4426,7 @@ exit($? == -1 ? 127 : $? & 127 ? 128 + ($? & 127) : $? >> 8);
 /// A Linux runner's locks (2026-11-03) are util-linux flock's, picked by
 /// uname: a try is `-o -n -E 75` (the lock kept from the command, given up
 /// at once with lockf -t 0's exit code), a wait `-o` alone. A stand-in flock
-/// (`HOLLOW_SLOT_FLOCK`) and a `uname` that says Linux play it here, on this
+/// (`BURROW_SLOT_FLOCK`) and a `uname` that says Linux play it here, on this
 /// side and the host's; the real flock ran in a Linux container (BUILD_LOG
 /// 2026-11-03).
 #[test]
@@ -4449,7 +4449,7 @@ fn a_linux_host_takes_its_locks_with_flock() {
             "PATH",
             format!("{}:/usr/bin:/bin:/usr/sbin:/sbin", linux.display()),
         )
-        .env("HOLLOW_SLOT_FLOCK", &flock);
+        .env("BURROW_SLOT_FLOCK", &flock);
         cmd.output_within().unwrap()
     };
     let slots = rig.path().join("slots");
@@ -4607,7 +4607,7 @@ fn postgres_gives_the_command_a_throwaway_database_wherever_it_runs() {
     let out = rig
         .cmd(&repo, &["--postgres", "sh", "-c", show])
         .env("PATH", &local_path)
-        .env("HOLLOW_SLOT_PG_DIRS", "")
+        .env("BURROW_SLOT_PG_DIRS", "")
         .env("PGSERVICE", "a-real-one")
         .output_within()
         .unwrap();
@@ -4621,15 +4621,15 @@ fn postgres_gives_the_command_a_throwaway_database_wherever_it_runs() {
         .unwrap();
     assert_eq!(pw.len(), 32, "a random password: {said}");
     assert!(
-        said.contains("@127.0.0.1:") && said.contains("/hollow_test shadow=postgresql://postgres:"),
+        said.contains("@127.0.0.1:") && said.contains("/burrow_test shadow=postgresql://postgres:"),
         "{said}"
     );
     assert!(
-        said.contains("/hollow_test_shadow host=127.0.0.1 db=hollow_test workers=1 service=unset"),
+        said.contains("/burrow_test_shadow host=127.0.0.1 db=burrow_test workers=1 service=unset"),
         "{said}"
     );
     assert!(
-        stderr(&out).contains("hollow-slot: --postgres: a throwaway Postgres 17.0 on "),
+        stderr(&out).contains("burrow-slot: --postgres: a throwaway Postgres 17.0 on "),
         "{}",
         stderr(&out)
     );
@@ -4650,7 +4650,7 @@ fn postgres_gives_the_command_a_throwaway_database_wherever_it_runs() {
     // No Postgres: it says so, exit 69, and the command never runs.
     let out = rig
         .cmd(&repo, &["--postgres", "sh", "-c", "echo ran"])
-        .env("HOLLOW_SLOT_PG_DIRS", "")
+        .env("BURROW_SLOT_PG_DIRS", "")
         .output_within()
         .unwrap();
     assert_eq!(out.status.code(), Some(69), "{}", stderr(&out));
@@ -4681,7 +4681,7 @@ fn postgres_gives_the_command_a_throwaway_database_wherever_it_runs() {
         .unwrap();
     assert!(out.status.success(), "{}", stderr(&out));
     assert!(ran_there(&out), "{}", stdout(&out));
-    assert!(stdout(&out).contains("db=hollow_test"), "{}", stdout(&out));
+    assert!(stdout(&out).contains("db=burrow_test"), "{}", stdout(&out));
     assert!(
         stderr(&out).contains("on the runner (the whole vitest suite"),
         "{}",
@@ -4716,7 +4716,7 @@ fn postgres_gives_the_command_a_throwaway_database_wherever_it_runs() {
             ],
         )
         .env("PATH", &local_path)
-        .env("HOLLOW_SLOT_PG_DIRS", "")
+        .env("BURROW_SLOT_PG_DIRS", "")
         .output_within()
         .unwrap();
     assert!(!ran_there(&out), "{}", stdout(&out));
@@ -4732,7 +4732,7 @@ fn postgres_gives_the_command_a_throwaway_database_wherever_it_runs() {
 /// outright (pg_ctl's detached server outlived that); a folder an earlier,
 /// killed wrapper left behind is swept by the next.
 ///
-/// Its folders live in a /tmp folder of its own (HOLLOW_SLOT_PG_TMP): every
+/// Its folders live in a /tmp folder of its own (BURROW_SLOT_PG_TMP): every
 /// wrapper sweeps the dead-owner folders beside its own, so with the shared
 /// /tmp a wrapper of the other Postgres test, or of another gate on the same
 /// runner account, could sweep the killed wrapper's folder before the check
@@ -4762,8 +4762,8 @@ fn a_stopped_postgres_call_leaves_no_server_or_folder() {
     let call = || {
         rig.cmd(&repo, &["--postgres", "sh", "-c", "sleep 30"])
             .env("PATH", &local_path)
-            .env("HOLLOW_SLOT_PG_DIRS", "")
-            .env("HOLLOW_SLOT_PG_TMP", pg_tmp.path())
+            .env("BURROW_SLOT_PG_DIRS", "")
+            .env("BURROW_SLOT_PG_TMP", pg_tmp.path())
             .process_group(0)
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
@@ -4791,9 +4791,9 @@ fn a_stopped_postgres_call_leaves_no_server_or_folder() {
         .trim_end_matches("/data")
         .to_string();
     // Kill the wrapper alone, with no chance to clean up, then stop the
-    // group as Hollow's Stop does: the server still gets it.
+    // group as Burrow's Stop does: the server still gets it.
     let wrapper = Command::new("/usr/bin/pgrep")
-        .args(["-g", &group, "-f", "hollow-slot-postgres"])
+        .args(["-g", &group, "-f", "burrow-slot-postgres"])
         .output_within()
         .unwrap();
     let wrapper = String::from_utf8_lossy(&wrapper.stdout)

@@ -1,4 +1,4 @@
-//! `hollow serve`: its command line, its host, and the one-Hollow guard.
+//! `burrow serve`: its command line, its host, and the one-Burrow guard.
 
 use super::*;
 
@@ -18,13 +18,13 @@ fn the_command_line_takes_its_three_options_both_ways() {
     assert_eq!(parse(&[]).unwrap(), Options::default());
     let full = parse(&args(&[
         "--data-dir",
-        "/tmp/hollow-data",
+        "/tmp/burrow-data",
         "--config=/tmp/c.json",
         "--phone-port",
         "47690",
     ]))
     .unwrap();
-    assert_eq!(full.data_dir, Some(PathBuf::from("/tmp/hollow-data")));
+    assert_eq!(full.data_dir, Some(PathBuf::from("/tmp/burrow-data")));
     assert_eq!(full.config, Some(PathBuf::from("/tmp/c.json")));
     assert_eq!(full.phone_port, Some(47690));
     assert!(parse(&args(&["--help"])).unwrap().help);
@@ -123,7 +123,7 @@ fn serve_owns_the_data_folder_like_the_app_does() {
     match Owner::take(dir.path()) {
         Err((code, message)) => {
             assert_eq!(code, EXIT_BUSY);
-            assert!(message.contains("another Hollow"), "{message}");
+            assert!(message.contains("another Burrow"), "{message}");
         }
         Ok(_) => panic!("a second serve took the lock"),
     }
@@ -176,7 +176,7 @@ fn a_vault_owned_elsewhere_is_refused() {
     let _ = std::fs::remove_file(path);
 }
 
-/// A confirm-gated tool's approval request to a Hollow with no window is
+/// A confirm-gated tool's approval request to a Burrow with no window is
 /// refused at once with the reason, never a two-minute wait.
 #[cfg(unix)]
 #[test]
@@ -220,7 +220,7 @@ fn an_approval_request_to_serve_fails_closed_at_once() {
 /// The exit statuses a test can reach without starting a process: 2 for a
 /// bad command line (from `main` itself), 75 for a held data folder or
 /// queue (above), 78 for a config whose vault is not a folder. A missing
-/// config.json (also 78) is `load_state` reading `HOLLOW_CONFIG`, which a
+/// config.json (also 78) is `load_state` reading `BURROW_CONFIG`, which a
 /// test can't set without changing it for every other test in the process.
 #[test]
 fn exit_statuses_without_a_process() {

@@ -12,16 +12,16 @@ async function createBuildWorkspace(page: Page) {
   await page.getByRole('textbox', { name: 'Project name' }).fill('About page');
   await page.locator('.project-create-options > summary').click();
   await page.getByRole('radio', { name: 'Repository worktree' }).click();
-  await choose(page.getByRole('combobox', { name: 'Repository' }), '/Users/fixture/Projects/hollow');
+  await choose(page.getByRole('combobox', { name: 'Repository' }), '/Users/fixture/Projects/burrow');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await expect(page.locator('.work-branch')).toHaveText('hollow/about-page');
+  await expect(page.locator('.work-branch')).toHaveText('burrow/about-page');
 }
 
 /** The build workspace's Changes, in the Preview pane from the top bar's
  *  branch (COO rebuild L4; it was the workspace panel's Changes section). */
 async function openChanges(page: Page) {
   await createBuildWorkspace(page);
-  await page.getByRole('button', { name: 'Changes on hollow/about-page', exact: true }).click();
+  await page.getByRole('button', { name: 'Changes on burrow/about-page', exact: true }).click();
   await expect(previewPane(page).locator('.build-changes')).toBeVisible();
 }
 
@@ -60,7 +60,7 @@ test('building shows how long it has run and when it stops; a failed read clears
   await openChanges(page);
   const app = page.locator('.bc-app');
   await page.evaluate(() => localStorage.setItem('mockAppBuildStatusError', 'The build status could not be read'));
-  await patchAppBuild(page, { state: 'building', startedAt: '2026-10-25T18:24:00Z', branch: 'hollow/about-page', commit: 'a1b2c3d' });
+  await patchAppBuild(page, { state: 'building', startedAt: '2026-10-25T18:24:00Z', branch: 'burrow/about-page', commit: 'a1b2c3d' });
   await expect(app).toContainText('The build status could not be read');
   await page.evaluate(() => localStorage.removeItem('mockAppBuildStatusError'));
   await patchAppBuild(page, { state: 'building' });
@@ -73,7 +73,7 @@ test('building shows how long it has run and when it stops; a failed read clears
 test('a merged PR counts as committed and hides Open PR… (P1-46)', async ({ page }) => {
   await openChanges(page);
   const pane = page.locator('.build-changes');
-  await patchBuild(page, { commits: [], files: [], upstream: 'origin/hollow/about-page', pr: { url: 'https://github.com/fixture/site/pull/42', state: 'merged', number: 42 } });
+  await patchBuild(page, { commits: [], files: [], upstream: 'origin/burrow/about-page', pr: { url: 'https://github.com/fixture/site/pull/42', state: 'merged', number: 42 } });
   await expect(pane.locator('.bc-pr')).toHaveText('PR #42 · merged');
   await expect(pane.getByRole('button', { name: 'Open PR…' })).toHaveCount(0);
   await expect(step(page, 'Committed')).toHaveAttribute('data-state', 'done');
@@ -116,7 +116,7 @@ test('Build app names how far behind the branch is, and Update from origin/main 
 test('the Services empty state says how long a dev server keeps running (P1-46)', async ({ page }) => {
   await openChanges(page);
   const services = page.locator('.build-changes').getByText(/^Nothing running\./);
-  await expect(services).toHaveText('Nothing running. Ask the agent to start a dev server here. It keeps running after the turn ends, until you stop it here or quit Hollow; archiving the chat that started it stops it too, unless that chat runs in Bypass all.');
+  await expect(services).toHaveText('Nothing running. Ask the agent to start a dev server here. It keeps running after the turn ends, until you stop it here or quit Burrow; archiving the chat that started it stops it too, unless that chat runs in Bypass all.');
 });
 
 test('background work blocks Commit before confirmation and finishing refreshes it', async ({ page }) => {
@@ -223,7 +223,7 @@ test('a queue event cannot silently discard a pending Commit check', async ({pag
 
 test('the branch opens Changes in the Preview pane', async ({ page }) => {
   await createBuildWorkspace(page);
-  const branch = page.getByRole('button', { name: 'Changes on hollow/about-page', exact: true });
+  const branch = page.getByRole('button', { name: 'Changes on burrow/about-page', exact: true });
   await expect(branch).toBeVisible();
   await branch.click();
   const pane = previewPane(page);
@@ -244,7 +244,7 @@ test('the branch opens Changes in the Preview pane', async ({ page }) => {
   await expect(pane.getByRole('tab', { name: 'WORKSPACE.md', exact: true })).toHaveAttribute('aria-selected', 'true');
   const labels = await optionLabels(filesPicker(page));
   expect(labels).toContain('All changes: commit and publish…');
-  await choose(filesPicker(page), 'hollow:changes');
+  await choose(filesPicker(page), 'burrow:changes');
   await expect(pane.getByRole('tab', { name: 'Changes', exact: true })).toHaveAttribute('aria-selected', 'true');
   await expect(pane.locator('.build-changes')).toBeVisible();
 });
@@ -266,7 +266,7 @@ test('a general workspace has no branch and no Changes', async ({ page }) => {
 test('files, a diff, and Ask about this drafts the hunk without sending', async ({ page }) => {
   await openChanges(page);
   const pane = page.locator('.build-changes');
-  await expect(pane.locator('.bc-branch')).toContainText('hollow/about-page');
+  await expect(pane.locator('.bc-branch')).toContainText('burrow/about-page');
   await expect(pane.locator('.bc-branch')).toContainText('origin/main');
   await expect(pane.locator('.bc-counts')).toContainText('1 ahead');
   await expect(pane.locator('.bc-counts')).toContainText('not pushed');
@@ -303,7 +303,7 @@ test('commit, push and open a PR each confirm first', async ({ page }) => {
   await expect(pane.getByRole('textbox', { name: 'Commit message' })).toBeDisabled();
 
   await pane.getByRole('button', { name: 'Push', exact: true }).click();
-  await expect(page.locator('.confirm-dialog')).toContainText('Push hollow/about-page to origin?');
+  await expect(page.locator('.confirm-dialog')).toContainText('Push burrow/about-page to origin?');
   await page.locator('.confirm-dialog').getByRole('button', { name: 'Push', exact: true }).click();
   await expect(pane.locator('.bc-counts')).toContainText('pushed');
   expect((await log(page)).map(e => e.command)).toEqual(['build_commit', 'build_push']);
@@ -313,7 +313,7 @@ test('commit, push and open a PR each confirm first', async ({ page }) => {
   await expect(pane.getByRole('textbox', { name: 'Pull request description' })).toHaveValue('Fix the About page layout.');
   await pane.getByRole('textbox', { name: 'Pull request title' }).fill('Fix the About page');
   await pane.getByRole('button', { name: 'Open pull request' }).click();
-  await expect(page.locator('.confirm-dialog')).toContainText('gh pr create for hollow/about-page into main');
+  await expect(page.locator('.confirm-dialog')).toContainText('gh pr create for burrow/about-page into main');
   await page.locator('.confirm-dialog').getByRole('button', { name: 'Open pull request' }).click();
   await expect(pane.locator('.bc-pr')).toHaveText('PR #42 · open');
   expect((await log(page)).at(-1)).toMatchObject({ command: 'build_open_pr', args: { title: 'Fix the About page', body: 'Fix the About page layout.' } });

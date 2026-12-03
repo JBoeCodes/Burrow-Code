@@ -5,7 +5,7 @@
  * Two rules every label here keeps:
  * - Never "$0" or "$0.00". No figure is not a free run: a missing or zero
  *   cost hides the chip, and anything under half a cent reads "<$0.01".
- * - A cost Claude Code reports on a subscription login (or a login Hollow
+ * - A cost Claude Code reports on a subscription login (or a login Burrow
  *   could not classify) is a list-price estimate, and says so: "≈$x est.".
  */
 import type { TurnUsage, UsageBucket } from './types';
@@ -54,11 +54,11 @@ export function costChip(u: TurnUsage | null | undefined, agent = ''): CostChip 
       return {
         label: `≈${cost} est.`,
         title: agent === 'codex'
-          ? "Hollow's estimate from your price for the model, for the last turn. It may not be what your plan charges."
+          ? "Burrow's estimate from your price for the model, for the last turn. It may not be what your plan charges."
           : agent !== 'claude' ? "The agent's estimate for the last turn. It may not be what your plan charges."
           : u.billing === 'subscription'
           ? "Claude Code's estimate at API list prices for the last turn. It may not be what your plan charges."
-          : "Claude Code's estimate at API list prices for the last turn. Hollow couldn't tell how this account is billed.",
+          : "Claude Code's estimate at API list prices for the last turn. Burrow couldn't tell how this account is billed.",
       };
     case 'unpriced':
       // A self-hosted model (Q8): its cost is GPU time, unknown here, never $0.

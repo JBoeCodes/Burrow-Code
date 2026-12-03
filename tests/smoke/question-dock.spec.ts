@@ -79,7 +79,7 @@ test.beforeEach(async ({ page }, info) => {
 
 test('a tall question dock stays inside a short conversation at Largest', async ({page}) => {
   await page.setViewportSize({width:1440,height:920});
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale','125'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale','125'));
   await page.goto('/?mock=1');
   await openWithCard(page,{questions:[{id:'review',header:'Review',prompt:'Which material should we review first?',required:true,answerMode:'single',allowCustom:true,
     options:['Project summary','Open tasks','Source notes'].map((label,i)=>({id:String(i),label,description:'Read the supporting material before deciding the next local step.'}))}]});
@@ -176,7 +176,7 @@ test('"Other…" takes the person\'s own words, and Esc hides the questions behi
 
 test('keys with ⌘, ⌃ or ⌥ are left alone, and "Don\'t answer" closes the card without sending', async ({ page }) => {
   await openWithCard(page);
-  // (⌘1 is Hollow's own Work shortcut; it passes through the dock too.)
+  // (⌘1 is Burrow's own Work shortcut; it passes through the dock too.)
   for (const key of ['Control+1', 'Alt+1', 'Control+Enter', 'Alt+Enter']) await page.keyboard.press(key);
   await expect(dock(page).locator('.question-dock-count')).toHaveText('1 of 3');
   await dock(page).getByRole('button', { name: 'Don’t answer' }).click();

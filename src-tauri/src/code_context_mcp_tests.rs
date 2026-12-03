@@ -99,7 +99,7 @@ fn server_entry_needs_the_toggle_a_checkout_and_a_cwd_outside_the_vault() {
     let plain = tempfile::tempdir().unwrap();
     set_code_context_mcp_enabled(true);
     let (name, entry) = server_entry(&checkout.path().join("src"), None).unwrap();
-    assert_eq!(name, "hollow_code_context");
+    assert_eq!(name, "burrow_code_context");
     let root = std::fs::canonicalize(checkout.path()).unwrap();
     assert_eq!(entry["env"], json!({ ENV_ROOT: root.to_string_lossy() }));
     assert!(server_entry(plain.path(), None).is_none(), "not a checkout");

@@ -10,7 +10,7 @@ test.beforeEach(({}, info) => { test.skip(info.project.name === 'chromium-narrow
 
 test('an unsaved draft waits in Waiting on you and opens its file', async ({ page }) => {
   // Idle eleven minutes: Review lists a draft only after ten (P1-14, D3).
-  await page.addInitScript(() => localStorage.setItem('hollow.fileDraft.workspaces/local-q3-review/outputs/decision-slides.md', JSON.stringify({ text: '# Decisions\n\nchanged', baseline: '# Decisions for October 15\n', savedAt: new Date(Date.now() - 11 * 60_000).toISOString() })));
+  await page.addInitScript(() => localStorage.setItem('burrow.fileDraft.workspaces/local-q3-review/outputs/decision-slides.md', JSON.stringify({ text: '# Decisions\n\nchanged', baseline: '# Decisions for October 15\n', savedAt: new Date(Date.now() - 11 * 60_000).toISOString() })));
   await page.goto('/?mock=1&demo=1');
   const panel = await openWaiting(page);
   const drafts = panel.getByRole('region', { name: 'Unsaved drafts' });
@@ -210,7 +210,7 @@ test('Show more pages past the first page', async ({ page }) => {
     const at = (i: number) => new Date(Date.UTC(2026, 9, 3, 8, 0, 0) - i * 60_000).toISOString();
     localStorage.setItem('mockNeedsYouExtra', JSON.stringify(Array.from({ length: 40 }, (_, i) => ({
       id: `conflict:page-${i}:status`, kind: 'conflict', sourceId: `page-${i}`, title: `Conflict ${String(i).padStart(2, '0')}`,
-      detail: 'status changed in both Hollow and Notion', state: 'conflict', at: at(i), workspaceId: null, sessionKey: null,
+      detail: 'status changed in both Burrow and Notion', state: 'conflict', at: at(i), workspaceId: null, sessionKey: null,
       path: `tasks/conflict-${i}.md`, category: 'task', link: null,
     }))));
   });
@@ -232,10 +232,10 @@ test('a build workspace shows its delivery record, step by step', async ({ page 
   await page.getByRole('textbox', { name: 'Project name' }).fill('About page');
   await page.locator('.project-create-options > summary').click();
   await page.getByRole('radio', { name: 'Repository worktree' }).click();
-  await choose(page.getByRole('combobox', { name: 'Repository' }), '/Users/fixture/Projects/hollow');
+  await choose(page.getByRole('combobox', { name: 'Repository' }), '/Users/fixture/Projects/burrow');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await expect(page.locator('.work-branch')).toHaveText('hollow/about-page');
-  await openChanges(page, 'hollow/about-page');
+  await expect(page.locator('.work-branch')).toHaveText('burrow/about-page');
+  await openChanges(page, 'burrow/about-page');
   const record = page.getByRole('list', { name: 'Delivery record' });
   await expect(record).toBeVisible();
   await expect(record.locator('li[data-state="done"]').filter({ hasText: 'Committed' })).toBeVisible();

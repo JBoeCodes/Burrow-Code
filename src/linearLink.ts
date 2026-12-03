@@ -1,6 +1,6 @@
 // Links from Linear's Custom link coding tool (2026-11-11; backend
 // `src-tauri/src/linear_link.rs`, docs/TRACKER_SYNC.md "Linear link").
-// `hollow://issue?prompt=…` or `?id=ENG-123` reaches the window as a queued
+// `burrow://issue?prompt=…` or `?id=ENG-123` reaches the window as a queued
 // result: where to open (an issue's project-lead chat, else the COO) and a
 // draft. This opens that chat and puts the draft in its composer. It never
 // sends: the person presses Send, so a link from outside can't start a run.

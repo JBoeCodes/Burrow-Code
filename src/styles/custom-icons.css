@@ -19,7 +19,7 @@
 .app-icon-preset:focus-visible { outline:2px solid var(--primary);outline-offset:3px; }
 .app-icon-preset[aria-disabled="true"] { cursor:wait; }
 .app-icon-selection { min-height:1.5em; }
-@container hollow-window (max-width: 53.75em) { .app-icon-presets { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@container burrow-window (max-width: 53.75em) { .app-icon-presets { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .custom-icon-editor { display:flex;flex-direction:column; }
 .custom-icon-editor .inline-error-toggle { color:var(--ink);opacity:1; }
 .custom-icon-eyebrow { margin:0 0 var(--sp-1);font-size:var(--fs-caption);color:var(--muted); }
@@ -50,7 +50,7 @@
 .custom-icon-upload p { font-size:var(--fs-caption);color:var(--muted);line-height:1.5; }
 .custom-icon-upload input { max-width:100%;font-size:var(--fs-caption); }
 .main-icon-image { object-fit:contain; }
-@container hollow-window (max-width: 53.75em) { .custom-icon-layout { grid-template-columns:1fr; }.custom-icon-preview{order:-1;}.custom-icon-hero{min-height:144px;}.custom-icon-hero img{width:128px;height:128px;} }
+@container burrow-window (max-width: 53.75em) { .custom-icon-layout { grid-template-columns:1fr; }.custom-icon-preview{order:-1;}.custom-icon-hero{min-height:144px;}.custom-icon-hero img{width:128px;height:128px;} }
 }
 @layer components {
 /* Match the shared rbk-card dimensions in the components layer. */

@@ -16,7 +16,7 @@ describe('the remote runner status (overnight N1)', () => {
     expect(preflightFacts('ok host=build-mac free=243GB mem=92% rust=1.96.0 node=v26.3.1 browser=chromium-1228'))
       .toEqual(['Free disk 243 GB', 'Memory free 92%', 'Rust 1.96.0', 'Node v26.3.1', 'Browser chromium-1228']);
     expect(preflightFacts('no: free=12GB, under 20GB')).toEqual(['Free disk 12 GB']);
-    expect(preflightFacts('ready; no hollow-run-preflight there')).toEqual(['ready; no hollow-run-preflight there']);
+    expect(preflightFacts('ready; no burrow-run-preflight there')).toEqual(['ready; no burrow-run-preflight there']);
     expect(preflightFacts(null)).toEqual([]);
   });
 
@@ -51,7 +51,7 @@ describe('the runner\'s tools and routing decisions (smart routing 3)', () => {
   it('says what the runner has and lacks, leaving out gcloud and its load', () => {
     expect(capsSentence('rust=1.96.0 node=26.3.1 uv=0.13.5 python3=3.14.6 postgres= playwright=chromium-1243 gcloud=yes slots=0/2 cargo=free'))
       .toBe('Has Rust 1.96.0, Node 26.3.1, uv 0.13.5, Python 3.14.6, Playwright chromium-1243; no Postgres, so commands needing it run here.');
-    expect(capsSentence('rust= node= postgres=')).toBe('Has none of the tools Hollow looks for; no Rust or Node or Postgres, so commands needing them run here.');
+    expect(capsSentence('rust= node= postgres=')).toBe('Has none of the tools Burrow looks for; no Rust or Node or Postgres, so commands needing them run here.');
     expect(capsSentence('something else')).toBe('something else');
   });
   it('names where a decision ran and what ran', () => {

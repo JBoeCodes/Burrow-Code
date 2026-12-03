@@ -7,7 +7,7 @@ import { childrenAt, extraneous, installedAt, lockDrift, manifestDrift, otherPla
 
 const lock = {
   packages: {
-    '': { name: 'hollow', dependencies: { vite: '^5.4.0' }, devDependencies: { '@scope/kit': '1.0.0' } },
+    '': { name: 'burrow', dependencies: { vite: '^5.4.0' }, devDependencies: { '@scope/kit': '1.0.0' } },
     'node_modules/vite': { version: '5.4.21' },
     'node_modules/@scope/kit': { version: '1.0.0' },
     'node_modules/vite/node_modules/esbuild': { version: '0.21.0' },

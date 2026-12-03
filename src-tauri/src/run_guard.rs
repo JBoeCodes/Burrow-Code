@@ -1,22 +1,22 @@
 //! Post-run flagging for automated runs, and host-write attribution for the
-//! hidden state files Hollow itself writes (Paperclip PR 5, bug 0.6).
+//! hidden state files Burrow itself writes (Paperclip PR 5, bug 0.6).
 //!
 //! Automated history deliberately never snapshots dot-prefixed files (standing
 //! rule 6), and it re-reads each run's manifest from inside the agent's
 //! writable folder. So a run could, unseen by any receipt:
-//! - edit the dot-state Hollow trusts later (`.review-queue.json`,
+//! - edit the dot-state Burrow trusts later (`.review-queue.json`,
 //!   `.workflow-triggers.json`,
 //!   `.evidence-receipts.json` (since Paperclip PR 9b, whose quiet check
 //!   trusts a previous run's confirmed writes recorded there),
 //!   and `.tracker-sync.json`), or `.heartbeat-state.json`,
-//!   which Hollow no longer writes (Paperclip PR 8 moved heartbeat state out
+//!   which Burrow no longer writes (Paperclip PR 8 moved heartbeat state out
 //!   of the vault) and keeps as a tripwire;
 //! - drop agent-native config (`.claude/settings*.json`, `.codex/config.toml`)
 //!   or instructions (`.claude/CLAUDE.md`) that the next agent CLI started in
 //!   that folder loads;
 //! - rewrite, finalize or delete its own history manifest to hide the rest.
 //!   A tracked run whose manifest is missing, unreadable or already finalized
-//!   is still flagged from memory (`automated_history` rewrites a Hollow
+//!   is still flagged from memory (`automated_history` rewrites a Burrow
 //!   record for it), so none of those can suppress the flags or the notice.
 //!
 //! This module keeps an in-memory [`Tracked`] entry per run (created inside
@@ -57,11 +57,11 @@
 //! quiet settings. `last_started_at` is not one: the running workflow's own
 //! `mark_started` changes it.
 //!
-//! **Attribution.** Every Hollow writer of a watched state file goes through
+//! **Attribution.** Every Burrow writer of a watched state file goes through
 //! [`write_host_state`], which records the pre-write hash (a mismatch with the
 //! last known hash means someone else — an agent — wrote in between, which
 //! stays flagged even after the host rewrites the file) and the post-write
-//! hash. [`note_host_vault_write`] does the same for Hollow's own writes of
+//! hash. [`note_host_vault_write`] does the same for Burrow's own writes of
 //! protected vault files (`operator::mark_reviewed`, new workspace
 //! `AGENTS.md`, setup's scaffolds, and the Library editor's save / create /
 //! write / move / delete IPCs, which only the user can invoke). Writes from
@@ -113,7 +113,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 use walkdir::WalkDir;
 
-/// Hidden state files Hollow reads back as trusted input. Hash-watched during
+/// Hidden state files Burrow reads back as trusted input. Hash-watched during
 /// every tracked run; their host writers must use [`write_host_state`]. The
 /// tracker ledger is here because its mappings and baselines decide what the
 /// next sync pushes to (or pulls from) the tracker. The run queue's wait episodes (which replaced PR 2's `.workflow-deferrals.json`)
@@ -122,12 +122,12 @@ pub(crate) const WATCHED_STATE_FILES: [&str; 5] = [
     crate::review_queue::FILE_NAME,
     // Trusted input since Paperclip PR 9b: the quiet check skips a scheduled
     // run on a previous run's `confirmed` (and, since 2026-11-13,
-    // `hollowWrite`) writes read from here. Every receipt
+    // `burrowWrite`) writes read from here. Every receipt
     // is persisted after its run's `finish_run`, when another run may already
     // be tracked, so its writer (`evidence::persist`) is attributed.
     crate::evidence::FILE_NAME,
     // A tripwire since Paperclip PR 8: heartbeat state lives outside the
-    // vault, and Hollow never writes this legacy file, so ANY write to it
+    // vault, and Burrow never writes this legacy file, so ANY write to it
     // during a run is flagged.
     crate::heartbeat::LEGACY_STATE_FILE,
     crate::trigger_scanner::STATE_FILE,
@@ -156,7 +156,7 @@ const INSTRUCTION_FILES: [&str; 4] = [
 
 /// The Main agent's standing orders (main agent M1): what it may do without
 /// being asked, carried into every Main agent turn. The person owns it, so
-/// it is an instruction file: Hollow app tools refuse to write it and an
+/// it is an instruction file: Burrow app tools refuse to write it and an
 /// agent's change is flagged in History.
 const MAIN_STANDING_ORDERS: &str = "workspaces/main/STANDING_ORDERS.md";
 
@@ -178,7 +178,7 @@ pub(crate) const FLAG_HISTORY_MANIFEST: &str = "historyManifest";
 /// kept as a conflict copy (`shared_docs`, concurrency PR 2, 2026-10-20).
 pub(crate) const FLAG_SHARED_DOC: &str = "sharedDoc";
 
-/// One protected change an automated run made without Hollow's attribution.
+/// One protected change an automated run made without Burrow's attribution.
 /// Persisted on `HistoryRun.flags`; generated into `src/generated/ipc.ts`
 /// with it (see `ts_bindings`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -287,7 +287,7 @@ fn rel_string(path: &Path) -> String {
 }
 
 /// Content identity of a protected path. A regular file hashes to the sha256
-/// of its bytes (exactly what [`note_host_vault_write`] records for Hollow's
+/// of its bytes (exactly what [`note_host_vault_write`] records for Burrow's
 /// own writes). A symlink hashes to `link:{sha256 of its target path}:{sha256
 /// of the bytes it resolves to, or "-"}`: the runner follows links when it
 /// reads `me/` or an instruction file, so swapping a file for a link to an
@@ -347,7 +347,7 @@ pub(crate) fn is_protected_path(rel: &str) -> bool {
         return true;
     }
     // Companion device ops and pairing requests (`companion_inbox`): only
-    // paired devices write there. Hollow's own agent-reachable write gates
+    // paired devices write there. Burrow's own agent-reachable write gates
     // refuse it; the device signature is the real boundary. Not hashed per
     // run (devices write it any time), so it is not in `protected_paths`.
     if parts.first() == Some(&crate::companion_inbox::SYNC_DIR) {
@@ -738,8 +738,8 @@ pub(crate) fn history_file_hash(path: &Path) -> Option<String> {
     hash_file(&fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf()))
 }
 
-/// Attribute Hollow's own rewrite of `run_id`'s history file `path` (a
-/// scoped run's running manifest, when a Hollow app or task write records
+/// Attribute Burrow's own rewrite of `run_id`'s history file `path` (a
+/// scoped run's running manifest, when a Burrow app or task write records
 /// its changes there) to the host. `before`/`after` are
 /// [`history_file_hash`] around the write. The baseline moves only when it
 /// still matched `before`: a file the agent changed first stays flagged.
@@ -776,11 +776,11 @@ pub(crate) fn is_tracking(vault: &Path) -> bool {
     tracked().values().any(|t| t.vault == root)
 }
 
-/// Write a hidden state file as Hollow (atomic temp + rename) and attribute
+/// Write a hidden state file as Burrow (atomic temp + rename) and attribute
 /// the write to the host for every run tracking this vault. If the file's
-/// bytes before this write differ from the last hash Hollow knows, someone
+/// bytes before this write differ from the last hash Burrow knows, someone
 /// else wrote it in between: that file stays flagged for the run even though
-/// Hollow's write now replaces it (it may have baked the foreign edit in).
+/// Burrow's write now replaces it (it may have baked the foreign edit in).
 /// TRACKED is held across the write, so host writers of one file serialize.
 pub(crate) fn write_host_state(vault: &Path, name: &str, bytes: &[u8]) -> Result<(), String> {
     if name.is_empty() || name == "." || name == ".." || name.contains('/') || name.contains('\\') {
@@ -806,7 +806,7 @@ pub(crate) fn write_host_state(vault: &Path, name: &str, bytes: &[u8]) -> Result
     Ok(())
 }
 
-/// Attribute a Hollow-owned write of a protected vault file (`me/**`, an
+/// Attribute a Burrow-owned write of a protected vault file (`me/**`, an
 /// instruction or agent-config file) to the host. `before`/`after` are the
 /// bytes replaced and written (None = absent; an empty `before` also matches
 /// an absent file, since an editor's baseline for a new note is ""). A
@@ -946,7 +946,7 @@ fn protected_kind(path: &str) -> &'static str {
 /// exactly what the stamp now approves (a UI save or new automation during the
 /// run re-stamps itself; the run's own status/run-log writes never change the
 /// fields). `before`/`after`: None = absent, Some(None) = unparseable.
-/// `stamp` is the live approval; `known` is true while Hollow still holds any
+/// `stamp` is the live approval; `known` is true while Burrow still holds any
 /// stamp for the slug, live or tombstoned. A deletion is flagged unless the
 /// automation editor deleted it (which forgets the stamp outright); a
 /// tombstone left by the watcher noticing the missing file mid-run does not
@@ -1753,7 +1753,7 @@ mod tests {
 
     fn vault() -> TempDir {
         tempfile::Builder::new()
-            .prefix("hollow-runguard-")
+            .prefix("burrow-runguard-")
             .tempdir()
             .unwrap()
     }
@@ -1823,7 +1823,7 @@ mod tests {
             ]
         );
 
-        // A Settings "mark reviewed" during a run is Hollow's own write.
+        // A Settings "mark reviewed" during a run is Burrow's own write.
         put(v, "me/Guardrails.md", GUARDRAILS);
         let run = begin_for_test(v, "workflow", &[]);
         crate::operator::mark_reviewed(v, "me/Guardrails.md").unwrap();
@@ -1897,7 +1897,7 @@ mod tests {
             let v = dir.path();
             host_write(v, 0);
 
-            // 1. Hollow's own write inside a run: no flag.
+            // 1. Burrow's own write inside a run: no flag.
             let run = begin_for_test(v, "chat", &[]);
             host_write(v, 1);
             assert!(
@@ -2093,19 +2093,19 @@ mod tests {
         put(v, "me/Guardrails.md", GUARDRAILS);
         put(
             v,
-            ".hollow-history/runs/r.json",
+            ".burrow-history/runs/r.json",
             "{\"run\":{\"source\":\"chat\"}}",
         );
-        put(v, ".hollow-history/active-run.nosync", "r\n");
+        put(v, ".burrow-history/active-run.nosync", "r\n");
         let history = vec![
-            v.join(".hollow-history/runs/r.json"),
-            v.join(".hollow-history/active-run.nosync"),
+            v.join(".burrow-history/runs/r.json"),
+            v.join(".burrow-history/active-run.nosync"),
         ];
         let run = begin_for_test(v, "chat", &history);
         put(v, "me/Guardrails.md", "# Guardrails\n\n- None.\n");
         put(
             v,
-            ".hollow-history/runs/r.json",
+            ".burrow-history/runs/r.json",
             "{\"run\":{\"source\":\"historyRestore\"},\"baseline\":[]}",
         );
         let tracked = take_tracking(&run);
@@ -2124,7 +2124,7 @@ mod tests {
                 flag(FLAG_OPERATOR_PROFILE, "me/Guardrails.md", "modify"),
                 flag(
                     FLAG_HISTORY_MANIFEST,
-                    ".hollow-history/runs/r.json",
+                    ".burrow-history/runs/r.json",
                     "modify"
                 ),
             ]
@@ -2282,7 +2282,7 @@ mod tests {
     }
 
     #[test]
-    fn library_and_setup_writes_of_protected_files_are_hollows() {
+    fn library_and_setup_writes_of_protected_files_are_burrows() {
         let dir = vault();
         let v = dir.path();
         put(v, "me/Guardrails.md", GUARDRAILS);
@@ -2406,7 +2406,7 @@ mod tests {
             .expect_err("a broken history record is still an error");
         assert!(error.contains(reason), "{error}");
         assert!(!is_tracking(v), "the entry is taken exactly once");
-        // Hollow wrote its own finalized record, with the tracked flags.
+        // Burrow wrote its own finalized record, with the tracked flags.
         let run = crate::automated_history::get_run(v, id).unwrap();
         assert!(run.finished_at.is_some());
         assert_eq!(
@@ -2424,7 +2424,7 @@ mod tests {
             (FLAG_STATE_FILE, crate::review_queue::FILE_NAME.to_string()),
             (
                 FLAG_HISTORY_MANIFEST,
-                format!(".hollow-history/runs/{id}.json"),
+                format!(".burrow-history/runs/{id}.json"),
             ),
         ] {
             assert!(
@@ -2455,7 +2455,7 @@ mod tests {
         let dir = vault();
         let v = dir.path();
         let (id, result) = tampered_finish(v, |v, id| {
-            let path = v.join(format!(".hollow-history/runs/{id}.json"));
+            let path = v.join(format!(".burrow-history/runs/{id}.json"));
             let mut manifest: serde_json::Value =
                 serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
             manifest["run"]["finishedAt"] = serde_json::json!("2026-09-25T00:00:00Z");
@@ -2472,7 +2472,7 @@ mod tests {
         let dir = vault();
         let v = dir.path();
         let (id, result) = tampered_finish(v, |v, id| {
-            fs::remove_file(v.join(format!(".hollow-history/runs/{id}.json"))).unwrap();
+            fs::remove_file(v.join(format!(".burrow-history/runs/{id}.json"))).unwrap();
         });
         assert_flagged_and_announced(v, &id, &result, "read history run");
     }
@@ -2483,7 +2483,7 @@ mod tests {
         let v = dir.path();
         let (id, result) = tampered_finish(v, |v, id| {
             fs::write(
-                v.join(format!(".hollow-history/runs/{id}.json")),
+                v.join(format!(".burrow-history/runs/{id}.json")),
                 b"{ not json",
             )
             .unwrap();
@@ -2493,7 +2493,7 @@ mod tests {
         let other = vault();
         let v = other.path();
         let (id, result) = tampered_finish(v, |v, id| {
-            let path = v.join(format!(".hollow-history/runs/{id}.json"));
+            let path = v.join(format!(".burrow-history/runs/{id}.json"));
             let mut manifest: serde_json::Value =
                 serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
             manifest["run"]["id"] = serde_json::json!("some-other-run");
@@ -2503,7 +2503,7 @@ mod tests {
     }
 
     #[test]
-    fn hollow_created_workspace_instructions_are_not_flagged() {
+    fn burrow_created_workspace_instructions_are_not_flagged() {
         let dir = vault();
         let v = dir.path();
         let run = begin_for_test(v, "chat", &[]);
@@ -2535,7 +2535,7 @@ mod tests {
             also_changed_by: Vec::new(),
             unattributed: false,
             unverified: false,
-            hollow_write: false,
+            burrow_write: false,
         };
         let none = |_: &str| -> Option<Vec<u8>> { None };
         assert!(compute_flags(
@@ -2608,7 +2608,7 @@ mod tests {
             also_changed_by: Vec::new(),
             unattributed: false,
             unverified: false,
-            hollow_write: false,
+            burrow_write: false,
         };
         let flags = compute_flags(
             v,
@@ -2874,7 +2874,7 @@ mod tests {
         put(v, "me/Guardrails.md", edited);
         // The agent rewrites its own manifest: a restore source, and a
         // baseline that already holds the edited file.
-        let manifest_rel = format!(".hollow-history/runs/{}.json", handle.id);
+        let manifest_rel = format!(".burrow-history/runs/{}.json", handle.id);
         let path = v.join(&manifest_rel);
         let mut manifest: serde_json::Value =
             serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
@@ -2910,7 +2910,7 @@ mod tests {
         let v = dir.path();
         let handle = try_begin_run(v, "chat", None).unwrap();
         assert!(is_tracking(v));
-        fs::remove_file(v.join(format!(".hollow-history/runs/{}.json", handle.id))).unwrap();
+        fs::remove_file(v.join(format!(".burrow-history/runs/{}.json", handle.id))).unwrap();
         assert!(finish_run(v, handle, "success").is_err());
         assert!(
             !is_tracking(v),
@@ -3247,7 +3247,7 @@ mod tests {
             also_changed_by: Vec::new(),
             unattributed: false,
             unverified: false,
-            hollow_write: false,
+            burrow_write: false,
         };
         assert!(
             compute_flags(v, FlagMode::Reconcile, None, "workflow", &[change], &read).is_empty()
@@ -3292,7 +3292,7 @@ mod tests {
             also_changed_by: Vec::new(),
             unattributed: false,
             unverified: false,
-            hollow_write: false,
+            burrow_write: false,
         }
     }
 
@@ -3393,7 +3393,7 @@ mod tests {
             (FLAG_WORKFLOW, "workflows/close-my-day.md"),
             (FLAG_WORKFLOW_SETTINGS, "workflows/close-my-day.md"),
             (FLAG_STATE_FILE, ".review-queue.json"),
-            (FLAG_HISTORY_MANIFEST, ".hollow-history/runs/x.json"),
+            (FLAG_HISTORY_MANIFEST, ".burrow-history/runs/x.json"),
         ] {
             let flag = doc_flag(kind, path, "modify");
             assert_eq!(

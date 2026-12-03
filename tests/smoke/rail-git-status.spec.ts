@@ -6,7 +6,7 @@ import { test, expect, type Page } from './fixtures/test';
 // project and no conversation rows, so a chat's own indicator and `+a -d`
 // line counts are no longer there.
 const vaultCwd = (id: string) => `/Users/fixture/vault/workspaces/${id}`;
-const tree = '/Users/fixture/Hollow/Worktrees/hollow/rail';
+const tree = '/Users/fixture/Burrow/Worktrees/burrow/rail';
 const session = (key: string, title: string, cwd: string, minutesAgo: number) => {
   const at = new Date(Date.now() - minutesAgo * 60_000).toISOString();
   return { key, title, agent: 'claude', harnessSessionId: null, cwd, createdAt: at, lastActivityAt: at, endedAt: null, turnCount: 1, parentKey: null, forkKind: null, adopted: false, stints: [], resumable: 'none' };
@@ -16,9 +16,9 @@ async function seed(page: Page, pr: string | null) {
   await page.addInitScript(([workspaces, sessions, pr]) => {
     if (sessionStorage.getItem('gitRailSeeded')) return;
     sessionStorage.setItem('gitRailSeeded', '1');
-    localStorage.removeItem('hollow.railCollapsed');
-    localStorage.removeItem('hollow.workspace');
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(['build-1', 'plain-2']));
+    localStorage.removeItem('burrow.railCollapsed');
+    localStorage.removeItem('burrow.workspace');
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(['build-1', 'plain-2']));
     localStorage.setItem('mockWorkspaces', JSON.stringify(workspaces));
     localStorage.setItem('mockWorkspaceSessions', JSON.stringify(sessions));
     localStorage.setItem('mockSessionChanges', JSON.stringify({ 's-20260928-git00001': [1234, 5], 's-20260928-git00003': [55, 5] }));
@@ -26,7 +26,7 @@ async function seed(page: Page, pr: string | null) {
     localStorage.setItem('mockRunQueue', JSON.stringify([{ id: 9, source: 'chat', sourceId: 's-20260928-git00004', label: 'Chat', detail: 'Keep going', reason: '', status: 'running', priority: 0, position: null, attempt: 1, coalescedCount: 0, requestedAt: new Date().toISOString(), claimedAt: new Date().toISOString(), finishedAt: null, historyRunId: 'run-9', error: null, waitingSince: null, waitingHolder: null, heldReason: null, cancelRequested: false }]));
   }, [
     [
-      { id: 'build-1', title: 'Rail polish', status: 'active', path: 'workspaces/build-1', cwd: tree, modified: '2026-09-28T12:00:00Z', build: { repo: '/Users/fixture/Projects/hollow', worktree: tree, branch: 'hollow/rail', base: 'origin/main', exists: true } },
+      { id: 'build-1', title: 'Rail polish', status: 'active', path: 'workspaces/build-1', cwd: tree, modified: '2026-09-28T12:00:00Z', build: { repo: '/Users/fixture/Projects/burrow', worktree: tree, branch: 'burrow/rail', base: 'origin/main', exists: true } },
       { id: 'plain-2', title: 'Weekly report', status: 'active', path: 'workspaces/plain-2', cwd: vaultCwd('plain-2'), modified: '2026-09-28T12:00:00Z' },
     ],
     [
@@ -54,7 +54,7 @@ async function openWorking(page: Page) {
 test('a project row shows its git state, and a running chat in it as a roll-up', async ({ page }) => {
   await seed(page, 'merged');
   const rail = page.getByRole('complementary', { name: 'Main navigation' });
-  await expect(rail.locator('.work-tree-head .work-workspace-git')).toHaveAttribute('title', /PR #12 merged · hollow\/rail/);
+  await expect(rail.locator('.work-tree-head .work-workspace-git')).toHaveAttribute('title', /PR #12 merged · burrow\/rail/);
   // No conversation rows, so nothing of a chat's own (provider mark, line counts).
   await expect(rail.locator('.work-session-row, .work-session-diff')).toHaveCount(0);
   await expect(rail).not.toContainText('Tighten the rail');
@@ -76,7 +76,7 @@ test('a branch without a PR shows the plain branch glyph', async ({ page }) => {
   await seed(page, null);
   const glyph = page.locator('.work-tree-head .work-workspace-git.branch');
   await expect(glyph).toHaveCount(1);
-  await expect(glyph).toHaveAttribute('title', /hollow\/rail · 1 commit ahead, no PR/);
+  await expect(glyph).toHaveAttribute('title', /burrow\/rail · 1 commit ahead, no PR/);
 });
 
 test('a project row rolls up its conversations: the most urgent state, a count and their names (asks 10-11 A1)', async ({ page }) => {

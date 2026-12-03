@@ -1,6 +1,6 @@
 //! "Delete the memory X?" offers (build run L2, 2026-11-15).
 //!
-//! A Hollow lesson is a Linear issue in team HOL labelled `hollow-lesson`
+//! A Burrow lesson is a Linear issue in team HOL labelled `burrow-lesson`
 //! whose Agent notes name a workaround memory ("Workaround memory:
 //! `<file>.md` in <folder>"); Alex decided (11-12 8:02 PM) that the file
 //! and its line in `MEMORY.md` go once the fix is installed. This module
@@ -38,7 +38,7 @@
 //! index is as the delete left it, else at the end. Keep records the choice.
 //! Either way the offer is never repeated for that memory. Answers live in
 //! app support (`LessonMemories/<vault stem>.json`), outside the vault,
-//! beside the conflict-copy marks. The kind stays in Hollow: it is not one of
+//! beside the conflict-copy marks. The kind stays in Burrow: it is not one of
 //! T3b's `MIRRORED_KINDS`, so it is never copied to Linear.
 
 use crate::tracker::{StateKind, TrackerIssue};
@@ -49,7 +49,7 @@ use std::sync::Mutex;
 /// The Waiting on you kind.
 pub(crate) const KIND: &str = "lesson_memory";
 /// The label every lesson issue carries.
-const LABEL: &str = "hollow-lesson";
+const LABEL: &str = "burrow-lesson";
 /// Offered before any other, in this order (row L2).
 const FIRST: [&str; 4] = ["PER-1", "PER-13", "PER-12", "PER-9"];
 /// Most offers waiting at once.
@@ -61,7 +61,7 @@ pub(crate) const MERGE_LAG_MINUTES: i64 = 15;
 const HISTORY_DELETED: &str = "Lesson memory deleted";
 const HISTORY_RESTORED: &str = "Lesson memory restored";
 /// The memory each lesson issue names, as the L1 lesson map paired them
-/// (outputs/hollow-build-run-2026-11-14/l1-lesson-map.md).
+/// (outputs/burrow-build-run-2026-11-14/l1-lesson-map.md).
 const KNOWN: [(&str, &str); 16] = [
     ("PER-1", "canvas-no-raw-angle-brackets.md"),
     ("PER-2", "install-from-main-turn.md"),
@@ -78,7 +78,7 @@ const KNOWN: [(&str, &str); 16] = [
     ("PER-13", "prose-before-tools-gets-folded.md"),
     ("PER-14", "link-paths-vault-relative.md"),
     ("PER-15", "pause-means-stop-at-safe-points.md"),
-    ("PER-16", "hollow-current-code-path.md"),
+    ("PER-16", "burrow-current-code-path.md"),
 ];
 
 static LOCK: Mutex<()> = Mutex::new(());
@@ -322,7 +322,7 @@ fn store_path(root: &Path) -> Option<PathBuf> {
     #[cfg(test)]
     {
         Some(
-            crate::test_temp::process_dir("hollow-test-lesson-memories-")
+            crate::test_temp::process_dir("burrow-test-lesson-memories-")
                 .join(format!("{stem}.json")),
         )
     }

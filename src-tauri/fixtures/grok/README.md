@@ -23,6 +23,6 @@ and the temp folder path.
   `--fork-session` is refused the same way.
 - `resume-sandbox-to-off.stderr` (1.0.46, 2026-10-02): the other direction,
   `--resume` of a session started with `--sandbox read-only`, with
-  `--sandbox off` (what Hollow passes for auto and bypass): exit 1, no stdout,
+  `--sandbox off` (what Burrow passes for auto and bypass): exit 1, no stdout,
   this stderr. Recorded free (a made-up `--model`; the profile check comes
   first). As the message says, omitting `--sandbox` would resume it as `read-only`.

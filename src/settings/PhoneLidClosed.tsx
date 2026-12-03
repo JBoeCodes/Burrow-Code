@@ -8,10 +8,10 @@ import { Button, ErrorText } from '../components/ui';
 import { Switch } from '../components/Switch';
 import { BATTERY_WARNING, LID_ABOUT, lidDone, lidLines, lidOrphan, lidSwitch, lidUpdate } from '../phoneLid';
 
-/// Settings, Devices, Companion devices, iPhone app, Keep Hollow
+/// Settings, Devices, Companion devices, iPhone app, Keep Burrow
 /// running with the lid closed (2026-11-05, `phone_access/lid.rs`): the
 /// switch and On battery too, each of which asks macOS for the person's
-/// password, Update the helper for one from another version of Hollow, and
+/// password, Update the helper for one from another version of Burrow, and
 /// in words whether the lid can close now (a helper that has stopped
 /// included). Reads its own status on open, when the iPhone app changes and
 /// every 15 seconds while visible (power plugged or unplugged).
@@ -67,10 +67,10 @@ export function PhoneLidClosed() {
     <div class="companion-phone-lid" role="group" aria-labelledby="companion-phone-lid-title">
       <div class="settings-row">
         <div class="settings-row-label">
-          <div class="settings-row-k" id="companion-phone-lid-title">Keep Hollow running with the lid closed</div>
+          <div class="settings-row-k" id="companion-phone-lid-title">Keep Burrow running with the lid closed</div>
           <div class="settings-row-v">{LID_ABOUT}</div>
         </div>
-        <Switch checked={!!status()?.enabled} label="Keep Hollow running with the lid closed" disabled={toggle().disabled}
+        <Switch checked={!!status()?.enabled} label="Keep Burrow running with the lid closed" disabled={toggle().disabled}
           onChange={on => void change(on, on && battery())} />
       </div>
       <Show when={toggle().why}>{why => <p class="settings-note">{why()}</p>}</Show>
@@ -85,7 +85,7 @@ export function PhoneLidClosed() {
       </label>
       <p class="settings-note">{BATTERY_WARNING}</p>
       <Show when={status() && !status()!.available}>
-        <p class="settings-note">{status()!.unavailableReason ?? 'Keeping the Mac awake isn’t available in this copy of Hollow.'}</p>
+        <p class="settings-note">{status()!.unavailableReason ?? 'Keeping the Mac awake isn’t available in this copy of Burrow.'}</p>
       </Show>
       <Show when={lines().length > 0}>
         <ul class="companion-phone-lines" aria-label="Lid closed status">

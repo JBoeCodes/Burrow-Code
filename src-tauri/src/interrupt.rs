@@ -1,5 +1,5 @@
 //! One interrupt record for everything that stops a run and asks the person
-//! (AG3, 2026-11-17; Hollow's own design, after AG-UI's interrupt and resume
+//! (AG3, 2026-11-17; Burrow's own design, after AG-UI's interrupt and resume
 //! vocabulary). Spec and fixtures: `docs/reference/interrupts.md`,
 //! `fixtures/interactions/interrupt-*.json`.
 //!
@@ -10,7 +10,7 @@
 //! stores, shows or answers a card: a pure mapping, so it cannot approve
 //! anything. Reading an answer is deny-by-default ([`InterruptAnswer::approved`]).
 //!
-//! Hollow's rule differs from AG-UI's "pending interrupts block new input": a
+//! Burrow's rule differs from AG-UI's "pending interrupts block new input": a
 //! reply supersedes an open question card (`supersedeOnUserMessage`, default
 //! on), and an approval card is closed by its turn ending, never by a reply.
 
@@ -24,11 +24,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 /// Reason of a question card.
-pub const REASON_QUESTION: &str = "hollow:question";
-/// Reason of an approval card for a change inside Hollow or a computer verb.
-pub const REASON_APPROVAL: &str = "hollow:approval";
+pub const REASON_QUESTION: &str = "burrow:question";
+/// Reason of an approval card for a change inside Burrow or a computer verb.
+pub const REASON_APPROVAL: &str = "burrow:approval";
 /// Reason of an approval card for an action that leaves this Mac.
-pub const REASON_EXTERNAL: &str = "hollow:external";
+pub const REASON_EXTERNAL: &str = "burrow:external";
 
 /// What is being asked and what answers it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -223,7 +223,7 @@ mod tests {
     fn approval_card() -> PendingCard {
         PendingCard {
             id: "apr-19a7c2f1b3e-1f4a-3".into(),
-            title: "Hollow app".into(),
+            title: "Burrow app".into(),
             action: "Publish the build to the beta channel".into(),
             kind: "app-external".into(),
             session_key: Some("s-20261117-abc12345".into()),

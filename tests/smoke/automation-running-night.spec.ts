@@ -41,7 +41,7 @@ for (const status of ['running', 'claimed']) test(`an automation already ${statu
 
 test('the running editor keeps every action inside the minimum Largest view', async ({ page }) => {
   await page.setViewportSize({ width: 720, height: 600 });
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '125'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '125'));
   await openAutomation(page, 'running');
   await page.getByRole('button', { name: 'Automation options' }).click();
   await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();

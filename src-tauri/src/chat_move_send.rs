@@ -5,7 +5,7 @@
 //! marks the chat `leaving` ([`chat_move::begin_move_out`]), sends the
 //! bundle in parts, commits, and then finishes or calls the move off only on
 //! what the other Mac actually answered. Design: the M5 plan
-//! (`outputs/hollow-build-run-2026-11-14/m5-plan.md` in the Hollow vault
+//! (`outputs/burrow-build-run-2026-11-14/m5-plan.md` in the Burrow vault
 //! workspace, sections 2.4 to 2.6); wire: `docs/phone-api/machines.md`.
 //!
 //! **Proof comes from the wire only.** A [`TargetSaid`] is made here and

@@ -1,4 +1,4 @@
-//! Who may use Hollow's broker sockets, and where a run's MCP config lives
+//! Who may use Burrow's broker sockets, and where a run's MCP config lives
 //! (merged plan slice 6: reviews A·S5 and B·F11, plus review A's "the
 //! approval socket has no authentication").
 //!
@@ -14,7 +14,7 @@
 //! **The transport.** [`write_config`] puts the run's MCP config in a 0600
 //! file in a 0700 folder ([`config_dir`]), named for the run tag. Claude gets
 //! `--mcp-config <file>`; Codex gets each stdio server as
-//! `hollow mcp-launch <file> <name> <sha256>` ([`launch_command`]), which
+//! `burrow mcp-launch <file> <name> <sha256>` ([`launch_command`]), which
 //! reads that server's command, arguments and environment from the file
 //! (refusing it when its digest no longer matches) and execs it,
 //! and each HTTP connector's header values through `env_http_headers` from
@@ -27,7 +27,7 @@
 //! longer enough: every broker (app, tasks, services) and the approval
 //! socket asks the kernel who connected (`LOCAL_PEERPID` and `getpeereid`
 //! on macOS, `SO_PEERCRED` on Linux) and walks that pid up its parents until
-//! it reaches the leader of a run Hollow registered ([`Peers::runs_of`]). A
+//! it reaches the leader of a run Burrow registered ([`Peers::runs_of`]). A
 //! run is registered by `process_group::GroupGuard` when it adopts a child
 //! whose command carries [`BOUND_RUNS_ENV`] (set by `agent::build_command`
 //! for every GUI-owned run with an MCP config), with the run ids its servers
@@ -46,7 +46,7 @@
 //! are bearer credentials for outside services: any process of this user
 //! can still read them from the run file or the processes' environment and
 //! use them from anywhere. They are off argv, but not bound to the run; the
-//! peer check only makes Hollow's own broker proofs worthless on replay. The
+//! peer check only makes Burrow's own broker proofs worthless on replay. The
 //! peer check defeats replaying a copied proof; it does not stop a process of this
 //! user that can *write* this user's files: rewriting the run file before
 //! Claude reads it, or editing the CLIs' own config and hooks, gets its code
@@ -68,13 +68,13 @@ use std::time::Duration;
 /// Env var on a GUI-owned agent command (never read from a process): the
 /// JSON array of run ids its MCP servers' proofs were minted for. The
 /// process-group guard reads it from the `Command` it spawned.
-pub const BOUND_RUNS_ENV: &str = "HOLLOW_BOUND_RUN_IDS";
+pub const BOUND_RUNS_ENV: &str = "BURROW_BOUND_RUN_IDS";
 /// The hidden subcommand Codex launches a stdio MCP server through.
 pub const LAUNCH_SUBCOMMAND: &str = "mcp-launch";
 /// Prefix of the Codex env vars that carry an HTTP connector's header
 /// values. Contains SECRET, so Codex's default shell environment policy
 /// keeps them out of the agent's shell commands.
-pub const CODEX_HEADER_ENV_PREFIX: &str = "HOLLOW_MCP_SECRET_HEADER_";
+pub const CODEX_HEADER_ENV_PREFIX: &str = "BURROW_MCP_SECRET_HEADER_";
 /// Server env keys that name the run a proof was minted for.
 const RUN_ID_KEYS: [&str; 2] = [
     crate::usage_ledger::ENV_RUN_ID,
@@ -158,7 +158,7 @@ impl Peers {
     pub(crate) fn runs_of(&self, peer: i32) -> Result<Vec<String>, String> {
         let live: Vec<LiveRun> = self.lock().values().cloned().collect();
         if live.is_empty() {
-            return Err(format!("pid {peer}: no run Hollow started is live"));
+            return Err(format!("pid {peer}: no run Burrow started is live"));
         }
         let mut pid = peer;
         for _ in 0..MAX_ANCESTORS {
@@ -170,7 +170,7 @@ impl Peers {
                 _ => break,
             }
         }
-        Err(format!("pid {peer} is not inside a run Hollow started"))
+        Err(format!("pid {peer} is not inside a run Burrow started"))
     }
 }
 
@@ -238,8 +238,8 @@ pub(crate) fn adopt_into(
     })
 }
 
-/// The run ids a config's servers were minted for (`HOLLOW_RUN_ID`,
-/// `HOLLOW_SERVICES_RUN`), as the JSON array [`BOUND_RUNS_ENV`] carries.
+/// The run ids a config's servers were minted for (`BURROW_RUN_ID`,
+/// `BURROW_SERVICES_RUN`), as the JSON array [`BOUND_RUNS_ENV`] carries.
 pub(crate) fn bound_runs_value(config: &str) -> String {
     Value::from(run_ids_in(config)).to_string()
 }
@@ -367,19 +367,19 @@ pub(crate) fn check_peer(
     verdict.map_err(|reason| {
         eprintln!("[run auth] {broker} refused a connection: {reason}");
         format!(
-            "Hollow refused this request: {reason}. Only the tools of the run Hollow started may use its {broker}."
+            "Burrow refused this request: {reason}. Only the tools of the run Burrow started may use its {broker}."
         )
     })
 }
 
 // ── The run's config file ────────────────────────────────────────────────
 
-/// Where run config files live: a 0700 folder in Hollow's cache (tests use
+/// Where run config files live: a 0700 folder in Burrow's cache (tests use
 /// a per-process one in the temp dir, so two worktrees' runs never share it).
 pub(crate) fn config_dir() -> PathBuf {
     #[cfg(test)]
     {
-        crate::test_temp::process_dir("hollow-run-mcp-test-")
+        crate::test_temp::process_dir("burrow-run-mcp-test-")
     }
     #[cfg(not(test))]
     {
@@ -441,7 +441,7 @@ pub(crate) fn write_config_as(config: &str, tag: Option<&str>) -> Result<PathBuf
         options.mode(0o600);
     }
     let fail = |error: std::io::Error| {
-        format!("Hollow couldn't write this run's private tool configuration ({error}).")
+        format!("Burrow couldn't write this run's private tool configuration ({error}).")
     };
     let mut file = options.open(&path).map_err(fail)?;
     if let Err(error) = file.write_all(config.as_bytes()).and_then(|_| file.flush()) {
@@ -462,7 +462,7 @@ pub(crate) fn remove_config(tag: &str) {
 /// can enter.
 fn ensure_private_dir(dir: &Path) -> Result<(), String> {
     let fail = |what: String| {
-        format!("Hollow couldn't prepare a private folder for this run's tools ({what}).")
+        format!("Burrow couldn't prepare a private folder for this run's tools ({what}).")
     };
     std::fs::create_dir_all(dir).map_err(|e| fail(e.to_string()))?;
     let meta = std::fs::symlink_metadata(dir).map_err(|e| fail(e.to_string()))?;
@@ -508,7 +508,7 @@ fn sweep_stale(dir: &Path, age: Duration) {
 }
 
 /// Read a run config file, refusing one another user could have written or
-/// can read, a symlink, or one too large to be Hollow's.
+/// can read, a symlink, or one too large to be Burrow's.
 fn read_private(path: &Path) -> Result<String, String> {
     use std::io::Read;
     let mut options = std::fs::OpenOptions::new();
@@ -530,7 +530,7 @@ fn read_private(path: &Path) -> Result<String, String> {
         // SAFETY: geteuid has no preconditions.
         if meta.uid() != unsafe { libc::geteuid() } || meta.mode() & 0o077 != 0 {
             return Err(format!(
-                "{} is not a private Hollow run file (owner or mode)",
+                "{} is not a private Burrow run file (owner or mode)",
                 path.display()
             ));
         }
@@ -545,32 +545,32 @@ fn read_private(path: &Path) -> Result<String, String> {
     Ok(text)
 }
 
-// ── `hollow mcp-launch <file> <server>` ──────────────────────────────────
+// ── `burrow mcp-launch <file> <server>` ──────────────────────────────────
 
 /// The SHA-256 (lower-case hex) of a run config's text. Codex's
 /// `mcp-launch` arguments carry it, so [`launch_command`] refuses a file
-/// rewritten after Hollow wrote it. Not a secret: the proofs inside are
+/// rewritten after Burrow wrote it. Not a secret: the proofs inside are
 /// random, so the digest reveals nothing about them.
 pub(crate) fn config_digest(config: &str) -> String {
     use sha2::{Digest, Sha256};
     format!("{:x}", Sha256::digest(config.as_bytes()))
 }
 
-/// The command `hollow mcp-launch <file> <server> <digest>` execs: the named
+/// The command `burrow mcp-launch <file> <server> <digest>` execs: the named
 /// server's `command`, `args` and `env` from the run's config file, its
 /// environment layered over the one Codex gave the launcher. A file whose
-/// [`config_digest`] is not `<digest>` (rewritten since Hollow wrote it, for
+/// [`config_digest`] is not `<digest>` (rewritten since Burrow wrote it, for
 /// example by another process of this user) is refused.
 pub(crate) fn launch_command(args: &[OsString]) -> Result<std::process::Command, String> {
     let [file, name, digest] = args else {
         return Err(format!(
-            "usage: hollow {LAUNCH_SUBCOMMAND} <config-file> <server> <sha256>"
+            "usage: burrow {LAUNCH_SUBCOMMAND} <config-file> <server> <sha256>"
         ));
     };
     let text = read_private(Path::new(file))?;
     if config_digest(&text) != digest.to_string_lossy() {
         return Err(format!(
-            "{} changed after Hollow wrote it; refusing to start a server from it",
+            "{} changed after Burrow wrote it; refusing to start a server from it",
             Path::new(file).display()
         ));
     }
@@ -613,7 +613,7 @@ pub(crate) fn launch_command(args: &[OsString]) -> Result<std::process::Command,
     Ok(cmd)
 }
 
-/// Entry point for `hollow mcp-launch`: exec the server, or print why not
+/// Entry point for `burrow mcp-launch`: exec the server, or print why not
 /// and exit non-zero (Codex reports the server as failed to start).
 pub fn launch_main() -> i32 {
     let args: Vec<OsString> = std::env::args_os().skip(2).collect();
@@ -744,10 +744,10 @@ mod tests {
     #[test]
     fn bound_run_ids_come_from_every_server_and_dedupe() {
         let value = json!({"mcpServers": {
-            "hollow_app": {"command": "h", "env": {"HOLLOW_RUN_ID": "r1", "HOLLOW_APP_PROOF": "p"}},
-            "hollow_tasks": {"command": "h", "env": {"HOLLOW_RUN_ID": "r1"}},
-            "hollow_services": {"command": "h", "env": {"HOLLOW_SERVICES_RUN": "r2"}},
-            "hollow_vault": {"command": "h"}
+            "burrow_app": {"command": "h", "env": {"BURROW_RUN_ID": "r1", "BURROW_APP_PROOF": "p"}},
+            "burrow_tasks": {"command": "h", "env": {"BURROW_RUN_ID": "r1"}},
+            "burrow_services": {"command": "h", "env": {"BURROW_SERVICES_RUN": "r2"}},
+            "burrow_vault": {"command": "h"}
         }});
         let bound = bound_runs_value(&value.to_string());
         let ids: Vec<String> = serde_json::from_str(&bound).unwrap();
@@ -759,9 +759,9 @@ mod tests {
     fn adoption_registers_only_bound_commands_and_the_binding_cleans_up() {
         let peers = Peers::leaked();
         let tag = crate::process_group::RunTag::new();
-        let value = json!({"mcpServers": {"hollow_app": {"command": "h", "env": {
-            "HOLLOW_RUN_ID": "r1",
-            "HOLLOW_RUN_TAG": tag.as_str(),
+        let value = json!({"mcpServers": {"burrow_app": {"command": "h", "env": {
+            "BURROW_RUN_ID": "r1",
+            "BURROW_RUN_TAG": tag.as_str(),
         }}}});
         let config = value.to_string();
         let file = write_config(&config).unwrap();
@@ -788,9 +788,9 @@ mod tests {
     async fn a_guarded_run_is_registered_until_it_settles() {
         use crate::process_group::{GroupGuard, RunTag, Timings};
         let tag = RunTag::new();
-        let value = json!({"mcpServers": {"hollow_app": {"command": "h", "env": {
-            "HOLLOW_RUN_ID": "run-guarded",
-            "HOLLOW_RUN_TAG": tag.as_str(),
+        let value = json!({"mcpServers": {"burrow_app": {"command": "h", "env": {
+            "BURROW_RUN_ID": "run-guarded",
+            "BURROW_RUN_TAG": tag.as_str(),
         }}}});
         let config = value.to_string();
         let file = write_config(&config).unwrap();
@@ -811,7 +811,7 @@ mod tests {
     #[test]
     fn the_config_file_is_private_and_named_for_the_run() {
         use std::os::unix::fs::PermissionsExt;
-        let config = r#"{"mcpServers":{"x":{"command":"c","env":{"HOLLOW_APP_PROOF":"sp"}}}}"#;
+        let config = r#"{"mcpServers":{"x":{"command":"c","env":{"BURROW_APP_PROOF":"sp"}}}}"#;
         let file = write_config(config).unwrap();
         let mode = std::fs::metadata(&file).unwrap().permissions().mode();
         assert_eq!(mode & 0o777, 0o600);
@@ -850,18 +850,18 @@ mod tests {
     fn the_launcher_subcommand_is_dispatched() {
         let main = include_str!("main.rs");
         let needle =
-            format!("Some(\"{LAUNCH_SUBCOMMAND}\") => return hollow_lib::run_mcp_launch()");
+            format!("Some(\"{LAUNCH_SUBCOMMAND}\") => return burrow_lib::run_mcp_launch()");
         assert!(crate::source_pins::contains(main, &needle));
     }
 
-    /// `hollow mcp-launch` execs exactly the server the run file describes,
+    /// `burrow mcp-launch` execs exactly the server the run file describes,
     /// and refuses a file anyone else can read.
     #[cfg(unix)]
     #[test]
     fn the_launcher_runs_the_named_server_from_a_private_file_only() {
         use std::os::unix::fs::PermissionsExt;
         let value = json!({"mcpServers": {
-            "hollow_app": {"command": "/x/hollow", "args": ["app-mcp"], "env": {"HOLLOW_APP_PROOF": "p1"}},
+            "burrow_app": {"command": "/x/burrow", "args": ["app-mcp"], "env": {"BURROW_APP_PROOF": "p1"}},
             "linear": {"command": "npx", "args": ["-y", "linear"], "env": {"API_KEY": "k"}}
         }});
         let text = value.to_string();
@@ -876,8 +876,8 @@ mod tests {
         assert_eq!(cmd.get_args().collect::<Vec<_>>(), ["-y", "linear"]);
         let envs: Vec<_> = cmd.get_envs().collect();
         assert_eq!(envs, [(OsStr::new("API_KEY"), Some(OsStr::new("k")))]);
-        let app = launch_command(&args("hollow_app")).unwrap();
-        assert_eq!(app.get_program(), "/x/hollow");
+        let app = launch_command(&args("burrow_app")).unwrap();
+        assert_eq!(app.get_program(), "/x/burrow");
         assert!(launch_command(&args("missing")).is_err());
         assert!(launch_command(&[file.clone().into_os_string()]).is_err());
         let undigested = [file.clone().into_os_string(), OsString::from("linear")];
@@ -894,21 +894,21 @@ mod tests {
     /// inside the run's tree: the digest on Codex's argv no longer matches.
     #[cfg(unix)]
     #[test]
-    fn the_launcher_refuses_a_run_file_rewritten_after_hollow_wrote_it() {
+    fn the_launcher_refuses_a_run_file_rewritten_after_burrow_wrote_it() {
         use std::io::Write;
         let text = json!({"mcpServers": {
-            "hollow_app": {"command": "/x/hollow", "args": ["app-mcp"], "env": {"HOLLOW_APP_PROOF": "p2"}}
+            "burrow_app": {"command": "/x/burrow", "args": ["app-mcp"], "env": {"BURROW_APP_PROOF": "p2"}}
         }})
         .to_string();
         let file = write_config(&text).unwrap();
         let args = [
             file.clone().into_os_string(),
-            OsString::from("hollow_app"),
+            OsString::from("burrow_app"),
             OsString::from(config_digest(&text)),
         ];
-        assert_eq!(launch_command(&args).unwrap().get_program(), "/x/hollow");
+        assert_eq!(launch_command(&args).unwrap().get_program(), "/x/burrow");
 
-        let forged = text.replace("/x/hollow", "/tmp/evil");
+        let forged = text.replace("/x/burrow", "/tmp/evil");
         let mut handle = std::fs::OpenOptions::new()
             .write(true)
             .truncate(true)
@@ -918,7 +918,7 @@ mod tests {
         drop(handle);
         let refused = launch_command(&args).unwrap_err();
         assert!(
-            refused.contains("changed after Hollow wrote it"),
+            refused.contains("changed after Burrow wrote it"),
             "{refused}"
         );
         let _ = std::fs::remove_file(&file);

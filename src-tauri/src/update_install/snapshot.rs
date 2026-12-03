@@ -3,7 +3,7 @@
 //! schema migration can restore the conversations from before the update.
 //!
 //! **Where:** `<state>/snapshots/<install id>-from-<old version>/<name>.db`,
-//! that is `~/Library/Application Support/com.hollow.app/installer/
+//! that is `~/Library/Application Support/com.burrow.app/installer/
 //! snapshots/...`, folders 0700 and files 0600. Not in `/Applications`
 //! beside `.previous`: conversations are private and `/Applications` is
 //! readable by every account on the Mac (and may not be writable by this
@@ -132,7 +132,7 @@ fn copy_one(source: &Path, copy: &Path) -> Result<SnapshotFile, String> {
 /// to write, so read-only it reports "unable to validate the inverted index
 /// for FTS5 table ...: attempt to write a readonly database" (the Sessions
 /// database's `chat_search_fts`); that line is not damage and is dropped,
-/// as `hollow_databases` does (the FTS shadow tables' b-trees are still
+/// as `burrow_databases` does (the FTS shadow tables' b-trees are still
 /// checked). Found by row U6: without this, every real snapshot failed.
 /// The cost: damage inside `chat_search_fts`'s inverted index is no longer
 /// detected here. That is accepted because the index is derived: the

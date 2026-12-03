@@ -24,7 +24,7 @@ function fakeView(o: { content: number; client: number; canvasAt: number | null;
 }
 
 const canvasReply = (id = 'release-status', title = 'Release status') =>
-  `Here it is.\n\n\`\`\`hollow-canvas\n<hc-canvas id="${id}" title="${title}">\n<p>x</p>\n</hc-canvas>\n\`\`\`\n\nThe closing prose.`;
+  `Here it is.\n\n\`\`\`burrow-canvas\n<hc-canvas id="${id}" title="${title}">\n<p>x</p>\n</hc-canvas>\n\`\`\`\n\nThe closing prose.`;
 
 describe('replyCanvas: the last canvas of the latest reply', () => {
   it('finds the last canvas after the last user turn, with its title', () => {
@@ -57,9 +57,9 @@ describe('replyCanvas: the last canvas of the latest reply', () => {
     expect(replyCanvas([])).toBeNull();
   });
   it('counts an ask-canvas and a broken (unclosed) canvas fence', () => {
-    const ask = 'Pick one:\n\n```hollow-canvas\n<hc-canvas id="pick" title="Pick" ask>\n<hc-ask></hc-ask>\n</hc-canvas>\n```';
+    const ask = 'Pick one:\n\n```burrow-canvas\n<hc-canvas id="pick" title="Pick" ask>\n<hc-ask></hc-ask>\n</hc-canvas>\n```';
     expect(replyCanvas([{ role: 'user', text: 'q' }, { role: 'assistant', text: ask }])).toEqual({ turnIndex: 1, title: 'Pick' });
-    const cut = 'Here:\n\n```hollow-canvas\n<hc-canvas id="cut" title="Cut">\n<p>x';
+    const cut = 'Here:\n\n```burrow-canvas\n<hc-canvas id="cut" title="Cut">\n<p>x';
     expect(replyCanvas([{ role: 'user', text: 'q' }, { role: 'assistant', text: cut }])?.turnIndex).toBe(1);
   });
 });

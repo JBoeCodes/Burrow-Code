@@ -105,7 +105,7 @@ describe('lockedTaskFields', () => {
     expect(lockedTaskFields(iso)).toEqual(['title', 'status', 'priority', 'due', 'dueTime', 'project', 'description']);
     const initial = taskEditValues(iso);
     expect(taskEditChanges(initial, { ...initial, dueTime: '09:00' }, { locked: lockedTaskFields(iso) })).toEqual({});
-    // A date-only issue due leaves the Hollow-only time editable.
+    // A date-only issue due leaves the Burrow-only time editable.
     const dated = task({ due: '2026-07-23', dueTime: null, tracker: linkedTo('linked', all) });
     expect(lockedTaskFields(dated)).not.toContain('dueTime');
   });
@@ -148,7 +148,7 @@ describe('assistProjectUrl', () => {
     expect(assistProjectUrl(linked, 'Work', '')).toBeUndefined();
     expect(assistProjectUrl(linked, 'Work', '   ')).toBeUndefined();
     // Changed field, even to another existing project's name.
-    expect(assistProjectUrl(linked, 'Work', 'Hollow 3.0')).toBeUndefined();
+    expect(assistProjectUrl(linked, 'Work', 'Burrow 3.0')).toBeUndefined();
     // No stored link: never matched by name.
     expect(assistProjectUrl(task({ projectUrl: null }), 'Work', 'Work')).toBeUndefined();
     // A new task.

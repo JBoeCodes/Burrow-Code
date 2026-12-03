@@ -20,7 +20,7 @@
   {"tool": "Agent", "step": "Running a helper"},
   {"tool": "TodoWrite", "step": "Planning"},
   {"tool": "update_plan", "step": "Planning"},
-  {"tool": "mcp__hollow_app__list_sessions", "step": "Using a tool"},
+  {"tool": "mcp__burrow_app__list_sessions", "step": "Using a tool"},
   {"tool": "mcp__x", "step": "Using a tool"},
   {"tool": "SomethingNew", "step": "Working"},
   {"tool": "", "step": "Working"}

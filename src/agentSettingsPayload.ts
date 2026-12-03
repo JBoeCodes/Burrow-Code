@@ -70,7 +70,7 @@ export function withAgentDeadline(settings: AgentSettings, agent: string, minute
   return { ...settings, deadlineMin };
 }
 
-/** OB22: the compaction windows Hollow offers, in tokens (Rust
+/** OB22: the compaction windows Burrow offers, in tokens (Rust
  *  `agent_settings::COMPACT_WINDOWS`). */
 export const COMPACT_WINDOWS: readonly number[] = [300000, 400000, 600000];
 
@@ -115,7 +115,7 @@ export function agentSettingsPayload(draft: AgentSettings): AgentSettings {
   const canvases = canvasesForSave(parseCanvasFrequency(draft.canvases));
   if (canvases) payload.canvases = canvases;
   // OB22: the compaction window, which no control shows yet (S30), so a save
-  // keeps it; off (absent) and a size Hollow doesn't offer are never sent.
+  // keeps it; off (absent) and a size Burrow doesn't offer are never sent.
   const compactWindow = compactWindowForSave(draft.compactWindow);
   if (compactWindow !== undefined) payload.compactWindow = compactWindow;
   // Repo ideas 2026-10-27 #8: When an agent runs out; Wait (absent) is

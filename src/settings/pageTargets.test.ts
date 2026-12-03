@@ -85,8 +85,8 @@ describe('doctor fixes go to the setting\'s real home', () => {
     return !!s && (!t.label || !!s.controls?.some(c => c.label === t.label));
   };
 
-  it('vault lands on Hollow folder', () => {
-    expect(find('vault')).toMatchObject({ fixSection: 'system', fixControl: 'Hollow folder' });
+  it('vault lands on Burrow folder', () => {
+    expect(find('vault')).toMatchObject({ fixSection: 'system', fixControl: 'Burrow folder' });
   });
   it('a missing agent lands on Accounts; a found one on Runtime', () => {
     expect(find('agent-runtime')).toMatchObject({ fixSection: 'defaults', fixControl: 'Accounts' });
@@ -126,7 +126,7 @@ describe('moved controls are search entries built from MOVED_LABELS (Settings PR
 describe('leaving Settings for a page asks about unsaved forms', () => {
   const entry = SETTINGS_PAGE_ENTRIES[0];
   it('asks, naming the page, when a form is unsaved, and keeps the entry to open on Discard', () => {
-    expect(pendingForPage(entry, ['Hollow folder'])).toEqual({ to: 'Library', unsaved: ['Hollow folder'], page: entry });
+    expect(pendingForPage(entry, ['Burrow folder'])).toEqual({ to: 'Library', unsaved: ['Burrow folder'], page: entry });
   });
   it('opens at once when nothing is unsaved', () => {
     expect(pendingForPage(entry, [])).toBeNull();

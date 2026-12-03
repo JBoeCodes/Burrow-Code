@@ -6,7 +6,7 @@
 //! - **Where files go.** Into the chat folder's hidden `.hollow-attachments/`
 //!   ([`crate::chat::attachments_dir`]), as the composer's `save_attachment`
 //!   does, so the agent reads them with its own file tools and a turn that
-//!   runs on the Mac mini carries them. Hollow reads the bytes to know what a
+//!   runs on the Mac mini carries them. Burrow reads the bytes to know what a
 //!   file is ([`sniff`]); a name or a `Content-Type` never decides it.
 //! - **No registry.** An attachment's id is `at-` and 16 hex characters of
 //!   the SHA-256 of its real folder and file name ([`attachment_id`]), so a
@@ -44,10 +44,10 @@ pub(crate) const FILE_MAX: usize = 25 * 1024 * 1024;
 pub(crate) const COUNT_MAX: usize = 10;
 /// One message's attachments together, at most (413 past it).
 pub(crate) const TOTAL_MAX: u64 = 50 * 1024 * 1024;
-/// Uploads Hollow takes at once; another waits [`PLACE_WAIT`] for a place,
+/// Uploads Burrow takes at once; another waits [`PLACE_WAIT`] for a place,
 /// then is 503.
 pub(crate) const UPLOADS_AT_ONCE: usize = 3;
-/// Downloads Hollow serves at once: a served file is held in memory (up to
+/// Downloads Burrow serves at once: a served file is held in memory (up to
 /// [`SERVE_MAX`]) until the phone has read it, so another waits
 /// [`PLACE_WAIT`] for a place, then is 503.
 pub(crate) const DOWNLOADS_AT_ONCE: usize = 4;
@@ -114,7 +114,7 @@ const TEXT: Type = Type {
 };
 
 /// The type `head` (a file's first bytes, at most [`HEAD`]) says, `None` when
-/// it matches no type Hollow knows.
+/// it matches no type Burrow knows.
 pub(crate) fn sniff(head: &[u8]) -> Option<Type> {
     match head {
         [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, ..] => {
@@ -204,7 +204,7 @@ fn saved_ext(ty: Option<Type>, name_ext: Option<String>) -> Option<String> {
 // ── Names and ids ────────────────────────────────────────────────────────
 
 /// An upload's `name` as the person's file is called: 1 to 255 characters, no
-/// control characters. Hollow keeps only a cleaned stem and extension of it
+/// control characters. Burrow keeps only a cleaned stem and extension of it
 /// ([`attachment_name_parts`]).
 fn clean_upload_name(raw: Option<&str>) -> Result<String, ApiError> {
     let name = raw.unwrap_or("").trim();
@@ -461,7 +461,7 @@ fn put(
 /// 413 for a file over [`FILE_MAX`] (fixture `attachments/error-too-large.json`).
 pub(crate) fn too_large() -> ApiError {
     ApiError::too_large(format!(
-        "That file is larger than Hollow takes ({} MB).",
+        "That file is larger than Burrow takes ({} MB).",
         FILE_MAX / (1024 * 1024)
     ))
 }
@@ -913,7 +913,7 @@ pub(super) async fn download(ctx: &Arc<Ctx>, key: &str, id: &str) -> Result<Repl
             Ok(Ok(place)) => place,
             _ => {
                 return Err(ApiError::unavailable(
-                    "Hollow is sending other files. Try again in a moment.",
+                    "Burrow is sending other files. Try again in a moment.",
                 ))
             }
         };
@@ -1449,7 +1449,7 @@ mod tests {
         assert_eq!(header_filename("  "), "file");
     }
 
-    /// The names in `dir` other than the `.gitignore` Hollow keeps there.
+    /// The names in `dir` other than the `.gitignore` Burrow keeps there.
     fn names_in(dir: &Path) -> Vec<String> {
         let mut names: Vec<String> = std::fs::read_dir(dir)
             .unwrap()
@@ -1530,7 +1530,7 @@ mod tests {
     }
 
     #[test]
-    fn a_served_file_is_opened_only_as_a_plain_file_of_a_size_hollow_serves() {
+    fn a_served_file_is_opened_only_as_a_plain_file_of_a_size_burrow_serves() {
         let temp = tempfile::tempdir().unwrap();
         // The resolved path, as `real_dir` gives it (macOS refuses any link
         // in the path, and `/tmp` is one).

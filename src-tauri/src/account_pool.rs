@@ -169,11 +169,11 @@ pub async fn judge<P: AccountPool>(pool: &P, facts: &AttemptFacts<'_>) -> Option
 /// What the restarted attempt is told after its prompt.
 pub fn restart_note(from_label: &str, tool_calls: u32) -> String {
     format!(
-        "<hollow-account-switch>An earlier attempt of this same run, on the Claude account \
+        "<burrow-account-switch>An earlier attempt of this same run, on the Claude account \
          {from_label}, stopped after {tool_calls} tool call(s) when that account ran out of usage. \
          Anything it changed is still in place: check the current state first and continue from \
          it, without redoing finished work or repeating anything it already sent or \
-         published.</hollow-account-switch>"
+         published.</burrow-account-switch>"
     )
 }
 

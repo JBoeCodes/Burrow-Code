@@ -1,7 +1,7 @@
 //! How many chats run at once (Settings, Chat, Chats at once, 2026-10-20).
 //!
 //! Two app-wide limits the run pump admits every agent chat turn against
-//! (`run_pump::QueueFacts::hold`): how many run at once across Hollow, and
+//! (`run_pump::QueueFacts::hold`): how many run at once across Burrow, and
 //! how many at once in one workspace's own folder. A third, since 2026-11-12,
 //! is per conversation: how many of one chat's subagents (the sessions it
 //! starts with `start_session`) run at once; further starts wait for one to
@@ -21,12 +21,12 @@
 //! turns before the window has loaded. The person changes them in Settings;
 //! the COO's route is `settings.set_chat_limits` (`chatsAtOnce`,
 //! `chatsPerWorkspace`, `subagentsPerChat`), a confirm action whose card
-//! shows old to new (`docs/HOLLOW_APP_COMMAND_MAP.tsv`).
+//! shows old to new (`docs/BURROW_APP_COMMAND_MAP.tsv`).
 
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-/// The most chats Settings let run at once across Hollow (60 since
+/// The most chats Settings let run at once across Burrow (60 since
 /// 2026-11-16; 25 since 2026-11-07; 10 before). 10 measured comfortable on this Mac once the pump
 /// holds new turns under memory pressure (a turn is 0.2 to 0.35 GB; a compile,
 /// not a chat, is what fills memory): `outputs/chat-concurrency-2026-10-20.md`.
@@ -37,16 +37,16 @@ pub(crate) const MAX_AT_ONCE: u32 = 60;
 /// The most chats Settings let run at once in one workspace's own folder
 /// (25 since 2026-11-16; 10 since 2026-11-07; 5 before).
 pub(crate) const MAX_PER_WORKSPACE: u32 = 25;
-/// What a Hollow with no saved limits runs at once across Hollow. Unchanged
+/// What a Burrow with no saved limits runs at once across Burrow. Unchanged
 /// by the 2026-11-07 ceiling raise: the person sets more themselves.
 pub(crate) const DEFAULT_AT_ONCE: u32 = 10;
-/// What a Hollow with no saved limits runs at once in one workspace's folder.
+/// What a Burrow with no saved limits runs at once in one workspace's folder.
 pub(crate) const DEFAULT_PER_WORKSPACE: u32 = 5;
 /// The most subagents Settings let one chat run at once (each is a whole
 /// agent turn that also counts toward the two limits above, so the lower of
-/// them binds first on a small Hollow).
+/// them binds first on a small Burrow).
 pub(crate) const MAX_SUBAGENTS_PER_CHAT: u32 = 20;
-/// What a Hollow with no saved limits runs at once from one chat (L1's
+/// What a Burrow with no saved limits runs at once from one chat (L1's
 /// swarm size, the fixed cap before 2026-11-12).
 pub(crate) const DEFAULT_SUBAGENTS_PER_CHAT: u32 = 6;
 const _: () = assert!(
@@ -63,7 +63,7 @@ const FILE: &str = "chat-limits.json";
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct ChatLimits {
-    /// Agent chat turns running at once across Hollow (1 to 60, default 10).
+    /// Agent chat turns running at once across Burrow (1 to 60, default 10).
     pub chats_at_once: u32,
     /// Shared turns running at once in one workspace's own folder (1 to 25,
     /// default 5). A build worktree's turn is alone in its folder anyway.
@@ -118,7 +118,7 @@ fn path() -> Result<PathBuf, String> {
 }
 
 /// The limits saved at `path`, clamped; the defaults when there is no file
-/// or Hollow can't read it.
+/// or Burrow can't read it.
 fn read_at(path: &Path) -> ChatLimits {
     std::fs::read(path)
         .ok()
@@ -209,10 +209,10 @@ pub(crate) fn chat_limits_card(
         return Err("Those are already the chat limits. Nothing changed.".into());
     }
     let mut card =
-        crate::app_actions::Card::new("Hollow app tools: change how many chats run at once");
+        crate::app_actions::Card::new("Burrow app tools: change how many chats run at once");
     if new.chats_at_once != old.chats_at_once {
         card = card.line(format!(
-            "Chats at once across Hollow: {} → {}",
+            "Chats at once across Burrow: {} → {}",
             old.chats_at_once, new.chats_at_once
         ));
     }

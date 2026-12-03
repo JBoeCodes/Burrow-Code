@@ -7,7 +7,7 @@ restored Tasks sidebar entry still opened the old dense task interface.
 
 Since overhaul B1 (2026-11-10) Tasks is laid out like the task tracker's
 issue list; the page, its keys and the issue detail are described in
-[Tracker sync, Hollow's screens for the tracker](TRACKER_SYNC.md#hollows-screens-for-the-tracker).
+[Tracker sync, Burrow's screens for the tracker](TRACKER_SYNC.md#burrows-screens-for-the-tracker).
 The tracked issues come from `tracker_view`; the vault's untracked tasks sit in
 a **Local tasks** group (open ones, and done ones only while a search is
 typed), with a check button that ticks them done or open and a title button
@@ -42,9 +42,9 @@ one).
 |---|---|---|---|---|---|---|
 | Drag / row menu / row tick | board, Agenda's week, menu, the row's tick (`dragdrop.ts` `applyDrop`) | the dragged row's hash | new hash (patched into the list) | a tracker-linked task's edit is queued to the tracker as a durable user edit (`tracker/seams.rs`); a field the issue holds is edited there | Complete advances a local one; no Undo offered | Undo sends the hash the drop returned |
 | Task pane edit | `TaskEditor` (`update_task`; a tracker-linked task's fields go through `tracker/seams.rs` `user_edit`) | the hash when editing began (draft kept in sessionStorage) | new hash | held fields are disabled (`Task.tracker.lock`); relations and steps on a tracked task are refused (`TASK_LINKED: …`) | `update_task` writes fields, never rolls | the draft survives a conflict |
-| Blockers | Tasks pane (`update_task` `blockedBy`) | the hash when editing began | new hash | `blocked_by` is Hollow-only | n/a | `TASK_BLOCKER` / `TASK_CYCLE` write nothing |
+| Blockers | Tasks pane (`update_task` `blockedBy`) | the hash when editing began | new hash | `blocked_by` is Burrow-only | n/a | `TASK_BLOCKER` / `TASK_CYCLE` write nothing |
 | Create | Tasks, plan preview, recordings, promises, Incoming, agents | n/a | url and `existing` | n/a | n/a | idempotency key: a repeat returns the task it made |
-| Agent writes | `hollow_tasks` MCP → `task_broker.rs` (`set_status`, `update_task`, `create_task`) | `expectedHash` required for updates and for completing a repeating task | new hash | fields the tracker issue holds are refused (`TASK_LINKED: …`) unless sent as `update_task`'s tracker fields | rolls forward once per baseline | live lease; idempotency key on create |
+| Agent writes | `burrow_tasks` MCP → `task_broker.rs` (`set_status`, `update_task`, `create_task`) | `expectedHash` required for updates and for completing a repeating task | new hash | fields the tracker issue holds are refused (`TASK_LINKED: …`) unless sent as `update_task`'s tracker fields | rolls forward once per baseline | live lease; idempotency key on create |
 | Companion ops | `companion_inbox.rs` `apply_merge` (through the broker) | the op's `baseHash`; a moved file is merged per field and retried | n/a (ledgered once per op id) | as agent writes (same dispatcher) | as the broker | an op applies once (ledger); a true conflict becomes a card; an op sent more than 14 days ago waits for Apply it |
 | Delete / restore | Tasks pane (`delete_task`, Undo `restore_task`) | none: delete has no compare-and-swap | the deleted bytes, for Undo | n/a (never deletes remotely) | n/a | restore refuses if another task now holds the path; the original stays in `.trash` |
 
@@ -74,7 +74,7 @@ workspace by title.
 On windows under 1000px the selected detail replaces the list; Close returns to
 it. List, Board and Agenda are alternative layouts in a compact selector (`Segmented`); status synonyms
 such as `todo` group under Not started (`canonicalTaskStatus`, frontier F3). Only the selector saves the
-layout (`hollow.tasksView`, `store/tasksLayout.ts`): Agenda from `g c`, the palette or Today shows for that
+layout (`burrow.tasksView`, `store/tasksLayout.ts`): Agenda from `g c`, the palette or Today shows for that
 visit (`goToPage(page, { tasksView })` → `setActivePage(page, tasksView)`), and the rail brings back the saved
 one. Agenda lists the same filtered tasks as the list.
 
@@ -82,7 +82,7 @@ Agenda's **Week** is the one week view (simplification S6, 2026-11-03). Tasks'
 own Next 7 days (called Week until P1-16) was merged into it: a saved
 `calendar` or `week` layout reads as `agenda` with the range on Week, and is
 rewritten once (`readTasksLayout`), so a later choice of Day sticks. Agenda
-keeps its Day/Week choice in `hollow.agenda.range` (Day until Week is chosen);
+keeps its Day/Week choice in `burrow.agenda.range` (Day until Week is chosen);
 a day's heading in the week opens that day without changing the choice. Each
 day takes a task dragged onto it as its due date through Board's path
 (`dropTask` → `applyDrop`; a day that
@@ -129,7 +129,7 @@ not add an Approvals or Inbox route.
 
 A tracked issue's fields, archive (**Archive in Linear**; an agent's
 `tracker.archive_task` asks no card since T1, 2026-11-15) and conflicts live in the issue detail
-([Tracker sync](TRACKER_SYNC.md#hollows-screens-for-the-tracker)). Plain
+([Tracker sync](TRACKER_SYNC.md#burrows-screens-for-the-tracker)). Plain
 *Delete task* on a local task stays local only. "Move to Notion trash", the
 Notion-mapped form and "Sync with Notion" were removed with Notion sync
 (2026-11-10). *Work on this* says "Available when the running chat turn
@@ -144,9 +144,9 @@ backend compares it under `MUTATE_LOCK`; a changed file returns `TASK_CONFLICT:`
 with nothing written, and the draft stays editable. Agenda's week drag-to-schedule
 sends the dragged snapshot's hash and refreshes after a refusal. Status and
 priority toggles stay last-writer-wins but return the new hash, which the list
-records so an editor opened next holds a current baseline. Agents' `hollow_tasks`
+records so an editor opened next holds a current baseline. Agents' `burrow_tasks`
 writes of a field a tracker issue holds are refused (`TASK_LINKED:`) unless sent
-as `update_task`'s tracker fields ([Tracker sync](TRACKER_SYNC.md)). Every Hollow
+as `update_task`'s tracker fields ([Tracker sync](TRACKER_SYNC.md)). Every Burrow
 write line-patches only the changed keys, so unmodelled frontmatter
 (`previous_due`, legacy `notion_*` keys, unmodelled lists, custom keys) survives. A YAML-list `labels:` is read and kept until labels are edited,
 which rewrites it as the comma scalar. An edit that an indented `key:` line
@@ -194,19 +194,19 @@ keys each drafted task `project-draft:<project>\n<normalized text>` (a retry
 after a drafted task failed reuses the project the first attempt created, so
 the keys match and the tasks already made are returned), and the
 PLAN.md preview keys plan items (see [Workspaces](WORKSPACES.md)). Creates are
-serialized in-process by one `CREATE_LOCK`. The `hollow_tasks` MCP
+serialized in-process by one `CREATE_LOCK`. The `burrow_tasks` MCP
 (Paperclip PR 12) never writes from its own process: it proxies writes to the
 GUI, which runs them through the same functions.
 
 **Agents and tasks (Paperclip PR 12).** A Claude or Codex chat turn or
 automation can list, read, create, update, complete and comment on tasks
-through the `hollow_tasks` tools, and suggest tasks for review. Those writes
+through the `burrow_tasks` tools, and suggest tasks for review. Those writes
 happen only while that run holds the vault, go through the same writers as the
 Tasks page (so an agent's edit of a task you changed meanwhile fails with a
 conflict instead of overwriting it), and appear in History & recovery and in
 the run's receipt (as `observed`). Agent writes are validated strictly: dates
 `YYYY-MM-DD`, times `HH:MM`, durations 1-1440 minutes, priorities P1-P4 (or
-High/Medium/Low), recurrences Hollow can read, one-line titles of at most 240
+High/Medium/Low), recurrences Burrow can read, one-line titles of at most 240
 characters. An agent can't change a task's status through a field edit (it
 uses the status tool, which rolls a recurring task forward exactly as the
 checkbox does), can't move a task to another project, and can't change fields
@@ -224,7 +224,7 @@ through the broker (`task_broker.rs`, `vault_tasks::claim_task`). A `skip_if_qui
 `tasks/` and writes tasks through these tools doesn't wake on its own writes
 (2026-11-13): `with_live_run` notes each file a broker write makes for the
 run with its hash, the run's finish marks a change it left exactly so as
-`hollowWrite` in History and the run's receipt, and the quiet check credits
+`burrowWrite` in History and the run's receipt, and the quiet check credits
 that receipt mark as the run's own write, like a `confirmed` one. Another
 run's or the person's write to `tasks/`, and any edit after the run's own
 write (during the run or after it), still wake it.
@@ -232,7 +232,7 @@ write (during the run or after it), still wake it.
 **Blockers (Paperclip PR 11b).** `blocked_by:` holds `vault:tasks/…` links to
 the tasks this one waits on (a comma scalar; a YAML block list or a flow list
 such as `[a, b]` or `[]` is read too, and rewritten as the comma scalar only
-when the links change); it is Hollow-only. A tracked task's relations come
+when the links change); it is Burrow-only. A tracked task's relations come
 from the tracker instead (`update_task` refuses `blockedBy` on one). The pane shows **Blocked by** (each
 blocker's title, ✓ once it is finished) and **Blocks** (the tasks that wait on
 this one), with an **Edit blockers** / **Add a blocker** button that opens the
@@ -245,7 +245,7 @@ any task that would close a loop; recurring and cancelled tasks come last with
 a note. Under a blocker the pane warns when it will never resolve on its own:
 `missing` (no task at that path: renamed, moved, archived or deleted; links
 follow the path), `cancelled` (cancelled / canceled / won't do), `recurring`
-(Hollow rolls a recurring task forward instead of finishing it) and `cycle`
+(Burrow rolls a recurring task forward instead of finishing it) and `cycle`
 (the blocker waits on this task, directly or through others). A task is
 **ready** when it is not finished, cancelled or on an explicit hold status
 and every blocker is finished; readiness looks one level deep and is computed
@@ -255,11 +255,11 @@ by the task list only. The backend re-checks every newly added entry on save:
 and show without their code. Stored links that no longer resolve are kept so
 other edits still save. Workflows can react with the `task-unblocked` trigger
 (see [the Workflows schema](reference/vault.md#per-tab-folder-schemas)).
-Edit drafts share `hollow.task-drafts.<vault-path>` in sessionStorage. `vault:`
+Edit drafts share `burrow.task-drafts.<vault-path>` in sessionStorage. `vault:`
 and `vault://` URLs normalize to the same identity. Local sheet fields and
 mapped fields have separate values/baselines inside that envelope: saving one
 does not clear the other's labels or steps. Legacy editor caches migrate when
-opened, including stale drafts. New-task creation keeps `hollow.task-editor.new`
+opened, including stale drafts. New-task creation keeps `burrow.task-editor.new`
 and its idempotency key until saved or explicitly discarded.
 
 Close and task switching preserve drafts. A changed baseline shows **This task
@@ -316,7 +316,7 @@ The header exposes the tracker's state and **Sync now** ([Tracker sync](TRACKER_
   gone with the old shell.
   Blocked-by, readiness and the task-unblocked trigger are part 11b.
 - Paperclip PR 12 (12a, 2026-09-26): the shared backend writers for the
-  `hollow_tasks` MCP; no IPC shape or UI changes. `set_task_status` delegates
+  `burrow_tasks` MCP; no IPC shape or UI changes. `set_task_status` delegates
   to `vault_tasks::set_status_with_recurrence`, which reads the recurrence,
   decides the roll-forward and writes in one `mutate_note` critical section
   (before, the recurrence was read outside the lock), trims the status and
@@ -325,7 +325,7 @@ The header exposes the tracker's state and **Sync now** ([Tracker sync](TRACKER_
   `IDEMPOTENCY_MISMATCH:` when the key already made a task with another title
   slug), `append_activity` (one timestamped, escaped `## Activity` entry
   spliced in place, frontmatter untouched, optional compare-and-swap and a
-  hidden `<!-- hollow-activity: … -->` marker that makes a retry a no-op; the
+  hidden `<!-- burrow-activity: … -->` marker that makes a retry a no-op; the
   marker is checked before the baseline, so a retry that still carries the
   pre-write hash reads as a duplicate, not a conflict),
   `resolve_task_ref` (refuses a symlinked task file or folder, which could
@@ -343,9 +343,9 @@ The header exposes the tracker's state and **Sync now** ([Tracker sync](TRACKER_
   `wouldCycle`, `blockerCandidates`, `blockerLabel` and `blockerWarningText`,
   and `src/taskEdit.ts` diffs `blockedBy`. `openModal` also enables the tasks
   resource for the picker's candidates.
-- Paperclip PR 12 (12b, 2026-09-26): the `hollow_tasks` MCP server
-  (`tasks_mcp.rs`, `hollow tasks-mcp`) and its GUI broker (`task_broker.rs`);
-  see [Task tools](reference/agent-tools.md#task-tools-hollow_tasks-paperclip-pr-12). Review kind `agent_task` (label
+- Paperclip PR 12 (12b, 2026-09-26): the `burrow_tasks` MCP server
+  (`tasks_mcp.rs`, `burrow tasks-mcp`) and its GUI broker (`task_broker.rs`);
+  see [Task tools](reference/agent-tools.md#task-tools-burrow_tasks-paperclip-pr-12). Review kind `agent_task` (label
   "Agent-proposed task", `SUGGESTION_CONTEXTS.tasks`); `ReviewInbox` treats it
   like heartbeat and meeting tasks (summary, the Task / Due date / Priority /
   Context editor, a task refetch after accept). IPC

@@ -9,10 +9,10 @@ import { chatAgentSessionKey, chatTurns } from './chatRuntime';
 import type { ComputerChatView } from '../types';
 export { actionWords } from '../computerWords';
 
-/** The chat has made a call to Hollow's desktop tools (the MCP server is
- *  `hollow_computer`; its tools show as `mcp__hollow_computer__<tool>`). */
+/** The chat has made a call to Burrow's desktop tools (the MCP server is
+ *  `burrow_computer`; its tools show as `mcp__burrow_computer__<tool>`). */
 export const chatUsesComputer = (): boolean =>
-  chatTurns.some(t => t.tools.some(u => u.name.includes('hollow_computer')));
+  chatTurns.some(t => t.tools.some(u => u.name.includes('burrow_computer')));
 
 const POLL_MS = 2000;
 

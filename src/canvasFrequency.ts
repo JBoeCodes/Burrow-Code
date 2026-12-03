@@ -3,7 +3,7 @@
  * Chat → Canvases is `AgentSettings.canvases` (`off` or `most`; absent is the
  * default, When it helps); a chat's own choice from the model menu wins for
  * that chat's turns (`chat_send`'s `canvases`). The backend turns the choice
- * into the "Visual answers in Hollow" prompt line
+ * into the "Visual answers in Burrow" prompt line
  * (`src-tauri/src/visual_prompt.rs`). Pure, so vitest loads it in node.
  */
 import type { CanvasFrequency } from './generated/ipc';
@@ -39,15 +39,15 @@ export function canvasesForSave(choice: CanvasFrequency | null | undefined): Can
   return choice && choice !== 'helps' ? choice : undefined;
 }
 
-/** Where a conversation's own choice is kept (localStorage), by its Hollow
+/** Where a conversation's own choice is kept (localStorage), by its Burrow
  *  session key. */
 export function chatCanvasesStorageKey(sessionKey: string): string {
-  return `hollow.canvases.${sessionKey}`;
+  return `burrow.canvases.${sessionKey}`;
 }
 
 /**
  * The chat's choice after the conversation on screen changes from `prev` to
- * `next` (Hollow session keys). A new conversation getting its first key
+ * `next` (Burrow session keys). A new conversation getting its first key
  * keeps the choice made before its first send (and `persist` says to store
  * it under the new key); moving to another conversation, or to none, reads
  * that conversation's stored choice (`stored`), null when it made none.

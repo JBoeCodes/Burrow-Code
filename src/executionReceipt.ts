@@ -56,12 +56,12 @@ export interface EvidenceReceiptWire {
   checks: EvidenceReceiptCheckWire[];
   failures: EvidenceReceiptFailureWire[];
   historyRunId: string;
-  /** Hollow-owned session key. Optional: receipts written before agent
+  /** Burrow-owned session key. Optional: receipts written before agent
    *  sessions shipped have no key, and `sourceId` (the HARNESS session id)
    *  is still null whenever a first turn died before its stream announced
    *  one — which is exactly the receipt this field makes findable. */
   sessionKey?: string | null;
-  /** Whether ending the run's processes left nothing Hollow could find
+  /** Whether ending the run's processes left nothing Burrow could find
    *  (`verified`) or not (`unconfirmed`). Absent on receipts from before
    *  process-group cleanup and on runs without an owned process group. The
    *  receipt's failures already carry the human wording. */
@@ -87,7 +87,7 @@ export interface EvidenceReceiptWire {
    *  set it, the job kind and its reason). */
   cfo?: import('./generated/ipc').CfoDecision | null;
   /** Merged plan decision 1: the services this turn started through
-   *  `hollow_services` (`evidence::ReceiptService`). Absent when none. */
+   *  `burrow_services` (`evidence::ReceiptService`). Absent when none. */
   services?: ReceiptServiceWire[];
   /** Merged plan decision 6: where the run moved to keep working at a
    *  ceiling (`evidence::ReceiptSwitch`). Absent when it never moved. */
@@ -97,7 +97,7 @@ export interface EvidenceReceiptWire {
    *  vault change listed. False once one file can't; absent when unknown,
    *  when no vault file changed, and on older receipts. */
   historyRecoverable?: boolean | null;
-  /** Canvas C3 wave 2 C4: the reply's `hollow-canvas` fences and their body
+  /** Canvas C3 wave 2 C4: the reply's `burrow-canvas` fences and their body
    *  bytes (`evidence::ReceiptCanvases`). Absent when it drew none. */
   canvases?: ReceiptCanvasesWire | null;
   /** Overnight C3: the wake-up this turn asked for (`sessions.wake_me`), as
@@ -107,7 +107,7 @@ export interface EvidenceReceiptWire {
    *  (`evidence::ReceiptPullRequest`). Absent when none. */
   pullRequests?: ReceiptPullRequest[] | null;
   /** Plan completion L2 (`run_effects::OutsideEffects`): what the run did
-   *  beyond its files, and the calls Hollow can't see into. Absent when it
+   *  beyond its files, and the calls Burrow can't see into. Absent when it
    *  had neither, and on receipts written before it (unknown, not none). */
   outsideEffects?: OutsideEffectsWire | null;
   /** OF18: the tool calls the run's stream reported, errors included.
@@ -177,18 +177,18 @@ export interface ReceiptVerificationWire {
 
 /** One recorded outside effect (`run_effects::OutsideEffect`, camelCase). */
 export interface OutsideEffectWire {
-  /** `connector` | `hollow` | `shell` | `tool` | `mac`. */
+  /** `connector` | `burrow` | `shell` | `tool` | `mac`. */
   kind: string;
   label: string;
   tool: string;
   /** `done` | `failed` | `uncertain`. */
   outcome: string;
-  /** Present when Hollow runs the call itself and can block a repeat. */
+  /** Present when Burrow runs the call itself and can block a repeat. */
   key?: string | null;
   sequence: number;
 }
 
-/** Calls whose effects Hollow can't see (`run_effects::UnknownCalls`). */
+/** Calls whose effects Burrow can't see (`run_effects::UnknownCalls`). */
 export interface UnknownCallsWire {
   /** `shell` | `tool` | `helper`. */
   kind: string;
@@ -372,7 +372,7 @@ export interface EvidenceReceiptFailureWire {
 /** Durable context the backend reports at the start of a run. */
 export interface EvidenceRunContextWire {
   runId: string;
-  /** Hollow's session key for this turn. The frontend echoes it back on the
+  /** Burrow's session key for this turn. The frontend echoes it back on the
    *  next send so a multi-turn conversation stays ONE session even when the
    *  harness never reports an id of its own. */
   sessionKey?: string | null;
@@ -431,7 +431,7 @@ export interface ExecutionReceipt {
   historyRecoverable?: boolean;
   /** Canvas C3 wave 2 C4: the reply's canvas fences, when it drew any. */
   canvases?: ReceiptCanvasesWire;
-  /** Overnight C3: when Hollow wakes this chat again, and why. */
+  /** Overnight C3: when Burrow wakes this chat again, and why. */
   scheduledWake?: string;
   /** Overnight F8: the PRs it merged or opened; links only to github.com. */
   pullRequests?: ReceiptPullRequest[];

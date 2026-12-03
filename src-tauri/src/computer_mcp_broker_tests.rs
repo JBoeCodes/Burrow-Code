@@ -1,4 +1,4 @@
-//! `hollow_computer`'s see-and-act link (Cua CU1 part 2) against a fake
+//! `burrow_computer`'s see-and-act link (Cua CU1 part 2) against a fake
 //! computer broker on a Unix socket: the seven verbs stay as they were and
 //! are never forwarded; other names go to the broker; typed text never
 //! reaches the vault log.
@@ -39,7 +39,7 @@ pub(crate) fn fake_broker(dir: &Path) -> (PathBuf, Seen) {
                 log.lock().unwrap().push(req.clone());
                 let answer = match (req["op"].as_str(), req["tool"].as_str()) {
                     (Some("tools"), _) => json!({ "ok": true, "tools": [
-                        { "name": "click", "description": "Click. (Hollow: act tier, in the sandbox Mac.)", "inputSchema": { "type": "object" } },
+                        { "name": "click", "description": "Click. (Burrow: act tier, in the sandbox Mac.)", "inputSchema": { "type": "object" } },
                         { "name": "open_url", "description": "a clash", "inputSchema": { "type": "object" } }
                     ] }),
                     (Some("call"), Some("click" | "type_text")) => {
@@ -48,7 +48,7 @@ pub(crate) fn fake_broker(dir: &Path) -> (PathBuf, Seen) {
                     } })
                     }
                     (_, tool) => {
-                        json!({ "ok": false, "error": format!("{} is not offered to agents in Hollow; nothing ran.", tool.unwrap_or("")) })
+                        json!({ "ok": false, "error": format!("{} is not offered to agents in Burrow; nothing ran.", tool.unwrap_or("")) })
                     }
                 };
                 let mut out = answer.to_string();
@@ -224,7 +224,7 @@ fn the_entry_carries_the_link_only_with_a_broker_and_never_in_plan() {
     let (_, entry) = server_entry(&vault, "acceptEdits", "run-1", "chat-1").unwrap();
     let env = &entry["env"];
     assert_eq!(env[ENV_BROKER_SOCK], "/tmp/computer-1.sock");
-    assert_eq!(env["HOLLOW_RUN_ID"], "run-1", "the key run_auth registers");
+    assert_eq!(env["BURROW_RUN_ID"], "run-1", "the key run_auth registers");
     assert_eq!(env[ENV_BROKER_SCOPE], "chat-1");
     assert_eq!(env[ENV_BROKER_PERM], "acceptEdits");
     assert_eq!(

@@ -1,4 +1,4 @@
-//! Self-hosted models Q10 (2026-11-03): Hollow's own background model calls
+//! Self-hosted models Q10 (2026-11-03): Burrow's own background model calls
 //! on a self-hosted model, chosen per job kind, so private-data jobs (HR,
 //! payroll, claims, recordings with personal data) can go to Qwen while the
 //! rest stay where they are.
@@ -7,13 +7,13 @@
 //!   (`{"version":1,"jobs":{kind: entryId}}`): each [`JobKind`] runs "As now"
 //!   (no line) or on one registry entry. A missing file is "As now" for
 //!   every kind. A file that exists but can't be read or parsed, or has
-//!   another version (or an app-data folder Hollow can't find), fails
+//!   another version (or an app-data folder Burrow can't find), fails
 //!   closed (review): every kind is skipped with a note until it is fixed,
 //!   Settings says so and shows what it can still read of the routes, and
-//!   every change is refused, so Hollow never overwrites it. Settings,
+//!   every change is refused, so Burrow never overwrites it. Settings,
 //!   Advanced → Background jobs changes it (main window
 //!   only; the COO's `settings.agents.set_self_hosted_job` asks on its card). Both files are written
-//!   under an flock on a `.lock` file beside them, so two Hollow processes
+//!   under an flock on a `.lock` file beside them, so two Burrow processes
 //!   never interleave a change.
 //! - **Routing** ([`route`], [`decide`]): a kind with no entry runs exactly
 //!   as before. A kind routed to an entry that is missing, switched off,
@@ -44,7 +44,7 @@
 //!   forwarder's [`self_hosted_forwarder::answered_signal`]). There is no
 //!   keep-warm loop and no wake without queued work.
 //! - **One rerun at a time** (review round 2). A drain holds a flock on its
-//!   entry's drain lock, so two Hollow processes never drain one entry
+//!   entry's drain lock, so two Burrow processes never drain one entry
 //!   together. Each rerun first claims its job in the queue file
 //!   ([`Claim`]: read again, still waiting, not running in any process),
 //!   so Discard, Run as now and a drain never run or drop a job another
@@ -105,7 +105,7 @@ const HEALTH_BYTES: usize = 4 * 1024;
 /// Where the person chooses a job kind's model, named in notes.
 const JOBS_PLACE: &str = "Settings → Advanced → Background jobs";
 
-/// A kind of Hollow's own model call.
+/// A kind of Burrow's own model call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(rename = "SelfHostedJobKind"))]
 #[serde(rename_all = "camelCase")]
@@ -171,7 +171,7 @@ impl JobKind {
         match self {
             JobKind::Extraction => "Promises, tasks, decisions and facts found in a kept recording transcript or a chat range.",
             JobKind::Titles => "A new chat's model title after its first answer, and titles in the session list.",
-            JobKind::Learning => "The learnings Hollow proposes after your own chat turns.",
+            JobKind::Learning => "The learnings Burrow proposes after your own chat turns.",
             JobKind::Meetings => "Prepare, Recap and the prep pack a check-in writes before a meeting.",
             JobKind::Profile => "The About-you scan that reads what your agents know about you.",
             JobKind::Heartbeat => "The background check of your vault every few minutes.",
@@ -215,7 +215,7 @@ impl Drop for TestDir {
 }
 
 /// An exclusive flock on `<path>.lock`, held until dropped, so another
-/// Hollow process never changes the file meanwhile (the file itself is
+/// Burrow process never changes the file meanwhile (the file itself is
 /// replaced by each atomic write, so the lock lives beside it).
 struct FileLock(#[allow(dead_code)] crate::flock::HeldLock);
 
@@ -254,7 +254,7 @@ fn lock_at(lock: &Path, wait: bool) -> Result<Option<FileLock>, String> {
 
 /// Review round 2 (M3): a drain's own lock, one per entry beside the queue
 /// (`<queue>.drain-<hash of the entry id>.lock`), taken without waiting:
-/// `None` while another drain of that entry runs, in this Hollow process or
+/// `None` while another drain of that entry runs, in this Burrow process or
 /// another.
 fn try_drain_lock(queue: &Path, entry: &str) -> Result<Option<FileLock>, String> {
     // Review round 3 (N5): named by a hash of the id, so two ids never share
@@ -267,7 +267,7 @@ fn try_drain_lock(queue: &Path, entry: &str) -> Result<Option<FileLock>, String>
     )
 }
 
-/// Whether a drain of `entry` runs now, in any Hollow process.
+/// Whether a drain of `entry` runs now, in any Burrow process.
 pub(crate) fn drain_busy_at(queue: &Path, entry: &str) -> Result<bool, String> {
     Ok(try_drain_lock(queue, entry)?.is_none())
 }
@@ -291,17 +291,17 @@ struct JobsOut<'a> {
     jobs: &'a BTreeMap<String, String>,
 }
 
-/// Check a file's `version`: this one, or why Hollow won't read it.
+/// Check a file's `version`: this one, or why Burrow won't read it.
 fn versioned(name: &str, bytes: &[u8]) -> Result<serde_json::Value, String> {
     let value: serde_json::Value = serde_json::from_slice(bytes)
         .map_err(|e| format!("{name} isn't valid JSON ({e}). Fix it or move it aside."))?;
     match value.get("version").and_then(serde_json::Value::as_u64) {
         Some(VERSION) => Ok(value),
         Some(other) => Err(format!(
-            "{name} is version {other}; this Hollow reads version {VERSION}. Update Hollow, or move the file aside."
+            "{name} is version {other}; this Burrow reads version {VERSION}. Update Burrow, or move the file aside."
         )),
         None => Err(format!(
-            "{name} has no version number, so Hollow won't read or change it. Fix it or move it aside."
+            "{name} has no version number, so Burrow won't read or change it. Fix it or move it aside."
         )),
     }
 }
@@ -418,7 +418,7 @@ pub(crate) fn reason(id: &str, entries: &Result<Vec<SelfHostedEntry>, String>) -
             entry.name
         )),
         _ => Some(format!(
-            "{} uses the {} API style, which Hollow can't run",
+            "{} uses the {} API style, which Burrow can't run",
             entry.name, entry.api_style
         )),
     }
@@ -534,14 +534,14 @@ fn skipped_note(kind: JobKind, why: &str) -> String {
 
 fn queued_note(kind: JobKind, name: &str) -> String {
     format!(
-        "{} waits for {name}, which is asleep: it runs when Hollow wakes it (within {} minutes), or when you press Run them now in {JOBS_PLACE}.",
+        "{} waits for {name}, which is asleep: it runs when Burrow wakes it (within {} minutes), or when you press Run them now in {JOBS_PLACE}.",
         kind.label(),
         DRAIN_AFTER.as_secs() / 60
     )
 }
 
 /// What a request that waits says, from the job it joined (review round 4,
-/// R2): one backing off after a failure names the time Hollow tries it
+/// R2): one backing off after a failure names the time Burrow tries it
 /// again, and one that gave up says only Try again runs it. Q10 follow-up:
 /// a drain of the model that stopped with an error holds every drain of it
 /// until its own retry time (`drain_retry`, [`DrainState::finish`]), so the
@@ -565,12 +565,12 @@ fn waiting_note(
     let drain = drain_retry.filter(|at| *at > now);
     match (own, drain) {
         (Some(at), drain) if drain.is_none_or(|d| d <= at) => format!(
-            "{} waits for {name}: it failed there before, so Hollow tries it again {} (or when you press Run them now in {JOBS_PLACE}).",
+            "{} waits for {name}: it failed there before, so Burrow tries it again {} (or when you press Run them now in {JOBS_PLACE}).",
             kind.label(),
             local_when(at, now)
         ),
         (_, Some(at)) => format!(
-            "{} waits for {name}: Hollow's last run of its waiting jobs stopped with an error, so Hollow tries again {} (or when you press Run them now in {JOBS_PLACE}).",
+            "{} waits for {name}: Burrow's last run of its waiting jobs stopped with an error, so Burrow tries again {} (or when you press Run them now in {JOBS_PLACE}).",
             kind.label(),
             local_when(at, now)
         ),
@@ -830,7 +830,7 @@ pub fn decide(
     asked: Asked,
     pending: impl FnOnce() -> Option<Job>,
 ) -> Decision {
-    // Review: without its folder Hollow can't know where a kind goes, so
+    // Review: without its folder Burrow can't know where a kind goes, so
     // every kind is held, as for a damaged file.
     let (jobs, queue) = match (app_file(JOBS_FILE), app_file(QUEUE_FILE)) {
         (Ok(jobs), Ok(queue)) => (jobs, queue),
@@ -867,7 +867,7 @@ pub(crate) async fn attach_with(
         .await
         .map_err(|e| {
             format!(
-                "Hollow's local forwarder for {} didn't start, so the job didn't run: {e}",
+                "Burrow's local forwarder for {} didn't start, so the job didn't run: {e}",
                 entry.name
             )
         })?;
@@ -1185,7 +1185,7 @@ pub struct Queued {
     /// tries it again ([`backoff`]); Run them now doesn't wait for it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub retry_at: Option<DateTime<Utc>>,
-    /// Review round 2 (M3): a rerun of it is running, in this Hollow
+    /// Review round 2 (M3): a rerun of it is running, in this Burrow
     /// process or another.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub claim: Option<Claim>,
@@ -1234,7 +1234,7 @@ impl Queued {
 /// Whether `claim`'s process made it and is still there (review round 3,
 /// N4): this process while it holds the claim; another one while its pid
 /// names a process that started when the claim says. A claim without a
-/// start time (a platform Hollow can't read it on) counts while its pid
+/// start time (a platform Burrow can't read it on) counts while its pid
 /// exists and answers this user's signal; a permission error doesn't count.
 fn claim_alive(claim: &Claim, id: &str) -> bool {
     if claim.pid == std::process::id() {
@@ -1535,7 +1535,7 @@ pub(crate) fn release_at(path: &Path, id: &str) -> Result<(), String> {
 
 /// Claim job `id` for a rerun in this process (review round 2, M3): read
 /// again under the queue's locks, it must still be waiting, not running in
-/// any Hollow process, and pass `check`. Returns the job as it is now (a
+/// any Burrow process, and pass `check`. Returns the job as it is now (a
 /// newer copy of it may have replaced its details) and this process's
 /// claim.
 pub(crate) fn claim_at(
@@ -1549,7 +1549,7 @@ pub(crate) fn claim_at(
             return (false, Err("That job isn't waiting any more.".to_string()));
         };
         if q.running(now) {
-            return (false, Err("Hollow is running it now.".to_string()));
+            return (false, Err("Burrow is running it now.".to_string()));
         }
         if let Err(why) = check(q) {
             return (false, Err(why));
@@ -1569,7 +1569,7 @@ pub(crate) fn claim_at(
 pub(crate) fn discard_at(path: &Path, id: &str, now: DateTime<Utc>) -> Result<Queued, String> {
     change_queue_at(path, |jobs| match jobs.iter().position(|q| q.id == id) {
         None => (false, Err("That job isn't waiting any more.".to_string())),
-        Some(at) if jobs[at].running(now) => (false, Err("Hollow is running it now.".to_string())),
+        Some(at) if jobs[at].running(now) => (false, Err("Burrow is running it now.".to_string())),
         Some(at) => (true, Ok(jobs.remove(at))),
     })?
 }
@@ -1592,7 +1592,7 @@ pub(crate) fn try_again_at(
         };
         let q = &all[at];
         if q.running(now) {
-            return (false, Err("Hollow is running it now.".to_string()));
+            return (false, Err("Burrow is running it now.".to_string()));
         }
         if !q.gave_up() {
             return (
@@ -1761,7 +1761,7 @@ pub(crate) struct DrainOutcome {
     pub held: usize,
     /// Jobs still waiting for the entry (not held, not given up).
     pub left: usize,
-    /// Another drain of the entry was running (in any Hollow process), so
+    /// Another drain of the entry was running (in any Burrow process), so
     /// this one did nothing.
     pub busy: bool,
     /// Why it stopped before running the entry's jobs.
@@ -1810,7 +1810,7 @@ impl Drop for Awake {
 }
 
 /// Drain `entry_id`'s queue, holding the entry's drain lock (review round
-/// 2, M3: another drain of it, in this Hollow process or another, makes
+/// 2, M3: another drain of it, in this Burrow process or another, makes
 /// this one do nothing, `busy`). First, under the setting as it is now: a
 /// job whose kind goes to another entry moves there (no rerun, no wake);
 /// one whose kind runs As now is held for the person (review: a drain never
@@ -2028,7 +2028,7 @@ impl Rerun {
         let (q, claimed) = claim_at(queue, id, Utc::now(), check)?;
         let Some(pinned) = Pinned::new(queue, &q.job, to) else {
             let _ = release_at(queue, id);
-            return Err("Hollow is running the same job now.".into());
+            return Err("Burrow is running the same job now.".into());
         };
         Ok(Rerun {
             queue: queue.to_path_buf(),
@@ -2372,7 +2372,7 @@ pub(crate) async fn replay(job: Job) -> Result<(), String> {
         Job::Heartbeat { vault, manual_at } => {
             // Review: inside the drain, so the beat can't find the model
             // asleep again by the time the run queue would have claimed it.
-            let app = app().ok_or("Hollow's window isn't running, so the beat waits.")?;
+            let app = app().ok_or("Burrow's window isn't running, so the beat waits.")?;
             crate::heartbeat::run_queued_beat(app, &vault, manual_at.is_some()).await
         }
     }
@@ -2513,7 +2513,7 @@ pub(crate) fn run_now_problem(
 
 /// Run them now: drain `entry`'s queue at once (a wake included, and the
 /// jobs backing off after a failure run too). Refused while a drain of it
-/// runs in any Hollow process (review round 2, M3: Run them now in a
+/// runs in any Burrow process (review round 2, M3: Run them now in a
 /// window of another process never starts a second one).
 pub fn run_now(entry: &str) -> Result<(), String> {
     let queue_path = app_file(QUEUE_FILE)?;
@@ -2523,7 +2523,7 @@ pub fn run_now(entry: &str) -> Result<(), String> {
         return Err(why);
     }
     if drain_busy_at(&queue_path, entry)? || !spawn_drain(entry, Trigger::RunNow) {
-        return Err("Hollow is running them already.".into());
+        return Err("Burrow is running them already.".into());
     }
     Ok(())
 }
@@ -2590,7 +2590,7 @@ pub fn run_as_now(id: &str) -> Result<(), String> {
 }
 
 /// Discard: the person drops queued job `id` without running it (refused
-/// while a rerun of it runs, in any Hollow process).
+/// while a rerun of it runs, in any Burrow process).
 pub fn discard(id: &str) -> Result<(), String> {
     discard_at(&app_file(QUEUE_FILE)?, id, Utc::now())?;
     changed();
@@ -2599,7 +2599,7 @@ pub fn discard(id: &str) -> Result<(), String> {
 
 /// Try again (review round 2, M4): job `id`, which gave up, waits again
 /// ([`try_again_at`]). A drain of its entry starts at once (Run them now),
-/// unless one already runs in this or another Hollow process (review round
+/// unless one already runs in this or another Burrow process (review round
 /// 3, N6): then the next drain runs it, since it waits like any other job.
 /// Once the job is back in line nothing fails the request: a drain lock
 /// that can't be probed starts no drain (review round 4, R3), and the
@@ -2702,7 +2702,7 @@ pub struct SelfHostedHeldJob {
     pub last_error: Option<String>,
     pub gave_up: bool,
     /// A rerun of it is running (Run as now, Try again or a drain), in
-    /// any Hollow process.
+    /// any Burrow process.
     pub running: bool,
     /// Run as now can send it: its kind runs As now under a setting that
     /// reads, and it isn't a self-hosted chat's own job.

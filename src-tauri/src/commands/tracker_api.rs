@@ -6,7 +6,7 @@
 //! project creation shares its durable journal with the agent action.
 //! Agents get their own tracker actions with tiers and
 //! cards when the seams are repointed (T4). Settings' key and settings
-//! commands are real: they save the key in Hollow's Keychain bundle and the
+//! commands are real: they save the key in Burrow's Keychain bundle and the
 //! `tracker` block in config.json (applied after a restart). Nothing here
 //! returns or logs the key.
 
@@ -146,7 +146,7 @@ pub async fn tracker_issue_history(
     crate::tracker_sync::history(&state.config, &id).await
 }
 
-/// X1: the agent runs tied to an issue (id or key) and its Hollow audit
+/// X1: the agent runs tied to an issue (id or key) and its Burrow audit
 /// rows (X2, newest first). Local reads only.
 #[tauri::command(async)]
 pub fn tracker_issue_work(
@@ -157,14 +157,14 @@ pub fn tracker_issue_work(
 }
 
 /// The Custom link value to paste into Linear's coding-tool setting
-/// (`hollow://issue?prompt={{prompt}}`), and where it goes. A constant:
+/// (`burrow://issue?prompt={{prompt}}`), and where it goes. A constant:
 /// reads nothing, writes nothing.
 #[tauri::command]
 pub fn tracker_link_setup() -> crate::linear_link::LinkSetup {
     crate::linear_link::setup()
 }
 
-/// Webview drain for `hollow://` links the OS opened (Linear's Custom
+/// Webview drain for `burrow://` links the OS opened (Linear's Custom
 /// link): each queued link's draft and where it opens, oldest first, then
 /// the queue is empty. A draft only; the window never sends it.
 #[tauri::command]
@@ -255,7 +255,7 @@ pub async fn write_friday_status(
 
 /// A saved canvas's "Attach to issue..." (A19): a copy of the canvas (its
 /// current revision, or `revision`) on an issue of team ENG. The canvas
-/// stays in Hollow.
+/// stays in Burrow.
 #[tauri::command(async)]
 pub async fn attach_canvas_to_issue(
     state: State<'_, AppState>,
@@ -282,14 +282,14 @@ pub async fn archive_tracker_task(
     crate::tracker_sync::archive(&state.config, &id).await
 }
 
-/// Settings, Task tracker, API key: save a pasted key in Hollow's bundle.
+/// Settings, Task tracker, API key: save a pasted key in Burrow's bundle.
 #[tauri::command(async)]
 pub fn set_tracker_key(state: State<'_, AppState>, key: String) -> Result<TrackerStatus, String> {
     save_tracker_key(&state, &key)
 }
 
 /// [`set_tracker_key`]'s body, also the COO's `tracker.set_key` (L13): the
-/// key goes into Hollow's Keychain bundle and only the status comes back
+/// key goes into Burrow's Keychain bundle and only the status comes back
 /// (its `key` says saved or missing, never the value).
 pub(crate) fn save_tracker_key(state: &AppState, key: &str) -> Result<TrackerStatus, String> {
     let provider = key_provider(state)?;
@@ -310,7 +310,7 @@ pub(crate) fn remove_tracker_key(state: &AppState) -> Result<TrackerStatus, Stri
 }
 
 /// "Use the key saved in Keychain": copy the provider's own Keychain item
-/// into Hollow's bundle (one macOS prompt the first time).
+/// into Burrow's bundle (one macOS prompt the first time).
 #[tauri::command(async)]
 pub fn use_keychain_tracker_key(state: State<'_, AppState>) -> Result<TrackerStatus, String> {
     copy_keychain_tracker_key(&state)

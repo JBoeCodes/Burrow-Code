@@ -106,7 +106,7 @@ pub(crate) fn task_is_canceled(task: &Task) -> bool {
 
 /// True when a status means the work was dropped: `cancelled`, `canceled`,
 /// `won't do` or `wont do` (case-insensitive, straight or curly apostrophe;
-/// covers Notion mirrors). Hollow has no canonical cancelled status, so a
+/// covers Notion mirrors). Burrow has no canonical cancelled status, so a
 /// blocker with one of these never resolves (a `cancelled` warning).
 pub fn is_cancelled_status(status: &str) -> bool {
     let folded: String = status
@@ -281,7 +281,7 @@ pub enum ReservedKind {
 }
 
 impl ReservedKind {
-    /// The heading line Hollow writes when it creates the section.
+    /// The heading line Burrow writes when it creates the section.
     pub fn heading(self) -> &'static str {
         match self {
             ReservedKind::DoneWhen => "## Done when",
@@ -905,7 +905,7 @@ pub struct TaskFrontmatter {
     pub recurrence: Option<String>,
     /// `vault:tasks/…md` URLs this task waits on (Paperclip PR 11b), stored
     /// as a comma scalar; a YAML block list is read too and rewritten as the
-    /// scalar only when the list changes. Hollow-only, never mapped to Notion.
+    /// scalar only when the list changes. Burrow-only, never mapped to Notion.
     #[serde(default)]
     pub blocked_by: Vec<String>,
     #[serde(default)]
@@ -1167,7 +1167,7 @@ pub fn parse(rel: &str, content: &str, _vault: &Path) -> Option<Task> {
     })
 }
 
-/// `blocked_by` as a comma scalar (Hollow's form) or, when that is empty, as
+/// `blocked_by` as a comma scalar (Burrow's form) or, when that is empty, as
 /// a YAML block list, normalized by [`parse_task_urls`].
 fn blocked_by_from(fm_map: &BTreeMap<String, String>, content: &str) -> Vec<String> {
     match fm_map
@@ -1330,7 +1330,7 @@ fn cycle_path(edges: &[Vec<usize>], from: usize, to: usize) -> Option<Vec<usize>
 ///   An entry that names no task, or a task that isn't terminal, is
 ///   unresolved.
 /// - Warnings: `missing` (no task at that path), `cancelled`, `recurring`
-///   (Hollow rolls a recurring task forward instead of completing it), and
+///   (Burrow rolls a recurring task forward instead of completing it), and
 ///   `cycle` for each blocker that waits, directly or through others, on
 ///   this task (a per-task depth-first search).
 /// - `ready` = own status neither terminal, cancelled nor on hold
@@ -1510,9 +1510,9 @@ pub fn check_blocker_cycle(
     Ok(())
 }
 
-/// `labels` as a comma scalar (Hollow's form) or, when that is empty, as a
+/// `labels` as a comma scalar (Burrow's form) or, when that is empty, as a
 /// YAML block list (the shape Obsidian writes for a List property), which
-/// the scalar parser skips. Editing labels in Hollow rewrites either form as
+/// the scalar parser skips. Editing labels in Burrow rewrites either form as
 /// the comma scalar.
 fn labels_from(fm_map: &BTreeMap<String, String>, content: &str) -> Vec<String> {
     match fm_map.get("labels").filter(|raw| !raw.trim().is_empty()) {
@@ -1725,7 +1725,7 @@ const ORIGIN_MAX_CHARS: usize = 200;
 /// [`vault::create_note`]). It is never taken while holding
 /// `vault::MUTATE_LOCK` or any of those locks, nothing inside an
 /// `apply_update` / `mutate_note` closure creates a task, and nothing under
-/// it takes `HISTORY_LOCK`. It is in-process only: PR 12's `hollow tasks-mcp`
+/// it takes `HISTORY_LOCK`. It is in-process only: PR 12's `burrow tasks-mcp`
 /// subprocess never writes; it proxies every write to the GUI, which runs it
 /// here (there is exactly one `CREATE_LOCK`).
 static CREATE_LOCK: Mutex<()> = Mutex::new(());
@@ -2075,7 +2075,7 @@ pub(crate) fn scoped_agent_key(surface: &str, scope: &str, key: &str) -> Option<
 }
 
 /// An agent run's create through the shared path (Paperclip PR 12; the
-/// `hollow_tasks` broker calls it inside
+/// `burrow_tasks` broker calls it inside
 /// [`crate::automated_history::with_live_run`]). The caller's
 /// `idempotency_key` is required and scoped by [`scoped_agent_key`]; the
 /// `origin` is `run:<history run id>`. A key that already created a task
@@ -2637,7 +2637,7 @@ pub fn release_task(
 /// Error-message prefix for a completion or failure report whose attempt id
 /// isn't the task's live claim: a stale retry from a replaced run, another
 /// run, or a claim that already ended.
-#[cfg_attr(not(test), allow(dead_code))] // OC5 core; the hollow_tasks tools (lane M) call it next
+#[cfg_attr(not(test), allow(dead_code))] // OC5 core; the burrow_tasks tools (lane M) call it next
 pub const TASK_STALE_ATTEMPT_ERROR: &str = "TASK_STALE_ATTEMPT";
 /// Error-message prefix for a claim refused because the task's circuit broke.
 pub const TASK_CIRCUIT_BROKEN_ERROR: &str = "TASK_CIRCUIT_BROKEN";
@@ -2655,9 +2655,9 @@ pub const CIRCUIT_BROKEN_KEY: &str = "circuit_broken";
 /// the task still has it, so any status change (a local reopen, or the
 /// provider moving a tracker issue) makes the breaker stale.
 pub const CIRCUIT_STATUS_KEY: &str = "circuit_status";
-/// Failed attempts after which a task stops retrying (Orca's number; Hollow
+/// Failed attempts after which a task stops retrying (Orca's number; Burrow
 /// has no data of its own on it yet).
-#[cfg_attr(not(test), allow(dead_code))] // OC5 core; the hollow_tasks tools (lane M) call it next
+#[cfg_attr(not(test), allow(dead_code))] // OC5 core; the burrow_tasks tools (lane M) call it next
 pub const CIRCUIT_BREAK_AFTER: u32 = 3;
 /// The status a broken circuit writes on a local task ([`is_hold_status`],
 /// so [`next_claimable`] skips it).
@@ -2678,7 +2678,7 @@ pub fn attempts_of(content: &str) -> Option<u32> {
 }
 
 /// Failed attempts since the breaker last reset.
-#[cfg_attr(not(test), allow(dead_code))] // OC5 core; the hollow_tasks tools (lane M) call it next
+#[cfg_attr(not(test), allow(dead_code))] // OC5 core; the burrow_tasks tools (lane M) call it next
 pub fn failures_of(content: &str) -> u32 {
     fm_value(content, FAILED_ATTEMPTS_KEY)
         .and_then(|v| v.parse().ok())
@@ -2719,7 +2719,7 @@ fn breaker_removals() -> [(&'static str, KeyEdit); 4] {
 
 /// Refuse unless `owner` holds the live claim on `content` with attempt id
 /// `attempt`.
-#[cfg_attr(not(test), allow(dead_code))] // OC5 core; the hollow_tasks tools (lane M) call it next
+#[cfg_attr(not(test), allow(dead_code))] // OC5 core; the burrow_tasks tools (lane M) call it next
 fn check_attempt(
     rel: &str,
     content: &str,
@@ -2747,7 +2747,7 @@ fn check_attempt(
 /// holds the live claim and that `attempt` is its id ([`ATTEMPTS_KEY`]). A
 /// stale retry is `TASK_STALE_ATTEMPT: …` and writes nothing, so it can't
 /// close a newer claim.
-#[cfg_attr(not(test), allow(dead_code))] // OC5 core; the hollow_tasks tools (lane M) call it next
+#[cfg_attr(not(test), allow(dead_code))] // OC5 core; the burrow_tasks tools (lane M) call it next
 pub fn complete_claim(
     vault: &Path,
     rel: &str,
@@ -2774,7 +2774,7 @@ pub fn complete_claim(
 }
 
 /// What [`fail_claim`] left on disk.
-#[cfg_attr(not(test), allow(dead_code))] // OC5 core; the hollow_tasks tools (lane M) call it next
+#[cfg_attr(not(test), allow(dead_code))] // OC5 core; the burrow_tasks tools (lane M) call it next
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FailOutcome {
     pub content_hash: String,
@@ -2792,7 +2792,7 @@ pub struct FailOutcome {
 /// for a retry; at it the circuit breaks: [`CIRCUIT_BROKEN_KEY`] says why and
 /// a local task goes [`CIRCUIT_BROKEN_STATUS`], so it is no longer offered
 /// and a claim is refused with that reason until a person reopens it.
-#[cfg_attr(not(test), allow(dead_code))] // OC5 core; the hollow_tasks tools (lane M) call it next
+#[cfg_attr(not(test), allow(dead_code))] // OC5 core; the burrow_tasks tools (lane M) call it next
 pub fn fail_claim(
     vault: &Path,
     rel: &str,
@@ -3121,7 +3121,7 @@ pub(crate) fn activity_marker(surface: &str, scope: &str, key: &str) -> Option<S
 /// The HTML comment that carries an activity marker at the end of its entry
 /// (the same hidden end-of-line style as the workflow run log's run ids).
 fn activity_marker_comment(marker: &str) -> String {
-    format!("<!-- hollow-activity: {marker} -->")
+    format!("<!-- burrow-activity: {marker} -->")
 }
 
 /// Escape one line of an activity entry so it can't read as structure: a
@@ -3491,7 +3491,7 @@ fn tag_slug(raw: &str) -> String {
         .collect()
 }
 
-/// The derived `tags:` block. Hollow owns it and regenerates it from
+/// The derived `tags:` block. Burrow owns it and regenerates it from
 /// status, priority and labels on every write.
 fn tag_lines(fm: &TaskFrontmatter) -> Vec<String> {
     let mut lines = vec!["tags:".to_string(), "  - tasks".to_string()];

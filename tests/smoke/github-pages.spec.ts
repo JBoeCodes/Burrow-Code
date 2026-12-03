@@ -9,7 +9,7 @@ test('GitHub pages: list, open, ask and triage behind a confirm', async ({ page 
   await page.addInitScript(() => {
     if (sessionStorage.getItem('githubPagesSeeded')) return;
     sessionStorage.setItem('githubPagesSeeded', '1');
-    localStorage.removeItem('hollow.workspace');
+    localStorage.removeItem('burrow.workspace');
     localStorage.removeItem('mockGithubTriage');
     localStorage.setItem('mockWorkspaces', JSON.stringify([
       { id: 'app-1', title: 'App', status: 'active', path: 'workspaces/app-1', cwd: '/Users/fixture/Projects/app', modified: '2026-11-20T12:00:00Z' },

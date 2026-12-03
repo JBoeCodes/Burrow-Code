@@ -146,7 +146,7 @@ export function slashItems(today: string): SlashItem[] {
     { id: 'callout', label: 'Callout', detail: 'A note box', insert: '> [!note] ' },
     { id: 'date', label: 'Date', detail: today, insert: today },
     { id: 'link', label: 'Link a note', detail: '[[ then pick a note', insert: '[[' },
-    { id: 'ask', label: 'Ask Hollow…', detail: 'Write it for me' },
+    { id: 'ask', label: 'Ask Burrow…', detail: 'Write it for me' },
   ];
 }
 

@@ -240,6 +240,69 @@ async fn a_challenge_is_one_use_and_must_be_the_one_handed_out() {
     assert_eq!(ok.status, 200);
 }
 
+/// A decision an iPhone app from before the 2026-12-02 rename signed over
+/// the old prefix verifies; a signature over anything else does not.
+#[test]
+fn a_decision_signed_under_the_old_prefix_verifies() {
+    use ring::signature::{EcdsaKeyPair, KeyPair, ECDSA_P256_SHA256_ASN1_SIGNING};
+    let rng = ring::rand::SystemRandom::new();
+    let pkcs8 = EcdsaKeyPair::generate_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, &rng).unwrap();
+    let pair =
+        EcdsaKeyPair::from_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, pkcs8.as_ref(), &rng).unwrap();
+    let messages = approvals_api::decision_messages("ph-1", "card", "nonce", "dg", "allow", "t");
+    assert!(messages[0].starts_with("burrow-approval-v1\n"));
+    assert!(messages[1].starts_with(crate::legacy_names::OLD_DECISION_PREFIX));
+    let public = pair.public_key().as_ref();
+    let old = pair.sign(&rng, messages[1].as_bytes()).unwrap();
+    assert!(approvals_api::decision_signed(
+        public,
+        old.as_ref(),
+        &messages
+    ));
+    let new = pair.sign(&rng, messages[0].as_bytes()).unwrap();
+    assert!(approvals_api::decision_signed(
+        public,
+        new.as_ref(),
+        &messages
+    ));
+    let other = pair.sign(&rng, b"burrow-approval-v1\nph-2").unwrap();
+    assert!(!approvals_api::decision_signed(
+        public,
+        other.as_ref(),
+        &messages
+    ));
+}
+
+/// An iPhone app from before the 2026-12-02 rename proves the message under
+/// the old prefix: it is right, in one attempt, and its message is the one
+/// the attestation is checked against.
+#[test]
+fn a_proof_under_the_old_prefix_is_right_in_one_attempt() {
+    let enroll = Enroll::default();
+    let t0 = Utc::now();
+    enroll.open_with("ph-00000001", CODE, t0);
+    let (challenge, _) = enroll.challenge("ph-00000001", t0).unwrap();
+    let messages = [
+        "burrow-approval-key-v1\nph".to_string(),
+        format!("{}\nph", crate::legacy_names::OLD_ENROLL_PREFIX),
+    ];
+    let proof = proof_of(CODE, &messages[1]);
+    assert_eq!(
+        enroll.prove_any("ph-00000001", &challenge, &messages, &proof, t0),
+        (Proof::Right, 1)
+    );
+    // A wrong proof still costs exactly one of the five tries.
+    let (challenge, _) = enroll.challenge("ph-00000001", t0).unwrap();
+    assert_eq!(
+        enroll
+            .prove_any("ph-00000001", &challenge, &messages, "00", t0)
+            .0,
+        Proof::Wrong {
+            attempts_left: crate::phone_access::store::MAX_WRONG_CODES - 1
+        }
+    );
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn the_window_and_challenge_expire() {
     let enroll = Enroll::default();
@@ -475,7 +538,7 @@ async fn pending_cards_are_listed_with_a_digest_and_wait_in_the_waiting_list() {
     *approvals_api::TEST_CARDS.lock().unwrap() = vec![
         card(
             "apr-1a2b3c4d-1",
-            "Install Hollow",
+            "Install Burrow",
             "Commit abc123\n3 files changed",
             None,
         ),
@@ -492,12 +555,12 @@ async fn pending_cards_are_listed_with_a_digest_and_wait_in_the_waiting_list() {
     assert_eq!(items[0]["kind"], "app");
     assert_eq!(items[0]["createdAt"], "2026-11-19T09:00:00.000Z");
     // The digest is SHA-256 of `title + "\n\n" + action`.
-    let expect = Sha256::digest("Install Hollow\n\nCommit abc123\n3 files changed".as_bytes());
+    let expect = Sha256::digest("Install Burrow\n\nCommit abc123\n3 files changed".as_bytes());
     let hex: String = expect.iter().map(|b| format!("{b:02x}")).collect();
     assert_eq!(items[0]["digest"], hex);
     assert_eq!(
         items[0]["digest"],
-        card_digest("Install Hollow", "Commit abc123\n3 files changed")
+        card_digest("Install Burrow", "Commit abc123\n3 files changed")
     );
 
     // Waiting on you carries one `approval` item per card.
@@ -513,7 +576,7 @@ async fn pending_cards_are_listed_with_a_digest_and_wait_in_the_waiting_list() {
         .collect();
     assert_eq!(kinds, ["approval", "approval"]);
     assert_eq!(waiting["items"][0]["questionId"], "apr-1a2b3c4d-1");
-    assert_eq!(waiting["items"][0]["preview"], "Install Hollow");
+    assert_eq!(waiting["items"][0]["preview"], "Install Burrow");
     *approvals_api::TEST_CARDS.lock().unwrap() = Vec::new();
 }
 
@@ -549,7 +612,7 @@ async fn an_approval_push_goes_only_to_a_phone_that_can_answer() {
         key: None,
         kind: push::APPROVAL,
         title: "Chat".into(),
-        body: "Install Hollow".into(),
+        body: "Install Burrow".into(),
         asked: false,
         card: None,
     };
@@ -583,7 +646,7 @@ fn the_bodies_are_the_fixtures() {
         id: "apr-1a2b3c4d-1".into(),
         session_key: Some("s-20261104-e2582579".into()),
         chat_title: Some("Ship the release".into()),
-        title: "Install Hollow 5.2.1?".into(),
+        title: "Install Burrow 5.2.1?".into(),
         action: "Install the built app, commit 9f3c2ab.\n12 files changed against the installed build.\nsrc-tauri/src/approvals.rs\nand 11 more".into(),
         kind: "app".into(),
         created_at: "2026-11-19T09:00:00.000Z".into(),
@@ -776,7 +839,7 @@ async fn an_allow_signed_with_the_approve_key_and_a_deny_with_the_deny_key_resol
         .unwrap_or_else(|e| e.into_inner());
     let rig = rig().await;
     let (phone, keys) = enrolled(&rig);
-    let allow_card = card("apr-dec-allow", "Install Hollow", "Commit abc", None);
+    let allow_card = card("apr-dec-allow", "Install Burrow", "Commit abc", None);
     let deny_card = card("apr-dec-deny", "Quit Safari", "Quit Safari", None);
     set_cards(vec![allow_card.clone(), deny_card.clone()]);
     let mut allow_rx = crate::approvals::test_register_pending(&allow_card.id);
@@ -1142,7 +1205,7 @@ fn the_decision_bodies_are_the_fixtures() {
 }
 
 /// Signatures made by Apple's Security framework (`SecKeyCreateSignature`,
-/// `.ecdsaSignatureMessageX962SHA256`), so Hollow's check is tested against the
+/// `.ecdsaSignatureMessageX962SHA256`), so Burrow's check is tested against the
 /// encoding the phone produces and not only against `ring`'s own.
 #[test]
 fn signatures_made_by_apples_security_framework_verify() {

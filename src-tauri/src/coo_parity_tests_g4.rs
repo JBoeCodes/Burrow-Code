@@ -296,7 +296,7 @@ fn tracker_key_results_never_carry_the_key() {
     let cleared = serde_json::to_string(&remove_tracker_key(&state).unwrap()).unwrap();
     assert!(cleared.contains("\"key\":\"missing\""), "{cleared}");
 
-    crate::secret_store::tests::seed_item("hollow-linear", "default", SECRET);
+    crate::secret_store::tests::seed_item("burrow-linear", "default", SECRET);
     let copied = serde_json::to_string(&copy_keychain_tracker_key(&state).unwrap()).unwrap();
     assert!(!copied.contains(SECRET), "{copied}");
     assert!(copied.contains("\"key\":\"saved\""), "{copied}");
@@ -331,7 +331,7 @@ fn tracker_configure_refuses_another_team_and_never_echoes_the_key() {
     let path = dir.path().join("config.json");
     let original = "{\"vaultPath\": \"/vault\"}";
     std::fs::write(&path, original).unwrap();
-    crate::secret_store::tests::seed_item("hollow-linear", "default", SECRET);
+    crate::secret_store::tests::seed_item("burrow-linear", "default", SECRET);
     let ai = "11111111-1111-4111-8111-111111111111";
     for (team, key) in [
         ("8d8e6207-0000-4000-8000-000000000000", None),

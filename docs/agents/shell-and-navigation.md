@@ -13,7 +13,7 @@ Part of the agent manual; [AGENTS.md](../../AGENTS.md) is the entry point.
 
 - Main-window lookups use the native window lookup, not Tauri's single-webview wrapper, because browser tabs and canvas export attach child webviews to main. See [Tray and global shortcuts](../reference/architecture.md#tray-and-global-shortcuts).
 - Navigation and inline-card guards share lifecycle's live main-window snapshot and `window_state.rs` policies. Only successful explicit hide/show requests stamp the tray flag; focus clears it. Tray repairs compare the version observed before native reads, never an unconditional store.
-- Layouts share the root `hollow-window` container: compact at 53.75em, medium through 68.75em, wide above. `windowLayout.ts` reads the same tokens; keep it aligned with CSS. The minimum window is 720x480. See [Window widths](../reference/styling.md#window-widths).
+- Layouts share the root `burrow-window` container: compact at 53.75em, medium through 68.75em, wide above. `windowLayout.ts` reads the same tokens; keep it aligned with CSS. The minimum window is 720x480. See [Window widths](../reference/styling.md#window-widths).
 - `PreviewPane` mounts in `.canvas-split` beside the page, only while something is previewed.
 
 ## Top bar, palette and build labels

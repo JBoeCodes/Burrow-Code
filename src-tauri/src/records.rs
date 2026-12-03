@@ -17,7 +17,7 @@
 //! `resolve_review_item` (user-only). Agents read records and can propose;
 //! they never settle or supersede (`supersede_decision` is confirm tier).
 //!
-//! **People notes** get one fenced block Hollow writes between
+//! **People notes** get one fenced block Burrow writes between
 //! [`GENERATED_START`] and [`GENERATED_END`]: what they owe the person and
 //! what the person owes them (open commitments), their decisions and the
 //! accepted facts about them. Everything outside the fence is the person's
@@ -45,8 +45,8 @@ pub const DECISIONS_DIR: &str = "decisions";
 pub const FACTS_DIR: &str = "records/facts";
 pub const STATUSES: [&str; 4] = ["settled", "superseded", "revisit", "retracted"];
 pub const GENERATED_START: &str =
-    "<!-- hollow:generated:start · Hollow writes this section from your records; edits inside it are replaced -->";
-pub const GENERATED_END: &str = "<!-- hollow:generated:end -->";
+    "<!-- burrow:generated:start · Burrow writes this section from your records; edits inside it are replaced -->";
+pub const GENERATED_END: &str = "<!-- burrow:generated:end -->";
 const TEXT_MAX: usize = 500;
 /// DR1 bounds on a `rejected` line: entries, and characters in each part.
 const REJECTED_MAX: usize = 8;
@@ -558,7 +558,7 @@ pub fn accept_proposal(
                     .and_then(|n| person_for(vault, n))
                     .ok_or_else(|| {
                         format!(
-                            "Choose who this is about: no single people/ note is exactly '{}'. Hollow doesn't guess.",
+                            "Choose who this is about: no single people/ note is exactly '{}'. Burrow doesn't guess.",
                             p.counterparty.as_deref().unwrap_or("unnamed")
                         )
                     })?,
@@ -749,11 +749,11 @@ pub fn splice_generated(note: &str, generated: &str) -> Result<String, String> {
         // A start with no end, or a second start, means the fence was
         // edited by hand; writing would risk the person's text, so refuse.
         let Some(len) = note[start..].find(GENERATED_END) else {
-            return Err("its Hollow-written block has a start marker but no end marker; restore the end line (or remove the start line) and Hollow will write it again".into());
+            return Err("its Burrow-written block has a start marker but no end marker; restore the end line (or remove the start line) and Burrow will write it again".into());
         };
         let end = start + len + GENERATED_END.len();
         if note[end..].contains(GENERATED_START) {
-            return Err("it has more than one Hollow-written block; remove the extra one and Hollow will write it again".into());
+            return Err("it has more than one Burrow-written block; remove the extra one and Burrow will write it again".into());
         }
         return Ok(format!("{}{block}{}", &note[..start], &note[end..]));
     }
@@ -952,7 +952,7 @@ pub fn refresh_global_summary(vault: &Path) {
 /// `None` when nothing settled is close. A flag, never an edit.
 pub fn conflict_with(vault: &Path, text: &str) -> Option<Decision> {
     // Close wording that isn't the same wording: a changed value, a "not",
-    // a different day. The person reads both; Hollow never decides which.
+    // a different day. The person reads both; Burrow never decides which.
     decisions(vault)
         .into_iter()
         .filter(|d| d.status == "settled")
@@ -1468,7 +1468,7 @@ pub(crate) mod tests {
         let v = dir.path();
         std::fs::write(
             v.join("workspaces/ops/WORKSPACE.md"),
-            "---\nhollow_workspace: 1\ntitle: Ops\n---\n# Ops\n",
+            "---\nburrow_workspace: 1\ntitle: Ops\n---\n# Ops\n",
         )
         .unwrap();
         block_on(run(
@@ -1516,7 +1516,7 @@ pub(crate) mod tests {
         let v = dir.path();
         std::fs::write(
             v.join("workspaces/ops/WORKSPACE.md"),
-            "---\nhollow_workspace: 1\ntitle: Ops\n---\n# Ops\n",
+            "---\nburrow_workspace: 1\ntitle: Ops\n---\n# Ops\n",
         )
         .unwrap();
         let ana = person(v, "Ana", "## My notes\nMet at the offsite.\n");
@@ -2226,7 +2226,7 @@ mod ledger_tests {
     fn the_brief_importer_proposes_once_and_changes_no_brief() {
         let dir = vault_with_transcript();
         let v = dir.path();
-        let brief = "---\nhollow_workspace: 1\ntitle: Ops\n---\n# Ops\n\n## Outcome\n\nx\n\n## Decisions and constraints\n\n- **Notion edits (2026-10-08, user):** edits are write tier\n  while two-way sync is on.\n- **Main agent:**\n  - M-Q1 act on safe classes.\n\n## History\n\n- not a decision\n";
+        let brief = "---\nburrow_workspace: 1\ntitle: Ops\n---\n# Ops\n\n## Outcome\n\nx\n\n## Decisions and constraints\n\n- **Notion edits (2026-10-08, user):** edits are write tier\n  while two-way sync is on.\n- **Main agent:**\n  - M-Q1 act on safe classes.\n\n## History\n\n- not a decision\n";
         std::fs::write(v.join("workspaces/ops/WORKSPACE.md"), brief).unwrap();
         assert_eq!(
             brief_decision_bullets(brief),
@@ -2270,7 +2270,7 @@ mod ledger_tests {
         let v = dir.path();
         std::fs::write(
             v.join("workspaces/ops/WORKSPACE.md"),
-            "---\nhollow_workspace: 1\ntitle: Ops\n---\n# Ops\n",
+            "---\nburrow_workspace: 1\ntitle: Ops\n---\n# Ops\n",
         )
         .unwrap();
         let settled = decision(
@@ -2318,7 +2318,7 @@ mod ledger_tests {
     fn me_decisions_keeps_the_persons_text_and_lists_global_settled_ones() {
         let dir = vault_with_transcript();
         let v = dir.path();
-        let mine = "# Decisions\n\nSettled decisions, newest first.\n\n## 2026-09-26 — Started using Hollow\n\n- The vault is the single source of truth.\n";
+        let mine = "# Decisions\n\nSettled decisions, newest first.\n\n## 2026-09-26 — Started using Burrow\n\n- The vault is the single source of truth.\n";
         std::fs::write(v.join(PROFILE_DECISIONS), mine).unwrap();
         let a = decision(
             v,

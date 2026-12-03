@@ -3,7 +3,7 @@
 //!
 //! A scan gathers bounded, read-only sources (Claude Code's global
 //! instructions and its `user` / `feedback` memories, Codex's and Gemini's
-//! global instructions, the Claude account's name and organization, Hollow's
+//! global instructions, the Claude account's name and organization, Burrow's
 //! approved memories and the user's recent chat requests), plus the profile
 //! as it stands, and asks the selected agent (tool-free one-shot) for facts to
 //! add and questions to ask. Nothing is written to the vault until the user
@@ -42,7 +42,7 @@ const SOURCE_IDS: &[&str] = &[
     "codex-instructions",
     "gemini-instructions",
     "account",
-    "hollow-memory",
+    "burrow-memory",
     "conversations",
 ];
 
@@ -56,7 +56,7 @@ const INSTRUCTIONS_CAP: usize = 8_000;
 const MEMORY_FILE_CAP: usize = 1_200;
 const MEMORY_TOTAL_CAP: usize = 24_000;
 const MEMORY_FILES_MAX: usize = 60;
-const HOLLOW_MEMORY_CAP: usize = 6_000;
+const BURROW_MEMORY_CAP: usize = 6_000;
 const ASKS_MAX: usize = 60;
 const ASK_CAP: usize = 280;
 const ASKS_TOTAL_CAP: usize = 10_000;
@@ -457,13 +457,13 @@ fn gather(vault: &Path, home: &Path) -> Gathered {
     let mut text = String::new();
     let mut n = 0;
     for line in &lines {
-        if text.len() + line.len() > HOLLOW_MEMORY_CAP {
+        if text.len() + line.len() > BURROW_MEMORY_CAP {
             break;
         }
         text.push_str(line);
         n += 1;
     }
-    g.push("hollow-memory", "Hollow memories", n, text);
+    g.push("burrow-memory", "Burrow memories", n, text);
 
     let asks = session_store::recent_asks(vault, ASKS_MAX).unwrap_or_default();
     let mut text = String::new();
@@ -726,7 +726,7 @@ Rules:\n\
 - file is one of: Identity.md (name, role, company, current focus, timezone, team, tools they live in), Communication.md (tone, length, formatting, things to always or never do in replies), Anti-patterns.md (agent behaviors that annoyed them), Guardrails.md (hard rules that always apply), Decisions.md (settled decisions not to re-litigate).\n\
 - label: use Name, Role or Company for those Identity facts, and Preferred tone, Length or Formatting for those Communication facts; otherwise null.\n\
 - section: an existing heading in that file to put it under (for example \"What I'm working on\", \"Context that always helps\", \"Always\", \"Never\"), or null for the file's main list.\n\
-- source: one of claude-instructions, claude-memory, codex-instructions, gemini-instructions, account, hollow-memory, conversations.\n\
+- source: one of claude-instructions, claude-memory, codex-instructions, gemini-instructions, account, burrow-memory, conversations.\n\
 - At most 15 facts, most useful first.\n\
 - At most 4 questions, most valuable first, only about gaps the sources don't answer (for example their role, current focus, timezone or working hours, preferred reply length, tone). Each is answerable in one line and has a short label (how the answer will be filed, like \"Timezone\"), the file it belongs in, an optional section, and why (under 100 characters: what knowing it improves).\n\n\
 Output ONLY one JSON object, no prose: {\"facts\":[{\"file\":\"\",\"label\":null,\"section\":null,\"text\":\"\",\"source\":\"\"}],\"questions\":[{\"file\":\"\",\"label\":\"\",\"section\":null,\"question\":\"\",\"why\":\"\"}]}\n\n",
@@ -973,7 +973,7 @@ pub async fn scan_as(
     asked: crate::self_hosted_jobs::Asked,
 ) -> Result<ProfileBuilderView, String> {
     if SCANNING.swap(true, Ordering::SeqCst) {
-        return Err("Hollow is already reading what your agents know.".into());
+        return Err("Burrow is already reading what your agents know.".into());
     }
     let _flag = ScanFlag;
     let home = dirs::home_dir().ok_or_else(|| "Couldn't find your home folder.".to_string())?;
@@ -1525,11 +1525,11 @@ mod tests {
             IDENTITY,
             None,
             Some("What I'm working on"),
-            "Hollow, a desktop agent workspace",
+            "Burrow, a desktop agent workspace",
         );
         assert!(
             out.contains(
-                "## What I'm working on\n\n- Hollow, a desktop agent workspace\n\n## Context"
+                "## What I'm working on\n\n- Burrow, a desktop agent workspace\n\n## Context"
             ),
             "{out}"
         );

@@ -4,7 +4,7 @@
  * affects, when a change takes effect and how it saves, from the registry
  * (src/settingsSections.ts `scope`). Background work compares the four kinds of
  * background work (the explainer L2 wrote); Accounts and Connectors tell an
- * agent's sign-in, its connectors and Hollow's own sync apart, with a route
+ * agent's sign-in, its connectors and Burrow's own sync apart, with a route
  * to each. Clicks only, against the demo mock.
  */
 import { expect, test, type Page } from './fixtures/test';

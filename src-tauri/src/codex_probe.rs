@@ -1,6 +1,6 @@
 //! Codex helper compatibility probe (agent effectiveness F9, wave 4 · V1).
 //!
-//! Hollow's tool-free Codex helpers (`codex_transform.rs`) rest on two pieces
+//! Burrow's tool-free Codex helpers (`codex_transform.rs`) rest on two pieces
 //! of evidence per CLI version, both ignored tests against a loopback
 //! Responses fixture with an empty `CODEX_HOME` (no provider, no account):
 //! `installed_codex_advertises_zero_tools_to_local_responses_fixture` checks
@@ -19,7 +19,7 @@
 //! same answer drives the transform's guard and what Settings, Models
 //! and a helper's usage row say, so a helper on an unverified CLI
 //! stops with a sentence that names the version, the verified ones and the
-//! fallback (nothing runs; Hollow never switches agents by itself).
+//! fallback (nothing runs; Burrow never switches agents by itself).
 use crate::process_group;
 use serde::Serialize;
 use std::collections::HashMap;
@@ -59,7 +59,7 @@ pub struct CodexHelperStatus {
     pub status: String,
     /// What `codex --version` printed (its first line), when it ran.
     pub version: Option<String>,
-    /// The versions Hollow verified ([`VERIFIED`]).
+    /// The versions Burrow verified ([`VERIFIED`]).
     pub verified_versions: Vec<String>,
     /// `probed` (the CLI was asked) or `cached` (the same binary's earlier
     /// answer); absent when nothing was read.
@@ -88,12 +88,12 @@ impl CodexHelperStatus {
         let version = version.trim().to_string();
         if VERIFIED.contains(&version.as_str()) {
             let message = format!(
-                "Codex helpers run tool-free on {version}, a version Hollow verified with its local check."
+                "Codex helpers run tool-free on {version}, a version Burrow verified with its local check."
             );
             Self::new("verified", Some(version), Some(served), message)
         } else {
             let message = format!(
-                "Codex helpers don't run on {version}: Hollow hasn't verified its tool-free mode on this version (verified: {}). Nothing ran, and Hollow doesn't switch agents by itself: choose Claude Code as the default agent for helpers, or install a verified Codex.",
+                "Codex helpers don't run on {version}: Burrow hasn't verified its tool-free mode on this version (verified: {}). Nothing ran, and Burrow doesn't switch agents by itself: choose Claude Code as the default agent for helpers, or install a verified Codex.",
                 verified_list()
             );
             Self::new("unverified", Some(version), Some(served), message)
@@ -115,7 +115,7 @@ impl CodexHelperStatus {
             None,
             None,
             format!(
-                "Hollow couldn't read the Codex version ({}), so Codex helpers don't run. Nothing ran.",
+                "Burrow couldn't read the Codex version ({}), so Codex helpers don't run. Nothing ran.",
                 crate::claude_runner::truncate(reason, 160)
             ),
         )

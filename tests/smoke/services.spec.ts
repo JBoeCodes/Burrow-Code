@@ -4,12 +4,12 @@ import { choose, chooseNew, openChanges } from './choose';
 // Services that outlive a turn (build programme PR B6): the Changes tab lists
 // the worktree's services. The mock (src/mockBuild.ts) stands in for the broker.
 
-const TREE = '/Users/fixture/Hollow/Worktrees/hollow/dev-server';
+const TREE = '/Users/fixture/Burrow/Worktrees/burrow/dev-server';
 
 test('the Changes tab lists services with Open, Log and Stop', async ({ page }) => {
   await page.goto('/?mock=1');
   await page.evaluate(tree => localStorage.setItem('mockServices', JSON.stringify([
-    { scope: tree, name: 'web', command: 'npm run dev -- --port 5173', cwd: tree, port: 5173, kind: 'dev-server', status: 'running', exitCode: null, pid: 4242, startedAt: '2026-09-27T05:00:00Z', log: '/Users/fixture/Library/Logs/Hollow/services/x/web.log' },
+    { scope: tree, name: 'web', command: 'npm run dev -- --port 5173', cwd: tree, port: 5173, kind: 'dev-server', status: 'running', exitCode: null, pid: 4242, startedAt: '2026-09-27T05:00:00Z', log: '/Users/fixture/Library/Logs/Burrow/services/x/web.log' },
     { scope: tree, name: 'once', command: 'npm run build', cwd: tree, port: null, kind: 'other', status: 'exited', exitCode: 1, pid: 4243, startedAt: '2026-09-27T05:00:00Z', log: '/x/once.log' },
     { scope: '/elsewhere', name: 'other', command: 'x', cwd: '/elsewhere', port: null, kind: 'other', status: 'running', exitCode: null, pid: 1, startedAt: '', log: '' },
   ])), TREE);
@@ -18,11 +18,11 @@ test('the Changes tab lists services with Open, Log and Stop', async ({ page }) 
   await page.getByRole('textbox', { name: 'Project name' }).fill('Dev server');
   await page.locator('.project-create-options > summary').click();
   await page.getByRole('radio', { name: 'Repository worktree' }).click();
-  await choose(page.getByRole('combobox', { name: 'Repository' }), '/Users/fixture/Projects/hollow');
+  await choose(page.getByRole('combobox', { name: 'Repository' }), '/Users/fixture/Projects/burrow');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await expect(page.locator('.work-branch')).toHaveText('hollow/dev-server');
+  await expect(page.locator('.work-branch')).toHaveText('burrow/dev-server');
   // Changes in the Preview pane, from the top bar's branch (COO rebuild L4).
-  await openChanges(page, 'hollow/dev-server');
+  await openChanges(page, 'burrow/dev-server');
 
   const services = page.locator('.bc-services');
   await expect(services.locator('.bc-service')).toHaveCount(2);

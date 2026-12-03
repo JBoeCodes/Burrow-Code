@@ -17,14 +17,14 @@ describe('worktree removal refusals', () => {
 
 describe('repository identity (audit H05)', () => {
   it('tells two copies of a repository apart', () => {
-    expect(repoDetail({ name: 'hollow', path: '/p/hollow', parent: '', branch: 'main', worktree: false, remote: 'github.com/o/hollow' }))
-      .toBe('Projects folder · on main · github.com/o/hollow');
-    expect(repoDetail({ name: 'hollow', path: '/p/work/hollow', parent: 'work', branch: 'feature/x', worktree: true, remote: null }))
+    expect(repoDetail({ name: 'burrow', path: '/p/burrow', parent: '', branch: 'main', worktree: false, remote: 'github.com/o/burrow' }))
+      .toBe('Projects folder · on main · github.com/o/burrow');
+    expect(repoDetail({ name: 'burrow', path: '/p/work/burrow', parent: 'work', branch: 'feature/x', worktree: true, remote: null }))
       .toBe('in work · on feature/x · linked worktree');
     expect(repoDetail({ name: 'x', path: '/p/x', parent: '', branch: null })).toBe('Projects folder · detached HEAD');
   });
   it('locates a chosen folder outside discovery by its containing path', () => {
-    expect(repoDetail({ name: 'hollow', path: '/Users/me/Code/hollow' })).toBe('~/Code');
+    expect(repoDetail({ name: 'burrow', path: '/Users/me/Code/burrow' })).toBe('~/Code');
   });
 });
 

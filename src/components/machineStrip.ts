@@ -10,7 +10,7 @@ import type { MachineRef, PeerMachine, PeerMachinesView, PeerSessionRow, PeerSta
 import { visibleRows, type PeerRowsHeld } from '../store/peerMerge';
 
 /** The status dot: this Mac (accent), answering (green), opening a tunnel
- *  (pulsing), not answering (hollow ring), needs the person (amber). */
+ *  (pulsing), not answering (burrow ring), needs the person (amber). */
 export type StripDot = 'this-mac' | 'online' | 'connecting' | 'offline' | 'attention';
 /** What a click on the row does: nothing (this Mac), its popover, or Pair a Mac. */
 export type StripClick = 'none' | 'popover' | 'pair';
@@ -159,7 +159,7 @@ export function popoverInfo(m: PeerMachine, now: number, error: string | null): 
     case 'connecting':
       return { heading: m.name, status: `Connecting to ${m.name}…`, detail, stale: true, retry: false, cancel: true };
     case 'update-needed':
-      return { heading: m.name, status: m.lastVersion ? `Needs an update. ${m.name} runs Hollow ${m.lastVersion}.` : 'Needs an update: this Mac and it speak different versions of the link.', detail, stale: true, retry: true };
+      return { heading: m.name, status: m.lastVersion ? `Needs an update. ${m.name} runs Burrow ${m.lastVersion}.` : 'Needs an update: this Mac and it speak different versions of the link.', detail, stale: true, retry: true };
     case 'pairing-needed':
       return { heading: m.name, status: `${m.name} needs pairing again.`, detail, stale: true, retry: false };
     default:

@@ -47,8 +47,8 @@ describe('known-bad versions (repo ideas 2026-10-27 #9)', () => {
   it('flags an installed version and warns before a listed update, with each reason', () => {
     const listed = row({ knownBad: 'Its exec mode ignores --output-schema.', latestKnownBad: 'It hangs on a closed stdin.' });
     expect(knownBadLines(listed)).toEqual([
-      'Codex 0.153.4 is known to break Hollow: Its exec mode ignores --output-schema.',
-      "0.162.1 is known to break Hollow: It hangs on a closed stdin. Automatic won't install it; Update asks first.",
+      'Codex 0.153.4 is known to break Burrow: Its exec mode ignores --output-schema.',
+      "0.162.1 is known to break Burrow: It hangs on a closed stdin. Automatic won't install it; Update asks first.",
     ]);
   });
 });

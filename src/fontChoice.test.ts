@@ -12,7 +12,7 @@ describe('font choice', () => {
     expect(fontStack('ui', 'serif')).toContain('Georgia');
     expect(fontStack('code', 'menlo')).toContain('Menlo');
   });
-  it('a typed family keeps Hollow’s default stack as its fallback', () => {
+  it('a typed family keeps Burrow’s default stack as its fallback', () => {
     expect(fontStack('code', `${CUSTOM_PREFIX}Fira Code`)).toBe(`'Fira Code', ${DEFAULT_STACK.code}`);
   });
   it('refuses anything that could break out of a font-family value', () => {

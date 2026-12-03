@@ -20,7 +20,7 @@ describe('normalizeAddress', () => {
   });
   it('searches for anything else', () => {
     expect(normalizeAddress('tauri multiwebview')).toBe('https://www.google.com/search?q=tauri%20multiwebview');
-    expect(normalizeAddress('hollow')).toBe('https://www.google.com/search?q=hollow');
+    expect(normalizeAddress('burrow')).toBe('https://www.google.com/search?q=burrow');
   });
   it('refuses empty input and other schemes', () => {
     expect(normalizeAddress('   ')).toBeNull();

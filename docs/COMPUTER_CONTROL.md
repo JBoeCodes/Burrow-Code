@@ -1,7 +1,7 @@
 # Computer control: how agents see and act on a desktop
 
 Computer control lets an agent in a chat look at a screen and click and type, through one
-Hollow-owned path. The design and the reasons are in the build workspace's
+Burrow-owned path. The design and the reasons are in the build workspace's
 `outputs/cua-computer-use-design-2026-11-15.md`; this file is what the app does now. The
 build narrative is in [BUILD_LOG.md](BUILD_LOG.md) (rows CU1 to CU9); the agent-facing
 details (every rule, with its test) are in [reference/agent-tools.md](reference/agent-tools.md)
@@ -14,11 +14,11 @@ under "Computer control (Cua)".
 | Basic verbs | `src-tauri/src/computer_mcp.rs` | `open_url`, `open_app`, `list_apps`, `search_bookmarks`, `browser_current_tab`, `browser_list_tabs`, `quit_app`. Always there when Computer control is on. Tier 2 verbs ask first outside Bypass. |
 | Broker | `computer_broker.rs` | The one place a see-and-act call reaches the engine (Cua Driver, MIT, pinned by version and SHA-256 in `computer-engine.json`). Decides the cards, enforces the bounds, writes the audit row. |
 | This Mac's policy | `computer_thismac.rs` | Which app a call names, the default deny list, the bounded manifest. |
-| Shell path | `computer_cli.rs` | `hollow computer tools` and `hollow computer call <tool> '<json>'`: the same code and the same broker, for an agent without an MCP flag. |
-| Settings | `src/settings/ComputerControlSheet.tsx`, `computer_commands.rs`, `computer_doctor.rs` | Settings, Connectors, Built into Hollow, Computer control, **Set up**: the switches, the apps agents can't use on This Mac, Stop all, and the Doctor's checks with a copyable fix each. |
+| Shell path | `computer_cli.rs` | `burrow computer tools` and `burrow computer call <tool> '<json>'`: the same code and the same broker, for an agent without an MCP flag. |
+| Settings | `src/settings/ComputerControlSheet.tsx`, `computer_commands.rs`, `computer_doctor.rs` | Settings, Connectors, Built into Burrow, Computer control, **Set up**: the switches, the apps agents can't use on This Mac, Stop all, and the Doctor's checks with a copyable fix each. |
 | In the chat | `computer_activity.rs`, `ComputerChip.tsx`, `ComputerCard.tsx` | A Desktop chip in the composer and a Computer section in the side panel, once the chat has used the desktop: the latest frame, the recent actions with their tier, Pause, Take over, Hand back and Stop. The tray menu has **Stop all computer control**. |
 
-Nothing is served until a person puts `computer-engine.json` in Hollow's support folder: no
+Nothing is served until a person puts `computer-engine.json` in Burrow's support folder: no
 engine ships, and a bad pin serves nothing.
 
 ## What an agent can do, by tier
@@ -51,9 +51,9 @@ the real boundary; the guard is the second line.
 Off until the person turns it on (Settings sheet). A call names exactly one app by bundle id
 (or a name); the Driver is started per run with a manifest naming only the apps that run has
 been allowed. A default deny list (terminals, System Settings, Keychain Access, password
-managers, Cua Driver, Hollow itself) is refused in every mode, with no card, until the person
+managers, Cua Driver, Burrow itself) is refused in every mode, with no card, until the person
 allows an app in the same sheet. The Driver app is installed by the person, who grants it
-Accessibility and Screen Recording (to the Driver, not to Hollow).
+Accessibility and Screen Recording (to the Driver, not to Burrow).
 
 ## Stopping it
 
@@ -86,5 +86,5 @@ run. Typed text and screenshots are never stored.
   Driver is installed and CU0 reads its schema. The chat chip and card were driven only against a
   mock desktop.
 - Whether Grok's and Antigravity's sandboxes can reach the broker's socket is unverified (it
-  takes a paid test turn); until it is, Hollow attaches nothing to those agents and the model
+  takes a paid test turn); until it is, Burrow attaches nothing to those agents and the model
   picker says "Can't use the desktop in this chat".

@@ -59,7 +59,7 @@ test('the newest automation without evidence never borrows an older run record',
   await page.goto('/?mock=1');
   await recordHost(page, 'Automations');
   const review = page.locator('.workflow-review');
-  await expect(review.locator(':scope > .workflow-outcome')).toContainText('Hollow has no record of this run');
+  await expect(review.locator(':scope > .workflow-outcome')).toContainText('Burrow has no record of this run');
   await expect(review.locator(':scope > .run-record')).toHaveCount(0);
   await expect(review.locator('.workflow-history-row .execution-receipt')).toHaveCount(1);
 });
@@ -163,7 +163,7 @@ for (const host of ['Chat', 'Automations']) {
     await expect(record.getByRole('heading', { name: 'What happened' })).toBeVisible();
     await expect(record.locator('.workflow-outcome')).toContainText('1 vault file');
     const labels = await record.locator('.workflow-outcome dt').allTextContents();
-    expect(labels.filter(label => label !== 'Cost')).toEqual(['Changed', 'Checks', 'Outside its files', 'Not visible to Hollow']);
+    expect(labels.filter(label => label !== 'Cost')).toEqual(['Changed', 'Checks', 'Outside its files', 'Not visible to Burrow']);
     const disclosure = record.locator('.execution-receipt');
     if (await disclosure.getAttribute('open') === null) await disclosure.locator(':scope > summary').click();
     await expect(record.locator('pre').filter({ hasText: 'The shared fixture failed its check.' }).first()).toBeVisible();

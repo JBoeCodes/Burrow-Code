@@ -87,12 +87,12 @@ pub enum UpdatePhase {
     Ready {
         release: UpdateRelease,
     },
-    /// The installer was started; Hollow quits in a moment.
+    /// The installer was started; Burrow quits in a moment.
     Installing {
         release: UpdateRelease,
     },
     /// Go back (row U6) started the installer to put `version` back;
-    /// Hollow quits in a moment. Like `installing`, nothing else starts.
+    /// Burrow quits in a moment. Like `installing`, nothing else starts.
     GoingBack {
         version: String,
     },
@@ -116,12 +116,12 @@ pub struct UpdateState {
     pub configured: bool,
     /// A token is stored in the Keychain.
     pub connected: bool,
-    /// A Connect Hollow link brought a different token than the stored one:
+    /// A Connect Burrow link brought a different token than the stored one:
     /// it waits (in memory only) for the person's `update_confirm_connect`
     /// or `update_discard_connect`.
     pub pending_connect: bool,
     /// "Update when chats finish" is waiting (in memory only: gone if
-    /// Hollow quits).
+    /// Burrow quits).
     pub waiting: bool,
     /// Row U6: "Go back when chats finish" is waiting (in memory only).
     /// `update_cancel_wait` cancels it too.

@@ -98,14 +98,14 @@ fn read_bounded(root: &Path, rel: &str) -> Result<Option<String>, String> {
     // links to another workspace's must never be read or written as this one.
     match std::fs::symlink_metadata(root.join(rel)) {
         Ok(meta) if meta.file_type().is_symlink() => {
-            return Err("PROJECT.md is a symbolic link; Hollow edits only the file itself".into())
+            return Err("PROJECT.md is a symbolic link; Burrow edits only the file itself".into())
         }
         _ => {}
     }
     let full = vault::safe_join(root, rel)?;
     match std::fs::symlink_metadata(&full) {
         Ok(meta) if meta.file_type().is_symlink() => {
-            return Err("PROJECT.md is a symbolic link; Hollow edits only the file itself".into())
+            return Err("PROJECT.md is a symbolic link; Burrow edits only the file itself".into())
         }
         Ok(meta) if !meta.is_file() => return Err("PROJECT.md is not a file".into()),
         Ok(_) => {}
@@ -335,7 +335,7 @@ pub(crate) fn link_tracked(
 ) -> Result<(), String> {
     crate::workspaces::folder(root, workspace_id)?;
     if !root.join(format!("workspaces/{workspace_id}")).is_dir() {
-        return Err("That workspace doesn't exist any more; Hollow won't recreate it.".into());
+        return Err("That workspace doesn't exist any more; Burrow won't recreate it.".into());
     }
     let rel = rel(workspace_id);
     let guard = vault::lock_mutate();
@@ -370,7 +370,7 @@ pub(crate) fn link_tracked(
     };
     match vault::write_note_expecting_locked(&guard, root, &rel, &next, expected)? {
         CasOutcome::Written(_) => Ok(()),
-        CasOutcome::Conflict(_) => Err("PROJECT.md changed while Hollow was linking it; run Track in the tracker again to finish (it won't make a second project).".into()),
+        CasOutcome::Conflict(_) => Err("PROJECT.md changed while Burrow was linking it; run Track in the tracker again to finish (it won't make a second project).".into()),
     }
 }
 
@@ -400,7 +400,7 @@ mod tests {
         std::fs::create_dir_all(dir.path().join("workspaces/ws-1")).unwrap();
         std::fs::write(
             dir.path().join("workspaces/ws-1/WORKSPACE.md"),
-            "---\nhollow_workspace: 1\ntitle: \"Benefits Assistant\"\n---\n\n# Benefits Assistant\n",
+            "---\nburrow_workspace: 1\ntitle: \"Benefits Assistant\"\n---\n\n# Benefits Assistant\n",
         )
         .unwrap();
         dir

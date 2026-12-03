@@ -9,8 +9,8 @@ async function seed(page: Page) {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('menusSeeded')) return;
     sessionStorage.setItem('menusSeeded', '1');
-    localStorage.removeItem('hollow.workspace');
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(['alpha-1']));
+    localStorage.removeItem('burrow.workspace');
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(['alpha-1']));
   });
   await page.addInitScript(([ws, sessions]) => {
     if (sessionStorage.getItem('menusData')) return;

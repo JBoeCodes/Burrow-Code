@@ -1,6 +1,6 @@
-//! Settings, Files & storage, Hollow folder: Move Hollow home
+//! Settings, Files & storage, Burrow folder: Move Burrow home
 //! (`move_home.rs`). The dry run and status read only; start and rollback
-//! stage the work for a detached helper and then quit Hollow 1.5 s later,
+//! stage the work for a detached helper and then quit Burrow 1.5 s later,
 //! the same exit path as an install (`lifecycle::expect_exit`, then exit),
 //! so the reply reaches the window first.
 
@@ -10,12 +10,12 @@ use tauri::{AppHandle, State};
 
 fn roots(state: &AppState) -> Result<Roots, String> {
     if state.config_path.as_os_str().is_empty() {
-        return Err("Hollow has no config file yet, so there is nothing to move.".into());
+        return Err("Burrow has no config file yet, so there is nothing to move.".into());
     }
     Roots::from_config(&state.config_path)
 }
 
-/// Quit Hollow in 1.5 s, approved: the helper waits for this process.
+/// Quit Burrow in 1.5 s, approved: the helper waits for this process.
 pub(crate) fn quit_soon(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
         tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
@@ -24,7 +24,7 @@ pub(crate) fn quit_soon(app: AppHandle) {
     });
 }
 
-/// The dry run: what moving Hollow home would do now. Changes nothing.
+/// The dry run: what moving Burrow home would do now. Changes nothing.
 #[tauri::command]
 pub async fn move_home_plan(
     options: Option<Options>,
@@ -37,7 +37,7 @@ pub async fn move_home_plan(
         .map_err(|e| e.to_string())?
 }
 
-/// Stage the move confirmed as `hash`, start the helper and quit Hollow.
+/// Stage the move confirmed as `hash`, start the helper and quit Burrow.
 #[tauri::command]
 pub async fn move_home_start(
     hash: String,
@@ -66,8 +66,8 @@ pub async fn move_home_status(state: State<'_, AppState>) -> Result<Status, Stri
         .map_err(|e| e.to_string())
 }
 
-/// Stage a rollback of the last move (or `backup_dir`) and quit Hollow; the
-/// helper undoes it and opens Hollow again.
+/// Stage a rollback of the last move (or `backup_dir`) and quit Burrow; the
+/// helper undoes it and opens Burrow again.
 #[tauri::command]
 pub async fn move_home_rollback(
     backup_dir: Option<String>,

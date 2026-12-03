@@ -104,10 +104,10 @@ function fixtureRepo() {
   runs.push({ commit: e1, fingerprint: fp(e1), start: tick(), end: null, exitCode: null });
 
   const common = join(repo, '.git');
-  mkdirSync(join(common, 'hollow-gate-records', 'start'), { recursive: true });
-  mkdirSync(join(common, 'hollow-gate-runs', 'logs'), { recursive: true });
-  for (const r of records) writeFileSync(join(common, 'hollow-gate-records', `${r.sourceFingerprint}.json`), JSON.stringify(r));
-  runs.forEach((r, i) => writeFileSync(join(common, 'hollow-gate-runs', `${r.start.replace(/[:.]/g, '-')}-${String(i).padStart(8, '0')}.json`), JSON.stringify(r)));
+  mkdirSync(join(common, 'burrow-gate-records', 'start'), { recursive: true });
+  mkdirSync(join(common, 'burrow-gate-runs', 'logs'), { recursive: true });
+  for (const r of records) writeFileSync(join(common, 'burrow-gate-records', `${r.sourceFingerprint}.json`), JSON.stringify(r));
+  runs.forEach((r, i) => writeFileSync(join(common, 'burrow-gate-runs', `${r.start.replace(/[:.]/g, '-')}-${String(i).padStart(8, '0')}.json`), JSON.stringify(r)));
   return { repo, until: tick(), shas: { a1, a2, b1, c1, c2, d1, d3, e1 } };
 }
 
@@ -178,7 +178,7 @@ test('every regenerate-and-commit drift test in src-tauri counts as a stale fixt
       if (e.isDirectory()) walk(join(dir, e.name));
       else if (e.name.endsWith('.rs')) {
         const text = readFileSync(join(dir, e.name), 'utf8');
-        if (!/HOLLOW_REGENERATE_/.test(text)) continue;
+        if (!/BURROW_REGENERATE_/.test(text)) continue;
         for (const m of text.matchAll(/fn (\w+_(?:is|are)_current|the_doc_holds_the_contract_table)\(\)/g)) names.push(`some::tests::${m[1]}`);
         if (e.name === 'ts_bindings.rs') for (const m of text.matchAll(/#\[test\]\s*fn (fixture_\w+)\(\)/g)) names.push(`ts_bindings::${m[1]}`);
       }

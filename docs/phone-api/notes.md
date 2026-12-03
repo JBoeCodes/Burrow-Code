@@ -6,8 +6,8 @@ a new Markdown file under `notes/` in the vault. The same file lives in both rep
 once. v1 and v1.1 are unchanged.
 
 The route needs the bearer token and passes the same Host and Tailscale checks as v1 (Who may call, and Deviations 2
-in [../PHONE_CHAT_API.md](../PHONE_CHAT_API.md)). A Hollow without this route answers 404 `not_found`; the app then
-shows "Update Hollow on your Mac to use this". **It only ever creates a file:** nothing here edits, appends to,
+in [../PHONE_CHAT_API.md](../PHONE_CHAT_API.md)). A Burrow without this route answers 404 `not_found`; the app then
+shows "Update Burrow on your Mac to use this". **It only ever creates a file:** nothing here edits, appends to,
 renames or deletes a note, and an existing file is never overwritten.
 
 ## `POST /v1/notes`
@@ -23,7 +23,7 @@ Request (fixture `notes/create-request.json`; an unknown field is a 400):
 ```
 
 - `idempotencyKey` (required): 8 to 64 letters, digits, `-`, `_` and `.` (spaces around it are ignored), made by the
-  app when the person starts the note and kept for every retry of it. Hollow scopes it to the iPhone (`<deviceId>.<key>`), so two phones never share a
+  app when the person starts the note and kept for every retry of it. Burrow scopes it to the iPhone (`<deviceId>.<key>`), so two phones never share a
   key. 400 `bad_request` otherwise.
 - `text` (required): what to keep, at most 48 KiB of UTF-8 after trimming, and not empty. It may hold line breaks and
   tabs; any other control character is a 400.
@@ -52,7 +52,7 @@ would load as instructions when it reads that folder (`Claude`, `Claude.local`, 
 ```
 
 - `note.path`: the vault-relative path of the file, always under `notes/`.
-- `note.created`: when Hollow made it (the front matter's `created`), RFC 3339.
+- `note.created`: when Burrow made it (the front matter's `created`), RFC 3339.
 - `disposition`: `applied` for a new file, `duplicate` when the same key had already made one (a retry after an answer
   was lost): the answer names that file and nothing is written. A repeat is found while the file still has its name
   (`<name>.md` or `<name> 2..50.md` under `notes/`) and its `companion-op` line; one the person renamed or moved on
@@ -70,19 +70,19 @@ Errors, all in the v1 error shape (`{"error": {"code": ..., "message": ...}}`):
   taken, a read-only folder): the message says why and nothing was written, so the app keeps the words.
 - 401 without a valid bearer token.
 - 413 `too_large`: a body over 256 KiB, the limit every v1 route has.
-- 409 `busy`: Hollow is in the middle of an automated run or a write, so the file waits. The app says so and the
+- 409 `busy`: Burrow is in the middle of an automated run or a write, so the file waits. The app says so and the
   person tries again (the same key is safe).
-- Nothing else: no 404 other than an older Hollow's. A note that was written is never answered with a 500: if
+- Nothing else: no 404 other than an older Burrow's. A note that was written is never answered with a 500: if
   something fails after the file landed, the retry answers `duplicate`.
 
-An iPhone may make at most 200 new notes in 24 hours (counted in memory by the phone API, so a restart of Hollow starts
+An iPhone may make at most 200 new notes in 24 hours (counted in memory by the phone API, so a restart of Burrow starts
 the count again); a repeat that only finds its earlier file does not count.
 
 ## For the app
 
 - Send the key made when the note was started, again on every retry of the same words; a changed `text` or `title`
-  is a different note and gets a key of its own (under the old key Hollow would answer the first note again, or
+  is a different note and gets a key of its own (under the old key Burrow would answer the first note again, or
   make a second file).
-- Keep the unanswered note, with its key, until Hollow answers (a timeout, a dropped connection or a killed app may
+- Keep the unanswered note, with its key, until Burrow answers (a timeout, a dropped connection or a killed app may
   have left a note on the Mac). `duplicate` is as good as `applied`.
 - The app shows `note.path` ("Saved to notes/Vendor invoice question.md"); it does not open the file.

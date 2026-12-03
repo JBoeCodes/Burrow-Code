@@ -1,6 +1,6 @@
 /**
  * Service health by capability (audit H04). The same service name can mean
- * two independent things: Hollow's own task/project sync (the tracker) or
+ * two independent things: Burrow's own task/project sync (the tracker) or
  * recordings sign-in (Plaud), and an agent-facing MCP connector. Both can be
  * true, false or broken independently, so the summary shows them side by side
  * and never lets one imply the other. Pure, unit-tested.
@@ -15,8 +15,8 @@ export type HealthState = 'ok' | 'attention' | 'unverified' | 'off';
 export type Capability = { state: HealthState; text: string };
 export type ServiceRow = {
   service: string;
-  /** What Hollow itself does with the service, or null when it does nothing. */
-  hollow: (Capability & { label: string }) | null;
+  /** What Burrow itself does with the service, or null when it does nothing. */
+  burrow: (Capability & { label: string }) | null;
   /** Whether agents can use it, through which connectors. */
   agents: Capability & { connectors: string[] };
 };
@@ -25,11 +25,11 @@ const SERVICES: { name: string; match: RegExp }[] = [
   { name: 'Plaud', match: /plaud/i },
 ];
 
-/** Hollow's own task tracker sync (A14), named for the chosen provider. */
+/** Burrow's own task tracker sync (A14), named for the chosen provider. */
 function trackerSync(t: TrackerStatus | null | undefined): Capability & { label: string } {
   const label = 'Task & project sync';
   if (!t) return { label, state: 'off', text: 'Status unavailable.' };
-  if (t.state === 'off') return { label, state: 'off', text: 'Not set up. Hollow keeps tasks locally.' };
+  if (t.state === 'off') return { label, state: 'off', text: 'Not set up. Burrow keeps tasks locally.' };
   const health = trackerHealth(t);
   if (health === 'ok') return { label, state: t.lastSync ? 'ok' : 'unverified', text: t.lastSync ? `Synced ${syncWhen(t.lastSync)}.` : 'Set up; no pass has finished yet.' };
   return { label, state: health === 'busy' ? 'unverified' : 'attention', text: trackerHeadline(t) };
@@ -37,7 +37,7 @@ function trackerSync(t: TrackerStatus | null | undefined): Capability & { label:
 
 function plaudSignIn(p: string | undefined): Capability & { label: string } {
   // The Plaud row's own name in Settings, Connectors (P1-20).
-  const label = 'Recordings in Hollow';
+  const label = 'Recordings in Burrow';
   if (p === 'ok') return { label, state: 'ok', text: 'Signed in.' };
   if (p === 'authenticating') return { label, state: 'attention', text: 'Signing in…' };
   if (p === 'needs-auth') return { label, state: 'attention', text: 'Needs sign-in.' };
@@ -49,7 +49,7 @@ function agentAccess(service: RegExp, connectors: ConnectorView[], statuses: Rec
   if (!mine.length) return { state: 'off', text: 'No agent connector. Agents can’t use it directly.', connectors: [] };
   const on = mine.filter(c => c.enabled && c.agents.length && (c.chat || c.automations));
   if (!on.length) return { state: 'off', text: 'Connector added but turned off for every agent.', connectors: mine.map(c => c.name) };
-  // A check Hollow couldn't run (`unchecked`) blocks nothing: it's unverified.
+  // A check Burrow couldn't run (`unchecked`) blocks nothing: it's unverified.
   const blocked = on.filter(c => statuses[c.id] && statuses[c.id].state !== 'connected' && statuses[c.id].state !== 'unchecked');
   const agents = [...new Set(on.flatMap(c => c.agents))].map(a => a === 'claude' ? 'Claude' : 'Codex').join(' and ');
   const where = [...new Set(on.flatMap(c => [c.chat && 'chats', c.automations && 'automations']).filter(Boolean))].join(' and ');
@@ -65,7 +65,7 @@ function agentAccess(service: RegExp, connectors: ConnectorView[], statuses: Rec
 export function serviceHealth(input: { plaud?: string; tracker?: TrackerStatus | null; connectors: ConnectorView[]; statuses: Record<string, ConnectorStatus> }): ServiceRow[] {
   const rows = SERVICES.map(s => ({
     service: s.name,
-    hollow: s.name === 'Plaud' ? plaudSignIn(input.plaud) : null,
+    burrow: s.name === 'Plaud' ? plaudSignIn(input.plaud) : null,
     agents: agentAccess(s.match, input.connectors, input.statuses),
   }));
   // The task tracker's row, once Settings has read it: named for the chosen
@@ -75,7 +75,7 @@ export function serviceHealth(input: { plaud?: string; tracker?: TrackerStatus |
     const id = t?.provider ?? null;
     rows.unshift({
       service: t?.displayName ?? 'Task tracker',
-      hollow: trackerSync(t),
+      burrow: trackerSync(t),
       agents: id ? agentAccess(new RegExp(id.replace(/[^a-z0-9]/gi, ''), 'i'), input.connectors, input.statuses) : { state: 'off', text: 'No tracker chosen.', connectors: [] },
     });
   }

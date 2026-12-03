@@ -8,7 +8,7 @@ describe('local-command keyboard policy (next-level P18)', () => {
     for (const c of LOCAL_COMMANDS) {
       const taken = app.get(c.chord);
       // Only the same command for that surface: the browser panel's Back on
-      // Hollow's own Back key (P1-47).
+      // Burrow's own Back key (P1-47).
       if (taken && c.sameAs === taken.id) expect(c.label.startsWith(taken.label), `${c.label} isn't ${taken.label}`).toBe(true);
       else expect(taken?.label, `${c.label} (${c.chord}) collides with ${taken?.label}`).toBeUndefined();
       // A macOS chord only for its macOS meaning (Save on ⌘S, Find on ⌘F).
@@ -27,7 +27,7 @@ describe('local-command keyboard policy (next-level P18)', () => {
     expect(browser).toEqual([
       ['Go to the address bar', 'CmdOrCtrl+L'], ['Back', 'CmdOrCtrl+['], ['Forward', 'CmdOrCtrl+]'], ['Reload', 'CmdOrCtrl+R'],
     ]);
-    // Recording Hollow's own Back on ⌘[ doesn't warn about the panel's Back.
+    // Recording Burrow's own Back on ⌘[ doesn't warn about the panel's Back.
     expect(localUsesOf('CmdOrCtrl+[').map(c => c.label)).toEqual(['Back']);
     expect(localUsesOf('CmdOrCtrl+[', 'go-back')).toEqual([]);
     expect(localUsesOf('CmdOrCtrl+[', 'search').map(c => c.label)).toEqual(['Back']);

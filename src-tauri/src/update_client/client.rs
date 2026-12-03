@@ -55,10 +55,10 @@ pub(crate) const EVERY: Duration = Duration::from_secs(30 * 60);
 pub(crate) const MAX_BACKOFF: Duration = Duration::from_secs(4 * 60 * 60);
 
 pub(crate) const NO_READY: &str = "No verified update is ready to install.";
-pub(crate) const INSTALLING: &str = "An update is installing; change this after Hollow reopens.";
-pub(crate) const DOWNGRADE_EXPIRED: &str = "The older build was offered for 24 hours after the channel switch; that time is over, so Hollow checked the channel again.";
+pub(crate) const INSTALLING: &str = "An update is installing; change this after Burrow reopens.";
+pub(crate) const DOWNGRADE_EXPIRED: &str = "The older build was offered for 24 hours after the channel switch; that time is over, so Burrow checked the channel again.";
 pub(crate) const NOT_AN_APP: &str =
-    "This Hollow isn't running from an installed Hollow.app, so it can't install updates.";
+    "This Burrow isn't running from an installed Burrow.app, so it can't install updates.";
 
 /// Where the window hears about changes.
 pub(crate) trait Sink: Send + Sync {
@@ -79,11 +79,11 @@ pub(crate) trait Work: Send + Sync {
 /// A started installer.
 pub(crate) trait Started: Send {
     /// Watch it briefly (about 500 ms): the words for a person if it already
-    /// exited, `None` while it runs (waiting for Hollow to quit).
+    /// exited, `None` while it runs (waiting for Burrow to quit).
     fn exited_early(&mut self) -> Option<String>;
     /// One look (`try_wait`): the words if it has exited.
     fn exited(&mut self) -> Option<String>;
-    /// Stop it: Hollow decided not to quit. It has moved nothing yet (it
+    /// Stop it: Burrow decided not to quit. It has moved nothing yet (it
     /// waits for the app to quit before its journal), and its lock is a dead
     /// holder's for the next run.
     fn stop(&mut self);
@@ -92,7 +92,7 @@ pub(crate) trait Started: Send {
 /// Starting the installer and quitting.
 pub(crate) trait Helper: Send + Sync {
     fn spawn(&self, exe: &Path, args: &[OsString], log: &Path) -> Result<Box<dyn Started>, String>;
-    /// Quit Hollow a moment from now, unless `last_look` (run just before
+    /// Quit Burrow a moment from now, unless `last_look` (run just before
     /// the quit) says no.
     fn quit(&self, last_look: Box<dyn FnOnce() -> bool + Send>);
 }
@@ -704,7 +704,7 @@ impl Client {
     /// again before the installer (which runs the bundle's own code, so it
     /// can't vouch for itself) is started: no symlink leaves it, it is not
     /// inside the installed app, `codesign --verify --deep --strict`, the
-    /// Developer ID team, bundle id `com.hollow.app` and the version.
+    /// Developer ID team, bundle id `com.burrow.app` and the version.
     pub(crate) fn verify_staged(&self, bundle: &Path, version: &str) -> Result<BundleInfo, String> {
         let team = self.d.config.team.clone()?;
         self.verify_bundle(bundle, Some(version), &team, "The downloaded update")
@@ -719,7 +719,7 @@ impl Client {
         team: &Team,
         what: &str,
     ) -> Result<BundleInfo, String> {
-        let refused = |why: String| format!("{what} didn't pass Hollow's checks: {why}.");
+        let refused = |why: String| format!("{what} didn't pass Burrow's checks: {why}.");
         // Resolved first, so a symlinked staging path can't hide an escape.
         let bundle = &bundle
             .canonicalize()
@@ -779,7 +779,7 @@ impl Client {
         Ok(true)
     }
 
-    /// A Connect Hollow link's token (shape already checked). Stored at
+    /// A Connect Burrow link's token (shape already checked). Stored at
     /// once when no token is stored; held for the person's confirmation
     /// when a different one is (a link can come from anywhere).
     pub(crate) fn connect_from_link(&self, token: String) -> Result<LinkConnect, String> {
@@ -884,7 +884,7 @@ impl Client {
             inner.shelved = None;
             inner.access_note = None;
             inner.note = Some(format!(
-                "Switched to {}. If its newest build is older than this one, Hollow offers it once.",
+                "Switched to {}. If its newest build is older than this one, Burrow offers it once.",
                 channel.label()
             ));
             // A waiting Local build stays; the channel is checked after it.
@@ -1070,7 +1070,7 @@ impl Client {
             .mode(0o700)
             .create(&dir)
             .map_err(|e| format!("Could not make the local build's folder: {e}"))?;
-        let bundle = dir.join("Hollow.app");
+        let bundle = dir.join("Burrow.app");
         RealFs
             .copy_bundle(Path::new(&offer.receipt.bundle), &bundle)
             .map_err(|why| {
@@ -1360,11 +1360,11 @@ impl Client {
             Some(what) => {
                 started.stop();
                 format!(
-                    "Hollow didn't restart: {what} started meanwhile. The update is still ready."
+                    "Burrow didn't restart: {what} started meanwhile. The update is still ready."
                 )
             }
             // One more look at the installer itself: quitting with no
-            // installer running would leave Hollow closed and not updated.
+            // installer running would leave Burrow closed and not updated.
             None => match started.exited() {
                 Some(why) => why,
                 None => {
@@ -1394,7 +1394,7 @@ impl Client {
 
     /// Record the start and spawn the installer from the staged bundle
     /// (already verified), then watch it briefly: one that dies at once
-    /// leaves Hollow running.
+    /// leaves Burrow running.
     fn start_installer(
         &self,
         staged: &Staged,
@@ -1410,7 +1410,7 @@ impl Client {
             .clone()
             .ok_or(NOT_AN_APP.to_string())?;
         let state_dir = self.d.paths.state_dir.clone().ok_or(
-            "Hollow can't find its installer folder, so it can't install updates.".to_string(),
+            "Burrow can't find its installer folder, so it can't install updates.".to_string(),
         )?;
         std::fs::create_dir_all(&state_dir).map_err(|e| e.to_string())?;
         let install_id = crate::update_install::run::new_install_id(self.d.clock.now_ms());
@@ -1515,7 +1515,7 @@ impl Client {
         self.emit();
         let me = self.clone();
         std::thread::Builder::new()
-            .name("hollow-update-wait".into())
+            .name("burrow-update-wait".into())
             .spawn(move || me.wait_loop_for(&ticket, action, interval, armed))
             .map_err(|e| {
                 self.cancel_wait();
@@ -1734,7 +1734,7 @@ fn placeholder() -> String {
     "A".repeat(43)
 }
 
-/// What a Connect Hollow link did.
+/// What a Connect Burrow link did.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum LinkConnect {
     /// No token was stored: this one is now.

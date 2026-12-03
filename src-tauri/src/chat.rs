@@ -42,17 +42,17 @@ const DISCOVER_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// Managed-runtime tools stripped from the embedded chat spawn (see the
 /// `disallowed_tools` note in the spawn). The managed `claude` build exposes
-/// these for its own host client; in Hollow's headless chat they have no
+/// these for its own host client; in Burrow's headless chat they have no
 /// channel, so the model calling one errors and the agent loop re-answers.
 /// `AskUserQuestion` stays off for good: since Paperclip PR 13 the agent asks
-/// through Hollow's own `hollow_questions` MCP (`ask_user_questions`), whose
+/// through Burrow's own `burrow_questions` MCP (`ask_user_questions`), whose
 /// completed tool event becomes a question card, and Antigravity through a
-/// fenced `hollow-questions` block.
+/// fenced `burrow-questions` block.
 const HOST_ONLY_TOOLS: &[&str] = &["SendUserFile", "AskUserQuestion"];
 
 /// Appended to quick and non-workspace chat prompts, after their brief:
 /// files the agent writes are listed under its reply, and the person opens
-/// one in Hollow's preview pane with a click (run 15 P1: it never opens by
+/// one in Burrow's preview pane with a click (run 15 P1: it never opens by
 /// itself). The visual-answer guidance itself is [`crate::visual_prompt`],
 /// which every chat gets (it replaced the HTML preference prompt that used to
 /// sit here, Canvas C3 wave 2 C4). An `.html` the agent wrote opens in Canvas
@@ -62,7 +62,7 @@ const PREVIEW_PANE_PROMPT: &str = "\
 # The preview pane
 
 Files you create or edit with Write/Edit are listed under your reply; the \
-person opens one in Hollow's preview pane with a click (it never opens by \
+person opens one in Burrow's preview pane with a click (it never opens by \
 itself): .html renders in the artifact sandbox (your scripts run; nothing \
 remote loads unless the person allows it for that file), .md renders \
 formatted, SVG/images display, CSV shows as a table and other text as \
@@ -75,7 +75,7 @@ before declaring it done.";
 
 /// Where meetings come from (P1-20): the agent half of the shared meetings
 /// wording, `PLAUD_FOR_AGENTS` and `CALENDAR_SOURCE` in src/meetingsCopy.ts
-/// (meetingsCopy.test.ts checks this line verbatim). Hollow's own Recordings
+/// (meetingsCopy.test.ts checks this line verbatim). Burrow's own Recordings
 /// sign-in isn't the agents' access, so the brief names only the connector.
 const MEETINGS_BRIEF: &str = "Plaud tools for agents come from the Plaud connector, with its own sign-in. Calendar comes from the source you connect in Settings → Connectors.";
 
@@ -87,9 +87,9 @@ fn downloads_folder() -> String {
 }
 
 /// Tell the embedded agent where the canonical vault and saved local files
-/// live and exactly which Hollow capabilities are attached to this session.
+/// live and exactly which Burrow capabilities are attached to this session.
 /// The same text in every mode (HB01): the computer line points at the
-/// turn's `<hollow-mode>` line. The workspace policy is not repeated here:
+/// turn's `<burrow-mode>` line. The workspace policy is not repeated here:
 /// every adapter already appends it (`agent::chat_policy`).
 fn environment_brief(vault: &std::path::Path, cwd: &std::path::Path, caps: AttachedCaps) -> String {
     // Setup-mode placeholder config has an empty vault path; fall back to the
@@ -108,10 +108,10 @@ fn environment_brief(vault: &std::path::Path, cwd: &std::path::Path, caps: Attac
     };
 
     let mut s = String::with_capacity(3000);
-    s.push_str("# Your environment (Hollow)\n\n");
+    s.push_str("# Your environment (Burrow)\n\n");
     s.push_str(
-        "You are the embedded agent inside Hollow, the user's work surface. \
-Hollow (Projects, Tasks, Library, Automations and workspaces) keeps local vault files; \
+        "You are the embedded agent inside Burrow, the user's work surface. \
+Burrow (Projects, Tasks, Library, Automations and workspaces) keeps local vault files; \
 tracked projects and tasks follow the configured tracker. Use local file tools directly. \
 You already know these locations; never search the \
 filesystem to find them. Needs you opens from the bell, then See all.\n\n",
@@ -134,23 +134,23 @@ workflows/, drafts/. ",
     if caps.tasks && caps.tasks_read_only {
         // A plan chat reads tasks through the tools but changes nothing.
         s.push_str(
-            "To see whether a task already exists, CHECK with list_tasks (hollow_tasks); this \
+            "To see whether a task already exists, CHECK with list_tasks (burrow_tasks); this \
 run can't create or change tasks, so describe the change you would make instead. For a \
-project, CHECK its workspace's PROJECT.md. Hollow keys tasks by their title→slug, so a \
+project, CHECK its workspace's PROJECT.md. Burrow keys tasks by their title→slug, so a \
 second file with the same title is a confusing duplicate (it lands as `name 2.md`).\n\n",
         );
     } else if caps.tasks {
-        // Paperclip PR 12: with hollow_tasks attached, tasks go through its
+        // Paperclip PR 12: with burrow_tasks attached, tasks go through its
         // tools (validated, conflict-checked, recorded in the run).
         s.push_str(
-            "Before creating a task, CHECK with list_tasks (hollow_tasks) whether it already \
-exists. For a project, edit its workspace's PROJECT.md. Hollow keys tasks by their title→slug, \
+            "Before creating a task, CHECK with list_tasks (burrow_tasks) whether it already \
+exists. For a project, edit its workspace's PROJECT.md. Burrow keys tasks by their title→slug, \
 so a second file with the same title is a confusing duplicate (it lands as `name 2.md`).\n\n",
         );
     } else {
         s.push_str(
             "Before creating a task or project, CHECK whether one already exists (search/glob \
-tasks/ or workspaces/*/PROJECT.md) and edit that file instead of writing a new one. Hollow \
+tasks/ or workspaces/*/PROJECT.md) and edit that file instead of writing a new one. Burrow \
 keys tasks by their title→slug, so a second file with the same title is a confusing duplicate \
 (it lands as `name 2.md`). When restructuring or moving status, update/relocate the \
 existing note — do not leave a near-identical twin behind.\n\n",
@@ -159,33 +159,33 @@ existing note — do not leave a near-identical twin behind.\n\n",
     s.push_str(
         "Linear is the source of truth for tracked projects and tasks, configured Engineering team only. \
 The tracker adapter owns sync. Never edit mirror identity or read-only fields or sync by hand. \
-Hollow no longer syncs with Notion; notion-official is an ordinary connector. The vault holds notes, recordings and Calendar. \
-Hollow is where the person reads: briefs, reports, decisions and requests appear here, even with a tracker copy.\n\n",
+Burrow no longer syncs with Notion; notion-official is an ordinary connector. The vault holds notes, recordings and Calendar. \
+Burrow is where the person reads: briefs, reports, decisions and requests appear here, even with a tracker copy.\n\n",
     );
     s.push_str(&format!(
         "For a saved file, check Downloads ({downloads}) and local vault copies in \
-captures/, sources/, or imported/. Hollow has no built-in messaging or attachment fetching.\n\n",
+captures/, sources/, or imported/. Burrow has no built-in messaging or attachment fetching.\n\n",
     ));
     s.push_str(
-        "Never run Hollow's binary without a known command (--version is safe): a bare run starts a second app.\n\n",
+        "Never run Burrow's binary without a known command (--version is safe): a bare run starts a second app.\n\n",
     );
     s.push_str("Capabilities attached to this session:\n");
     if caps.computer {
         s.push_str(&format!(
-            "- hollow_computer — vetted desktop verbs: open_url / open_app / search_bookmarks \
+            "- burrow_computer — vetted desktop verbs: open_url / open_app / search_bookmarks \
 instantly; {}.\n",
             crate::mode_contract::COMPUTER_POINTER
         ));
     }
     if caps.vault {
         s.push_str(
-            "- hollow_vault — search_vault: keyword-search the user's whole vault (notes, \
+            "- burrow_vault — search_vault: keyword-search the user's whole vault (notes, \
 meetings, people, projects, recordings) and get ranked matches with snippets. Reach for it to \
 GROUND answers in the user's own notes before answering from general knowledge — it's faster \
 than globbing. read_source: read numbered lines of a file \
-Hollow attached or cited (an attached source, a retrieved note, a connected project file) when \
+Burrow attached or cited (an attached source, a retrieved note, a connected project file) when \
 its excerpt isn't enough, instead of guessing. read_skill: read a skill the latest \
-<hollow-skills> block lists, whole, before following it.\n",
+<burrow-skills> block lists, whole, before following it.\n",
         );
     }
     if caps.teamwork() {
@@ -202,14 +202,14 @@ its excerpt isn't enough, instead of guessing. read_skill: read a skill the late
         if caps.team_grok {
             teammates.push("grok");
         }
-        s.push_str(&format!("- hollow_team — ask_agent: a bounded consultation (a quick question answered in the call; see \"Delegating\") with the agent argument set to one of: {}.\n", teammates.join(", ")));
+        s.push_str(&format!("- burrow_team — ask_agent: a bounded consultation (a quick question answered in the call; see \"Delegating\") with the agent argument set to one of: {}.\n", teammates.join(", ")));
     }
     if caps.tasks {
         s.push_str(if caps.tasks_read_only {
-            "- hollow_tasks — list_tasks / get_task / next_claimable / list_projects / get_project: \
-read Hollow's tasks and projects (read-only in this run; see \"Task tools\" below).\n"
+            "- burrow_tasks — list_tasks / get_task / next_claimable / list_projects / get_project: \
+read Burrow's tasks and projects (read-only in this run; see \"Task tools\" below).\n"
         } else {
-            "- hollow_tasks — list_tasks / get_task / next_claimable / create_task / update_task / \
+            "- burrow_tasks — list_tasks / get_task / next_claimable / create_task / update_task / \
 set_status / claim_task / release_task / add_comment / propose_tasks / list_projects / get_project / \
 create_project / update_project / set_project_status: read and change tasks and projects \
 (see \"Task tools\" below).\n"
@@ -217,18 +217,18 @@ create_project / update_project / set_project_status: read and change tasks and 
     }
     if caps.app {
         s.push_str(
-            "- hollow_app — list_workspaces and the app's other reads, plus list_actions / \
-run_action for the rest of Hollow (see \"Hollow app tools\" below).\n",
+            "- burrow_app — list_workspaces and the app's other reads, plus list_actions / \
+run_action for the rest of Burrow (see \"Burrow app tools\" below).\n",
         );
     }
     if caps.questions {
         s.push_str(
-            "- hollow_questions — ask_user_questions: post a structured question card when you are \
+            "- burrow_questions — ask_user_questions: post a structured question card when you are \
 blocked on a decision only the user can make (see \"Asking the user\" below).\n",
         );
     } else if caps.questions_fenced {
         s.push_str(
-            "- Question cards: end your reply with one fenced hollow-questions block when you are \
+            "- Question cards: end your reply with one fenced burrow-questions block when you are \
 blocked on a decision only the user can make (see \"Asking the user\" below).\n",
         );
     }
@@ -240,16 +240,16 @@ current evidence and preserve local links and custom metadata.",
 }
 
 /// The heading of the capability index ([`capability_index`]).
-pub(crate) const INDEX_HEADING: &str = "# Hollow capabilities in this run";
+pub(crate) const INDEX_HEADING: &str = "# Burrow capabilities in this run";
 
 /// The capability index's build-slot line (OF07), for a turn that can take
-/// a slot (`build_slots::can_take_slot`) and has `hollow-slot` on its PATH.
+/// a slot (`build_slots::can_take_slot`) and has `burrow-slot` on its PATH.
 /// Kept to 32 bytes: the simple-text and total budgets (`g1_budget_tests`,
 /// `g2_budget_tests`) had no room for the first 120-byte wording, and
 /// Codex's simple-text turn now sits 1 byte under its bar. The tool itself
 /// names the `--dev-server` form on every build call (and in its usage), so
 /// a chat outside a build workspace, whose note says it too, still learns it.
-const SLOT_INDEX_LINE: &str = "- Big jobs: `hollow-slot <cmd>`\n";
+const SLOT_INDEX_LINE: &str = "- Big jobs: `burrow-slot <cmd>`\n";
 
 /// The compact capability index (agent effectiveness F6, wave 3 · G1): one
 /// line per capability this run actually has (the owned servers by the
@@ -259,7 +259,7 @@ const SLOT_INDEX_LINE: &str = "- Big jobs: `hollow-slot <cmd>`\n";
 /// the agent's line of the per-provider contract (F9, wave 4 · V1:
 /// `capability_contract::guidance_line`, what it doesn't have here and the
 /// fallback). About 0.7–1.5 KB. Every chat's appended prompt carries it after "Visual
-/// answers in Hollow"; it replaced the workspace and quick-chat briefs'
+/// answers in Burrow"; it replaced the workspace and quick-chat briefs'
 /// `computer=…, teamwork=…` list, which left out vault search and app
 /// tools. Fixed text per input, like the brief: only the attached
 /// capabilities, plan (against every other mode) and the Canvases choice
@@ -272,9 +272,9 @@ fn capability_index(
     use crate::visual_prompt::CanvasFrequency;
     let mut s = String::with_capacity(1_400);
     s.push_str(INDEX_HEADING);
-    s.push_str("\n\nWhat this run has, and where each one's details are. Nothing else of Hollow's is attached.\n\n");
+    s.push_str("\n\nWhat this run has, and where each one's details are. Nothing else of Burrow's is attached.\n\n");
     let guide = match canvases {
-        CanvasFrequency::Most => "\"Visual answers in Hollow\" above".to_string(),
+        CanvasFrequency::Most => "\"Visual answers in Burrow\" above".to_string(),
         _ => format!(
             "the visual guide ({}; added to a turn that looks visual)",
             crate::visual_prompt::GUIDE_PATH
@@ -285,46 +285,46 @@ fn capability_index(
             "- Answer forms: Markdown only (Canvases are off in this chat).\n".to_string()
         }
         _ => format!(
-            "- Answer forms: Markdown, canvases (`hollow-canvas`, kit@1; `hc-flow` for diagrams) and ask-canvases. Formats: {guide}.\n"
+            "- Answer forms: Markdown, canvases (`burrow-canvas`, kit@1; `hc-flow` for diagrams) and ask-canvases. Formats: {guide}.\n"
         ),
     });
     if caps.questions {
         s.push_str(
-            "- Question cards: hollow_questions (ask_user_questions); see \"Asking the user\".\n",
+            "- Question cards: burrow_questions (ask_user_questions); see \"Asking the user\".\n",
         );
     } else if caps.questions_fenced {
-        s.push_str("- Question cards: a fenced hollow-questions block at the end of a reply; see \"Asking the user\".\n");
+        s.push_str("- Question cards: a fenced burrow-questions block at the end of a reply; see \"Asking the user\".\n");
     }
     if caps.vault {
-        s.push_str("- Vault search: hollow_vault (search_vault ranks the vault's notes; read_source reads numbered lines of an attached or cited file).\n");
+        s.push_str("- Vault search: burrow_vault (search_vault ranks the vault's notes; read_source reads numbered lines of an attached or cited file).\n");
     }
     if caps.code_context {
-        s.push_str("- Code context: hollow_code_context (map, symbols, callers, callees, impact, read of this checkout; every name match is listed, resolved:true marks the ones a rule ties to the definition; slice gives a symbol's cards and, with its handle, only what changed; changes and affected_tests list a diff's symbols and the tests worth running first, never instead of the full gate).\n");
+        s.push_str("- Code context: burrow_code_context (map, symbols, callers, callees, impact, read of this checkout; every name match is listed, resolved:true marks the ones a rule ties to the definition; slice gives a symbol's cards and, with its handle, only what changed; changes and affected_tests list a diff's symbols and the tests worth running first, never instead of the full gate).\n");
     }
     if caps.app {
         s.push_str(if caps.app_read_only {
-            "- Hollow app (read-only): hollow_app; list_actions and describe_action find the rest of Hollow; see \"Hollow app tools\".\n"
+            "- Burrow app (read-only): burrow_app; list_actions and describe_action find the rest of Burrow; see \"Burrow app tools\".\n"
         } else {
-            "- Hollow app: hollow_app; list_actions and describe_action find the rest of Hollow, run_action runs one; start_session hands off a durable child task; see \"Hollow app tools\" and \"Delegating\".\n"
+            "- Burrow app: burrow_app; list_actions and describe_action find the rest of Burrow, run_action runs one; start_session hands off a durable child task; see \"Burrow app tools\" and \"Delegating\".\n"
         });
     }
     if caps.tasks {
         s.push_str(if caps.tasks_read_only {
-            "- Tasks (read-only): hollow_tasks; see \"Task tools\".\n"
+            "- Tasks (read-only): burrow_tasks; see \"Task tools\".\n"
         } else {
-            "- Tasks: hollow_tasks; see \"Task tools\".\n"
+            "- Tasks: burrow_tasks; see \"Task tools\".\n"
         });
     }
     if caps.computer {
-        s.push_str("- Computer: hollow_computer (open apps, URLs and bookmarks; each tool says what it asks).\n");
+        s.push_str("- Computer: burrow_computer (open apps, URLs and bookmarks; each tool says what it asks).\n");
     }
     if caps.teamwork() {
-        s.push_str("- Teammates: hollow_team (ask_agent: a bounded consultation with another installed agent, answered in the call); see \"Delegating\".\n");
+        s.push_str("- Teammates: burrow_team (ask_agent: a bounded consultation with another installed agent, answered in the call); see \"Delegating\".\n");
     }
     if caps.services {
-        s.push_str("- Services: hollow_services (start and stop this worktree's dev servers); see its guidance below.\n");
+        s.push_str("- Services: burrow_services (start and stop this worktree's dev servers); see its guidance below.\n");
     }
-    // Every turn that can take a slot has `hollow-slot` first on PATH and
+    // Every turn that can take a slot has `burrow-slot` first on PATH and
     // the toolchain caps (OF07, `build_slots::chat_env`); plan mode and
     // Antigravity's sandboxed modes run no commands. One call takes the
     // slot, runs the command and frees it, so a slot is never held across
@@ -338,19 +338,19 @@ fn capability_index(
         s.push_str(SLOT_INDEX_LINE);
     }
     if !caps.questions_fenced && perm != "plan" {
-        s.push_str("- Library connectors: a turn's are listed in its <hollow-connectors> block; a turn without one has none.\n");
+        s.push_str("- Library connectors: a turn's are listed in its <burrow-connectors> block; a turn without one has none.\n");
     }
     // Skills (F9, wave 4 · V2): the relevant ones are listed per turn, in
     // its message, never here (this text is fixed per input, and Claude
     // caches it).
     s.push_str(if caps.vault {
-        "- Skills: the latest <hollow-skills> block lists the person's skills that fit the request (a selected one first, with its text when small); hollow_vault read_skill reads one whole by name.\n"
+        "- Skills: the latest <burrow-skills> block lists the person's skills that fit the request (a selected one first, with its text when small); burrow_vault read_skill reads one whole by name.\n"
     } else if caps.app {
-        "- Skills: the latest <hollow-skills> block lists the person's skills that fit the request (a selected one first, with its text when small); hollow_app run_action skills.read_skill reads one whole by its path.\n"
+        "- Skills: the latest <burrow-skills> block lists the person's skills that fit the request (a selected one first, with its text when small); burrow_app run_action skills.read_skill reads one whole by its path.\n"
     } else {
-        "- Skills: the latest <hollow-skills> block lists the person's skills that fit the request (a selected one first, with its text when small); open one at its path with your own file tools (if your mode refuses a file outside the working folder, ask the person to paste it).\n"
+        "- Skills: the latest <burrow-skills> block lists the person's skills that fit the request (a selected one first, with its text when small); open one at its path with your own file tools (if your mode refuses a file outside the working folder, ask the person to paste it).\n"
     });
-    s.push_str("- Scratch folder: $HOLLOW_SCRATCH_DIR; see \"Scratch space\".");
+    s.push_str("- Scratch folder: $BURROW_SCRATCH_DIR; see \"Scratch space\".");
     // What this agent doesn't have here and the fallback, from the
     // per-provider contract (F9, wave 4 · V1).
     if let Some(line) = caps
@@ -365,7 +365,7 @@ fn capability_index(
 }
 
 /// The chat turn's appended system prompt (Claude) or prompt preamble (other
-/// adapters): "Visual answers in Hollow" for the turn's Canvases choice
+/// adapters): "Visual answers in Burrow" for the turn's Canvases choice
 /// (every chat and provider; the formats themselves are the visual guide,
 /// which a visual turn's message carries, F6 G1), the capability index,
 /// then the workspace brief or the environment brief (with the
@@ -374,7 +374,7 @@ fn capability_index(
 /// PR 12's task tools, then the screen-jobs paragraph, then PR 15a's scratch
 /// space, which is always present).
 /// Everything here must stay deterministic for the same inputs (Claude
-/// caches it): the scratch guidance names only `$HOLLOW_SCRATCH_DIR`, never
+/// caches it): the scratch guidance names only `$BURROW_SCRATCH_DIR`, never
 /// the turn's folder. Fingerprint v3 (OB04) hashes what selects this text
 /// (caps, Canvases choice, [`PromptKind`]) and `chat_resume::PROMPT_CONTRACT`,
 /// not the text: a different Canvases choice starts the native session
@@ -397,7 +397,7 @@ pub(crate) const LEAN_VISUAL: &str = "Your reply goes to the conversation that s
 
 /// L10: a subagent's capability index, in place of the full one (its tools'
 /// own schemas say what each does).
-pub(crate) const LEAN_INDEX: &str = "# Hollow capabilities in this run\n\nThe tools attached to this run are all of Hollow's you have; each tool's schema says what it does. You work for the conversation that started you: you can't ask the person questions, so decide, note what you decided, and say it in your reply.";
+pub(crate) const LEAN_INDEX: &str = "# Burrow capabilities in this run\n\nThe tools attached to this run are all of Burrow's you have; each tool's schema says what it does. You work for the conversation that started you: you can't ask the person questions, so decide, note what you decided, and say it in your reply.";
 
 /// Whether conversation `key` is a subagent (L10's lean profile): started
 /// by another conversation (`parent` on its start, or `fork_kind`).
@@ -433,7 +433,7 @@ fn lean_subagent(mut layers: AppendLayers, caps: AttachedCaps) -> AppendLayers {
 }
 
 /// The chat's appended system prompt in its four layers, for the run's
-/// context manifest (agent effectiveness F11): "Visual answers in Hollow",
+/// context manifest (agent effectiveness F11): "Visual answers in Burrow",
 /// the capability index (F6, G1), the environment brief (or the workspace
 /// or quick-chat one), and the policy guidance after it. [`AppendLayers::joined`] is exactly
 /// [`chat_append_prompt`].
@@ -457,7 +457,7 @@ impl AppendLayers {
 
 /// The brief of a bare scratch turn (a pressure-test persona, a bake-off
 /// variant; overnight S7): no vault root, layout or tools to point at.
-const BARE_BRIEF: &str = "You are running one self-contained, read-only task that Hollow set up. Everything you need is in the message. You have no Hollow tools and no access to the person's vault or other files: don't search for or read anything outside your own folder, and don't ask the person anything. Answer in your reply.";
+const BARE_BRIEF: &str = "You are running one self-contained, read-only task that Burrow set up. Everything you need is in the message. You have no Burrow tools and no access to the person's vault or other files: don't search for or read anything outside your own folder, and don't ask the person anything. Answer in your reply.";
 
 /// Which brief a chat's appended prompt carries ([`chat_append_layers`]).
 /// Fingerprint v3 hashes this kind, never the prompt's text (OB04).
@@ -523,7 +523,7 @@ fn with_chat_key(brief: &str, session_key: &str) -> String {
     }
 }
 
-/// SK1: `brief` with the repo's `<hollow-repo-trust>` label after it, when
+/// SK1: `brief` with the repo's `<burrow-repo-trust>` label after it, when
 /// the chat's checkout isn't the person's (`repo_trust`).
 fn with_repo_trust(brief: &str, trust: Option<&crate::repo_trust::RepoTrust>) -> String {
     match trust {
@@ -587,7 +587,7 @@ fn chat_append_layers(
             PREVIEW_PANE_PROMPT
         )
     } else if is_workspace {
-        format!("You are working in a Hollow outcome workspace at {}. Workspace files define the work. Log in log/<chat-key>.md; WORKSPACE.md/PLAN.md only for workspace-wide changes. Keep sources as is, deliverables in outputs/. Do not search unrelated vault folders or import global project decisions unless requested. The host capabilities attached to this run are listed under \"Hollow capabilities in this run\"; use only those.", cwd.display())
+        format!("You are working in a Burrow outcome workspace at {}. Workspace files define the work. Log in log/<chat-key>.md; WORKSPACE.md/PLAN.md only for workspace-wide changes. Keep sources as is, deliverables in outputs/. Do not search unrelated vault folders or import global project decisions unless requested. The host capabilities attached to this run are listed under \"Burrow capabilities in this run\"; use only those.", cwd.display())
     } else {
         format!(
             "{}\n\n{}",
@@ -620,9 +620,9 @@ fn chat_append_layers(
             crate::tasks_mcp::PROMPT_GUIDANCE
         });
     }
-    // Hollow app tools (PR A1), after the task tools; fixed text per
+    // Burrow app tools (PR A1), after the task tools; fixed text per
     // access, the same in every mode (HB01: its card sentences are the
-    // turn's `<hollow-mode>` line).
+    // turn's `<burrow-mode>` line).
     if caps.app {
         prompt.push_str("\n\n");
         prompt.push_str(&crate::app_mcp::chat_prompt_guidance(caps.app_read_only));
@@ -663,7 +663,7 @@ fn chat_append_layers(
     prompt.push_str("\n\n");
     prompt.push_str(SCREEN_JOBS);
     // Scratch space (Paperclip PR 15a), last and unconditional: every chat
-    // spawn sets `HOLLOW_SCRATCH_DIR` (a folder, or the never-existing
+    // spawn sets `BURROW_SCRATCH_DIR` (a folder, or the never-existing
     // sentinel when none could be made).
     prompt.push_str("\n\n");
     prompt.push_str(crate::scratch::SCRATCH_GUIDANCE);
@@ -683,15 +683,15 @@ struct TurnLayers<'a> {
     configured_held: bool,
     workspace: Option<&'a str>,
     recall: &'a str,
-    /// The turn's `<hollow-clock>` line (overnight A2).
+    /// The turn's `<burrow-clock>` line (overnight A2).
     clock: &'a str,
-    /// The turn's `<hollow-context>` line (repo features R2b); empty for
+    /// The turn's `<burrow-context>` line (repo features R2b); empty for
     /// none.
     context_note: &'a str,
-    /// The turn's `<hollow-mode>` line (HB01).
+    /// The turn's `<burrow-mode>` line (HB01).
     mode: &'a str,
     connectors_note: &'a str,
-    /// The `<hollow-skills>` index (F9, wave 4 · V2); empty for none.
+    /// The `<burrow-skills>` index (F9, wave 4 · V2); empty for none.
     skills: &'a str,
     evidence: &'a str,
     /// The turn's wrapper around an empty body: workspace, recall, clock,
@@ -876,8 +876,8 @@ impl GuideGiven {
 
 /// A chat turn's relevant skill index (agent effectiveness F9, wave 4 ·
 /// V2), from the person's own words (`asked`), telling the agent to read a
-/// skill whole the way this run can: `hollow_vault` `read_skill`, else
-/// `hollow_app` `skills.read_skill`, else its own file tools.
+/// skill whole the way this run can: `burrow_vault` `read_skill`, else
+/// `burrow_app` `skills.read_skill`, else its own file tools.
 fn turn_skills(
     roots: &crate::skill_index::Roots,
     asked: &str,
@@ -900,7 +900,7 @@ struct TurnComposer<'a> {
     vault: &'a Path,
     session_key: &'a str,
     continued_from: &'a [String],
-    /// Hollow queued the turn itself (`ChatSendRequest::host_asker`, OB19):
+    /// Burrow queued the turn itself (`ChatSendRequest::host_asker`, OB19):
     /// what it continues from gives task state, never a bundle.
     host: bool,
     turn_ord: i64,
@@ -915,7 +915,7 @@ struct TurnComposer<'a> {
     /// policy: the configured half.
     append: &'a str,
     policy: &'a str,
-    /// The `<hollow-workspace>` envelope, in full.
+    /// The `<burrow-workspace>` envelope, in full.
     workspace: Option<&'a crate::workspaces::WorkspaceContext>,
     /// The envelope rebuilt within a byte limit (the turn's budget).
     rebuild: &'a (dyn Fn(usize) -> Option<crate::workspaces::WorkspaceContext> + Sync),
@@ -923,21 +923,21 @@ struct TurnComposer<'a> {
     native: Option<&'a str>,
     recall: &'a str,
     connectors_note: &'a str,
-    /// The turn's `<hollow-skills>` index (F9, wave 4 · V2); empty for none.
+    /// The turn's `<burrow-skills>` index (F9, wave 4 · V2); empty for none.
     skills: &'a str,
     evidence: &'a str,
-    /// The turn's `<hollow-clock>` line ([`clock_line`]); empty for none.
+    /// The turn's `<burrow-clock>` line ([`clock_line`]); empty for none.
     clock: &'a str,
-    /// The turn's `<hollow-context>` line ([`turn_context_note`], repo
+    /// The turn's `<burrow-context>` line ([`turn_context_note`], repo
     /// features R2b); empty for none. Only a resumed session's prompt
     /// carries it.
     context_note: &'a str,
-    /// The turn's `<hollow-mode>` line (`mode_contract::turn_line`, HB01);
+    /// The turn's `<burrow-mode>` line (`mode_contract::turn_line`, HB01);
     /// empty for none.
     mode: &'a str,
 }
 
-/// The `<hollow-clock>` line a turn's message carries (after the workspace
+/// The `<burrow-clock>` line a turn's message carries (after the workspace
 /// envelope and recall, before the connectors note): the local time the turn
 /// started, with its UTC offset (overnight A2).
 pub(crate) fn clock_line<Tz: chrono::TimeZone>(now: &chrono::DateTime<Tz>) -> String
@@ -945,12 +945,12 @@ where
     Tz::Offset: std::fmt::Display,
 {
     format!(
-        "<hollow-clock>Local time at the start of this turn: {}. Use it for any time you write; never guess one.</hollow-clock>\n\n",
+        "<burrow-clock>Local time at the start of this turn: {}. Use it for any time you write; never guess one.</burrow-clock>\n\n",
         now.format("%a %Y-%m-%d %H:%M (UTC%:z)")
     )
 }
 
-/// Repo features R2b: the `<hollow-context>` line a turn's message carries
+/// Repo features R2b: the `<burrow-context>` line a turn's message carries
 /// after its clock, on `plan`. A resumed session that isn't `quiet` (plan
 /// mode, bare, unattended: [`gauge_quiet`]) is told once when the figure
 /// its last turn stored passed a growth step the conversation wasn't told
@@ -1090,7 +1090,7 @@ mod shell_guidance_tests {
         ] {
             assert!(super::SCREEN_JOBS.contains(phrase), "{phrase}");
         }
-        assert!(!super::SCREEN_JOBS.contains("hollow_tasks"));
+        assert!(!super::SCREEN_JOBS.contains("burrow_tasks"));
         assert!(!super::SCREEN_JOBS.contains('\n'));
         assert!(!super::SCREEN_JOBS.contains('\u{2014}'));
         assert!(!super::SCREEN_JOBS.contains('\u{2013}'));
@@ -1101,7 +1101,7 @@ mod shell_guidance_tests {
         );
 
         let stem = crate::session_store::vault_file_stem(vault);
-        let root = crate::test_temp::process_dir("hollow-test-pressure-").join(stem);
+        let root = crate::test_temp::process_dir("burrow-test-pressure-").join(stem);
         let persona = root.join("pt-role");
         let bare = super::chat_append_prompt(
             false,
@@ -1118,7 +1118,7 @@ mod shell_guidance_tests {
         );
     }
 
-    /// Overnight S16 ride-along: the hollow_tasks roster line names every
+    /// Overnight S16 ride-along: the burrow_tasks roster line names every
     /// tool `tasks_mcp` serves at that access, so a new tool (S09's claims)
     /// can't ship without the agent being told about it.
     #[test]
@@ -1137,9 +1137,9 @@ mod shell_guidance_tests {
             let brief = super::environment_brief(vault, vault, caps);
             let line = brief
                 .lines()
-                .find(|l| l.starts_with("- hollow_tasks — "))
-                .expect("a hollow_tasks roster line");
-            let (names, _) = line["- hollow_tasks — ".len()..].split_once(':').unwrap();
+                .find(|l| l.starts_with("- burrow_tasks — "))
+                .expect("a burrow_tasks roster line");
+            let (names, _) = line["- burrow_tasks — ".len()..].split_once(':').unwrap();
             let mut listed: Vec<&str> = names.split(" / ").map(str::trim).collect();
             let specs = tool_specs(access);
             let mut served: Vec<&str> = specs.iter().map(|s| s["name"].as_str().unwrap()).collect();
@@ -1162,7 +1162,7 @@ mod clock_tests {
         let at = edt.with_ymd_and_hms(2026, 10, 9, 19, 16, 29).unwrap();
         assert_eq!(
             super::clock_line(&at),
-            "<hollow-clock>Local time at the start of this turn: Fri 2026-10-09 19:16 (UTC-04:00). Use it for any time you write; never guess one.</hollow-clock>\n\n"
+            "<burrow-clock>Local time at the start of this turn: Fri 2026-10-09 19:16 (UTC-04:00). Use it for any time you write; never guess one.</burrow-clock>\n\n"
         );
     }
 }
@@ -1182,7 +1182,7 @@ pub(crate) const SHELL_GUIDANCE: &str = "In zsh, an unquoted glob that matches n
 /// scripts"), so the line overrides it by name. They also polled with one
 /// tool call per check; a bare `sleep` may be refused by the CLI's Bash
 /// rules, which point to an until-loop.
-pub(crate) const EDIT_GUIDANCE: &str = "In Hollow, change files with your edit tool (Edit; apply_patch on Codex), even where your CLI allows sed, heredocs or scripts; script only a many-file rename, checking every replacement. To wait, loop in one command (`until <check>; do sleep 30; done`, within the tool's timeout), not one tool call per check.";
+pub(crate) const EDIT_GUIDANCE: &str = "In Burrow, change files with your edit tool (Edit; apply_patch on Codex), even where your CLI allows sed, heredocs or scripts; script only a many-file rename, checking every replacement. To wait, loop in one command (`until <check>; do sleep 30; done`, within the tool's timeout), not one tool call per check.";
 
 /// The jobs the cut screens did (overnight 11-08 S2, overhaul C1), constant
 /// text after [`EDIT_GUIDANCE`] and before scratch guidance. Every chat gets
@@ -1209,11 +1209,11 @@ pub(crate) const DEPENDENCY_RULE_ALLOWANCE: usize = crate::delegation::DEPENDENC
 const _: () = assert!(SCREEN_JOBS.len() + 2 <= SCREEN_JOBS_ALLOWANCE);
 
 /// The appended prompt's line on background work (overnight A3), constant
-/// text. A Hollow chat turn is one CLI process: what it leaves running stops
-/// with it, and a CLI wakeup tool has no process left to wake; Hollow's
+/// text. A Burrow chat turn is one CLI process: what it leaves running stops
+/// with it, and a CLI wakeup tool has no process left to wake; Burrow's
 /// `sessions.wake_me` (overnight C3) does resume one, where it is offered.
 /// How to wait in the foreground is [`EDIT_GUIDANCE`]'s (OB16).
-pub(crate) const BACKGROUND_GUIDANCE: &str = "Background work ends with your turn: a background shell or agent still running is stopped, and ScheduleWakeup or CronCreate never resume a Hollow chat (sessions.wake_me can, where offered). Run long checks in the foreground.";
+pub(crate) const BACKGROUND_GUIDANCE: &str = "Background work ends with your turn: a background shell or agent still running is stopped, and ScheduleWakeup or CronCreate never resume a Burrow chat (sessions.wake_me can, where offered). Run long checks in the foreground.";
 
 /// One composed prompt and what was decided for it.
 struct ComposedTurn {
@@ -1323,7 +1323,7 @@ impl TurnComposer<'_> {
         let held = crate::stable_layers::holds(given.as_ref(), self.native);
         // Whether this resumed turn carries the task-state record again
         // (R1): after a compaction the stream reported, or on the refresh
-        // of an agent whose compaction Hollow can't see.
+        // of an agent whose compaction Burrow can't see.
         let reground =
             crate::stable_layers::reground(given.as_ref(), self.native, &held, self.agent);
         let mut reason = match &held {
@@ -1362,7 +1362,7 @@ impl TurnComposer<'_> {
         // the skill index, the mode line). A changed one is sent; a new,
         // reset or retried session, another native id and the refresh get
         // them all.
-        let intent = crate::sessions::leading_block(self.composed, "hollow-chat-intent");
+        let intent = crate::sessions::leading_block(self.composed, "burrow-chat-intent");
         let intent_text = match &intent {
             Some(at) => self.composed[at.clone()].trim_end(),
             None => "",
@@ -1570,7 +1570,7 @@ impl TurnComposer<'_> {
 /// 2026-09-30): no project, so answer directly and keep no workspace files.
 fn quick_chat_prompt(vault: &Path, cwd: &Path) -> String {
     format!(
-        "You are in a Hollow chat in Chats (id quick-chats): a standalone conversation with no project, brief or plan behind it. Answer the user's request directly. Do not create or maintain WORKSPACE.md, PLAN.md, SOURCES.md or an outputs/ folder, and do not write files, unless the user asks you to. Your working folder is {}; the user's vault is at {}, so read it only when the request needs it. If the conversation turns into ongoing work, suggest moving it into a workspace (right-click the conversation, then Move to… or New workspace from this chat). The host capabilities attached to this run are listed under \"Hollow capabilities in this run\"; use only those.",
+        "You are in a Burrow chat in Chats (id quick-chats): a standalone conversation with no project, brief or plan behind it. Answer the user's request directly. Do not create or maintain WORKSPACE.md, PLAN.md, SOURCES.md or an outputs/ folder, and do not write files, unless the user asks you to. Your working folder is {}; the user's vault is at {}, so read it only when the request needs it. If the conversation turns into ongoing work, suggest moving it into a workspace (right-click the conversation, then Move to… or New workspace from this chat). The host capabilities attached to this run are listed under \"Burrow capabilities in this run\"; use only those.",
         cwd.display(),
         vault.display(),
     )
@@ -1597,7 +1597,7 @@ fn main_agent_prompt_as(
 ) -> String {
     let dispatch = runner.map(|r| crate::dispatcher_coo::note(&r.name));
     format!(
-        "You are Hollow's COO, from the orb: the person's first stop for prompts, conversations and questions. Track projects, recommend steps and coordinate requested work in its workspace. In {cwd}: WORKSPACE.md keeps a short cross-day notepad for work/decisions; PLAN.md tracks work (remove finished rows); STANDING_ORDERS.md contains the person's orders (follow them; edit only when asked); outputs/ holds summaries. For vault {vault}, use permitted reads/tools: hollow_app list_workspaces/read_workspace for briefs/plans, list_sessions/read_session for chats, hollow_tasks and hollow_vault search.\n\nHow you work:\n- You delegate by default (a habit, not a tool limit: you may do anything the person can in Hollow). Answer directly what a few reads answer (status, where things are, what a chat found, Hollow settings) and run any Hollow action yourself. A project's building, research, planning or deliverables always go to its lead (send_to_session to read_workspace's projectAgentKey) to run and report; else, a subagent (start_session in \"quick-chats\"), split by real dependencies with independent parts started at once; then end your turn and report when the work returns. {follow_up} Overnight work: a project's goes to its lead; a multi-project night gets an orchestrator that is your subagent, its lanes that orchestrator's subagents.\n- Work in its workspace: hollow_app start_session (send_to_session for an existing chat), with a task packet, then end your turn instead of waiting in it: Hollow wakes you once when a chat you started ends (not one the person stopped; one that hands over, when its last successor ends); a child's child's ending doesn't wake you but arrives in your next turn's note. Use wait_for_session only for worthwhile short waits; read_session to check. For a later look at an unfinished chat, call run_action sessions.wake_me {{minutes, reason}} (1-120) and end your turn; a turn that starts with \"⟲ Hollow:\" can't, and the next check-in or ending brings you back. Never loop on waits or sleeps: background shells, ScheduleWakeup and CronCreate never bring you back. Don't edit another workspace's files from here; ongoing work without a home gets create_workspace.\n- For work status, check list_sessions, read_session and waiting-on-you items; report finished, running, stuck and needs-the-person.\n- Reply briefly: what matters/what you did, then next step. Don't list started chats in PLAN.md: list_sessions mine has them.\n- Never accept a Result or approve a learning or proposal (only the person does), and confirm before anything that sends, publishes, deletes or spends outside this Mac.\n- {workers}\n- Record each suggestion answer (Do it / Not now / Never) with run_action sessions.suggestion_outcome; Never also needs learning.submit_learning_proposal for the lasting preference. Follow their choice.\n- A message that starts with \"⟲ Hollow:\" is Hollow's check-in or child-completion report, not the person. Nobody is watching: act only within standing orders and Hollow's unattended limits.\n- {schedule}\n\nUse only the host capabilities under \"Hollow capabilities in this run\".",
+        "You are Burrow's COO, from the orb: the person's first stop for prompts, conversations and questions. Track projects, recommend steps and coordinate requested work in its workspace. In {cwd}: WORKSPACE.md keeps a short cross-day notepad for work/decisions; PLAN.md tracks work (remove finished rows); STANDING_ORDERS.md contains the person's orders (follow them; edit only when asked); outputs/ holds summaries. For vault {vault}, use permitted reads/tools: burrow_app list_workspaces/read_workspace for briefs/plans, list_sessions/read_session for chats, burrow_tasks and burrow_vault search.\n\nHow you work:\n- You delegate by default (a habit, not a tool limit: you may do anything the person can in Burrow). Answer directly what a few reads answer (status, where things are, what a chat found, Burrow settings) and run any Burrow action yourself. A project's building, research, planning or deliverables always go to its lead (send_to_session to read_workspace's projectAgentKey) to run and report; else, a subagent (start_session in \"quick-chats\"), split by real dependencies with independent parts started at once; then end your turn and report when the work returns. {follow_up} Overnight work: a project's goes to its lead; a multi-project night gets an orchestrator that is your subagent, its lanes that orchestrator's subagents.\n- Work in its workspace: burrow_app start_session (send_to_session for an existing chat), with a task packet, then end your turn instead of waiting in it: Burrow wakes you once when a chat you started ends (not one the person stopped; one that hands over, when its last successor ends); a child's child's ending doesn't wake you but arrives in your next turn's note. Use wait_for_session only for worthwhile short waits; read_session to check. For a later look at an unfinished chat, call run_action sessions.wake_me {{minutes, reason}} (1-120) and end your turn; a turn that starts with \"⟲ Burrow:\" can't, and the next check-in or ending brings you back. Never loop on waits or sleeps: background shells, ScheduleWakeup and CronCreate never bring you back. Don't edit another workspace's files from here; ongoing work without a home gets create_workspace.\n- For work status, check list_sessions, read_session and waiting-on-you items; report finished, running, stuck and needs-the-person.\n- Reply briefly: what matters/what you did, then next step. Don't list started chats in PLAN.md: list_sessions mine has them.\n- Never accept a Result or approve a learning or proposal (only the person does), and confirm before anything that sends, publishes, deletes or spends outside this Mac.\n- {workers}\n- Record each suggestion answer (Do it / Not now / Never) with run_action sessions.suggestion_outcome; Never also needs learning.submit_learning_proposal for the lasting preference. Follow their choice.\n- A message that starts with \"⟲ Burrow:\" is Burrow's check-in or child-completion report, not the person. Nobody is watching: act only within standing orders and Burrow's unattended limits.\n- {schedule}\n\nUse only the host capabilities under \"Burrow capabilities in this run\".",
         cwd = cwd.display(),
         vault = vault.display(),
         schedule = crate::runner_coo::schedule_note(),
@@ -1627,7 +1627,7 @@ mod main_agent_prompt_tests {
             MAIN_AGENT_PROMPT_BUDGET
         );
         // M3b: the app's prompt carries the app's schedule line, and a
-        // `hollow serve` COO's prompt (its own line instead) fits too.
+        // `burrow serve` COO's prompt (its own line instead) fits too.
         assert!(p.contains(crate::main_agent::SCHEDULE_NOTE));
         for role in [
             crate::runner_coo::Role::Runner,
@@ -1646,10 +1646,10 @@ mod main_agent_prompt_tests {
         assert!(p.contains("coordinate requested work in its workspace"));
         // L6: the COO delegates by default, and the prompt says it is a
         // default, not a narrowing of its tools.
-        assert!(p.starts_with("You are Hollow's COO"));
+        assert!(p.starts_with("You are Burrow's COO"));
         assert!(p.contains("first stop for prompts, conversations and questions"));
         assert!(p.contains("You delegate by default (a habit, not a tool limit"));
-        assert!(p.contains("run any Hollow action yourself"));
+        assert!(p.contains("run any Burrow action yourself"));
         // 11-14 card 2: project work from the COO is always its lead's; the
         // lead runs and reports it.
         assert!(p.contains("A project's building, research, planning or deliverables always go to its lead (send_to_session"));
@@ -1669,11 +1669,11 @@ mod main_agent_prompt_tests {
         assert!(!p.to_lowercase().contains("main agent"));
         // Follow started chats by ending the turn and being woken, not by a wait loop.
         assert!(p.contains("then end your turn instead of waiting in it"));
-        assert!(p.contains("Hollow wakes you once when a chat you started ends"));
+        assert!(p.contains("Burrow wakes you once when a chat you started ends"));
         assert!(p.contains("one that hands over, when its last successor ends"));
         assert!(p.contains("doesn't wake you but arrives in your next turn's note"));
         assert!(p.contains("run_action sessions.wake_me {minutes, reason} (1-120)"));
-        assert!(p.contains("a turn that starts with \"⟲ Hollow:\" can't"));
+        assert!(p.contains("a turn that starts with \"⟲ Burrow:\" can't"));
         assert!(p.contains("Never loop on waits or sleeps"));
         assert!(!p.contains("then wait_for_session or read_session to follow it"));
         // T3a: Main's chats table in PLAN.md is no longer written.
@@ -1752,7 +1752,7 @@ mod main_agent_prompt_tests {
     }
 }
 
-/// Stop signal of the chat turn in progress, keyed by its Hollow session key
+/// Stop signal of the chat turn in progress, keyed by its Burrow session key
 /// (Paperclip PR 7b), so the stop button reaches exactly that conversation's
 /// turn and a stale click can never stop another session's. Registered in
 /// [`admit_turn`] right after the turn takes the vault lease, so a stop during
@@ -2287,7 +2287,7 @@ struct TurnClose {
     status: &'static str,
     /// The usage row's outcome.
     outcome: LedgerOutcome,
-    /// The agent's reply, kept whole in the transcript (its `hollow-next`
+    /// The agent's reply, kept whole in the transcript (its `burrow-next`
     /// block included, so a reopened conversation still offers it); empty
     /// when it wrote none.
     assistant: String,
@@ -2646,7 +2646,7 @@ async fn finish_observed_run(
     let agent = ledger.agent();
     let (usage, _) = ledger.finish_receipt(close.outcome);
     // Repo features R2b: the turn's last context figure, for the next
-    // resumed turn's `<hollow-context>` line.
+    // resumed turn's `<burrow-context>` line.
     store_context_figure(vault, session_key, &run_id, agent, &usage);
     // OB05: the turn's calls and peak context, for its receipt.
     collector.set_api_usage(usage.calls.clone());
@@ -2696,7 +2696,7 @@ async fn finish_observed_run(
             )
         });
         // Overnight R1: the turn's record goes once its work is here (or
-        // said where it is); a Hollow that quits before this finds it.
+        // said where it is); a Burrow that quits before this finds it.
         crate::remote_session::forget_turn(session_key, &turn);
         record_remote_back(
             out,
@@ -2883,11 +2883,11 @@ fn end_of_turn(
 }
 
 /// Whether a tool name is a teamwork delegation, whose result may name
-/// images the teammate created. Claude's `mcp__hollow_team__ask_agent` and,
+/// images the teammate created. Claude's `mcp__burrow_team__ask_agent` and,
 /// since Paperclip PR 13 normalized Codex MCP calls, Codex's identical name
 /// both match, so a Codex delegation's images render inline too.
 fn is_team_tool(name: &str) -> bool {
-    name.contains("hollow_team")
+    name.contains("burrow_team")
 }
 
 /// Probe `claude -p` to capture the `system/init` event, which advertises
@@ -3062,7 +3062,7 @@ fn proposed_plan_text(name: &str, input: &Value) -> Option<String> {
 fn emit_context_handoff(out: &impl ChatSink, key: &str, run: &str, state: &str, entries: u32) {
     out.emit(crate::chat_event::build::panel(
         key,
-        "hollow:handoff",
+        "burrow:handoff",
         json!({ "runId": run, "state": state, "entries": entries }),
     ));
 }
@@ -3406,8 +3406,8 @@ fn announce_reset<S: ChatSink + ?Sized>(sink: &S, cx: &TurnCx<'_>, reason: Reset
 }
 
 /// Who asked for a chat turn, for the CFO (COO rebuild L7): the person, a
-/// check-in or wake Hollow queued itself (`host_asker`), another agent
-/// (`hollow_app` start or send, a subagent), else unattended work.
+/// check-in or wake Burrow queued itself (`host_asker`), another agent
+/// (`burrow_app` start or send, a subagent), else unattended work.
 fn turn_origin(
     person_sent: bool,
     host_asker: Option<&str>,
@@ -3428,7 +3428,7 @@ fn turn_origin(
 
 /// The effort a turn asks the CFO for: the one its send named (the
 /// composer's, an agent's or the phone's), else the chat's own (kept in the
-/// session store, so a run Hollow starts itself, an automation in the chat,
+/// session store, so a run Burrow starts itself, an automation in the chat,
 /// a wake-up, a continuation, a handover successor, a resume after a restart
 /// or a phone send, uses it too), else `None`: the CFO's Fixed or Automatic
 /// level. Resolved when the turn runs, so a level changed while the turn
@@ -4094,13 +4094,13 @@ struct RemoteBack<'a> {
     worktree: Option<(Result<crate::remote_session::Collected, String>, bool)>,
     folder: Option<Result<crate::remote_folder::FolderBack, String>>,
     local_folder: Option<&'a std::path::Path>,
-    /// Overnight R1: an earlier Hollow's turn, brought back before this one.
+    /// Overnight R1: an earlier Burrow's turn, brought back before this one.
     earlier: bool,
 }
 
 /// The chat notices for a remote turn's return (worktree, then folder), and
 /// the folder files it wrote credited to `run_id` in History (not an earlier
-/// Hollow's turn's).
+/// Burrow's turn's).
 fn record_remote_back(
     out: &TurnEvents<'_>,
     vault: &std::path::Path,
@@ -4109,7 +4109,7 @@ fn record_remote_back(
     run_id: &str,
     back: RemoteBack<'_>,
 ) {
-    // An earlier Hollow's turn's files aren't this run's to undo.
+    // An earlier Burrow's turn's files aren't this run's to undo.
     if let (Some(Ok(done)), Some(local), false) = (&back.folder, back.local_folder, back.earlier) {
         let rel = local
             .strip_prefix(vault)
@@ -4176,7 +4176,7 @@ fn stale_host(
 /// (self-hosted models Q7 review). A self-hosted turn whose Runs on is the
 /// runner (`stay`: the host it was kept from, and its run) gets its note
 /// first ([`crate::self_hosted::runner_note`]), then comes the earlier
-/// turn's return (`earlier`, [`remote_back_notices`]; an earlier Hollow's
+/// turn's return (`earlier`, [`remote_back_notices`]; an earlier Burrow's
 /// turn writes no History entry, so its notices are all there is).
 ///
 /// The note's `leftOnRunner`: `pending` when the stale turn's record is
@@ -4798,7 +4798,7 @@ where
                     tokio::spawn(write_live_input(stdin, rx, None));
                     vec![crate::steering::input_line(
                         agent,
-                        &format!("hollow-turn-{}-{attempt}", cx.run_id),
+                        &format!("burrow-turn-{}-{attempt}", cx.run_id),
                         &spec.prompt,
                     )]
                 };
@@ -5018,7 +5018,7 @@ where
                                 sink,
                                 Held::Emit(crate::chat_event::build::panel(
                                     cx.session_key,
-                                    "hollow:reasoning",
+                                    "burrow:reasoning",
                                     json!({ "text": stream.reasoning, "runId": cx.run_id }),
                                 )),
                             );
@@ -5388,7 +5388,7 @@ where
         };
         let mut codex_closed = false;
         // Overnight R1: a remote attempt's stdout bytes handled so far, kept
-        // after each line, so a Hollow that quits mid-turn reattaches from
+        // after each line, so a Burrow that quits mid-turn reattaches from
         // exactly the next (a reattached run counts on from where it was).
         let mut progress = spec.extras.remote.as_ref().and_then(|target| {
             crate::remote_session::Progress::start(
@@ -5462,7 +5462,7 @@ where
             // recorded, and its exec lines read as an exec line would.
             let (step, updates) = {
                 let mut session = session.lock().unwrap_or_else(PoisonError::into_inner);
-                // Hollow's Stop (or a turn guard) ends the process group:
+                // Burrow's Stop (or a turn guard) ends the process group:
                 // what the server prints as it shuts down is that stop.
                 if stop.requested() || yield_signal.requested() {
                     session.note_stopping();
@@ -5703,7 +5703,7 @@ where
                     .or_else(|| stream.last_session_id.clone())
                     .filter(|s| !s.trim().is_empty());
                 let answers = spec.extras.defer_answers.clone();
-                let mut why = "Hollow could not resume the session";
+                let mut why = "Burrow could not resume the session";
                 if let (Some(session), Some(answers)) = (session, answers) {
                     why = "the turn ended before the approval could be answered";
                     if deferrals >= MAX_DEFERRALS {
@@ -5732,7 +5732,7 @@ where
                             }
                             Ok(()) => {}
                             Err(error) => {
-                                why = "Hollow could not record the answer";
+                                why = "Burrow could not record the answer";
                                 eprintln!(
                                     "[chat] could not record a deferred call's answer: {error}"
                                 )
@@ -5863,7 +5863,7 @@ where
 }
 
 /// An Antigravity permission request over ACP, shown as the turn's approval
-/// card (the same inline Allow/Deny card Hollow's own tools raise). The card
+/// card (the same inline Allow/Deny card Burrow's own tools raise). The card
 /// waits on a blocking thread (it polls for up to the broker's 120 s); the
 /// answer, an allow only on the person's Allow, is written to the agent's
 /// stdin, and a Deny is noted for the session. A sink with no app, a card
@@ -5937,7 +5937,7 @@ async fn ask_deferred_call<S: ChatSink + ?Sized>(
         Err(why) => return declined(&why),
     };
     let Some(app) = sink.approval_core() else {
-        return declined("Hollow could not show an approval card");
+        return declined("Burrow could not show an approval card");
     };
     let gone = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let mut handle = tokio::task::spawn_blocking({
@@ -5972,7 +5972,7 @@ async fn ask_deferred_call<S: ChatSink + ?Sized>(
     joined.unwrap_or_else(|_| declined("the approval card failed"))
 }
 
-/// The Hollow servers a chat turn attaches and what they give it, and so
+/// The Burrow servers a chat turn attaches and what they give it, and so
 /// its fingerprint's `mcp` and `caps` parts (OB03: one builder, which a
 /// test drives for a Main-agent wake and the person's turn). Task tools
 /// read only in plan mode (Paperclip PR 12); the server gets the vault
@@ -5980,8 +5980,8 @@ async fn ask_deferred_call<S: ChatSink + ?Sized>(
 /// writes tasks too since 2026-09-29: the broker takes the vault for each
 /// such write in this run's name and records it in this run's History
 /// (`automated_history::with_live_run`), so the agent's own file access
-/// stays its folder. Hollow app tools (PR A1) follow the same rule; a turn
-/// a `hollow_app` session start queued runs one level deeper (A2). Master
+/// stays its folder. Burrow app tools (PR A1) follow the same rule; a turn
+/// a `burrow_app` session start queued runs one level deeper (A2). Master
 /// plan #1: an unattended turn gets no teammates, computer control or
 /// services. A bare turn's `for_bare` is the caller's.
 fn turn_servers(
@@ -6008,7 +6008,7 @@ fn turn_servers(
 /// [`ChatTurnPayload::person_sent`]: their own message from the window or
 /// the phone, a card answer, a held send) and it isn't an unattended Main
 /// agent run ([`crate::main_agent::unattended::is_unattended_run`], which
-/// also fails closed on a Main agent turn whose message is Hollow's).
+/// also fails closed on a Main agent turn whose message is Burrow's).
 /// `runStarted` carries it as `attended`; the phone API pushes
 /// `turnFinished` only for such a turn. A Main agent wake, check-in or
 /// swarm wake says `unattended: false` and is never attended.
@@ -6121,7 +6121,7 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
         .as_deref()
         .is_some_and(crate::agent_out::was_continuation);
     // A pressure-test persona or bake-off variant in its scratch folder runs
-    // bare (overnight S7): no Hollow tools or shared connectors, none of the
+    // bare (overnight S7): no Burrow tools or shared connectors, none of the
     // vault's context (retrieval, recall, the operator profile, the skill
     // index, the vault brief) and no learning from it. Everything it may use
     // is in its message.
@@ -6157,7 +6157,7 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
         let _ = out.retitle_on.set(own);
     }
     // Only the person's own typed words teach (fewer learnings, 10-11): an
-    // agent's packet, Hollow's messages and a bare run never do.
+    // agent's packet, Burrow's messages and a bare run never do.
     let learns = turn_learns(typed, app_depth, unattended, bare)
         && on_own(crate::self_hosted_jobs::JobKind::Learning);
     learn_from.self_hosted = own_entry.clone();
@@ -6362,10 +6362,10 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
     // What `send_to_session` caps a later agent-sent turn at.
     let mode = crate::app_mcp::normalize_perm(permission_mode.as_deref().unwrap_or(""));
     let _ = crate::session_store::record_turn_permission(&vault, &session_key, turn_ord, mode);
-    // Hollow queued this turn itself (a wake, a check-in, the weekly update,
+    // Burrow queued this turn itself (a wake, a check-in, the weekly update,
     // a wake-up: OB20): its tag, so it never reads as the person's. Else
-    // another agent asked it (`hollow_app` start_session / send_to_session):
-    // the task-state record says so (K2 follow-up). A request Hollow wrote
+    // another agent asked it (`burrow_app` start_session / send_to_session):
+    // the task-state record says so (K2 follow-up). A request Burrow wrote
     // for the person (overnight 9 A1) carries its own tag.
     if let Some(by) = host_asker.as_deref().or(canned.as_deref()) {
         let _ = crate::session_store::record_turn_asker(&vault, &session_key, turn_ord, by);
@@ -6501,7 +6501,7 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| crate::app_mcp::unrecorded_mode().to_string());
 
-    // Only Hollow-owned servers are attached (teamwork, computer control,
+    // Only Burrow-owned servers are attached (teamwork, computer control,
     // vault search, question cards, task tools; `mcp_attach` decides per
     // surface).
     // agent::isolate_claude supplies strict MCP config for every Claude run,
@@ -6521,7 +6521,7 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
     let (_scratch_dir, scratch_spec) =
         crate::scratch::create_for_turn(Some(vault.as_path()), &session_key, &run_id);
     // Tools the managed `claude` build ships for its host client — file
-    // delivery and interactive prompts — that have no channel in Hollow's
+    // delivery and interactive prompts — that have no channel in Burrow's
     // headless, event-streamed chat. Left enabled, the model calls them,
     // they error, and the agent loop re-answers (the "answered twice"
     // artifact + a red tool row). Generated images already render inline
@@ -6628,7 +6628,7 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
     let prefers = (unattended || worker)
         && crate::remote_session::starts_native_session(session_id.as_deref(), &resume_state);
     // Self-hosted models Q7: a self-hosted turn runs here whatever Runs on
-    // says (Hollow serves the model through this Mac's loopback forwarder,
+    // says (Burrow serves the model through this Mac's loopback forwarder,
     // which the runner can't reach, and signs in here), decided now, before
     // the stale turn's choice, the fingerprint's folder or any preparation
     // read where it runs; its first line says why (below, once its route
@@ -6646,7 +6646,7 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
         crate::remote_session::PlaceReads::LIVE,
     );
     // Self-hosted models Q5: a turn on `self-hosted:<id>` runs on that
-    // registry entry through Hollow's loopback forwarder, with a run key
+    // registry entry through Burrow's loopback forwarder, with a run key
     // minted for this turn. `self_hosted_run` holds the key until this
     // function returns, however the turn ends (an answer, an error, Stop),
     // and its drop revokes it. A missing, switched-off or unreadable entry,
@@ -6678,8 +6678,8 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
         }
     };
     // Overnight R1: a remote turn this conversation had under way when an
-    // earlier Hollow quit. Continue picks its run up there (through
-    // `--attach`, from the bytes that Hollow had handled); any other message
+    // earlier Burrow quit. Continue picks its run up there (through
+    // `--attach`, from the bytes that Burrow had handled); any other message
     // first brings that turn's work back (stopping it there), so this turn
     // starts from it. A run that is gone keeps today's salvage. Before the
     // repository snapshot, so that work isn't this turn's in its receipt.
@@ -7001,7 +7001,7 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
     let mcp_config = crate::mcp_attach::merge(servers);
     // Steer the chat agent to answer in rich inline HTML/canvas by default,
     // and brief it on its environment (vault root + layout, mirror caveats,
-    // Downloads, which Hollow MCP capabilities this spawn attached) so it
+    // Downloads, which Burrow MCP capabilities this spawn attached) so it
     // acts like it lives here instead of rediscovering the world each turn.
     // Every adapter carries this brief; Claude has a system-prompt flag and
     // other CLIs receive the same explicit context in their prompt.
@@ -7019,7 +7019,7 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
     // section moves.
     append_layers.brief = with_repo_trust(&append_layers.brief, repo_trust.as_ref());
     // The turn's toolchain environment (OF07). Its PATH entry is
-    // `hollow-slot`'s folder: when the tool couldn't be written there is
+    // `burrow-slot`'s folder: when the tool couldn't be written there is
     // none, and the index doesn't name the tool. The turn's own port (F6
     // part A) stays leased until this function returns, after the agent's
     // process has exited.
@@ -7225,7 +7225,7 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
                             "scope": if target.git_worktree { "worktree" } else { "folder" },
                             "aside": target.aside,
                             // Overnight R1: picking up a run an earlier
-                            // Hollow left going there.
+                            // Burrow left going there.
                             "reattached": target.reattach.is_some(),
                             // 11-02: commits there carry this Mac's identity
                             // for the checkout; with none here, git's default
@@ -7312,7 +7312,7 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
     } else {
         (fingerprint, config_parts)
     };
-    // A remote turn's agent learns where it runs, and that Hollow's build
+    // A remote turn's agent learns where it runs, and that Burrow's build
     // tools act on this Mac's copy of the worktree until the turn ends.
     let append_system_prompt = match &remote_target {
         Some(target) => {
@@ -7370,8 +7370,8 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
             long_work: unattended || !cfo_origin.attended(),
             extra_dirs: extra_dirs.clone(),
             // A build workspace's own build folders, port and toolchain caps,
-            // and the `hollow-slot` tool (build programme PR B7); any other
-            // turn that can take a slot, the caps and `hollow-slot` (OF07;
+            // and the `burrow-slot` tool (build programme PR B7); any other
+            // turn that can take a slot, the caps and `burrow-slot` (OF07;
             // built before the prompt, above); then the compaction window
             // from Settings, when set (OB22).
             env: toolchain_env
@@ -7577,7 +7577,7 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
     let operator_enabled = crate::operator::is_enabled() && !bare;
     let entry = crate::context_compiler::Entry::for_depth(app_depth);
     // How a fresh session can read the earlier turns its task-state record
-    // summarizes (F4, K2): hollow_app's read_session when this run has it.
+    // summarizes (F4, K2): burrow_app's read_session when this run has it.
     let reader = if mcp_servers
         .iter()
         .any(|name| name == crate::app_mcp::SERVER_NAME)
@@ -7772,7 +7772,7 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
     if let Some(message) = &composed.notice {
         out.emit(crate::chat_event::build::panel(
             &session_key,
-            "hollow:context",
+            "burrow:context",
             json!({ "message": message }),
         ));
     }
@@ -7780,7 +7780,7 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
     *guide_given.lock().unwrap_or_else(PoisonError::into_inner) = composed.guide_given.clone();
     // Before the first spawn (S02 review): from here the message may reach
     // the resumed session whatever ends the turn (a failover whose spawn
-    // fails after the first attempt wrote it, Hollow quitting mid-turn), so
+    // fails after the first attempt wrote it, Burrow quitting mid-turn), so
     // a per-turn layer this prompt carries in another text (a flipped mode
     // line) stops counting as given now. A turn that never runs only costs
     // a resend; a finished one writes its own record over this.
@@ -8277,7 +8277,7 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
     }
 
     // From here every exit keeps the reply in the transcript, whole (the
-    // funnel writes it); learning reads it without its `hollow-next` block.
+    // funnel writes it); learning reads it without its `burrow-next` block.
 
     evidence.add_process_stop(driven.outcome);
     evidence.set_leftovers(driven.left_running());
@@ -8613,7 +8613,7 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
         if let Some(text) = proposed_plan {
             out.emit(crate::chat_event::build::panel(
                 &session_key,
-                "hollow:proposedPlan",
+                "burrow:proposedPlan",
                 json!({ "runId": run_id, "text": text }),
             ));
         }
@@ -8654,7 +8654,7 @@ pub(crate) async fn execute_turn(app: Core, vault: PathBuf, turn: AdmittedTurn) 
     }
 
     // Antigravity has no owned MCP: its question card is the last fenced
-    // `hollow-questions` block of a finished reply (a success, or one whose
+    // `burrow-questions` block of a finished reply (a success, or one whose
     // actions the permission mode denied; never a failed or stopped one),
     // one per run.
     // A bare turn (overnight S7) never asks the person anything.
@@ -8930,7 +8930,7 @@ pub async fn run_admin(args: Vec<String>, cwd: Option<PathBuf>) -> Result<String
             .as_slice(),
         ["mcp", "list"] | ["plugin", "list"] | ["plugin", "marketplace", "list"]
     ) {
-        return Err("Hollow only lists agent integrations. Manage external connectors in the agent's own app.".into());
+        return Err("Burrow only lists agent integrations. Manage external connectors in the agent's own app.".into());
     }
     let bin = find_claude_binary().ok_or_else(|| "claude binary not found".to_string())?;
     let mut cmd = Command::new(&bin);
@@ -9328,7 +9328,9 @@ pub(crate) const ATTACHMENT_MAX_BYTES: usize = 20 * 1024 * 1024;
 pub(crate) const ATTACHMENT_MAX_BASE64: usize = ATTACHMENT_MAX_BYTES.div_ceil(3) * 4;
 
 /// The hidden folder in a chat's working folder that holds its attachments.
-pub(crate) const ATTACHMENTS_DIR: &str = ".hollow-attachments";
+/// It keeps the former name (`legacy_names::ATTACHMENTS_DIR`): notes and saved
+/// chats link into it by path.
+pub(crate) const ATTACHMENTS_DIR: &str = crate::legacy_names::ATTACHMENTS_DIR;
 
 /// What the attachments folder's `.gitignore` holds: `/*`, every entry of
 /// the folder, the `.gitignore` included. Not `*`: a `.gitignore` of just
@@ -9562,7 +9564,7 @@ fn preview_opened_file(
         .unwrap_or("")
         .to_ascii_lowercase();
 
-    // A video plays through the `hollow-media` scheme (media.rs): report its
+    // A video plays through the `burrow-media` scheme (media.rs): report its
     // size and time only, never read its bytes here.
     if crate::media::is_video_ext(&ext) {
         return Ok(crate::types::ChatPreviewFile {
@@ -9699,7 +9701,7 @@ pub(crate) fn run_scope_mode(
 
 /// `workspaces/<id>` when `cwd` resolves to a direct child folder of the
 /// vault's `workspaces/` (symlinks resolved on both sides, so a cwd spelled
-/// through `~/Hollow/Vault` matches). The folder itself must be a real
+/// through `~/Burrow/Vault` matches). The folder itself must be a real
 /// directory; `try_begin_scoped` checks that again at admission.
 fn workspace_folder_scope(vault: &Path, cwd: &Path) -> Option<String> {
     let workspaces = vault.canonicalize().ok()?.join("workspaces");
@@ -9718,10 +9720,10 @@ fn workspace_folder_scope(vault: &Path, cwd: &Path) -> Option<String> {
 
 /// A chat turn's toolchain environment (`build_slots::chat_env`): the build
 /// settings of the build workspace whose worktree is `cwd` (PR B7), in
-/// every mode; for any other folder the caps and `hollow-slot` first on
+/// every mode; for any other folder the caps and `burrow-slot` first on
 /// PATH (OF07) when the turn can take a slot (`build_slots::can_take_slot`:
 /// not plan mode, which runs no Bash, nor Antigravity's sandboxed modes).
-/// No PATH entry when `hollow-slot` couldn't be written.
+/// No PATH entry when `burrow-slot` couldn't be written.
 ///
 /// Every turn but a build worktree's own also leases a port of its own
 /// (F6 part A, 2026-10-20; `build_slots::lease_turn_port`, keyed by
@@ -9770,7 +9772,7 @@ fn build_workspace_env_with(
         return ToolchainEnv::default();
     }
     let tool = crate::build_slots::ensure_tool()
-        .map_err(|error| eprintln!("[build-slots] hollow-slot unavailable: {error}"))
+        .map_err(|error| eprintln!("[build-slots] burrow-slot unavailable: {error}"))
         .ok();
     let path = build_workspace_base_path();
     // The worktree itself keeps its stable port; a build workspace's vault
@@ -9785,7 +9787,7 @@ fn build_workspace_env_with(
         Some(lease) => TurnPortEnv::Leased(lease.port()),
         None => {
             eprintln!(
-                "[build-slots] every turn port is taken; this turn gets no Hollow-assigned PORT"
+                "[build-slots] every turn port is taken; this turn gets no Burrow-assigned PORT"
             );
             TurnPortEnv::Unavailable
         }
@@ -9817,9 +9819,9 @@ struct ToolchainEnv {
     port: Option<crate::build_slots::TurnPort>,
 }
 
-/// The PATH a turn's `hollow-slot` folder goes in front of: the same one
+/// The PATH a turn's `burrow-slot` folder goes in front of: the same one
 /// every agent gets ([`crate::agent::cli_path`]), never the bare PATH a
-/// Dock-launched Hollow inherits, which has no Homebrew or cargo (B02).
+/// Dock-launched Burrow inherits, which has no Homebrew or cargo (B02).
 fn build_workspace_base_path() -> String {
     crate::agent::cli_path()
 }
@@ -9865,7 +9867,7 @@ mod f11_manifest_tests {
     /// One turn's manifest, as `execute_turn` builds it.
     async fn turn_manifest(vault: &Path) -> RunManifest {
         let composed = format!(
-            "<operator-context>\nI like strong tea.\n</operator-context>\n\n<hollow-chat-intent>\nAnswer plainly.\n</hollow-chat-intent>\n\n{REQUEST}"
+            "<operator-context>\nI like strong tea.\n</operator-context>\n\n<burrow-chat-intent>\nAnswer plainly.\n</burrow-chat-intent>\n\n{REQUEST}"
         );
         let asked = crate::sessions::strip_injected_context(&composed);
         let mut manifest = RunManifest::new();
@@ -9905,7 +9907,7 @@ mod f11_manifest_tests {
             "acceptEdits",
         );
         let note =
-            "<hollow-connectors>\nNameword25x (tools: mcp__bed-25__*)\n</hollow-connectors>\n";
+            "<burrow-connectors>\nNameword25x (tools: mcp__bed-25__*)\n</burrow-connectors>\n";
         let evidence = prepared.text;
         let wrap = |body: &str| format!("{note}{evidence}{body}");
         record_turn_layers(
@@ -10063,14 +10065,14 @@ mod f11_manifest_tests {
             brief: "b".into(),
             policy: "\n\np".into(),
         };
-        let wrapped = "<hollow-workspace>w</hollow-workspace>recall\n\nnote evidence ";
+        let wrapped = "<burrow-workspace>w</burrow-workspace>recall\n\nnote evidence ";
         let mut m = RunManifest::new();
         record_turn_layers(
             &mut m,
             &TurnLayers {
                 append: &append,
                 configured_held: false,
-                workspace: Some("<hollow-workspace>w</hollow-workspace>"),
+                workspace: Some("<burrow-workspace>w</burrow-workspace>"),
                 recall: "recall",
                 clock: "",
                 context_note: "",
@@ -10379,7 +10381,7 @@ mod f2_request_tests {
 
         let quiet = format!(
             "{} Nothing new came up since the last check-in.\n\nDecide what needs the person.",
-            "⟲ Hollow: check-in at 10:00."
+            "⟲ Burrow: check-in at 10:00."
         );
         let payload = send(v, "s-ob18-quiet", &quiet);
         let inputs = turn_inputs(v, &payload, "s-ob18-quiet", true);
@@ -10551,7 +10553,7 @@ mod f2_request_tests {
     }
 
     /// Overnight OB25: a request with four terms or more reads exactly as
-    /// before, whatever came earlier; a wake (or a turn Hollow asked) is
+    /// before, whatever came earlier; a wake (or a turn Burrow asked) is
     /// never a follow-up's prior.
     #[test]
     fn a_full_request_is_unchanged_and_a_wake_is_never_the_prior() {
@@ -10571,7 +10573,7 @@ mod f2_request_tests {
             fixtures::statements(&fresh.recall)
         );
 
-        // Only Hollow's turns before it: no prior, the request as typed.
+        // Only Burrow's turns before it: no prior, the request as typed.
         let wake = wake_with("Tidy the invoices ledger");
         let key = "s-ob25-woken";
         asked_before(v, key, &[wake.as_str()]);
@@ -10583,10 +10585,10 @@ mod f2_request_tests {
         let between = turn_inputs(v, &send(v, key, "continue"), key, false);
         let query = between.retrieval_basis.query.unwrap_or_default();
         assert_eq!(query, "continue fix notion sync retry backoff");
-        // A turn recorded as Hollow's (`asked_by` `hollow:*`) is skipped too.
-        let key = "s-ob25-hollow";
+        // A turn recorded as Burrow's (`asked_by` `burrow:*`) is skipped too.
+        let key = "s-ob25-burrow";
         asked_before(v, key, &[NOTION_ASK, "Tidy the invoices ledger today"]);
-        crate::session_store::record_turn_asker(v, key, 2, "hollow:pulse").unwrap();
+        crate::session_store::record_turn_asker(v, key, 2, "burrow:pulse").unwrap();
         let skipped = turn_inputs(v, &send(v, key, "continue"), key, false);
         let query = skipped.retrieval_basis.query.unwrap_or_default();
         assert_eq!(query, "continue fix notion sync retry backoff");
@@ -10690,7 +10692,7 @@ mod f2_request_tests {
         assert!(turn_learns(true, 0, false, false));
         assert!(
             !turn_learns(false, 0, false, false),
-            "Hollow's or an agent's message"
+            "Burrow's or an agent's message"
         );
         assert!(!turn_learns(true, 1, false, false), "a delegated chat");
         assert!(!turn_learns(true, 0, true, false), "an unattended turn");
@@ -10720,7 +10722,7 @@ mod f2_request_tests {
             .find(concat!("pub async fn ", "chat_send("))
             .unwrap();
         let wrapper = &commands[start..start + commands[start..].find("\n}\n").unwrap()];
-        // Unless the person sent a request Hollow wrote unchanged (A1).
+        // Unless the person sent a request Burrow wrote unchanged (A1).
         assert!(wrapper.contains(concat!("typed: ", "canned.is_none(),")));
         assert_eq!(
             commands.matches(concat!("typed: ", "canned")).count()
@@ -10761,7 +10763,7 @@ mod f2_request_tests {
         )
         .unwrap();
         let row = run_queue::get(v, accepted.queue_id).unwrap().unwrap();
-        assert_eq!(row.payload["canned"], serde_json::json!("hollow:canvas"));
+        assert_eq!(row.payload["canned"], serde_json::json!("burrow:canvas"));
         assert!(row.payload.get("typed").is_none());
         assert!(row.payload.get("hostAsker").is_none(), "never host-opened");
         let payload: ChatTurnPayload = serde_json::from_value(row.payload).unwrap();
@@ -10872,7 +10874,7 @@ mod f2_request_tests {
 #[cfg(test)]
 mod mode_wording_tests {
     use super::*;
-    use crate::mode_contract::{Mode, EXTERNAL_CONFIRM, HOLLOW_INTERNAL_CONFIRM};
+    use crate::mode_contract::{Mode, BURROW_INTERNAL_CONFIRM, EXTERNAL_CONFIRM};
 
     fn rich_caps() -> AttachedCaps {
         AttachedCaps {
@@ -10916,7 +10918,7 @@ mod mode_wording_tests {
 
     /// Everything a vault chat's Claude agent is told about permissions in
     /// mode `perm`: the appended prompt, the adapter's policy, the turn's
-    /// `<hollow-mode>` line (HB01) and the connector note.
+    /// `<burrow-mode>` line (HB01) and the connector note.
     fn fixture(perm: &str) -> String {
         let vault = Path::new("/Users/x/Second-brain");
         let append = super::chat_append_prompt(
@@ -10934,9 +10936,9 @@ mod mode_wording_tests {
     }
 
     #[test]
-    fn a_bypass_chat_drops_hollow_confirm_wording_but_keeps_the_external_one() {
+    fn a_bypass_chat_drops_burrow_confirm_wording_but_keeps_the_external_one() {
         let text = fixture("bypassPermissions");
-        let mut wrong: Vec<String> = HOLLOW_INTERNAL_CONFIRM
+        let mut wrong: Vec<String> = BURROW_INTERNAL_CONFIRM
             .iter()
             .filter(|phrase| text.contains(*phrase))
             .map(|phrase| format!("bypass still says {phrase:?}"))
@@ -10946,7 +10948,7 @@ mod mode_wording_tests {
         }
         assert!(wrong.is_empty(), "{wrong:#?}");
         assert!(
-            text.contains("Hollow shows no approval or confirm cards"),
+            text.contains("Burrow shows no approval or confirm cards"),
             "{text}"
         );
         assert!(text.contains("In bypass they all run without a prompt."));
@@ -10955,7 +10957,7 @@ mod mode_wording_tests {
     /// Question cards and task suggestions still reach the person in a
     /// bypass chat; only approval and confirm cards are gone (wave 1
     /// follow-up to C2). An agent without owned MCP still posts question
-    /// cards through a fenced block, so its policy can't say Hollow attaches
+    /// cards through a fenced block, so its policy can't say Burrow attaches
     /// no cards.
     #[test]
     fn bypass_and_no_owned_mcp_wording_match_the_cards_that_still_show() {
@@ -11038,7 +11040,7 @@ mod mode_wording_tests {
     }
 
     /// OB02: the headless wording and the readable roots ride only in the
-    /// turn's `<hollow-mode>` line. The configured half (what Claude's
+    /// turn's `<burrow-mode>` line. The configured half (what Claude's
     /// fingerprint hashes, `chat_resume::config_fingerprint`) holds neither,
     /// so the change resets no native session by itself.
     #[test]
@@ -11078,7 +11080,7 @@ mod mode_wording_tests {
         for stale in [
             "Today, Tasks, Projects, Calendar, Vault",
             "Your work, Review, Tasks",
-            "Hollow's tabs",
+            "Burrow's tabs",
             "Meetings and projects are not stored",
             "explicit import connector only",
             "Local edits remain local",
@@ -11095,9 +11097,9 @@ mod mode_wording_tests {
             "Needs you opens from the bell, then See all",
             "tracked projects keep their PROJECT.md",
             "Linear is the source of truth",
-            "Hollow no longer syncs with Notion",
+            "Burrow no longer syncs with Notion",
             "notion-official",
-            "Never run Hollow's binary without a known command",
+            "Never run Burrow's binary without a known command",
             // The shared meetings wording (src/meetingsCopy.ts's PLAUD_FOR_AGENTS and CALENDAR_SOURCE).
             "Plaud tools for agents come from the Plaud connector, with its own sign-in. Calendar comes from the source you connect in Settings → Connectors.",
         ] {
@@ -11132,7 +11134,7 @@ mod mode_wording_tests {
 
     /// The generated wording per mode, checked in so a reviewer sees what
     /// each mode says: `tests/fixtures/prompts/mode-wording.json`.
-    /// Regenerate with `HOLLOW_REGENERATE_PROMPTS=1 cargo test --lib
+    /// Regenerate with `BURROW_REGENERATE_PROMPTS=1 cargo test --lib
     /// mode_wording` (from `src-tauri/`).
     #[test]
     fn mode_wording_fixture_is_current() {
@@ -11156,7 +11158,7 @@ mod mode_wording_tests {
             );
         }
         let fixture = serde_json::json!({
-            "_doc": "Generated by chat.rs mode_wording_fixture_is_current from mode_contract (F6, owner decision Q1). Do not edit; regenerate with HOLLOW_REGENERATE_PROMPTS=1 cargo test --lib mode_wording.",
+            "_doc": "Generated by chat.rs mode_wording_fixture_is_current from mode_contract (F6, owner decision Q1). Do not edit; regenerate with BURROW_REGENERATE_PROMPTS=1 cargo test --lib mode_wording.",
             "computerTier2": {
                 "bypass": crate::mode_contract::computer_tier2(true),
                 "otherModes": crate::mode_contract::computer_tier2(false),
@@ -11166,14 +11168,14 @@ mod mode_wording_tests {
         let text = format!("{}\n", serde_json::to_string_pretty(&fixture).unwrap());
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../tests/fixtures/prompts/mode-wording.json");
-        if std::env::var_os("HOLLOW_REGENERATE_PROMPTS").is_some() {
+        if std::env::var_os("BURROW_REGENERATE_PROMPTS").is_some() {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(&path, &text).unwrap();
         }
         let current = std::fs::read_to_string(&path).unwrap_or_default();
         assert!(
             current == text,
-            "tests/fixtures/prompts/mode-wording.json is stale; from src-tauri/ run HOLLOW_REGENERATE_PROMPTS=1 cargo test --lib mode_wording"
+            "tests/fixtures/prompts/mode-wording.json is stale; from src-tauri/ run BURROW_REGENERATE_PROMPTS=1 cargo test --lib mode_wording"
         );
     }
 
@@ -11200,13 +11202,13 @@ mod mode_wording_tests {
     }
 }
 
-/// Agent effectiveness F6, budget part (wave 3 · lane G, G1): what Hollow's
+/// Agent effectiveness F6, budget part (wave 3 · lane G, G1): what Burrow's
 /// configured half and visual guidance cost per turn, measured for three
 /// representative turns per provider before anything changes, and kept as a
 /// generated fixture so a later change shows up as a diff
 /// (`tests/fixtures/prompts/context-budget.json`; regenerate with
-/// `HOLLOW_REGENERATE_PROMPTS=1 cargo test --lib context_budget`). Bytes of
-/// Hollow's own text only: the workspace envelope, recall, evidence and the
+/// `BURROW_REGENERATE_PROMPTS=1 cargo test --lib context_budget`). Bytes of
+/// Burrow's own text only: the workspace envelope, recall, evidence and the
 /// compiler's blocks depend on the vault and are measured per run in the
 /// manifest, and none of them is changed here.
 #[cfg(test)]
@@ -11302,7 +11304,7 @@ mod g1_budget_tests {
     }
 
     fn row(agent: AgentKind, turn: &Turn, first: bool) -> serde_json::Value {
-        let vault = Path::new("/Users/you/Hollow");
+        let vault = Path::new("/Users/you/Burrow");
         let cwd = if turn.workspace {
             vault.join("workspaces/release-review")
         } else {
@@ -11357,7 +11359,7 @@ mod g1_budget_tests {
 
     /// F6 acceptance: a turn that needs no visual answer (a simple text
     /// question, a workspace research request) gets materially less of
-    /// Hollow's text, first turn and resumed, with every provider.
+    /// Burrow's text, first turn and resumed, with every provider.
     /// [`SCREEN_JOBS_ALLOWANCE`] and [`DEPENDENCY_RULE_ALLOWANCE`] are the
     /// only growth past that 10 KB margin.
     #[test]
@@ -11391,7 +11393,7 @@ mod g1_budget_tests {
     /// was never mentioned.
     #[test]
     fn a_workspace_chat_is_told_about_its_vault_and_app_tools() {
-        let vault = Path::new("/Users/you/Hollow");
+        let vault = Path::new("/Users/you/Burrow");
         let cwd = vault.join("workspaces/release-review");
         let caps = AttachedCaps {
             questions: true,
@@ -11408,10 +11410,10 @@ mod g1_budget_tests {
             "acceptEdits",
         );
         for name in [
-            "hollow_vault",
+            "burrow_vault",
             "search_vault",
             "read_source",
-            "hollow_app",
+            "burrow_app",
             "list_actions",
         ] {
             assert!(prompt.contains(name), "{name} missing");
@@ -11516,9 +11518,9 @@ mod g1_budget_tests {
                         !caps.questions_fenced && perm != "plan",
                         "{caps:?} {perm}"
                     );
-                    // OF07: `hollow-slot` is on PATH wherever Bash runs.
+                    // OF07: `burrow-slot` is on PATH wherever Bash runs.
                     assert_eq!(
-                        index.contains("`hollow-slot <cmd>`"),
+                        index.contains("`burrow-slot <cmd>`"),
                         perm != "plan",
                         "{caps:?} {perm}"
                     );
@@ -11526,9 +11528,9 @@ mod g1_budget_tests {
                         index.contains("(read-only)"),
                         (caps.app && caps.app_read_only) || (caps.tasks && caps.tasks_read_only)
                     );
-                    assert!(!index.contains("hollow-whiteboard"), "boards are gone");
+                    assert!(!index.contains("burrow-whiteboard"), "boards are gone");
                     assert_eq!(
-                        index.contains("`hollow-canvas`") && index.contains("ask-canvases"),
+                        index.contains("`burrow-canvas`") && index.contains("ask-canvases"),
                         canvases != CanvasFrequency::Off
                     );
                     assert_eq!(
@@ -11536,7 +11538,7 @@ mod g1_budget_tests {
                         canvases == CanvasFrequency::Helps,
                         "names where the formats are (Off has none)"
                     );
-                    assert!(index.contains("Skills:") && index.contains("$HOLLOW_SCRATCH_DIR"));
+                    assert!(index.contains("Skills:") && index.contains("$BURROW_SCRATCH_DIR"));
                     assert!(
                         index.len() <= 1_600,
                         "a compact index: {} bytes",
@@ -11604,7 +11606,7 @@ mod g1_budget_tests {
         let scratch = tempfile::tempdir().unwrap();
         let key = "s-20261007-g1000001";
         let composed =
-            "<hollow-chat-intent>i</hollow-chat-intent>\n\nCompare the plans in a chart.";
+            "<burrow-chat-intent>i</burrow-chat-intent>\n\nCompare the plans in a chart.";
         let compile = |session, guide: &TurnGuide, ord: i64| {
             let compiled = crate::context_compiler::compile(
                 crate::context_compiler::Entry::Composer,
@@ -11828,7 +11830,7 @@ mod g1_budget_tests {
                 assert!(guide.contains(part.trim_end()), "{}", agent.as_str());
             }
             assert!(guide.contains("<hc-flow"), "{}", agent.as_str());
-            assert!(!guide.contains("hollow-whiteboard"), "{}", agent.as_str());
+            assert!(!guide.contains("burrow-whiteboard"), "{}", agent.as_str());
             assert_eq!(
                 turn_guide_bytes(agent, turn, true),
                 crate::visual_prompt::guide_block(&guide).len() as u64
@@ -11837,7 +11839,7 @@ mod g1_budget_tests {
     }
 
     /// The billed probe's request (`scripts/canvas-real-reply.mjs`) is a
-    /// visual turn, so its fixture carries the guide block Hollow would
+    /// visual turn, so its fixture carries the guide block Burrow would
     /// send with it.
     pub(super) fn probe_request() -> String {
         let script = include_str!("../../scripts/canvas-real-reply.mjs");
@@ -11879,21 +11881,21 @@ mod g1_budget_tests {
             }
         }
         let fixture = serde_json::json!({
-            "_doc": "Generated by chat.rs g1_budget_tests::context_budget_fixture_is_current: bytes of Hollow's configured half (Claude: --append-system-prompt; Codex, Antigravity, Grok: the prompt preamble, every turn) and of the per-turn visual guide, for three representative turns per provider at Canvases: when it helps, accept edits. Do not edit; regenerate with HOLLOW_REGENERATE_PROMPTS=1 cargo test --lib context_budget.",
+            "_doc": "Generated by chat.rs g1_budget_tests::context_budget_fixture_is_current: bytes of Burrow's configured half (Claude: --append-system-prompt; Codex, Antigravity, Grok: the prompt preamble, every turn) and of the per-turn visual guide, for three representative turns per provider at Canvases: when it helps, accept edits. Do not edit; regenerate with BURROW_REGENERATE_PROMPTS=1 cargo test --lib context_budget.",
             "requests": TURNS.iter().map(|t| serde_json::json!({ "turn": t.name, "workspace": t.workspace, "request": t.request })).collect::<Vec<_>>(),
             "rows": rows,
         });
         let text = format!("{}\n", serde_json::to_string_pretty(&fixture).unwrap());
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../tests/fixtures/prompts/context-budget.json");
-        if std::env::var_os("HOLLOW_REGENERATE_PROMPTS").is_some() {
+        if std::env::var_os("BURROW_REGENERATE_PROMPTS").is_some() {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(&path, &text).unwrap();
         }
         let current = std::fs::read_to_string(&path).unwrap_or_default();
         assert!(
             current == text,
-            "tests/fixtures/prompts/context-budget.json is stale; from src-tauri/ run HOLLOW_REGENERATE_PROMPTS=1 cargo test --lib context_budget"
+            "tests/fixtures/prompts/context-budget.json is stale; from src-tauri/ run BURROW_REGENERATE_PROMPTS=1 cargo test --lib context_budget"
         );
     }
 }
@@ -11971,21 +11973,21 @@ mod v2_skill_tests {
                 connectors_note: "",
                 skills: &skills.block,
                 evidence: "",
-                clock: "<hollow-clock>T</hollow-clock>\n\n",
+                clock: "<burrow-clock>T</burrow-clock>\n\n",
                 context_note: "",
-                mode: "<hollow-mode>M</hollow-mode>\n\n",
+                mode: "<burrow-mode>M</burrow-mode>\n\n",
             };
             let prompt = composer
                 .compose(crate::context_compiler::Session::New)
                 .prompt;
             // Overnight A2: the turn's clock line rides in the message.
             assert!(
-                prompt.contains("<hollow-clock>T</hollow-clock>"),
+                prompt.contains("<burrow-clock>T</burrow-clock>"),
                 "{prompt}"
             );
             // HB01: so does its mode line, right after the clock.
             assert!(
-                prompt.contains("<hollow-clock>T</hollow-clock>\n\n<hollow-mode>M</hollow-mode>"),
+                prompt.contains("<burrow-clock>T</burrow-clock>\n\n<burrow-mode>M</burrow-mode>"),
                 "{prompt}"
             );
             for line in [
@@ -12019,9 +12021,9 @@ mod v2_skill_tests {
         for agent in [AgentKind::Claude, AgentKind::Grok] {
             let caps = caps_for(agent);
             let index = capability_index(caps, CanvasFrequency::Helps, "acceptEdits");
-            assert!(index.contains("<hollow-skills>"), "{index}");
+            assert!(index.contains("<burrow-skills>"), "{index}");
             assert_eq!(
-                index.contains("hollow_vault read_skill"),
+                index.contains("burrow_vault read_skill"),
                 caps.vault,
                 "{agent:?}: {index}"
             );

@@ -6,7 +6,7 @@
 //! Apple is told ([`State`], [`payload`]).
 //!
 //! - **The tokens are in memory only.** A token names one running activity,
-//!   so it is worth nothing after the turn; a restart of Hollow loses only a
+//!   so it is worth nothing after the turn; a restart of Burrow loses only a
 //!   convenience, because the app registers again at its next launch while
 //!   an activity still shows. One per phone and chat, at most [`PER_PHONE`]
 //!   chats per phone, [`LIFE`] at most (an activity's longest life).
@@ -29,7 +29,7 @@ pub(crate) const PER_PHONE: usize = 8;
 /// An activity's longest life (12 hours), after which its token goes.
 pub(crate) const LIFE: i64 = 12 * 60 * 60;
 /// A pushed `update` goes stale this long after it was made (seconds): the
-/// lock screen then says "Open Hollow to refresh".
+/// lock screen then says "Open Burrow to refresh".
 pub(crate) const STALE_IN: i64 = 600;
 /// An `end` push keeps the finished state on the lock screen this long.
 pub(crate) const FINISHED_STAYS: i64 = 300;

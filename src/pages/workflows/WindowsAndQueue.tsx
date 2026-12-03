@@ -28,7 +28,7 @@ export function WindowsAndQueue() {
         <div class="background-work-body" tabIndex={0} role="region" aria-label="Automation windows and the run queue">
           <section ref={el => { windows = el; }} class="workflow-windows-part" aria-labelledby="workflow-windows-h">
             <h4 id="workflow-windows-h">Automation windows</h4>
-            <p class="background-work-lead">Named stretches of the week an automation can run in instead of at a fixed time, and the overnight cap. Hollow’s own night queue, Friday update and nightly tidy-up use the built-in ones.</p>
+            <p class="background-work-lead">Named stretches of the week an automation can run in instead of at a fixed time, and the overnight cap. Burrow’s own night queue, Friday update and nightly tidy-up use the built-in ones.</p>
             <Suspense fallback={<Skeleton label="Loading automation windows" rows={4} />}><AutomationWindowsPanel /></Suspense>
           </section>
           <section ref={el => { queue = el; }} class="workflow-windows-part" aria-labelledby="workflow-queue-h">

@@ -60,7 +60,7 @@ test.describe('route ledger accelerators land where the walk does', () => {
         await palette.getByRole('option', { name: own?.row ?? new RegExp(`^${escape(actionLabel(d))}`) }).first().click();
         await expect(landmark(page, accelLanding(r, d.palette!))).toBeVisible();
         if (d.id === 'copy-build') expect(await page.evaluate(() => (window as unknown as { routeCopiedBuild:string }).routeCopiedBuild))
-          .toBe('Hollow 0.5.3 · commit f1x7ure · built fixture · source mock…');
+          .toBe('Burrow 0.5.3 · commit f1x7ure · built fixture · source mock…');
       });
     }
     for (const d of defs.filter(d => d.go)) {

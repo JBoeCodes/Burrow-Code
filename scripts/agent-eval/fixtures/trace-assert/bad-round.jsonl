@@ -2,9 +2,9 @@
 {"type": "user", "message": {"role": "user", "content": "TRACE-FIXTURE-PROMPT-MUST-NOT-LEAK"}}
 {"type": "assistant", "message": {"id": "m0", "role": "assistant", "content": [{"type": "text", "text": "TRACE-FIXTURE-TEXT-MUST-NOT-LEAK"}, {"type": "tool_use", "id": "tu0", "name": "Read", "input": {"file_path": "/repo/.agents/skills/anatomy/references/figure.md"}}]}}
 {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "tu0", "content": [{"type": "text", "text": "ok"}]}]}}
-{"type": "assistant", "message": {"id": "m1", "role": "assistant", "content": [{"type": "text", "text": "TRACE-FIXTURE-TEXT-MUST-NOT-LEAK"}, {"type": "tool_use", "id": "tu1", "name": "mcp__hollow_app__list_actions", "input": {"query": "notes"}}]}}
+{"type": "assistant", "message": {"id": "m1", "role": "assistant", "content": [{"type": "text", "text": "TRACE-FIXTURE-TEXT-MUST-NOT-LEAK"}, {"type": "tool_use", "id": "tu1", "name": "mcp__burrow_app__list_actions", "input": {"query": "notes"}}]}}
 {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "tu1", "content": [{"type": "text", "text": "ok"}]}]}}
-{"type": "assistant", "message": {"id": "m2", "role": "assistant", "content": [{"type": "text", "text": "TRACE-FIXTURE-TEXT-MUST-NOT-LEAK"}, {"type": "tool_use", "id": "tu2", "name": "mcp__hollow_app__run_action", "input": {"id": "notes.write_note", "args": {"title": "t"}}}]}}
+{"type": "assistant", "message": {"id": "m2", "role": "assistant", "content": [{"type": "text", "text": "TRACE-FIXTURE-TEXT-MUST-NOT-LEAK"}, {"type": "tool_use", "id": "tu2", "name": "mcp__burrow_app__run_action", "input": {"id": "notes.write_note", "args": {"title": "t"}}}]}}
 {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "tu2", "content": [{"type": "text", "text": "ok"}]}]}}
 {"type": "assistant", "message": {"id": "m3", "role": "assistant", "content": [{"type": "text", "text": "TRACE-FIXTURE-TEXT-MUST-NOT-LEAK"}, {"type": "tool_use", "id": "tu3", "name": "Read", "input": {"file_path": "/repo/src/a.rs"}}]}}
 {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "tu3", "content": [{"type": "text", "text": "ok"}]}]}}

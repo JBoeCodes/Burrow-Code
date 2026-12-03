@@ -139,7 +139,7 @@ fn handshake_waits_for_each_response() {
     assert_eq!(init["jsonrpc"], "2.0");
     assert_eq!(init["id"], 1);
     assert_eq!(init["method"], "initialize");
-    assert_eq!(init["params"]["clientInfo"]["name"], "hollow");
+    assert_eq!(init["params"]["clientInfo"]["name"], "burrow");
 
     let lines: Vec<&str> = STEER.lines().collect();
     // A notification before the answer writes nothing.
@@ -775,7 +775,7 @@ fn other_items_take_exec_names_and_fields() {
         "changes": [{"path": "a.md", "kind": {"type": "add"}, "diff": "+x"},
                     {"path": "b.md", "kind": {"type": "update", "move_path": null}, "diff": ""}]}),
     ));
-    r.feed(&item(json!({"type": "mcpToolCall", "id": "m1", "server": "hollow_vault",
+    r.feed(&item(json!({"type": "mcpToolCall", "id": "m1", "server": "burrow_vault",
         "tool": "search", "status": "completed", "arguments": {"q": "x"},
         "result": {"content": [{"type": "text", "text": "hit"}], "structuredContent": null, "_meta": null},
         "error": null, "durationMs": 3})));
@@ -799,7 +799,7 @@ fn other_items_take_exec_names_and_fields() {
         [
             &json!({"id": "f1", "type": "file_change", "status": "failed",
                 "changes": [{"path": "a.md", "kind": "add"}, {"path": "b.md", "kind": "update"}]}),
-            &json!({"id": "m1", "type": "mcp_tool_call", "server": "hollow_vault", "tool": "search",
+            &json!({"id": "m1", "type": "mcp_tool_call", "server": "burrow_vault", "tool": "search",
                 "status": "completed", "arguments": {"q": "x"},
                 "result": {"content": [{"type": "text", "text": "hit"}], "structured_content": null},
                 "error": null}),
@@ -812,7 +812,7 @@ fn other_items_take_exec_names_and_fields() {
     let mut state = ParseState::default();
     let events = parse_line(AgentKind::Codex, &r.exec[before + 1], &mut state);
     assert!(
-        matches!(&events[0], AgentEvent::ToolUse { name, .. } if name == "mcp__hollow_vault__search")
+        matches!(&events[0], AgentEvent::ToolUse { name, .. } if name == "mcp__burrow_vault__search")
     );
     assert!(
         matches!(&events[1], AgentEvent::ToolResult { content, is_error: false, .. } if content == "hit")
@@ -945,9 +945,9 @@ fn a_held_steer_is_never_sent_after_an_interrupt_in_either_order() {
     }
 }
 
-/// Review 3: a turn Codex itself ended `interrupted` (Hollow asked no stop)
+/// Review 3: a turn Codex itself ended `interrupted` (Burrow asked no stop)
 /// is not a success: it reads as exec's `turn.failed`, saying so. A stop
-/// Hollow asked still ends with no terminal line
+/// Burrow asked still ends with no terminal line
 /// (`an_interrupt_is_sent_once_and_ends_with_no_terminal_line`).
 #[test]
 fn a_turn_codex_interrupted_on_its_own_reads_as_failed() {
@@ -1158,7 +1158,7 @@ fn a_held_steer_goes_before_a_later_one() {
     assert!(writes[0]["id"].as_u64() < writes[1]["id"].as_u64());
 }
 
-/// Round-2 review 1: once Hollow says it is stopping, an `interrupted`
+/// Round-2 review 1: once Burrow says it is stopping, an `interrupted`
 /// completion is that stop (no terminal line, nothing written), and held
 /// steers are undelivered.
 #[test]
@@ -1223,14 +1223,14 @@ fn an_early_end_after_a_reported_error_adds_nothing() {
 /// Live probe (steering PR 3), never in the suite: the installed
 /// `codex app-server` driven by [`AppSession`] exactly as a chat turn's
 /// attempt drives it, with a steer written while `sleep 6` runs. One model
-/// turn on `gpt-6-luna` at low effort, in the folder `HOLLOW_CODEX_LIVE_DIR`
+/// turn on `gpt-6-luna` at low effort, in the folder `BURROW_CODEX_LIVE_DIR`
 /// names. Checks the translated lines parse, the steer is delivered, and
 /// the server exits once stdin closes.
 #[test]
 #[ignore = "live: runs the installed codex app-server (one model turn)"]
 fn live_codex_app_server_takes_a_steer_and_exits_on_eof() {
     use std::io::{BufRead, BufReader, Write};
-    let dir = std::env::var("HOLLOW_CODEX_LIVE_DIR").expect("HOLLOW_CODEX_LIVE_DIR");
+    let dir = std::env::var("BURROW_CODEX_LIVE_DIR").expect("BURROW_CODEX_LIVE_DIR");
     let mut p = params("Run the shell command `sleep 6; echo done` and then reply with its output in one short sentence.");
     p.cwd = dir.clone();
     p.config = Map::new();

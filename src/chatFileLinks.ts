@@ -4,13 +4,13 @@
 // the lines it cites (`fileLinkFromHref`). Pure and dependency-free, so the
 // node vitest suite can load it.
 
-/** Videos that play inside Hollow (inline video, 2026-10-17): mp4, m4v and
+/** Videos that play inside Burrow (inline video, 2026-10-17): mp4, m4v and
  *  mov. Mirrors `VIDEO_EXTS` in `src-tauri/src/media.rs` (`mediaKinds.test.ts`
  *  checks). WebM is left out: WebKit's WebM player asks for the whole file in
- *  one request, which the bounded `hollow-media` scheme can't answer. */
+ *  one request, which the bounded `burrow-media` scheme can't answer. */
 export const VIDEO_EXTS: readonly string[] = ['mp4', 'm4v', 'mov'];
 
-/** Whether a path or file name is a video Hollow plays. */
+/** Whether a path or file name is a video Burrow plays. */
 export function isVideoPath(p: string): boolean {
   const ext = /\.([a-z0-9]+)$/i.exec(p)?.[1]?.toLowerCase() ?? '';
   return VIDEO_EXTS.includes(ext);
@@ -64,7 +64,7 @@ export function splitLineSuffix(ref: string): { ref: string; lines: CitedLines |
 /** A bare file name with its line (`README.md:12`, `app.ts:3:9`,
  *  `notes.txt:4-9`), which reads like a URL scheme (`README.md:`) but is a
  *  file: a scheme has no `.ext` before its colon and no digit after it
- *  (2026-11-04: such links only said "Hollow can't open 'README.md:' links"). */
+ *  (2026-11-04: such links only said "Burrow can't open 'README.md:' links"). */
 export function isFileWithLine(ref: string): boolean {
   return /^[^/:?#\s]+\.[A-Za-z][A-Za-z0-9]{0,7}:\d+(?:[-:]\d+)?(?:[?#].*)?$/.test(ref.trim());
 }

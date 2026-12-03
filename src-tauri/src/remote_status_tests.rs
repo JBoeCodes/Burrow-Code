@@ -69,7 +69,7 @@ impl Rig {
         std::fs::write(p, body).unwrap();
     }
     fn preflight(&self, body: &str) {
-        self.exe("home/.local/bin/hollow-run-preflight", body);
+        self.exe("home/.local/bin/burrow-run-preflight", body);
     }
 }
 
@@ -84,12 +84,12 @@ fn gate_record(start: &str, checkout: &str, ok: bool) -> String {
     .to_string()
 }
 
-/// A process whose command line names `hollow-remote-run`, as a run's
+/// A process whose command line names `burrow-remote-run`, as a run's
 /// supervisor's does; killed when dropped.
 struct Supervisor(std::process::Child);
 impl Supervisor {
     fn start(dir: &Path) -> Supervisor {
-        let script = dir.join("hollow-remote-run");
+        let script = dir.join("burrow-remote-run");
         std::fs::write(&script, "sleep 60;\n").unwrap();
         Supervisor(
             std::process::Command::new("/usr/bin/perl")
@@ -115,32 +115,32 @@ fn a_ready_runner_reports_its_preflight_sessions_and_last_gate() {
     rig.preflight("#!/bin/sh\necho checking\necho 'ok host=fake free=200GB mem=80% rust=1.96.0'\n");
     let live = Supervisor::start(rig.dir.path());
     rig.write(
-        "hollow-remote/run/0123456789ab/pid",
+        "burrow-remote/run/0123456789ab/pid",
         &format!("{}\n", live.0.id()),
     );
-    rig.write("hollow-remote/run/ba9876543210/pid", "999999\n");
+    rig.write("burrow-remote/run/ba9876543210/pid", "999999\n");
     rig.write(
-        "hollow-remote/run/not-a-run/pid",
+        "burrow-remote/run/not-a-run/pid",
         &format!("{}\n", live.0.id()),
     );
     rig.write(
-        "hollow-remote/repos/a.git/hollow-gate-runs/2026-11-02T06-59-14-711Z-5ac5c0ef.json",
+        "burrow-remote/repos/a.git/burrow-gate-runs/2026-11-02T06-59-14-711Z-5ac5c0ef.json",
         &gate_record(
             "2026-11-02T06:59:14.711Z",
-            "/h/hollow-remote/work/ri27-mm4-4962a111ae86",
+            "/h/burrow-remote/work/ri27-mm4-4962a111ae86",
             false,
         ),
     );
     rig.write(
-        "hollow-remote/repos/b.git/hollow-gate-runs/2026-11-02T07-07-24-710Z-58427102.json",
+        "burrow-remote/repos/b.git/burrow-gate-runs/2026-11-02T07-07-24-710Z-58427102.json",
         &gate_record(
             "2026-11-02T07:07:24.710Z",
-            "/h/hollow-remote/work/ri27-mm5-50734582c77e",
+            "/h/burrow-remote/work/ri27-mm5-50734582c77e",
             true,
         ),
     );
     rig.write(
-        "hollow-remote/repos/b.git/hollow-gate-runs/logs/zzzz.json",
+        "burrow-remote/repos/b.git/burrow-gate-runs/logs/zzzz.json",
         "{}",
     );
 
@@ -236,7 +236,7 @@ fn a_runner_without_a_preflight_is_ready() {
 /// name doesn't resolve).
 /// Remote runners 2: the probe reads the owner record and fingerprints the
 /// keys the runner account lets in (both authorized_keys files, comments
-/// and blank lines aside), and the check judges them against this Hollow.
+/// and blank lines aside), and the check judges them against this Burrow.
 #[test]
 fn a_runner_reports_its_owner_and_the_keys_it_lets_in() {
     let rig = Rig::new();
@@ -271,7 +271,7 @@ fn a_runner_reports_its_owner_and_the_keys_it_lets_in() {
     rig.write(".ssh/authorized_keys2", &format!("no-pty {}\n", lines[3]));
     let me = crate::runner_owner::install_id().unwrap();
     rig.write(
-        "hollow-remote/owner.json",
+        "burrow-remote/owner.json",
         &serde_json::json!({ "v": 1, "installId": me, "key": fps[0], "at": "2026-11-03T19:00:00Z" })
             .to_string(),
     );
@@ -349,7 +349,7 @@ fn a_malformed_gate_record_loses_only_its_bad_fields() {
         "x".repeat(500)
     ));
     rig.write(
-        "hollow-remote/repos/a.git/hollow-gate-runs/2026-11-02T07-07-24-710Z-58427102.json",
+        "burrow-remote/repos/a.git/burrow-gate-runs/2026-11-02T07-07-24-710Z-58427102.json",
         &serde_json::json!({
             "start": "2026-11-02T07:07:24.710Z", "ok": 1, "seconds": "150",
             "commit": { "x": 1 }, "exitCode": 0, "failedStep": "s\u{e9}t\nnext", "checkout": ["no"],
@@ -718,12 +718,12 @@ fn the_runners_system_is_reported() {
     assert_eq!(down.os.as_deref(), Some("linux"));
 }
 
-/// The real runner (`HOLLOW_REMOTE_IT_HOST=runner-host`, `--ignored`): it
+/// The real runner (`BURROW_REMOTE_IT_HOST=runner-host`, `--ignored`): it
 /// answers through the person's own ssh, with its preflight line.
 #[test]
-#[ignore = "needs a real runner over SSH; HOLLOW_REMOTE_IT_HOST=runner-host cargo test --lib remote_status::tests::real_runner -- --ignored"]
+#[ignore = "needs a real runner over SSH; BURROW_REMOTE_IT_HOST=runner-host cargo test --lib remote_status::tests::real_runner -- --ignored"]
 fn real_runner_status() {
-    let Ok(host) = std::env::var("HOLLOW_REMOTE_IT_HOST") else {
+    let Ok(host) = std::env::var("BURROW_REMOTE_IT_HOST") else {
         return;
     };
     let status = check("ssh", &host);

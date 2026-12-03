@@ -3,8 +3,8 @@
 import { createSignal } from 'solid-js';
 import { DEFAULT_RAIL_VIEW, addSavedView, readRailView, readSavedRailViews, removeSavedView, type RailView, type SavedRailView } from '../railView';
 
-const VIEW_KEY = 'hollow.railView.v1';
-const SAVED_KEY = 'hollow.railViews.v1';
+const VIEW_KEY = 'burrow.railView.v1';
+const SAVED_KEY = 'burrow.railViews.v1';
 
 function get(key: string): string | null { try { return localStorage.getItem(key); } catch { return null; } }
 function put(key: string, value: string | null) { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch { /* memory still holds it */ } }

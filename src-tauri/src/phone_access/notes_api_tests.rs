@@ -192,7 +192,7 @@ async fn a_note_is_the_macs_own_file_and_one_file_however_often_the_key_is_sent(
     assert_eq!(again, fixture("notes/duplicate.json"));
     assert_eq!(note_files(v).len(), 1);
 
-    // The same key and title with other words is still that first note: Hollow
+    // The same key and title with other words is still that first note: Burrow
     // finds a repeat by its file name and its `companion-op` line, never by
     // its words, and answers the note it has. (The contract tells the app to
     // send changed words under a key of their own; a title that makes another

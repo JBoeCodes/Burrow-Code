@@ -13,12 +13,12 @@
  *    `textContent` only. The kit has no network, no `eval`, and posts no
  *    bridge message itself: `hc-file` renders an `a[data-vault]`, which the
  *    host runtime already turns into a `navigate` request, and view state
- *    goes through the runtime's `hollowCanvas` (below).
+ *    goes through the runtime's `burrowCanvas` (below).
  *  - **View state persists (Canvas C3).** A component that holds view state
  *    the person chose (`hc-tabs`' tab, `hc-table`'s sort, `hc-details`' open)
  *    keeps it with `keepView` when the person changes it, and implements
  *    `_restore()`, which runs after its first render once the host's init
- *    has arrived, and again on `hollow-init`. Keys are `hc:<tag>#<id>` or
+ *    has arrived, and again on `burrow-init`. Keys are `hc:<tag>#<id>` or
  *    `hc:<tag>:<index among that tag>`; values name what was chosen (a tab's
  *    label, a column's header), so a revision whose inputs are gone falls
  *    back to its default. Restoring never saves.
@@ -95,8 +95,8 @@ export function uid(prefix: string): string {
 
 /** The host runtime's state API (`sandbox-doc.js` job 5); absent where the
  *  runtime didn't run. */
-interface HollowCanvas { init: object | null; get(key: string): unknown; set(key: string, value: unknown): boolean }
-const hollow = (): HollowCanvas | undefined => (window as unknown as { hollowCanvas?: HollowCanvas }).hollowCanvas;
+interface BurrowCanvas { init: object | null; get(key: string): unknown; set(key: string, value: unknown): boolean }
+const burrow = (): BurrowCanvas | undefined => (window as unknown as { burrowCanvas?: BurrowCanvas }).burrowCanvas;
 
 function viewKey(el: Element): string {
   const tag = el.localName;
@@ -105,12 +105,12 @@ function viewKey(el: Element): string {
 
 /** What the person last chose in `el` (from the saved state), if anything. */
 export function savedView(el: Element): unknown {
-  return hollow()?.get(viewKey(el));
+  return burrow()?.get(viewKey(el));
 }
 
 /** Save what the person just chose in `el`. Call only from their own input. */
 export function keepView(el: Element, value: unknown): void {
-  hollow()?.set(viewKey(el), value);
+  burrow()?.set(viewKey(el), value);
 }
 
 /** Base for every kit element. Subclasses implement `render()`, which must be
@@ -127,7 +127,7 @@ export abstract class KitElement extends HTMLElement {
       if (!this.isConnected) return;
       this.render();
       this.setAttribute('data-hc-ready', '');
-      if (hollow()?.init) this._restore();
+      if (burrow()?.init) this._restore();
     });
   }
 

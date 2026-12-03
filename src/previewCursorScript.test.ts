@@ -30,7 +30,7 @@ function harness() {
     addEventListener: add, removeEventListener: remove,
     setTimeout: (fn: () => void) => { timers.set(++next, fn); return next; }, clearTimeout: (id: number) => timers.delete(id),
     requestAnimationFrame: (fn: () => void) => { frames.set(++next, fn); return next; }, cancelAnimationFrame: (id: number) => frames.delete(id),
-    __hollowInspectionMarker: undefined as Marker | undefined,
+    __burrowInspectionMarker: undefined as Marker | undefined,
   };
   const payload = (seq = 1, duration = 200) => ({seq, duration, remaining: 3000, url: context.location.href,
     point: {x: 30, y: 40, width: 800, height: 600, scroll_x: 0, scroll_y: 0}, color: 'Highlight', background: 'Canvas', ink: 'CanvasText'});
@@ -48,13 +48,13 @@ describe('native Preview inspection decoration', () => {
     for (const reason of ['scroll', 'resize', 'pagehide', 'timer', 'same-document']) {
       const h = harness();
       expect(h.run(h.payload())).toBe('shown');
-      const marker = h.context.__hollowInspectionMarker!;
+      const marker = h.context.__burrowInspectionMarker!;
       expect(marker.host.style['pointer-events']).toBe('none');
       expect(marker.host.attributes.get('aria-hidden')).toBe('true');
       if (reason === 'timer') [...h.timers.values()][0]();
       else if (reason === 'same-document') { h.context.location.href = 'https://example.test/other'; [...h.frames.values()][0](); }
       else h.emit(reason);
-      expect(h.context.__hollowInspectionMarker).toBeUndefined();
+      expect(h.context.__burrowInspectionMarker).toBeUndefined();
       expect(marker.host.removed).toBe(true);
       expect(h.timers.size).toBe(0);
       expect(h.frames.size).toBe(0);
@@ -67,7 +67,7 @@ describe('native Preview inspection decoration', () => {
     expect(h.run({...p, url: 'https://elsewhere.test/'})).toBe('cleared');
     expect(h.run({...p, point: {...p.point, width: 799}})).toBe('cleared');
     expect(h.run({...p, point: {...p.point, scroll_y: 20}})).toBe('cleared');
-    expect(h.context.__hollowInspectionMarker).toBeUndefined();
+    expect(h.context.__burrowInspectionMarker).toBeUndefined();
   });
 
   it('a policy refresh cannot extend the inspection lifetime', () => {
@@ -85,7 +85,7 @@ describe('native Preview inspection decoration', () => {
       h.run(h.payload());
       h.reduced.matches = policy === 'reduced'; h.forced.matches = policy === 'forced';
       h.run({...h.payload(2, policy === 'zero' ? 0 : 250), point: {...h.payload().point, x: 120}});
-      const dot = h.context.__hollowInspectionMarker!.dot;
+      const dot = h.context.__burrowInspectionMarker!.dot;
       if (policy === 'full') {
         expect(dot.style.transitionDuration).toBe('250ms');
         h.reduced.matches = true; h.reduced.dispatchEvent(new Event('change'));

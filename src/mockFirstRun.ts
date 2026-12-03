@@ -76,9 +76,9 @@ function manifest(importId: string): ImportManifest {
       entry('cc-1', 'Plan the pricing study', 'new', 14, `${HOME}/Projects/pricing-study`),
       entry('cc-2', 'Draft the launch notes', 'new', 11, null),
       entry('cc-3', 'Rename the billing module', 'alreadyImported', 8, `${HOME}/Projects/billing`),
-      entry('cc-4', 'A Hollow chat', 'hollowOwn', 7, null),
+      entry('cc-4', 'A Burrow chat', 'burrowOwn', 7, null),
     ];
-  const counts = { new: 0, alreadyImported: 0, updated: 0, newVersion: 0, hollowOwn: 0, subagent: 0, unsupported: 0 };
+  const counts = { new: 0, alreadyImported: 0, updated: 0, newVersion: 0, burrowOwn: 0, subagent: 0, unsupported: 0 };
   for (const c of conversations) counts[c.status] += 1;
   return {
     importId, source, sourceLabel: label, root: source === 'codex' ? `${HOME}/.codex/sessions` : `${HOME}/.claude/projects`,

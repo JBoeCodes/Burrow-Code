@@ -20,7 +20,7 @@ mod approval_terms;
 mod approval_uses;
 mod approvals;
 mod artifacts;
-mod ask_hollow;
+mod ask_burrow;
 mod asof;
 mod audit;
 mod automated_history;
@@ -77,7 +77,7 @@ mod runner_access;
 mod runner_owner;
 // Lane M (2026-11-17): routed COO turns kept across a restart.
 mod routed_store;
-// M3b (2026-11-15): the runner COO on `hollow serve`.
+// M3b (2026-11-15): the runner COO on `burrow serve`.
 mod runner_coo;
 // Remote runners 3 (2026-11-03): Settings, Remote runner, Set up.
 mod runner_setup;
@@ -89,11 +89,11 @@ mod claude_accounts;
 mod claude_defer;
 mod claude_quota;
 mod claude_runner;
-// Code context (CC2): the code index and the hollow_code_context tools.
+// Code context (CC2): the code index and the burrow_code_context tools.
 mod code_context;
 mod code_context_mcp;
 mod code_index;
-// Code mode's sandboxed script runner (CM1a; served through hollow_app by CM1c).
+// Code mode's sandboxed script runner (CM1a; served through burrow_app by CM1c).
 mod codemode;
 // Steering PR 3: Codex turns over `codex app-server` (not wired in yet).
 mod codex_app_server;
@@ -171,6 +171,8 @@ mod extract;
 mod file_stamp;
 mod first_connect;
 // H6: the first-run setup sheet's progress in config.json.
+mod burrow_databases;
+mod burrow_repo;
 mod first_run;
 mod flock;
 mod folder_abstracts;
@@ -185,8 +187,6 @@ mod github_pages;
 mod goal_context;
 mod health;
 mod heartbeat;
-mod hollow_databases;
-mod hollow_repo;
 mod host_scope;
 mod ingest;
 mod install_brings;
@@ -205,7 +205,9 @@ mod pr_card;
 // Leak checks (CX10): the flag-or-block switch, the flags ledger, the
 // pre-push context check and the monthly audit.
 mod leak_checks;
+// The 2026-12-02 rename: the one-time move from the app's former name.
 mod lease_lock;
+mod legacy_names;
 mod lesson_memories;
 mod lifecycle;
 mod linear_link;
@@ -393,7 +395,7 @@ mod setup_hook;
 mod side_chat;
 #[cfg(test)]
 mod turn_prep_probe;
-// Hollow's own writes to WORKSPACE.md, PLAN.md and SOURCES.md, and the
+// Burrow's own writes to WORKSPACE.md, PLAN.md and SOURCES.md, and the
 // lost-update safety net for parallel chats (concurrency PR 2, 2026-10-20).
 #[cfg(unix)]
 mod shared_codex;
@@ -561,7 +563,7 @@ pub fn run_computer_mcp() {
     computer_mcp::serve();
 }
 
-/// The `computer` CLI twin (CU4): `hollow computer call <tool> '<json>'`, the
+/// The `computer` CLI twin (CU4): `burrow computer call <tool> '<json>'`, the
 /// shell path to the same broker for agents with no per-run MCP flag.
 pub fn run_computer_cli() {
     computer_cli::run_cli();
@@ -580,7 +582,7 @@ pub fn run_code_context_mcp() {
     code_context_mcp::serve();
 }
 
-/// The `code-context` CLI twin (CC2): `hollow code-context <tool> '<json>'`
+/// The `code-context` CLI twin (CC2): `burrow code-context <tool> '<json>'`
 /// prints the same JSON the MCP server returns. Never reads stdin.
 pub fn run_code_context_cli() {
     code_context_mcp::run_cli();
@@ -596,32 +598,32 @@ pub fn run_questions_mcp() {
 
 /// Run as the task-tools MCP stdio server (the hidden `tasks-mcp`
 /// subcommand, spawned by chat and workflow runs via `--mcp-config`,
-/// Paperclip PR 12). Reads the vault root from `HOLLOW_VAULT_ROOT`; every
+/// Paperclip PR 12). Reads the vault root from `BURROW_VAULT_ROOT`; every
 /// write is forwarded to the GUI's task broker over its socket.
 pub fn run_tasks_mcp() {
     tasks_mcp::serve();
 }
 
-/// Run as the Hollow app MCP stdio server (the hidden `app-mcp` subcommand,
+/// Run as the Burrow app MCP stdio server (the hidden `app-mcp` subcommand,
 /// PR A1). Stateless: every call is forwarded to the GUI's app broker.
 pub fn run_app_mcp() {
     app_mcp::serve();
 }
 
-/// `hollow claude-defer-hook`: the PreToolUse hook of an ask-first Claude
+/// `burrow claude-defer-hook`: the PreToolUse hook of an ask-first Claude
 /// chat turn (AG4b): defers a gated tool call until the person has answered
 /// its approval card.
 pub fn run_claude_defer_hook() {
     claude_defer::run_hook();
 }
 
-/// `hollow m365-mcp`: the built-in Microsoft 365 connector (calendar and
-/// files, read-only), on Hollow's own Microsoft sign-in.
+/// `burrow m365-mcp`: the built-in Microsoft 365 connector (calendar and
+/// files, read-only), on Burrow's own Microsoft sign-in.
 pub fn run_m365_mcp() {
     m365_mcp::serve();
 }
 
-/// `hollow remote-mcp`: a remote connector on Hollow's own sign-in, bridged
+/// `burrow remote-mcp`: a remote connector on Burrow's own sign-in, bridged
 /// to stdio (five asks B2).
 pub fn run_remote_mcp() {
     remote_mcp::serve();
@@ -629,7 +631,7 @@ pub fn run_remote_mcp() {
 
 /// `main.rs` calls this first, with the first argument: a hidden subcommand
 /// sets its activation policy to Prohibited, so a helper never shows a
-/// second Hollow in the Dock (PER-34, `background_only`). A plain launch is
+/// second Burrow in the Dock (PER-34, `background_only`). A plain launch is
 /// left alone. Returns whether the policy was set.
 pub fn enter_background_only(first: Option<&str>) -> bool {
     background_only::enter(first)
@@ -648,16 +650,16 @@ pub fn gate_gui_launch() -> Option<i32> {
     )
 }
 
-/// `hollow services-mcp` (Build PR B6): forwards service calls to the GUI.
+/// `burrow services-mcp` (Build PR B6): forwards service calls to the GUI.
 pub fn run_services_mcp() {
     services_mcp::serve();
 }
 
-/// `hollow companion-fixtures <dir>`: write the companion apps' golden
+/// `burrow companion-fixtures <dir>`: write the companion apps' golden
 /// fixtures (`docs/COMPANION_PROTOCOL.md`), generated by the real code.
 pub fn run_companion_fixtures() {
     let Some(out) = std::env::args().nth(2) else {
-        eprintln!("usage: hollow companion-fixtures <dir>");
+        eprintln!("usage: burrow companion-fixtures <dir>");
         std::process::exit(2);
     };
     let commit = app_menu::build_identity().commit;
@@ -670,7 +672,7 @@ pub fn run_companion_fixtures() {
     }
 }
 
-/// `hollow companion-apply <vault> <store> [CODE]` (debug builds only): one
+/// `burrow companion-apply <vault> <store> [CODE]` (debug builds only): one
 /// applier pass over a temporary vault, for the companion apps' end-to-end
 /// tests. Refuses any vault outside the temp folder.
 pub fn run_companion_apply() {
@@ -678,7 +680,7 @@ pub fn run_companion_apply() {
     {
         let args: Vec<String> = std::env::args().collect();
         if args.len() < 4 {
-            eprintln!("usage: hollow companion-apply <temp vault> <store dir> [pairing code]");
+            eprintln!("usage: burrow companion-apply <temp vault> <store dir> [pairing code]");
             std::process::exit(2);
         }
         match companion_inbox::apply_once_cli(
@@ -700,7 +702,7 @@ pub fn run_companion_apply() {
     }
 }
 
-/// `hollow companion-bridge-once <vault> <store> <url> <token> [CODE]` (debug
+/// `burrow companion-bridge-once <vault> <store> <url> <token> [CODE]` (debug
 /// builds only): one backend bridge pass over a temporary vault, for the
 /// companion apps' end-to-end tests. Refuses any vault outside the temp folder.
 pub fn run_companion_bridge_once() {
@@ -709,7 +711,7 @@ pub fn run_companion_bridge_once() {
         let args: Vec<String> = std::env::args().collect();
         if args.len() < 6 {
             eprintln!(
-                "usage: hollow companion-bridge-once <temp vault> <store dir> <backend url> <applier token> [pairing code]"
+                "usage: burrow companion-bridge-once <temp vault> <store dir> <backend url> <applier token> [pairing code]"
             );
             std::process::exit(2);
         }
@@ -734,28 +736,28 @@ pub fn run_companion_bridge_once() {
     }
 }
 
-/// `hollow tracker-import --config <file> --vault <dir> <mode> …`: the
+/// `burrow tracker-import --config <file> --vault <dir> <mode> …`: the
 /// one-time Notion-to-vault importer and tracker rekey (`tracker_import`).
 /// Reads Notion and the tracker only; never boots the GUI.
 pub fn run_tracker_import() {
     std::process::exit(tracker_import::main(std::env::args().skip(2).collect()));
 }
 
-/// `hollow serve`: Hollow's core with no window (M1 PR 2, `serve.rs`): the
+/// `burrow serve`: Burrow's core with no window (M1 PR 2, `serve.rs`): the
 /// run queue, schedulers, COO, phone API and agent tool sockets on a plain
 /// Tokio runtime, never Tauri's event loop. Exits with the status it prints.
 pub fn run_serve() {
     std::process::exit(serve::main(std::env::args().skip(2).collect()));
 }
 
-/// `Hollow move-home ...`: the Move Hollow home dry run (default, read-only),
+/// `Burrow move-home ...`: the Move Burrow home dry run (default, read-only),
 /// and the detached helper that runs or rolls back a staged move while the
 /// app is closed (`move_home.rs`). Never boots the GUI.
 pub fn run_move_home() {
     std::process::exit(move_home::cli_main(std::env::args().skip(2).collect()));
 }
 
-/// `hollow install-update ...`: the installer inside the app (updates U4,
+/// `burrow install-update ...`: the installer inside the app (updates U4,
 /// `update_install`): swap in a staged, verified update, reopen it, go back
 /// after two failed starts; `--go-back` and `--status`. Never boots the GUI.
 pub fn run_install_update() {
@@ -770,7 +772,7 @@ pub fn move_home_launch_guard() -> Option<i32> {
     move_home::launch_guard()
 }
 
-/// `hollow mcp-launch <run config file> <server> <sha256>`: how a Codex run
+/// `burrow mcp-launch <run config file> <server> <sha256>`: how a Codex run
 /// starts a stdio MCP server without its command, arguments or environment
 /// (proofs, connector secrets) on Codex's argv (`run_auth`, merged plan
 /// slice 6). Refuses a file whose digest no longer matches.
@@ -793,7 +795,7 @@ pub fn run_codex_relay() {
     std::process::exit(2);
 }
 
-/// `hollow jev-study <fixture-dir> <out-dir> (--endpoint <loopback> |
+/// `burrow jev-study <fixture-dir> <out-dir> (--endpoint <loopback> |
 /// --typesafe) …`: the Jev study runner (agent effectiveness E3,
 /// `jev_study`). Refuses to run without an explicit target; never boots the
 /// GUI.
@@ -801,8 +803,8 @@ pub fn run_jev_study() {
     std::process::exit(jev_study::main(std::env::args().skip(2).collect()));
 }
 
-/// `hollow reaper <hollow pid> <run ledger path>`: the crash reaper the GUI
-/// starts at setup (`process_group::reaper`, A·R8). It waits for that Hollow
+/// `burrow reaper <burrow pid> <run ledger path>`: the crash reaper the GUI
+/// starts at setup (`process_group::reaper`, A·R8). It waits for that Burrow
 /// to exit, however it exits, then ends the runs it left. Never boots the
 /// GUI.
 pub fn run_reaper() {
@@ -813,7 +815,7 @@ pub fn run_reaper() {
             process_group::reaper::run(parent, ledger.into());
         }
         _ => {
-            eprintln!("usage: hollow reaper <hollow pid> <run ledger path>");
+            eprintln!("usage: burrow reaper <burrow pid> <run ledger path>");
             std::process::exit(2);
         }
     }
@@ -913,6 +915,12 @@ fn embed_selftest_inner(dir: &std::path::Path) -> Result<(usize, f32), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // The 2026-12-02 rename: an install from before the rename keeps its folders (the
+    // config lives in one of them), so they move before anything reads them.
+    if let Err(text) = legacy_names::migrate_before_boot() {
+        legacy_names::alert(&text);
+        std::process::exit(1);
+    }
     // Load config eagerly. A missing/invalid config.json is no longer fatal:
     // the app boots in *setup mode* (placeholder config, `configured: false`)
     // and the frontend renders the Onboarding wizard instead of the shell.
@@ -925,6 +933,10 @@ pub fn run() {
         }
     };
     let configured = app_state.configured;
+    legacy_names::migrate_after_boot(
+        &app_state.config_path,
+        configured.then_some(app_state.config.vault_path.as_path()),
+    );
     // What this launch is and which folders it resolved, for the test bed
     // (merged plan step 0): `{app data}/instance.json`.
     instance::write_manifest(
@@ -957,12 +969,12 @@ pub fn run() {
         )
         // The updater client (`update_client`): its check and download
         // (minisign signature) only, built at runtime with the channel,
-        // token and public key; Hollow's own installer does the swap. No
+        // token and public key; Burrow's own installer does the swap. No
         // capability grants its commands to the webview.
         .plugin(tauri_plugin_updater::Builder::new().build())
         // Launch-at-login. `LaunchAgent` writes a per-user
         // ~/Library/LaunchAgents plist (no admin rights). The `--hidden` arg
-        // is appended to argv whenever the OS auto-launches Hollow, so the
+        // is appended to argv whenever the OS auto-launches Burrow, so the
         // setup show-thread below leaves `main` hidden — the app comes up in
         // the menu-bar tray, the way a background runner should.
         .plugin(tauri_plugin_autostart::init(
@@ -978,7 +990,7 @@ pub fn run() {
         // Local video (inline video, 2026-10-17): opaque tokens from
         // `media_grant`, 2 MiB Range chunks read off the main thread, `main`
         // webview only. See media.rs for the security model.
-        .register_asynchronous_uri_scheme_protocol("hollow-media", |ctx, request, responder| {
+        .register_asynchronous_uri_scheme_protocol("burrow-media", |ctx, request, responder| {
             media::serve(ctx.webview_label(), request, responder)
         })
         .plugin(
@@ -1016,7 +1028,7 @@ pub fn run() {
             plaud_mcp_auth::plaud_mcp_sign_out,
             connectors::delete_connector,
             connectors::import_connector,
-            connectors::connector_use_hollow_sign_in,
+            connectors::connector_use_burrow_sign_in,
             connectors::remote_connector_sign_in,
             connectors::remote_connector_sign_out,
             jev::jev_status,
@@ -1054,8 +1066,8 @@ pub fn run() {
             commands::workspaces_api::create_main_standing_orders,
             main_agent::main_agent_children,
             main_agent::main_agent_status,
-            ask_hollow::ask_hollow_plan,
-            ask_hollow::ask_hollow_run,
+            ask_burrow::ask_burrow_plan,
+            ask_burrow::ask_burrow_run,
             vault_answer::vault_answer_ask,
             vault_answer::vault_answer_save,
             weekly_review::weekly_review,
@@ -1621,11 +1633,11 @@ pub fn run() {
             commands::system::set_disk_threshold,
             commands::system::disk_threshold,
             commands::system::overnight_summary,
-            // Repo features R7b: Hollow's databases and the old-index cleanup.
-            commands::system::hollow_databases,
+            // Repo features R7b: Burrow's databases and the old-index cleanup.
+            commands::system::burrow_databases,
             commands::system::stale_indexes,
             commands::system::remove_stale_indexes,
-            // Move Hollow home: dry run, start (then quit), status, rollback.
+            // Move Burrow home: dry run, start (then quit), status, rollback.
             commands::move_home::move_home_plan,
             commands::move_home::move_home_start,
             commands::move_home::move_home_status,
@@ -1732,7 +1744,7 @@ pub fn run() {
             sync_files::fetch_peer_file,
             sync_engine::sync_clashes,
             sync_engine::resolve_sync_clash,
-            commands::connect_hollow_home,
+            commands::connect_burrow_home,
             commands::refresh_directories,
             commands::open_project_workspace,
             commands::set_directory_exclusion,
@@ -1762,9 +1774,9 @@ pub fn run() {
             // interrupts queued Run now rows requested before it (Paperclip
             // PR 7), never this boot's own.
             let boot_at = chrono::Utc::now();
-            // Runs a previous Hollow left running (R2): install the run
+            // Runs a previous Burrow left running (R2): install the run
             // ledger (`{app data}/run-ledger.json`), then end every process
-            // a DEAD Hollow's entries still name (exact run tag, or leader
+            // a DEAD Burrow's entries still name (exact run tag, or leader
             // pid + start time), SIGTERM → 3 s → SIGKILL. First, and
             // synchronous, so nothing below (history and usage
             // reconciliation, the run queue's recovery, the scheduler) runs
@@ -1779,12 +1791,14 @@ pub fn run() {
             #[cfg(unix)]
             settle_on_quit_signals(app.handle().clone());
             // The core's services start through `core_boot`, the same calls
-            // `hollow serve` makes (M1 PR 2); the window, tray, menu and
+            // `burrow serve` makes (M1 PR 2); the window, tray, menu and
             // shortcut steps stay here, between its phases.
             let core = core_host::Core::from(app.handle());
             core_boot::process_services(&core, configured);
             // Evidence when the UI hangs (OC10).
             freeze_watchdog::start(app.handle().clone());
+            // The 2026-12-02 rename: an old install's login item becomes this app's.
+            legacy_names::migrate_login_item(app.handle());
             // In setup mode the overlays have no vault to write into — leave
             // their global shortcuts unregistered until the wizard finishes
             // (the post-setup restart re-runs this with `configured: true`).
@@ -1797,7 +1811,7 @@ pub fn run() {
 
             // If launch-at-login is already enabled, make sure its LaunchAgent
             // plist carries the bundle association so macOS Login Items shows
-            // "Hollow" + the app icon (not the bare "hollow" binary). Idempotent
+            // "Burrow" + the app icon (not the bare "burrow" binary). Idempotent
             // and self-gating — no-ops when the agent isn't installed — so it
             // also retro-fixes installs enabled before this key existed. It
             // also repoints a login item whose program was deleted (enabled
@@ -1811,7 +1825,7 @@ pub fn run() {
             // 30 minutes; a review copy gets an inert client.
             update_client::start(app.handle());
 
-            // Native menu bar (audit H14): standard Edit items plus Hollow's
+            // Native menu bar (audit H14): standard Edit items plus Burrow's
             // own actions, each forwarded to the webview as `app-menu`.
             #[cfg(target_os = "macos")]
             {
@@ -1843,7 +1857,7 @@ pub fn run() {
                 true,
                 None::<&str>,
             )?;
-            let open_item = MenuItem::with_id(app, "open", "Open Hollow", true, None::<&str>)?;
+            let open_item = MenuItem::with_id(app, "open", "Open Burrow", true, None::<&str>)?;
             // Brings the window forward and starts a quick chat (the same
             // `app-menu` action as File → New Chat).
             let quick_chat_item =
@@ -1879,7 +1893,7 @@ pub fn run() {
                 Some("CmdOrCtrl+Alt+Shift+H"),
             )?;
             let separator = PredefinedMenuItem::separator(app)?;
-            let quit_item = MenuItem::with_id(app, "quit", "Quit Hollow", true, None::<&str>)?;
+            let quit_item = MenuItem::with_id(app, "quit", "Quit Burrow", true, None::<&str>)?;
             let menu = Menu::with_items(
                 app,
                 &[
@@ -1899,7 +1913,7 @@ pub fn run() {
             // On macOS the menu-bar status item should be a *template* image: a
             // monochrome black-on-transparent glyph that the OS auto-tints to the
             // bar theme (dark glyph on light bars, light glyph on dark bars), like
-            // the WiFi/battery/Spotlight icons. We ship the Hollow arch mark as
+            // the WiFi/battery/Spotlight icons. We ship the Burrow arch mark as
             // that silhouette (`icons/tray-template.png`). Elsewhere there's no
             // template concept and a pure-black glyph could vanish on a dark panel,
             // so fall back to the full-color app icon.
@@ -1978,7 +1992,7 @@ pub fn run() {
             // that event land. Fallback: if no file arrived, main always shows, so
             // the window is never lost. (main is `visible: false` in tauri.conf.json,
             // so nothing flashes during the wait.)
-            // `--hidden` is appended to argv when the OS auto-launches Hollow
+            // `--hidden` is appended to argv when the OS auto-launches Burrow
             // at login (see the autostart plugin above). In that case keep the
             // dashboard hidden and come up in the tray only — the background
             // runner experience.
@@ -2069,13 +2083,13 @@ pub fn run() {
             }
             tauri::RunEvent::Opened { urls } => {
                 for url in urls {
-                    // `hollow://updates/connect?token=…` carries a secret:
+                    // `burrow://updates/connect?token=…` carries a secret:
                     // stored in the Keychain, never logged (update_client).
                     if update_client::link::is_updates_link(url.as_str()) {
                         update_client::link::handle(app_handle, url.as_str());
                         continue;
                     }
-                    // A `hollow://` link (Linear's Custom link): a draft in
+                    // A `burrow://` link (Linear's Custom link): a draft in
                     // a chat, never a run (linear_link.rs).
                     if url.scheme() == linear_link::SCHEME {
                         linear_link::handle(app_handle, url.as_str());

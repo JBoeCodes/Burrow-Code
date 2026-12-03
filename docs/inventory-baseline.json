@@ -180,7 +180,7 @@
       "attrs": {
         "code": "FILE_LINKS",
         "lang": "html",
-        "fileBase": "() => '/tmp/hollow/vault/workspaces/w1'",
+        "fileBase": "() => '/tmp/burrow/vault/workspaces/w1'",
         "onFile": "p => openedFiles.push(p)"
       },
       "events": {
@@ -375,13 +375,13 @@
       "file": "src/components/AddToNotionDialog.tsx",
       "line": 134,
       "element": "input",
-      "label": "Search pages shared with Hollow",
+      "label": "Search pages shared with Burrow",
       "text": "",
       "attrs": {
         "id": "atn-search",
         "class": "input",
         "type": "search",
-        "placeholder": "Search pages shared with Hollow",
+        "placeholder": "Search pages shared with Burrow",
         "value": "query()",
         "onInput": "(e) => setQuery(e.currentTarget.value)"
       },
@@ -1020,7 +1020,7 @@
       "attrs": {},
       "events": {},
       "gates": [
-        "Show: build()?.isHollow"
+        "Show: build()?.isBurrow"
       ]
     },
     {
@@ -1038,7 +1038,7 @@
         "onClick": "() => void stop()"
       },
       "gates": [
-        "Show: build()?.isHollow",
+        "Show: build()?.isBurrow",
         "Match: build()?.state === 'building'"
       ]
     },
@@ -1047,8 +1047,8 @@
       "file": "src/components/AppBuildPanel.tsx",
       "line": 74,
       "element": "button",
-      "label": "Install and restart Hollow",
-      "text": "Install and restart Hollow",
+      "label": "Install and restart Burrow",
+      "text": "Install and restart Burrow",
       "attrs": {
         "class": "btn small danger",
         "disabled": "chatBusy()",
@@ -1058,7 +1058,7 @@
         "onClick": "() => void install()"
       },
       "gates": [
-        "Show: build()?.isHollow",
+        "Show: build()?.isBurrow",
         "Match: build()?.state === 'built'"
       ]
     },
@@ -1077,7 +1077,7 @@
         "onClick": "() => void start()"
       },
       "gates": [
-        "Show: build()?.isHollow",
+        "Show: build()?.isBurrow",
         "Match: build()?.state === 'built'"
       ]
     },
@@ -1097,7 +1097,7 @@
         "onClick": "() => void start()"
       },
       "gates": [
-        "Show: build()?.isHollow",
+        "Show: build()?.isBurrow",
         "Match: true"
       ]
     },
@@ -1111,7 +1111,7 @@
       "attrs": {},
       "events": {},
       "gates": [
-        "Show: build()?.isHollow",
+        "Show: build()?.isBurrow",
         "Show: build()?.logTail"
       ]
     },
@@ -1230,7 +1230,7 @@
     },
     {
       "id": "UI-0064",
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "line": 81,
       "element": "div",
       "label": "(dynamic / inspect caller)",
@@ -1238,10 +1238,10 @@
       "attrs": {
         "class": "rbk-backdrop",
         "classList": "{ 'is-closing': phase() === 'closing' }",
-        "onClick": "(e) => { if (e.target === e.currentTarget) closeAskHollow(); }"
+        "onClick": "(e) => { if (e.target === e.currentTarget) closeAskBurrow(); }"
       },
       "events": {
-        "onClick": "(e) => { if (e.target === e.currentTarget) closeAskHollow(); }"
+        "onClick": "(e) => { if (e.target === e.currentTarget) closeAskBurrow(); }"
       },
       "gates": [
         "Show: phase() !== 'closed'"
@@ -1249,7 +1249,7 @@
     },
     {
       "id": "UI-0065",
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "line": 86,
       "element": "form",
       "label": "(dynamic / inspect caller)",
@@ -1267,10 +1267,10 @@
     },
     {
       "id": "UI-0066",
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "line": 87,
       "element": "input",
-      "label": "Ask Hollow",
+      "label": "Ask Burrow",
       "text": "",
       "attrs": {
         "ref": "input",
@@ -1278,8 +1278,8 @@
         "value": "askRequest()",
         "maxLength": "ASK_MAX_CHARS",
         "disabled": "askPhase() === 'running'",
-        "placeholder": "Ask Hollow to do something, or ask it a question",
-        "aria-label": "Ask Hollow",
+        "placeholder": "Ask Burrow to do something, or ask it a question",
+        "aria-label": "Ask Burrow",
         "onInput": "(e) => setAskRequest(e.currentTarget.value)"
       },
       "events": {
@@ -1291,19 +1291,19 @@
     },
     {
       "id": "UI-0067",
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "line": 90,
       "element": "button",
-      "label": "Close Ask Hollow (esc)",
+      "label": "Close Ask Burrow (esc)",
       "text": "esc",
       "attrs": {
         "type": "button",
         "class": "btn ghost",
-        "onClick": "closeAskHollow",
-        "aria-label": "Close Ask Hollow (esc)"
+        "onClick": "closeAskBurrow",
+        "aria-label": "Close Ask Burrow (esc)"
       },
       "events": {
-        "onClick": "closeAskHollow"
+        "onClick": "closeAskBurrow"
       },
       "gates": [
         "Show: phase() !== 'closed'"
@@ -1311,7 +1311,7 @@
     },
     {
       "id": "UI-0068",
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "line": 103,
       "element": "button",
       "label": "Try again",
@@ -1331,7 +1331,7 @@
     },
     {
       "id": "UI-0069",
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "line": 103,
       "element": "button",
       "label": "Ask in a quick chat",
@@ -1351,7 +1351,7 @@
     },
     {
       "id": "UI-0070",
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "line": 114,
       "element": "button",
       "label": "(dynamic / inspect caller)",
@@ -1374,7 +1374,7 @@
     },
     {
       "id": "UI-0071",
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "line": 123,
       "element": "button",
       "label": "Go deeper in Ask your vault",
@@ -1394,7 +1394,7 @@
     },
     {
       "id": "UI-0072",
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "line": 131,
       "element": "button",
       "label": "Ask in a quick chat",
@@ -1414,7 +1414,7 @@
     },
     {
       "id": "UI-0073",
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "line": 131,
       "element": "button",
       "label": "Ask your vault",
@@ -1434,7 +1434,7 @@
     },
     {
       "id": "UI-0074",
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "line": 156,
       "element": "input",
       "label": "Allow this step",
@@ -1456,7 +1456,7 @@
     },
     {
       "id": "UI-0075",
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "line": 168,
       "element": "button",
       "label": "{runLabel(p().steps, askAllowed())}",
@@ -1478,7 +1478,7 @@
     },
     {
       "id": "UI-0076",
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "line": 169,
       "element": "button",
       "label": "Cancel",
@@ -1486,10 +1486,10 @@
       "attrs": {
         "type": "button",
         "class": "btn ghost",
-        "onClick": "closeAskHollow"
+        "onClick": "closeAskBurrow"
       },
       "events": {
-        "onClick": "closeAskHollow"
+        "onClick": "closeAskBurrow"
       },
       "gates": [
         "Show: phase() !== 'closed'",
@@ -1499,7 +1499,7 @@
     },
     {
       "id": "UI-0077",
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "line": 176,
       "element": "button",
       "label": "Undo",
@@ -1522,7 +1522,7 @@
     },
     {
       "id": "UI-0078",
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "line": 177,
       "element": "button",
       "label": "Open History",
@@ -1530,10 +1530,10 @@
       "attrs": {
         "type": "button",
         "class": "btn ghost",
-        "onClick": "() => { closeAskHollow(); setActivePage('settings'); requestOpenSettingsSection('history'); }"
+        "onClick": "() => { closeAskBurrow(); setActivePage('settings'); requestOpenSettingsSection('history'); }"
       },
       "events": {
-        "onClick": "() => { closeAskHollow(); setActivePage('settings'); requestOpenSettingsSection('history'); }"
+        "onClick": "() => { closeAskBurrow(); setActivePage('settings'); requestOpenSettingsSection('history'); }"
       },
       "gates": [
         "Show: phase() !== 'closed'",
@@ -1543,7 +1543,7 @@
     },
     {
       "id": "UI-0079",
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "line": 178,
       "element": "button",
       "label": "Done",
@@ -1551,10 +1551,10 @@
       "attrs": {
         "type": "button",
         "class": "btn primary",
-        "onClick": "closeAskHollow"
+        "onClick": "closeAskBurrow"
       },
       "events": {
-        "onClick": "closeAskHollow"
+        "onClick": "closeAskBurrow"
       },
       "gates": [
         "Show: phase() !== 'closed'",
@@ -5899,13 +5899,13 @@
       "file": "src/components/ClaudeQuotaCard.tsx",
       "line": 131,
       "element": "button",
-      "label": "Update the card. With a Claude subscription login this may ask Claude's usage service (at most once a minute); otherwise it shows what Hollow's own Claude runs last reported. If the login or the service can't be read, the card hides until Hollow restarts.",
+      "label": "Update the card. With a Claude subscription login this may ask Claude's usage service (at most once a minute); otherwise it shows what Burrow's own Claude runs last reported. If the login or the service can't be read, the card hides until Burrow restarts.",
       "text": "Refresh",
       "attrs": {
         "class": "btn claude-quota-refresh",
         "onClick": "() => void load(true)",
         "disabled": "busy()",
-        "title": "Update the card. With a Claude subscription login this may ask Claude's usage service (at most once a minute); otherwise it shows what Hollow's own Claude runs last reported. If the login or the service can't be read, the card hides until Hollow restarts."
+        "title": "Update the card. With a Claude subscription login this may ask Claude's usage service (at most once a minute); otherwise it shows what Burrow's own Claude runs last reported. If the login or the service can't be read, the card hides until Burrow restarts."
       },
       "events": {
         "onClick": "() => void load(true)"
@@ -7659,10 +7659,10 @@
       "file": "src/components/DirectorySetup.tsx",
       "line": 76,
       "element": "input",
-      "label": "Hollow folder",
+      "label": "Burrow folder",
       "text": "",
       "attrs": {
-        "aria-label": "Hollow folder",
+        "aria-label": "Burrow folder",
         "value": "home()",
         "disabled": "locked()",
         "placeholder": "DEFAULT_HOME",
@@ -7795,8 +7795,8 @@
       "file": "src/components/DirectorySetup.tsx",
       "line": 94,
       "element": "button",
-      "label": "Restart Hollow to use this folder",
-      "text": "Restart Hollow to use this folder",
+      "label": "Restart Burrow to use this folder",
+      "text": "Restart Burrow to use this folder",
       "attrs": {
         "class": "btn primary",
         "onClick": "() => api.setupRestart().catch(e => setError(String(e)))"
@@ -7813,8 +7813,8 @@
       "file": "src/components/DirectorySetup.tsx",
       "line": 95,
       "element": "button",
-      "label": "{busy() ? 'Preparing…' : configuredHome() && !bringExisting() ? 'Save' : 'Set up Hollow folder'}",
-      "text": "{busy() ? 'Preparing…' : configuredHome() && !bringExisting() ? 'Save' : 'Set up Hollow folder'}",
+      "label": "{busy() ? 'Preparing…' : configuredHome() && !bringExisting() ? 'Save' : 'Set up Burrow folder'}",
+      "text": "{busy() ? 'Preparing…' : configuredHome() && !bringExisting() ? 'Save' : 'Set up Burrow folder'}",
       "attrs": {
         "class": "btn primary",
         "disabled": "loading() || busy() || !home().trim()",
@@ -10155,15 +10155,15 @@
       "file": "src/components/NotionMirror.tsx",
       "line": 42,
       "element": "button",
-      "label": "Use Hollow",
-      "text": "Use Hollow",
+      "label": "Use Burrow",
+      "text": "Use Burrow",
       "attrs": {
         "class": "btn small",
         "disabled": "pending()",
-        "onClick": "()=>choose(r(),c,'hollow')"
+        "onClick": "()=>choose(r(),c,'burrow')"
       },
       "events": {
-        "onClick": "()=>choose(r(),c,'hollow')"
+        "onClick": "()=>choose(r(),c,'burrow')"
       },
       "gates": [
         "For: r().conflicts"
@@ -10370,10 +10370,10 @@
       "attrs": {
         "class": "btn ghost",
         "disabled": "pending()",
-        "onClick": "()=>{sessionStorage.removeItem(`hollow.notion-draft.${record().id}`);setEditing(null);}"
+        "onClick": "()=>{sessionStorage.removeItem(`burrow.notion-draft.${record().id}`);setEditing(null);}"
       },
       "events": {
-        "onClick": "()=>{sessionStorage.removeItem(`hollow.notion-draft.${record().id}`);setEditing(null);}"
+        "onClick": "()=>{sessionStorage.removeItem(`burrow.notion-draft.${record().id}`);setEditing(null);}"
       },
       "gates": [
         "Show: editing()"
@@ -14689,7 +14689,7 @@
       "attrs": {
         "type": "button",
         "role": "switch",
-        "class": "hollow-switch",
+        "class": "burrow-switch",
         "aria-checked": "props.checked",
         "aria-label": "props.label",
         "disabled": "props.disabled",
@@ -20508,15 +20508,15 @@
       "file": "src/pages/Chat.tsx",
       "line": 259,
       "element": "button",
-      "label": "Hollow",
-      "text": "Hollow",
+      "label": "Burrow",
+      "text": "Burrow",
       "attrs": {
         "class": "btn small ghost",
-        "classList": "{ active: source() === 'hollow' }",
-        "onClick": "() => setSource('hollow')"
+        "classList": "{ active: source() === 'burrow' }",
+        "onClick": "() => setSource('burrow')"
       },
       "events": {
-        "onClick": "() => setSource('hollow')"
+        "onClick": "() => setSource('burrow')"
       },
       "gates": [
         "Show: historyOpen()"
@@ -20558,7 +20558,7 @@
       },
       "gates": [
         "Show: historyOpen()",
-        "Show: source() === 'hollow'"
+        "Show: source() === 'burrow'"
       ]
     },
     {
@@ -20577,7 +20577,7 @@
       },
       "gates": [
         "Show: historyOpen()",
-        "Show: source() === 'hollow' && ownedSessions.error"
+        "Show: source() === 'burrow' && ownedSessions.error"
       ]
     },
     {
@@ -22088,11 +22088,11 @@
       "text": "",
       "attrs": {
         "rows": "serviceHealth({ notion: notionStatus(), plaud: plaudStatus(), connectors: libraryConnectors(), statuses: libraryStatuses() })",
-        "onFixHollow": "() => jumpTo('connectors', 'Hollow’s own sources')",
+        "onFixBurrow": "() => jumpTo('connectors', 'Burrow’s own sources')",
         "onFixAgents": "() => jumpTo('connectors', 'Your connectors')"
       },
       "events": {
-        "onFixHollow": "() => jumpTo('connectors', 'Hollow’s own sources')",
+        "onFixBurrow": "() => jumpTo('connectors', 'Burrow’s own sources')",
         "onFixAgents": "() => jumpTo('connectors', 'Your connectors')"
       },
       "gates": []
@@ -22106,11 +22106,11 @@
       "text": "",
       "attrs": {
         "onState": "(c, st) => { setLibraryConnectors(c); setLibraryStatuses(st); }",
-        "onOpenSources": "() => jumpTo('connectors', 'Hollow’s own sources')"
+        "onOpenSources": "() => jumpTo('connectors', 'Burrow’s own sources')"
       },
       "events": {
         "onState": "(c, st) => { setLibraryConnectors(c); setLibraryStatuses(st); }",
-        "onOpenSources": "() => jumpTo('connectors', 'Hollow’s own sources')"
+        "onOpenSources": "() => jumpTo('connectors', 'Burrow’s own sources')"
       },
       "gates": []
     },
@@ -22153,11 +22153,11 @@
       "file": "src/pages/Settings.tsx",
       "line": 608,
       "element": "Switch",
-      "label": "Hollow app tools",
+      "label": "Burrow app tools",
       "text": "",
       "attrs": {
         "checked": "appMcpEnabled()",
-        "label": "Hollow app tools",
+        "label": "Burrow app tools",
         "onChange": "setAppMcpEnabled"
       },
       "events": {
@@ -22545,11 +22545,11 @@
       "file": "src/pages/Settings.tsx",
       "line": 962,
       "element": "Switch",
-      "label": "Run Hollow at login",
+      "label": "Run Burrow at login",
       "text": "",
       "attrs": {
         "checked": "runOnStartup()",
-        "label": "Run Hollow at login",
+        "label": "Run Burrow at login",
         "onChange": "() => setRunOnStartup(!runOnStartup())"
       },
       "events": {
@@ -22562,11 +22562,11 @@
       "file": "src/pages/Settings.tsx",
       "line": 972,
       "element": "Switch",
-      "label": "Keep Hollow running when the window closes",
+      "label": "Keep Burrow running when the window closes",
       "text": "",
       "attrs": {
         "checked": "minimizeToTray()",
-        "label": "Keep Hollow running when the window closes",
+        "label": "Keep Burrow running when the window closes",
         "onChange": "() => setMinimizeToTray(!minimizeToTray())"
       },
       "events": {
@@ -24179,11 +24179,11 @@
         "classList": "{selected:rowSel.isSelected(t().url),completed:isCompletionStatus(t().status),compact:!!p.compact,picked:rowSel.isPicked(t().url),picking:rowSel.picking()}",
         "data-task-url": "t().url",
         "draggable": "!!p.compact",
-        "onDragStart": "e=>{e.dataTransfer?.setData('application/x-hollow-task',t().url);e.dataTransfer!.effectAllowed='move';}",
+        "onDragStart": "e=>{e.dataTransfer?.setData('application/x-burrow-task',t().url);e.dataTransfer!.effectAllowed='move';}",
         "onContextMenu": "e=>rowMenu(e,t())"
       },
       "events": {
-        "onDragStart": "e=>{e.dataTransfer?.setData('application/x-hollow-task',t().url);e.dataTransfer!.effectAllowed='move';}",
+        "onDragStart": "e=>{e.dataTransfer?.setData('application/x-burrow-task',t().url);e.dataTransfer!.effectAllowed='move';}",
         "onContextMenu": "e=>rowMenu(e,t())"
       },
       "gates": []
@@ -24249,7 +24249,7 @@
       "file": "src/pages/Tasks.tsx",
       "line": 211,
       "element": "Button",
-      "label": "`Hollow’s task sync with Notion${mirror()?.summary.lastSync?`, last checked ${new Date(mirror()!.summary.lastSync!).toLocaleString()}`:''}. Agent access to Notion is separate: Settings → Connectors.`",
+      "label": "`Burrow’s task sync with Notion${mirror()?.summary.lastSync?`, last checked ${new Date(mirror()!.summary.lastSync!).toLocaleString()}`:''}. Agent access to Notion is separate: Settings → Connectors.`",
       "text": "{syncing()?'Syncing…':mirror()?.summary.conflicts||mirror()?.summary.recordErrors||mirror()?.summary.error?'Notion sync needs attention':'Notion sync on'}",
       "attrs": {
         "variant": "ghost",
@@ -24257,7 +24257,7 @@
         "icon": "refresh",
         "class": "task-sync",
         "disabled": "syncing()||chatBusy()",
-        "title": "`Hollow’s task sync with Notion${mirror()?.summary.lastSync?`, last checked ${new Date(mirror()!.summary.lastSync!).toLocaleString()}`:''}. Agent access to Notion is separate: Settings → Connectors.`",
+        "title": "`Burrow’s task sync with Notion${mirror()?.summary.lastSync?`, last checked ${new Date(mirror()!.summary.lastSync!).toLocaleString()}`:''}. Agent access to Notion is separate: Settings → Connectors.`",
         "onClick": "sync"
       },
       "events": {
@@ -24713,14 +24713,14 @@
       "text": "",
       "attrs": {
         "aria-label": "`${g.status}: ${g.tasks.length}`",
-        "onDragOver": "e=>{if(e.dataTransfer?.types.includes('application/x-hollow-task')){e.preventDefault();e.currentTarget.classList.add('drop-target');}}",
+        "onDragOver": "e=>{if(e.dataTransfer?.types.includes('application/x-burrow-task')){e.preventDefault();e.currentTarget.classList.add('drop-target');}}",
         "onDragLeave": "e=>e.currentTarget.classList.remove('drop-target')",
-        "onDrop": "e=>{e.preventDefault();e.currentTarget.classList.remove('drop-target');const url=e.dataTransfer?.getData('application/x-hollow-task');if(url)void dropTask(url,'status',g.status);}"
+        "onDrop": "e=>{e.preventDefault();e.currentTarget.classList.remove('drop-target');const url=e.dataTransfer?.getData('application/x-burrow-task');if(url)void dropTask(url,'status',g.status);}"
       },
       "events": {
-        "onDragOver": "e=>{if(e.dataTransfer?.types.includes('application/x-hollow-task')){e.preventDefault();e.currentTarget.classList.add('drop-target');}}",
+        "onDragOver": "e=>{if(e.dataTransfer?.types.includes('application/x-burrow-task')){e.preventDefault();e.currentTarget.classList.add('drop-target');}}",
         "onDragLeave": "e=>e.currentTarget.classList.remove('drop-target')",
-        "onDrop": "e=>{e.preventDefault();e.currentTarget.classList.remove('drop-target');const url=e.dataTransfer?.getData('application/x-hollow-task');if(url)void dropTask(url,'status',g.status);}"
+        "onDrop": "e=>{e.preventDefault();e.currentTarget.classList.remove('drop-target');const url=e.dataTransfer?.getData('application/x-burrow-task');if(url)void dropTask(url,'status',g.status);}"
       },
       "gates": [
         "Show: tasksData()",
@@ -24739,14 +24739,14 @@
       "attrs": {
         "classList": "{today:d.key===localDateKey(new Date())}",
         "aria-label": "d.label",
-        "onDragOver": "e=>{if(e.dataTransfer?.types.includes('application/x-hollow-task')){e.preventDefault();e.currentTarget.classList.add('drop-target');}}",
+        "onDragOver": "e=>{if(e.dataTransfer?.types.includes('application/x-burrow-task')){e.preventDefault();e.currentTarget.classList.add('drop-target');}}",
         "onDragLeave": "e=>e.currentTarget.classList.remove('drop-target')",
-        "onDrop": "e=>{e.preventDefault();e.currentTarget.classList.remove('drop-target');const url=e.dataTransfer?.getData('application/x-hollow-task');if(url)void dropTask(url,'due',d.key);}"
+        "onDrop": "e=>{e.preventDefault();e.currentTarget.classList.remove('drop-target');const url=e.dataTransfer?.getData('application/x-burrow-task');if(url)void dropTask(url,'due',d.key);}"
       },
       "events": {
-        "onDragOver": "e=>{if(e.dataTransfer?.types.includes('application/x-hollow-task')){e.preventDefault();e.currentTarget.classList.add('drop-target');}}",
+        "onDragOver": "e=>{if(e.dataTransfer?.types.includes('application/x-burrow-task')){e.preventDefault();e.currentTarget.classList.add('drop-target');}}",
         "onDragLeave": "e=>e.currentTarget.classList.remove('drop-target')",
-        "onDrop": "e=>{e.preventDefault();e.currentTarget.classList.remove('drop-target');const url=e.dataTransfer?.getData('application/x-hollow-task');if(url)void dropTask(url,'due',d.key);}"
+        "onDrop": "e=>{e.preventDefault();e.currentTarget.classList.remove('drop-target');const url=e.dataTransfer?.getData('application/x-burrow-task');if(url)void dropTask(url,'due',d.key);}"
       },
       "gates": [
         "Show: tasksData()",
@@ -25130,15 +25130,15 @@
       "file": "src/pages/Tasks.tsx",
       "line": 288,
       "element": "button",
-      "label": "Use Hollow",
-      "text": "Use Hollow",
+      "label": "Use Burrow",
+      "text": "Use Burrow",
       "attrs": {
         "class": "btn small",
         "disabled": "busy()||!props.enabled()",
-        "onClick": "()=>resolve(c.field,'hollow',c.local,c.remote)"
+        "onClick": "()=>resolve(c.field,'burrow',c.local,c.remote)"
       },
       "events": {
-        "onClick": "()=>resolve(c.field,'hollow',c.local,c.remote)"
+        "onClick": "()=>resolve(c.field,'burrow',c.local,c.remote)"
       },
       "gates": [
         "Show: props.task()",
@@ -25501,7 +25501,7 @@
         "aria-label": "Branch name",
         "value": "branch()",
         "onInput": "e=>setBranch(e.currentTarget.value)",
-        "placeholder": "hollow/<name>"
+        "placeholder": "burrow/<name>"
       },
       "events": {
         "onInput": "e=>setBranch(e.currentTarget.value)"
@@ -28088,13 +28088,13 @@
       "file": "src/settings/CompanionDevicesPanel.tsx",
       "line": 195,
       "element": "input",
-      "label": "https://hollow-companion.<tailnet>.ts.net",
+      "label": "https://burrow-companion.<tailnet>.ts.net",
       "text": "",
       "attrs": {
         "type": "url",
         "value": "url()",
         "onInput": "e=>editUrl(e.currentTarget.value)",
-        "placeholder": "https://hollow-companion.<tailnet>.ts.net",
+        "placeholder": "https://burrow-companion.<tailnet>.ts.net",
         "spellcheck": "false",
         "disabled": "busy()",
         "required": "true"
@@ -28621,11 +28621,11 @@
       "file": "src/settings/ConnectorsLibrary.tsx",
       "line": 392,
       "element": "Switch",
-      "label": "`Use Hollow’s ${eq().name} instead of ${c.name}`",
+      "label": "`Use Burrow’s ${eq().name} instead of ${c.name}`",
       "text": "",
       "attrs": {
         "checked": "!c.keepClaudeai",
-        "label": "`Use Hollow’s ${eq().name} instead of ${c.name}`",
+        "label": "`Use Burrow’s ${eq().name} instead of ${c.name}`",
         "onChange": "on => update(c, { keepClaudeai: !on })"
       },
       "events": {
@@ -28635,7 +28635,7 @@
         "Show: view()",
         "For: connectors()",
         "Show: isOpen()",
-        "Show: hollowEquivalent(c, connectors())"
+        "Show: burrowEquivalent(c, connectors())"
       ]
     },
     {
@@ -28664,21 +28664,21 @@
       "file": "src/settings/ConnectorsLibrary.tsx",
       "line": 400,
       "element": "button",
-      "label": "{found().kind === 'existing' ? 'Show Hollow’s sign-in' : 'Use Hollow’s sign-in'}",
-      "text": "{found().kind === 'existing' ? 'Show Hollow’s sign-in' : 'Use Hollow’s sign-in'}",
+      "label": "{found().kind === 'existing' ? 'Show Burrow’s sign-in' : 'Use Burrow’s sign-in'}",
+      "text": "{found().kind === 'existing' ? 'Show Burrow’s sign-in' : 'Use Burrow’s sign-in'}",
       "attrs": {
         "class": "btn small",
         "disabled": "remoteBusy() !== null",
-        "onClick": "() => void useHollowSignIn(c)"
+        "onClick": "() => void useBurrowSignIn(c)"
       },
       "events": {
-        "onClick": "() => void useHollowSignIn(c)"
+        "onClick": "() => void useBurrowSignIn(c)"
       },
       "gates": [
         "Show: view()",
         "For: connectors()",
         "Show: isOpen()",
-        "Show: c.transport === 'claudeAi' && hollowSignInFor(c, connectors())"
+        "Show: c.transport === 'claudeAi' && burrowSignInFor(c, connectors())"
       ]
     },
     {
@@ -29122,8 +29122,8 @@
       "file": "src/settings/ConnectorsLibrary.tsx",
       "line": 454,
       "element": "input",
-      "label": "Sign in with Hollow",
-      "text": "Sign in with Hollow",
+      "label": "Sign in with Burrow",
+      "text": "Sign in with Burrow",
       "attrs": {
         "type": "checkbox",
         "checked": "d().oauth",
@@ -29149,7 +29149,7 @@
         "aria-label": "OAuth client id",
         "value": "d().oauthClientId",
         "onInput": "e => patchDraft({ oauthClientId: e.currentTarget.value })",
-        "placeholder": "Only if the server can't register Hollow itself"
+        "placeholder": "Only if the server can't register Burrow itself"
       },
       "events": {
         "onInput": "e => patchDraft({ oauthClientId: e.currentTarget.value })"
@@ -29317,11 +29317,11 @@
       "file": "src/settings/ConnectorsLibrary.tsx",
       "line": 502,
       "element": "button",
-      "label": "Add Superhuman Mail on Hollow’s sign-in",
+      "label": "Add Superhuman Mail on Burrow’s sign-in",
       "text": "Add",
       "attrs": {
         "class": "btn small",
-        "aria-label": "Add Superhuman Mail on Hollow’s sign-in",
+        "aria-label": "Add Superhuman Mail on Burrow’s sign-in",
         "disabled": "saving()",
         "onClick": "() => void addSuperhuman()"
       },
@@ -30188,14 +30188,14 @@
       "text": "Set up or repair",
       "attrs": {
         "class": "btn-link",
-        "onClick": "() => props.onFixHollow(r.service)"
+        "onClick": "() => props.onFixBurrow(r.service)"
       },
       "events": {
-        "onClick": "() => props.onFixHollow(r.service)"
+        "onClick": "() => props.onFixBurrow(r.service)"
       },
       "gates": [
         "For: props.rows",
-        "Show: r.hollow",
+        "Show: r.burrow",
         "Show: h().state !== 'ok'"
       ]
     },
@@ -30649,7 +30649,7 @@
       "handler": "() => { closeCommandPalette(); openWelcome(); }",
       "default": "",
       "disabled": "",
-      "keywords": "welcome tour new hollow tonight features introduction walkthrough onboarding show me what is new"
+      "keywords": "welcome tour new burrow tonight features introduction walkthrough onboarding show me what is new"
     },
     {
       "id": "ACT-0019",
@@ -30677,12 +30677,12 @@
       "id": "ACT-0021",
       "file": "src/components/CommandPalette.tsx",
       "line": 297,
-      "label": "Ask Hollow…",
-      "key": "act:ask-hollow",
-      "handler": "() => { const q = query().trim(); closeCommandPalette(); openAskHollow(looksLikeSentence(q) ? q : ''); }",
+      "label": "Ask Burrow…",
+      "key": "act:ask-burrow",
+      "handler": "() => { const q = query().trim(); closeCommandPalette(); openAskBurrow(looksLikeSentence(q) ? q : ''); }",
       "default": "",
       "disabled": "",
-      "keywords": "ask hollow sentence natural language do it for me plan question answer command bar move archive start chat"
+      "keywords": "ask burrow sentence natural language do it for me plan question answer command bar move archive start chat"
     },
     {
       "id": "ACT-0022",
@@ -31282,9 +31282,9 @@
       "id": "ACT-0076",
       "file": "src/components/CommandPalette.tsx",
       "line": 698,
-      "label": "`Ask Hollow: “${q.length > 80 ? `${q.slice(0, 79)}…` : q}”`",
+      "label": "`Ask Burrow: “${q.length > 80 ? `${q.slice(0, 79)}…` : q}”`",
       "key": "ask:sentence",
-      "handler": "() => { closeCommandPalette(); openAskHollow(q); }",
+      "handler": "() => { closeCommandPalette(); openAskBurrow(q); }",
       "default": "",
       "disabled": "",
       "keywords": ""
@@ -31535,7 +31535,7 @@
       "id": "ACT-0099",
       "file": "src/components/TurnFooter.tsx",
       "line": 98,
-      "label": "Teach Hollow…",
+      "label": "Teach Burrow…",
       "key": "",
       "handler": "props.onTeach",
       "default": "",
@@ -32850,7 +32850,7 @@
         "./store/missionControl",
         "./store/canvasGallery",
         "./store/mainDrawer",
-        "./store/askHollow",
+        "./store/askBurrow",
         "./store/todayBrief",
         "./store/vaultAnswer",
         "./store/weeklyReview",
@@ -32890,7 +32890,7 @@
         "./components/AddToNotionDialog",
         "./components/MissionControl",
         "./components/CanvasGallery",
-        "./components/AskHollowDialog",
+        "./components/AskBurrowDialog",
         "./components/TodayView",
         "./components/AskVaultView",
         "./components/WeeklyReviewView",
@@ -33190,7 +33190,7 @@
       "controls": 0
     },
     {
-      "file": "src/askHollow.ts",
+      "file": "src/askBurrow.ts",
       "lines": 122,
       "bytes": 5399,
       "imports": [],
@@ -34319,7 +34319,7 @@
       "controls": 6
     },
     {
-      "file": "src/components/AskHollowDialog.tsx",
+      "file": "src/components/AskBurrowDialog.tsx",
       "lines": 191,
       "bytes": 11885,
       "imports": [
@@ -34328,13 +34328,13 @@
         "../api",
         "../store",
         "../store/workspaces",
-        "../store/askHollow",
-        "../askHollow",
+        "../store/askBurrow",
+        "../askBurrow",
         "./exit",
         "../store/vaultAnswer",
         "./NoteRenderer",
         "../icons",
-        "../styles/ask-hollow.css",
+        "../styles/ask-burrow.css",
         "./ui"
       ],
       "apiCalls": [
@@ -34625,7 +34625,7 @@
         "../utils",
         "../questionCards",
         "../permModes",
-        "../hollowCards",
+        "../burrowCards",
         "../types",
         "../store/feedback",
         "../turnFeedback",
@@ -34881,14 +34881,14 @@
         "../store/conflictCopies",
         "../store/nightDryRun",
         "../store/canvasNotion",
-        "../store/askHollow",
+        "../store/askBurrow",
         "../store/todayBrief",
         "../store/triageOpen",
         "../store/commitmentLedger",
         "../store/vaultAnswer",
         "../store/weeklyReview",
         "../store/welcome",
-        "../askHollow",
+        "../askBurrow",
         "../sessionMove",
         "solid-js",
         "../store",
@@ -35192,7 +35192,7 @@
         "./ui"
       ],
       "apiCalls": [
-        "api.connectHollowHome",
+        "api.connectBurrowHome",
         "api.directoriesStatus",
         "api.refreshDirectories",
         "api.setupRestart",
@@ -35205,7 +35205,7 @@
       "lines": 11,
       "bytes": 559,
       "imports": [
-        "../assets/brand/hollow-doorway-landscape.jpg",
+        "../assets/brand/burrow-doorway-landscape.jpg",
         "../styles/doorway-landscape.css"
       ],
       "apiCalls": [],
@@ -35342,11 +35342,11 @@
       "controls": 10
     },
     {
-      "file": "src/components/HollowMark.tsx",
+      "file": "src/components/BurrowMark.tsx",
       "lines": 7,
       "bytes": 274,
       "imports": [
-        "../assets/brand/hollow-mark-96.png"
+        "../assets/brand/burrow-mark-96.png"
       ],
       "apiCalls": [],
       "controls": 0
@@ -35855,7 +35855,7 @@
         "./exit",
         "./NoteRenderer",
         "../icons",
-        "../styles/ask-hollow.css",
+        "../styles/ask-burrow.css",
         "./ui"
       ],
       "apiCalls": [],
@@ -35908,7 +35908,7 @@
         "../workspaceMenu",
         "../icons",
         "./ProjectIcon",
-        "./HollowMark",
+        "./BurrowMark",
         "./AgentMark",
         "./SessionIndicator",
         "../store/sessionStates",
@@ -37556,7 +37556,7 @@
       "controls": 0
     },
     {
-      "file": "src/hollowCards.ts",
+      "file": "src/burrowCards.ts",
       "lines": 26,
       "bytes": 1646,
       "imports": [
@@ -39068,7 +39068,7 @@
         "api.checkConnectors",
         "api.claudeAccounts",
         "api.claudeAccounts().then",
-        "api.connectorUseHollowSignIn",
+        "api.connectorUseBurrowSignIn",
         "api.deleteConnector",
         "api.importConnector",
         "api.listConnectors",
@@ -39531,20 +39531,20 @@
       "controls": 0
     },
     {
-      "file": "src/store/askHollow.ts",
+      "file": "src/store/askBurrow.ts",
       "lines": 97,
       "bytes": 3358,
       "imports": [
         "solid-js",
         "../api",
-        "../askHollow",
+        "../askBurrow",
         "../utils",
         "./runtime",
-        "../askHollow"
+        "../askBurrow"
       ],
       "apiCalls": [
-        "api.askHollowPlan",
-        "api.askHollowRun",
+        "api.askBurrowPlan",
+        "api.askBurrowRun",
         "api.restoreHistoryRun"
       ],
       "controls": 0
@@ -41079,7 +41079,7 @@
       "tests": 16
     },
     {
-      "file": "src-tauri/src/ask_hollow.rs",
+      "file": "src-tauri/src/ask_burrow.rs",
       "lines": 1324,
       "bytes": 48605,
       "tests": 12
@@ -42568,7 +42568,7 @@
         "Activity draws the timeline newest first by day, in words, with filters, and writes nothing",
         "a row opens its target: the result in the full review, the conversation",
         "the Conversations toggle shows today\\",
-        "a result written outside Hollow appears without a reload",
+        "a result written outside Burrow appears without a reload",
         "a result written while a turn runs is pending, not unexplained",
         "Show older loads the next page of a long timeline, and a live re-read keeps every page open",
         "builds and installs list the last install, say what is not kept, and a failed read says so",
@@ -42858,7 +42858,7 @@
         "opening a conversation with canvases ends at its end once the frames draw, and again on coming back",
         "the person’s own scroll while it settles wins, over a canvas frame too",
         "reading prose stays still when a canvas above grows or shrinks",
-        "native browser anchoring and Hollow do not both compensate",
+        "native browser anchoring and Burrow do not both compensate",
         "reading anchor yields to ${intent} and holds the new reading place",
         "find and latest take priority, then a send follows its own reply",
         "growth between a manual scroll and its pending reset frame keeps the new place",
@@ -42929,7 +42929,7 @@
         "a reply that merged but did not install suggests Build and install; Esc dismisses it",
         "the agent's suggested next message fills the composer and stays out of the transcript",
         "after a reply that read a web page, Enter places the suggestion to check and a second Enter sends it",
-        "a reply that only used Hollow's own task tools still sends its suggestion on Enter",
+        "a reply that only used Burrow's own task tools still sends its suggestion on Enter",
         "the streaming caret sits only where text is arriving",
         "approval badges and folded tool rows, in either event order",
         "an approval that arrives before its tool call still badges the row",
@@ -42938,7 +42938,7 @@
         "a folded run of edits lists its files and sums its changes",
         "the Raw view windows its rows past 300 calls",
         "a queued chat turn shows its holder and can be edited, discarded or recovered",
-        "a turn queued before Hollow quit comes back to the composer once, never sent",
+        "a turn queued before Burrow quit comes back to the composer once, never sent",
         "a long code block scrolls inside the message instead of overflowing it",
         "an expanded long command scrolls inside its tool row",
         "a large attached image shows as a thumbnail",
@@ -42949,13 +42949,13 @@
         "switching agents settles a pending image as removable and blocks sending until removal",
         "a saved conversation restores after lazy history metadata arrives",
         "late history cannot replace a newer conversation or revive a new chat",
-        "Hollow history opens Codex transcripts with their provider, tools and receipt",
-        "provider changes retain Hollow context, clear native resume and accept custom model IDs",
-        "saved Hollow identity restores Codex history without loading a Claude transcript",
+        "Burrow history opens Codex transcripts with their provider, tools and receipt",
+        "provider changes retain Burrow context, clear native resume and accept custom model IDs",
+        "saved Burrow identity restores Codex history without loading a Claude transcript",
         "new conversations use the app default agent and its configured model",
-        "Hollow archive hides and restores history without deleting transcripts",
+        "Burrow archive hides and restores history without deleting transcripts",
         "an open archived conversation restores by durable key after reload",
-        "late Hollow history cannot replace another provider or revive a new conversation",
+        "late Burrow history cannot replace another provider or revive a new conversation",
         "a question card renders, submits once, and sends the answers as the next turn",
         "a question card from another native session cannot be submitted",
         "dismissing a question card sends nothing",
@@ -43013,10 +43013,10 @@
       "file": "tests/smoke/connectors.spec.ts",
       "titles": [
         "the connectors library adds, shares and imports connectors in one place",
-        "built-in Notion and Microsoft 365 run on Hollow\\",
+        "built-in Notion and Microsoft 365 run on Burrow\\",
         "Context holds About you, Memory and the prioritizer without legacy labels",
         "workspace rows show the project app icon",
-        "Superhuman Mail adds on Hollow’s sign-in in one click (10-11 B4)"
+        "Superhuman Mail adds on Burrow’s sign-in in one click (10-11 B4)"
       ]
     },
     {
@@ -43407,7 +43407,7 @@
         "a card opens the full review, where only the person accepts",
         "a canvas result opens in Canvas mode with its revision menu, and viewing an earlier one holds Accept",
         "opening a result shows the full review once; the remembered Results view stays the person\\",
-        "a result written outside Hollow appears without a reload, and the cards fit in light and dark",
+        "a result written outside Burrow appears without a reload, and the cards fit in light and dark",
         "a canvas adds to a Notion page only after the page, the preview and the card (10-11 B3)"
       ]
     },
@@ -43452,7 +43452,7 @@
     {
       "file": "tests/smoke/self-install.spec.ts",
       "titles": [
-        "only a Hollow worktree offers Build app",
+        "only a Burrow worktree offers Build app",
         "build, stop, then build and install with a danger confirm",
         "after a relaunch the install result shows until dismissed"
       ]
@@ -43494,8 +43494,8 @@
     {
       "file": "tests/smoke/source-of-truth.spec.ts",
       "titles": [
-        "first-run sets up one Hollow folder",
-        "Settings shows the one Hollow folder and refresh without changing accounts",
+        "first-run sets up one Burrow folder",
+        "Settings shows the one Burrow folder and refresh without changing accounts",
         "Notion imports are explicit and scoped to tasks and projects"
       ]
     },
@@ -43505,8 +43505,8 @@
         "desktop",
         "Sources draws a card per listed file: origin, size, captured, checksum, coverage, freshness and SOURCES.md notes",
         "a card opens its file read only, Edit opens SOURCES.md in the editor, the Markdown toggle shows today’s list; no write until Save",
-        "From Library attaches a snapshot: it opens read only, then its card has the origin, captured date and checksum Hollow recorded",
-        "SOURCES.md and sources/ changed outside Hollow re-read without a reload, and write nothing",
+        "From Library attaches a snapshot: it opens read only, then its card has the origin, captured date and checksum Burrow recorded",
+        "SOURCES.md and sources/ changed outside Burrow re-read without a reload, and write nothing",
         "a SOURCES.md written as bullets (the demo) still joins, and Browse connected project opens the Library",
         "the Sources cards fit the panel in light and dark, wide and narrow"
       ]
@@ -43575,7 +43575,7 @@
     {
       "file": "tests/smoke/turn-feedback.spec.ts",
       "titles": [
-        "a vote on a Hollow conversation is saved by run id and restored on reload",
+        "a vote on a Burrow conversation is saved by run id and restored on reload",
         "a live multi-bubble run is votable only after done, on any bubble",
         "not useful keeps the teach prefill and saves an optional reason",
         "legacy Claude history turns are never saved, even with a timing-joined receipt",

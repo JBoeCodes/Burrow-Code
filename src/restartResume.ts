@@ -44,7 +44,7 @@ export function resumeChecklist(chats: readonly InterruptedChat[], labels: Resum
   return {
     title: n === 1 ? 'Resume 1 interrupted chat?' : `Resume ${n} interrupted chats?`,
     body: [
-      'Hollow quit while these were running. Each ticked chat gets one message, with the agent, model and permission mode shown:',
+      'Burrow quit while these were running. Each ticked chat gets one message, with the agent, model and permission mode shown:',
       `“${CONTINUE_PROMPT}”`,
     ].join('\n'),
     confirmLabel: 'Resume ticked',

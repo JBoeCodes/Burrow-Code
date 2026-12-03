@@ -19,7 +19,7 @@ import {
 import '../styles/pr-panel.css';
 import '../styles/github-pages.css';
 
-const SAVED_PROJECT = 'hollow.github.project';
+const SAVED_PROJECT = 'burrow.github.project';
 const saved = () => { try { return localStorage.getItem(SAVED_PROJECT); } catch { return null; } };
 
 /** Projects → Pull requests (parity 7.3, D6): a project's GitHub pull requests

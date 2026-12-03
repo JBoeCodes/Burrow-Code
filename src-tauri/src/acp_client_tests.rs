@@ -305,7 +305,7 @@ fn extension_notifications_malformed_and_dropped_lines_are_ignored() {
         "{\"jsonrpc\": \"2.0\", \"method\": \"session/upd".to_string(),
         "[1, 2, 3]".to_string(),
         crate::process_group::dropped_line_event(20_000_000, crate::process_group::STDOUT_LINE_MAX),
-        // Another session's update, and an answer to nothing Hollow asked.
+        // Another session's update, and an answer to nothing Burrow asked.
         json!({"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": "other",
             "update": {"sessionUpdate": "agent_message_chunk",
                 "content": {"type": "text", "text": "x"}}}})
@@ -329,7 +329,7 @@ fn an_agent_that_exits_mid_turn_is_a_failed_turn() {
         Some(AgentEvent::Result { is_error: true, .. })
     ));
     assert!(session.ended_early().is_none(), "once");
-    // After a stop Hollow asked, the end is that stop.
+    // After a stop Burrow asked, the end is that stop.
     let (mut stopped, _) = prompted(None);
     stopped.note_stopping();
     assert!(stopped.ended_early().is_none());
@@ -690,13 +690,13 @@ async fn a_stand_in_agent_that_exits_mid_turn_fails_the_turn() {
 
 // ── Live smoke (one short turn on the person's cached Grok login) ──────────
 
-/// `HOLLOW_GROK_ACP_SMOKE=1 cargo test --lib acp_client::tests::live -- --ignored --nocapture`:
+/// `BURROW_GROK_ACP_SMOKE=1 cargo test --lib acp_client::tests::live -- --ignored --nocapture`:
 /// one bypass turn in an empty temp folder, "Reply with the single word ok.",
 /// printing every raw frame and mapped line. Skipped when `grok` isn't found.
 #[tokio::test]
-#[ignore = "live: one real Grok turn on the person's login, run by hand with HOLLOW_GROK_ACP_SMOKE=1 and --ignored"]
+#[ignore = "live: one real Grok turn on the person's login, run by hand with BURROW_GROK_ACP_SMOKE=1 and --ignored"]
 async fn live_grok_smoke() {
-    if std::env::var_os("HOLLOW_GROK_ACP_SMOKE").is_none() {
+    if std::env::var_os("BURROW_GROK_ACP_SMOKE").is_none() {
         return;
     }
     use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -770,7 +770,7 @@ fn agy_params() -> StartParams {
         agent: AgentKind::Antigravity,
         mode: Some("accept-edits".into()),
         ask: true,
-        mcp_servers: vec![json!({"name": "hollow_app", "command": "/bin/hollow",
+        mcp_servers: vec![json!({"name": "burrow_app", "command": "/bin/burrow",
             "args": ["app-mcp"], "env": []})],
     }
 }
@@ -795,7 +795,7 @@ fn agy_prompted() -> AcpSession {
     let step = session.on_line(&response(1, init_result()));
     let new = parsed(&step.writes[0]);
     assert_eq!(new["method"], "session/new");
-    assert_eq!(new["params"]["mcpServers"][0]["name"], "hollow_app");
+    assert_eq!(new["params"]["mcpServers"][0]["name"], "burrow_app");
     let step = session.on_line(&response(2, json!({"sessionId": SID})));
     assert!(step.lines[0].contains("\"transport\":\"acp\""));
     let mut write = parsed(&step.writes[0]);
@@ -951,15 +951,15 @@ fn antigravity_failures_name_antigravity() {
     );
 }
 
-// ── Hollow's servers for an Antigravity chat (2026-11-20) ───────────────────
+// ── Burrow's servers for an Antigravity chat (2026-11-20) ───────────────────
 
-/// The `{"mcpServers": ...}` config Hollow builds for Claude and Codex becomes
+/// The `{"mcpServers": ...}` config Burrow builds for Claude and Codex becomes
 /// ACP's per-session `mcpServers`: stdio entries with `env` as name/value
 /// pairs, `http` entries with `headers` likewise, claude.ai's proxy dropped.
 #[test]
-fn hollow_servers_and_connectors_become_acp_mcp_servers() {
+fn burrow_servers_and_connectors_become_acp_mcp_servers() {
     let config = json!({"mcpServers": {
-        "hollow_app": {"type": "http", "url": "http://127.0.0.1:7/mcp",
+        "burrow_app": {"type": "http", "url": "http://127.0.0.1:7/mcp",
             "headers": {"Authorization": "Bearer x"}},
         "plaud": {"command": "/opt/bin/plaud", "args": ["mcp"], "env": {"PATH": "/opt/bin"}},
         "slack": {"type": "claudeai-proxy", "url": "https://x", "id": "s"},
@@ -970,7 +970,7 @@ fn hollow_servers_and_connectors_become_acp_mcp_servers() {
     assert_eq!(
         servers,
         vec![
-            json!({"type": "http", "name": "hollow_app", "url": "http://127.0.0.1:7/mcp",
+            json!({"type": "http", "name": "burrow_app", "url": "http://127.0.0.1:7/mcp",
                 "headers": [{"name": "Authorization", "value": "Bearer x"}]}),
             json!({"name": "plaud", "command": "/opt/bin/plaud", "args": ["mcp"],
                 "env": [{"name": "PATH", "value": "/opt/bin"}]}),
@@ -982,15 +982,15 @@ fn hollow_servers_and_connectors_become_acp_mcp_servers() {
     assert!(mcp_servers_from_config(Some(r#"{"mcpServers": {}}"#)).is_empty());
 }
 
-/// agy spells an MCP tool `mcp_<server>_<tool>` (probed: `mcp_hollow_app_list_sessions`,
-/// `mcp_linear_get_user`); Hollow's cards and chips read `mcp__<server>__<tool>`.
+/// agy spells an MCP tool `mcp_<server>_<tool>` (probed: `mcp_burrow_app_list_sessions`,
+/// `mcp_linear_get_user`); Burrow's cards and chips read `mcp__<server>__<tool>`.
 /// Only a name that starts with one of the session's own servers is rewritten.
 #[test]
 fn antigravity_mcp_tool_names_read_as_claudes() {
     let mut params = agy_params();
     params.mcp_servers = vec![
-        json!({"name": "hollow_app", "command": "x", "args": [], "env": []}),
-        json!({"name": "hollow", "command": "x", "args": [], "env": []}),
+        json!({"name": "burrow_app", "command": "x", "args": [], "env": []}),
+        json!({"name": "burrow", "command": "x", "args": [], "env": []}),
         json!({"name": "linear", "type": "http", "url": "https://x", "headers": []}),
     ];
     let (mut session, _) = AcpSession::start(params);
@@ -998,8 +998,8 @@ fn antigravity_mcp_tool_names_read_as_claudes() {
         session.named(&json!({"name": raw, "title": "Run it", "kind": "other"}))
     };
     assert_eq!(
-        name(&session, "mcp_hollow_app_list_sessions"),
-        "mcp__hollow_app__list_sessions",
+        name(&session, "mcp_burrow_app_list_sessions"),
+        "mcp__burrow_app__list_sessions",
         "the longest matching server wins"
     );
     assert_eq!(

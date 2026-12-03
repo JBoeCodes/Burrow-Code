@@ -29,7 +29,7 @@ for (const theme of ['light', 'dark', 'glass']) test(`instruments in the real mo
   await expect(instruments.locator('hc-heatmap .hc-instrument-tip')).toContainText('2026-10-18: 14 turns');
   const result = await new AxeBuilder({ page }).include('[aria-label="Canvas kit gallery"] iframe').withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(result.violations.filter(v => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
-  const dir = process.env.HOLLOW_LANE_SHOTS;
+  const dir = process.env.BURROW_LANE_SHOTS;
   if (dir) {
     mkdirSync(dir, { recursive: true });
     await instruments.screenshot({ path: join(dir, `v1-${theme}-${info.project.name}.png`) });

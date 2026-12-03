@@ -73,17 +73,17 @@ describe('fileChips', () => {
 
 describe('notesUpdate (COO notes)', () => {
   it('folds the COO\'s brief and plan into one line and keeps other files', () => {
-    const r = receipt({ files: [file('workspaces/hollow/WORKSPACE.md', 4, 1), file('workspaces/hollow/PLAN.md', 2, 0), file('workspaces/hollow/outputs/note.md', 8, 0)] });
-    const folded = notesUpdate(r, 'hollow');
+    const r = receipt({ files: [file('workspaces/burrow/WORKSPACE.md', 4, 1), file('workspaces/burrow/PLAN.md', 2, 0), file('workspaces/burrow/outputs/note.md', 8, 0)] });
+    const folded = notesUpdate(r, 'burrow');
     expect(folded.updated).toBe(true);
-    expect(folded.notePath).toBe('workspaces/hollow/WORKSPACE.md');
+    expect(folded.notePath).toBe('workspaces/burrow/WORKSPACE.md');
     expect(folded.chips.shown.map(c => c.name)).toEqual(['note.md']);
     expect(folded.chips.total).toBe(1);
     // A project chat still shows the notes as chips.
     expect(notesUpdate(r).updated).toBe(false);
     expect(notesUpdate(r).chips.total).toBe(3);
     // Another chat's copy of the brief is not this reply's notes.
-    const shared = notesUpdate(receipt({ files: [{ ...file('workspaces/hollow/PLAN.md', 1, 0), attribution: 'shared' }] }), 'hollow');
+    const shared = notesUpdate(receipt({ files: [{ ...file('workspaces/burrow/PLAN.md', 1, 0), attribution: 'shared' }] }), 'burrow');
     expect(shared.updated).toBe(false);
     expect(shared.chips.total).toBe(0);
   });
@@ -194,7 +194,7 @@ describe('chipTarget (matrix N8)', () => {
 
   it('keeps a deleted file and a repository row out of Results', () => {
     expect(chipTarget(chip(`${dir}outputs/a.md`, { changeType: 'delete' }), ws).to).toBe('files');
-    expect(chipTarget(chip(`${dir}outputs/a.md`, { root: '/Users/me/Projects/hollow' }), ws).to).toBe('files');
+    expect(chipTarget(chip(`${dir}outputs/a.md`, { root: '/Users/me/Projects/burrow' }), ws).to).toBe('files');
     expect(chipTarget(chip('/Users/me/vault/workspaces/local-q3-review/outputs/a.md'), ws).to).toBe('files');
   });
 
@@ -254,13 +254,13 @@ describe('chipFolders (EH4: same file name, different folders)', () => {
   it('is vault-relative outside the workspace, and a repository row starts with its folder', () => {
     expect(chipFolders([vault('notes/a.md'), vault('workspaces/w/outputs/a.md')], 'w')).toEqual(['notes', 'outputs']);
     expect(chipFolders([vault('notes/a.md'), vault('docs/a.md')])).toEqual(['notes', 'docs']);
-    expect(chipFolders([vault('README.md'), { name: 'README.md', path: 'README.md', root: '/Users/me/Projects/hollow' }])).toEqual(['', 'hollow']);
+    expect(chipFolders([vault('README.md'), { name: 'README.md', path: 'README.md', root: '/Users/me/Projects/burrow' }])).toEqual(['', 'burrow']);
   });
 
   it('gives the full folder when the short ones would still read alike', () => {
     const repo = (root: string) => ({ name: 'README.md', path: 'docs/README.md', root });
-    expect(chipFolders([repo('/a/hollow'), repo('/b/hollow/')])).toEqual(['/a/hollow/docs', '/b/hollow/docs']);
-    expect(chipFolders([repo('/Users/me/a/hollow'), repo('/Users/me/b/hollow/')])).toEqual(['~/a/hollow/docs', '~/b/hollow/docs']);
+    expect(chipFolders([repo('/a/burrow'), repo('/b/burrow/')])).toEqual(['/a/burrow/docs', '/b/burrow/docs']);
+    expect(chipFolders([repo('/Users/me/a/burrow'), repo('/Users/me/b/burrow/')])).toEqual(['~/a/burrow/docs', '~/b/burrow/docs']);
     expect(chipFolders([vault('outputs/x.md'), vault('workspaces/w/outputs/x.md'), vault('workspaces/w/sources/x.md')], 'w'))
       .toEqual(['outputs', 'workspaces/w/outputs', 'sources']);
   });
@@ -282,10 +282,10 @@ describe('chipFolders (EH4: same file name, different folders)', () => {
 
 describe('tildeHome', () => {
   it('shows a leading /Users/<name> as ~ and passes other paths through unchanged', () => {
-    expect(tildeHome('/Users/me/Projects/hollow/docs')).toBe('~/Projects/hollow/docs');
+    expect(tildeHome('/Users/me/Projects/burrow/docs')).toBe('~/Projects/burrow/docs');
     expect(tildeHome('/Users/me')).toBe('~');
-    expect(tildeHome('/Users/Shared/hollow/docs')).toBe('/Users/Shared/hollow/docs');
-    for (const path of ['/a/hollow/docs', '/Volumes/Users/me/x', 'Users/me/x', '/Users', '/opt/Users/me', 'outputs/x.md', '']) {
+    expect(tildeHome('/Users/Shared/burrow/docs')).toBe('/Users/Shared/burrow/docs');
+    for (const path of ['/a/burrow/docs', '/Volumes/Users/me/x', 'Users/me/x', '/Users', '/opt/Users/me', 'outputs/x.md', '']) {
       expect(tildeHome(path), path).toBe(path);
     }
   });

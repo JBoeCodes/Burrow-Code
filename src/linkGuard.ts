@@ -1,6 +1,6 @@
 /** Main-window link guard (2026-10-02, review A P2). A web or mail link
  *  clicked anywhere in the main window (a note, rendered markdown, a setting)
- *  would otherwise navigate Hollow's own window away. App.tsx listens for
+ *  would otherwise navigate Burrow's own window away. App.tsx listens for
  *  clicks on `window`, after every component handler has run, and takes over
  *  any link nothing else claimed: web links go where a reply's links go
  *  (`openWebLink`), mail links to the default app. Rust's main-window
@@ -9,7 +9,7 @@
 
 export type LinkKind = 'web' | 'mail';
 
-/** What a link's `href` is, if it is one Hollow opens outside its window. */
+/** What a link's `href` is, if it is one Burrow opens outside its window. */
 export function linkKind(href: string | null | undefined): LinkKind | null {
   const h = (href ?? '').trim();
   if (/^https?:\/\//i.test(h)) return 'web';
@@ -47,7 +47,7 @@ export function linkToTakeOver(e: ClickLike): { href: string; kind: LinkKind } |
 /** Whether to honour a frame's open request. An Interactive artifact runs its
  *  own scripts and can post the same message from a timer, with no click.
  *  Main's `navigator.userActivation` is no guard on its own: any input in
- *  the main window (typing in the composer, a click anywhere in Hollow)
+ *  the main window (typing in the composer, a click anywhere in Burrow)
  *  activates it, and that activation lasts seconds. So the request must come
  *  while the user is interacting with that frame: `focused` is whether the
  *  sending iframe is main's `document.activeElement` (clicking inside an

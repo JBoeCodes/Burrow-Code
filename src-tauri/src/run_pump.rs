@@ -80,7 +80,7 @@
 //! run the pump executed, and [`CHAT_FOLLOWUP_GRACE_SECS`] after a chat turn
 //! released the lease ([`note_chat_finished`]); Run now is exempt.
 //!
-//! **Ownership.** Exactly one Hollow process owns a vault's queue: the one
+//! **Ownership.** Exactly one Burrow process owns a vault's queue: the one
 //! holding the flock beside its session database ([`claim_ownership`]).
 //! Only the owner recovers the queue at startup, drains it, and runs the
 //! scheduler and heartbeat enqueuers; another process (a dev build beside the
@@ -182,7 +182,7 @@ const MAX_BACKOFF: std::time::Duration = std::time::Duration::from_secs(60);
 pub enum QueueState {
     /// Startup skipped the queue (the vault folder was missing at launch).
     NotStarted,
-    /// Another Hollow process holds the owner lock for this vault.
+    /// Another Burrow process holds the owner lock for this vault.
     OwnedElsewhere,
     /// This process owns the queue and is recovering it; rows may be
     /// enqueued, none is claimed yet.
@@ -232,7 +232,7 @@ pub(crate) fn take_ownership(lock_path: &Path) -> Result<HeldLock, String> {
     match HeldLock::try_take(file) {
         Ok(lock) => Ok(lock),
         Err(std::fs::TryLockError::WouldBlock) => {
-            Err("another Hollow process owns this vault's run queue".into())
+            Err("another Burrow process owns this vault's run queue".into())
         }
         Err(std::fs::TryLockError::Error(e)) => Err(format!("lock the run queue owner lock: {e}")),
     }
@@ -257,7 +257,7 @@ pub fn claim_ownership(vault: &Path) -> QueueState {
     }
 }
 
-/// Let go of the vault's queue owner lock (`hollow serve`'s stop, after its
+/// Let go of the vault's queue owner lock (`burrow serve`'s stop, after its
 /// live runs settled), so the next owner claims it at once instead of when
 /// this process's descriptors close.
 pub(crate) fn release_ownership() {
@@ -300,21 +300,21 @@ fn queue_state_here() -> QueueState {
 }
 
 /// Why a queued row waits in a process that doesn't run the vault's queue
-/// (2026-11-17, a #1499 leftover): another Hollow process owns it and will
+/// (2026-11-17, a #1499 leftover): another Burrow process owns it and will
 /// claim the row, so here it reads Queued, never Working.
-pub(crate) const OWNED_ELSEWHERE_WAIT: &str = "the Hollow process that runs this vault's queue";
+pub(crate) const OWNED_ELSEWHERE_WAIT: &str = "the Burrow process that runs this vault's queue";
 /// Why a queued row waits when this process never started the queue.
-pub(crate) const QUEUE_NOT_STARTED_WAIT: &str = "the run queue to start (restart Hollow)";
+pub(crate) const QUEUE_NOT_STARTED_WAIT: &str = "the run queue to start (restart Burrow)";
 
 fn accepting_in(state: QueueState) -> Result<(), String> {
     match state {
         QueueState::Recovering | QueueState::Owned => Ok(()),
         QueueState::OwnedElsewhere => Err(
-            "Another Hollow process owns this vault's run queue; run it from there, or quit the other copy and restart Hollow."
+            "Another Burrow process owns this vault's run queue; run it from there, or quit the other copy and restart Burrow."
                 .into(),
         ),
         QueueState::NotStarted => Err(
-            "The run queue is not running (the vault folder was missing at launch); restart Hollow."
+            "The run queue is not running (the vault folder was missing at launch); restart Burrow."
                 .into(),
         ),
     }
@@ -467,7 +467,7 @@ pub(crate) struct Bookkeeping {
 /// Which aggregated notification a skip joins.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum NoticeKind {
-    /// Missed while Hollow was closed (or asleep).
+    /// Missed while Burrow was closed (or asleep).
     Missed,
     /// Another writer held the vault.
     Busy,
@@ -593,7 +593,7 @@ fn older_than(row: &QueueRow, now: DateTime<Utc>, limit: Duration) -> bool {
 
 /// A wait that ended without its run (the occurrence or fire stopped being
 /// due): silent when the workflow ran since it began (or it never waited),
-/// the combined misfire note when it went quiet (Hollow closed while it
+/// the combined misfire note when it went quiet (Burrow closed while it
 /// waited), otherwise one "no longer due" row. Append only.
 fn wait_ended(row: &QueueRow, workflow: &Workflow, now: DateTime<Utc>, why: &str) -> Decision {
     let (entry, kind) = match &row.wait {
@@ -670,7 +670,7 @@ fn decide_cron(row: &QueueRow, facts: &ClaimFacts, now: DateTime<Utc>) -> Decisi
     let Some(w) = workflow else {
         // An unparseable file: only the permission check can say why. Within
         // the default grace it is retried; past it the row goes, without a
-        // write into a file Hollow cannot parse.
+        // write into a file Burrow cannot parse.
         return match &facts.precheck {
             None => Decision::NeedPrecheck,
             Some(Err(PrecheckFailure::Refused { note, .. }))
@@ -784,7 +784,7 @@ fn decide_cron(row: &QueueRow, facts: &ClaimFacts, now: DateTime<Utc>) -> Decisi
             }
             Some(grace_min) => {
                 // Only this row's own wait explains the skip: live means the
-                // lease was held past grace, quiet means Hollow closed while
+                // lease was held past grace, quiet means Burrow closed while
                 // it waited; with none it is a plain misfire.
                 let (entry, kind) = match &row.wait {
                     Some(episode) if !episode.ran_since(w) && !episode.abandoned(now) => {
@@ -1141,7 +1141,7 @@ pub(crate) fn claim_verdict(
 /// Whether `row` was queued by the company code removed 11-10 (L11): a
 /// priority continuation (`restrictedResume`), or a chat turn in an
 /// assignment's conversation (`s-company-…`) or on its queued agent marker
-/// (`hollow-company-…`). Such a row is settled once, never run.
+/// (`burrow-company-…`). Such a row is settled once, never run.
 pub(crate) fn removed_company_row(row: &QueueRow) -> bool {
     match row.source {
         RunSource::RestrictedResume => true,
@@ -1153,7 +1153,7 @@ pub(crate) fn removed_company_row(row: &QueueRow) -> bool {
                     .payload
                     .get("agent")
                     .and_then(Value::as_str)
-                    .is_some_and(|agent| agent.starts_with("hollow-company-"))
+                    .is_some_and(|agent| agent.starts_with("burrow-company-"))
         }
         _ => false,
     }
@@ -1263,7 +1263,7 @@ fn budget_verdict(
 
 /// Whether `row` is unattended work for the CFO (COO rebuild L7): a chat
 /// turn queued unattended, by another agent (`appDepth`), as a subagent
-/// (`parent`, whatever its `unattended` flag) or by Hollow itself for the
+/// (`parent`, whatever its `unattended` flag) or by Burrow itself for the
 /// COO or a lead (`hostAsker`: check-ins, wakes, child-completion reports);
 /// a scheduled or triggered automation, and a retry of one. Never: the
 /// person's own sends, Run now, a retry of a Run now, and the heartbeat.
@@ -1449,7 +1449,7 @@ pub(crate) struct StepDeps<'a> {
 }
 
 /// Merged plan decision 6: the agents that may take over `workflow` when its
-/// own agent is at a budget ceiling, in Hollow's agent order: installed, and
+/// own agent is at a budget ceiling, in Burrow's agent order: installed, and
 /// able to run it as written (its permission mode, and its tool
 /// restrictions, which only an agent that enforces them may take: the same
 /// rules `agent::validate_run_spec` applies at the spawn). The budget
@@ -2434,7 +2434,7 @@ pub(crate) enum Hold {
     /// `chat_limits::ChatLimits::subagents_per_chat`, 6 until the person
     /// changes it); a further start waits for one to end.
     ParentLimit(usize),
-    /// This many agent turns already run across Hollow (Settings).
+    /// This many agent turns already run across Burrow (Settings).
     AppLimit(usize),
     /// A vault-lane row, while another runs there (its label).
     VaultLane(String),
@@ -2559,7 +2559,7 @@ pub(crate) fn waiting_reason_from(facts: &WaitFacts) -> Option<String> {
             crate::chat_limits::WHERE
         ),
         Hold::AppLimit(n) => format!(
-            "a free chat slot: Hollow is at its limit of {n} chats at once ({})",
+            "a free chat slot: Burrow is at its limit of {n} chats at once ({})",
             crate::chat_limits::WHERE
         ),
         Hold::VaultLane(label) => format!("the vault ({label} is running)"),
@@ -2572,7 +2572,7 @@ pub(crate) fn waiting_reason_from(facts: &WaitFacts) -> Option<String> {
 /// queue once per list ([`QueueFacts::read`]).
 #[derive(Debug, Default, Clone)]
 pub(crate) struct QueueFacts {
-    /// Agent turns live across Hollow: scoped chat turns (a workspace
+    /// Agent turns live across Burrow: scoped chat turns (a workspace
     /// archive's lease is not one) and the vault lane's run.
     live_turns: usize,
     /// Per workspace folder, the live chat turns sharing it.
@@ -2985,7 +2985,7 @@ pub(crate) fn waiting_reason(
 /// The status word an agent reads for a live chat row (`wait_for_session`,
 /// `sessions.overview` `mine`): the queue's own word, except that a queued row
 /// that reads Working (nothing truly holds it back) is `claimed`, the word
-/// for a turn Hollow is preparing, never `queued` (2026-11-16).
+/// for a turn Burrow is preparing, never `queued` (2026-11-16).
 pub(crate) fn agent_status(vault: &Path, row: &QueueRow) -> &'static str {
     if row.status == RowStatus::Queued && row.source == RunSource::Chat {
         // An unreadable queue keeps the row's own word: never claim it works.
@@ -3190,7 +3190,7 @@ mod waiting_reason_tests {
             ),
             (
                 Hold::AppLimit(10),
-                "a free chat slot: Hollow is at its limit of 10 chats at once (Settings → Chat → Chats at once)",
+                "a free chat slot: Burrow is at its limit of 10 chats at once (Settings → Chat → Chats at once)",
             ),
             (
                 Hold::LaneFirst("Morning brief".into()),
@@ -3480,7 +3480,7 @@ mod waiting_reason_tests {
         assert!(
             item.waiting_reason
                 .as_deref()
-                .is_some_and(|r| r.starts_with("a free chat slot: Hollow is at its limit")),
+                .is_some_and(|r| r.starts_with("a free chat slot: Burrow is at its limit")),
             "{:?}",
             item.waiting_reason
         );
@@ -3494,7 +3494,7 @@ mod waiting_reason_tests {
         assert!(item
             .waiting_reason
             .as_deref()
-            .is_some_and(|r| r.contains("Hollow is at its limit")));
+            .is_some_and(|r| r.contains("Burrow is at its limit")));
     }
 
     /// One conversation's subagent cap and a swarm's part cap are real waits.
@@ -4087,9 +4087,9 @@ fn flush_notices(app: &Core, vault: &Path, notices: &mut Vec<SkipNotice>) {
     for (kind, why) in [
         (
             NoticeKind::Missed,
-            "missed while Hollow was closed".to_string(),
+            "missed while Burrow was closed".to_string(),
         ),
-        (NoticeKind::Busy, "while Hollow was busy".to_string()),
+        (NoticeKind::Busy, "while Burrow was busy".to_string()),
         (NoticeKind::Reserve, String::new()),
     ] {
         let titles = announced_titles(notices, kind);
@@ -4587,7 +4587,7 @@ async fn pump_loop(
         }
     }
     set_state(QueueState::Owned);
-    // Sends held for after a turn when Hollow last quit go once their
+    // Sends held for after a turn when Burrow last quit go once their
     // conversation is idle (mid-turn steering).
     if !crate::steering::held_conversations().is_empty() {
         crate::commands::start_held_sweeper(app.clone());

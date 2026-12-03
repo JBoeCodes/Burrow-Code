@@ -45,7 +45,7 @@ export function reachText(reach: RunnerReach | null | undefined): string {
 }
 
 /** Self-hosted models Q7: the model a turn kept on this Mac runs on, how
- *  Hollow signs in to its endpoint (`self_hosted::sign_in_kind`), and (Q7
+ *  Burrow signs in to its endpoint (`self_hosted::sign_in_kind`), and (Q7
  *  review) what of an earlier turn is still on the runner: `pending`, a turn
  *  stopped by a quit that the runner didn't answer for, or wasn't asked
  *  about because it didn't answer minutes ago (a later message tries
@@ -75,7 +75,7 @@ export function routeBecause(route: RunRoute | null | undefined): string {
     case 'prepare': return `the runner${host} couldn't be made ready`;
     case 'chosen': return 'Runs on is set to the runner';
     case 'preferred': return 'overnight and worker chats go to the runner when it answers';
-    case 'reattached': return 'it picks up the run an earlier Hollow left there';
+    case 'reattached': return 'it picks up the run an earlier Burrow left there';
     default: return route.reason?.trim().replace(/[.]$/, '') ?? '';
   }
 }
@@ -87,7 +87,7 @@ export function routeBecause(route: RunRoute | null | undefined): string {
 function selfHostedStayText(host: string, stay: SelfHostedStay): string {
   const model = stay.model?.trim() || 'this self-hosted model';
   const left = stay.leftOnRunner === 'pending'
-    ? " The turn that was running on the runner when Hollow quit wasn't brought back: the runner didn't answer (or wasn't asked, because it didn't answer minutes ago), so its work is still there and it may still be running; a later message in this chat brings it back once the runner answers."
+    ? " The turn that was running on the runner when Burrow quit wasn't brought back: the runner didn't answer (or wasn't asked, because it didn't answer minutes ago), so its work is still there and it may still be running; a later message in this chat brings it back once the runner answers."
     : stay.leftOnRunner === 'runner'
       ? " Work an earlier turn left on the runner stays there until a turn there on a model that isn't self-hosted brings it back."
       : '';
@@ -98,7 +98,7 @@ function selfHostedStayText(host: string, stay: SelfHostedStay): string {
     : stay.signIn === 'command'
       ? ' and signs in with its token command on this Mac'
       : '';
-  return `The runner (${host.trim()}) can't use ${model}: Hollow serves it through this Mac's local forwarder${signIn}, so this turn runs on this Mac.${left}`;
+  return `The runner (${host.trim()}) can't use ${model}: Burrow serves it through this Mac's local forwarder${signIn}, so this turn runs on this Mac.${left}`;
 }
 
 export type RemoteRunEvent =
@@ -116,7 +116,7 @@ export type RemoteRunEvent =
       aside?: string[] | null;
       /** 11-02: this Mac has no git identity for the worktree, so commits there carry the Mac mini's default. */
       noIdentity?: boolean | null;
-      /** Overnight R1: this turn picks up a run an earlier Hollow left going there. */
+      /** Overnight R1: this turn picks up a run an earlier Burrow left going there. */
       reattached?: boolean | null;
       /** Remote runners (2026-11-03): what the turn may reach besides its checkout. */
       access?: RunnerReach | null;
@@ -155,7 +155,7 @@ export type RemoteRunEvent =
       skipped?: string[];
       notBrought?: NotBrought | null;
       failed?: string[];
-      /** Overnight R1: an earlier Hollow's turn, brought back before this one ran. */
+      /** Overnight R1: an earlier Burrow's turn, brought back before this one ran. */
       earlier?: boolean | null;
       sessionKey?: string | null;
     };
@@ -242,10 +242,10 @@ export function remoteRunNotice(event: RemoteRunEvent): string {
   // message first brings that turn's work back.
   if (event.phase === 'start' && event.reattached) {
     const place = event.scope === 'folder' ? "this workspace's folder" : 'this worktree';
-    return `Picked up the turn that was still running on the runner (${event.host}) when Hollow quit: the rest of its output follows, and its work comes back to ${place} when it ends. Tools, History and Stop stay on this Mac.`;
+    return `Picked up the turn that was still running on the runner (${event.host}) when Burrow quit: the rest of its output follows, and its work comes back to ${place} when it ends. Tools, History and Stop stay on this Mac.`;
   }
   if (event.phase === 'back' && event.earlier) {
-    return `The turn that was running on the runner (${event.host}) when Hollow quit was stopped there before this one. ${noticeText(event)}`;
+    return `The turn that was running on the runner (${event.host}) when Burrow quit was stopped there before this one. ${noticeText(event)}`;
   }
   return noticeText(event);
 }

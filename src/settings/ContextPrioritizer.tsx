@@ -13,7 +13,7 @@ function errText(e: unknown) { return e instanceof Error ? e.message : String(e)
 
 /** Settings, Advanced, Search & indexes, Context prioritizer: independent Jev ranking and
  *  duplicate-check preferences (Rust `jev.rs` / `jev_decide.rs`). Each is off
- *  by default, and Hollow works fully with both off or with no key at all. The key is managed in
+ *  by default, and Burrow works fully with both off or with no key at all. The key is managed in
  *  Settings, Accounts and lives in the macOS
  *  Keychain; this panel only ever sees whether one is saved. */
 export default function ContextPrioritizer() {
@@ -48,7 +48,7 @@ export default function ContextPrioritizer() {
         <div class="settings-row-k">Jev relevance model <span class="settings-state-chip" data-state={status()?.enabled ? 'ok' : undefined}>{status()?.enabled ? 'on' : status()?.keyPresent ? 'key saved, off' : 'off'}</span></div>
         <div class="settings-row-v">Optional, off by default. Uses your TypeSafe key to rank context for each request.</div>
         {/* Risky: text leaves this Mac, so what is sent stays one click away. */}
-        <MoreFold><div class="settings-row-v">Jev scores the candidate passages and connectors: unrelated passages are left out and the rest ordered by usefulness. Only your request text and short excerpts are sent (never whole files, paths or the conversation), billed to your TypeSafe account. If Jev is slow or unavailable, Hollow falls back to local prioritizing for that request.</div></MoreFold>
+        <MoreFold><div class="settings-row-v">Jev scores the candidate passages and connectors: unrelated passages are left out and the rest ordered by usefulness. Only your request text and short excerpts are sent (never whole files, paths or the conversation), billed to your TypeSafe account. If Jev is slow or unavailable, Burrow falls back to local prioritizing for that request.</div></MoreFold>
         <Show when={status() && !status()!.keyPresent}><div class="settings-note">Needs a Jev key: <button type="button" class="btn-link" onClick={() => requestOpenSettingsSection('accounts', 'Jev (TypeSafe)')}>add in Accounts</button></div></Show>
       </div>
       <Switch checked={Boolean(status()?.enabled)} label="Use Jev to rank context" disabled={busy() || !status()?.keyPresent} onChange={next => save(next)} />
@@ -58,7 +58,7 @@ export default function ContextPrioritizer() {
         <div class="settings-row-k">Jev duplicate check <span class="settings-state-chip" data-state={status()?.decisionsEnabled ? 'ok' : undefined}>{status()?.decisionsEnabled ? 'on' : 'off'}</span></div>
         <div class="settings-row-v">Optional, off by default. Checks suggestions for repeats before they reach review.</div>
         {/* Risky: titles leave this Mac, so what is sent stays one click away. */}
-        <MoreFold><div class="settings-row-v">Jev decides whether a task or learning suggestion repeats something you already have, even when it is worded differently. Confident repeats are not queued; likely ones are queued with a “possibly the same as …” note. Sends the suggestion titles and the titles of a few similar tasks or learnings (never files, paths or the conversation), billed to your account. Without it, Hollow still skips exact repeats locally.</div></MoreFold>
+        <MoreFold><div class="settings-row-v">Jev decides whether a task or learning suggestion repeats something you already have, even when it is worded differently. Confident repeats are not queued; likely ones are queued with a “possibly the same as …” note. Sends the suggestion titles and the titles of a few similar tasks or learnings (never files, paths or the conversation), billed to your account. Without it, Burrow still skips exact repeats locally.</div></MoreFold>
         <Show when={status() && !status()!.keyPresent}><div class="settings-note">Needs a Jev key: <button type="button" class="btn-link" onClick={() => requestOpenSettingsSection('accounts', 'Jev (TypeSafe)')}>add in Accounts</button></div></Show>
       </div>
       <Switch checked={Boolean(status()?.decisionsEnabled)} label="Use Jev to check suggestions for duplicates" disabled={busy() || !status()?.keyPresent}

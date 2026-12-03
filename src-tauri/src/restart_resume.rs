@@ -1,7 +1,7 @@
 //! Resume after restart (overnight 2026-10-10, A1; the turn-guards
 //! follow-up, Part 3 item 4).
 //!
-//! When Hollow quits mid-turn, the next launch's queue recovery
+//! When Burrow quits mid-turn, the next launch's queue recovery
 //! (`run_queue::recover_at_startup`) ends that chat row `interrupted` with
 //! [`run_queue::INTERRUPTED_RUNNING`] and closes its transcript turn the same
 //! way. Those rows are the record of what was running: nothing new is
@@ -34,7 +34,7 @@
 //!   Main agent wake or check-in, or a chat such a turn started:
 //!   `main_agent::unattended::recorded_unattended`, which reads the flag the
 //!   queue row keeps through its terminal write, and a Main agent turn's
-//!   own "⟲ Hollow:" message);
+//!   own "⟲ Burrow:" message);
 //! - it is the conversation's last turn: no chat row was queued or run for
 //!   it since (a manual Continue, a new message, a resume already sent);
 //! - it was last seen working within [`STALE_AFTER_HOURS`] (its newest
@@ -95,7 +95,7 @@ fn recovered_at(vault: &Path) -> Option<DateTime<Utc>> {
         .copied()
 }
 
-/// One chat Hollow's last quit interrupted mid-turn, as the card lists it.
+/// One chat Burrow's last quit interrupted mid-turn, as the card lists it.
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
@@ -244,7 +244,7 @@ fn candidate(
             .as_deref()
             .is_some_and(|run| crate::main_agent::unattended::recorded_unattended(vault, run));
     // A chat an agent started (a helper, a handover successor, a bake-off
-    // variant: depth 1 and deeper) or one in Hollow's own scratch folders (a
+    // variant: depth 1 and deeper) or one in Burrow's own scratch folders (a
     // pressure-test persona) belongs to its parent, which hears how it ended;
     // resumed from here it would run as the person's own at depth 0
     // (overnight S5). P1-40 lists it apart, to open, with no resume.
@@ -337,7 +337,7 @@ pub(crate) fn waiting(
     if n > TITLES_NAMED {
         named.push(format!("{} more", n - TITLES_NAMED));
     }
-    let detail = format!("Hollow quit while they ran: {}", named.join(", "));
+    let detail = format!("Burrow quit while they ran: {}", named.join(", "));
     let at = crate::session_store::db_time(since);
     Ok(Some((at.clone(), title, detail, at)))
 }
@@ -490,7 +490,7 @@ mod tests {
         row
     }
 
-    /// A chat turn that was running when Hollow quit: queued, claimed,
+    /// A chat turn that was running when Burrow quit: queued, claimed,
     /// running, its message in the transcript and its native session known.
     fn running_turn(bed: &Bed, key: &str, asked: &str, at: DateTime<Utc>) -> i64 {
         let id = enqueue(&bed.vault, chat_row(key, asked), at).unwrap().id();
@@ -712,10 +712,10 @@ mod tests {
         );
     }
 
-    /// A pressure-test persona's chat (a scratch folder of Hollow's own,
+    /// A pressure-test persona's chat (a scratch folder of Burrow's own,
     /// sent at depth 0) is never offered either (S5).
     #[test]
-    fn a_chat_in_hollows_scratch_folder_is_never_offered() {
+    fn a_chat_in_burrows_scratch_folder_is_never_offered() {
         let mut bed = bed();
         let v = bed.vault.clone();
         let before = Utc::now() - Duration::minutes(10);
@@ -855,7 +855,7 @@ mod tests {
         assert_eq!(title, "Resume 4 interrupted chats");
         assert_eq!(
             detail,
-            "Hollow quit while they ran: four, three, two, 1 more"
+            "Burrow quit while they ran: four, three, two, 1 more"
         );
     }
 
@@ -1016,7 +1016,7 @@ mod tests {
             signals.iter().all(|s| !s.line.contains("interrupted chat")),
             "{signals:?}"
         );
-        // Nor as a failed run (S5): the recovered row's "Hollow stopped…"
+        // Nor as a failed run (S5): the recovered row's "Burrow stopped…"
         // would read as a run to retry. A chat it doesn't offer (a helper's)
         // is still reported.
         let failed: Vec<&str> = signals

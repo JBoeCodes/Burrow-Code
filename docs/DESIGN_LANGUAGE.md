@@ -1,4 +1,4 @@
-# Hollow design language
+# Burrow design language
 
 Status: adopted 2026-11-15 (Alex, 2026-11-14 10:47 PM, "use the design rules as written"). The decisions he took on the draft (N36 to N49) are in [Decisions](#decisions) and are rules, not proposals.
 
@@ -18,7 +18,7 @@ Check a capture before relying on an exact value. What no review looked at is li
 
 ## How to use this
 
-Use it before building a new Hollow feature or changing a surface, so the feature matches what already exists.
+Use it before building a new Burrow feature or changing a surface, so the feature matches what already exists.
 
 1. Read [Foundations](#foundations) for tokens. Write no raw hex, px font sizes or hand-built shadows (the checker's actual scope is in [CSS conventions](#9-css-conventions)).
 2. Read [Components](#components) and reuse the primitive that already does the job.
@@ -26,7 +26,7 @@ Use it before building a new Hollow feature or changing a surface, so the featur
 4. Run the [New-feature checklist](#new-feature-checklist) before the change merges.
 5. Follow [Decisions](#decisions) (N36 to N49) for times, colour, tabs, selected rows, chips, disclosure, chat width, buttons, Settings names, rail width, confirm cards and this checklist. [Still open](#still-open) lists the gaps still to measure or fix.
 
-Sources are cited inline as `path:line` in this repo unless a path starts with `outputs/` or `workspaces/`, which are in the Hollow workspace of the person's vault. The draft and its reviews are in that workspace's `outputs/design-language-2026-11-13/` (`part-1-foundations.md`, `part-2-components.md`, `part-3-principles.md`, `review-combined.md`).
+Sources are cited inline as `path:line` in this repo unless a path starts with `outputs/` or `workspaces/`, which are in the Burrow workspace of the person's vault. The draft and its reviews are in that workspace's `outputs/design-language-2026-11-13/` (`part-1-foundations.md`, `part-2-components.md`, `part-3-principles.md`, `review-combined.md`).
 
 ## Foundations
 
@@ -333,7 +333,7 @@ Design rule (`DESIGN_SYSTEM.md`): shared buttons use fill feedback, no press sca
 
 ### 8. Breakpoints and layout queries
 
-Named container: `container: hollow-window / inline-size` on `:root`. Use it for layout rules.
+Named container: `container: burrow-window / inline-size` on `:root`. Use it for layout rules.
 
 | Name | Width | Em | Px at default |
 |---|---|---|---|
@@ -342,7 +342,7 @@ Named container: `container: hollow-window / inline-size` on `:root`. Use it for
 | wide | > 68.75em | | |
 
 ```css
-@container hollow-window (max-width: 53.75em) { body { --page-gutter: var(--sp-4); } }
+@container burrow-window (max-width: 53.75em) { body { --page-gutter: var(--sp-4); } }
 ```
 
 - `em` in a container query follows `--text-scale`. Media-query `em` uses the browser default, so do not use `@media` for these breakpoints.
@@ -365,7 +365,7 @@ Named container: `container: hollow-window / inline-size` on `:root`. Use it for
 Source: `DESIGN_SYSTEM.md`, "Identity and texture". The principle version is in [Principles, 6](#6-dithered-art-is-identity-or-evidence-never-data).
 - Identity may use glyphs. Evidence may use static pattern fills. Work stays plain.
 - Exact values, input contents, code glyphs, transcripts and user files are never dithered. Text and controls sit on solid plates above any material.
-- Settings > General > Texture offers Full, Quiet and Off texture (`hollow.studio.texture`; missing or invalid defaults to Full). The root `data-texture-level` is presentation only.
+- Settings > General > Texture offers Full, Quiet and Off texture (`burrow.studio.texture`; missing or invalid defaults to Full). The root `data-texture-level` is presentation only.
 - The foundation has no unused texture classes. Add an ornamental treatment only with a real consumer.
 - Artwork is decorative, capped at 600×300, never takes pointer input, and stays out of reading content.
 
@@ -490,8 +490,8 @@ Rule for new features: reuse these primitives. `docs/DESIGN_SYSTEM.md` says comp
 
 - Page: `src/pages/Settings.tsx` (`.settings-page`). Sheet and sections: `settings-sheet.css`, `settings-graph.css`.
 - Structure: one screen per section (decision 2026-11-08). Each section is a `Section` (`.ui-section`) with ruled rows. `Switch` for booleans, `Select` for choices, `Segmented` for 2 to 4 options.
-- Names (N45): say the app's section names, from `src/settingsSections.ts`. The twelve sections are General, Chat, Models, Accounts, Personalization, Connectors, Sources, Background work, Devices, Usage, Keyboard shortcuts and Advanced. Keyboard shortcuts is its own section, not part of General. Three former sections are parts inside one: Self-hosted models (in Models), Hollow folder (in Sources) and Search & indexes (in Advanced). Appearance, Texture, Motion, Density and Text size are controls in General (there is no "Interface" or "System" section any more).
-- Hollow folder and Connectors styling: `vault-settings.css`, `connectors-library.css`.
+- Names (N45): say the app's section names, from `src/settingsSections.ts`. The twelve sections are General, Chat, Models, Accounts, Personalization, Connectors, Sources, Background work, Devices, Usage, Keyboard shortcuts and Advanced. Keyboard shortcuts is its own section, not part of General. Three former sections are parts inside one: Self-hosted models (in Models), Burrow folder (in Sources) and Search & indexes (in Advanced). Appearance, Texture, Motion, Density and Text size are controls in General (there is no "Interface" or "System" section any more).
+- Burrow folder and Connectors styling: `vault-settings.css`, `connectors-library.css`.
 
 ### Pages
 
@@ -562,7 +562,7 @@ WORKSPACE.md, PLAN.md, SOURCES.md and AGENTS.md stay the agent's context and sou
 
 ### 6. Dithered art is identity or evidence, never data
 
-Glyphs and static pattern fills may mark identity or evidence. Exact values, input contents, code, transcripts and user files are never dithered (`docs/DESIGN_SYSTEM.md`, "Identity and texture"). Hollow canvases are dithered as a whole (`texture="dither"`, not `plain`), with the kit owning text and data (WORKSPACE.md decision, 2026-10-30, per the shared dithered-design rule). Texture levels: [Foundations 10](#10-texture-dither-policy).
+Glyphs and static pattern fills may mark identity or evidence. Exact values, input contents, code, transcripts and user files are never dithered (`docs/DESIGN_SYSTEM.md`, "Identity and texture"). Burrow canvases are dithered as a whole (`texture="dither"`, not `plain`), with the kit owning text and data (WORKSPACE.md decision, 2026-10-30, per the shared dithered-design rule). Texture levels: [Foundations 10](#10-texture-dither-policy).
 
 ### 7. Consolidation check for new work
 
@@ -577,7 +577,7 @@ Before adding a surface, check whether an existing page, panel or dialog already
 | run record | receipt |
 | output, error output | stdout, stderr |
 | the conversation | session id, session key |
-| request to Hollow | IPC, backend call |
+| request to Burrow | IPC, backend call |
 | automation | workflow |
 | Import | ingest |
 | History & recovery | Vault History |
@@ -606,13 +606,13 @@ Done in DL1 (2026-11-15); before it, there is no single formatter yet, and the c
 **Names used in the UI**
 - **COO**: the main agent. Available for prompts and questions; delegates real work.
 - **Lead**: one chat per project. It keeps the project's context and delegates to subagents. Say "the project's lead", not "the project agent".
-- **Subagents**: Hollow sessions started by the COO or a lead, hidden from the sidebar, shown in the Subagents tab and the chat's Subagents chip.
+- **Subagents**: Burrow sessions started by the COO or a lead, hidden from the sidebar, shown in the Subagents tab and the chat's Subagents chip.
 - **Results**: the accepted output of a run, kept under the workspace.
 - **Automations** for scheduled prompts. "The unattended window" is a term for overnight work, not a screen: Tonight was cut as a page.
 
 ### Interaction
 
-- **Approval and confirm cards.** Decided (N47): the code is the authority, `asks_in_mode` (`src-tauri/src/app_actions.rs:661`). In Bypass mode Hollow shows no card except three kinds, all checked before the bypass branch. A fixed list, `ALWAYS_ASK` (`app_actions.rs:597`): `gardener.apply`, `records.records_supersede_decision`, `records.records_set_decision_status`, `friction.draft_fix`, `build.install_built_app` and `settings.cfo_approve_extra_usage` (`tracker.archive_task` left it on 2026-11-15). An argument-dependent kind: destructive or access-granting `tracker.graphql` mutations always ask (`app_actions.rs:667`, `src-tauri/src/tracker/graphql.rs:709`). And the apply of `workspaces.archive_shared_docs` (Archive older entries; `app_actions.rs:677`). The run's `<hollow-mode>` note (`src-tauri/src/mode_contract.rs:250`) names the fixed list and the archive apply but not the GraphQL class; it now names the GraphQL class (done in DL1, 2026-11-15). Auto does not keep every card: it asks selectively (`app_actions.rs:684`). Other modes keep their cards. Every card names the action and its effect in plain words. Cancel is the default focus on an action that bills or deletes (`ConfirmDialog`, `focusCancel`, `docs/reference/keyboard-shortcuts.md`, "Dialog focus").
+- **Approval and confirm cards.** Decided (N47): the code is the authority, `asks_in_mode` (`src-tauri/src/app_actions.rs:661`). In Bypass mode Burrow shows no card except three kinds, all checked before the bypass branch. A fixed list, `ALWAYS_ASK` (`app_actions.rs:597`): `gardener.apply`, `records.records_supersede_decision`, `records.records_set_decision_status`, `friction.draft_fix`, `build.install_built_app` and `settings.cfo_approve_extra_usage` (`tracker.archive_task` left it on 2026-11-15). An argument-dependent kind: destructive or access-granting `tracker.graphql` mutations always ask (`app_actions.rs:667`, `src-tauri/src/tracker/graphql.rs:709`). And the apply of `workspaces.archive_shared_docs` (Archive older entries; `app_actions.rs:677`). The run's `<burrow-mode>` note (`src-tauri/src/mode_contract.rs:250`) names the fixed list and the archive apply but not the GraphQL class; it now names the GraphQL class (done in DL1, 2026-11-15). Auto does not keep every card: it asks selectively (`app_actions.rs:684`). Other modes keep their cards. Every card names the action and its effect in plain words. Cancel is the default focus on an action that bills or deletes (`ConfirmDialog`, `focusCancel`, `docs/reference/keyboard-shortcuts.md`, "Dialog focus").
 - **Cards need the person present.** Agent approval cards that go through the computer channel time out after about two minutes (`src-tauri/src/computer_mcp.rs:39`, 120 s), so send them while the person is at the Mac (`[memory: cards-need-user-present]`). Ordinary UI confirmation dialogs (`showConfirm`, `src/store/overlays.ts:121`, `ConfirmDialog.tsx:45`) have no timer.
 - **Keyboard shortcuts.** Each command shortcut is a default that Settings > Keyboard shortcuts (its own section, not under General) can change or remove. The **Use keyboard shortcuts** switch turns off app and global commands: no command key, menu accelerator or single-letter list key works. Local in-surface commands (Find, selection actions, the browser toolbar's Reload) stay, owned by `LOCAL_COMMANDS` and the focused surface (`docs/reference/keyboard-shortcuts.md:181`, `:185-194`; `src/localKeys.test.ts`). Arrow keys, Enter, Escape closing things, the chat's send keys, `/`, and editor keys (⌘S, ⌘Z) always work (`docs/reference/keyboard-shortcuts.md`).
 - **Shortcuts never take a macOS system command.** The New workspace form uses ⌘↵ and Esc only inside the form, with visible buttons. Check a new chord against macOS first, and keep it out of the global namespace unless it is a deliberate system-wide key.
@@ -625,7 +625,7 @@ Done in DL1 (2026-11-15); before it, there is no single formatter yet, and the c
 
 - **Contrast.** Three separate checks, not one. (1) Stock tokens: `scripts/check-contrast.mjs` checks a fixed list of text tokens against a fixed list of surfaces (`:9`, `:24`, `:28`) at **4.5:1** in the light and dark themes; `--on-primary` and `--on-error` are checked on their fills; `--report` lists every pair; a new text role is not covered until it is added to the lists. (2) Custom palettes: `src/settings/themeContrast.ts:15` is advisory, at the same floor, and the script does not include them. (3) Liquid Glass: not covered by the script; verify it on a rendered capture. The script checks text only, not non-text contrast such as focus rings and borders (see [Still open](#still-open)).
 - **Largest text.** The Largest setting is 125%. Confirm dialogs have a viewport-bounded outer scroll so long titles and buttons stay reachable. The minimum window, 720 by 480, is checked at Largest (`docs/DESIGN_SYSTEM.md`, "Overlays and questions"; `docs/reference/styling.md`).
-- **Reduced motion.** Two preferences govern motion: the OS `prefers-reduced-motion` and Hollow's own `data-motion="reduced"`. Every transition, loading animation and entrance honours either one (`docs/reference/styling.md`, "Interaction and motion"). Reduced motion removes entrance animation and stagger, not state change: a selection still shows. Token mechanics: [Foundations 7.3](#73-reduced-motion).
+- **Reduced motion.** Two preferences govern motion: the OS `prefers-reduced-motion` and Burrow's own `data-motion="reduced"`. Every transition, loading animation and entrance honours either one (`docs/reference/styling.md`, "Interaction and motion"). Reduced motion removes entrance animation and stagger, not state change: a selection still shows. Token mechanics: [Foundations 7.3](#73-reduced-motion).
 - **Increase Contrast and Reduce Transparency.** Glass tints become opaque surfaces. Increase Contrast uses opaque ink hairlines and solid focus rings. Forced-colours mode gives empty, filtered and loading states a `CanvasText` frame; it does not replace root tokens (`foundations.css:664`, `:675`; `docs/DESIGN_SYSTEM.md`, "Shared states"). Selected rows have no generic forced-colours rule: a surface whose selection would vanish needs its own, and the leading tick (N39) must survive forced colours ([Components, Lists and rows](#lists-and-rows)). Nothing here has been checked on a render.
 - **Focus visibility.** The shell's 2px keyboard outline wins over component focus shadows. Focus, hover, disabled and selected stay distinct. A selected row keeps its state with no focus ring.
 - **VoiceOver names.** Every control has a name a person can hear without seeing it: icon-only buttons carry `aria-label` with the same words as their tooltip, toggle buttons expose `aria-pressed`, switches expose `aria-checked` (`role="switch"`), checkboxes stay native, each group keeps its name, and decorative art is `aria-hidden` and not focusable (`docs/reference/styling.md`; `docs/DESIGN_SYSTEM.md`, "Identity and texture"). At compact widths an icon button keeps its full accessible name and tooltip and hides only its words.
@@ -709,7 +709,7 @@ No review looked at these, so nothing above should be read as checked for them:
 
 ## Sources
 
-- Reviews: `outputs/design-language-2026-11-13/review-combined.md`, `review-source.md` and `review-running-app.md` in the Hollow workspace; installed build `d3bb1f9` (captures in that folder's `app-captures/`).
+- Reviews: `outputs/design-language-2026-11-13/review-combined.md`, `review-source.md` and `review-running-app.md` in the Burrow workspace; installed build `d3bb1f9` (captures in that folder's `app-captures/`).
 - This repo at `983e3d46f` (draft read at `a8f57a55a`, 2026-11-13): `src/styles/tokens.css`, `src/styles/foundations.css`, `src/styles.css`, `src/components/ui.tsx`, `src/styles/ui.css`, `src/settingsSections.ts`, `src/store/theme.ts`, `src/store/prefs.ts`, `src-tauri/src/app_actions.rs`, `src-tauri/src/mode_contract.rs`, `docs/DESIGN_SYSTEM.md`, `docs/reference/keyboard-shortcuts.md`, `docs/reference/styling.md`, `scripts/check-contrast.mjs`, `scripts/check-plain-words.mjs`, `scripts/check-css-tokens.mjs`, `scripts/check-bundle-budget.mjs`, `src/executionReceipt.ts`, `src/components/RecentActivity.tsx`, `src/aboutYou.ts`, `src/homeReturn.ts`.
-- The Hollow workspace: `outputs/design-language-2026-11-13/part-1-foundations.md`, `part-2-components.md`, `part-3-principles.md`; WORKSPACE.md, "Decisions and constraints"; PLAN.md (11-07 sidebar rows; 11-12 composer and subagents entries).
+- The Burrow workspace: `outputs/design-language-2026-11-13/part-1-foundations.md`, `part-2-components.md`, `part-3-principles.md`; WORKSPACE.md, "Decisions and constraints"; PLAN.md (11-07 sidebar rows; 11-12 composer and subagents entries).
 - `outputs/coo-leads-subagents-2026-11-10/design.md` (sections 1, 3, 5); `outputs/settings-redesign-2026-11-08/plan.md` (section 3.1).

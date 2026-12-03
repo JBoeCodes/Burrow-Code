@@ -19,7 +19,7 @@ The backend module map, which sat between "Adding a new command" and
 Two-process model under one binary:
 
 ```
-┌──────────────────────────── Hollow.app ─────────────────────────────┐
+┌──────────────────────────── Burrow.app ─────────────────────────────┐
 │                                                                     │
 │   WebView (Solid+TS)                Rust shell (Tauri 2)            │
 │   ─────────────────                ───────────────────              │
@@ -116,11 +116,11 @@ The quit-request mutex is a leaf too. Queue/registry reads run off the event-loo
 thread, and window operations happen after releasing the request lock.
 
 **Cross-process limit.** Only the flocks, the O_EXCL lease file and SQLite
-reach other processes (the headless `hollow notion-sync` CLI that shared
+reach other processes (the headless `burrow notion-sync` CLI that shared
 them went with Notion sync on 2026-11-10). The mutate flock waits at
-most `MUTATE_PROCESS_WAIT` (2 s); past that Hollow logs and continues under
+most `MUTATE_PROCESS_WAIT` (2 s); past that Burrow logs and continues under
 the in-process lock alone, so a hung process can't freeze the UI or
-deadlock. Obsidian and an agent's own file tools take no Hollow lock; only
+deadlock. Obsidian and an agent's own file tools take no Burrow lock; only
 compare-and-swap and the no-replace renames protect against them.
 
 ### Performance profile
@@ -205,7 +205,7 @@ for release-like numbers. What keeps them fast:
   again). Add new DDL to `apply_schema`, never after the early return.
 - `session_store::search_sessions` (the palette's conversation search; since
   2026-11-04 by title or the person's own messages: not a request another
-  agent sent, one Hollow wrote for them, or a "⟲ Hollow" wake, check-in,
+  agent sent, one Burrow wrote for them, or a "⟲ Burrow" wake, check-in,
   night-queue or runbook message) filters in SQL: one condition per query
   word for the first 8 of at most 32 (the title, else an `EXISTS` over the
   conversation's `turns.asked`), reading unarchived conversations newest
@@ -336,7 +336,7 @@ the wrong thing, so the main responses are now generated rather than copied
 - **Drift check.** `ts_bindings::generated_types_are_current` (in
   `cargo test --lib`, so in the merge gate) regenerates the file and fails on
   any difference. After changing one of these types, from `src-tauri/` run
-  `HOLLOW_REGENERATE_IPC=1 cargo test --lib ts_bindings` and commit
+  `BURROW_REGENERATE_IPC=1 cargo test --lib ts_bindings` and commit
   `src/generated/ipc.ts` with it.
 - **Round-trip fixtures.** The same module serializes a representative value
   per page to `tests/fixtures/ipc/<page>.json` (checked and regenerated the
@@ -392,7 +392,7 @@ keeps only the `CURRENT_STOP` stop slots, and ingest its own `INGEST_STOP`.
 ### Core host
 
 Core services take a host, not the GUI's `AppHandle`, so they can run with
-no window server (M1, `hollow serve`, from PR 2). [`core_host.rs`](../../src-tauri/src/core_host.rs)
+no window server (M1, `burrow serve`, from PR 2). [`core_host.rs`](../../src-tauri/src/core_host.rs)
 has the trait `CoreHost` (emit to all, emit to one window, the managed
 `AppState`, the main window's focus and visibility, a native banner, and
 `gui()` for a callee not moved yet) and `Core`, an `Arc<dyn CoreHost>`. The
@@ -414,7 +414,7 @@ nudges and "Keep learning". Still on `AppHandle`: the schedule window jobs
 `M1 PR2: migrate`) and the four `registered_app()` callers, which skip their
 emit in serve.
 
-### Core startup and `hollow serve`
+### Core startup and `burrow serve`
 
 [`core_boot.rs`](../../src-tauri/src/core_boot.rs) holds the core's startup in
 three phases, each taking a `Core`: `process_services` (crash reaper, login
@@ -430,29 +430,29 @@ item, menu, tray, icons, shortcuts, the show thread); a source test
 (`core_boot_tests.rs`) pins both hosts' order. The schedule window timer starts
 only where `gui()` is the GUI's handle (`SKIPPED_IN_SERVE`).
 
-[`serve.rs`](../../src-tauri/src/serve.rs) is `hollow serve [--data-dir <dir>]
+[`serve.rs`](../../src-tauri/src/serve.rs) is `burrow serve [--data-dir <dir>]
 [--config <file>] [--phone-port <port>] [--log-events]`: the same phases on a plain Tokio
 runtime (`tauri::async_runtime::set`), with no `tauri::Builder`, no event loop
 and no window, tray, menu, shortcut, autostart, window state or dialog plugin.
 Its `ServeHost` owns an `AppState` built by `core_boot::load_state` (the app's
-config lookup: `--config`/`HOLLOW_CONFIG`, then the usual places); events are
-dropped (`--log-events` or `HOLLOW_SERVE_LOG_EVENTS=1` logs each by name and
+config lookup: `--config`/`BURROW_CONFIG`, then the usual places); events are
+dropped (`--log-events` or `BURROW_SERVE_LOG_EVENTS=1` logs each by name and
 size; there is no serve config file: the flags go in the LaunchDaemon's
 arguments) and a banner
-is a stderr line. There is no setup mode: a `--config`/`HOLLOW_CONFIG` file that isn't there
+is a stderr line. There is no setup mode: a `--config`/`BURROW_CONFIG` file that isn't there
 (never the usual lookup, which would fall back to the working folder), no usable config.json, or a vault
 that is not a folder, exits 78. Startup:
 
-- **One Hollow per data folder.** Serve takes the app's own `gui.lock`
+- **One Burrow per data folder.** Serve takes the app's own `gui.lock`
   (`launch.rs`) without waiting and writes `serve.json` (its pid) beside it,
   removed at exit. Held lock: exit 75. An app launched while serve runs finds
-  the lock held and the marker's pid alive, prints that `hollow serve` runs the
+  the lock held and the marker's pid alive, prints that `burrow serve` runs the
   core and exits 2 instead of `open -b` (which would only launch it again). An
   app that does take the lock removes any `serve.json` (a crashed or killed
   serve's), so a reused pid can't block a later hand-off. A vault whose run
   queue lock another process holds also exits 75 before anything starts, and
   so does a core that ends up not owning its queue after the vault phase.
-- **`--data-dir` isolates.** It sets `HOLLOW_APP_DATA_DIR` and
+- **`--data-dir` isolates.** It sets `BURROW_APP_DATA_DIR` and
   `instance::isolate_under`, which moves `support_dir()` to `<dir>/Support`
   and the cache roots to `<dir>/Caches`, so the Sessions DB, `phone.json`,
   locks and agent sockets are serve's own (the app never calls it, so it is
@@ -471,7 +471,7 @@ that is not a folder, exits 78. Startup:
   with a refusal (`approvals::HEADLESS_REFUSAL`), so a confirm-gated Claude
   Code tool fails with a reason instead of a two-minute wait. TODO(M2): route
   cards to a phone or peer.
-- **Hollow app tools (M1 PR 5, `serve_actions.rs`).** Handlers read their
+- **Burrow app tools (M1 PR 5, `serve_actions.rs`).** Handlers read their
   state through `app_actions::Host::app_state`, a `tauri::State`, which only a
   Tauri `Manager` hands out. So `ServeHost` keeps its `AppState` in a
   `StateShell`: a mock-runtime app (tauri's `test` feature, in the release
@@ -504,9 +504,9 @@ that is not a folder, exits 78. Startup:
     its Started and Outcome comments in the work outbox (`tracker::work`,
     `tracker::work_outbox`), and serve runs `tracker_sync`, which sends them.
     Also refused: the `SERVE_REFUSED` ids (window, webview, Dock, Finder, browser
-    sign-in, login Keychain, quit or replace Hollow); any other action ("isn't
+    sign-in, login Keychain, quit or replace Burrow); any other action ("isn't
     available on this runner yet"). A handler's "needs the running app" reads
-    "needs Hollow's window" in serve (`reword`).
+    "needs Burrow's window" in serve (`reword`).
   - Every outcome is audited in `.app-actions.jsonl` as in the app (a refusal:
     `ok: false`, `card: null`). A drift test in `serve_actions_tests.rs`
     fails when an action serve runs calls `cx.app(..)` or a UI setting.
@@ -521,7 +521,7 @@ that is not a folder, exits 78. Startup:
     left.
 - **Phone API.** Starts as in the app: when `<support>/Companion/phone.json`
   says `enabled`. `--phone-port` moves its loopback port (default 47680) for a
-  serve beside this Mac's own Hollow; the app never sets it. With no window
+  serve beside this Mac's own Burrow; the app never sets it. With no window
   (`gui()` is `None`) its `WindowModes` is `without_window()`: settled from the
   start, so nothing ever emits `phone-access-modes-wanted` or waits
   `WINDOW_WAIT`; a phone's new chat takes the record's `newChatMode`/
@@ -575,7 +575,7 @@ that is not a folder, exits 78. Startup:
   a Claude account headless (its token goes in with `secret-set`, but the
   account list is the app's).
 - **As a LaunchDaemon (M1 PR 4):** the plist template
-  [`docs/launchd/com.hollow.app.serve.plist`](../launchd/com.hollow.app.serve.plist)
+  [`docs/launchd/com.burrow.app.serve.plist`](../launchd/com.burrow.app.serve.plist)
   (runs as `UserName`, `KeepAlive` on a non-zero exit only, `ExitTimeOut` 60
   for the settle) and `write-serve-daemon.sh` beside it, which fills it in and
   prints the sudo steps without running them. Runbook:
@@ -600,9 +600,9 @@ the title identifies the binary in the Window menu and Mission Control.
   opens nothing, and changing or removing the frame invalidates a pending approval.
   The host sandbox runtime removes standard and WebKit-prefixed WebRTC peer
   constructors before artifact scripts: CSP alone does not block STUN/TURN.
-- **A second custom scheme, `hollow-media`, plays local video** (inline video,
+- **A second custom scheme, `burrow-media`, plays local video** (inline video,
   2026-10-17; `media.rs`). The player asks `media_grant` for one file and gets
-  an opaque 32-hex token (OS CSPRNG); `hollow-media://localhost/<token>` is the
+  an opaque 32-hex token (OS CSPRNG); `burrow-media://localhost/<token>` is the
   only URL, so no path is ever in one. The handler is asynchronous: it returns
   at once on the main thread and reads on the blocking pool, at most 4 reads
   app-wide (extras queue; never a 5xx, which WebKit's media loader treats as
@@ -613,10 +613,10 @@ the title identifies the binary in the Window menu and Mission Control.
   swapped file, 409 for a changed one). Only the `main` webview is served
   (403 otherwise). That label is per webview, **not per frame**: an artifact
   or canvas iframe inside `main` passes it, and is held off instead by its CSP
-  (no artifact mode's `media-src` matches `hollow-media:` or `http:`), its
+  (no artifact mode's `media-src` matches `burrow-media:` or `http:`), its
   opaque-origin sandbox (it can't read the tokens in the main DOM), `main_nav`
   (navigation to the scheme is denied) and token secrecy. The main CSP's
-  `media-src` is exactly `'self' hollow-media: http://hollow-media.localhost`.
+  `media-src` is exactly `'self' burrow-media: http://burrow-media.localhost`.
   Posters (`media_poster`, PR 3) take another route: the same path rules, no
   grant, `qlmanage -t` (a PNG) then `sips` to JPEG, else ffmpeg
   (`-protocol_whitelist file`, a `file:` input), each step bounded to 5 s in
@@ -634,10 +634,10 @@ the title identifies the binary in the Window menu and Mission Control.
   `theme` (`watchFrameTheme` in `htmlSandbox.ts` observes `<html>`'s
   `data-theme`, `data-glass` and inline tokens and posts the live `--app-*`
   set and `color-scheme`; the runtime re-checks names/values, applies them,
-  and fires `hollow-theme`) and `init` (Canvas C3 wave 2: once per frame
+  and fires `burrow-theme`) and `init` (Canvas C3 wave 2: once per frame
   load, `{canvasId, kit, locale, reducedMotion, state}`; the runtime exposes
-  it as the read-only `hollowCanvas` global, `init` / `get` / `set`, and fires
-  `hollow-init`). `state` is a plain JSON object ≤16 KB for the frame's own
+  it as the read-only `burrowCanvas` global, `init` / `get` / `set`, and fires
+  `burrow-init`). `state` is a plain JSON object ≤16 KB for the frame's own
   canvas only (`acceptFrameMessage(e, frame, canvasId)`; any other id, or a
   frame that isn't a saved canvas, is refused), taken only while that frame
   has focus, and saved debounced with the store's CAS from the canvas's
@@ -645,7 +645,7 @@ the title identifies the binary in the Window menu and Mission Control.
   `hc-tabs`, `hc-table` sort and `hc-details` keep their view through it.
   **`draft`** (C4 A2; question cards, 2026-10-14): `{canvasId, answers,
   summary, nonce}` for the frame's own canvas only, answers ≤16 KB in the ask
-  kit's value shapes, summary ≤500. Hollow draws the ask-canvas's Send button
+  kit's value shapes, summary ≤500. Burrow draws the ask-canvas's Send button
   under the frame (`HtmlArtifact`, words from `<hc-ask send>`); its trusted
   click posts host → child `collect {nonce}` (32 hex, `newCollectNonce`), and
   the kit answers with `draft` or `ask-invalid {nonce, count}` (fields need
@@ -664,11 +664,11 @@ the title identifies the binary in the Window menu and Mission Control.
   every closed canvas fence (`workspace_canvases::record_reply`), so a
   canvas from a turn no window watched (an unattended check-in) is current
   and can be answered; before 2026-10-14 it was never saved and every Send
-  was refused `not-current` ("Hollow didn't take the answers").
+  was refused `not-current` ("Burrow didn't take the answers").
   **Refused messages are logged** (Canvas C6 P1, `src/canvas/bridgeRefusals.ts`
   → `record_canvas_bridge_refusal`, `canvas_bridge_log.rs`): each refusal of
   a frame's own message (not another window's `source`/`origin`, not the
-  person's `confirm`/`cancelled`, not Hollow's own failed send
+  person's `confirm`/`cancelled`, not Burrow's own failed send
   `not-sent`/`send-failed`; a `state` while the frame isn't focused is
   `focus`) is one JSON line of kind (a child kind or `other`), size, reason,
   canvas id, conversation key and a `suppressed` count, never the payload or
@@ -679,7 +679,7 @@ the title identifies the binary in the Window menu and Mission Control.
   The runtime captures `window.parent` before artifact scripts can shadow it.
   The theme set is `THEME_TOKENS` (44 of the bridge's 48: the C1 nine plus
   every colour, with `--app-success|warning|danger|info` and `-soft`).
-  **Every artifact document inlines the Hollow Canvas Kit** (Canvas C2,
+  **Every artifact document inlines the Burrow Canvas Kit** (Canvas C2,
   docs/history/CANVAS_C2.md): `sandboxHead` adds the kit
   stylesheet and, after the runtime, the kit script, loaded lazily in its own
   chunk (`loadCanvasKit`). Offline, Images and HTTPS allow the runtime and
@@ -695,7 +695,7 @@ the title identifies the binary in the Window menu and Mission Control.
   only message it can cause is bridge `navigate`, which chat and Result frames
   open in the Preview pane (clicked, inside the folder or vault;
   `openFrameFile`, CANVAS.md). The frozen kit@1 API is in
-  CANVAS_C2.md. Charts never use ResizeObserver: they redraw on `hollow-theme`,
+  CANVAS_C2.md. Charts never use ResizeObserver: they redraw on `burrow-theme`,
   window `resize` and the kit's `hc-reflow` (fired by `hc-tabs`/`hc-details`).
   **Ask-canvases (`<hc-canvas ask>`, Canvas C4 A1) also inline the ask kit**
   (`src/canvas/kit/ask/` → `generated/kit-ask.min.{js,css}`, its own lazy
@@ -722,7 +722,7 @@ All windows load the same Vite bundle; `main.tsx` branches on `?window=`.
 **Each window needs a capability file** in `src-tauri/capabilities/`
 granting the `core:window` permissions it uses, or calls such as
 `getCurrentWindow().hide()` are silently denied. Close on `main` hides the
-window (the tray keeps Hollow resident); preview windows close for real.
+window (the tray keeps Burrow resident); preview windows close for real.
 
 ### Tray and global shortcuts
 
@@ -758,7 +758,7 @@ shortcut settings, after the menu and tray exist (lib.rs's handler asks
 `shortcuts::global_for` which command a key is). Settings → Keyboard
 shortcuts can change or remove them, and the off switch unregisters both. A
 key another app already holds is a warning on that page, no longer a boot
-failure. Not registered in setup mode, with `HOLLOW_APP_DATA_DIR` set, or in a
+failure. Not registered in setup mode, with `BURROW_APP_DATA_DIR` set, or in a
 candidate build (`instance::is_review_launch`; a review build would take the
 installed app's keys). The defaults:
 
@@ -769,10 +769,10 @@ installed app's keys). The defaults:
 the shared action (`quick-capture`: the Add sheet set to a task;
 `quick-ingest`: the Add sheet set to a Library source, both since S5;
 `main-agent`: the COO). For the two Add keys it first records where
-Hollow was (`lifecycle::came_from`), so `after_summoned_capture` can put it
+Burrow was (`lifecycle::came_from`), so `after_summoned_capture` can put it
 back after a save, as the removed quick windows did (or bring it forward when
 an import fails). The tray menu starts with a disabled build
-identity and Copy Build Identity, followed by Open Hollow, COO, New
+identity and Copy Build Identity, followed by Open Burrow, COO, New
 Chat, Quick Capture Task… and Import a source… (P1-04; was Quick
 Ingest; both the Add sheet since S5, like their keys) and Quit. The menu-bar
 icon is a template image (`icons/tray-template.png`, regenerate with
@@ -831,13 +831,13 @@ native occurrences are skipped with a counted partial notice; valid events remai
 visible and sort by their actual start instant. Meeting prep accepts native titles
 as well as Microsoft's subject field.
 
-Hollow has no Outlook feature of its own (no calendar page, meeting
+Burrow has no Outlook feature of its own (no calendar page, meeting
 workspace or mail; deleted 2026-09-26). The Tasks Agenda dispatches read-only
 through `calendar_source.rs` or `m365_mcp::agenda_events`. Agents get the built-in Microsoft 365 connector
-(calendar and OneDrive/SharePoint files, read-only, on Hollow's own Microsoft
+(calendar and OneDrive/SharePoint files, read-only, on Burrow's own Microsoft
 sign-in in `m365_auth.rs`). While it is signed in it replaces the claude.ai
 Microsoft 365 connector in runs (since 2026-10-10; that one also has mail,
-which Hollow doesn't do). Its tokens are the `m365_connector` Keychain key, written only by
+which Burrow doesn't do). Its tokens are the `m365_connector` Keychain key, written only by
 the GUI under one auth generation lock.
 
 Archive: architecture, windows and tray detail

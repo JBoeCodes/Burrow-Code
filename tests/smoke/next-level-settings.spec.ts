@@ -20,13 +20,13 @@ test('the index is one list of seventeen sections, and a search hit jumps to its
   await expect(index(page).locator('.settings-index-cap')).toHaveCount(0);
   await expect(index(page).locator('.settings-index-item')).toHaveText(['General', 'Chat', 'Models', 'Accounts', 'Personalization', 'Connectors', 'Sources', 'Background work', 'Devices', 'Usage', 'Keyboard shortcuts', 'Diffs', 'Browser', 'Worktrees', 'Archived', 'Updates', 'Advanced']);
   // One search, one choice: the control's own name is its accessible name.
-  // Start locally was cut in Settings PR 6 (C2): the search for it lands on its part, Hollow folder.
-  // (Searched by its name since 17a3052cf, 11-13, dropped "new task" from Hollow folder's words.)
+  // Start locally was cut in Settings PR 6 (C2): the search for it lands on its part, Burrow folder.
+  // (Searched by its name since 17a3052cf, 11-13, dropped "new task" from Burrow folder's words.)
   await page.getByLabel('Find a setting').fill('start locally');
-  await index(page).getByRole('button', { name: 'Hollow folder', exact: true }).click();
+  await index(page).getByRole('button', { name: 'Burrow folder', exact: true }).click();
   await expect(page.locator('.settings-found')).toBeVisible();
-  // Hollow folder is a part of Sources since PR 3.
-  await expect(page.getByRole('heading', { name: 'Hollow folder', exact: true, level: 3 })).toBeVisible();
+  // Burrow folder is a part of Sources since PR 3.
+  await expect(page.getByRole('heading', { name: 'Burrow folder', exact: true, level: 3 })).toBeVisible();
 });
 
 test('first run asks only for the folder; services are labelled optional', async ({ page }) => {

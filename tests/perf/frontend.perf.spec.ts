@@ -43,7 +43,7 @@ const on = (section: string) => SECTIONS.includes(section);
 const STREAM_KB = Number(process.env.STREAM_KB ?? 24);
 const PROFILE = process.env.PROFILE === '1';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const DIST = `${ROOT}node_modules/.cache/hollow-perf-dist`;
+const DIST = `${ROOT}node_modules/.cache/burrow-perf-dist`;
 
 interface CpuProfile {
   nodes: { id: number; callFrame: { url: string; functionName: string; lineNumber: number; columnNumber: number } }[];

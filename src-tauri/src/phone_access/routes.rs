@@ -1,4 +1,4 @@
-//! The phone API's routes (`docs/PHONE_CHAT_API.md`), built on Hollow's own
+//! The phone API's routes (`docs/PHONE_CHAT_API.md`), built on Burrow's own
 //! reads and the composer's send path.
 //! v1.2 Send settings follow the chat's inheritance rules (controls.rs).
 //! Only effort is one-send; global preferences and saved window modes stay intact.
@@ -6,7 +6,7 @@
 //! - **Lists and reads** come from the session store
 //!   (`list_sessions_after`, `read_conversation`, `last_permission`), the
 //!   run queue (queued and running, as the window reads it), question cards
-//!   (`interactions`) and the workspace list, as Hollow's own lists show
+//!   (`interactions`) and the workspace list, as Burrow's own lists show
 //!   them.
 //! - **A send** is the person's composer send for that chat
 //!   (`commands::send_unless_busy`, which is `send_chat` when the chat is
@@ -89,9 +89,9 @@ const WORKSPACES_MAX: usize = 100;
 /// What the composer puts before the person's words in every send
 /// (`composePayload` in `src/components/chat/chatSendController.ts`; a test
 /// holds the two together).
-pub(crate) const CHAT_INTENT: &str = "<hollow-chat-intent>\nInfer the appropriate approach from the user's current request: answer, act, review, or automate as needed. Adapt as the conversation changes. Previous UI mode selections are historical and do not constrain this request. Respect configured permissions and confirmation requirements.\n</hollow-chat-intent>\n\n";
+pub(crate) const CHAT_INTENT: &str = "<burrow-chat-intent>\nInfer the appropriate approach from the user's current request: answer, act, review, or automate as needed. Adapt as the conversation changes. Previous UI mode selections are historical and do not constrain this request. Respect configured permissions and confirmation requirements.\n</burrow-chat-intent>\n\n";
 
-/// Hollow's fences a list preview leaves out.
+/// Burrow's fences a list preview leaves out.
 const PREVIEW_FENCES: [&str; 4] = [
     crate::canvas_fence::CANVAS_FENCE,
     crate::next_step::FENCE_LANG,
@@ -101,7 +101,7 @@ const PREVIEW_FENCES: [&str; 4] = [
 
 /// The busy answer (fixture `error-busy.json`).
 pub(crate) const BUSY_MESSAGE: &str =
-    "Hollow is still answering in this chat. Send again when the turn ends, or stop it.";
+    "Burrow is still answering in this chat. Send again when the turn ends, or stop it.";
 /// The closed card answer (fixture `error-question-closed.json`).
 pub(crate) const QUESTION_CLOSED_MESSAGE: &str =
     "This question card is no longer open. Reply in the chat instead.";
@@ -116,7 +116,7 @@ pub(crate) const MAC_MINI: &str = crate::agent_settings::LEGACY_RUNNER;
 
 pub(crate) type Fut<'a, T> = std::pin::Pin<Box<dyn std::future::Future<Output = T> + Send + 'a>>;
 
-/// What a route asks of the running Hollow. The app's is [`AppHost`]; tests
+/// What a route asks of the running Burrow. The app's is [`AppHost`]; tests
 /// stand in their own.
 pub(crate) trait Host: Send + Sync + 'static {
     fn control_options(
@@ -145,7 +145,7 @@ pub(crate) trait Host: Send + Sync + 'static {
     /// The Stop button: whether anything was stopped.
     fn stop(&self, key: String) -> Fut<'_, Result<bool, String>>;
     /// The agent a new chat runs: the one asked for, if installed, else
-    /// Hollow's default (`agent_settings::resolve`).
+    /// Burrow's default (`agent_settings::resolve`).
     fn agent_for(
         &self,
         asked: Option<crate::agent::AgentKind>,
@@ -155,7 +155,7 @@ pub(crate) trait Host: Send + Sync + 'static {
     fn announce(&self, key: &str, workspace_id: Option<&str>, cwd: &str);
     /// Settings shows something new (a phone paired).
     fn changed(&self);
-    /// Ask Hollow's window for its whole record of mode choices
+    /// Ask Burrow's window for its whole record of mode choices
     /// ([`MODES_WANTED`]); it answers through `phone_access_chat_modes` with
     /// `replace` ([`WindowModes::heard_whole`]).
     fn want_modes(&self);
@@ -170,7 +170,7 @@ pub(crate) trait Host: Send + Sync + 'static {
     /// it, or its answer came back): the window shows it as its own Send
     /// would (`interaction` chat event).
     fn card_changed(&self, card: &ChatInteraction);
-    /// A2: this Hollow's accounts for `GET /v1/machine/usage`
+    /// A2: this Burrow's accounts for `GET /v1/machine/usage`
     /// (`peer_usage::local_accounts`). Never a token.
     fn machine_usage(&self) -> Vec<wire::AccountUsage> {
         crate::peer_usage::local_accounts(chrono::Utc::now())
@@ -183,7 +183,7 @@ pub(crate) trait Host: Send + Sync + 'static {
 
 // ── The window's modes ───────────────────────────────────────────────────
 
-/// The event that asks Hollow's main window for its whole record of mode
+/// The event that asks Burrow's main window for its whole record of mode
 /// choices (`reportPhoneModes` in `src/store/chatRuntime.ts`).
 pub(crate) const MODES_WANTED: &str = "phone-access-modes-wanted";
 /// How long a phone's request waits for the window's answer: the request
@@ -218,7 +218,7 @@ impl Default for AskTiming {
     }
 }
 
-/// The permission modes Hollow's window reported, beyond the record: the
+/// The permission modes Burrow's window reported, beyond the record: the
 /// mode for new chats, and whether the window's whole record of chat mode
 /// choices reached this process. The record keeps the choices across
 /// restarts, but the window can lose its own (cleared web storage, or its
@@ -242,7 +242,7 @@ pub(crate) struct WindowModes {
     /// starts a round.
     round: Mutex<Option<Instant>>,
     timing: AskTiming,
-    /// False in `hollow serve` ([`Self::without_window`]): no window to
+    /// False in `burrow serve` ([`Self::without_window`]): no window to
     /// ask, and the record is the whole truth.
     window: bool,
 }
@@ -262,7 +262,7 @@ impl Default for WindowModes {
 }
 
 impl WindowModes {
-    /// With its own [`AskTiming`] (Hollow's is the default).
+    /// With its own [`AskTiming`] (Burrow's is the default).
     pub(crate) fn timed(timing: AskTiming) -> Self {
         Self {
             new_chat: Mutex::new(None),
@@ -274,9 +274,9 @@ impl WindowModes {
         }
     }
 
-    /// `hollow serve` (M1 PR 3): there is no window, so nothing is ever
+    /// `burrow serve` (M1 PR 3): there is no window, so nothing is ever
     /// asked or waited for. A new chat takes the record's stored mode for
-    /// new chats (`hollow serve set-default-mode`), else Plan; each chat's
+    /// new chats (`burrow serve set-default-mode`), else Plan; each chat's
     /// own choice is the record's as always.
     pub(crate) fn without_window() -> Self {
         let modes = Self {
@@ -287,7 +287,7 @@ impl WindowModes {
         modes
     }
 
-    /// Whether a window reports these modes (false in `hollow serve`).
+    /// Whether a window reports these modes (false in `burrow serve`).
     pub(crate) fn has_window(&self) -> bool {
         self.window
     }
@@ -407,11 +407,11 @@ impl WindowModes {
     }
 }
 
-/// A new chat's mode in `hollow serve` when the record stores none.
+/// A new chat's mode in `burrow serve` when the record stores none.
 pub(crate) const HEADLESS_DEFAULT_MODE: &str = "plan";
 
 /// The record's stored mode for new chats and its agent, when it names one
-/// of Hollow's modes.
+/// of Burrow's modes.
 fn stored_new_chat(store: &Store) -> Option<NewChatMode> {
     let record = store.read().ok()?;
     let mode = record.new_chat_mode.filter(|m| super::known_mode(m))?;
@@ -436,7 +436,7 @@ const MESSAGE_MAX: usize = 400;
 
 /// `text` as the contract's "one plain sentence the app may show as it is":
 /// one line, at most [`MESSAGE_MAX`] characters, ending in a full stop. The
-/// causes Hollow passes on (a refused send, an unreadable file) come from
+/// causes Burrow passes on (a refused send, an unreadable file) come from
 /// its own internals, which may end in a colon, a question mark or nothing.
 fn sentence(text: &str) -> String {
     let line = text.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -445,7 +445,7 @@ fn sentence(text: &str) -> String {
         c.is_whitespace() || matches!(c, '.' | '!' | '?' | ':' | ';' | ',' | '-' | '\u{2026}')
     });
     if line.is_empty() {
-        return "Hollow couldn't do that.".to_string();
+        return "Burrow couldn't do that.".to_string();
     }
     format!("{line}.")
 }
@@ -466,14 +466,14 @@ impl ApiError {
         Self::new(
             401,
             "unauthorized",
-            "This iPhone isn't paired with Hollow anymore. Pair it again in Hollow's Settings.",
+            "This iPhone isn't paired with Burrow anymore. Pair it again in Burrow's Settings.",
         )
     }
     pub(crate) fn forbidden() -> Self {
         Self::new(
             403,
             "forbidden",
-            "Only the Tailscale account signed in on this Mac can use Hollow.",
+            "Only the Tailscale account signed in on this Mac can use Burrow.",
         )
     }
     /// Phone bearer requests may match or lower the chat/window/headless
@@ -490,14 +490,14 @@ impl ApiError {
         Self::new(
             403,
             "forbidden",
-            "Hollow answers only on your tailnet, never over Tailscale Funnel.",
+            "Burrow answers only on your tailnet, never over Tailscale Funnel.",
         )
     }
     pub(crate) fn pairing_closed() -> Self {
         Self::new(
             403,
             "pairing_closed",
-            "Pairing isn't open. In Hollow on your Mac, open Settings, Devices, Companion devices, and choose Pair an iPhone.",
+            "Pairing isn't open. In Burrow on your Mac, open Settings, Devices, Companion devices, and choose Pair an iPhone.",
         )
     }
     /// B4: no approvals code window is open for this phone.
@@ -505,7 +505,7 @@ impl ApiError {
         Self::new(
             403,
             "approvals_closed",
-            "Approvals aren't open for this iPhone. In Hollow on your Mac, open Settings, Devices, Companion devices, and choose Approvals from this iPhone.",
+            "Approvals aren't open for this iPhone. In Burrow on your Mac, open Settings, Devices, Companion devices, and choose Approvals from this iPhone.",
         )
     }
     /// B4: this phone has no approval keys (turn approvals on first).
@@ -570,7 +570,7 @@ impl ApiError {
             ..Self::new(
                 403,
                 "wrong_code",
-                "That code doesn't match. Check the code Hollow shows and try again.",
+                "That code doesn't match. Check the code Burrow shows and try again.",
             )
         }
     }
@@ -580,7 +580,7 @@ impl ApiError {
         Self::new(
             403,
             "forbidden",
-            "Another Mac can't use this through Hollow's link.",
+            "Another Mac can't use this through Burrow's link.",
         )
     }
     /// M2: a phone token on a route only another Mac uses.
@@ -588,7 +588,7 @@ impl ApiError {
         Self::new(
             403,
             "forbidden",
-            "Only another Mac paired with Hollow uses this, not an iPhone.",
+            "Only another Mac paired with Burrow uses this, not an iPhone.",
         )
     }
     /// M2: machine pairing or a machine token from anywhere but this Mac's
@@ -597,7 +597,7 @@ impl ApiError {
         Self::new(
             403,
             "forbidden",
-            "Another Mac reaches Hollow only through its SSH link, never over the tailnet.",
+            "Another Mac reaches Burrow only through its SSH link, never over the tailnet.",
         )
     }
     /// M2: no machine pairing window is open.
@@ -605,7 +605,7 @@ impl ApiError {
         Self::new(
             403,
             "pairing_closed",
-            "Pairing another Mac isn't open. On that Mac run hollow serve pair --machine, or in Hollow's Settings choose Let another Mac connect.",
+            "Pairing another Mac isn't open. On that Mac run burrow serve pair --machine, or in Burrow's Settings choose Let another Mac connect.",
         )
     }
     /// M2: the server listens for a paired Mac while the iPhone switch is
@@ -614,7 +614,7 @@ impl ApiError {
         Self::new(
             503,
             "unavailable",
-            "The iPhone app is off in Hollow's Settings on this Mac.",
+            "The iPhone app is off in Burrow's Settings on this Mac.",
         )
     }
     pub(crate) fn not_found(message: impl Into<String>) -> Self {
@@ -650,7 +650,7 @@ impl ApiError {
         Self::new(
             421,
             "misdirected",
-            "This request wasn't addressed to Hollow.",
+            "This request wasn't addressed to Burrow.",
         )
     }
     pub(crate) fn unavailable(message: impl Into<String>) -> Self {
@@ -660,9 +660,9 @@ impl ApiError {
         let cause = message.into();
         let cause = cause.trim();
         if cause.is_empty() {
-            return Self::new(500, "internal", "Hollow couldn't do that.");
+            return Self::new(500, "internal", "Burrow couldn't do that.");
         }
-        Self::new(500, "internal", format!("Hollow couldn't do that: {cause}"))
+        Self::new(500, "internal", format!("Burrow couldn't do that: {cause}"))
     }
 
     pub(crate) fn body(&self) -> wire::ErrorBody {
@@ -686,7 +686,7 @@ pub(crate) enum Reply {
     Events(live::FrameRx),
     /// v1.1: a status with no body (`204` for the push routes).
     Empty(u16),
-    /// v1.2: a file's bytes (an attachment), with the type Hollow worked out
+    /// v1.2: a file's bytes (an attachment), with the type Burrow worked out
     /// and a plain name for `Content-Disposition`: `inline` for a picture,
     /// `attachment` for any other file.
     Bytes {
@@ -836,10 +836,10 @@ impl Ctx {
 pub(crate) enum MachineSource {
     /// None set: the route answers 503 (a server built without one).
     Unset,
-    /// The app's or serve's own `~/.config/hollow/machine.json`.
+    /// The app's or serve's own `~/.config/burrow/machine.json`.
     App { headless: bool },
     /// A `machine.json` at this path (tests); `runner`: its vault is the
-    /// runner COO's (as `hollow serve runner-coo on` makes it, M3a).
+    /// runner COO's (as `burrow serve runner-coo on` makes it, M3a).
     #[cfg_attr(not(test), allow(dead_code))]
     At {
         path: PathBuf,
@@ -851,14 +851,14 @@ pub(crate) enum MachineSource {
 impl MachineSource {
     /// This Mac as another Mac sees it, its `machineId` written on first
     /// need ([`crate::context_roots::ensure_machine_id`]); with `vault`, the
-    /// runner COO's chat key when this Hollow runs one (M3a, `coo`).
+    /// runner COO's chat key when this Burrow runs one (M3a, `coo`).
     pub(crate) fn info(
         &self,
         mac_name: &str,
         vault: Option<&Path>,
     ) -> Result<wire::MachineInfo, String> {
         let (machine_id, slug, headless) = match self {
-            Self::Unset => return Err("This Hollow can't say which Mac it is".into()),
+            Self::Unset => return Err("This Burrow can't say which Mac it is".into()),
             Self::App { headless } => (
                 crate::context_roots::ensure_machine_id()?,
                 crate::context_roots::machine_slug(),
@@ -881,7 +881,7 @@ impl MachineSource {
             machine_id,
             slug,
             name: mac_name.to_string(),
-            app: "hollow",
+            app: "burrow",
             api: wire::API,
             peer_api: wire::PEER_API,
             version: build.version,
@@ -896,7 +896,7 @@ impl MachineSource {
         })
     }
 
-    /// This Hollow's runner COO role as a peer sees it: the process's, or
+    /// This Burrow's runner COO role as a peer sees it: the process's, or
     /// the test source's `runner` flag.
     pub(crate) fn role(&self) -> crate::runner_coo::Role {
         match self {
@@ -1073,7 +1073,7 @@ impl Lookup for VaultLookup {
 
 // ── Shaping ──────────────────────────────────────────────────────────────
 
-/// A list preview: Hollow's fences removed, whitespace collapsed, at most
+/// A list preview: Burrow's fences removed, whitespace collapsed, at most
 /// [`PREVIEW_MAX`] characters; `None` when nothing is left.
 pub(crate) fn preview(text: &str) -> Option<String> {
     let (plain, _) = crate::next_step::split(text, &PREVIEW_FENCES);
@@ -1099,7 +1099,7 @@ pub(crate) fn turn_text(text: &str) -> (String, bool) {
 }
 
 /// Where a chat runs its next turn from the person (v1.1 `runsOn`), as
-/// Hollow places it (`remote_session::turn_place` for an attended turn):
+/// Burrow places it (`remote_session::turn_place` for an attended turn):
 /// `mac-mini` when its workspace's own Runs on, else Settings, Devices,
 /// Runs on for a build workspace, sends a Claude or Codex turn there and
 /// the chat isn't on a self-hosted model (those stay here); `this-mac`
@@ -1333,7 +1333,7 @@ pub(crate) fn questions_of(card: &ChatInteraction) -> Option<wire::Questions> {
     })
 }
 
-/// The ord in one of Hollow's own turn ids (`<key>-<ord>-user`).
+/// The ord in one of Burrow's own turn ids (`<key>-<ord>-user`).
 fn ord_of(key: &str, id: &str) -> Option<u32> {
     id.strip_prefix(key)?
         .strip_prefix('-')?
@@ -1399,7 +1399,7 @@ fn turn_of(
 
 /// A spawned task that didn't finish (it panicked) answers the contract's
 /// generic internal error. The `JoinError`'s own text ("task 12 panicked
-/// with message ...") is Hollow's internals, not a sentence for the phone
+/// with message ...") is Burrow's internals, not a sentence for the phone
 /// (second review, finding 6, 2026-11-04), so it goes to the log instead.
 fn task_failed(error: tokio::task::JoinError) -> ApiError {
     eprintln!("[phone] a request's task stopped: {error}");
@@ -1445,7 +1445,7 @@ pub(crate) fn bounded(
 
 pub(super) fn parse_body<T: serde::de::DeserializeOwned>(body: &[u8]) -> Result<T, ApiError> {
     serde_json::from_slice(body)
-        .map_err(|_| ApiError::bad_request("The request body isn't the JSON Hollow expects."))
+        .map_err(|_| ApiError::bad_request("The request body isn't the JSON Burrow expects."))
 }
 
 /// The message text, trimmed: 400 when empty, 413 past [`TEXT_MAX`].
@@ -1458,7 +1458,7 @@ fn message_text(text: Option<&str>, attachments: bool) -> Result<String, ApiErro
     }
     if text.chars().count() > TEXT_MAX {
         return Err(ApiError::too_large(format!(
-            "That message is longer than Hollow takes ({TEXT_MAX} characters)."
+            "That message is longer than Burrow takes ({TEXT_MAX} characters)."
         )));
     }
     Ok(text.to_string())
@@ -1478,7 +1478,7 @@ pub(super) fn message_id(id: Option<&str>) -> Result<String, ApiError> {
 
 /// A chat that exists and isn't archived.
 pub(crate) fn live_chat(vault: &Path, key: &str) -> Result<AgentSessionSummary, ApiError> {
-    let missing = || ApiError::not_found("That chat isn't in Hollow, or it was archived.");
+    let missing = || ApiError::not_found("That chat isn't in Burrow, or it was archived.");
     if !crate::agent_sessions::is_safe_session_key(key) {
         return Err(missing());
     }
@@ -1769,7 +1769,7 @@ pub(crate) async fn dispatch(
         ("GET", ["v1", "workspaces", id, "canvases", canvas], Some(_)) => {
             canvases::workspace_read(ctx, id, canvas, query).await
         }
-        _ => Err(ApiError::not_found("Hollow has no such route.")),
+        _ => Err(ApiError::not_found("Burrow has no such route.")),
     };
     result.unwrap_or_else(Reply::from)
 }
@@ -1848,7 +1848,7 @@ fn plain(text: Option<&str>, max: usize) -> Option<String> {
 pub(crate) const MACHINE_UNKNOWN: &str =
     "This Mac couldn't read which Mac it is, so it paired nothing. Open a new pairing window and try again.";
 
-/// `GET /v1/machine`: which Mac and Hollow this is.
+/// `GET /v1/machine`: which Mac and Burrow this is.
 async fn machine_info(ctx: &Arc<Ctx>) -> Result<Reply, ApiError> {
     let ctx = ctx.clone();
     let info = blocking(move || {
@@ -1868,8 +1868,8 @@ static COO_START: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 /// person's Start its COO sends. Only on the runner and only while its COO
 /// has no conversation (`GET /v1/machine` lists `coo-start` then): another
 /// Mac may still not start any other chat. It starts in the `main`
-/// workspace as a phone's new chat does there (this Hollow's new-chat mode).
-/// 404 `not_found` when this Hollow isn't the runner; 409 `busy` when its
+/// workspace as a phone's new chat does there (this Burrow's new-chat mode).
+/// 404 `not_found` when this Burrow isn't the runner; 409 `busy` when its
 /// COO has a conversation (send to it, its key is `GET /v1/machine`'s `coo`).
 async fn machine_coo_start(
     ctx: &Arc<Ctx>,
@@ -1905,7 +1905,7 @@ async fn machine_coo_start(
     .await
 }
 
-/// A2: `GET /v1/machine/usage`, this Hollow's account snapshot
+/// A2: `GET /v1/machine/usage`, this Burrow's account snapshot
 /// (`docs/phone-api/machines.md`), so another Mac spreading runs over the
 /// same logins doesn't pick the account this one just picked.
 async fn machine_usage(ctx: &Arc<Ctx>) -> Result<Reply, ApiError> {
@@ -1976,7 +1976,7 @@ async fn machine_pair(ctx: &Arc<Ctx>, body: &[u8]) -> Result<Reply, ApiError> {
         }
         Attempt::Paired => {
             // Which Mac this is, after the code (an unauthenticated caller
-            // learns nothing before it): a Hollow that can't say pairs
+            // learns nothing before it): a Burrow that can't say pairs
             // nothing, and its own error (a path, serde's words) stays here.
             let info = {
                 let ctx = ctx.clone();
@@ -2128,7 +2128,7 @@ async fn list(ctx: &Arc<Ctx>, device: &Device, query: &str) -> Result<Reply, Api
         None => None,
         Some(cursor) => Some(
             crate::page_cursor::Keyset::decode(&cursor)
-                .map_err(|_| ApiError::bad_request("That cursor isn't one Hollow gave out."))?,
+                .map_err(|_| ApiError::bad_request("That cursor isn't one Burrow gave out."))?,
         ),
     };
     let ctx = ctx.clone();
@@ -2318,7 +2318,7 @@ pub(crate) fn chat_permission(
     let known = |mode: &&str| WINDOW_MODES.contains(mode);
     let recorded = recorded.filter(known);
     let mode = chosen.filter(known).or(recorded).unwrap_or("acceptEdits");
-    // An agent Hollow doesn't name has the plain classes, as in the window.
+    // An agent Burrow doesn't name has the plain classes, as in the window.
     let kind = crate::agent::AgentKind::from_opt(agent).unwrap_or(crate::agent::AgentKind::Claude);
     let class = |m: &str| crate::chat_resume::mode_class(kind, m);
     ChatPermission {
@@ -2328,7 +2328,7 @@ pub(crate) fn chat_permission(
 }
 
 /// The mode the person chose for chat `key` ([`Store::chat_mode`]). With
-/// no window (`hollow serve`), a chat with no choice and no recorded mode
+/// no window (`burrow serve`), a chat with no choice and no recorded mode
 /// takes the stored mode for new chats (inherited onto its agent), else
 /// Plan: never [`chat_permission`]'s Edits-only fallback, which is the
 /// window's.
@@ -2417,8 +2417,8 @@ pub(super) fn remember(
     Reply::Json { status, body }
 }
 
-/// A send or stop Hollow refused, as the phone hears it: a chat that can't
-/// take another turn now is `busy`, a Hollow that takes no turns now is
+/// A send or stop Burrow refused, as the phone hears it: a chat that can't
+/// take another turn now is `busy`, a Burrow that takes no turns now is
 /// `unavailable`.
 fn send_error(host: &dyn Host, error: String) -> ApiError {
     if error == super::store::REVOKED_TEXT {
@@ -2452,7 +2452,7 @@ async fn accepted_state(ctx: &Ctx, accepted: &SendAccepted) -> (String, Option<S
 /// Run a send to its end even when the phone hangs up. hyper drops a
 /// request's handler when its connection closes while the answer is still
 /// pending (a phone losing its network, `tailscale serve` closing the
-/// upstream), which would cut a send off after Hollow queued the turn but
+/// upstream), which would cut a send off after Burrow queued the turn but
 /// before its answer was remembered, or inside the queueing itself; a retry
 /// with the same `clientMessageId` would then queue the message again. So
 /// the work runs in its own task, which the handler waits for and a dropped
@@ -2739,7 +2739,7 @@ async fn new_chat(ctx: &Arc<Ctx>, device: &Device, body: &[u8]) -> Result<Reply,
     {
         None => None,
         Some(agent) => Some(crate::agent::AgentKind::from_opt(agent).ok_or_else(|| {
-            ApiError::bad_request(format!("{agent} isn't an agent Hollow runs."))
+            ApiError::bad_request(format!("{agent} isn't an agent Burrow runs."))
         })?),
     };
     let runs_on = match request
@@ -2774,7 +2774,7 @@ async fn new_chat(ctx: &Arc<Ctx>, device: &Device, body: &[u8]) -> Result<Reply,
 }
 
 /// v1.1: a new chat's `runsOn`, as the Runs on control in a new chat's
-/// empty state sets it in Hollow's window (`RunsOnControl.tsx`): Runs on is
+/// empty state sets it in Burrow's window (`RunsOnControl.tsx`): Runs on is
 /// the workspace's, so when the chat would run elsewhere the workspace's own
 /// choice changes (`build_set_runs_on` for a build workspace,
 /// `workspace_set_runs_on` for a vault workspace, whose This Mac is its
@@ -2938,7 +2938,7 @@ async fn new_chat_once(
         // chat from Antigravity's acceptEdits (read only) reads only. A
         // report that doesn't name its agent (an older window) reads the
         // most restrictive way. With no report at all the chat starts in
-        // Hollow's default, its own agent's acceptEdits. A mode the phone
+        // Burrow's default, its own agent's acceptEdits. A mode the phone
         // picks for this chat may match or lower that ceiling, never raise it
         // (`controls.permission`).
         let (wanted, from) = match reported {
@@ -3042,7 +3042,7 @@ async fn new_chat_once(
 /// Main agent are made on first use; another workspace must exist and not
 /// be archived.
 pub(super) fn new_chat_folder(vault: &Path, workspace_id: &str) -> Result<String, ApiError> {
-    let missing = || ApiError::not_found("That workspace isn't in Hollow.");
+    let missing = || ApiError::not_found("That workspace isn't in Burrow.");
     let builtin = crate::workspaces::is_quick_chats(workspace_id)
         || crate::workspaces::is_main_agent(workspace_id);
     if !builtin {
@@ -3258,14 +3258,14 @@ fn answer_values(id: &str, value: Option<&serde_json::Value>) -> Result<Vec<Stri
     }
 }
 
-/// The phone's `answers` as the answer Hollow's card Send submits
+/// The phone's `answers` as the answer Burrow's card Send submits
 /// (`interaction_schema::Answer`): each item's id names one of the card's
 /// questions as the phone shows them ([`questions_of`]); an option's id
 /// chooses it, other words are the person's own (when the question takes
 /// them) or a text question's text. Whether the whole answer fits the card
 /// (required questions, one choice, lengths) is `interactions::resolve`'s
 /// check, as for the window's Send.
-pub(crate) fn hollow_answer(
+pub(crate) fn burrow_answer(
     card: &ChatInteraction,
     answers: &serde_json::Map<String, serde_json::Value>,
 ) -> Result<serde_json::Value, ApiError> {
@@ -3358,7 +3358,7 @@ pub(crate) fn hollow_answer(
 
 /// A refusal from `interactions::resolve`, as the phone hears it: a card
 /// that isn't pending, or whose file changed, is closed; an answer that
-/// doesn't fit is the request's fault, in Hollow's own words.
+/// doesn't fit is the request's fault, in Burrow's own words.
 fn resolve_error(error: String) -> ApiError {
     let after = |prefix: &str| {
         error
@@ -3410,7 +3410,7 @@ async fn answer(
 
 /// [`answer`]'s work, from the repeat check to the remembered answer: what
 /// the card's Send does in the window (`submitInteraction` in
-/// `src/components/chat/chatSendController.ts`). Hollow resolves the card
+/// `src/components/chat/chatSendController.ts`). Burrow resolves the card
 /// against the native session the send resumes, then sends the formatted
 /// answers verbatim, with no intent line, as the chat's next turn; if
 /// nothing could be queued, the card is opened again, as the window's
@@ -3432,7 +3432,7 @@ async fn answer_once(
     // The phone may have been revoked while this waited for `sends`; the
     // card is resolved below, so check before anything is consumed.
     device_still_paired(&ctx, &device_id)?;
-    // Nothing is consumed while Hollow takes no turns.
+    // Nothing is consumed while Burrow takes no turns.
     ctx.host.accepting().map_err(ApiError::unavailable)?;
     let windowless = !ctx.modes.has_window();
     let (summary, input, answered) = {
@@ -3448,7 +3448,7 @@ async fn answer_once(
                 .into_iter()
                 .find(|card| card.id == question && card.status == "pending")
                 .ok_or_else(ApiError::question_closed)?;
-            let answer = hollow_answer(&card, &answers)?;
+            let answer = burrow_answer(&card, &answers)?;
             // As for a send: a chat with a turn queued or running is busy,
             // and the card stays open.
             if QueueView::read(&vault).state(&key) != "idle" {
@@ -3608,10 +3608,10 @@ async fn push_forget(ctx: &Arc<Ctx>, device: &Device) -> Result<Reply, ApiError>
 // ── v1.2: Live Activities ────────────────────────────────────────────────
 
 /// `POST /v1/live-activity`: the push token of the Live Activity this phone
-/// started for chat `sessionKey`, which Hollow then updates and ends with
+/// started for chat `sessionKey`, which Burrow then updates and ends with
 /// Apple's Live Activity pushes while the app is closed. One per phone and
 /// chat (a new one replaces), in memory only. A key that isn't a chat is
-/// ignored with the same 204, so a 404 always means a Hollow without v1.2.
+/// ignored with the same 204, so a 404 always means a Burrow without v1.2.
 async fn live_activity_register(
     ctx: &Arc<Ctx>,
     device: &Device,

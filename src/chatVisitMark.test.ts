@@ -44,11 +44,11 @@ describe('visits', () => {
     expect(visitedSeen(`c${VISITS_KEPT + 4}`)).toBe(3);
   });
   it('survives a damaged store', () => {
-    localStorage.setItem('hollow.chatVisits.v1', '{not json');
+    localStorage.setItem('burrow.chatVisits.v1', '{not json');
     expect(visitedSeen('a')).toBe(null);
     recordVisit('a', 5);
     expect(visitedSeen('a')).toBe(5);
-    localStorage.setItem('hollow.chatVisits.v1', JSON.stringify({ a: { seen: 'x', at: 1 }, b: { seen: 4, at: 2 } }));
+    localStorage.setItem('burrow.chatVisits.v1', JSON.stringify({ a: { seen: 'x', at: 1 }, b: { seen: 4, at: 2 } }));
     expect(visitedSeen('a')).toBe(null);
     expect(visitedSeen('b')).toBe(4);
   });
@@ -65,7 +65,7 @@ describe('the parsed visits are reused', () => {
   it('re-reads when the stored text changes and never lets a failed save change what is read', () => {
     recordVisit('a', 3);
     expect(visitedSeen('a')).toBe(3);
-    storage.set('hollow.chatVisits.v1', JSON.stringify({ a: { seen: 9, at: 1 } }));
+    storage.set('burrow.chatVisits.v1', JSON.stringify({ a: { seen: 9, at: 1 } }));
     expect(visitedSeen('a')).toBe(9);
     vi.stubGlobal('localStorage', { getItem: (k: string) => storage.get(k) ?? null, setItem: () => { throw new Error('quota'); }, removeItem: () => {} });
     recordVisit('a', 20);

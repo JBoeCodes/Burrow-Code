@@ -16,15 +16,15 @@ const DAY_PLURALS: Record<DayKey, string> = {
   mon: 'Mondays', tue: 'Tuesdays', wed: 'Wednesdays', thu: 'Thursdays', fri: 'Fridays', sat: 'Saturdays', sun: 'Sundays',
 };
 
-/** The windows Hollow's own work looks up by name (`schedule_windows::JOBS`,
+/** The windows Burrow's own work looks up by name (`schedule_windows::JOBS`,
  *  the night queue, `wake_me`): their hours and days are the person's, but
  *  the editor never renames or removes them, since that would quietly stop
  *  the work below. The backend itself accepts any valid set. */
 export const BUILT_IN_USES: Record<string, string> = {
   'tonight': 'The night queue runs in it, and the overnight cap is counted per night of it.',
-  'weekday-evening': 'For automations you put on it; Hollow runs nothing of its own here.',
-  'friday-pm': 'Hollow drafts the Friday weekly update when it opens.',
-  'nightly': 'Hollow’s nightly tidy-up scan, snapshot and friction count run in it.',
+  'weekday-evening': 'For automations you put on it; Burrow runs nothing of its own here.',
+  'friday-pm': 'Burrow drafts the Friday weekly update when it opens.',
+  'nightly': 'Burrow’s nightly tidy-up scan, snapshot and friction count run in it.',
 };
 export const isBuiltIn = (name: string) => Object.prototype.hasOwnProperty.call(BUILT_IN_USES, name);
 
@@ -67,7 +67,7 @@ export interface DraftProblems {
 
 const HM = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 const NAME = /^[a-z0-9-]+$/;
-/** Exactly the hours part Hollow composes (`labelFor`) or ships: an optional
+/** Exactly the hours part Burrow composes (`labelFor`) or ships: an optional
  *  days part, then `HH:MM–HH:MM`, in a trailing parenthesis. Anything else in
  *  parentheses ("Standup (9:30 with Bob)") is the person's and stays. */
 const DAY_ABBR = '(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)';

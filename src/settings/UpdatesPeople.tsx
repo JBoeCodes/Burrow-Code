@@ -49,7 +49,7 @@ export function UpdatesPeople(props: { settings: UpdateSettings | undefined; onS
     const channels = [newMain?.checked && 'main', newNightly?.checked && 'nightly'].filter(Boolean) as UpdateChannel[];
     if (!name.trim()) { setError('Type a name first.'); return; }
     if (!channels.length) { setError('Choose at least one channel.'); return; }
-    if (!await showConfirm({ title: `Add ${name.trim()}?`, body: `Hollow makes an install link for ${channelText(channels)} updates and shows it once.`, confirmLabel: 'Add person' }) || !alive) return;
+    if (!await showConfirm({ title: `Add ${name.trim()}?`, body: `Burrow makes an install link for ${channelText(channels)} updates and shows it once.`, confirmLabel: 'Add person' }) || !alive) return;
     setAdded(null); setCopied(false);
     await act(async () => {
       const result = await api.updatePeopleAdd(name.trim(), channels);
@@ -101,7 +101,7 @@ export function UpdatesPeople(props: { settings: UpdateSettings | undefined; onS
         <button type="button" class="btn" disabled={busy()} onClick={() => void add()}>Add person</button>
       </div>
       <Show when={added()}>{a => <div class="updates-link" role="status">
-        <p>Send this link to {a().name}. Hollow shows it only now; if it is lost, revoke and add them again.</p>
+        <p>Send this link to {a().name}. Burrow shows it only now; if it is lost, revoke and add them again.</p>
         <p><code>{a().link}</code></p>
         <div class="updates-card-actions">
           <button type="button" class="btn" disabled={busy()} onClick={copy}>{copied() ? 'Copied' : 'Copy link'}</button>

@@ -6,7 +6,7 @@ import { mockMoveHomeCommand } from '../mockMoveHome';
 import { planSections, rollbackState, startBlockedReason } from '../moveHome';
 import type { MoveHomePlan, MoveHomeStatus } from '../types';
 
-// Settings, Sources, Hollow folder, Move Hollow home (2026-11-12). Vitest
+// Settings, Sources, Burrow folder, Move Burrow home (2026-11-12). Vitest
 // here has no DOM or Solid compiler, so the panel's decisions live in
 // moveHome.ts and are driven through the browser mock below, and this file
 // pins how the panel wires them; tests/smoke/move-home.spec.ts clicks it.
@@ -19,13 +19,13 @@ beforeEach(() => {
 const plan = (options = {}) => mockMoveHomeCommand('move_home_plan', { options }) as MoveHomePlan;
 const status = () => mockMoveHomeCommand('move_home_status', {}) as MoveHomeStatus;
 
-describe('Move Hollow home panel', () => {
-  it('is its own lazy chunk under the Hollow folder, kept out of the shell', () => {
+describe('Move Burrow home panel', () => {
+  it('is its own lazy chunk under the Burrow folder, kept out of the shell', () => {
     expect(settingsPage).toContain("const MoveHomePanel = lazy(() => import('../settings/MoveHomePanel')");
     expect(settingsPage).not.toMatch(/import \{[^}]*\} from '\.\.\/settings\/MoveHomePanel'/);
     const part = settingsPage.slice(settingsPage.indexOf('id="vault"'), settingsPage.indexOf('</SettingsPart>', settingsPage.indexOf('id="vault"')));
     expect(part).toContain('<DirectorySetup />');
-    expect(part).toContain('<SettingsGroup id="move-home" title="Move Hollow home"');
+    expect(part).toContain('<SettingsGroup id="move-home" title="Move Burrow home"');
     expect(part).toContain('<MoveHomePanel />');
     expect(appSource).not.toMatch(/moveHome|MoveHomePanel/);
     // Its requests come from moveHomeApi.ts, not api.ts's shell object.

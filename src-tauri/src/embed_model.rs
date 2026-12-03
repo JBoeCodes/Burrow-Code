@@ -1,6 +1,6 @@
 //! candle runtime for the local semantic-search embedder.
 //!
-//! Pure-Rust (candle) on purpose: inference compiles INTO the signed Hollow
+//! Pure-Rust (candle) on purpose: inference compiles INTO the signed Burrow
 //! binary, exactly the way `rusqlite { bundled }` ships SQLite's C — there is
 //! no native ONNX dylib to vendor, rpath, or re-sign (the rationale lives in
 //! `docs/history/SEMANTIC_SEARCH_PLAN.md`). Model: BAAI/bge-small-en-v1.5 (384-dim,
@@ -350,7 +350,7 @@ pub(crate) fn warm_on_enable() {
     let guard = WarmGuard;
     let epoch = request_epoch();
     let _ = std::thread::Builder::new()
-        .name("hollow-embed-warm".into())
+        .name("burrow-embed-warm".into())
         .spawn(move || {
             let _guard = guard;
             let dir = default_model_dir();
@@ -607,7 +607,7 @@ impl OwnEmbedder {
     }
 }
 
-/// Resolve the bundled model dir. Inside `Hollow.app` this is
+/// Resolve the bundled model dir. Inside `Burrow.app` this is
 /// `Contents/Resources/models/bge-small-en-v1.5`; a dev / `cargo test` run
 /// falls back to `CARGO_MANIFEST_DIR/models/bge-small-en-v1.5`.
 pub fn default_model_dir() -> PathBuf {

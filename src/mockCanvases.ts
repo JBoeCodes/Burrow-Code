@@ -172,15 +172,15 @@ export async function askCanvasFixtureTurns(createdAt: string, sessionKey: strin
   });
   const turns = [
     turn('ask-user', 'user', 'Help me choose how to ship the release.', 'run-ask-1'),
-    turn('ask-reply', 'assistant', `Two choices decide it; answer them in the canvas.\n\n\`\`\`hollow-canvas\n${ASK_FIXTURE_CANVAS}\n\`\`\``, 'run-ask-1'),
+    turn('ask-reply', 'assistant', `Two choices decide it; answer them in the canvas.\n\n\`\`\`burrow-canvas\n${ASK_FIXTURE_CANVAS}\n\`\`\``, 'run-ask-1'),
   ];
   if (askSecond()) {
     turns.push(turn('ask-user-2', 'user', 'And who ships it?', 'run-ask-3'));
-    turns.push(turn('ask-reply-2', 'assistant', `One more.\n\n\`\`\`hollow-canvas\n${ASK_FIXTURE_SECOND}\n\`\`\``, 'run-ask-3'));
+    turns.push(turn('ask-reply-2', 'assistant', `One more.\n\n\`\`\`burrow-canvas\n${ASK_FIXTURE_SECOND}\n\`\`\``, 'run-ask-3'));
   }
   if (askRevised()) {
     turns.push(turn('ask-user-rev', 'user', 'Add Tuesday as a choice.', 'run-ask-4'));
-    turns.push(turn('ask-reply-rev', 'assistant', `Added.\n\n\`\`\`hollow-canvas\n${ASK_FIXTURE_REVISED}\n\`\`\``, 'run-ask-4'));
+    turns.push(turn('ask-reply-rev', 'assistant', `Added.\n\n\`\`\`burrow-canvas\n${ASK_FIXTURE_REVISED}\n\`\`\``, 'run-ask-4'));
   }
   // C4 A3: `mockAskCanvasFiller` adds that many exchanges after the ask, so
   // the canvas sits far above the bottom ("waiting on you" must scroll to it).
@@ -190,7 +190,7 @@ export async function askCanvasFixtureTurns(createdAt: string, sessionKey: strin
     turns.push(turn(`ask-filler-a${i}`, 'assistant', `Side answer ${i + 1}.\n\n${'More detail on this side point. '.repeat(6)}`, `run-filler-${i}`));
   }
   let sent = localStorage.getItem('mockLastChatPrompt') ?? '';
-  if (sent.includes('hollow-canvas-answer')) {
+  if (sent.includes('burrow-canvas-answer')) {
     for (let m; (m = /^\s*<([a-z-]+)>[\s\S]*?<\/\1>/.exec(sent));) sent = sent.slice(m[0].length);
     turns.push(turn('ask-answer', 'user', sent.replace(/<attached-(?:images|files)[\s\S]*$/, '').trim(), 'run-ask-2'));
   }

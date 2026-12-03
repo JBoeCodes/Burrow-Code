@@ -2,7 +2,7 @@
 
 `src/result_kind.rs`, `src/agent_tests.rs` and `src/workflows_tests.rs` tests read these
 files. They are **stdout** (or, for `*.stderr.txt`, stderr) of the agent CLIs,
-in the shape Hollow's parsers consume. No live provider turn was sent for this
+in the shape Burrow's parsers consume. No live provider turn was sent for this
 PR, so every file but one is **SYNTHETIC**. If a real shape differs, the run
 degrades to the kind `error` (today's behaviour), never to a wrong success.
 
@@ -26,7 +26,7 @@ degrades to the kind `error` (today's behaviour), never to a wrong success.
 | `claude-poisoned-message-id.jsonl` | a resume rejected over a poisoned message id (result only) | Paperclip's poisoned-message-id retry case |
 | `claude-poisoned-api-error.jsonl` | the same, wrapped as an API-error assistant message before an `is_error` result with no text | the 2.1.283 schema's `is_api_error_message` |
 | `codex-quota.jsonl` | a ChatGPT-plan usage limit as `turn.failed` | codex-cli's "You've hit your usage limit" wording |
-| `codex-high-demand.jsonl` | a bare top-level `{type:"error", message}` event | codex-cli 0.153.4's `error` event (before PR 14a Hollow read it as "codex error") |
+| `codex-high-demand.jsonl` | a bare top-level `{type:"error", message}` event | codex-cli 0.153.4's `error` event (before PR 14a Burrow read it as "codex error") |
 | `codex-at-capacity.jsonl` | an OpenAI overload as `turn.failed` (overnight 9 A3) | the error object verbatim (`message`, `codex_error_info: server_overloaded`) from the codex-cli 0.163.0 rollout of `s-20261019-186e1e2e`, 2026-10-19T00:59:33Z, in exec's `turn.failed` envelope |
 | `codex-unknown-thread.stderr.txt` | `exec resume` of a thread with no rollout | codex-cli's "no rollout found for thread id" wording |
 

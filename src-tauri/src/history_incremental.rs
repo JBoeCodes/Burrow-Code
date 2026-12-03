@@ -577,7 +577,7 @@ fn start_stream(root: &Path) -> Option<Armed> {
         armed.queue = unless_injected!(
             Queue,
             std::ptr::null_mut(),
-            dispatch_queue_create(c"hollow.history.incremental".as_ptr(), std::ptr::null())
+            dispatch_queue_create(c"burrow.history.incremental".as_ptr(), std::ptr::null())
         );
         if armed.queue.is_null() {
             return None;
@@ -859,7 +859,7 @@ mod watcher_tests {
 
     fn temp_root(name: &str) -> (tempfile::TempDir, PathBuf) {
         let dir = tempfile::Builder::new()
-            .prefix(&format!("hollow-test-{name}-"))
+            .prefix(&format!("burrow-test-{name}-"))
             .tempdir()
             .unwrap();
         let root = fs::canonicalize(dir.path()).unwrap();

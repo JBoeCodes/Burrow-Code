@@ -3,7 +3,7 @@
 // projects, Knowledge, Personal context), the tasks row's two choices (T5:
 // Vault only, or Vault plus Linear), a switch's dry run read as plain lines,
 // and the label tone every item uses. The labels themselves ("Tracked in
-// Linear", "Stored in Hollow") come computed from Rust (`sources::label`),
+// Linear", "Stored in Burrow") come computed from Rust (`sources::label`),
 // so the phone and the desktop never disagree. Pure; unit-tested. Loaded
 // with the lazy Sources panel and the Tasks page, never the App chunk.
 import type {
@@ -18,7 +18,7 @@ export const ROLE_TITLES: Record<SourcesRole, string> = {
 };
 
 /** Personal context is not a setting: nothing can move `me/` or `learnings/`. */
-export const PERSONAL_LINE = 'Always in your Hollow folder';
+export const PERSONAL_LINE = 'Always in your Burrow folder';
 
 /** The tracker T5 offers by name until a second provider exists. */
 export const DEFAULT_TRACKER = 'Linear';
@@ -27,7 +27,7 @@ export const DEFAULT_TRACKER = 'Linear';
 export function taskChoices(providerName?: string | null): { value: SourcesOwnerKind; label: string; hint: string }[] {
   const name = providerName || DEFAULT_TRACKER;
   return [
-    { value: 'vault', label: 'Vault only', hint: 'Tasks and projects live in your Hollow folder.' },
+    { value: 'vault', label: 'Vault only', hint: 'Tasks and projects live in your Burrow folder.' },
     { value: 'tracker', label: `Vault plus ${name}`, hint: `${name} owns its fields; a copy of each task stays in your vault.` },
   ];
 }
@@ -99,7 +99,7 @@ export function withoutReference(list: readonly SourcesReference[], connector: s
 export const workspaceName = (row: Pick<SourcesWorkspaceRow, 'id' | 'title'>) => row.title || row.id;
 
 /** The label a list item shows: its own when the backend sent one, else
- *  the role's (a local task with no label of its own is stored in Hollow). */
+ *  the role's (a local task with no label of its own is stored in Burrow). */
 export function itemLabel(own: SourceLabel | null | undefined, role: SourceLabel | null | undefined): SourceLabel | null {
   return own ?? role ?? null;
 }

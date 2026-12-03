@@ -27,7 +27,7 @@ const ALWAYS_ALLOWED: { pattern: RegExp; reason: string }[] = [
 
 /** A spec's own `page.addInitScript` runs in EVERY frame, sandboxed canvas
  *  frames included, where touching storage throws. Those errors come from the
- *  harness (the throwing frame is the anonymous init script), not from Hollow,
+ *  harness (the throwing frame is the anonymous init script), not from Burrow,
  *  so they are dropped; the same message from app code (a URL in its stack)
  *  still fails the test. */
 function isHarnessNoise(e: Error): boolean {

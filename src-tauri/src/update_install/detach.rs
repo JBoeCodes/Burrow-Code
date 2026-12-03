@@ -1,16 +1,16 @@
-//! Starting `hollow install-update` so it outlives the app that asks for it
+//! Starting `burrow install-update` so it outlives the app that asks for it
 //! (`update_client`'s Restart to update calls this). The binary is the staged new
-//! bundle's own `Contents/MacOS/hollow`; the child gets its own session and
+//! bundle's own `Contents/MacOS/burrow`; the child gets its own session and
 //! process group (`setsid`, so a quit's group signal or a closed terminal
 //! never reaches it), stdin closed, output appended to `log`, and the
-//! environment cut to [`ENV_ALLOWED`] (so no `HOLLOW_*` variable). The log is created 0600. It is never waited for.
+//! environment cut to [`ENV_ALLOWED`] (so no `BURROW_*` variable). The log is created 0600. It is never waited for.
 
 use std::ffi::OsString;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-/// The only variables the installer inherits: no `HOLLOW_*` (a run's finish
-/// sweep matches on `HOLLOW_RUN_TAG`; `HOLLOW_APP_DATA_DIR` would point the
+/// The only variables the installer inherits: no `BURROW_*` (a run's finish
+/// sweep matches on `BURROW_RUN_TAG`; `BURROW_APP_DATA_DIR` would point the
 /// reopened app at other data) and nothing else a parent happened to set.
 pub(crate) const ENV_ALLOWED: &[&str] = &["PATH", "HOME", "TMPDIR", "LANG"];
 
@@ -51,7 +51,7 @@ pub(crate) fn detached_command(
 }
 
 /// Start the installer detached and return its `Child`, so the caller can
-/// watch it briefly (`try_wait`) and stop it if Hollow decides not to quit.
+/// watch it briefly (`try_wait`) and stop it if Burrow decides not to quit.
 /// Dropping the `Child` neither kills nor reaps it.
 pub(crate) fn spawn_detached(
     binary: &Path,

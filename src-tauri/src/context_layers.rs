@@ -7,7 +7,7 @@
 //! the context compiler (`context_compiler::Profile::read_within`):
 //! - `## home/<slug>.md`: this machine's home file from the personal clone
 //!   (`context_roots::root(Layer::Personal)`, the slug from
-//!   `~/.config/hollow/machine.json`), cut to whole lines within
+//!   `~/.config/burrow/machine.json`), cut to whole lines within
 //!   [`HOME_CAP`] bytes. Topic files it links are not loaded.
 //! - `## personal/pinned.md` (PX3): the memories marked `pinned: true`, whole,
 //!   within `context_pins::PINNED_CAP` bytes; see `context_pins.rs`.
@@ -23,7 +23,7 @@
 //!   never writes in it (changes go by pull request, a later row).
 //!
 //! Both are read only, through `context_roots::read_in_root` (no symlink
-//! followed). Nothing is sent while a root or the slug is unset, so Hollow
+//! followed). Nothing is sent while a root or the slug is unset, so Burrow
 //! behaves as before until the person sets them. A file that can't be read
 //! is skipped with a log line, never a failed turn.
 //!
@@ -33,7 +33,7 @@
 //! with the profile, and the turn budget treats them as settled (fixed size,
 //! never cut) like Decisions and Guardrails (`context_compiler::profile_split`).
 //!
-//! **Which machine.** The slug names the machine Hollow runs on. A turn
+//! **Which machine.** The slug names the machine Burrow runs on. A turn
 //! placed on a remote runner still gets this machine's file (named as such
 //! in the section's first line); the runner's own file waits for CX12.
 //!
@@ -94,7 +94,7 @@ const ORG_ENTRIES: usize = 20_000;
 /// What the org write block can't refuse (CX5b), named so the docs and a
 /// test say the same thing.
 #[cfg_attr(not(test), allow(dead_code))] // the docs' text, pinned by tests
-pub(crate) const ORG_BLOCK_LIMITS: &str = "Not refused: a Claude Bash command that reaches the clone without naming its path (a relative path, another spelling, a variable, a script); Codex in full access (no sandbox), and Codex default, Accept edits or auto outside a checked worktree when the clone sits inside the run's folder, a writable root, /tmp or $TMPDIR; Grok and Antigravity (no org rule). Over-refused: the Bash rules match a prefix, so a custom root also refuses commands naming a sibling that starts with its path (root ~/org refuses ~/organizer too); the default ~/Hollow/Context/org has no such sibling. The Bash rules are tested as generated text, not against a live Claude CLI.";
+pub(crate) const ORG_BLOCK_LIMITS: &str = "Not refused: a Claude Bash command that reaches the clone without naming its path (a relative path, another spelling, a variable, a script); Codex in full access (no sandbox), and Codex default, Accept edits or auto outside a checked worktree when the clone sits inside the run's folder, a writable root, /tmp or $TMPDIR; Grok and Antigravity (no org rule). Over-refused: the Bash rules match a prefix, so a custom root also refuses commands naming a sibling that starts with its path (root ~/org refuses ~/organizer too); the default ~/Burrow/Context/org has no such sibling. The Bash rules are tested as generated text, not against a live Claude CLI.";
 
 /// The org clone's root, when set and checked ([`roots::root`]); tests get
 /// none unless they set [`set_test_org_root`].
@@ -255,7 +255,7 @@ pub(crate) fn home_section_on(
         return None;
     }
     let mut lead = format!(
-        "The machine Hollow runs on (`{slug}`). Its topic files sit beside it in {}; read one when the task needs it.",
+        "The machine Burrow runs on (`{slug}`). Its topic files sit beside it in {}; read one when the task needs it.",
         root.join("home").display()
     );
     if let Some(staleness) = crate::context_stale::home_staleness(&raw, today) {
@@ -604,8 +604,8 @@ pub(crate) fn auto_memory_dir_with(
 }
 
 /// The folders per-run scratch working folders live under: the OS temp dir
-/// (`$TMPDIR`) and `/tmp` (`/private/tmp` on macOS, where Hollow's
-/// `hollow-run-*` folders are), each also by its real path.
+/// (`$TMPDIR`) and `/tmp` (`/private/tmp` on macOS, where Burrow's
+/// `burrow-run-*` folders are), each also by its real path.
 #[cfg(not(test))]
 fn scratch_roots() -> Vec<std::path::PathBuf> {
     let mut out = Vec::new();
@@ -1190,7 +1190,7 @@ pub(crate) fn health(vault: &Path) -> Option<ContextHealth> {
 mod tests {
     use super::*;
 
-    /// A personal clone with memories and learnings written as Hollow writes them.
+    /// A personal clone with memories and learnings written as Burrow writes them.
     fn index_fixture() -> (tempfile::TempDir, PathBuf) {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().canonicalize().unwrap().join("personal");
@@ -1301,7 +1301,7 @@ mod tests {
             "reference",
             "The Mac mini runs gates",
         );
-        memory(&root, "who", "user", "Alex runs Hollow");
+        memory(&root, "who", "user", "Alex runs Burrow");
         std::fs::write(root.join("memory/README.md"), "# not a memory").unwrap();
         std::fs::write(root.join("memory/bare.md"), "no frontmatter at all\n").unwrap();
         std::fs::write(
@@ -1316,7 +1316,7 @@ mod tests {
         let body = section.text.split("\n\n").nth(1).unwrap();
         assert_eq!(
             body,
-            "### Feedback\n- no-obsidian: Do not use Obsidian\n- short-emails: Keep drafted emails very short\n### Reference\n- runner-hostner: The Mac mini runs gates\n### About you\n- who: Alex runs Hollow\n### Other\n- bare\n### Learnings\n- provider-agnostic-29: Development must not depend on one provider"
+            "### Feedback\n- no-obsidian: Do not use Obsidian\n- short-emails: Keep drafted emails very short\n### Reference\n- runner-hostner: The Mac mini runs gates\n### About you\n- who: Alex runs Burrow\n### Other\n- bare\n### Learnings\n- provider-agnostic-29: Development must not depend on one provider"
         );
         assert!(!section.text.contains("README"));
         assert!(section.text.contains(&root.display().to_string()));
@@ -1606,15 +1606,15 @@ mod tests {
         assert_eq!(rules("/x/my org"), None);
         assert_eq!(
             write_rules_for(
-                Path::new("/Users/a/Hollow/Context/org"),
+                Path::new("/Users/a/Burrow/Context/org"),
                 Some(Path::new("/Users/a"))
             ),
             Some(
                 [
-                    "Edit(//Users/a/Hollow/Context/org/**)",
-                    "Bash(*/Users/a/Hollow/Context/org*)",
-                    "Bash(*~/Hollow/Context/org*)",
-                    "Bash(*$HOME/Hollow/Context/org*)",
+                    "Edit(//Users/a/Burrow/Context/org/**)",
+                    "Bash(*/Users/a/Burrow/Context/org*)",
+                    "Bash(*~/Burrow/Context/org*)",
+                    "Bash(*$HOME/Burrow/Context/org*)",
                 ]
                 .map(String::from)
                 .to_vec()
@@ -1629,7 +1629,7 @@ mod tests {
             ])
         );
         // No rule carries a space or a comma (the CLI splits its list there).
-        for rule in rules("/Users/a/Hollow/Context/org").unwrap() {
+        for rule in rules("/Users/a/Burrow/Context/org").unwrap() {
             assert!(!rule.contains([' ', ',']), "{rule}");
         }
         assert_eq!(rules("/x/o(rg)"), None);
@@ -1660,10 +1660,10 @@ mod tests {
             assert!(ORG_BLOCK_LIMITS.contains(phrase), "{phrase}");
         }
         // The Bash rules name the clone by its absolute, `~/` and `$HOME/`
-        // spellings only: a relative path (`Context/org/x` from `~/Hollow`)
+        // spellings only: a relative path (`Context/org/x` from `~/Burrow`)
         // matches none of them, which is the first limit above.
         let rules = write_rules_for(
-            Path::new("/Users/a/Hollow/Context/org"),
+            Path::new("/Users/a/Burrow/Context/org"),
             Some(Path::new("/Users/a")),
         )
         .unwrap();

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './fixtures/test';
 import { showSettingsPart } from './settingsPart';
 
-/** Settings → Keyboard shortcuts (2026-10-01): one switch turns every Hollow
+/** Settings → Keyboard shortcuts (2026-10-01): one switch turns every Burrow
  * shortcut off, and each command's key can be recorded, removed or reset.
  * The `?mock=1` IPC keeps the saved settings in memory, as the backend's
  * `shortcuts.json` does; the native menu and system-wide keys are the

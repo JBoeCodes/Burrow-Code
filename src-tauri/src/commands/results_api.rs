@@ -30,7 +30,7 @@ pub(crate) async fn workspace_results_unattended(
 }
 
 /// Record the user's review (draft, ready or accepted) of the version they
-/// saw. Only Hollow's own window invokes Tauri commands, so this caller is
+/// saw. Only Burrow's own window invokes Tauri commands, so this caller is
 /// the person: the one path that can accept (owner decision 3).
 #[tauri::command]
 pub async fn set_result_review(
@@ -54,7 +54,7 @@ pub async fn set_result_review(
     .await
 }
 
-/// An agent or automation run's review (`hollow_app`'s
+/// An agent or automation run's review (`burrow_app`'s
 /// `workspaces.set_result_review`): draft or ready for review only; asking
 /// for `accepted` is refused, because only a person accepts (decision 3).
 pub async fn agent_set_result_review(
@@ -206,8 +206,8 @@ mod tests {
         let w = crate::workspaces::create(root.path(), "Review", "Make a brief").unwrap();
         let dir = std::path::Path::new(&w.cwd).to_path_buf();
         std::fs::write(dir.join("outputs/a.md"), "# A").unwrap();
-        std::fs::create_dir_all(dir.join(".hollow")).unwrap();
-        let store = dir.join(".hollow/results.json");
+        std::fs::create_dir_all(dir.join(".burrow")).unwrap();
+        let store = dir.join(".burrow/results.json");
         let damaged = b"{\"results\": \xff".to_vec();
         std::fs::write(&store, &damaged).unwrap();
         let err = list_all_peek(root.path(), None, 100).unwrap_err();

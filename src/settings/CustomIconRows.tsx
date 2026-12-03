@@ -6,7 +6,7 @@ import { trackTask } from '../store/activityDock';
 import { showConfirm } from '../store/overlays';
 import { MainAgentIndicator } from '../components/SessionIndicator';
 import { ErrorText } from '../components/ui';
-import stock from '../assets/brand/hollow-mark-96.png';
+import stock from '../assets/brand/burrow-mark-96.png';
 import type { CustomIcon, IconTarget } from '../customIcons';
 import { APP_ICON_PRESETS, appIconLabel, selectedAppIcon, type AppIconPreset } from '../appIconPresets';
 import { errMsg } from '../utils';
@@ -65,7 +65,7 @@ function IconRow(props: {target: IconTarget}) {
   }
   return <section class="custom-icon-row" classList={{'custom-icon-app':isApp()}} aria-label={title()}>
     <div class="custom-icon-current" aria-hidden="true"><Show when={record()?.pngs[128]} fallback={isApp()?<img src={stock} alt=""/>:<MainAgentIndicator state="resting" size={56} decorative/>}>{png=><img src={`data:image/png;base64,${png()}`} alt=""/>}</Show></div>
-    <div class="custom-icon-copy"><h3>{title()}</h3><p>{isApp()?'Shows in Hollow, the menu bar and the Dock while Hollow is open.':'Your COO, wherever it appears.'}</p>
+    <div class="custom-icon-copy"><h3>{title()}</h3><p>{isApp()?'Shows in Burrow, the menu bar and the Dock while Burrow is open.':'Your COO, wherever it appears.'}</p>
       <Show when={isApp()}>
         <div class="app-icon-presets" role="group" aria-label="App icon presets" aria-busy={busy()}>
           <For each={APP_ICON_PRESETS}>{preset=><button type="button" class="app-icon-preset"

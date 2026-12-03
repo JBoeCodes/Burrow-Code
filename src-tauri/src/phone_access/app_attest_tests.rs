@@ -214,7 +214,7 @@ pub(super) fn fixture_root() -> &'static [u8] {
     ROOT.get_or_init(|| Box::leak(pki().root_der.clone().into_boxed_slice()))
 }
 
-pub(super) const APP_ID: &str = "TEAM000000.com.hollow.app.companion";
+pub(super) const APP_ID: &str = crate::legacy_names::COMPANION_APP_ID;
 
 #[derive(Clone)]
 pub(super) struct Opts {
@@ -367,7 +367,7 @@ fn check(
     .map_err(|r| r.0)
 }
 
-const MESSAGE: &str = "hollow-approval-key-v1\nph-0a1b2c3d\nAPPROVE\nDENY\nCHALLENGE";
+const MESSAGE: &str = "burrow-approval-key-v1\nph-0a1b2c3d\nAPPROVE\nDENY\nCHALLENGE";
 
 fn ok_with(o: &Opts) -> Result<(), &'static str> {
     let pki = pki();

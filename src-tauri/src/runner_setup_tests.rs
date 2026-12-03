@@ -5,7 +5,7 @@
 //! Mac's key), stand-ins for the macOS admin tools (`sudo`, `dscl`,
 //! `sysadminctl`, `pmset`, `sshd`, `launchctl`, `brew`...) that record what
 //! they were asked and keep state in files, a fake `gcloud` that records its
-//! argv and answers canned output, and a fake `hollow-slot`. Nothing here
+//! argv and answers canned output, and a fake `burrow-slot`. Nothing here
 //! touches this machine's accounts, settings, `~/.ssh` or Google Cloud.
 
 use super::*;
@@ -97,7 +97,7 @@ case "$name" in
         a=${rec#/Users/}
         if [ ! -e "$s/user-$a" ]; then echo "DS Error: -14136 (eDSRecordNotFound)" >&2; exit 56; fi
         case "$key" in
-          RealName) if [ -e "$s/made-$a" ]; then printf 'RealName:\n Hollow runner\n'; else echo "RealName: Someone Else"; fi ;;
+          RealName) if [ -e "$s/made-$a" ]; then printf 'RealName:\n Burrow runner\n'; else echo "RealName: Someone Else"; fi ;;
           IsHidden) if [ -e "$s/hidden-$a" ]; then echo "IsHidden: 1"; else echo "No such key: IsHidden" >&2; exit 181; fi ;;
           *) echo "UniqueID: 550" ;;
         esac ;;
@@ -176,9 +176,9 @@ esac
 
 const FAKE_SLOT: &str = r##"#!/bin/sh
 printf '%s\n' "$*" >> '@RIG@/slot.log'
-git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "hollow-slot: not in a git checkout" >&2; exit 1; }
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "burrow-slot: not in a git checkout" >&2; exit 1; }
 if [ -e '@RIG@/state/slot-fallback' ]; then
-  echo "hollow-slot: test-runner didn't answer; running on this Mac instead" >&2
+  echo "burrow-slot: test-runner didn't answer; running on this Mac instead" >&2
 fi
 echo "Darwin arm64"; echo v24.0.0; echo "cargo 1.96.0"
 "##;
@@ -222,7 +222,7 @@ impl Rig {
         };
         write_exec(&rig.p("bin/ssh"), &fill(FAKE_SSH));
         write_exec(&rig.p("bin/gcloud"), &fill(FAKE_GCLOUD));
-        write_exec(&rig.p("bin/hollow-slot"), &fill(FAKE_SLOT));
+        write_exec(&rig.p("bin/burrow-slot"), &fill(FAKE_SLOT));
         for name in STUB_NAMES {
             write_exec(&rig.p(&format!("bin/{name}")), STUB);
         }
@@ -244,7 +244,7 @@ impl Rig {
             path: OsString::from(format!("{}:/usr/bin:/bin:/usr/sbin:/sbin", self.s("bin"))),
             ssh: self.s("bin/ssh"),
             gcloud: self.p("bin/gcloud"),
-            hollow_slot: self.p("bin/hollow-slot"),
+            burrow_slot: self.p("bin/burrow-slot"),
             tmp: self.p("tmp"),
             today: "20261103".into(),
             root: self.s("root"),
@@ -316,13 +316,13 @@ fn what_is_shown_is_what_runs() {
         for s in &plan.steps {
             for c in s.check.iter().chain(&s.apply).chain(&s.by_hand) {
                 match &c.run {
-                    Run::Shell | Run::Hollow(Builtin::TestCall) => {
+                    Run::Shell | Run::Burrow(Builtin::TestCall) => {
                         let ok = Command::new("/bin/sh")
                             .args(["-n", "-c", &c.shown])
                             .status()
                             .unwrap();
                         assert!(ok.success(), "{}: doesn't parse:\n{}", s.id, c.shown);
-                        for end in ["HOLLOW", "STARTUP"] {
+                        for end in ["BURROW", "STARTUP"] {
                             if c.shown.contains(&format!("<<'{end}'"))
                                 || c.shown.contains(&format!("<<{end}"))
                             {
@@ -347,7 +347,7 @@ fn what_is_shown_is_what_runs() {
                             .collect();
                         assert_eq!(&typed, args, "{}", c.shown);
                     }
-                    Run::Hollow(_) => assert!(c.shown.starts_with("Hollow "), "{}", c.shown),
+                    Run::Burrow(_) => assert!(c.shown.starts_with("Burrow "), "{}", c.shown),
                 }
                 if c.on == On::Admin || c.on == On::Runner {
                     assert!(c.shown.starts_with(&format!("{SSH} ")), "{}", c.shown);
@@ -359,7 +359,7 @@ fn what_is_shown_is_what_runs() {
         ("preflight", PREFLIGHT_SH, "PREFLIGHT"),
         ("proxy", PROXY_SH, "PROXY"),
     ] {
-        assert!(!text.lines().any(|l| l == end || l == "HOLLOW"), "{name}");
+        assert!(!text.lines().any(|l| l == end || l == "BURROW"), "{name}");
     }
 }
 
@@ -379,7 +379,7 @@ fn writes(shown: &str) -> Vec<String> {
         | \bcurl\b | \bnpx\b | \brustup\s+(?:default|toolchain\s+install)\b | \bkill\b | \bpkill\b
         | \bcreate\b | \bdelete\b | \benable\b | \bdisable\b | \bupdate\b | \badd\b | \bremove\b
         | \bstart\b | \bstop\b | \bset\b | \breset\b | \bset-iam-policy\b | \badd-iam-policy-binding\b
-        | Hollow\s+(?:writes|records)",
+        | Burrow\s+(?:writes|records)",
     )
     .unwrap();
     deny.find_iter(&text)
@@ -427,7 +427,7 @@ fn a_plan_fills_defaults_and_shows_placeholders_until_fields_are_valid() {
     assert_eq!(empty.params.path, "mac");
     assert_eq!(empty.params.alias, DEFAULT_ALIAS);
     assert_eq!(empty.params.account, DEFAULT_ACCOUNT);
-    assert_eq!(empty.params.key_file, "~/.ssh/id_ed25519_hollow-runner");
+    assert_eq!(empty.params.key_file, "~/.ssh/id_ed25519_burrow-runner");
     assert!(
         empty.problems.iter().any(|p| p.contains("admin login")),
         "{:?}",
@@ -633,7 +633,7 @@ fn checks_are_read_into_states() {
         judge_preflight(&out(0, "preflight=none\n", "")).state,
         "missing"
     );
-    let pre = judge_preflight(&out(0, "preflight=/h/.local/bin/hollow-run-preflight\nno: 12GB free disk on m, under 20GB\nexit=1\n", ""));
+    let pre = judge_preflight(&out(0, "preflight=/h/.local/bin/burrow-run-preflight\nno: 12GB free disk on m, under 20GB\nexit=1\n", ""));
     assert_eq!(pre.state, "done");
     assert!(
         pre.details[1].starts_with("It refuses work now (no: 12GB"),
@@ -676,7 +676,7 @@ fn the_runner_in_use_is_judged_from_slot_remote_and_its_status() {
     );
     assert_eq!(
         s.details,
-        vec!["test-runner has no owner recorded (Apply records this Hollow).".to_string()]
+        vec!["test-runner has no owner recorded (Apply records this Burrow).".to_string()]
     );
     let down =
         serde_json::json!({ "state": "unreachable", "message": "test-runner didn't answer." });
@@ -794,13 +794,13 @@ fn a_mac_is_set_up_step_by_step() {
     );
     assert!(config.contains("\nHost test-runner\n  HostName test-mac.local\n  User testworker\n  IdentityFile ~/.ssh/id_ed25519_test-runner\n  IdentitiesOnly yes\n  ForwardAgent no\n"), "{config}");
     assert_eq!(
-        rig.read("local/.ssh/config.bak-hollow-20261103"),
+        rig.read("local/.ssh/config.bak-burrow-20261103"),
         "Host elsewhere\n  User someone\n"
     );
     let keys = rig.read("root/Users/testworker/.ssh/authorized_keys");
     assert_eq!(keys.lines().count(), 1, "{keys}");
     assert!(
-        keys.starts_with("ssh-ed25519 ") && keys.trim_end().ends_with("hollow runner test-runner"),
+        keys.starts_with("ssh-ed25519 ") && keys.trim_end().ends_with("burrow runner test-runner"),
         "{keys}"
     );
     let mode = |rel: &str| std::fs::metadata(rig.p(rel)).unwrap().permissions().mode() & 0o777;
@@ -825,10 +825,10 @@ fn a_mac_is_set_up_step_by_step() {
 
     let pre = apply(&ctx, &p, "preflight").unwrap();
     assert_eq!(pre.state, "done", "{pre:#?}");
-    let installed = rig.p("root/Users/testworker/.local/bin/hollow-run-preflight");
+    let installed = rig.p("root/Users/testworker/.local/bin/burrow-run-preflight");
     assert_eq!(std::fs::read_to_string(&installed).unwrap(), PREFLIGHT_SH);
     assert_eq!(
-        mode("root/Users/testworker/.local/bin/hollow-run-preflight"),
+        mode("root/Users/testworker/.local/bin/burrow-run-preflight"),
         0o755
     );
     // From here a preflight that always says yes, whatever this machine's load.
@@ -840,7 +840,7 @@ fn a_mac_is_set_up_step_by_step() {
     let sleep = apply(&ctx, &p, "sleep").unwrap();
     assert_eq!(sleep.state, "done", "{sleep:#?}");
     assert_eq!(
-        rig.read("root/etc/ssh/sshd_config.d/100-hollow-keepalive.conf")
+        rig.read("root/etc/ssh/sshd_config.d/100-burrow-keepalive.conf")
             .lines()
             .skip(1)
             .collect::<Vec<_>>(),
@@ -853,7 +853,7 @@ fn a_mac_is_set_up_step_by_step() {
     assert_eq!(used.state, "done", "{used:#?}");
     assert!(rig.read("slot-remote").contains("\ntest-runner\n"));
     assert!(rig
-        .p("root/Users/testworker/hollow-remote/owner.json")
+        .p("root/Users/testworker/burrow-remote/owner.json")
         .is_file());
     let call = used
         .ran
@@ -868,7 +868,7 @@ fn a_mac_is_set_up_step_by_step() {
     // Named last, after the status, the owner record and the test call.
     let order: Vec<&str> = used.ran[..5]
         .iter()
-        .map(|r| match r.shown.strip_prefix("Hollow ") {
+        .map(|r| match r.shown.strip_prefix("Burrow ") {
             Some(rest) => rest.split(' ').next().unwrap_or(""),
             None => "the test call",
         })
@@ -910,7 +910,7 @@ fn a_different_host_block_is_refused() {
         s.summary
     );
     assert_eq!(rig.read("local/.ssh/config"), mine);
-    assert!(!rig.p("local/.ssh/config.bak-hollow-20261103").exists());
+    assert!(!rig.p("local/.ssh/config.bak-burrow-20261103").exists());
     assert!(
         !rig.read("tools.log").contains("tee"),
         "the key wasn't installed"
@@ -939,13 +939,13 @@ fn sudo_wanting_a_password_stops_with_the_by_hand_commands() {
     assert!(
         hand[0]
             .shown
-            .starts_with("ssh admin@test-mac.local 'cat > ~/hollow-setup-account.sh' <<'HOLLOW'"),
+            .starts_with("ssh admin@test-mac.local 'cat > ~/burrow-setup-account.sh' <<'BURROW'"),
         "{}",
         hand[0].shown
     );
-    assert_eq!(hand[1].shown, "ssh -t admin@test-mac.local 'sudo /bin/sh ~/hollow-setup-account.sh; rm -f ~/hollow-setup-account.sh'");
+    assert_eq!(hand[1].shown, "ssh -t admin@test-mac.local 'sudo /bin/sh ~/burrow-setup-account.sh; rm -f ~/burrow-setup-account.sh'");
     let key_hand = &step(&steps, "key").by_hand[1].shown;
-    assert!(key_hand.contains(r"sudo /bin/sh ~/hollow-setup-key.sh testworker $(awk '/^ssh-ed25519 [A-Za-z0-9+\/=]+( |$)/ { print $1, $2; exit }' ~/.ssh/id_ed25519_test-runner.pub)"), "{key_hand}");
+    assert!(key_hand.contains(r"sudo /bin/sh ~/burrow-setup-key.sh testworker $(awk '/^ssh-ed25519 [A-Za-z0-9+\/=]+( |$)/ { print $1, $2; exit }' ~/.ssh/id_ed25519_test-runner.pub)"), "{key_hand}");
 }
 
 /// Only a well-formed ed25519 line leaves this Mac for the key step: a
@@ -985,10 +985,10 @@ fn a_public_key_with_shell_in_it_sends_nothing() {
         .contains(&format!("testworker {words}")));
 }
 
-/// An existing standard account that Hollow didn't make (its full name
-/// isn't Hollow runner) is hidden and admitted, and keeps its password.
+/// An existing standard account that Burrow didn't make (its full name
+/// isn't Burrow runner) is hidden and admitted, and keeps its password.
 #[test]
-fn an_account_hollow_didnt_make_keeps_its_password() {
+fn an_account_burrow_didnt_make_keeps_its_password() {
     let rig = Rig::new();
     let ctx = rig.ctx();
     rig.mark("user-testworker");
@@ -1058,7 +1058,7 @@ fn use_it_names_the_runner_only_after_it_answers() {
     assert_eq!(rig.read("slot-remote"), "old-runner\n");
     assert!(!rig.p("slot.log").exists());
     assert!(!rig
-        .p("root/Users/testworker/hollow-remote/owner.json")
+        .p("root/Users/testworker/burrow-remote/owner.json")
         .exists());
 }
 
@@ -1072,7 +1072,7 @@ fn a_keepalive_sshd_refuses_is_removed_again() {
     assert_eq!(s.state, "failed", "{s:#?}");
     assert!(s.summary.contains("sshd -t refused"), "{}", s.summary);
     assert!(!rig
-        .p("root/etc/ssh/sshd_config.d/100-hollow-keepalive.conf")
+        .p("root/etc/ssh/sshd_config.d/100-burrow-keepalive.conf")
         .exists());
     assert!(!rig.read("tools.log").contains("launchctl"));
 }
@@ -1103,7 +1103,7 @@ fn a_closed_admin_login_skips_what_depends_on_it() {
     );
 }
 
-/// hollow-slot falling back to this Mac is a failed test call, not a pass.
+/// burrow-slot falling back to this Mac is a failed test call, not a pass.
 #[test]
 fn a_test_call_that_ran_here_fails() {
     let rig = Rig::new();
@@ -1114,14 +1114,14 @@ fn a_test_call_that_ran_here_fails() {
     let call = step(&steps, "use")
         .apply
         .iter()
-        .find(|c| matches!(c.run, Run::Hollow(Builtin::TestCall)))
+        .find(|c| matches!(c.run, Run::Burrow(Builtin::TestCall)))
         .unwrap()
         .clone();
     let o = run_cmd(&ctx, &p, &call);
     assert_eq!(o.code, Some(1));
     assert!(
         o.err
-            .contains("hollow-slot ran it on this Mac, not on test-runner"),
+            .contains("burrow-slot ran it on this Mac, not on test-runner"),
         "{}",
         o.err
     );
@@ -1251,7 +1251,7 @@ fn create_runs_the_planned_gcloud_commands_in_order() {
             && calls[7].iter().any(|a| a == "--region=us-central1")
             && calls[7]
                 .iter()
-                .any(|a| a == "--router=hollow-runner-router")
+                .any(|a| a == "--router=burrow-runner-router")
     );
     let vm = &calls[8];
     for flag in [
@@ -1261,16 +1261,16 @@ fn create_runs_the_planned_gcloud_commands_in_order() {
         "--image-family=debian-12",
         "--machine-type=e2-standard-8",
         "--boot-disk-size=200GB",
-        "--metadata=enable-oslogin=TRUE,hollow-idle-minutes=30",
-        "--service-account=hollow-runner@my-project-123.iam.gserviceaccount.com",
-        "--tags=hollow-runner",
+        "--metadata=enable-oslogin=TRUE,burrow-idle-minutes=30",
+        "--service-account=burrow-runner@my-project-123.iam.gserviceaccount.com",
+        "--tags=burrow-runner",
     ] {
         assert!(vm.iter().any(|a| a == flag), "{flag} in {vm:?}");
     }
     assert!(vm
         .iter()
         .any(|a| a.starts_with("--metadata-from-file=startup-script=")
-            && a.ends_with("hollow-runner-startup.sh")));
+            && a.ends_with("burrow-runner-startup.sh")));
     assert!(
         calls[4]
             .iter()
@@ -1334,7 +1334,7 @@ fn a_failure_stops_create_and_says_which_command() {
         s.summary
     );
     assert!(
-        s.details[0].contains("gcloud compute firewall-rules create hollow-runner-iap-ssh"),
+        s.details[0].contains("gcloud compute firewall-rules create burrow-runner-iap-ssh"),
         "{:?}",
         s.details
     );
@@ -1391,12 +1391,12 @@ fn the_way_in_to_a_cloud_runner() {
     assert_eq!(s.state, "done", "{s:#?}");
     let config = rig.read("local/.ssh/config");
     assert!(
-        config.contains("Host hollow-gcp\n  HostName hollow-runner\n  User someone_example_com\n"),
+        config.contains("Host burrow-gcp\n  HostName burrow-runner\n  User someone_example_com\n"),
         "{config}"
     );
-    assert!(config.contains("  ProxyCommand ~/.config/hollow/gcp-runner-proxy hollow-runner my-project-123 us-central1-a\n"));
+    assert!(config.contains("  ProxyCommand ~/.config/burrow/gcp-runner-proxy burrow-runner my-project-123 us-central1-a\n"));
     assert!(config.contains("  StrictHostKeyChecking accept-new\n"));
-    assert_eq!(rig.read("local/.config/hollow/gcp-runner-proxy"), PROXY_SH);
+    assert_eq!(rig.read("local/.config/burrow/gcp-runner-proxy"), PROXY_SH);
     assert!(rig.p("gstate/oslogin-key").exists());
     let add = rig
         .gcloud_calls()
@@ -1407,7 +1407,7 @@ fn the_way_in_to_a_cloud_runner() {
         add.iter().any(|a| a
             == &format!(
                 "--key-file={}",
-                rig.s("local/.ssh/id_ed25519_hollow-gcp.pub")
+                rig.s("local/.ssh/id_ed25519_burrow-gcp.pub")
             )),
         "{add:?}"
     );
@@ -1447,15 +1447,15 @@ fn the_scripts_parse() {
     // The idle power-off is set up before any install, and a failed
     // install doesn't end the script before it (the VM still stops).
     let timer = startup
-        .find("systemctl enable --now hollow-idle.timer")
+        .find("systemctl enable --now burrow-idle.timer")
         .unwrap();
     assert!(timer < startup.find("apt-get update").unwrap());
     assert!(!startup.contains("|| exit 1"), "{startup}");
     // ... and the install counts as busy (bounded), so the VM doesn't stop mid-install.
-    assert!(startup.contains("find /run/hollow-installing -mmin -90"));
-    let marked = startup.find("touch /run/hollow-installing").unwrap();
+    assert!(startup.contains("find /run/burrow-installing -mmin -90"));
+    let marked = startup.find("touch /run/burrow-installing").unwrap();
     let call = startup.find("  if install_tools; then").unwrap();
-    assert!(marked < call && call < startup.find("rm -f /run/hollow-installing").unwrap());
+    assert!(marked < call && call < startup.find("rm -f /run/burrow-installing").unwrap());
     // A failed download fails its install; a half-done dpkg is finished first.
     assert!(startup.contains("\nset -o pipefail\n"));
     assert!(startup.find("dpkg --configure -a").unwrap() < startup.find("apt-get update").unwrap());
@@ -1491,13 +1491,13 @@ fn the_proxy_starts_a_stopped_vm_then_tunnels() {
         .arg(PROXY_SH)
         .args([
             "gcp-runner-proxy",
-            "hollow-runner",
+            "burrow-runner",
             "my-project-123",
             "us-central1-a",
         ])
         .env("PATH", rig.ctx().path)
         .env("HOME", rig.p("local"))
-        .env("HOLLOW_PROXY_BOOT_WAIT", "0")
+        .env("BURROW_PROXY_BOOT_WAIT", "0")
         .stdin(Stdio::null())
         .output()
         .unwrap();
@@ -1527,20 +1527,20 @@ fn the_proxy_starts_a_stopped_vm_then_tunnels() {
     assert_eq!(rig.gcloud_calls()[1][2], "start");
 }
 
-/// Check against a real Mac, read-only: `HOLLOW_SETUP_IT_ADMIN` (the admin
-/// login), `HOLLOW_SETUP_IT_HOST` (the runner's SSH alias) and
-/// `HOLLOW_SETUP_IT_ACCOUNT` (its runner account). Prints each step's state.
+/// Check against a real Mac, read-only: `BURROW_SETUP_IT_ADMIN` (the admin
+/// login), `BURROW_SETUP_IT_HOST` (the runner's SSH alias) and
+/// `BURROW_SETUP_IT_ACCOUNT` (its runner account). Prints each step's state.
 /// `cargo test --lib runner_setup::tests::real_mac_setup_check -- --ignored --nocapture`
 #[test]
-#[ignore = "reads a real Mac over ssh; set HOLLOW_SETUP_IT_ADMIN, HOLLOW_SETUP_IT_HOST and HOLLOW_SETUP_IT_ACCOUNT, then cargo test --lib real_mac_setup_check -- --ignored --nocapture"]
+#[ignore = "reads a real Mac over ssh; set BURROW_SETUP_IT_ADMIN, BURROW_SETUP_IT_HOST and BURROW_SETUP_IT_ACCOUNT, then cargo test --lib real_mac_setup_check -- --ignored --nocapture"]
 fn real_mac_setup_check() {
     let var = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("set {name}"));
     let ctx = Ctx::real().unwrap();
     let params = SetupParams {
         path: "mac".into(),
-        admin: var("HOLLOW_SETUP_IT_ADMIN"),
-        alias: var("HOLLOW_SETUP_IT_HOST"),
-        account: var("HOLLOW_SETUP_IT_ACCOUNT"),
+        admin: var("BURROW_SETUP_IT_ADMIN"),
+        alias: var("BURROW_SETUP_IT_HOST"),
+        account: var("BURROW_SETUP_IT_ACCOUNT"),
         ..SetupParams::default()
     };
     let started = Instant::now();

@@ -1,4 +1,4 @@
-//! `hollow serve` (M1 PR 2): Hollow's core with no window server.
+//! `burrow serve` (M1 PR 2): Burrow's core with no window server.
 //!
 //! M0 found that the stock app never starts its core without a window
 //! server: Tauri's `.setup` runs from `applicationDidFinishLaunching`, which
@@ -6,24 +6,24 @@
 //! the same core (`core_boot`) on a plain Tokio runtime instead: no
 //! `tauri::Builder`, no tao/AppKit loop, no window, tray, menu, shortcuts,
 //! autostart, window state or dialog plugin. Its host is [`ServeHost`]:
-//! events go nowhere (or to stderr with `HOLLOW_SERVE_LOG_EVENTS=1`), a
+//! events go nowhere (or to stderr with `BURROW_SERVE_LOG_EVENTS=1`), a
 //! native banner is a log line, and there is no main window.
 //!
-//! One Hollow per app data folder: serve takes the same `gui.lock` the app
+//! One Burrow per app data folder: serve takes the same `gui.lock` the app
 //! takes at launch (`launch.rs`) and refuses to start while it is held, and
 //! it leaves `serve.json` (its pid) beside the lock so an app launched
 //! while serve runs says so and exits instead of trying to bring a window
 //! forward ([`running_in`]). It also refuses a vault whose run queue another
-//! Hollow process owns.
+//! Burrow process owns.
 //!
-//! M1 PR 3: serve keeps Hollow's secrets in a private file in the data
+//! M1 PR 3: serve keeps Burrow's secrets in a private file in the data
 //! folder instead of the Keychain (`secret_store::use_file`), reads no
-//! Keychain item at all ([`serving`]), and answers its commands (`hollow
+//! Keychain item at all ([`serving`]), and answers its commands (`burrow
 //! serve pair`, `enable-phone` and the rest, `serve_control.rs`) on a 0600
 //! control socket.
 //!
 //! Exit statuses: 0 after a SIGTERM or SIGINT settled every live run; 2 for
-//! a bad command line; 75 when another Hollow owns the data folder or the
+//! a bad command line; 75 when another Burrow owns the data folder or the
 //! vault's run queue; 78 without a usable config.json or vault (serve has no
 //! setup mode); 1 when the runtime cannot start. A second signal while
 //! settling exits at once with 128 + the signal. Everything is logged to
@@ -46,12 +46,12 @@ pub(crate) const MARKER_FILE: &str = "serve.json";
 
 /// Logs every event serve's host drops, by name and size, when `1` (or
 /// with `--log-events`).
-const LOG_EVENTS_ENV: &str = "HOLLOW_SERVE_LOG_EVENTS";
+const LOG_EVENTS_ENV: &str = "BURROW_SERVE_LOG_EVENTS";
 
-/// Set once this process is `hollow serve`, before any thread starts.
+/// Set once this process is `burrow serve`, before any thread starts.
 static SERVING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// Whether this process is `hollow serve`: code that would reach for the
+/// Whether this process is `burrow serve`: code that would reach for the
 /// login Keychain or a window skips it (`claude_quota`).
 pub(crate) fn serving() -> bool {
     SERVING.load(std::sync::atomic::Ordering::SeqCst)
@@ -59,9 +59,9 @@ pub(crate) fn serving() -> bool {
 
 // ── The host ─────────────────────────────────────────────────────────────
 
-/// The core host of `hollow serve`: its own [`AppState`], no window, no
+/// The core host of `burrow serve`: its own [`AppState`], no window, no
 /// webview listening for events. The state sits in a
-/// [`StateShell`](crate::serve_actions::StateShell) so Hollow app tools run
+/// [`StateShell`](crate::serve_actions::StateShell) so Burrow app tools run
 /// against it too (M1 PR 5).
 #[derive(Clone)]
 pub(crate) struct ServeHost(Arc<ServeInner>);
@@ -137,19 +137,19 @@ pub(crate) struct Options {
 }
 
 pub(crate) fn help_text() -> &'static str {
-    "Usage: hollow serve [--data-dir <folder>] [--config <config.json>] [--phone-port <port>] [--log-events]\n\
-     \x20      hollow serve <command> [--data-dir <folder>] ...\n\n\
-     Runs Hollow's core with no window: the run queue, automations, heartbeat, the\n\
+    "Usage: burrow serve [--data-dir <folder>] [--config <config.json>] [--phone-port <port>] [--log-events]\n\
+     \x20      burrow serve <command> [--data-dir <folder>] ...\n\n\
+     Runs Burrow's core with no window: the run queue, automations, heartbeat, the\n\
      runner COO (when runner-coo is on), the phone API (when phone access is on) and\n\
      the sockets agents' tools call back to. Stop it with SIGTERM or SIGINT; live runs settle first.\n\
      Secrets live in secrets.json in the data folder (0600), not the Keychain.\n\n\
      --data-dir    a folder of serve's own (absolute): app data, plus its Support and\n\
                    Caches folders, so it shares no store with the app (default: the\n\
                    app's own folders)\n\
-     --config      config.json to read (same as HOLLOW_CONFIG; it must exist); no setup mode\n\
+     --config      config.json to read (same as BURROW_CONFIG; it must exist); no setup mode\n\
      --phone-port  the phone API's loopback port (default 47680)\n\
-     --log-events  log each event serve drops, by name and size (HOLLOW_SERVE_LOG_EVENTS=1)\n\n\
-     Commands (the Settings a headless Hollow has no window for):\n\
+     --log-events  log each event serve drops, by name and size (BURROW_SERVE_LOG_EVENTS=1)\n\n\
+     Commands (the Settings a headless Burrow has no window for):\n\
      secret-set <key>         save a secret, its value read from stdin (never argv);\n\
                               keys: claude:<account id>, tracker:<provider>,\n\
                               runner.github.token, apns, jev\n\
@@ -169,11 +169,11 @@ pub(crate) fn help_text() -> &'static str {
                               ends and its own follow-ups (no check-ins); status\n\
                               prints the role and the runner COO's chat key\n\n\
      Exit status: 0 stopped cleanly (or the command worked), 2 bad arguments, 75 another\n\
-     Hollow owns the data folder or the vault's run queue, 78 no usable config.json or\n\
+     Burrow owns the data folder or the vault's run queue, 78 no usable config.json or\n\
      vault, 1 the runtime could not start (or the command failed).\n"
 }
 
-/// The options after `hollow serve`, or the message for a bad command line.
+/// The options after `burrow serve`, or the message for a bad command line.
 pub(crate) fn parse(args: &[String]) -> Result<Options, String> {
     let mut options = Options::default();
     let mut rest = args.iter();
@@ -187,14 +187,14 @@ pub(crate) fn parse(args: &[String]) -> Result<Options, String> {
                 .clone()
                 .or_else(|| rest.next().cloned())
                 .filter(|v| !v.trim().is_empty() && !v.starts_with("--"))
-                .ok_or_else(|| format!("hollow serve: {name} needs a value."))
+                .ok_or_else(|| format!("burrow serve: {name} needs a value."))
         };
         match flag {
             "-h" | "--help" => options.help = true,
             "--data-dir" => {
                 let dir = PathBuf::from(value("--data-dir")?);
                 if !dir.is_absolute() {
-                    return Err("hollow serve: --data-dir must be an absolute path.".into());
+                    return Err("burrow serve: --data-dir must be an absolute path.".into());
                 }
                 options.data_dir = Some(dir);
             }
@@ -207,13 +207,13 @@ pub(crate) fn parse(args: &[String]) -> Result<Options, String> {
                     .ok()
                     .filter(|p| *p >= 1024)
                     .ok_or_else(|| {
-                        format!("hollow serve: --phone-port wants a port from 1024 to 65535, not `{raw}`.")
+                        format!("burrow serve: --phone-port wants a port from 1024 to 65535, not `{raw}`.")
                     })?;
                 options.phone_port = Some(port);
             }
             other => {
                 return Err(format!(
-                    "hollow serve: unknown option `{other}`. Run `hollow serve --help`."
+                    "burrow serve: unknown option `{other}`. Run `burrow serve --help`."
                 ))
             }
         }
@@ -221,7 +221,7 @@ pub(crate) fn parse(args: &[String]) -> Result<Options, String> {
     Ok(options)
 }
 
-// ── One Hollow per data folder ───────────────────────────────────────────
+// ── One Burrow per data folder ───────────────────────────────────────────
 
 /// The pid a running serve left in `dir`, when that process is alive. The
 /// app reads this when its own launch lock is held (`launch.rs`).
@@ -268,7 +268,7 @@ impl Owner {
             crate::launch::Acquire::Running => Err((
                 EXIT_BUSY,
                 format!(
-                    "another Hollow (the app, or another hollow serve) is running on the data folder {}; nothing was started. Quit it first.",
+                    "another Burrow (the app, or another burrow serve) is running on the data folder {}; nothing was started. Quit it first.",
                     dir.display()
                 ),
             )),
@@ -300,7 +300,7 @@ fn queue_free(vault: &Path) -> Result<(), String> {
 
 fn busy_vault(vault: &Path) -> String {
     format!(
-        "another Hollow process owns the run queue of the vault {}; nothing was started. Quit it first, or point serve at its own vault.",
+        "another Burrow process owns the run queue of the vault {}; nothing was started. Quit it first, or point serve at its own vault.",
         vault.display()
     )
 }
@@ -323,7 +323,7 @@ fn hold_app_queue_lock(vault: &Path) -> Result<Option<crate::flock::HeldLock>, S
 
 // ── Boot and lifecycle ───────────────────────────────────────────────────
 
-/// `hollow serve <args>`: the exit status.
+/// `burrow serve <args>`: the exit status.
 pub(crate) fn main(args: Vec<String>) -> i32 {
     if let Some(command) = args
         .first()
@@ -346,17 +346,17 @@ pub(crate) fn main(args: Vec<String>) -> i32 {
     // `--data-dir` moves the support and cache roots under it too, so a
     // serve beside the app shares none of its stores.
     if let Some(dir) = &options.data_dir {
-        std::env::set_var("HOLLOW_APP_DATA_DIR", dir);
+        std::env::set_var("BURROW_APP_DATA_DIR", dir);
         crate::instance::isolate_under(dir);
     }
     if let Some(config) = &options.config {
-        std::env::set_var("HOLLOW_CONFIG", config);
+        std::env::set_var("BURROW_CONFIG", config);
     }
     // A named config.json must exist: the app's lookup would otherwise fall
-    // through to ~/.config/Hollow, Application Support and the working
+    // through to ~/.config/Burrow, Application Support and the working
     // folder, and a daemon would quietly serve whichever vault it found
     // there (seen in the M1 PR 4 smoke on the mini).
-    if let Err(message) = named_config(std::env::var("HOLLOW_CONFIG").ok().as_deref()) {
+    if let Err(message) = named_config(std::env::var("BURROW_CONFIG").ok().as_deref()) {
         elog(&format!("[serve] {}", no_config(message)));
         return EXIT_CONFIG;
     }
@@ -420,7 +420,7 @@ pub(crate) fn main(args: Vec<String>) -> i32 {
     }
     let runtime = match tokio::runtime::Builder::new_multi_thread()
         .enable_all()
-        .thread_name("hollow-serve")
+        .thread_name("burrow-serve")
         .build()
     {
         Ok(runtime) => runtime,
@@ -451,7 +451,7 @@ pub(crate) fn main(args: Vec<String>) -> i32 {
     code
 }
 
-/// `--config` (or `HOLLOW_CONFIG`) names a file that is there; nothing named
+/// `--config` (or `BURROW_CONFIG`) names a file that is there; nothing named
 /// is fine (the usual lookup runs).
 fn named_config(named: Option<&str>) -> Result<(), String> {
     match named.filter(|p| !p.trim().is_empty()) {
@@ -461,7 +461,7 @@ fn named_config(named: Option<&str>) -> Result<(), String> {
 }
 
 fn no_config(e: String) -> String {
-    format!("no usable config.json ({e}). hollow serve has no setup mode: set Hollow up in the app first, or pass --config <file>.")
+    format!("no usable config.json ({e}). burrow serve has no setup mode: set Burrow up in the app first, or pass --config <file>.")
 }
 
 /// `dir` to 0700 when it is this user's and others can open it.

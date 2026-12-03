@@ -14,7 +14,7 @@ const state = vi.hoisted(() => {
     removeItem: (k: string) => { store.delete(k); },
     clear: () => store.clear(), key: () => null, length: 0,
   } as Storage;
-  store.set('hollow.ask.draft', JSON.stringify({ text: 'Kept from before', scope: 'notes', beside: false, workspaceId: null, workspaceTitle: null, kept: true }));
+  store.set('burrow.ask.draft', JSON.stringify({ text: 'Kept from before', scope: 'notes', beside: false, workspaceId: null, workspaceTitle: null, kept: true }));
   return { store };
 });
 vi.mock('./runtime', () => ({ setChatPrefillRequest: () => {}, requestChatFocus: () => {} }));
@@ -29,8 +29,8 @@ it('an old Ask draft shows in Work’s field, and its saved copy goes once the f
   await import('./ask');
   const { quickAskDraft, setQuickAskDraft } = await import('./workspaces');
   expect(quickAskDraft()).toBe('Kept from before');
-  expect(state.store.has('hollow.ask.draft'), 'kept until the field changes').toBe(true);
+  expect(state.store.has('burrow.ask.draft'), 'kept until the field changes').toBe(true);
   setQuickAskDraft('');
   await Promise.resolve();
-  expect(state.store.has('hollow.ask.draft')).toBe(false);
+  expect(state.store.has('burrow.ask.draft')).toBe(false);
 });

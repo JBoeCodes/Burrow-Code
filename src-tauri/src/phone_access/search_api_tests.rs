@@ -352,7 +352,7 @@ async fn the_query_is_percent_decoded_and_its_whitespace_folded() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a_token_that_is_not_one_hollow_gave_is_a_401() {
+async fn a_token_that_is_not_one_burrow_gave_is_a_401() {
     let rig = rig().await;
     for token in ["not-a-token", "ph-00000000", ""] {
         let resp = rig
@@ -385,8 +385,8 @@ async fn chats_come_newest_first_and_only_the_persons_own_messages_are_searched(
         // Distinct activity times, oldest first.
         tokio::time::sleep(Duration::from_millis(15)).await;
     }
-    // A message another agent sent, and one Hollow wrote for the person.
-    let (by_agent, by_hollow) = ("s-20261107-5ea00044", "s-20261107-5ea00045");
+    // A message another agent sent, and one Burrow wrote for the person.
+    let (by_agent, by_burrow) = ("s-20261107-5ea00044", "s-20261107-5ea00045");
     seed_chat(
         &rig.vault,
         by_agent,
@@ -399,13 +399,13 @@ async fn chats_come_newest_first_and_only_the_persons_own_messages_are_searched(
     crate::session_store::rename_session(&rig.vault, by_agent, "Weekly").unwrap();
     seed_chat(
         &rig.vault,
-        by_hollow,
+        by_burrow,
         "claude",
         &w.cwd,
-        &[("\u{27f2} Hollow check-in about the garage lease", "Ok")],
+        &[("\u{27f2} Burrow check-in about the garage lease", "Ok")],
         "acceptEdits",
     );
-    crate::session_store::rename_session(&rig.vault, by_hollow, "Check-in").unwrap();
+    crate::session_store::rename_session(&rig.vault, by_burrow, "Check-in").unwrap();
 
     let body = get(&rig, &token, "/v1/search?q=garage").await.json();
     let found = strings(&body, "chats", "key");
@@ -436,7 +436,7 @@ async fn a_trashed_workspace_is_not_found() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn the_example_cursor_in_the_fixture_is_one_hollow_accepts() {
+async fn the_example_cursor_in_the_fixture_is_one_burrow_accepts() {
     let rig = rig().await;
     let token = rig.token();
     let cursor = fixture("search/results.json")["nextCursor"]

@@ -12,14 +12,14 @@ import { defineConfig, devices } from '@playwright/test';
 // Frontend only (mock IPC, Chromium, no Rust, no WKWebView): compare builds
 // with it, not with the app's own numbers.
 const PORT = Number(process.env.PW_PORT ?? 1459);
-const OUT = 'node_modules/.cache/hollow-perf-dist';
+const OUT = 'node_modules/.cache/burrow-perf-dist';
 
 export default defineConfig({
   testDir: '.',
   testMatch: /\.perf\.spec\.ts$/,
   // Its own results folder: Playwright clears its outputDir at every run, and
   // the smoke suite's test-results/ may hold evidence someone still needs.
-  outputDir: '../../node_modules/.cache/hollow-perf-results',
+  outputDir: '../../node_modules/.cache/burrow-perf-results',
   timeout: 900_000,
   workers: 1,
   reporter: [['list']],

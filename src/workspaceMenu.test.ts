@@ -42,10 +42,10 @@ const { workspaceMenuItems, sessionMenuItems, historyMenuItems } = await import(
 const { default: menuSource } = await import('./workspaceMenu.ts?raw');
 
 const ws = (over: Partial<WorkWorkspace> = {}): WorkWorkspace => ({
-  id: 'hollow-build-1', title: 'Hollow build', status: 'active', path: 'workspaces/hollow-build-1',
-  cwd: '/vault/workspaces/hollow-build-1', modified: '2026-10-23T03:00:00Z', ...over,
+  id: 'burrow-build-1', title: 'Burrow build', status: 'active', path: 'workspaces/burrow-build-1',
+  cwd: '/vault/workspaces/burrow-build-1', modified: '2026-10-23T03:00:00Z', ...over,
 });
-const build = (exists: boolean) => ({ repo: '/repo', worktree: '/repo/.worktrees/b1', branch: 'hollow/b1', base: 'main', exists });
+const build = (exists: boolean) => ({ repo: '/repo', worktree: '/repo/.worktrees/b1', branch: 'burrow/b1', base: 'main', exists });
 const deleteItem = (w: WorkWorkspace) => {
   const item = workspaceMenuItems(w).find(i => 'label' in i && i.label?.startsWith('Delete…'));
   if (!item || !('label' in item)) throw new Error('no Delete… item');
@@ -133,7 +133,7 @@ it('an archived workspace offers Unarchive and no Mark as or Archive…', async 
   const { unarchiveWorkspace } = await import('./store/workspaces');
   const item = workspaceMenuItems(ws({ status: 'archived', archivedFrom: 'planning' })).find(i => 'label' in i && i.label?.startsWith('Unarchive'));
   if (item && 'action' in item) item.action?.();
-  expect(unarchiveWorkspace).toHaveBeenCalledWith(expect.objectContaining({ id: 'hollow-build-1' }));
+  expect(unarchiveWorkspace).toHaveBeenCalledWith(expect.objectContaining({ id: 'burrow-build-1' }));
 });
 it('an archived workspace with no recorded status unarchives to active', () => {
   expect(labels(ws({ status: 'archived' }))).toContain('Unarchive (back to active)');
@@ -153,7 +153,7 @@ it('an active workspace offers Archive older entries…, an archived one does no
   const { archiveOlderEntries } = await import('./store/workspaces');
   const item = workspaceMenuItems(ws()).find(i => 'label' in i && i.label?.startsWith('Archive older entries'));
   if (item && 'action' in item) item.action?.();
-  expect(archiveOlderEntries).toHaveBeenCalledWith(expect.objectContaining({ id: 'hollow-build-1' }));
+  expect(archiveOlderEntries).toHaveBeenCalledWith(expect.objectContaining({ id: 'burrow-build-1' }));
 });
 
 // P1-39: one conversation menu in its three homes (a rail row, a Conversation
@@ -213,10 +213,10 @@ describe('one conversation menu', () => {
     expect(archive && 'disabled' in archive && archive.disabled).toBe(true);
   });
 
-  it('Conversation history names the Hollow folder, never Obsidian', async () => {
+  it('Conversation history names the Burrow folder, never Obsidian', async () => {
     const { default: chat } = await import('./components/ConversationHistory.tsx?raw');
     expect(chat).not.toMatch(/Obsidian/);
-    expect(chat).toMatch(/Hollow folder/);
+    expect(chat).toMatch(/Burrow folder/);
   });
 });
 

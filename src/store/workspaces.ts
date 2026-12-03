@@ -44,11 +44,11 @@ import { LAST_CONVERSATION_KEY, launchLanding, launchTarget, parseLastConversati
 
 const saved = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 export const [workspaces, setWorkspaces] = createSignal<WorkWorkspace[]>([]);
-export const [workspaceId, setWorkspaceId] = createSignal<string | null>(saved('hollow.workspace'));
+export const [workspaceId, setWorkspaceId] = createSignal<string | null>(saved('burrow.workspace'));
 export const [workspaceDetail, setWorkspaceDetail] = createSignal<WorkspaceDetail | null>(null);
 /** The Work page's banner (A08): its text, and whether it is an error to put
  *  in plain words (the raw text under Details) or a line to show as written.
- *  Build-workspace warnings are Hollow's own sentences about the repo, so they
+ *  Build-workspace warnings are Burrow's own sentences about the repo, so they
  *  go through `setWorkspaceWarning`; everything else is an error. */
 const [workspaceBanner, setWorkspaceBanner] = createSignal<{ text: string; plain: boolean }>({ text: '', plain: true });
 /** The banner's text; '' when there is none. */
@@ -221,13 +221,13 @@ export function refreshWorkspaceSessions(): Promise<boolean> {
 
 /** Workspaces shown in the rail: only those with a conversation, the ones used
  *  here first (`railWorkspaceOrder`; every-active-workspace was reverted
- *  2026-09-29). `hollow.railWorkspaces`
+ *  2026-09-29). `burrow.railWorkspaces`
  *  is the "used here" list: a workspace joins it when a conversation is
- *  started or opened in it. `hollow.railHidden` is what "Hide from sidebar"
+ *  started or opened in it. `burrow.railHidden` is what "Hide from sidebar"
  *  took out; starting or opening a conversation there puts it back. Neither
  *  changes anything on disk: the status, brief and conversations stay. */
-const RAIL_KEY = 'hollow.railWorkspaces';
-const HIDDEN_KEY = 'hollow.railHidden';
+const RAIL_KEY = 'burrow.railWorkspaces';
+const HIDDEN_KEY = 'burrow.railHidden';
 const readIds = (key: string): string[] => {
   try { const v = JSON.parse(localStorage.getItem(key) ?? '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; }
   catch { return []; }
@@ -293,7 +293,7 @@ let launched = false;
 export async function restoreLastConversation() {
   if (launched) { if (workspaceId() && !workspaceDetail()) await selectWorkspace(workspaceId()!); return; }
   launched = true;
-  const target = launchTarget(parseLastConversation(saved(LAST_CONVERSATION_KEY)), saved('hollow.workspace'));
+  const target = launchTarget(parseLastConversation(saved(LAST_CONVERSATION_KEY)), saved('burrow.workspace'));
   if (!target) return;
   const startedOn = workspaceId();
   const token = opens.peek();
@@ -968,12 +968,12 @@ async function openWorkspaceAfterGuard(id: string, key?: string, fresh = false, 
     // restore or a refresh lists only a workspace that isn't hidden.
     if (target && !railHiddenIds().includes(id)) addToRail(id);
     if (workspaceId() !== id || !workspaceDetail()) {
-      setWorkspaceLastVisited(saved(`hollow.visited.${id}`));
-      try { localStorage.setItem(`hollow.visited.${id}`, new Date().toISOString()); } catch { /* recap still works without a visit comparison */ }
+      setWorkspaceLastVisited(saved(`burrow.visited.${id}`));
+      try { localStorage.setItem(`burrow.visited.${id}`, new Date().toISOString()); } catch { /* recap still works without a visit comparison */ }
     }
     setWorkspaceId(id); setWorkspaceDetail(detail); setChatPanelOpen(false);
     draftOwner = { workspace: id, cwd: detail.workspace.cwd, key: chatAgentSessionKey() };
-    localStorage.setItem('hollow.workspace', id); setActivePage('today');
+    localStorage.setItem('burrow.workspace', id); setActivePage('today');
     // A turn first sent here may not have been listed before we left it.
     void refreshWorkspaceSessions();
     refreshRunQueue(0);
@@ -1046,7 +1046,7 @@ export function showWorkOverview() {
 }
 function showWorkOverviewAfterGuard() {
   remember(); opens.cancel(); opening = false; setWorkspaceId(null); setWorkspaceDetail(null);
-  localStorage.removeItem('hollow.workspace'); setWorkspaceLoading(false); setActivePage('today');
+  localStorage.removeItem('burrow.workspace'); setWorkspaceLoading(false); setActivePage('today');
 }
 /** The one user-facing page jump shared by the rail, Cmd+digit, the palette and
  *  the native menu. "Work" always means the overview: a bare

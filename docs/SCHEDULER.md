@@ -67,7 +67,7 @@ plain-English name (`workflowSchedule.ts::describeSchedule`).
 
 The catch-up is part of the same stamped string: `window:<name>` (run-once-on-wake,
 the default), `window:<name>/run-all` or `window:<name>/skip`. It decides what an
-occurrence missed while Hollow was closed does: one late run, each missed one
+occurrence missed while Burrow was closed does: one late run, each missed one
 (oldest first, at most 5 runs, `RUN_ALL_MAX`), or a skip after the misfire grace.
 A cron automation has no catch-up and keeps its 120-minute grace. Catching up
 applies only to an occurrence that may run: one held by a permission review, an
@@ -86,7 +86,7 @@ queue owner only, not in a candidate unless asked) drains the night queue,
 then the jobs.
 
 Jobs, in order: `weekly-update` and `friday-status` (A18, each tracked
-project's Friday status into Hollow; does nothing while `tracker.fridayStatus`
+project's Friday status into Burrow; does nothing while `tracker.fridayStatus`
 is off, the default; [Tracker sync](TRACKER_SYNC.md#status-and-canvas-copies))
 on `friday-pm`, then on `nightly` the
 `gardener`, the `as-of-snapshot` (F5, `asof::nightly_job`), the
@@ -102,7 +102,7 @@ may only suggest). Inside `tonight` (the overnight shift, master plan #1), up to
 `NIGHT_PARALLEL` (3) items at once and at most `CODE_SLOTS` (2) taking a slot
 (`uses_slot`: a code item, or one whose agent runs shell commands without asking,
 i.e. anything but Claude), each an ordinary chat turn at `acceptEdits`, registered with
-`main_agent::unattended`, so its Hollow app tools get the M4 limits (no builds,
+`main_agent::unattended`, so its Burrow app tools get the M4 limits (no builds,
 installs, publishing or sends). Its turn is queued with `unattended: true`
 (`chat::ChatSendRequest::unattended`): the COO's limits hold from
 admission (`chat::queued_unattended`, read from the row, so a first tool call
@@ -161,7 +161,7 @@ runs its approved version for that workspace unattended (`runbooks::open_checked
 that waits for the person; its step turns count toward the night's spend.
 Unattended turns get no shared connectors (`connectors::for_turn`), teammates,
 computer control or services (`mcp_attach::for_unattended`), so nothing a source
-says can send, publish, delete or spend through one, and the Hollow app tools
+says can send, publish, delete or spend through one, and the Burrow app tools
 keep the M4 limits whatever their arguments say; an unattended turn can't start
 or steer a chat in a build workspace, and a non-code item can't name one (it
 must be a code item, on its own branch). A code item whose start fails has its
@@ -171,7 +171,7 @@ new build workspace and branch removed again. **Morning:** once the
 answer, receipt files and checks, a code item's branch and `git diff --stat`,
 its cost, what didn't start, and a **Partial** line when the budget cut the
 night short; queued items are listed only for the latest night) and queues one
-isolated COO turn (`queue_isolated_hollow_turn`: unattended, so no
+isolated COO turn (`queue_isolated_burrow_turn`: unattended, so no
 connectors or teammates, since the report quotes unwatched runs) to present it;
 stamped per vault as window job `night-morning-review:<vault>`; a night missed
 while the thread was busy is reported before a later one. Refused items carry
@@ -188,7 +188,7 @@ under (plan-completion matrix O8; the Main agent's side band showed it too until
 `digest.rs` (master plan #4). The `weekly-update` window job runs on
 `friday-pm` (decision 2: Friday 15:00), run-once-on-wake:
 
-1. **Gather** from records Hollow already keeps: each workspace's Activity
+1. **Gather** from records Burrow already keeps: each workspace's Activity
    (`workspace_activity`: conversations, runs with cost, results and their
    reviews, installs) and the tasks. Shipped = accepted results, installs and
    tasks done this week; in progress = draft results and runs per workspace;
@@ -210,7 +210,7 @@ under (plan-completion matrix O8; the Main agent's side band showed it too until
    `{{numbers}}`, `{{next_week}}`). An existing draft is never overwritten.
    Written under the scheduler's bookkeeping lease; a busy vault retries.
 4. **Notify** "Your weekly update is ready" (opens the draft), then queue one
-   COO turn (`main_agent::queue_hollow_turn`: today's thread, the
+   COO turn (`main_agent::queue_burrow_turn`: today's thread, the
    configured agent, unattended limits, never past the day's cap) that
    rewrites the prose from those facts only. It runs once per week
    (`prose:<week>` in `jobs.json`), and only on a draft this job created
@@ -235,7 +235,7 @@ yesterday's; with nothing to tidy the card goes.
 | `worktree:<ws>` | a build worktree is clean, nothing unpushed, no ignored files beyond rebuildable output (`.env.local` and local databases count), idle ≥ 7 days (git, read-only), and not held by `worktree_hygiene`'s holds (`Holds::read` + `held_for`, folders canonical: a build running, waiting to install or installing still needs it, or the installed app or rollback copy was built in it or at its HEAD; overnight S01e) | `build_workspaces::remove_for` (refuses unsaved work again), after reading the holds again (`worktree_hygiene::held_now`, overnight R2: a worktree a Build or Install has needed since the scan is skipped, "Kept: <reason>, since the list was shown", and the other lines still apply), and once more right before `git worktree remove`, after its services stopped (`remove_for_unless`, overnight R4) | the branch is kept; create the worktree again |
 | `idle-workspace:<ws>` | idle ≥ 30 days (brief mtime and its conversations' last activity) and no real open PLAN.md rows (the two seed rows don't count; overnight B2, `workspace_shape::open_plan_rows`); never built-in, tracker-managed or with a live worktree | `workspaces::update_meta(status=archived)` | set it active |
 | `duplicate-learning:<path>` | its statement exactly repeats an older learning (`statement_key`) | the newer copy to `.trash/` | restore from the trash |
-| `test-task:<path>` | a task titled `[Hollow test]…` | local (a legacy `notion_id` alone no longer protects one, 2026-11-10): to `.trash/`; tracker-linked (`Task.tracker`): **manual**, listed for the person to review in the tracker | restore from the trash / the tracker's recovery |
+| `test-task:<path>` | a task titled `[Burrow test]…` | local (a legacy `notion_id` alone no longer protects one, 2026-11-10): to `.trash/`; tracker-linked (`Task.tracker`): **manual**, listed for the person to review in the tracker | restore from the trash / the tracker's recovery |
 | `conflict-copy:<path>` | an iCloud/Finder conflict copy (`Note 2.md`, `Note (1).md`, "conflicted copy") beside its original (`conflict_copies::scan`, overnight A10; a pair marked Not a copy is skipped, morning M7) | **resolve**: listed, never ticked or applied; the person keeps one in `ConflictCopiesDialog` (Waiting on you, kind `copies`) | the other copy is in `.trash/` |
 
 Applying: the person's **Do it** on the card (`resolve_review_item`, the ticked

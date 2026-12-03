@@ -67,7 +67,7 @@ fn guard_test_paths(app: &Path, state_dir: &Path) {
 /// Can this account create and remove a file in `dir`? (`access(2)` is
 /// not enough: ACLs and the read-only system volume answer differently.)
 pub(crate) fn writable(dir: &Path, pid: i32) -> Result<(), String> {
-    let probe = dir.join(format!(".Hollow.update-write-probe-{pid}"));
+    let probe = dir.join(format!(".Burrow.update-write-probe-{pid}"));
     match std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -82,7 +82,7 @@ pub(crate) fn writable(dir: &Path, pid: i32) -> Result<(), String> {
             Ok(())
         }
         Err(e) => Err(format!(
-            "Hollow can't update itself here: this account can't write to {} ({e}). Updating needs an account that can (an administrator account, the macOS default). Nothing was changed.",
+            "Burrow can't update itself here: this account can't write to {} ({e}). Updating needs an account that can (an administrator account, the macOS default). Nothing was changed.",
             dir.display()
         )),
     }
@@ -119,7 +119,7 @@ pub(crate) fn recover_all(
     journal::prune_set_aside(state_dir, 5);
     if let Some((path, _)) = set_aside.iter().find(|(_, moving)| *moving) {
         return Err(format!(
-            "the install journal {} could not be read and was in the middle of moving apps, so nothing will be installed or put back until a person checks. Check that {} opens and is the version you want; if not, swap it with {} by hand (or run `node scripts/install-macos-app.mjs --rollback` from a Hollow checkout), since --go-back is blocked too. Then delete that journal file.",
+            "the install journal {} could not be read and was in the middle of moving apps, so nothing will be installed or put back until a person checks. Check that {} opens and is the version you want; if not, swap it with {} by hand (or run `node scripts/install-macos-app.mjs --rollback` from a Burrow checkout), since --go-back is blocked too. Then delete that journal file.",
             path.display(),
             layout.installed.display(),
             layout.previous.display()
@@ -138,7 +138,7 @@ pub(crate) fn recover_all(
             .count();
         if how == swap::Recovered::Undone && swap::last_attempt_failed(&j.record) {
             let reason = format!(
-                "Hollow {} did not start ({failed_starts} failed tries); the installer stopped before going back, and the next run finished it",
+                "Burrow {} did not start ({failed_starts} failed tries); the installer stopped before going back, and the next run finished it",
                 j.record.to_version.as_deref().unwrap_or("?")
             );
             write_failure(state_dir, &j, deps, &reason, true);
@@ -471,7 +471,7 @@ pub(crate) fn install(args: &InstallArgs, deps: &Deps) -> Outcome {
         Ok(list) if list.is_empty() => {}
         Ok(list) => {
             let m = format!(
-                "Hollow was opened during the install (pid {}), so nothing was swapped",
+                "Burrow was opened during the install (pid {}), so nothing was swapped",
                 list[0].pid
             );
             return fail_unmoved(&mut journal, &layout, deps, Exit::AppRunning, m);
@@ -526,7 +526,7 @@ pub(crate) fn install(args: &InstallArgs, deps: &Deps) -> Outcome {
         return with_journal(
             Outcome::new(
                 Exit::Ok,
-                format!("installed Hollow {} (not reopened)", info.version),
+                format!("installed Burrow {} (not reopened)", info.version),
             ),
             &journal,
         );
@@ -569,7 +569,7 @@ pub(crate) fn install(args: &InstallArgs, deps: &Deps) -> Outcome {
             return with_journal(
                 Outcome::new(
                     Exit::Ok,
-                    format!("installed Hollow {} (was {from}); it started", info.version),
+                    format!("installed Burrow {} (was {from}); it started", info.version),
                 ),
                 &journal,
             );
@@ -630,7 +630,7 @@ fn go_back_after_failed_starts(
     version: &str,
 ) -> Outcome {
     let reason = format!(
-        "Hollow {version} did not start in {ATTEMPTS} tries ({})",
+        "Burrow {version} did not start in {ATTEMPTS} tries ({})",
         journal
             .record
             .attempts
@@ -705,7 +705,7 @@ pub(super) fn undo_go_back(
     }
 }
 
-/// `<state>/last-install-failure.json`, for Hollow to read at its next start
+/// `<state>/last-install-failure.json`, for Burrow to read at its next start
 /// (U5/U6 read it; schema in build-and-ship.md).
 pub(crate) fn write_failure(
     state_dir: &Path,
@@ -756,7 +756,7 @@ pub(crate) fn go_back(args: &GoBackArgs, deps: &Deps) -> Outcome {
     reopen_after_failure(args, &layout, deps, outcome)
 }
 
-/// Hollow quit for the go back, so a go back that changed nothing (it
+/// Burrow quit for the go back, so a go back that changed nothing (it
 /// failed before any move, or every move was undone) opens the installed
 /// app again, which is still the version it was (with `--relaunch`). Not
 /// after `needsHand`: what is where then needs a person.
@@ -774,21 +774,21 @@ fn reopen_after_failure(
         return outcome;
     }
     match deps.launcher.launch(&layout.installed) {
-        Ok(()) => outcome.message.push_str("; Hollow was opened again"),
+        Ok(()) => outcome.message.push_str("; Burrow was opened again"),
         Err(e) => outcome
             .message
-            .push_str(&format!("; opening Hollow again failed: {e}")),
+            .push_str(&format!("; opening Burrow again failed: {e}")),
     }
     outcome
 }
 
-/// The go back once the lock is held and Hollow has quit.
+/// The go back once the lock is held and Burrow has quit.
 fn go_back_locked(args: &GoBackArgs, layout: &Layout, deps: &Deps) -> Outcome {
     if !layout.previous.exists() {
         return Outcome::new(
             Exit::NothingToGoBack,
             format!(
-                "there is no previous Hollow to go back to ({})",
+                "there is no previous Burrow to go back to ({})",
                 layout.previous.display()
             ),
         );
@@ -912,7 +912,7 @@ fn go_back_locked(args: &GoBackArgs, layout: &Layout, deps: &Deps) -> Outcome {
         return with_journal(
             Outcome::new(
                 Exit::Ok,
-                format!("went back to Hollow {back_to} (not reopened)"),
+                format!("went back to Burrow {back_to} (not reopened)"),
             ),
             &journal,
         );
@@ -937,7 +937,7 @@ fn go_back_locked(args: &GoBackArgs, layout: &Layout, deps: &Deps) -> Outcome {
         with_journal(
             Outcome::new(
                 Exit::Ok,
-                format!("went back to Hollow {back_to}; it started"),
+                format!("went back to Burrow {back_to}; it started"),
             ),
             &journal,
         )
@@ -952,7 +952,7 @@ fn go_back_locked(args: &GoBackArgs, layout: &Layout, deps: &Deps) -> Outcome {
         with_journal(
             Outcome::new(
                 Exit::StartFailed,
-                format!("went back to Hollow {back_to}, but it did not start: {detail}"),
+                format!("went back to Burrow {back_to}, but it did not start: {detail}"),
             ),
             &journal,
         )

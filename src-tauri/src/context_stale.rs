@@ -29,7 +29,7 @@
 //! in-process set skips even the queue read after the first offer. The
 //! offer runs on its own thread, never on a turn's path, and at most
 //! [`OPEN_CAP`] cards wait at once (the rest are offered as those close).
-//! Rechecked (accept) and Dismiss (reject) only close the card: Hollow never
+//! Rechecked (accept) and Dismiss (reject) only close the card: Burrow never
 //! edits the memory file; the person updates its date.
 
 use crate::context_layers::{date_of, last_checked, MEMORY_STALE_DAYS};
@@ -142,7 +142,7 @@ pub(crate) fn recheck_item(root: &Path, file: &StaleFile) -> NewReviewItem {
         payload: serde_json::json!({
             "title": format!("Recheck {}", file.rel),
             "body": format!(
-                "{} {what}, so recall labels it stale and ranks it last. Recheck it in {}: if it still holds, {fix}. Rechecked closes this card; Hollow doesn't edit the file.",
+                "{} {what}, so recall labels it stale and ranks it last. Recheck it in {}: if it still holds, {fix}. Rechecked closes this card; Burrow doesn't edit the file.",
                 file.rel,
                 full.display()
             ),
@@ -252,7 +252,7 @@ pub(crate) fn offer_in_background(vault: &Path, root: &Path, stale: Vec<StaleFil
     }
     let (vault, root): (PathBuf, PathBuf) = (vault.to_path_buf(), root.to_path_buf());
     let spawned = std::thread::Builder::new()
-        .name("hollow-stale-recheck".into())
+        .name("burrow-stale-recheck".into())
         .spawn(move || {
             let settled: HashSet<String> =
                 offer_rechecks(&vault, &root, &fresh).into_iter().collect();

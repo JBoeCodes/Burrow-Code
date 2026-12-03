@@ -118,7 +118,7 @@ export function demoPeers(): MockPeers {
             turn(1, 'user', 'How full is the runner disk?'),
             turn(2, 'assistant', 'The runner workspaces hold **144 GB**. See [the plan](https://example.com/plan) for what can go.'),
             turn(3, 'user', 'Show it as a canvas.'),
-            turn(4, 'assistant', 'Here it is:\n\n```hollow-canvas\n<hc-canvas id="disk" title="Runner disk"><p>144 GB</p></hc-canvas>\n```\n\nThe biggest folder is the cargo target.'),
+            turn(4, 'assistant', 'Here it is:\n\n```burrow-canvas\n<hc-canvas id="disk" title="Runner disk"><p>144 GB</p></hc-canvas>\n```\n\nThe biggest folder is the cargo target.'),
           ],
           live: null,
         },
@@ -153,8 +153,8 @@ function machineOf(s: MockPeers, id: unknown): PeerMachine {
 function reach(m: PeerMachine): void {
   if (m.state === 'online') return;
   if (m.state === 'pairing-needed') throw failure('pairing-needed', `${m.name} no longer knows this Mac. Pair again in Settings.`, 'pairing-needed');
-  if (m.state === 'update-needed') throw failure('update-needed', `${m.name} runs another version of the link. Update Hollow there.`, 'update-needed');
-  throw failure('offline', m.message ?? `Hollow couldn’t reach ${m.name}.`, m.state);
+  if (m.state === 'update-needed') throw failure('update-needed', `${m.name} runs another version of the link. Update Burrow there.`, 'update-needed');
+  throw failure('offline', m.message ?? `Burrow couldn’t reach ${m.name}.`, m.state);
 }
 
 function chatOf(s: MockPeers, m: PeerMachine, key: unknown): MockPeerChat {

@@ -1,10 +1,10 @@
-//! Hollow's helper processes stay out of the Dock (PER-34, 2026-11-16).
+//! Burrow's helper processes stay out of the Dock (PER-34, 2026-11-16).
 //!
 //! Every hidden subcommand (`vault-mcp`, `app-mcp`, `reaper`, `serve` and the
 //! rest of [`crate::launch::COMMANDS`]) runs from the app's own binary inside
-//! `Hollow.app`, whose `Info.plist` has no `LSUIElement`: the GUI needs a Dock
+//! `Burrow.app`, whose `Info.plist` has no `LSUIElement`: the GUI needs a Dock
 //! icon. So a helper that touches AppKit checks in with Launch Services as a
-//! **Foreground** app, and the Dock shows a second Hollow until it exits.
+//! **Foreground** app, and the Dock shows a second Burrow until it exits.
 //!
 //! What touched AppKit on 2026-11-15 (10:11 PM): a Codex chat's
 //! `search_vault` call, which reads connected-project and source PDFs
@@ -152,10 +152,10 @@ mod tests {
     fn main_enters_background_only_before_any_subcommand_runs() {
         let main = include_str!("main.rs");
         let enter = main
-            .find("hollow_lib::enter_background_only(")
-            .expect("main.rs calls hollow_lib::enter_background_only");
+            .find("burrow_lib::enter_background_only(")
+            .expect("main.rs calls burrow_lib::enter_background_only");
         let first_arm = main
-            .find("=> return hollow_lib::")
+            .find("=> return burrow_lib::")
             .expect("main.rs dispatches");
         assert!(
             enter < first_arm,
@@ -164,7 +164,7 @@ mod tests {
         assert!(
             crate::source_pins::contains(
                 main,
-                "hollow_lib::enter_background_only(command.as_deref());"
+                "burrow_lib::enter_background_only(command.as_deref());"
             ),
             "main.rs passes the first argument"
         );

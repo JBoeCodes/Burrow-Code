@@ -429,15 +429,15 @@ fn app_data() -> Result<std::path::PathBuf, ApiError> {
     crate::agent_settings::app_data_dir().map_err(ApiError::internal)
 }
 
-/// `text` without a leading `<hollow-chat-intent>` block, the hidden answer
+/// `text` without a leading `<burrow-chat-intent>` block, the hidden answer
 /// blocks and the `Answered canvas "<id>":` header, trimmed and cut at
 /// [`ANSWERED_MAX`] characters: the lines the person sees they sent
 /// (`answeredCanvases` in `src/canvas/askAnswer.ts`).
 pub(crate) fn sent_lines(text: &str) -> String {
     let mut text = text;
-    if let Some(rest) = text.strip_prefix("<hollow-chat-intent>") {
-        if let Some(end) = rest.find("</hollow-chat-intent>") {
-            text = rest[end + "</hollow-chat-intent>".len()..].trim_start();
+    if let Some(rest) = text.strip_prefix("<burrow-chat-intent>") {
+        if let Some(end) = rest.find("</burrow-chat-intent>") {
+            text = rest[end + "</burrow-chat-intent>".len()..].trim_start();
         }
     }
     let visible = crate::next_step::split(text, &[CANVAS_ANSWER_LANG]).0;
@@ -536,7 +536,7 @@ fn check_canvas_id(id: &str) -> Result<(), ApiError> {
 }
 
 fn canvas_missing() -> ApiError {
-    ApiError::not_found("That canvas isn't saved in Hollow.")
+    ApiError::not_found("That canvas isn't saved in Burrow.")
 }
 
 /// One saved canvas's revision `revision` (else its current one) as the
@@ -702,7 +702,7 @@ fn check_workspace_id(id: &str) -> Result<(), ApiError> {
     if ok {
         Ok(())
     } else {
-        Err(ApiError::not_found("That workspace isn't in Hollow."))
+        Err(ApiError::not_found("That workspace isn't in Burrow."))
     }
 }
 
@@ -711,7 +711,7 @@ fn workspace_scope(vault: &Path, id: &str) -> Result<(), ApiError> {
     check_workspace_id(id)?;
     crate::workspaces::summary(vault, id)
         .map(|_| ())
-        .map_err(|_| ApiError::not_found("That workspace isn't in Hollow."))
+        .map_err(|_| ApiError::not_found("That workspace isn't in Burrow."))
 }
 
 /// `GET /v1/workspaces/{id}/canvases`.
@@ -777,7 +777,7 @@ pub(crate) async fn workspace_read(
 
 /// `canvasAnswerText` (`src/canvas/askAnswer.ts`): the header, one line per
 /// summary line (`answerLine` is `push_line`), then the answers as one line
-/// of JSON in a hidden block. `answers`' keys come out in Hollow's JSON
+/// of JSON in a hidden block. `answers`' keys come out in Burrow's JSON
 /// order (sorted).
 pub(crate) fn answer_text(id: &str, revision: u64, answers: &Value, summary: &str) -> String {
     let mut text = format!("Answered canvas \"{id}\":");

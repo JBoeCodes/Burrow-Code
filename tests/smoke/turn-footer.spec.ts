@@ -74,7 +74,7 @@ async function openChat(page: Page) {
   await showChat(page);
 }
 
-async function openConversation(page: Page, _source: 'hollow', title: string) {
+async function openConversation(page: Page, _source: 'burrow', title: string) {
   const search = page.getByRole('textbox', { name: 'Search conversations' });
   if (!await search.isVisible()) {
     await page.getByRole('button', { name: 'Show conversations', exact: true }).click();
@@ -377,7 +377,7 @@ test('a Result deleted since its reply says so, with its history as the way on',
   const chip = page.getByRole('list', { name: 'Changed files' }).getByRole('listitem').filter({ hasText: 'q3-regional-review.md' }).getByRole('button');
   await expect(chip).toHaveCount(1);
   await chip.click();
-  const gone = page.locator('.snackbar').filter({ hasText: "Hollow couldn't find q3-regional-review.md" });
+  const gone = page.locator('.snackbar').filter({ hasText: "Burrow couldn't find q3-regional-review.md" });
   await expect(gone).toBeVisible();
   await expect(page.getByRole('complementary', { name: 'Preview' })).toHaveCount(0);
   await gone.getByRole('button', { name: 'Show its history', exact: true }).click();

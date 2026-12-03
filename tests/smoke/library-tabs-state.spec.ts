@@ -96,12 +96,12 @@ test('Show file history opens from every tab, in Notes, and its label flips to H
   for (const name of ['Notes', 'Results', 'Recordings', 'Connected projects']) {
     if (name === 'Connected projects') await tab(page, name).click();
     else await openLibraryView(page, name as 'Notes' | 'Results' | 'Recordings');
-    const remembered = await page.evaluate(() => localStorage.getItem('hollow.library.mode'));
+    const remembered = await page.evaluate(() => localStorage.getItem('burrow.library.mode'));
     await page.getByRole('button', { name: 'Library actions' }).click();
     await page.getByRole('menuitem', { name: 'Show file history' }).click();
     await expect(backToAll(page)).toBeVisible();
     await expect(page.locator('.library-reader .history-recovery')).toBeVisible();
-    expect(await page.evaluate(() => localStorage.getItem('hollow.library.mode'))).toBe(remembered);
+    expect(await page.evaluate(() => localStorage.getItem('burrow.library.mode'))).toBe(remembered);
     await page.getByRole('button', { name: 'Library actions' }).click();
     await page.getByRole('menuitem', { name: 'Hide file history' }).click();
     await expect(page.locator('.history-recovery')).toHaveCount(0);
@@ -116,13 +116,13 @@ test('Skills and History are Library tabs with the skills catalog and the vaultâ
   await tab(page, 'Skills').click();
   await expect(page.getByRole('searchbox', { name: 'Find a skill' })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Skills' }).getByText('release-notes').first()).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('hollow.library.mode'))).toBe('skills');
+  expect(await page.evaluate(() => localStorage.getItem('burrow.library.mode'))).toBe('skills');
   await tab(page, 'History').click();
   const runs = page.getByRole('listbox', { name: 'Automated-write runs' });
   await expect(runs.locator('.history-run-row')).toHaveCount(2);
   // The whole vault's runs, not one note's file history.
   await expect(page.locator('.library-reader')).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem('hollow.library.mode'))).toBe('history');
+  expect(await page.evaluate(() => localStorage.getItem('burrow.library.mode'))).toBe('history');
   // The palette opens either tab from another page.
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Tasks', exact: true }).click();
   await page.keyboard.press('Meta+k');
@@ -157,7 +157,7 @@ test('New note focuses its field and belongs to Notes; the folder sits under the
 // Overnight 11-12 L4: Notes, Results and Recordings left the strip. Each opens
 // from All, keeps All selected, shows Back to All, and remembers All.
 test('Notes, Results and Recordings open from All and come back to it', async ({ page }) => {
-  await library(page, () => localStorage.setItem('hollow.library.mode', 'results'));
+  await library(page, () => localStorage.setItem('burrow.library.mode', 'results'));
   // A Results remembered before L4 opens All.
   await expect(tab(page, 'All')).toHaveAttribute('aria-pressed', 'true');
   for (const name of ['Notes', 'Results', 'Recordings']) await expect(tab(page, name)).toHaveCount(0);
@@ -170,7 +170,7 @@ test('Notes, Results and Recordings open from All and come back to it', async ({
   await all.getByRole('button', { name: 'Browse folders', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Library folder' })).toBeVisible();
   await expect(tab(page, 'All')).toHaveAttribute('aria-pressed', 'true');
-  expect(await page.evaluate(() => localStorage.getItem('hollow.library.mode'))).toBe('all');
+  expect(await page.evaluate(() => localStorage.getItem('burrow.library.mode'))).toBe('all');
   await backToAll(page).click();
   await expect(all).toBeVisible();
 

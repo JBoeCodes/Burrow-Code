@@ -3,7 +3,7 @@ import { effectLabel, findingsOf, rulesInOrder, statusTag, tableSummary, version
 import type { PortabilityAgentRow, PortabilityRule } from './types';
 
 const rule = (over: Partial<PortabilityRule>): PortabilityRule => ({
-  id: 'r', channel: 'hollow', effect: 'degraded', what: 'w', sentence: 's', verifiedOn: null, unverifiedReason: null, status: 'hollow', ...over,
+  id: 'r', channel: 'burrow', effect: 'degraded', what: 'w', sentence: 's', verifiedOn: null, unverifiedReason: null, status: 'burrow', ...over,
 });
 const row = (over: Partial<PortabilityAgentRow>): PortabilityAgentRow => ({
   agent: 'grok', label: 'Grok', installed: '1.0.79', rules: [], summary: null, findings: [], stale: false, ...over,
@@ -20,7 +20,7 @@ describe('skill portability words', () => {
   it('says "not verified on this version" when the recorded version differs', () => {
     expect(statusTag('notVerifiedOnThisVersion', '1.0.46')).toBe('Checked on 1.0.46: not verified on this version');
     expect(statusTag('verified', '1.0.46')).toBe('Checked on 1.0.46');
-    expect(statusTag('hollow', null)).toBe('Hollow’s own rule');
+    expect(statusTag('burrow', null)).toBe('Burrow’s own rule');
     expect(statusTag('unverified', null)).toBe('Not verified');
     expect(statusTag('installedUnknown', '1.0.46')).toContain('could not be confirmed on this machine');
   });
@@ -33,14 +33,14 @@ describe('skill portability words', () => {
     expect(versionLine(row({ rules: [rule({})] }))).toBe('Installed 1.0.79. No rule is tied to a CLI version.');
   });
 
-  it('keeps each channel apart and Hollow’s rules first', () => {
+  it('keeps each channel apart and Burrow’s rules first', () => {
     const rules = [rule({ id: 'n', channel: 'native' }), rule({ id: 'h' })];
     expect(rulesInOrder({ rules }).map(r => r.id)).toEqual(['h', 'n']);
     const findings = [
       { rule: 'n', channel: 'native' as const, effect: 'unknown' as const, sentence: '', verifiedOn: null, status: 'unverified' as const },
-      { rule: 'h', channel: 'hollow' as const, effect: 'degraded' as const, sentence: '', verifiedOn: null, status: 'hollow' as const },
+      { rule: 'h', channel: 'burrow' as const, effect: 'degraded' as const, sentence: '', verifiedOn: null, status: 'burrow' as const },
     ];
-    expect(findingsOf({ findings }, 'hollow').map(f => f.rule)).toEqual(['h']);
+    expect(findingsOf({ findings }, 'burrow').map(f => f.rule)).toEqual(['h']);
     expect(findingsOf({ findings }, 'native').map(f => f.rule)).toEqual(['n']);
   });
 

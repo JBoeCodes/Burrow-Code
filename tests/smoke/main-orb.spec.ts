@@ -19,9 +19,9 @@ for (const theme of ['light', 'dark', 'glass']) test(`COO SVG states in ${theme}
   await expect(host.locator('[data-state="failed"] .main-orb-error')).toHaveCount(3);
   expect((await new AxeBuilder({ page }).include('.main-orb-study').withTags(['wcag2a', 'wcag2aa']).analyze()).violations).toEqual([]);
   // Capture a complete study, including the native small sizes.
-  if (process.env.HOLLOW_LANE_SHOTS) {
+  if (process.env.BURROW_LANE_SHOTS) {
     await host.evaluate(el => { (el as HTMLElement).style.position = 'absolute'; (el as HTMLElement).style.height = 'max-content'; });
-    await host.screenshot({ path: join(process.env.HOLLOW_LANE_SHOTS, `v3-${theme}-${info.project.name}.png`) });
+    await host.screenshot({ path: join(process.env.BURROW_LANE_SHOTS, `v3-${theme}-${info.project.name}.png`) });
   }
 });
 test('orb animations pause offscreen and when hidden, both motion gates settle, unmount releases', async ({ page }) => {

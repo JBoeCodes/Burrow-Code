@@ -19,7 +19,7 @@ use std::sync::Mutex;
 /// goes through `run_guard::write_host_state`.
 pub(crate) const FILE_NAME: &str = ".review-queue.json";
 const V1_BACKUP_FILE_NAME: &str = ".review-queue.v1.json";
-/// A `rejected` item whose error starts with this was retired by Hollow
+/// A `rejected` item whose error starts with this was retired by Burrow
 /// because its subject changed again — not rejected by the user. Such an item
 /// is reopened (not sticky) when the same fingerprint recurs.
 pub const SUPERSEDED_PREFIX: &str = "Superseded:";
@@ -108,7 +108,7 @@ fn default_source() -> String {
 }
 
 const MESSAGING_RETIRED: &str =
-    "Messaging proposals are retired; Hollow supports local task and Calendar review only.";
+    "Messaging proposals are retired; Burrow supports local task and Calendar review only.";
 
 /// Legacy messaging records remain on disk as recovery evidence, but never
 /// enter the live review surface or any approval transition. Classify by all
@@ -289,7 +289,7 @@ fn write_unlocked(
     }
     let body = serde_json::to_vec_pretty(file).map_err(|e| format!("encode review queue: {e}"))?;
     // A host write: attributed so an in-flight automated run is not flagged
-    // for Hollow's own queue updates (and a direct agent edit still is).
+    // for Burrow's own queue updates (and a direct agent edit still is).
     crate::run_guard::write_host_state(vault, FILE_NAME, &body)
         .map_err(|e| format!("write review queue: {e}"))
 }
@@ -349,7 +349,7 @@ fn normalize_new(input: NewReviewItem) -> Result<NewReviewItem, String> {
             | "workflow_permissions"
             | "workflow_failure_streak"
             | "budget_pause"
-            // Paperclip PR 12: hollow_tasks propose_tasks (source chat or
+            // Paperclip PR 12: burrow_tasks propose_tasks (source chat or
             // workflow), accepted through `task_broker::accept_agent_task`.
             | "agent_task"
             // Master plan #19: the gardener's one live card, applied through
@@ -522,7 +522,7 @@ fn retire(item: &mut ReviewItem, reason: &str, now: &str) {
 }
 
 /// A supersede reason must start with [`SUPERSEDED_PREFIX`]: that prefix is
-/// what tells Hollow's retirement apart from the user's own rejection.
+/// what tells Burrow's retirement apart from the user's own rejection.
 fn require_supersede_reason(reason: &str) -> Result<(), String> {
     if reason.starts_with(SUPERSEDED_PREFIX) {
         Ok(())
@@ -851,7 +851,7 @@ pub fn supersede(vault: &Path, id: &str, reason: &str) -> Result<Option<ReviewIt
 }
 
 /// What a card shows when the item it was read from changed before the
-/// person's decision reached Hollow (ME1): nothing is written.
+/// person's decision reached Burrow (ME1): nothing is written.
 pub const CHANGED_SINCE_READ: &str =
     "This changed since you opened it (another window or a capture changed it). Nothing was saved; review it again.";
 
@@ -978,7 +978,7 @@ pub fn reject_with(vault: &Path, id: &str, payload: Option<Value>) -> Result<Rev
 /// status and payload as the caller read them), so a second Undo, or one
 /// racing another change, fails instead of reopening twice. Only an
 /// accepted item or the user's own rejection reopens; a superseded one is
-/// Hollow's retirement, not a decision to take back.
+/// Burrow's retirement, not a decision to take back.
 pub fn reopen(vault: &Path, expected: &ReviewItem, payload: Value) -> Result<ReviewItem, String> {
     let id = expected.id.as_str();
     with_file(vault, |file| {

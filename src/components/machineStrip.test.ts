@@ -76,7 +76,7 @@ describe('the machine strip', () => {
     expect(popoverInfo(mini('offline', { message: "ssh: Could not resolve hostname runner-host" }), NOW, null))
       .toMatchObject({ status: 'Mac mini is offline, last seen 4 min ago.', detail: 'ssh: Could not resolve hostname runner-host', retry: true, stale: true });
     expect(popoverInfo(mini('online'), NOW, null)).toMatchObject({ status: 'Online, last seen 4 min ago', stale: false, retry: false });
-    expect(popoverInfo(mini('update-needed'), NOW, null).status).toBe('Needs an update. Mac mini runs Hollow 0.5.17 (abc1234).');
+    expect(popoverInfo(mini('update-needed'), NOW, null).status).toBe('Needs an update. Mac mini runs Burrow 0.5.17 (abc1234).');
   });
 });
 
@@ -151,7 +151,7 @@ describe('M2 leftovers', () => {
   });
 
   it('lists a Mac\'s chats in Library by project and search, newest first', () => {
-    const inProject = { ...row('p', 'idle', ago(5)), workspace: { id: 'w-1', title: 'Hollow', kind: 'project' }, preview: 'Gate is green' } as PeerSessionRow;
+    const inProject = { ...row('p', 'idle', ago(5)), workspace: { id: 'w-1', title: 'Burrow', kind: 'project' }, preview: 'Gate is green' } as PeerSessionRow;
     const rows = [row('a', 'idle', ago(9)), inProject, row('b', 'running', ago(1))];
     expect(libraryRows(held('online', rows), NOW, { workspaceId: null, query: '' }).rows.map(r => r.key)).toEqual(['b', 'p', 'a']);
     expect(libraryRows(held('online', rows), NOW, { workspaceId: 'w-1', query: '' }).rows.map(r => r.key)).toEqual(['p']);

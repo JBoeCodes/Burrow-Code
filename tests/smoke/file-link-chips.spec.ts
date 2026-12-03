@@ -149,6 +149,6 @@ test('an absolute path that is gone says so and never opens another file of its 
   await missing(page, ['gone.md']);
   await findFiles(page, { 'outputs/gone.md': ['/mock/vault/workspaces/b/outputs/gone.md'] });
   await chips(page).first().click();
-  await expect(page.locator('.snackbar').filter({ hasText: "Hollow couldn't find gone.md" })).toBeVisible();
+  await expect(page.locator('.snackbar').filter({ hasText: "Burrow couldn't find gone.md" })).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { __findCalls?: unknown[] }).__findCalls?.length ?? 0)).toBe(0);
 });

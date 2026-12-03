@@ -19,7 +19,7 @@ describe('the editor follows its workspace', () => {
   it('names the workspace in the prompt placeholder', () => {
     expect(promptPlaceholder('Weekly ops')).toContain('It runs in Weekly ops');
     expect(promptPlaceholder('Weekly ops')).not.toContain('The vault is the working directory');
-    expect(promptPlaceholder(null)).toContain('It runs in the Hollow folder');
+    expect(promptPlaceholder(null)).toContain('It runs in the Burrow folder');
     expect(promptPlaceholder(undefined, '/Users/me/code')).toContain('It runs in its working folder');
   });
 });

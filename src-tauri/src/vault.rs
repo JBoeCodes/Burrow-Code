@@ -35,7 +35,7 @@ static INDEX: Lazy<Mutex<Option<LinkIndex>>> = Lazy::new(|| Mutex::new(None));
 /// Short-TTL cache of the full vault walk, keyed by vault root. One
 /// `vault-changed` burst makes the frontend refetch the tree, the semantic
 /// index, the link index, and often a folder resource back-to-back, and each
-/// used to pay its own full directory walk. The watcher and Hollow's own
+/// used to pay its own full directory walk. The watcher and Burrow's own
 /// write/delete/move paths invalidate eagerly; the TTL bounds staleness for
 /// any write path that doesn't. Disabled under `cfg(test)` so multi-step unit
 /// tests always see fresh walks.
@@ -44,7 +44,7 @@ static WALK_CACHE: Lazy<Mutex<Option<(PathBuf, Instant, Vec<Note>)>>> =
 const WALK_CACHE_TTL: Duration = Duration::from_secs(2);
 
 /// Bumped by every [`invalidate_walk_cache`] (the watcher's changes and
-/// Hollow's own writes): a longer-lived cache derived from the walk (the
+/// Burrow's own writes): a longer-lived cache derived from the walk (the
 /// bell's conflict-copy scan, overnight A14) stays valid while it is unchanged.
 static WALK_GENERATION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
@@ -74,7 +74,7 @@ static ATOMIC_WRITE_SEQ: AtomicUsize = AtomicUsize::new(0);
 ///
 /// **Data safety (Tier 0.1):** a raw `fs::write` truncates the target and then
 /// streams the new bytes, so a crash / power-loss / disk-full mid-write — or a
-/// concurrent reader (Obsidian, the vault watcher, another Hollow read) — can
+/// concurrent reader (Obsidian, the vault watcher, another Burrow read) — can
 /// observe an empty or half-written note. Writing to a uniquely-named temp file
 /// in the SAME directory and then renaming it into place is atomic on a single
 /// filesystem (macOS/Linux), so a reader always sees either the whole old file
@@ -101,7 +101,7 @@ static ATOMIC_WRITE_SEQ: AtomicUsize = AtomicUsize::new(0);
 /// ignore it (a transient temp file never triggers a refetch or shows in the
 /// tree), and it is created exclusively, so a link planted at that name is
 /// never followed. The parent directory is created if missing. Port of
-/// hollow-mac's `writeNote(atomically: true)`.
+/// burrow-mac's `writeNote(atomically: true)`.
 pub fn atomic_write(path: &Path, content: &[u8]) -> Result<(), String> {
     atomic_write_with(path, content, false, Durability::Full)
 }
@@ -147,8 +147,8 @@ impl Drop for InstalledLog {
 /// they were given, sorted and once each, each with the hash of what its
 /// latest write left there ([`WriteLog`]). Every thread the operation uses
 /// logs into it: this one, and each worker it starts through
-/// [`spawn_blocking_logged`] (the commands Hollow's app tools call do their
-/// work there). History credits a scoped run with what a Hollow app or task
+/// [`spawn_blocking_logged`] (the commands Burrow's app tools call do their
+/// work there). History credits a scoped run with what a Burrow app or task
 /// write on its behalf wrote in its folder from this, so a peer's own write
 /// landing at the same moment isn't counted. Nests: an outer log also gets
 /// the inner one's files.
@@ -349,7 +349,7 @@ enum Installed {
     Renamed,
     /// Swapped with the target (`renamex_np` `RENAME_SWAP`): the displaced
     /// file now lives at this sibling temp path, for the caller to read and
-    /// remove; the handle is Hollow's own new file (open for reading, so it
+    /// remove; the handle is Burrow's own new file (open for reading, so it
     /// can be recognised whatever mode it inherited).
     Swapped(PathBuf, fs::File),
     /// A swap found no file at the target (it was removed meanwhile);
@@ -503,7 +503,7 @@ fn install_temp(
         }
         Ok(_) => {}
     }
-    // Logged only when the write is known to be Hollow's: always after a
+    // Logged only when the write is known to be Burrow's: always after a
     // rename; after a swap only once the displaced file is verified
     // ([`replace_verified`]), since a swap may hand the file back.
     if matches!(result, Ok(Installed::Renamed)) {
@@ -842,7 +842,7 @@ pub fn revision(bytes: &[u8]) -> String {
 
 /// Blind overwrite (or create) of a note: the last writer wins. It still
 /// runs under the vault mutate lock ([`lock_mutate`]), so it can never land
-/// between another Hollow mutator's read and its write (review finding A·D7:
+/// between another Burrow mutator's read and its write (review finding A·D7:
 /// the agent's `vault_write_note` used to bypass the lock). A caller that
 /// knows what it read should use [`write_note_expecting`] instead. A caller
 /// that already holds the lock uses [`write_note_locked`].
@@ -864,7 +864,7 @@ pub fn write_note_locked(
     }
 }
 
-/// Stat a file Hollow just wrote, refresh every derived index for it and
+/// Stat a file Burrow just wrote, refresh every derived index for it and
 /// describe it.
 fn note_written(
     vault: &Path,
@@ -926,7 +926,7 @@ fn publish_new(
         .unwrap_or_default()
         .as_nanos();
     let tmp = parent.join(format!(
-        ".hollow-create-{}-{nanos}-{seq}.tmp",
+        ".burrow-create-{}-{nanos}-{seq}.tmp",
         std::process::id()
     ));
     let result = (|| {
@@ -1002,7 +1002,7 @@ pub fn obsidian_uri(vault: &Path, rel: Option<&str>, daily: bool) -> Result<Stri
 /// Serializes this process's vault writers of existing notes (the blind
 /// write, the CAS writes, the generic `mutate_note`, `move_note` and the
 /// task/commitment/workflow/workspace mutators built on them) so a read →
-/// compare/transform → write happens with no other Hollow writer landing in
+/// compare/transform → write happens with no other Burrow writer landing in
 /// between (data safety Tier 0.3, merged plan slice 4 A·D7). Take it only
 /// through [`lock_mutate`], which adds the cross-process half. Never call a
 /// helper that re-locks while holding it (the std `Mutex` is not reentrant):
@@ -1011,8 +1011,8 @@ pub fn obsidian_uri(vault: &Path, rel: Option<&str>, daily: bool) -> Result<Stri
 static MUTATE_LOCK: Lazy<Mutex<()>> = Lazy::new(|| Mutex::new(()));
 
 /// How long [`lock_mutate`] waits for another process (the headless
-/// `hollow notion-sync` CLI, an MCP subprocess) to let go of the mutate
-/// flock. Past it Hollow logs and carries on under the in-process lock
+/// `burrow notion-sync` CLI, an MCP subprocess) to let go of the mutate
+/// flock. Past it Burrow logs and carries on under the in-process lock
 /// alone, so a hung process can neither freeze the UI nor deadlock.
 pub(crate) const MUTATE_PROCESS_WAIT: Duration = Duration::from_secs(2);
 
@@ -1027,8 +1027,8 @@ pub struct MutateGuard {
 }
 
 /// Take the vault mutate lock: [`MUTATE_LOCK`] for this process, then an
-/// exclusive flock on `{data dir}/Hollow/Leases/vault-mutate.lock` for every
-/// other Hollow process on this Mac (the notion-sync CLI runs in its own).
+/// exclusive flock on `{data dir}/Burrow/Leases/vault-mutate.lock` for every
+/// other Burrow process on this Mac (the notion-sync CLI runs in its own).
 /// A poisoned mutex is recovered (the guarded value is `()`). The flock is
 /// best-effort: if it can't be opened, or another process holds it past
 /// [`MUTATE_PROCESS_WAIT`], the guard holds the in-process lock only.
@@ -1042,7 +1042,7 @@ pub fn lock_mutate() -> MutateGuard {
 
 /// The cross-process mutate flock's file. Beside the lease locks, outside
 /// the vault; under `cfg(test)` a per-process temp dir, so a test never
-/// contends with an installed Hollow.
+/// contends with an installed Burrow.
 pub(crate) fn mutate_lock_path() -> PathBuf {
     crate::lease_lock::leases_dir().join("vault-mutate.lock")
 }
@@ -1106,7 +1106,7 @@ pub enum CasOutcome {
 
 /// What a writer expects to find at the path before it writes: the one
 /// writer contract (merged plan slice 4, review finding A·D7). The check and
-/// the write run together under the mutate lock, so no participating Hollow
+/// the write run together under the mutate lock, so no participating Burrow
 /// writer can land between them. A missing file reads as `""` for
 /// [`Expected::Content`] and [`Expected::Revision`].
 #[derive(Clone, Copy, Debug)]
@@ -1125,7 +1125,7 @@ pub enum Expected<'a> {
 
 /// Write `content` to `rel` only if the file is still what `expected` says;
 /// otherwise write nothing and return [`CasOutcome::Conflict`] with the
-/// on-disk note. Takes the mutate lock. A writer outside Hollow's lock that
+/// on-disk note. Takes the mutate lock. A writer outside Burrow's lock that
 /// lands between the check and the replace is caught on macOS (an atomic
 /// swap whose displaced bytes are compared, [`replace_verified`]) and
 /// reported as a conflict instead of being overwritten.
@@ -1152,7 +1152,7 @@ pub fn write_note_expecting_locked(
 
 /// [`write_note_expecting`] that, when `keep_mtime` is set, puts the file's
 /// modification time back afterwards, as [`mutate_note_preserve_mtime`]
-/// does (concurrency PR 2, 2026-10-20: Hollow's own brief writes keep the
+/// does (concurrency PR 2, 2026-10-20: Burrow's own brief writes keep the
 /// overview order only while no chat runs in that workspace; see
 /// `shared_docs::update_doc`).
 pub fn write_note_expecting_mtime(
@@ -1181,7 +1181,7 @@ fn write_expecting(
     let checked: Option<Option<Vec<u8>>> = match expected {
         Expected::Anything => None,
         // Published with an exclusive hard link, so even a writer that takes
-        // no Hollow lock (Obsidian, an agent's own tools) is never replaced.
+        // no Burrow lock (Obsidian, an agent's own tools) is never replaced.
         Expected::Absent => {
             return match publish_new(vault, rel, &full, content)? {
                 Some(note) => Ok(CasOutcome::Written(note)),
@@ -1235,22 +1235,22 @@ fn write_expecting(
 }
 
 /// Replace `full` with `content` when it still holds `seen` (concurrency PR 2
-/// review, 2026-10-20). The mutate lock keeps Hollow's own writers out, but
-/// an agent's tools and Obsidian take no Hollow lock, so one can write
+/// review, 2026-10-20). The mutate lock keeps Burrow's own writers out, but
+/// an agent's tools and Obsidian take no Burrow lock, so one can write
 /// between the check and the replace. On macOS the replace is an atomic swap
 /// and the displaced file is compared with `seen`: when it differs (or can't
 /// be read), an outside write landed in the window, so it is swapped back
 /// into place and the result is a conflict, never a silent overwrite.
 ///
 /// A displaced file is unlinked only when its bytes were verified as `seen`
-/// or as Hollow's own `content`; anything else (another writer's version, or
+/// or as Burrow's own `content`; anything else (another writer's version, or
 /// one that can't be read) is kept by renaming it to a conflict-copy name
 /// (same inode, so its mode too), with the folder synced before and after.
 ///
 /// What it catches: a replace-style write (write a temp file, rename it in;
 /// Claude Code's Write, Obsidian) or an in-place write that completed in the
 /// window. What it can't: an in-place writer that opened the old file before
-/// the swap and writes after Hollow compared lands in the displaced inode
+/// the swap and writes after Burrow compared lands in the displaced inode
 /// (delta review, 2026-10-20). `None` when the write went through. Off
 /// macOS, or on a volume without the swap, it is a plain rename and the
 /// window stays unverified.
@@ -1278,10 +1278,10 @@ fn replace_seen(full: &Path, content: &[u8], seen: &[u8], private: bool) -> Resu
         Installed::TargetGone => return Ok(false),
         Installed::Swapped(displaced, ours) => (displaced, ours),
     };
-    // Hollow's own file, recognised by its inode and its bytes read through
-    // the handle (it may have inherited a mode Hollow can't open, delta
+    // Burrow's own file, recognised by its inode and its bytes read through
+    // the handle (it may have inherited a mode Burrow can't open, delta
     // review 2): an in-place write into it since makes it not ours.
-    let is_ours = |path: &Path| is_hollows_file(path, &ours, content);
+    let is_ours = |path: &Path| is_burrows_file(path, &ours, content);
     #[cfg(test)]
     replace_hook("after-swap");
     if fs::read(&displaced).is_ok_and(|bytes| bytes == seen) {
@@ -1299,7 +1299,7 @@ fn replace_seen(full: &Path, content: &[u8], seen: &[u8], private: bool) -> Resu
     if ours_in_place && swap_files(&displaced, full).is_ok() {
         flush_dir(parent);
     }
-    // `displaced` now holds Hollow's own file (swapped back) or someone
+    // `displaced` now holds Burrow's own file (swapped back) or someone
     // else's: unlink it only when verified as ours.
     if is_ours(&displaced) {
         let _ = fs::remove_file(&displaced);
@@ -1331,8 +1331,8 @@ pub(crate) enum Replace {
 /// exclusive hard link ([`publish_exclusive`]), so nothing created meanwhile
 /// is replaced. An existing one is re-read just before the publish and
 /// installed with an atomic swap whose displaced bytes are compared with
-/// `seen` ([`replace_seen`]): a write that lands in that window, by Hollow
-/// or by a program that takes no Hollow lock (Obsidian, an agent's own
+/// `seen` ([`replace_seen`]): a write that lands in that window, by Burrow
+/// or by a program that takes no Burrow lock (Obsidian, an agent's own
 /// Edit tool), is swapped back and reported as [`Replace::Changed`], never
 /// overwritten. Off macOS the swap is a plain rename, so only the re-read
 /// guards the final window.
@@ -1377,7 +1377,7 @@ pub(crate) fn publish_exclusive(
         .unwrap_or_default()
         .as_nanos();
     let tmp = parent.join(format!(
-        ".hollow-publish-{}-{nanos}-{seq}.tmp",
+        ".burrow-publish-{}-{nanos}-{seq}.tmp",
         std::process::id()
     ));
     let mut options = fs::OpenOptions::new();
@@ -1445,11 +1445,11 @@ impl MergeWrite {
 pub(crate) fn conflict_message(what: &str, copy: Option<&Path>) -> String {
     match copy {
         Some(copy) => format!(
-            "{what} was edited elsewhere at the same lines, so Hollow didn't overwrite it; Hollow's version is saved beside it as {}",
+            "{what} was edited elsewhere at the same lines, so Burrow didn't overwrite it; Burrow's version is saved beside it as {}",
             copy.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
         ),
         None => format!(
-            "{what} was edited elsewhere at the same lines, so Hollow didn't overwrite it, and its own version could not be saved"
+            "{what} was edited elsewhere at the same lines, so Burrow didn't overwrite it, and its own version could not be saved"
         ),
     }
 }
@@ -1514,7 +1514,7 @@ pub(crate) fn write_merging(
 
 /// True when `path` is the file `ours` has open (same device and inode) and
 /// it still holds exactly `content`.
-fn is_hollows_file(path: &Path, ours: &fs::File, content: &[u8]) -> bool {
+fn is_burrows_file(path: &Path, ours: &fs::File, content: &[u8]) -> bool {
     use std::io::{Read, Seek};
     #[cfg(unix)]
     {
@@ -1732,9 +1732,9 @@ fn conflict_note(rel: &str, full: &Path, bytes: Vec<u8>) -> Result<NoteContent, 
 /// file's current on-disk content still equals `expected_current` (the baseline
 /// the caller loaded). Otherwise write nothing and return `Conflict` with the
 /// on-disk content — so an external edit (the same note touched in Obsidian)
-/// is never silently clobbered by Hollow's debounced autosave. The read +
+/// is never silently clobbered by Burrow's debounced autosave. The read +
 /// compare + atomic write run under the mutate lock ([`lock_mutate`]), so no
-/// participating Hollow writer can slip between them. External editors do
+/// participating Burrow writer can slip between them. External editors do
 /// not share this lock. A missing file reads as `""`, so a baseline of `""`
 /// (a brand-new note) still matches and writes.
 pub fn write_note_cas(
@@ -1791,7 +1791,7 @@ fn mutate_note_inner(
     };
     let current = fs::read_to_string(&full).map_err(|e| format!("read: {e}"))?;
     let next = transform(&current)?;
-    // `lock_mutate` keeps Hollow's writers out, not Obsidian or an agent's
+    // `lock_mutate` keeps Burrow's writers out, not Obsidian or an agent's
     // own tools: an edit saved while the transform ran is merged, and one
     // that touches the same lines is reported, never overwritten (Q-R26).
     let next = write_merging(&full, Some(&current), &next, false)?.into_text(&next, rel)?;
@@ -1956,7 +1956,7 @@ pub fn reveal_in_finder(vault: &Path, rel: &str) -> Result<(), String> {
 /// an existing target (a file, a folder, even a dangling symlink) is refused
 /// with [`std::io::ErrorKind::AlreadyExists`] and both paths are left as
 /// they were. Never check `exists()` and then `fs::rename`: a file created
-/// between the two (Obsidian, an agent, another Hollow process) would be
+/// between the two (Obsidian, an agent, another Burrow process) would be
 /// silently replaced (merged plan slice 4, review finding A·D8).
 ///
 /// macOS uses `renamex_np(RENAME_EXCL)`. Where the filesystem refuses that
@@ -2035,7 +2035,7 @@ fn link_then_unlink(from: &Path, to: &Path) -> std::io::Result<()> {
 /// Move/rename a note within the vault. Both paths are vault-relative.
 /// Refuses to overwrite an existing file, atomically ([`rename_no_replace`]),
 /// under the mutate lock ([`lock_mutate`]) so it never lands between another
-/// Hollow writer's read and write. Refreshes the link index for the moved
+/// Burrow writer's read and write. Refreshes the link index for the moved
 /// file so backlinks keep resolving.
 pub fn move_note(vault: &Path, from_rel: &str, to_rel: &str) -> Result<NoteContent, String> {
     if from_rel == to_rel {
@@ -2082,7 +2082,7 @@ pub fn move_note(vault: &Path, from_rel: &str, to_rel: &str) -> Result<NoteConte
             .map(|d| d.as_nanos())
             .unwrap_or(0);
         let hidden = from.with_file_name(format!(
-            ".{}.{}-{nanos}.hollow-rename",
+            ".{}.{}-{nanos}.burrow-rename",
             from.file_name().unwrap_or_default().to_string_lossy(),
             std::process::id()
         ));
@@ -2306,7 +2306,7 @@ fn markdown_title(rel: &str, content: &str, basename: &str) -> (Option<String>, 
 
 fn strip_id_prefix(title: &str, basename: &str) -> String {
     let t = title.trim();
-    // Only a separated prefix: `Hollow 3.0 plan` in `Hollow.md` stays whole.
+    // Only a separated prefix: `Burrow 3.0 plan` in `Burrow.md` stays whole.
     if let Some(rest) = t.strip_prefix(basename).map(str::trim_start) {
         if rest.starts_with(['\u{2014}', '\u{2013}', '-', ':', '·']) {
             let rest = rest
@@ -2445,7 +2445,7 @@ pub fn ensure_index(vault: &Path) {
 /// Drop the cached link index so the next `ensure_index` rebuilds it from
 /// disk. The vault watcher calls this on any external change (Obsidian, the
 /// embedded agent, a sync) so backlinks, the graph, and wikilink autocomplete
-/// don't serve stale data after a write Hollow didn't make through `write_note`.
+/// don't serve stale data after a write Burrow didn't make through `write_note`.
 pub fn invalidate_index() {
     if let Ok(mut g) = INDEX.lock() {
         *g = None;
@@ -2871,7 +2871,7 @@ mod tests {
     #[test]
     fn recent_notes_filter_connector_noise_before_limiting() {
         let dir = tempfile::Builder::new()
-            .prefix("hollow-recent-")
+            .prefix("burrow-recent-")
             .tempdir()
             .unwrap();
         create_note(dir.path(), "notes/My thinking.md", "# A thought").unwrap();
@@ -2915,8 +2915,8 @@ mod tests {
         // separator, is not an ID prefix.
         assert_eq!(note_title_and_summary("# Atlas\n", "Atlas"), (None, None));
         assert_eq!(
-            note_title_and_summary("# Hollow 3.0 plan\n", "Hollow").0,
-            Some("Hollow 3.0 plan".into())
+            note_title_and_summary("# Burrow 3.0 plan\n", "Burrow").0,
+            Some("Burrow 3.0 plan".into())
         );
         assert_eq!(
             note_title_and_summary("no heading here\n", "x"),
@@ -3036,7 +3036,7 @@ mod tests {
             panic!("no link, temporary removal, then folder sync: {steps:?}");
         };
         assert!(linked < unlinked && unlinked < synced, "{steps:?}");
-        assert!(steps[unlinked].contains(".hollow-create-"), "{steps:?}");
+        assert!(steps[unlinked].contains(".burrow-create-"), "{steps:?}");
     }
 
     #[test]
@@ -3077,7 +3077,7 @@ mod tests {
         );
     }
 
-    // Data safety 0.1 — port of hollow-mac's DataSafetyTests.atomicWriteNoTornReads.
+    // Data safety 0.1 — port of burrow-mac's DataSafetyTests.atomicWriteNoTornReads.
     // Two distinct >1 MB blobs: a raw in-place `fs::write` truncates then streams
     // the bytes, so a concurrent reader could catch an empty/partial prefix. The
     // temp-file + rename atomic write can't — any successful read is one whole blob.
@@ -3214,7 +3214,7 @@ mod tests {
         assert_eq!(fs::read(&wide).unwrap(), b"{\"a\":1}");
     }
 
-    // Data safety 0.2 — port of hollow-mac DataSafetyTests.casRefusesToClobber:
+    // Data safety 0.2 — port of burrow-mac DataSafetyTests.casRefusesToClobber:
     // a CAS write returns Conflict and preserves the on-disk file when it changed.
     #[test]
     fn cas_refuses_to_clobber_external_edit() {
@@ -3223,7 +3223,7 @@ mod tests {
         write_note(v, "n.md", "v1").unwrap();
         // An external editor (Obsidian) writes v2 between open and autosave.
         fs::write(v.join("n.md"), "v2-external").unwrap();
-        // Hollow's debounced autosave still holds the v1 baseline.
+        // Burrow's debounced autosave still holds the v1 baseline.
         match write_note_cas(v, "n.md", "v3-mine", "v1").unwrap() {
             CasOutcome::Conflict(on_disk) => assert_eq!(on_disk.content, "v2-external"),
             CasOutcome::Written(_) => panic!("expected conflict"),
@@ -3427,7 +3427,7 @@ mod tests {
     }
 
     /// Delta review (2026-10-20): a third writer replaces the file after
-    /// Hollow saw its own content in place and before the swap back, and
+    /// Burrow saw its own content in place and before the swap back, and
     /// its file can't be read. It is never unlinked: it is kept as a
     /// conflict copy (same inode, so its mode too).
     #[test]
@@ -3490,7 +3490,7 @@ mod tests {
     }
 
     /// Delta review 2 (2026-10-20): the outside write that landed in the
-    /// window is unreadable (mode 000). Hollow swaps it back and reports a
+    /// window is unreadable (mode 000). Burrow swaps it back and reports a
     /// conflict that says the current file can't be read, never an error a
     /// caller would take for a failed save.
     #[test]
@@ -3619,7 +3619,7 @@ mod tests {
         assert_eq!(fs::read_to_string(v.join(&copies[0])).unwrap(), "agent 1\n");
     }
 
-    // Data safety 0.3 — port of hollow-mac DataSafetyTests.mutateNoteNoLostUpdates:
+    // Data safety 0.3 — port of burrow-mac DataSafetyTests.mutateNoteNoLostUpdates:
     // concurrent mutate_note appends never lose an update (one critical section).
     #[test]
     fn mutate_note_concurrent_appends_never_lost() {
@@ -3727,7 +3727,7 @@ mod tests {
         assert!(!idx.by_path.contains_key("gamma.md"));
     }
 
-    /// P1-18 review: a case-only rename made outside Hollow reaches the
+    /// P1-18 review: a case-only rename made outside Burrow reaches the
     /// watcher as both spellings, new first (sorted); the index ends with the
     /// new one only, still holding the name and its backlinks.
     #[test]
@@ -4214,7 +4214,7 @@ mod tests {
     }
 
     /// Overlapping edits are never written over: the other edit stays in
-    /// the file and Hollow's version is kept beside it as a conflict copy.
+    /// the file and Burrow's version is kept beside it as a conflict copy.
     #[test]
     fn an_overlapping_edit_is_a_conflict_and_loses_nothing() {
         let dir = TempDir::new().unwrap();
@@ -4251,17 +4251,17 @@ mod tests {
         let outside = v.join("PLAN.md");
         let note = mutate_note(&v, "PLAN.md", |current| {
             fs::write(&outside, current.replace("- one", "- one (Obsidian)")).unwrap();
-            Ok(current.replace("- five", "- five (Hollow)"))
+            Ok(current.replace("- five", "- five (Burrow)"))
         })
         .unwrap();
         let both = PLAN
             .replace("- one", "- one (Obsidian)")
-            .replace("- five", "- five (Hollow)");
+            .replace("- five", "- five (Burrow)");
         assert_eq!(note.content, both);
         assert_eq!(fs::read_to_string(&outside).unwrap(), both);
         let clash = mutate_note(&v, "PLAN.md", |current| {
             fs::write(&outside, current.replace("- two", "- two (Obsidian)")).unwrap();
-            Ok(current.replace("- two", "- two (Hollow)"))
+            Ok(current.replace("- two", "- two (Burrow)"))
         });
         assert!(clash.unwrap_err().contains("didn't overwrite"));
         assert!(fs::read_to_string(&outside)

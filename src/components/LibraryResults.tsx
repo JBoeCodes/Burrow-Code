@@ -107,7 +107,7 @@ export function LibraryResults() {
     try {
       const root = await vaultRoot();
       if (!opening.isLatest(ticket)) return;
-      if (!root || !r.card) throw new Error('The Hollow folder is unavailable. Try opening this result again.');
+      if (!root || !r.card) throw new Error('The Burrow folder is unavailable. Try opening this result again.');
       setSelected(null);
       openPreview({ kind: 'file', path: r.card.path.startsWith('/') ? r.card.path : joinPath(root, r.card.path) });
     } catch (e) { if (opening.isLatest(ticket)) setOpenError(errMsg(e)); }

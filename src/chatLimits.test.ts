@@ -3,7 +3,7 @@ import { CHAT_LIMIT_MAX, chatLimitDrafts, parseChatLimit, serialSaver } from './
 import type { ChatLimits } from './types';
 
 describe('Chats at once ceilings (2026-11-07)', () => {
-  it('lets 60 run across Hollow and 25 in one workspace, as the backend does', () => {
+  it('lets 60 run across Burrow and 25 in one workspace, as the backend does', () => {
     // `chat_limits.rs` MAX_AT_ONCE and MAX_PER_WORKSPACE: keep the two in step.
     expect(CHAT_LIMIT_MAX).toEqual({ chatsAtOnce: 60, chatsPerWorkspace: 25, subagentsPerChat: 20 });
     expect(parseChatLimit('60', CHAT_LIMIT_MAX.chatsAtOnce)).toEqual({ value: 60 });

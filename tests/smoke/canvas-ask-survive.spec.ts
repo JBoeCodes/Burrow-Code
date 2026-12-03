@@ -8,7 +8,7 @@ import { clickAskSend } from './askSend';
  * - What the person chose in an ask-canvas is kept in the canvas's saved
  *   state as they answer, so a frame that unmounts (scrolled far away, Read
  *   as text) shows the same answers when it comes back.
- * - While the agent is answering, Hollow's Send reads "Queue answers" and
+ * - While the agent is answering, Burrow's Send reads "Queue answers" and
  *   holds the answers for after the turn (Queue for after, never Steer),
  *   once: a second press, or the side panel's copy, sends nothing more.
  * - A Send that didn't go keeps the answers out of the message box: a callout
@@ -26,7 +26,7 @@ const DRAFT = [
   '- When should the release ship?: Monday, with a second look',
   '- Which checks must pass first?: Bed rows',
   '',
-  '```hollow-canvas-answer',
+  '```burrow-canvas-answer',
   '{"canvasId":"release-choices","revision":1,"answers":{"ship-day":"Monday, with a second look","checks":["Bed rows"]}}',
   '```',
 ].join('\n');

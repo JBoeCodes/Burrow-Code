@@ -23,14 +23,14 @@ describe('canvas texture contract', () => {
     const a = vi.fn(), b = vi.fn();
     try {
       const stopA = watchTextures(a), stopB = watchTextures(b);
-      callbacks.get('hollow-texture')!(); mutation(); callbacks.get('media')!();
+      callbacks.get('burrow-texture')!(); mutation(); callbacks.get('media')!();
       expect(a).toHaveBeenCalledTimes(3); expect(b).toHaveBeenCalledTimes(3);
       stopA(); mutation();
       expect(a).toHaveBeenCalledTimes(3); expect(b).toHaveBeenCalledTimes(4);
       expect(disconnect).not.toHaveBeenCalled();
       stopB();
       expect(disconnect).toHaveBeenCalledTimes(1); expect(removeMedia).toHaveBeenCalledTimes(1);
-      expect(callbacks.has('hollow-texture')).toBe(false);
+      expect(callbacks.has('burrow-texture')).toBe(false);
     } finally { vi.unstubAllGlobals(); }
   });
 
@@ -71,7 +71,7 @@ describe('canvas texture contract', () => {
   it('uses the nearest request only after host permission, and media restrictions always veto', () => {
     const element = (value: string | null, root = false) => ({ closest: () => value === null ? null : ({ getAttribute: () => value, matches: () => root }) }) as unknown as Element;
     let allowed = false, blocked = false;
-    vi.stubGlobal('window', { hollowCanvas: { get textureAllowed() { return allowed; } } });
+    vi.stubGlobal('window', { burrowCanvas: { get textureAllowed() { return allowed; } } });
     vi.stubGlobal('matchMedia', () => ({ matches: blocked }));
     try {
       expect(textureOf(element('dither'))).toBe('plain');

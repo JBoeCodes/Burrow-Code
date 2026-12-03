@@ -1,4 +1,4 @@
-//! Rebuildable, secret-scrubbed full-text documents for Hollow's own chats:
+//! Rebuildable, secret-scrubbed full-text documents for Burrow's own chats:
 //! one document per chat title (ordinal [`TITLE_ORD`]) and one per turn.
 //! Source tables remain authoritative. SQLite triggers mark what changed in
 //! the same transaction as the change: a turn (`chat_search_dirty_turns`) or,

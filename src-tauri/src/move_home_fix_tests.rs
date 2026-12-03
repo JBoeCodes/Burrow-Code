@@ -1,4 +1,4 @@
-//! Move Hollow home, the 11-13 fixes: the five checks asked for before a
+//! Move Burrow home, the 11-13 fixes: the five checks asked for before a
 //! third try (a child of `move_home_tests`, so it shares its fixture).
 //!
 //! 1. Chats, workspace history and audit records are reachable under the new
@@ -35,7 +35,7 @@ fn with_db(fx: &Fx, f: impl FnOnce(&Connection)) {
     tx.commit().unwrap();
 }
 
-/// One audit row through Hollow's own writer (hash chain and head).
+/// One audit row through Burrow's own writer (hash chain and head).
 fn audit_row(conn: &Connection, session: &str, workspace: &str) -> AuditEntry {
     crate::audit::append(
         conn,
@@ -73,7 +73,7 @@ fn chat(conn: &Connection, key: &str, cwd: &Path) {
 }
 
 /// The moved Sessions database, copied (one consistent file) to where
-/// Hollow's readers look for the new vault's store, so the real readers run
+/// Burrow's readers look for the new vault's store, so the real readers run
 /// on it. Removed on drop.
 struct Installed {
     vault: PathBuf,
@@ -89,7 +89,7 @@ impl Drop for Installed {
 }
 
 fn install_for_readers(fx: &Fx) -> Installed {
-    let vault = fx.hollow.join("Vault");
+    let vault = fx.burrow.join("Vault");
     let moved = fx
         .roots
         .support
@@ -105,10 +105,10 @@ fn install_for_readers(fx: &Fx) -> Installed {
     Installed { vault, db }
 }
 
-/// A brief Hollow lists as a workspace, naming its project.
+/// A brief Burrow lists as a workspace, naming its project.
 fn brief(title: &str, project: &Path, marker: &str) -> String {
     format!(
-        "---\nhollow_workspace: 1\ntitle: \"{title}\"\nstatus: active\n---\n\n# {title}\n\nWork with the existing project at {}. Original files stay there.\n\n{marker}\n",
+        "---\nburrow_workspace: 1\ntitle: \"{title}\"\nstatus: active\n---\n\n# {title}\n\nWork with the existing project at {}. Original files stay there.\n\n{marker}\n",
         project.display()
     )
 }
@@ -246,7 +246,7 @@ fn move_home_fix_chats_history_and_audit_reachable_under_new_ids() {
     let fake = fake_icloud(&fx);
     let p3d_old = fx.r1.join("3dprint");
     let old3d = id(&p3d_old);
-    let new3d = id(&fx.hollow.join("Projects/3dprint"));
+    let new3d = id(&fx.burrow.join("Projects/3dprint"));
     let ws_old = fx.vault.join("workspaces").join(&old3d);
     // A History & recovery run changed the workspace's brief and a note
     // before the move.
@@ -454,11 +454,11 @@ fn move_home_fix_same_named_folders_keep_separate_identities() {
     };
     let (t1, t2) = (to_of(&r1d), to_of(&r2d));
     assert!(
-        t1.starts_with(fx.hollow.join("Archive")),
+        t1.starts_with(fx.burrow.join("Archive")),
         "{}",
         t1.display()
     );
-    assert_eq!(t2, fx.hollow.join("Projects").join(DPCI));
+    assert_eq!(t2, fx.burrow.join("Projects").join(DPCI));
     let (n1, n2) = (id(&t1), id(&t2));
     assert_ne!(n1, n2);
     let pairs: BTreeMap<String, String> = plan
@@ -480,7 +480,7 @@ fn move_home_fix_same_named_folders_keep_separate_identities() {
     assert_eq!(read(&t2.join("app.py")), "R2: the newer copy\n");
     assert!(!t2.join("README.md").exists());
     // Workspaces: each brief under its own new id, naming its own folder.
-    let nws = fx.hollow.join("Vault/workspaces");
+    let nws = fx.burrow.join("Vault/workspaces");
     let b1 = read(&nws.join(&n1).join("WORKSPACE.md"));
     let b2 = read(&nws.join(&n2).join("WORKSPACE.md"));
     assert!(
@@ -529,10 +529,10 @@ fn move_home_fix_same_named_folders_keep_separate_identities() {
 // ── Check 3 ───────────────────────────────────────────────────────────────
 
 fn assert_worktrees_resolve(fx: &Fx) {
-    let app = fx.hollow.join("Projects/app");
+    let app = fx.burrow.join("Projects/app");
     let (ok, list) = git_out(&app, &fx.home, &["worktree", "list", "--porcelain"]);
     assert!(ok, "{list}");
-    let wt1 = fx.hollow.join("Worktrees/app/wt1");
+    let wt1 = fx.burrow.join("Worktrees/app/wt1");
     let wt2 = app.join(".claude/worktrees/wt2");
     for p in [&app, &wt1, &wt2] {
         assert!(
@@ -662,12 +662,12 @@ fn move_home_fix_throwaway_socket_is_left_out_and_the_source_untouched() {
     assert_eq!(listing(&fx.r1), src_before, "R1 source changed");
     assert_eq!(listing(&fx.r2), r2_before, "R2 source changed");
     assert!(std::fs::symlink_metadata(&sock).is_ok());
-    let copy_git = fx.hollow.join("Projects/app/.git");
+    let copy_git = fx.burrow.join("Projects/app/.git");
     assert!(copy_git.is_dir());
     assert!(std::fs::symlink_metadata(copy_git.join("fsmonitor--daemon.ipc")).is_err());
-    assert!(fx.hollow.join("Vault/.runtime").is_dir());
+    assert!(fx.burrow.join("Vault/.runtime").is_dir());
     assert!(
-        std::fs::symlink_metadata(fx.hollow.join("Vault/.runtime/fsmonitor--daemon.ipc")).is_err()
+        std::fs::symlink_metadata(fx.burrow.join("Vault/.runtime/fsmonitor--daemon.ipc")).is_err()
     );
     // Finish: the retire takes the originals (socket and all) as planned.
     let out = move_home::run_with(&plan_file, &fake, None, &RunHooks::default());
@@ -744,12 +744,12 @@ fn move_home_fix_unexpected_special_file_stops_the_move() {
     );
     assert_eq!(listing(&fx.r1), src_before);
     assert!(diff(&before, &fx.tree()).is_empty());
-    // `~/Hollow/Projects` is still the link to R1: nothing was copied.
-    assert!(std::fs::symlink_metadata(fx.hollow.join("Projects"))
+    // `~/Burrow/Projects` is still the link to R1: nothing was copied.
+    assert!(std::fs::symlink_metadata(fx.burrow.join("Projects"))
         .unwrap()
         .file_type()
         .is_symlink());
-    assert!(!mp::sidecar(&fx.hollow.join("Projects"), ".move-home-tmp").exists());
+    assert!(!mp::sidecar(&fx.burrow.join("Projects"), ".move-home-tmp").exists());
 }
 
 #[test]
@@ -791,19 +791,19 @@ fn move_home_fix_special_files_scan_and_copy_pieces() {
 /// tables left out, aliases recorded in the same transaction), on a scratch
 /// copy of a real Sessions database with a real plan, then read the audit
 /// record back through the aliases. Run by hand:
-/// `HOLLOW_REKEY_DB=<scratch copy> HOLLOW_REKEY_PLAN=<plan.json> cargo test
+/// `BURROW_REKEY_DB=<scratch copy> BURROW_REKEY_PLAN=<plan.json> cargo test
 /// --lib move_home_fix_rekey_on_a_scratch_copy -- --ignored --nocapture`.
 /// It refuses a database under the live app data folder.
 #[test]
-#[ignore = "re-keys a scratch copy of a real Sessions database; run by hand with HOLLOW_REKEY_DB and HOLLOW_REKEY_PLAN"]
+#[ignore = "re-keys a scratch copy of a real Sessions database; run by hand with BURROW_REKEY_DB and BURROW_REKEY_PLAN"]
 fn move_home_fix_rekey_on_a_scratch_copy() {
-    let db = PathBuf::from(std::env::var("HOLLOW_REKEY_DB").expect("HOLLOW_REKEY_DB"));
+    let db = PathBuf::from(std::env::var("BURROW_REKEY_DB").expect("BURROW_REKEY_DB"));
     let plan = read_plan(Path::new(
-        &std::env::var("HOLLOW_REKEY_PLAN").expect("HOLLOW_REKEY_PLAN"),
+        &std::env::var("BURROW_REKEY_PLAN").expect("BURROW_REKEY_PLAN"),
     ));
     if let Some(data) = dirs::data_dir() {
         assert!(
-            !db.starts_with(data.join("Hollow")),
+            !db.starts_with(data.join("Burrow")),
             "never the live store: {}",
             db.display()
         );

@@ -18,7 +18,7 @@ export const REMEMBERED_LIBRARY_MODES: readonly LibraryMode[] = ['all', 'learnin
 export const LIBRARY_DETAIL_MODES: readonly LibraryMode[] = ['notes', 'results', 'recordings'];
 export const isLibraryDetail = (m: LibraryMode) => LIBRARY_DETAIL_MODES.includes(m);
 
-const MODE_KEY = 'hollow.library.mode';
+const MODE_KEY = 'burrow.library.mode';
 /** The view Library opens on at launch: a remembered one, else All (one
  *  searchable list, overnight 11-12 L3; it was Results). A remembered Notes,
  *  Results or Recordings (from before L4) opens All too. */

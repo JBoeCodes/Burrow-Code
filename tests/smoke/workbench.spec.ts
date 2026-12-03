@@ -160,7 +160,7 @@ test('reopen restores exact provider session and retained conversation', async (
     localStorage.setItem('mockWorkspaceConversations',JSON.stringify({[summary.key]:{summary,eventsRetained:false,turns:[{id:'t1',role:'assistant',text:'The report is checked against the attached source.',tools:[],agent:'codex',runId:'run-1',startedAt:summary.createdAt,status:'success',receipt:null,transcriptIncomplete:false}]}}));
     // It was the conversation on screen: a new project opens its main agent
     // (10-30), which launch now reopens too (overnight 11-03 R4).
-    localStorage.setItem('hollow.lastConversation',JSON.stringify({workspaceId:w.id,key:summary.key}));
+    localStorage.setItem('burrow.lastConversation',JSON.stringify({workspaceId:w.id,key:summary.key}));
   });
   await page.reload();
   await expect(page.getByRole('region',{name:'Workspace conversation'})).toContainText('The report is checked against the attached source.');

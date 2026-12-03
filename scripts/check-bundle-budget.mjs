@@ -59,7 +59,7 @@ export const BUDGETS = [
   { name: 'image', exts: IMAGE_EXTS, limit: 1024 * KB },
   // The rail's 18–22 px mark: a 96 px copy (7.5 KB), not the 1254 px,
   // 688 KB master the native icons are made from (docs/BRAND_DOORWAY.md).
-  { name: 'rail-mark', prefix: 'hollow-mark-96-', exts: ['.png'], limit: 16 * KB },
+  { name: 'rail-mark', prefix: 'burrow-mark-96-', exts: ['.png'], limit: 16 * KB },
 ];
 
 // What a cold launch of the main window loads, JS + CSS raw bytes (five asks

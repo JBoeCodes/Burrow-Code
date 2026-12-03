@@ -1,15 +1,15 @@
 //! Remote sessions (2026-11-01, the Mac mini runner, Phase 2): a chat turn's
 //! agent process runs on this Mac's remote runner (the SSH host
-//! `hollow-slot --remote` uses, [`configured_runner`]) while everything else
+//! `burrow-slot --remote` uses, [`configured_runner`]) while everything else
 //! stays here: the conversation, the run queue, History, usage, question
-//! cards, Stop, and every tool Hollow serves. Design and security model:
+//! cards, Stop, and every tool Burrow serves. Design and security model:
 //! docs/REMOTE_SESSIONS.md.
 //!
 //! The shape of one remote turn:
 //!
 //! 1. [`prepare`] (before the command is built): the worktree's exact state
 //!    goes to the host by `git push` into a bare repository in the runner
-//!    account's `~/hollow-remote`, exactly as `hollow-slot --remote` sends
+//!    account's `~/burrow-remote`, exactly as `burrow-slot --remote` sends
 //!    it, and the host checks it out in a folder of its own per local
 //!    worktree (`sessions/<name>-<hash>`), on the same branch, with the
 //!    uncommitted changes as uncommitted changes. That gives the
@@ -35,7 +35,7 @@
 //!    reconnects (`--attach`) and the output goes on from the byte it had.
 //!    The turn's finish ([`collect`]) stops a run still going there (Stop):
 //!    TERM to the agent's group, then KILL after 10 s.
-//! 4. Every tool the agent starts on the host is `hollow-remote-run
+//! 4. Every tool the agent starts on the host is `burrow-remote-run
 //!    --bridge <name>`, which connects to the relay with the run's relay
 //!    token. The leader starts that server here, from the run's private
 //!    config file, as its own child: the brokers' peer check walks to the
@@ -55,9 +55,9 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use tokio::process::Command;
 
-/// Where `hollow-slot --remote` and remote sessions find their runner:
-/// `HOLLOW_SLOT_REMOTE` when set (even empty), else the first line of
-/// `~/.config/hollow/slot-remote` that isn't blank or a `#` comment. `off`,
+/// Where `burrow-slot --remote` and remote sessions find their runner:
+/// `BURROW_SLOT_REMOTE` when set (even empty), else the first line of
+/// `~/.config/burrow/slot-remote` that isn't blank or a `#` comment. `off`,
 /// `local`, `none` or nothing means none. The same rules as `SLOT_TOOL`'s
 /// `configured_remote`.
 pub(crate) fn configured_runner() -> Option<String> {
@@ -82,21 +82,21 @@ pub(crate) enum RunnerSetting {
 
 /// This Mac's runner setting, from the sources [`configured_runner`] names.
 pub(crate) fn configured_runner_setting() -> RunnerSetting {
-    match std::env::var("HOLLOW_SLOT_REMOTE") {
+    match std::env::var("BURROW_SLOT_REMOTE") {
         Ok(value) => runner_setting(Some(&value), None),
         Err(_) => {
             let text = std::env::var_os("XDG_CONFIG_HOME")
                 .map(PathBuf::from)
                 .or_else(|| dirs::home_dir().map(|h| h.join(".config")))
                 .and_then(|base| {
-                    std::fs::read_to_string(base.join("hollow").join("slot-remote")).ok()
+                    std::fs::read_to_string(base.join("burrow").join("slot-remote")).ok()
                 });
             runner_setting(None, text.as_deref())
         }
     }
 }
 
-/// The runner setting from `HOLLOW_SLOT_REMOTE` (`environment`, which wins
+/// The runner setting from `BURROW_SLOT_REMOTE` (`environment`, which wins
 /// when set, even empty) or the `slot-remote` file's text (`config`).
 pub(crate) fn runner_setting(environment: Option<&str>, config: Option<&str>) -> RunnerSetting {
     let raw = match environment {
@@ -159,7 +159,7 @@ pub(crate) struct TurnPlace {
 /// then [`unattended_runner`], else the person's own choice, [`runs_on`].
 /// Self-hosted models Q7: a turn on a self-hosted model (`self_hosted`,
 /// `self_hosted::chat_on_self_hosted`) runs on this Mac whatever Runs on
-/// says, because Hollow serves the model through this Mac's loopback
+/// says, because Burrow serves the model through this Mac's loopback
 /// forwarder, which the runner can't reach, and signs in to its endpoint
 /// here. It is decided here, before the turn's
 /// fingerprint, a stale turn's choice or any preparation reads where it
@@ -272,7 +272,7 @@ fn runs_on_checked(
         }
     }
     Some((reads.runner)().ok_or_else(|| {
-        "This workspace runs on the runner, but no runner is set up on this Mac (one SSH host on the first line of ~/.config/hollow/slot-remote). Set Runs on to This Mac, or name the runner there.".to_string()
+        "This workspace runs on the runner, but no runner is set up on this Mac (one SSH host on the first line of ~/.config/burrow/slot-remote). Set Runs on to This Mac, or name the runner there.".to_string()
     }))
 }
 
@@ -436,12 +436,12 @@ pub(crate) struct Route {
 impl Route {
     /// A turn sent to `host`: `preferred` when the unattended default sent
     /// it (overnight N6), `reattached` when it picks up a run an earlier
-    /// Hollow left there (overnight R1), else Runs on chose it.
+    /// Burrow left there (overnight R1), else Runs on chose it.
     pub(crate) fn there(host: &str, preferred: bool, reattached: bool) -> Self {
         let (cause, reason) = if reattached {
             (
                 "reattached",
-                "it picks up the run an earlier Hollow left there",
+                "it picks up the run an earlier Burrow left there",
             )
         } else if preferred {
             (
@@ -644,7 +644,7 @@ pub struct RemoteTarget {
     /// was prepared. No secret: those are read when the leader is built.
     #[serde(default)]
     pub access: crate::runner_access::TurnAccess,
-    /// Overnight R1: this turn picks up a run an earlier Hollow left going
+    /// Overnight R1: this turn picks up a run an earlier Burrow left going
     /// there ([`stale_turn`]): its leader attaches instead of starting one.
     #[serde(skip)]
     pub reattach: Option<Reattach>,
@@ -760,7 +760,7 @@ fn aside_of(paths: &Value, home: &str) -> Option<String> {
         .get("aside")
         .and_then(Value::as_str)
         .filter(|a| {
-            a.strip_prefix(&format!("{home}/hollow-remote/aside/"))
+            a.strip_prefix(&format!("{home}/burrow-remote/aside/"))
                 .is_some_and(|name| {
                     !name.is_empty()
                         && name
@@ -798,8 +798,8 @@ impl RemoteTarget {
     fn result_refs(&self) -> (String, String) {
         let hash = self.wt_id.rsplit('-').next().unwrap_or(&self.wt_id);
         (
-            format!("refs/hollow-session/{hash}-head"),
-            format!("refs/hollow-session/{hash}-result"),
+            format!("refs/burrow-session/{hash}-head"),
+            format!("refs/burrow-session/{hash}-result"),
         )
     }
 }
@@ -835,13 +835,13 @@ impl Drop for TempDir {
     }
 }
 
-/// The first `n` hex digits of `text`'s SHA-256 (`hollow-slot`'s `hash_of`).
+/// The first `n` hex digits of `text`'s SHA-256 (`burrow-slot`'s `hash_of`).
 fn hash_of(text: &str, n: usize) -> String {
     let hex = format!("{:x}", Sha256::digest(text.as_bytes()));
     hex[..n.min(hex.len())].to_string()
 }
 
-/// A folder name's safe part (`hollow-slot`'s `slug_of`), a leading dot
+/// A folder name's safe part (`burrow-slot`'s `slug_of`), a leading dot
 /// made `_` as there (2026-11-03: the host's `*.used` globs skip dot names).
 /// Byte by byte, as the shell's `LC_ALL=C tr` works (2026-11-03): per char,
 /// `café` was `caf-` here and `caf--` there, so the two named different
@@ -1031,7 +1031,7 @@ pub(crate) fn prepare_with(
         hash_of(&common, 12)
     );
     let wt_id = format!("{}-{}", slug_of(&top_str), hash_of(&top_str, 12));
-    let scratch = TempDir::new("hollow-session-")?;
+    let scratch = TempDir::new("burrow-session-")?;
     let attachments = attachments_in_checkout(&prefix);
     let (snapshot, clean, snapshot_tree) =
         snapshot(&top, &common, &head, scratch.path(), Some(&attachments))?;
@@ -1046,13 +1046,13 @@ pub(crate) fn prepare_with(
     keep.extend(folder_ids.iter().map(|(_, fid)| fid.as_str()));
     let (home, pruned) = host_prep(host, ssh, &repo_ids, &keep)?;
 
-    // 2. Push HEAD and the snapshot, as `hollow-slot --remote` does: the
+    // 2. Push HEAD and the snapshot, as `burrow-slot --remote` does: the
     // snapshot's objects live in a private folder, never this repository.
     let wt_hash = hash_of(&top_str, 12);
-    let dest = format!("{host}:hollow-remote/repos/{repo_id}.git");
+    let dest = format!("{host}:burrow-remote/repos/{repo_id}.git");
     let refs = [
-        format!("{head}:refs/hollow-session/{wt_hash}-base"),
-        format!("{snapshot}:refs/hollow-session/{wt_hash}-snap"),
+        format!("{head}:refs/burrow-session/{wt_hash}-base"),
+        format!("{snapshot}:refs/burrow-session/{wt_hash}-snap"),
     ];
     let ssh_cmd = git_ssh_command(ssh);
     let objects = scratch.path().join("objects");
@@ -1085,7 +1085,7 @@ pub(crate) fn prepare_with(
         ssh,
         host,
         &format!(
-            "/usr/bin/perl \"$HOME/hollow-remote/bin/hollow-remote-run\" --prepare {} {} {} {} {} {}",
+            "/usr/bin/perl \"$HOME/burrow-remote/bin/burrow-remote-run\" --prepare {} {} {} {} {} {}",
             shell_quote(&repo_id),
             shell_quote(&wt_id),
             snapshot,
@@ -1176,10 +1176,10 @@ pub(crate) fn prepare_with(
 
 /// The runner's `gh` or `gcloud` (remote runners, 2026-11-03): the real
 /// program, given the run's credential for that one call when the workspace
-/// turned it on (`hollow-remote-run --wrap`).
+/// turned it on (`burrow-remote-run --wrap`).
 pub(crate) fn wrapper(tool: &str) -> String {
     format!(
-        "#!/bin/sh\n# Hollow's {tool} on a remote runner (remote_session.rs): the real {tool}, with the\n# run's credential for this one call when its workspace turned it on. Sent by\n# Hollow before every turn; never edit by hand.\nexec /usr/bin/perl \"$(dirname \"$0\")/hollow-remote-run\" --wrap {tool} \"$@\"\n"
+        "#!/bin/sh\n# Burrow's {tool} on a remote runner (remote_session.rs): the real {tool}, with the\n# run's credential for this one call when its workspace turned it on. Sent by\n# Burrow before every turn; never edit by hand.\nexec /usr/bin/perl \"$(dirname \"$0\")/burrow-remote-run\" --wrap {tool} \"$@\"\n"
     )
 }
 
@@ -1193,8 +1193,8 @@ fn host_prep(
     keep: &[&str],
 ) -> Result<(String, Option<DiskPruned>), String> {
     let files = json!({
-        "hollow-remote-run": REMOTE_RUN_PL,
-        "hollow-slot": crate::build_slots::SLOT_TOOL,
+        "burrow-remote-run": REMOTE_RUN_PL,
+        "burrow-slot": crate::build_slots::SLOT_TOOL,
         "this-mac.md": crate::this_mac::runner_note(),
         // Remote runners (2026-11-03): first on the agent's PATH there, so a
         // turn's gh and gcloud get the run's credential one call at a time.
@@ -1357,7 +1357,7 @@ fn send_folder_once(
         ("GIT_SSH_COMMAND", OsStr::new(&ssh_cmd)),
         ("GIT_SSH_VARIANT", OsStr::new("ssh")),
     ];
-    let dest = format!("{host}:hollow-remote/repos/{repo_id}.git");
+    let dest = format!("{host}:burrow-remote/repos/{repo_id}.git");
     git_env(
         &git_dir,
         &[
@@ -1366,7 +1366,7 @@ fn send_folder_once(
             "--no-verify",
             "--force",
             &dest,
-            &format!("{snap}:refs/hollow-session/{hash}-snap"),
+            &format!("{snap}:refs/burrow-session/{hash}-snap"),
         ],
         &env,
     )
@@ -1375,7 +1375,7 @@ fn send_folder_once(
         ssh,
         host,
         &format!(
-            "/usr/bin/perl \"$HOME/hollow-remote/bin/hollow-remote-run\" --prepare-folder {} {} {snap} {}",
+            "/usr/bin/perl \"$HOME/burrow-remote/bin/burrow-remote-run\" --prepare-folder {} {} {snap} {}",
             shell_quote(&repo_id),
             shell_quote(&fid),
             if session { 1 } else { 0 }
@@ -1391,7 +1391,7 @@ fn send_folder_once(
         .get("dir")
         .and_then(Value::as_str)
         .filter(|d| {
-            d.starts_with(&format!("{home}/hollow-remote/folders/")) && !d.contains(['\n', '\r'])
+            d.starts_with(&format!("{home}/burrow-remote/folders/")) && !d.contains(['\n', '\r'])
         })
         .ok_or_else(|| format!("{host} didn't give the workspace folder's copy"))?
         .to_string();
@@ -1425,8 +1425,8 @@ fn bring_kept_folder(
         ("GIT_SSH_VARIANT", OsStr::new("ssh")),
     ];
     let dir_env = [("GIT_DIR", sync.git_dir.as_os_str())];
-    let src = format!("{host}:hollow-remote/repos/{}.git", sync.repo_id);
-    let prefix = format!("refs/hollow-session/{}-kept-", sync.hash());
+    let src = format!("{host}:burrow-remote/repos/{}.git", sync.repo_id);
+    let prefix = format!("refs/burrow-session/{}-kept-", sync.hash());
     let mut all = crate::remote_folder::FolderBack::default();
     let mut drops = Vec::new();
     // A `brought/<sha>` mark lasts only while the runner still lists that
@@ -1437,7 +1437,7 @@ fn bring_kept_folder(
         .flatten()
         .filter_map(|item| item.get("sha").and_then(Value::as_str))
         .collect();
-    let mark_prefix = format!("refs/hollow-folder/{}/brought/", sync.hash());
+    let mark_prefix = format!("refs/burrow-folder/{}/brought/", sync.hash());
     if let Ok(found) = git_env(
         &sync.git_dir,
         &["for-each-ref", "--format=%(refname)", &mark_prefix],
@@ -1469,7 +1469,7 @@ fn bring_kept_folder(
         {
             continue;
         }
-        let local = format!("refs/hollow-folder/{}/kept", sync.hash());
+        let local = format!("refs/burrow-folder/{}/kept", sync.hash());
         let got = git_env(
             &sync.git_dir,
             &[
@@ -1498,7 +1498,7 @@ fn bring_kept_folder(
         // Copies aren't idempotent like a three-way apply, so one brought is
         // marked here (`brought/<sha>`) until the runner has dropped it: a
         // drop that failed there is only sent again, never copied twice.
-        let brought = format!("refs/hollow-folder/{}/brought/{sha}", sync.hash());
+        let brought = format!("refs/burrow-folder/{}/brought/{sha}", sync.hash());
         let applied = match git_env(
             &sync.git_dir,
             &["rev-parse", "-q", "--verify", &format!("{sha}^1")],
@@ -1545,7 +1545,7 @@ fn bring_kept_folder(
             ssh,
             host,
             &format!(
-                "r=\"$HOME/hollow-remote/repos/{}.git\"; {}",
+                "r=\"$HOME/burrow-remote/repos/{}.git\"; {}",
                 sync.repo_id,
                 drops.join("; ")
             ),
@@ -1577,7 +1577,7 @@ fn bring_kept(
         ("GIT_SSH_COMMAND", OsStr::new(&ssh_cmd)),
         ("GIT_SSH_VARIANT", OsStr::new("ssh")),
     ];
-    let prefix = format!("refs/hollow-session/{wt_hash}-kept-");
+    let prefix = format!("refs/burrow-session/{wt_hash}-kept-");
     let mut branches: Vec<String> = Vec::new();
     let mut here = Vec::new();
     for item in listed.and_then(Value::as_array).into_iter().flatten() {
@@ -1599,7 +1599,7 @@ fn bring_kept(
         {
             continue;
         }
-        let local = format!("refs/hollow-remote/{wt_hash}/kept");
+        let local = format!("refs/burrow-remote/{wt_hash}/kept");
         let fetched = git_env(
             top,
             &[
@@ -1655,7 +1655,7 @@ fn bring_kept(
             ssh,
             host,
             &format!(
-                "r=\"$HOME/hollow-remote/repos/{repo_id}.git\"; {}",
+                "r=\"$HOME/burrow-remote/repos/{repo_id}.git\"; {}",
                 here.join("; ")
             ),
             b"",
@@ -1664,11 +1664,11 @@ fn bring_kept(
     branches
 }
 
-/// `/tmp/hollow-relay-<uid>`, made 0700 and checked to be this user's: a
+/// `/tmp/burrow-relay-<uid>`, made 0700 and checked to be this user's: a
 /// socket path must be short (104 bytes), and `/tmp` is shared.
 fn local_socket_dir() -> Result<PathBuf, String> {
     use std::os::unix::fs::{MetadataExt, PermissionsExt};
-    let dir = PathBuf::from(format!("/tmp/hollow-relay-{}", unsafe { libc::geteuid() }));
+    let dir = PathBuf::from(format!("/tmp/burrow-relay-{}", unsafe { libc::geteuid() }));
     let _ = std::fs::create_dir(&dir);
     let meta = std::fs::symlink_metadata(&dir).map_err(|e| format!("no relay folder ({e})"))?;
     if !meta.is_dir() || meta.uid() != unsafe { libc::geteuid() } {
@@ -1756,12 +1756,12 @@ fn snapshot(
         ("GIT_INDEX_FILE", index.as_os_str()),
         ("GIT_OBJECT_DIRECTORY", objects.as_os_str()),
         ("GIT_ALTERNATE_OBJECT_DIRECTORIES", alternates.as_os_str()),
-        ("GIT_AUTHOR_NAME", OsStr::new("hollow-session")),
-        ("GIT_AUTHOR_EMAIL", OsStr::new("hollow-session@localhost")),
-        ("GIT_COMMITTER_NAME", OsStr::new("hollow-session")),
+        ("GIT_AUTHOR_NAME", OsStr::new("burrow-session")),
+        ("GIT_AUTHOR_EMAIL", OsStr::new("burrow-session@localhost")),
+        ("GIT_COMMITTER_NAME", OsStr::new("burrow-session")),
         (
             "GIT_COMMITTER_EMAIL",
-            OsStr::new("hollow-session@localhost"),
+            OsStr::new("burrow-session@localhost"),
         ),
     ];
     git_env(top, &["add", "-A", "."], &env)
@@ -1791,7 +1791,7 @@ fn snapshot(
             "-p",
             head,
             "-m",
-            &format!("hollow-session: uncommitted changes on {head}"),
+            &format!("burrow-session: uncommitted changes on {head}"),
         ],
         &env,
     )?;
@@ -1804,7 +1804,7 @@ pub(crate) fn shell_quote(text: &str) -> String {
     format!("'{}'", text.replace('\'', "'\\''"))
 }
 
-/// Variables that name this Mac's paths or Hollow's own process tracking:
+/// Variables that name this Mac's paths or Burrow's own process tracking:
 /// never sent to the host (it sets its own, or has no use for them).
 const LOCAL_ONLY_ENV: &[&str] = &[
     "PATH",
@@ -1812,20 +1812,20 @@ const LOCAL_ONLY_ENV: &[&str] = &[
     "TMPDIR",
     "TEMP",
     "TMP",
-    "HOLLOW_SCRATCH_DIR",
+    "BURROW_SCRATCH_DIR",
     "CARGO_TARGET_DIR",
     "PORT",
     "PW_PORT",
-    "HOLLOW_BUILD_SLOT_DIR",
-    "HOLLOW_THIS_MAC",
-    "HOLLOW_SLOT_REMOTE",
+    "BURROW_BUILD_SLOT_DIR",
+    "BURROW_THIS_MAC",
+    "BURROW_SLOT_REMOTE",
     // Smart routing 3: routing is off on the runner anyway.
-    "HOLLOW_SLOT_ROUTE",
-    "HOLLOW_RUN_TAG",
-    "HOLLOW_BOUND_RUN_IDS",
-    "HOLLOW_RELAY_TOKEN",
-    "HOLLOW_RELAY_SOCK",
-    "HOLLOW_REMOTE_HEADER",
+    "BURROW_SLOT_ROUTE",
+    "BURROW_RUN_TAG",
+    "BURROW_BOUND_RUN_IDS",
+    "BURROW_RELAY_TOKEN",
+    "BURROW_RELAY_SOCK",
+    "BURROW_REMOTE_HEADER",
     // Remote runners (2026-11-03): a credential reaches the runner only one
     // request at a time through the leader (`runner_access`), never in the
     // header, whatever this Mac's environment holds.
@@ -1834,15 +1834,15 @@ const LOCAL_ONLY_ENV: &[&str] = &[
     "GH_ENTERPRISE_TOKEN",
     "GOOGLE_APPLICATION_CREDENTIALS",
     "CLOUDSDK_AUTH_ACCESS_TOKEN_FILE",
-    "HOLLOW_CRED_GITHUB",
-    "HOLLOW_CRED_GITHUB_WHY",
-    "HOLLOW_CRED_GCLOUD_MINT",
-    "HOLLOW_CRED_GCLOUD_WHY",
-    "HOLLOW_CRED_GCLOUD_LEVEL",
+    "BURROW_CRED_GITHUB",
+    "BURROW_CRED_GITHUB_WHY",
+    "BURROW_CRED_GCLOUD_MINT",
+    "BURROW_CRED_GCLOUD_WHY",
+    "BURROW_CRED_GCLOUD_LEVEL",
     // Only the turn's own access sets these there (`runner_access::header_env`).
-    "HOLLOW_RUNNER_GITHUB",
-    "HOLLOW_RUNNER_CLOUD",
-    "HOLLOW_RUNNER_ORIGIN",
+    "BURROW_RUNNER_GITHUB",
+    "BURROW_RUNNER_CLOUD",
+    "BURROW_RUNNER_ORIGIN",
     "GIT_CONFIG_GLOBAL",
 ];
 
@@ -1870,7 +1870,7 @@ pub(crate) fn bridge_config(config: &str, home: &str) -> Result<String, String> 
             name.clone(),
             json!({
                 "command": "/usr/bin/perl",
-                "args": [format!("{home}/hollow-remote/bin/hollow-remote-run"), "--bridge", name],
+                "args": [format!("{home}/burrow-remote/bin/burrow-remote-run"), "--bridge", name],
             }),
         );
     }
@@ -1882,14 +1882,14 @@ pub(crate) fn bridge_config(config: &str, home: &str) -> Result<String, String> 
 /// variables it names).
 pub(crate) fn codex_bridge_fields(home: &str, name: &str) -> [String; 3] {
     let args = json!([
-        format!("{home}/hollow-remote/bin/hollow-remote-run"),
+        format!("{home}/burrow-remote/bin/burrow-remote-run"),
         "--bridge",
         name
     ]);
     [
         "command=\"/usr/bin/perl\"".to_string(),
         format!("args={args}"),
-        "env_vars=[\"HOLLOW_RELAY_SOCK\",\"HOLLOW_RELAY_TOKEN\"]".to_string(),
+        "env_vars=[\"BURROW_RELAY_SOCK\",\"BURROW_RELAY_TOKEN\"]".to_string(),
     ]
 }
 
@@ -2030,7 +2030,7 @@ pub(crate) fn into_leader_with(
         .is_some_and(|a| a.trim().is_empty() || a == crate::claude_accounts::LOGIN_ID);
     match kind {
         AgentKind::Claude if on_login || !env.contains_key("CLAUDE_CODE_OAUTH_TOKEN") => {
-            return Err("Running Claude on the runner needs one of Hollow's added Claude accounts with room (Settings → Accounts): the Claude Code login stays on this Mac.".into());
+            return Err("Running Claude on the runner needs one of Burrow's added Claude accounts with room (Settings → Accounts): the Claude Code login stays on this Mac.".into());
         }
         AgentKind::Claude => {
             // The account token stays in the agent's environment there: with
@@ -2069,18 +2069,18 @@ pub(crate) fn into_leader_with(
     for (key, value) in crate::runner_access::leader_env(&creds) {
         cmd.env(key, value);
     }
-    // Hollow's own tracking stays on the leader (the run tag, the bound run
+    // Burrow's own tracking stays on the leader (the run tag, the bound run
     // ids the guard registers, and the account's id: the usage ledger reads
     // the account from this command, so without it a run on an added account
     // was recorded as `login`, ENG-33), and so does the agent's PATH: the tools the
     // relay starts here need it (a library connector run by npx or uvx when
-    // Hollow was opened from Finder).
+    // Burrow was opened from Finder).
     for (key, value) in std_cmd.get_envs() {
         let key = key.to_string_lossy();
         if matches!(
             key.as_ref(),
-            "HOLLOW_RUN_TAG"
-                | "HOLLOW_BOUND_RUN_IDS"
+            "BURROW_RUN_TAG"
+                | "BURROW_BOUND_RUN_IDS"
                 | "PATH"
                 | crate::claude_accounts::ACCOUNT_ENV
         ) {
@@ -2093,7 +2093,7 @@ pub(crate) fn into_leader_with(
 }
 
 /// The local leader for `program` (`claude`, `codex`, or the runner's own
-/// `hollow-remote-probe`) with `args` and `env` on the host, in `target`.
+/// `burrow-remote-probe`) with `args` and `env` on the host, in `target`.
 /// `live`: the program reads this run's stdin.
 #[cfg(test)]
 pub(crate) fn leader(
@@ -2130,7 +2130,7 @@ fn leader_with(
     fds: Vec<HeaderFd>,
 ) -> Result<Command, String> {
     env.insert("TMPDIR".into(), format!("{}/", target.scratch));
-    env.insert("HOLLOW_SCRATCH_DIR".into(), target.scratch.clone());
+    env.insert("BURROW_SCRATCH_DIR".into(), target.scratch.clone());
     // This Mac's identity for the checkout, over the same channel as the
     // rest of the header (never argv, never the runner's config): the
     // runner account has none, and a work checkout keeps its own. A
@@ -2158,9 +2158,9 @@ fn leader_with(
         random_hex(8)
     };
     let mut run = format!("{turn}{}", random_hex(4));
-    // Overnight R1: picking up a run an earlier Hollow started there: its
+    // Overnight R1: picking up a run an earlier Burrow started there: its
     // own run id and relay token (its supervisor adds that token to every
-    // tool connection), attached from the bytes that Hollow handled.
+    // tool connection), attached from the bytes that Burrow handled.
     if let Some(r) = &target.reattach {
         run = r.run.clone();
         token = r.token.clone();
@@ -2173,7 +2173,7 @@ fn leader_with(
     };
     // Each connection forwards `<base>.<n>.sock` (Phase 4: a reconnect takes
     // a new name; the first is the header's).
-    let socket_base = format!("{}/hollow-remote/run/{run}", target.home);
+    let socket_base = format!("{}/burrow-remote/run/{run}", target.home);
     let socket_remote = format!("{socket_base}.0.sock");
     let header = Header {
         v: 1,
@@ -2193,7 +2193,7 @@ fn leader_with(
         err_lines: true,
         folder: target.folder.as_ref().map(|f| HeaderFolder {
             dir: f.dir.clone(),
-            repo: format!("{}/hollow-remote/repos/{}.git", target.home, f.repo_id),
+            repo: format!("{}/burrow-remote/repos/{}.git", target.home, f.repo_id),
             base: f.snapshot.clone(),
             result_ref: f.result_ref(),
             exclude: crate::remote_folder::EXCLUDE.to_string(),
@@ -2217,30 +2217,30 @@ fn leader_with(
         .arg(&target.ssh)
         .args(SSH_OPTS)
         .arg(&target.host)
-        .env("HOLLOW_RELAY_TOKEN", token)
+        .env("BURROW_RELAY_TOKEN", token)
         .current_dir(&target.worktree)
         .stdin(if live { Stdio::piped() } else { Stdio::null() })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
-    // Overnight R1: the leader keeps what a restarted Hollow needs to attach
+    // Overnight R1: the leader keeps what a restarted Burrow needs to attach
     // to this run in the turn's state file (0600, this Mac's app data).
     if let Ok(dir) = turns_dir() {
-        cmd.env("HOLLOW_REMOTE_STATE", state_path(&dir, &turn));
+        cmd.env("BURROW_REMOTE_STATE", state_path(&dir, &turn));
     }
     match &target.reattach {
-        // Attach from the bytes that Hollow handled: no header (the run has
+        // Attach from the bytes that Burrow handled: no header (the run has
         // it), the run's own attach secret, a forwarded socket name no
         // earlier leader used.
         Some(r) => {
             let first = 1000 + u32::from_str_radix(&random_hex(5), 16).unwrap_or(0) % 900_000;
-            cmd.env("HOLLOW_ATTACH_SECRET", &r.secret).env(
-                "HOLLOW_REMOTE_ATTACH",
+            cmd.env("BURROW_ATTACH_SECRET", &r.secret).env(
+                "BURROW_REMOTE_ATTACH",
                 format!("{} {} {} {first}", r.out, r.err, r.sup),
             );
         }
         None => {
-            cmd.env("HOLLOW_REMOTE_HEADER", header);
+            cmd.env("BURROW_REMOTE_HEADER", header);
         }
     }
     Ok(cmd)
@@ -2265,7 +2265,7 @@ fn args_take_stdin(kind: crate::agent::AgentKind, cmd: &std::process::Command) -
 }
 
 /// What a remote Codex run is told when it can't be given a credential.
-pub(crate) const CODEX_CHATGPT_REFUSAL: &str = "Codex is signed in with ChatGPT on this Mac, and that sign-in can reach the runner only as a file stored there, which Hollow doesn't do. Set Runs on to This Mac for Codex turns; Claude turns run on the runner with one of your added accounts.";
+pub(crate) const CODEX_CHATGPT_REFUSAL: &str = "Codex is signed in with ChatGPT on this Mac, and that sign-in can reach the runner only as a file stored there, which Burrow doesn't do. Set Runs on to This Mac for Codex turns; Claude turns run on the runner with one of your added accounts.";
 
 /// The Codex credential a remote run hands over: an OpenAI API key, from
 /// this Mac's Codex login (`$CODEX_HOME/auth.json`, else
@@ -2299,7 +2299,7 @@ static TURNS: once_cell::sync::Lazy<
 > = once_cell::sync::Lazy::new(Default::default);
 
 pub(crate) fn begin_turn(session_key: &str, target: RemoteTarget, agent: crate::agent::AgentKind) {
-    // Overnight R1: kept on disk too, so a Hollow that quits mid-turn finds
+    // Overnight R1: kept on disk too, so a Burrow that quits mid-turn finds
     // it at the conversation's next turn ([`stale_turn`]).
     if let Ok(dir) = turns_dir() {
         if let Err(error) = save_record(&dir, session_key, &target, agent.as_str()) {
@@ -2323,30 +2323,30 @@ pub(crate) fn take_turn(session_key: &str) -> Option<RemoteTarget> {
 
 // ── Reattaching after a restart (overnight R1) ──────────────────────────────
 //
-// The table above is in memory, so a Hollow that quit mid-turn used to lose
+// The table above is in memory, so a Burrow that quit mid-turn used to lose
 // the run: the next preparation of the folder stopped it there and kept its
 // work as a branch. Now each remote turn leaves three small files here
 // (app data `RemoteTurns/`, 0700): its target (`<session hash>.json`, by
 // [`begin_turn`]), what its leader knows (`<turn>.state`: run, relay token,
 // attach secret, supervisor pid, err offset; written by the leader), and
-// the stdout bytes Hollow had handled (`<turn>.out`, [`Progress`]). The
+// the stdout bytes Burrow had handled (`<turn>.out`, [`Progress`]). The
 // conversation's next turn finds them ([`stale_turn`]): Continue reattaches
 // through `--attach` from exactly that byte; any other message first brings
 // that turn's work back ([`collect_placed`], which stops it there).
 
-/// What a leader needs to attach to a run an earlier Hollow started.
+/// What a leader needs to attach to a run an earlier Burrow started.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Reattach {
     pub run: String,
     pub token: String,
     pub secret: String,
     pub sup: u32,
-    /// Stdout bytes Hollow handled, and the err offset the leader had.
+    /// Stdout bytes Burrow handled, and the err offset the leader had.
     pub out: u64,
     pub err: u64,
 }
 
-/// A remote turn an earlier Hollow left under way.
+/// A remote turn an earlier Burrow left under way.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StaleTurn {
     pub target: RemoteTarget,
@@ -2382,7 +2382,7 @@ fn record_path(dir: &Path, session_key: &str) -> PathBuf {
     dir.join(format!("{}.json", hash_of(session_key, 16)))
 }
 
-/// The leader's own file for the turn (`HOLLOW_REMOTE_STATE`).
+/// The leader's own file for the turn (`BURROW_REMOTE_STATE`).
 pub(crate) fn state_path(dir: &Path, turn: &str) -> PathBuf {
     dir.join(format!("{turn}.state"))
 }
@@ -2472,10 +2472,10 @@ fn read_state(path: &Path) -> Option<Reattach> {
         .then_some(r)
 }
 
-/// The remote turn this conversation had under way in an earlier Hollow:
+/// The remote turn this conversation had under way in an earlier Burrow:
 /// a record on disk with no turn of this process's in the table. Its
 /// `reattach` is what the leader had (None when it never heard from the
-/// run), with the stdout bytes Hollow handled.
+/// run), with the stdout bytes Burrow handled.
 pub(crate) fn stale_turn(session_key: &str) -> Option<StaleTurn> {
     if TURNS
         .lock()
@@ -2487,7 +2487,7 @@ pub(crate) fn stale_turn(session_key: &str) -> Option<StaleTurn> {
     stale_turn_in(&turns_dir().ok()?, session_key)
 }
 
-/// The record, when it is one Hollow could have written: its names safe for
+/// The record, when it is one Burrow could have written: its names safe for
 /// the paths and the runner commands they go into.
 fn read_record(dir: &Path, session_key: &str) -> Option<TurnRecord> {
     let text = std::fs::read(record_path(dir, session_key)).ok()?;
@@ -2561,7 +2561,7 @@ pub enum StaleChoice {
 /// in Waiting on you: the same text) of a Claude turn going to the same
 /// runner, in the folder the stale turn ran from, with what its leader knew,
 /// reattaches (the earlier turn a Claude one too); Codex's app server needs
-/// Hollow to drive each turn, so it never does.
+/// Burrow to drive each turn, so it never does.
 pub(crate) fn stale_choice(
     stale: &StaleTurn,
     prompt: &str,
@@ -2679,8 +2679,8 @@ pub(crate) fn run_there(target: &RemoteTarget, run: &str) -> Result<bool, String
         &target.ssh,
         &target.host,
         &format!(
-            "r={run}; d={dir}; g=\"$HOME/hollow-remote/repos/\"{repo}.git; \
-             test -f \"$HOME/hollow-remote/run/$r/out\" || {{ echo gone; exit 0; }}; \
+            "r={run}; d={dir}; g=\"$HOME/burrow-remote/repos/\"{repo}.git; \
+             test -f \"$HOME/burrow-remote/run/$r/out\" || {{ echo gone; exit 0; }}; \
              if test -f \"$d.running\"; then m=$(sed -n 2p \"$d.running\"); \
              elif git -C \"$g\" rev-parse -q --verify {result} >/dev/null 2>&1; then m=$(sed -n 1p \"$d.done\" 2>/dev/null); \
              else m=; fi; \
@@ -2694,8 +2694,8 @@ pub(crate) fn run_there(target: &RemoteTarget, run: &str) -> Result<bool, String
     Ok(out.trim() == "there")
 }
 
-/// Counts the stdout bytes Hollow has handled in a remote attempt, kept in
-/// `<turn>.out` after every line, so a restarted Hollow attaches from
+/// Counts the stdout bytes Burrow has handled in a remote attempt, kept in
+/// `<turn>.out` after every line, so a restarted Burrow attaches from
 /// exactly the next one (overnight R1). Lines are counted as the leader
 /// passed them: a line's bytes and its newline (a line too long to keep
 /// counts its own length).
@@ -2756,11 +2756,11 @@ impl Progress {
     }
 }
 
-/// What a remote turn's agent is told, after Hollow's appended prompt.
+/// What a remote turn's agent is told, after Burrow's appended prompt.
 pub(crate) fn agent_note(target: &RemoteTarget) -> String {
     if !target.git_worktree {
         return format!(
-            "\n\nThis turn runs on the runner ({host}) in its own copy of this workspace's folder ({dir}); paths under {local} on this Mac are at {dir} there, so use paths relative to your working folder. Your changes to these files come back to this Mac when the turn ends: anything changed there meanwhile is kept, and a file changed on both sides is merged or kept twice (a conflicted copy beside it). Hollow's own tools (hollow_vault, hollow_tasks, hollow_app) act on this Mac's vault directly, so don't change one file both with your own tools and through them in this turn. Files over 50 MB stay on this Mac.",
+            "\n\nThis turn runs on the runner ({host}) in its own copy of this workspace's folder ({dir}); paths under {local} on this Mac are at {dir} there, so use paths relative to your working folder. Your changes to these files come back to this Mac when the turn ends: anything changed there meanwhile is kept, and a file changed on both sides is merged or kept twice (a conflicted copy beside it). Burrow's own tools (burrow_vault, burrow_tasks, burrow_app) act on this Mac's vault directly, so don't change one file both with your own tools and through them in this turn. Files over 50 MB stay on this Mac.",
             host = target.host,
             dir = target.dir,
             local = target.worktree.display()
@@ -2778,7 +2778,7 @@ pub(crate) fn agent_note(target: &RemoteTarget) -> String {
         })
         .unwrap_or_default();
     format!(
-        "\n\nThis turn runs on the runner ({host}) in its own copy of this worktree ({dir}), on the same branch; paths under {local} on this Mac are at {dir} there (an attached file's too), so use paths relative to your working folder. An attached file there is a copy to read: nothing in .hollow-attachments comes back, so write what you make outside that folder. Commit there with git. Hollow's build tools (build.build_commit, build.publish, build.status) act on this Mac's copy, which gets your work only when this turn ends, so don't use them in this turn; a teammate you ask also works on this Mac's copy. `hollow-slot` runs in the runner's own build slots.{folder}{access}",
+        "\n\nThis turn runs on the runner ({host}) in its own copy of this worktree ({dir}), on the same branch; paths under {local} on this Mac are at {dir} there (an attached file's too), so use paths relative to your working folder. An attached file there is a copy to read: nothing in .hollow-attachments comes back, so write what you make outside that folder. Commit there with git. Burrow's build tools (build.build_commit, build.publish, build.status) act on this Mac's copy, which gets your work only when this turn ends, so don't use them in this turn; a teammate you ask also works on this Mac's copy. `burrow-slot` runs in the runner's own build slots.{folder}{access}",
         host = target.host,
         dir = target.dir,
         local = target.worktree.display(),
@@ -2847,7 +2847,7 @@ pub(crate) fn collect_placed(target: &RemoteTarget) -> (Result<Collected, String
             &target.ssh,
             &target.host,
             &format!(
-                "r=\"$HOME/hollow-remote/repos/{}.git\"; git -C \"$r\" update-ref -d {} {head}; git -C \"$r\" update-ref -d {} {result}",
+                "r=\"$HOME/burrow-remote/repos/{}.git\"; git -C \"$r\" update-ref -d {} {head}; git -C \"$r\" update-ref -d {} {result}",
                 target.repo_id,
                 shell_quote(&head_ref),
                 shell_quote(&result_ref),
@@ -2872,8 +2872,8 @@ fn collect_fetched(
     let top = &target.worktree;
     let (head_ref, result_ref) = target.result_refs();
     let hash = target.wt_id.rsplit('-').next().unwrap_or(&target.wt_id);
-    let local_head_ref = format!("refs/hollow-remote/{hash}/head");
-    let local_result_ref = format!("refs/hollow-remote/{hash}/result");
+    let local_head_ref = format!("refs/burrow-remote/{hash}/head");
+    let local_result_ref = format!("refs/burrow-remote/{hash}/result");
     let failed = |e: String| {
         format!(
             "The work couldn't be brought back from {} ({e})",
@@ -2892,7 +2892,7 @@ fn collect_fetched(
         ("GIT_SSH_COMMAND", OsStr::new(&ssh_cmd)),
         ("GIT_SSH_VARIANT", OsStr::new("ssh")),
     ];
-    let src = format!("{}:hollow-remote/repos/{}.git", target.host, target.repo_id);
+    let src = format!("{}:burrow-remote/repos/{}.git", target.host, target.repo_id);
     // No result: the agent never started there (the turn failed first).
     let listed = git_env(top, &["ls-remote", &src, &result_ref], &env).map_err(failed)?;
     if listed.trim().is_empty() {
@@ -2942,7 +2942,7 @@ fn collect_fetched(
     // commit itself may exist only on the host). The chat's attachments are
     // in neither tree (`snapshot`): one saved during the turn isn't a change
     // here, and the switch below leaves them all where they are.
-    let scratch = TempDir::new("hollow-collect-")?;
+    let scratch = TempDir::new("burrow-collect-")?;
     let common = git(
         top,
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
@@ -3042,7 +3042,7 @@ fn wait_for_run(target: &RemoteTarget) -> Result<Result<(), String>, String> {
     let (stop, tidy) = if own {
         (
             format!(
-                "r=\"$HOME/hollow-remote/run\"; : > \"$r/{turn}.stop\" 2>/dev/null; p=$(sed -n 1p {marker} 2>/dev/null); case \"$(sed -n 2p {marker} 2>/dev/null)\" in {turn}*) [ -n \"$p\" ] && {{ ps -o command= -p \"$p\" || tr '\\0' ' ' < \"/proc/$p/cmdline\"; }} 2>/dev/null | grep -q hollow-remote-run && kill -TERM \"$p\";; esac; ",
+                "r=\"$HOME/burrow-remote/run\"; : > \"$r/{turn}.stop\" 2>/dev/null; p=$(sed -n 1p {marker} 2>/dev/null); case \"$(sed -n 2p {marker} 2>/dev/null)\" in {turn}*) [ -n \"$p\" ] && {{ ps -o command= -p \"$p\" || tr '\\0' ' ' < \"/proc/$p/cmdline\"; }} 2>/dev/null | grep -q burrow-remote-run && kill -TERM \"$p\";; esac; ",
                 turn = target.turn
             ),
             // `find`, not a glob: zsh (the runner's login shell) refuses a
@@ -3101,14 +3101,14 @@ fn collect_folder_inner(
         ("GIT_SSH_VARIANT", OsStr::new("ssh")),
     ];
     let dir_env = [("GIT_DIR", sync.git_dir.as_os_str())];
-    let src = format!("{}:hollow-remote/repos/{}.git", target.host, sync.repo_id);
+    let src = format!("{}:burrow-remote/repos/{}.git", target.host, sync.repo_id);
     let remote_ref = sync.result_ref();
     let listed = git_env(&sync.git_dir, &["ls-remote", &src, &remote_ref], &env)?;
     if listed.trim().is_empty() {
         // The agent never started there.
         return Ok(crate::remote_folder::FolderBack::default());
     }
-    let local = format!("refs/hollow-folder/{}/result", sync.hash());
+    let local = format!("refs/burrow-folder/{}/result", sync.hash());
     git_env(
         &sync.git_dir,
         &[
@@ -3140,7 +3140,7 @@ fn collect_folder_inner(
         &target.ssh,
         &target.host,
         &format!(
-            "git -C \"$HOME/hollow-remote/repos/{}.git\" update-ref -d {} {result}",
+            "git -C \"$HOME/burrow-remote/repos/{}.git\" update-ref -d {} {result}",
             sync.repo_id,
             shell_quote(&remote_ref)
         ),
@@ -3225,8 +3225,8 @@ fn no_branch_message(git_error: Option<&str>) -> String {
 
 /// Run on the host by ssh before the push: `/usr/bin/perl -e` this
 /// `<repo id>`, with a JSON object of files on stdin. Installs each file in
-/// `~/hollow-remote/bin` (moved into place, so a run reading the old one
-/// keeps it), runs the host's `hollow-run-preflight` (exit 4 with its last
+/// `~/burrow-remote/bin` (moved into place, so a run reading the old one
+/// keeps it), runs the host's `burrow-run-preflight` (exit 4 with its last
 /// line when it says no), makes the bare repository and the private relay
 /// socket folder, drops what runs over a day old left (their sockets and
 /// `run/<run>/` folders, never a live run's), prunes remote sessions'
@@ -3238,7 +3238,7 @@ my (@repo_ids, @keep); my $after = 0;
 for my $a (@ARGV) { if ($a eq '--') { $after = 1 } elsif ($after) { push @keep, $a } else { push @repo_ids, $a } }
 @repo_ids or do { print STDERR "bad repository id\n"; exit 2 };
 for my $repo_id (@repo_ids) { $repo_id =~ /\A[A-Za-z0-9._-]+\z/ && $repo_id !~ /\A\.\.?\z/ or do { print STDERR "bad repository id\n"; exit 2 } }
-my $home = $ENV{HOME}; my $root = "$home/hollow-remote";
+my $home = $ENV{HOME}; my $root = "$home/burrow-remote";
 # A process's command line: /proc on a Linux runner (2026-11-03, where procps
 # may be missing), ps on macOS.
 my $cmd_of = sub { my $p = shift; return `ps -o command= -p $p` unless $^O eq 'linux'; open(my $f, '<', "/proc/$p/cmdline") or return ''; local $/; my $c = <$f> // ''; close $f; $c =~ tr/\0/ /; return $c };
@@ -3260,22 +3260,22 @@ for my $name (sort keys %$files) {
 # Remote sessions' own folders (overnight N5), before the preflight, so a
 # disk under its floor can recover: a session (sessions/<id> or
 # folders/<id>, with scratch/<id>, targets/session-<id> and its small files
-# in sessions/) not prepared for HOLLOW_REMOTE_DAYS (14) days goes; then,
-# while the volume has less than HOLLOW_REMOTE_MIN_FREE_GB (40) free, the
+# in sessions/) not prepared for BURROW_REMOTE_DAYS (14) days goes; then,
+# while the volume has less than BURROW_REMOTE_MIN_FREE_GB (40) free, the
 # least recently used go one at a time, deleted before free space is read
 # again, and only those unused for 12 hours: a session has no lock between
 # its preparation and its run, and a turn can run that long. Never one
 # being prepared now (the ids after --, stamped first so another
 # preparation sees them as in use) or one whose run is live (a marker whose
-# pid is a hollow-remote-run). Its results are refs in the bare repository,
-# so the next turn there checks out again. HOLLOW_REMOTE_DF stands in for
+# pid is a burrow-remote-run). Its results are refs in the bare repository,
+# so the next turn there checks out again. BURROW_REMOTE_DF stands in for
 # /bin/df in tests.
 my $num = sub { my ($v, $d) = @_; defined $v && $v =~ /\A\d+\z/ ? $v : $d };
-my $days = $num->($ENV{HOLLOW_REMOTE_DAYS}, 14); my $floor = $num->($ENV{HOLLOW_REMOTE_MIN_FREE_GB}, 40);
+my $days = $num->($ENV{BURROW_REMOTE_DAYS}, 14); my $floor = $num->($ENV{BURROW_REMOTE_MIN_FREE_GB}, 40);
 my $sid = qr/\A[A-Za-z0-9_-][A-Za-z0-9._-]*\z/;
 my $free_gb = sub {
   local $/ = "\n";
-  my $df = $ENV{HOLLOW_REMOTE_DF}; $df = '/bin/df' unless defined $df && $df =~ m{\A/};
+  my $df = $ENV{BURROW_REMOTE_DF}; $df = '/bin/df' unless defined $df && $df =~ m{\A/};
   my $pid = open(my $fh, '-|') // return undef;
   if (!$pid) { open(STDERR, '>', '/dev/null'); open(STDIN, '<', '/dev/null'); exec { $df } $df, '-Pk', $root or exit 127 }
   my @l = <$fh>; close $fh;
@@ -3297,7 +3297,7 @@ my $busy = sub {
   my $id = shift; local $/ = "\n";
   for my $m ("$root/sessions/$id.running", "$root/folders/$id.running") {
     open(my $f, '<', $m) or next; my $p = <$f> // ''; close $f; chomp $p;
-    return 1 if $p =~ /\A\d+\z/ && kill(0, $p) && $cmd_of->($p) =~ /hollow-remote-run/;
+    return 1 if $p =~ /\A\d+\z/ && kill(0, $p) && $cmd_of->($p) =~ /burrow-remote-run/;
   }
   return 0;
 };
@@ -3342,14 +3342,14 @@ if (opendir(my $ad, "$root/aside")) {
   }
 }
 my $pre = '';
-for my $p (split(/:/, $ENV{PATH} // ''), "$home/.local/bin") { if (-x "$p/hollow-run-preflight") { $pre = "$p/hollow-run-preflight"; last } }
-my $status = 'ready; no hollow-run-preflight there';
+for my $p (split(/:/, $ENV{PATH} // ''), "$home/.local/bin") { if (-x "$p/burrow-run-preflight") { $pre = "$p/burrow-run-preflight"; last } }
+my $status = 'ready; no burrow-run-preflight there';
 if ($pre) {
   my $out = `"$pre" 2>&1 </dev/null`; my @lines = split /\n/, $out;
-  if ($? != 0 && -f "$root/bin/hollow-slot") {
-    # Under its floor, what hollow-slot keeps here may be the room: its
+  if ($? != 0 && -f "$root/bin/burrow-slot") {
+    # Under its floor, what burrow-slot keeps here may be the room: its
     # prune once (never anything in use), then ask again.
-    system('/bin/sh', '-c', '/bin/sh "$1" --remote-prune "" </dev/null >&2', 'x', "$root/bin/hollow-slot");
+    system('/bin/sh', '-c', '/bin/sh "$1" --remote-prune "" </dev/null >&2', 'x', "$root/bin/burrow-slot");
     $out = `"$pre" 2>&1 </dev/null`; @lines = split /\n/, $out;
   }
   if ($? != 0) { print STDERR (($lines[-1] // 'preflight said no') . "\n"); exit 4 }
@@ -3361,7 +3361,7 @@ for my $repo_id (@repo_ids) {
 }
 # Runs over a day old whose supervisor is gone: their folders (output,
 # exit code) and their sockets. A live run keeps everything.
-my $live = sub { my $r = shift; local $/ = "\n"; open(my $f, '<', "$root/run/$r/pid") or return 0; my $p = <$f> // ''; close $f; chomp $p; return $p =~ /\A\d+\z/ && kill(0, $p) && $cmd_of->($p) =~ /hollow-remote-run/ };
+my $live = sub { my $r = shift; local $/ = "\n"; open(my $f, '<', "$root/run/$r/pid") or return 0; my $p = <$f> // ''; close $f; chomp $p; return $p =~ /\A\d+\z/ && kill(0, $p) && $cmd_of->($p) =~ /burrow-remote-run/ };
 opendir(my $rd, "$root/run");
 for my $s (readdir $rd) {
   my $p = "$root/run/$s";
@@ -3375,13 +3375,13 @@ print "home=$home\nstatus=$status\n";
 "#;
 
 /// The host side of a remote session, installed as
-/// `~/hollow-remote/bin/hollow-remote-run`:
+/// `~/burrow-remote/bin/burrow-remote-run`:
 /// - `--prepare <repo id> <worktree id> <snapshot> <head> <branch|-> <clean>`
 ///   checks the pushed snapshot out in `sessions/<worktree id>` (a git
 ///   worktree of the bare repository, made again when broken), on the
 ///   branch, with a dirty tree's changes left uncommitted; a fresh scratch
 ///   folder, a port no other session folder holds (2700-2999), a build
-///   folder (a clone of the same worktree's `hollow-slot` one when there is
+///   folder (a clone of the same worktree's `burrow-slot` one when there is
 ///   one), `npm ci` when `package-lock.json` changed; prints the paths as one
 ///   JSON line.
 /// - `--run` reads the header line from stdin, starts the run's detached
@@ -3399,13 +3399,13 @@ print "home=$home\nstatus=$status\n";
 /// attachers make themselves non-dumpable (`no_dump`), and a build folder's
 /// clone is `cp --reflink=always` or none.
 pub(crate) const REMOTE_RUN_PL: &str = r#"#!/usr/bin/perl
-# hollow-remote-run: the Mac mini side of a Hollow remote session (Hollow,
-# remote_session.rs). Sent by Hollow before every turn; never edit by hand.
+# burrow-remote-run: the Mac mini side of a Burrow remote session (Burrow,
+# remote_session.rs). Sent by Burrow before every turn; never edit by hand.
 # Linux (review of the Linux runner): any process of this account could read
 # a run's relay token and attach secret out of this one's memory
 # (/proc/<pid>/mem, ptrace) or reopen its pipes through /proc/<pid>/fd, which
 # macOS doesn't allow. Non-dumpable (prctl PR_SET_DUMPABLE 0) it can't: those
-# become root's alone, while cmdline and stat stay readable. Hollow's leader
+# become root's alone, while cmdline and stat stay readable. Burrow's leader
 # has written the header and secret into stdin before this starts, so
 # --run and --attach do it in the BEGIN block below, before perl compiles
 # the rest or loads a module; a descriptor opened before that keeps working.
@@ -3415,18 +3415,18 @@ pub(crate) const REMOTE_RUN_PL: &str = r#"#!/usr/bin/perl
 # a 64-bit kernel never makes the wrong call), undef for one not known here,
 # which skips it. A call that doesn't take says so on stderr.
 sub prctl_nr { my $arch = shift // ''; return $arch =~ /\Ax86_64-/ ? 157 : $arch =~ /\A(?:aarch64|arm64)-/ ? 167 : undef }
-sub no_dump { return unless $^O eq 'linux'; require Config; my $nr = prctl_nr($Config::Config{archname}); return unless defined $nr; syscall($nr, 4, 0, 0, 0, 0); print STDERR "hollow-remote: couldn't make this process non-dumpable (prctl), so other processes of this account can read its memory\n" if syscall($nr, 3, 0, 0, 0, 0) != 0; return }
+sub no_dump { return unless $^O eq 'linux'; require Config; my $nr = prctl_nr($Config::Config{archname}); return unless defined $nr; syscall($nr, 4, 0, 0, 0, 0); print STDERR "burrow-remote: couldn't make this process non-dumpable (prctl), so other processes of this account can read its memory\n" if syscall($nr, 3, 0, 0, 0, 0) != 0; return }
 BEGIN { no_dump() if ($ARGV[0] // '') =~ /\A--(?:run|attach)\z/ }
 use strict; use warnings;
 use IO::Socket::UNIX; use IO::Select; use POSIX qw(:sys_wait_h); use JSON::PP;
 my $mode = shift // '';
-my $home = $ENV{HOME}; my $root = "$home/hollow-remote";
+my $home = $ENV{HOME}; my $root = "$home/burrow-remote";
 # The last thing said, and a copy moved aside this run (`keep_or_give_up`):
 # a preparation that fails after moving one still names it, on the last
 # line, the one the Mac shows (overnight P3L-5).
 my ($LAST_SAID, $ASIDE) = ('', '');
-sub say_err { $LAST_SAID = "@_"; print STDERR "hollow-remote: @_\n" }
-END { print STDERR "hollow-remote: $LAST_SAID (what a run that stopped here left, which couldn't be kept, is at $ASIDE)\n" if $? == 70 && $ASIDE ne '' }
+sub say_err { $LAST_SAID = "@_"; print STDERR "burrow-remote: @_\n" }
+END { print STDERR "burrow-remote: $LAST_SAID (what a run that stopped here left, which couldn't be kept, is at $ASIDE)\n" if $? == 70 && $ASIDE ne '' }
 sub name_ok { my $v = shift // ''; return $v =~ /\A[A-Za-z0-9._-]+\z/ && $v !~ /\A\.\.?\z/ }
 sub quiet { my @cmd = @_; my $pid = fork(); if (!$pid) { open(STDOUT, '>', '/dev/null'); open(STDERR, '>', '/dev/null'); open(STDIN, '<', '/dev/null'); exec { $cmd[0] } @cmd or exit 127 } waitpid($pid, 0); return $? == 0 }
 sub capture { my @cmd = @_; my $pid = open(my $fh, '-|'); return '' unless defined $pid; if (!$pid) { open(STDERR, '>', '/dev/null'); open(STDIN, '<', '/dev/null'); exec { $cmd[0] } @cmd or exit 127 } local $/; my $o = <$fh> // ''; close $fh; $o =~ s/\s+\z//; return $o }
@@ -3489,10 +3489,10 @@ sub marker_live {
   my $mark = shift;
   open(my $m, '<', $mark) or return;
   my $p = <$m> // ''; my $r = <$m> // ''; close $m; chomp($p, $r);
-  return unless $p =~ /\A\d+\z/ && $p != $$ && kill(0, $p) && cmd_of($p) =~ /hollow-remote-run/;
+  return unless $p =~ /\A\d+\z/ && $p != $$ && kill(0, $p) && cmd_of($p) =~ /burrow-remote-run/;
   return ($p, $r);
 }
-# Its leader is gone (Hollow quit, or stopped it while this host couldn't be
+# Its leader is gone (Burrow quit, or stopped it while this host couldn't be
 # reached): no attacher is connected, or none was heard for 45 s (its
 # heartbeat comes every 15 s while connected).
 sub unattended {
@@ -3557,7 +3557,7 @@ sub run_done { my ($dir, $mark) = @_; my $run = line_of($mark, 2); return $run n
 # (`<folder>.keep-failed`, overnight P3L-5: the marker's own time can be
 # hours old when the next turn comes, which gave up at once); after that
 # the copy is moved aside to `aside/<folder>-<time>-<pid>` (pruned after
-# HOLLOW_REMOTE_DAYS, sooner under the disk floor) and the folder starts
+# BURROW_REMOTE_DAYS, sooner under the disk floor) and the folder starts
 # fresh, so one that can never be kept doesn't stop the folder for good and
 # nothing is deleted. The aside path, or '' (kept, or nothing to move).
 sub keep_or_give_up {
@@ -3583,7 +3583,7 @@ sub keep_or_give_up {
     my $head = -f "$dir/.git" ? capture('git', '-C', $dir, 'rev-parse', '-q', '--verify', 'HEAD') : '';
     if (rename($dir, $to)) {
       if (-f "$to/.git") { rename("$to/.git", "$to/.git-was-worktree") or unlink("$to/.git") }
-      if ($head ne '' && open(my $h, '>', "$to/.hollow-aside")) { print $h "head $head\n"; close $h }
+      if ($head ne '' && open(my $h, '>', "$to/.burrow-aside")) { print $h "head $head\n"; close $h }
       utime(undef, undef, $to); $aside = $to; $ASIDE = $to;
     } else { say_err("couldn't move it aside ($!); it goes") }
   }
@@ -3605,7 +3605,7 @@ sub salvage_worktree {
   return 1 if run_done($dir, "$dir.running");
   # An earlier attempt's result in the same copy doesn't settle it (that
   # one is kept as well); only with no `.done` at all does a result count.
-  return 1 if !-e "$dir.done" && capture('git', '-C', $repo, 'rev-parse', '-q', '--verify', "refs/hollow-session/$hash-result") ne '';
+  return 1 if !-e "$dir.done" && capture('git', '-C', $repo, 'rev-parse', '-q', '--verify', "refs/burrow-session/$hash-result") ne '';
   # Only a copy of this repository: one whose git directory is elsewhere is
   # remade by the preparation, as before.
   my $c = capture('git', '-C', $dir, 'rev-parse', '--path-format=absolute', '--git-common-dir');
@@ -3623,21 +3623,21 @@ sub salvage_worktree {
     return 1 unless $tree =~ /\A[0-9a-f]+\z/;
     return 1 if $tree eq capture('git', '-C', $dir, 'rev-parse', "$sent^{tree}");
     if ($tree ne capture('git', '-C', $dir, 'rev-parse', 'HEAD^{tree}')) {
-      local $ENV{GIT_AUTHOR_NAME} = 'hollow-session'; local $ENV{GIT_AUTHOR_EMAIL} = 'hollow-session@localhost';
-      local $ENV{GIT_COMMITTER_NAME} = 'hollow-session'; local $ENV{GIT_COMMITTER_EMAIL} = 'hollow-session@localhost';
-      my $r = capture('git', '-C', $dir, '-c', 'commit.gpgSign=false', 'commit-tree', $tree, '-p', $headc, '-m', "hollow-session: what a run that stopped there left, on $headc");
+      local $ENV{GIT_AUTHOR_NAME} = 'burrow-session'; local $ENV{GIT_AUTHOR_EMAIL} = 'burrow-session@localhost';
+      local $ENV{GIT_COMMITTER_NAME} = 'burrow-session'; local $ENV{GIT_COMMITTER_EMAIL} = 'burrow-session@localhost';
+      my $r = capture('git', '-C', $dir, '-c', 'commit.gpgSign=false', 'commit-tree', $tree, '-p', $headc, '-m', "burrow-session: what a run that stopped there left, on $headc");
       return 0 unless $r =~ /\A[0-9a-f]+\z/;
       $result = $r;
     }
   }
-  quiet('git', '-C', $repo, 'update-ref', "refs/hollow-session/$hash-kept-" . time . "-$$-died", $result) or return 0;
+  quiet('git', '-C', $repo, 'update-ref', "refs/burrow-session/$hash-kept-" . time . "-$$-died", $result) or return 0;
   say_err("kept what a run that stopped on this host left ($result)");
   return 1;
 }
 # The same for a vault workspace's folder copy: its files as one commit on
 # top of the snapshot it was prepared from, with the junk a finish leaves
 # out (`remote_folder::EXCLUDE`, the same text).
-my $FOLDER_EXCLUDE = ".DS_Store\nnode_modules/\n.trash/\n*.hollow-tmp-*\n/sessions/\n";
+my $FOLDER_EXCLUDE = ".DS_Store\nnode_modules/\n.trash/\n*.burrow-tmp-*\n/sessions/\n";
 # The bounds `remote_folder` keeps, the same numbers: `MAX_FILE_BYTES`,
 # `GITIGNORED_MAX_FILES`, `GITIGNORED_MAX_BYTES`.
 my ($FOLDER_MAX_BYTES, $IGNORED_MAX_FILES, $IGNORED_MAX_BYTES) = (52428800, 2000, 209715200);
@@ -3666,7 +3666,7 @@ sub folder_stays {
     my $rel = pop @todo; my $d = $rel eq '' ? $fdir : "$fdir/$rel";
     opendir(my $dh, $d) or next; my @names = readdir $dh; closedir $dh;
     for my $n (@names) {
-      next if $n eq '.' || $n eq '..' || $n eq '.DS_Store' || index($n, '.hollow-tmp-') >= 0;
+      next if $n eq '.' || $n eq '..' || $n eq '.DS_Store' || index($n, '.burrow-tmp-') >= 0;
       my $r = $rel eq '' ? $n : "$rel/$n"; my $p = "$fdir/$r";
       next if -l $p;
       if (-d _) {
@@ -3762,21 +3762,21 @@ sub salvage_folder {
   return 1 unless -d $fdir;
   my $base = sent_of($fdir); return 1 if $base eq '';
   return 1 if run_done($fdir, "$fdir.running");
-  return 1 if !-e "$fdir.done" && capture('git', '-C', $repo, 'rev-parse', '-q', '--verify', "refs/hollow-session/$hash-result") ne '';
+  return 1 if !-e "$fdir.done" && capture('git', '-C', $repo, 'rev-parse', '-q', '--verify', "refs/burrow-session/$hash-result") ne '';
   my $fidx = "$root/scratch/.salvage-folder-index.$$"; my $fex = "$root/scratch/.salvage-folder-exclude.$$";
   open(my $o, '>', $fex) or return 0; print $o $FOLDER_EXCLUDE; close $o;
   my $fres = '';
   {
     local $ENV{GIT_DIR} = $repo; local $ENV{GIT_WORK_TREE} = $fdir; local $ENV{GIT_INDEX_FILE} = $fidx;
-    local $ENV{GIT_AUTHOR_NAME} = 'hollow-folder'; local $ENV{GIT_AUTHOR_EMAIL} = 'hollow-folder@localhost';
-    local $ENV{GIT_COMMITTER_NAME} = 'hollow-folder'; local $ENV{GIT_COMMITTER_EMAIL} = 'hollow-folder@localhost';
-    $fres = folder_commit($fdir, $fex, $base, 'hollow-folder: what a run that stopped there left');
+    local $ENV{GIT_AUTHOR_NAME} = 'burrow-folder'; local $ENV{GIT_AUTHOR_EMAIL} = 'burrow-folder@localhost';
+    local $ENV{GIT_COMMITTER_NAME} = 'burrow-folder'; local $ENV{GIT_COMMITTER_EMAIL} = 'burrow-folder@localhost';
+    $fres = folder_commit($fdir, $fex, $base, 'burrow-folder: what a run that stopped there left');
   }
   unlink $fidx, $fex;
   # Git failed: not kept, so the copy stays for the next try.
   return 0 unless defined $fres;
   return 1 if $fres eq '';
-  quiet('git', '-C', $repo, 'update-ref', "refs/hollow-session/$hash-kept-" . time . "-$$-died", $fres) or return 0;
+  quiet('git', '-C', $repo, 'update-ref', "refs/burrow-session/$hash-kept-" . time . "-$$-died", $fres) or return 0;
   say_err("kept what a run that stopped on this host left in the folder ($fres)");
   return 1;
 }
@@ -3787,16 +3787,16 @@ sub salvage_folder {
 sub keep_results {
   my ($repo, $hash) = @_;
   my @kept;
-  my $res = capture('git', '-C', $repo, 'rev-parse', '-q', '--verify', "refs/hollow-session/$hash-result");
+  my $res = capture('git', '-C', $repo, 'rev-parse', '-q', '--verify', "refs/burrow-session/$hash-result");
   # The result goes only once a kept ref holds it (and only if it is still
   # the one read: compare and swap). Not held: stop here.
-  my $held = $res !~ /\A[0-9a-f]+\z/ || quiet('git', '-C', $repo, 'update-ref', "refs/hollow-session/$hash-kept-" . time . "-$$", $res);
+  my $held = $res !~ /\A[0-9a-f]+\z/ || quiet('git', '-C', $repo, 'update-ref', "refs/burrow-session/$hash-kept-" . time . "-$$", $res);
   $held or do { say_err("couldn't keep an earlier turn's result on this host"); exit 70 };
-  quiet('git', '-C', $repo, 'update-ref', '-d', "refs/hollow-session/$hash-head");
-  quiet('git', '-C', $repo, 'update-ref', '-d', "refs/hollow-session/$hash-result", $res) if $res =~ /\A[0-9a-f]+\z/;
-  for (split /\n/, capture('git', '-C', $repo, 'for-each-ref', '--format=%(refname) %(objectname)', "refs/hollow-session/")) {
+  quiet('git', '-C', $repo, 'update-ref', '-d', "refs/burrow-session/$hash-head");
+  quiet('git', '-C', $repo, 'update-ref', '-d', "refs/burrow-session/$hash-result", $res) if $res =~ /\A[0-9a-f]+\z/;
+  for (split /\n/, capture('git', '-C', $repo, 'for-each-ref', '--format=%(refname) %(objectname)', "refs/burrow-session/")) {
     my ($ref, $sha) = split ' '; next unless defined $sha;
-    push @kept, { ref => $ref, sha => $sha } if index($ref, "refs/hollow-session/$hash-kept-") == 0 && $sha =~ /\A[0-9a-f]+\z/;
+    push @kept, { ref => $ref, sha => $sha } if index($ref, "refs/burrow-session/$hash-kept-") == 0 && $sha =~ /\A[0-9a-f]+\z/;
   }
   return \@kept;
 }
@@ -3883,12 +3883,12 @@ if ($mode eq '--prepare') {
   repath($target, "$root/targets") if -d $target;
   if (-f "$dir/package-lock.json") {
     my $want = substr(capture('/bin/sh', '-c', '/usr/bin/shasum -a 256 < "$1"', 'x', "$dir/package-lock.json"), 0, 64);
-    my $have = ''; if (open(my $fh, '<', "$dir/node_modules/.hollow-remote-lock")) { $have = <$fh> // ''; chomp $have }
+    my $have = ''; if (open(my $fh, '<', "$dir/node_modules/.burrow-remote-lock")) { $have = <$fh> // ''; chomp $have }
     if ($want ne $have) {
       say_err("npm ci for the session folder (package-lock.json is new here)");
       my $pid = fork(); if (!$pid) { chdir $dir; open(STDOUT, '>&', \*STDERR); open(STDIN, '<', '/dev/null'); exec('npm', 'ci', '--no-audit', '--no-fund', '--loglevel=error') or exit 127 }
       waitpid($pid, 0);
-      if ($? == 0 && open(my $o, '>', "$dir/node_modules/.hollow-remote-lock")) { print $o "$want\n" }
+      if ($? == 0 && open(my $o, '>', "$dir/node_modules/.burrow-remote-lock")) { print $o "$want\n" }
     }
   }
   print encode_json({ dir => $dir, scratch => $scratch, port => $port + 0, target => $target, host => host_name(), kept => $kept, aside => $aside }) . "\n";
@@ -3942,7 +3942,7 @@ sub splice_tool {
   alarm 0;
   name_ok($name) or exit 0;
   my $up = IO::Socket::UNIX->new(Type => SOCK_STREAM(), Peer => $relay) or exit 0;
-  syswrite($up, "HOLLOW-RELAY 1 $token $name\n") or exit 0;
+  syswrite($up, "BURROW-RELAY 1 $token $name\n") or exit 0;
   my $sel = IO::Select->new($conn, $up);
   while ($sel->count) {
     for my $r ($sel->can_read) {
@@ -3974,10 +3974,10 @@ sub relay_ok { my ($run, $p) = @_; return ($p // '') =~ m{\A\Q$root\E/run/\Q$run
 # answers `ok <value>` or `no <why>` from what it holds. Nothing is kept here.
 sub cred_ask {
   my $what = shift;
-  my $sock = $ENV{HOLLOW_RELAY_SOCK} // '';
-  return (0, "this isn't a Hollow run on the runner") unless length $sock;
+  my $sock = $ENV{BURROW_RELAY_SOCK} // '';
+  return (0, "this isn't a Burrow run on the runner") unless length $sock;
   my $s = IO::Socket::UNIX->new(Type => SOCK_STREAM(), Peer => $sock) or return (0, "the run's tool socket is gone ($!)");
-  put($s, "hollow-credential-$what\n") or return (0, "the run's tool socket is gone");
+  put($s, "burrow-credential-$what\n") or return (0, "the run's tool socket is gone");
   # Longer than the leader gives a mint (60 s), so a slow one says so.
   my $line = read_line($s, 90); close $s;
   return (0, "the Mac that started this run didn't answer (asleep, or the connection dropped; the run goes on and can ask again)") unless defined $line;
@@ -3985,7 +3985,7 @@ sub cred_ask {
   return (0, $1) if $line =~ /\Ano (.+)\z/;
   return (0, "the Mac that started this run gave no credential");
 }
-# The program `$name` on PATH other than Hollow's own wrapper: its folder is
+# The program `$name` on PATH other than Burrow's own wrapper: its folder is
 # this script's own (never found through HOME, which a command may change).
 sub real_program {
   my $name = shift; require Cwd; require File::Basename;
@@ -4005,20 +4005,20 @@ sub real_program {
 # standing in for the runner account's global one, which it includes: a
 # credential helper for github.com only (after an empty one, which drops any
 # other, such as Apple's Keychain helper), https for GitHub's ssh URLs, and
-# `origin` (HOLLOW_RUNNER_ORIGIN) only inside this run's checkout: an
+# `origin` (BURROW_RUNNER_ORIGIN) only inside this run's checkout: an
 # includeIf on its repository, so no other repository the agent touches gets
 # it. A file, not GIT_CONFIG_KEY_n: Codex drops variables named *KEY*.
 sub cfg_quote { my $s = shift; $s =~ s/\\/\\\\/g; $s =~ s/"/\\"/g; return "\"$s\"" }
 sub run_git_config {
   my ($scratch, $checkout) = @_;
-  my $origin = delete $ENV{HOLLOW_RUNNER_ORIGIN} // '';
-  return unless ($ENV{HOLLOW_RUNNER_GITHUB} // '') eq 'on';
+  my $origin = delete $ENV{BURROW_RUNNER_ORIGIN} // '';
+  return unless ($ENV{BURROW_RUNNER_GITHUB} // '') eq 'on';
   my $prev = $ENV{GIT_CONFIG_GLOBAL} // '';
   my $sq = sub { my $v = shift; $v =~ s/'/'\\''/g; return "'$v'" };
-  my $text = "\# Hollow (remote runners): this run's git configuration; no secret.\n[include]\n";
+  my $text = "\# Burrow (remote runners): this run's git configuration; no secret.\n[include]\n";
   my $xdg = length($ENV{XDG_CONFIG_HOME} // '') ? cfg_quote("$ENV{XDG_CONFIG_HOME}/git/config") : '~/.config/git/config';
   $text .= length $prev ? "\tpath = " . cfg_quote($prev) . "\n" : "\tpath = $xdg\n\tpath = ~/.gitconfig\n";
-  $text .= "[credential \"https://github.com\"]\n\thelper =\n\thelper = " . cfg_quote('!/usr/bin/perl ' . $sq->("$root/bin/hollow-remote-run") . ' --credential') . "\n";
+  $text .= "[credential \"https://github.com\"]\n\thelper =\n\thelper = " . cfg_quote('!/usr/bin/perl ' . $sq->("$root/bin/burrow-remote-run") . ' --credential') . "\n";
   $text .= "[url \"https://github.com/\"]\n\tinsteadOf = git\@github.com:\n\tinsteadOf = ssh://git\@github.com/\n";
   if ($origin =~ m{\Ahttps://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+\.git\z} && length($checkout // '')) {
     my $common = capture('git', '-C', $checkout, 'rev-parse', '--path-format=absolute', '--git-common-dir');
@@ -4062,46 +4062,46 @@ if ($mode eq '--credential') {
   my $action = shift // ''; my %q;
   while (defined(my $l = <STDIN>)) { chomp $l; last if $l eq ''; my ($k, $v) = split /=/, $l, 2; $q{$k} = $v if defined $v }
   exit 0 unless $action eq 'get' && ($q{protocol} // '') eq 'https' && ($q{host} // '') eq 'github.com';
-  if (($ENV{HOLLOW_RUNNER_GITHUB} // '') ne 'on') { print STDERR "hollow: GitHub isn't turned on for this workspace's runner turns (Runs on, On the runner, in Hollow on the Mac).\n"; exit 0 }
+  if (($ENV{BURROW_RUNNER_GITHUB} // '') ne 'on') { print STDERR "burrow: GitHub isn't turned on for this workspace's runner turns (Runs on, On the runner, in Burrow on the Mac).\n"; exit 0 }
   my ($ok, $v) = cred_ask('github');
-  if (!$ok) { print STDERR "hollow: no GitHub credential: $v\n"; exit 0 }
+  if (!$ok) { print STDERR "burrow: no GitHub credential: $v\n"; exit 0 }
   print "protocol=https\nhost=github.com\nusername=x-access-token\npassword=$v\n";
   exit 0;
 }
 if ($mode eq '--wrap') {
   my $tool = shift // '';
-  $tool =~ /\A(gh|gcloud)\z/ or do { say_err("usage: hollow-remote-run --wrap gh|gcloud …"); exit 2 };
+  $tool =~ /\A(gh|gcloud)\z/ or do { say_err("usage: burrow-remote-run --wrap gh|gcloud …"); exit 2 };
   # A wrapper that somehow reaches itself again stops instead of looping.
-  my $depth = ($ENV{HOLLOW_WRAP_DEPTH} // 0) =~ /\A(\d+)\z/ ? $1 : 0;
-  $depth < 4 or do { print STDERR "hollow: $tool keeps reaching Hollow's own wrapper; check PATH\n"; exit 127 };
-  $ENV{HOLLOW_WRAP_DEPTH} = $depth + 1;
+  my $depth = ($ENV{BURROW_WRAP_DEPTH} // 0) =~ /\A(\d+)\z/ ? $1 : 0;
+  $depth < 4 or do { print STDERR "burrow: $tool keeps reaching Burrow's own wrapper; check PATH\n"; exit 127 };
+  $ENV{BURROW_WRAP_DEPTH} = $depth + 1;
   my $real = real_program($tool) or do { print STDERR "$tool isn't installed on this runner\n"; exit 127 };
   if ($tool eq 'gh') {
-    if (($ENV{HOLLOW_RUNNER_GITHUB} // '') eq 'on') {
-      if (my $why = gh_refused(@ARGV)) { print STDERR "hollow: $why\n"; exit 1 }
+    if (($ENV{BURROW_RUNNER_GITHUB} // '') eq 'on') {
+      if (my $why = gh_refused(@ARGV)) { print STDERR "burrow: $why\n"; exit 1 }
       my ($ok, $v) = cred_ask('github');
-      $ok or do { print STDERR "hollow: no GitHub credential: $v\n"; exit 1 };
+      $ok or do { print STDERR "burrow: no GitHub credential: $v\n"; exit 1 };
       $ENV{GH_TOKEN} = $v;
     }
     exec { $real } $real, @ARGV or exit 127;
   }
-  my $access = $ENV{HOLLOW_RUNNER_CLOUD} // '';
+  my $access = $ENV{BURROW_RUNNER_CLOUD} // '';
   exec { $real } $real, @ARGV or exit 127 if $access eq '';
-  if (my $why = gcloud_refused($access, @ARGV)) { print STDERR "hollow: $why\n"; exit 1 }
+  if (my $why = gcloud_refused($access, @ARGV)) { print STDERR "burrow: $why\n"; exit 1 }
   my ($ok, $v, $level) = cred_ask('gcloud');
-  $ok or do { print STDERR "hollow: no Google Cloud credential: $v\n"; exit 1 };
+  $ok or do { print STDERR "burrow: no Google Cloud credential: $v\n"; exit 1 };
   # The level the Mac holds decides, not this run's variable.
-  if (my $why = gcloud_refused($level ne '' ? $level : 'limited', @ARGV)) { print STDERR "hollow: $why\n"; exit 1 }
+  if (my $why = gcloud_refused($level ne '' ? $level : 'limited', @ARGV)) { print STDERR "burrow: $why\n"; exit 1 }
   # One file for this one call, made new (never through a link), deleted
   # when gcloud ends.
-  my $dir = $ENV{HOLLOW_SCRATCH_DIR} // ''; $dir = "$root/scratch" unless length $dir && -d $dir;
+  my $dir = $ENV{BURROW_SCRATCH_DIR} // ''; $dir = "$root/scratch" unless length $dir && -d $dir;
   my $file = sprintf('%s/.gcloud-token-%d-%08x', $dir, $$, int(rand(0xffffffff)));
   require Fcntl;
   sysopen(my $o, $file, Fcntl::O_WRONLY() | Fcntl::O_CREAT() | Fcntl::O_EXCL() | (eval { Fcntl::O_NOFOLLOW() } // 0), 0600)
-    or do { print STDERR "hollow: can't write the token file ($!)\n"; exit 1 };
+    or do { print STDERR "burrow: can't write the token file ($!)\n"; exit 1 };
   print $o $v; close $o;
   $ENV{CLOUDSDK_AUTH_ACCESS_TOKEN_FILE} = $file;
-  my $kid = fork() // do { unlink $file; print STDERR "hollow: can't start gcloud\n"; exit 1 };
+  my $kid = fork() // do { unlink $file; print STDERR "burrow: can't start gcloud\n"; exit 1 };
   if (!$kid) { exec { $real } $real, @ARGV or exit 127 }
   $SIG{$_} = do { my $s = $_; sub { kill($s, $kid) } } for qw(TERM INT HUP);
   1 while waitpid($kid, 0) == -1 && $!{EINTR};
@@ -4121,9 +4121,9 @@ if ($mode eq '--bridge') {
   my $name = shift // '';
   name_ok($name) or do { say_err("bad tool name"); exit 2 };
   $SIG{PIPE} = 'IGNORE';
-  my $sock = $ENV{HOLLOW_RELAY_SOCK} // '';
+  my $sock = $ENV{BURROW_RELAY_SOCK} // '';
   my $connect = sub { my $s = IO::Socket::UNIX->new(Type => SOCK_STREAM(), Peer => $sock) or return; put($s, "$name\n") or return; return $s };
-  my $up = $connect->() or do { say_err("can't reach Hollow's tools on the Mac that started this run ($!)"); exit 1 };
+  my $up = $connect->() or do { say_err("can't reach Burrow's tools on the Mac that started this run ($!)"); exit 1 };
   my $js = JSON::PP->new->allow_nonref;
   my $msg = sub { my $l = shift; return undef if length($l) > 8_000_000; my $m = eval { $js->decode($l) }; return ref $m eq 'HASH' ? $m : undef };
   my ($init, $inited);
@@ -4131,7 +4131,7 @@ if ($mode eq '--bridge') {
   my ($ready, $replay, $replay_by, $lost_at, $retry_at, $replays) = (1, undef, 0, undef, 0, 0);
   my ($abuf, $ubuf, $agent_open) = ('', '', 1);
   my $out = sub { put(\*STDOUT, "$_[0]\n") or exit 0 };
-  my $refuse = sub { $out->($js->encode({ jsonrpc => '2.0', id => $_[0], error => { code => -32000, message => "Hollow's tools on the Mac that started this run are unreachable right now; try again" } })) };
+  my $refuse = sub { $out->($js->encode({ jsonrpc => '2.0', id => $_[0], error => { code => -32000, message => "Burrow's tools on the Mac that started this run are unreachable right now; try again" } })) };
   my $lose = sub {
     if ($up) { close $up; $up = undef }
     ($ready, $replay, $ubuf) = (0, undef, '');
@@ -4169,10 +4169,10 @@ if ($mode eq '--bridge') {
   };
   while (1) {
     if (!$up && time >= $retry_at) {
-      if (time - $lost_at > 12 * 3600) { say_err("Hollow's tools on the Mac that started this run stayed unreachable"); exit 1 }
+      if (time - $lost_at > 12 * 3600) { say_err("Burrow's tools on the Mac that started this run stayed unreachable"); exit 1 }
       if ($up = $connect->()) {
         if (defined $init) {
-          my $m = $msg->($init); $replays++; $replay = "hollow-replay-$replays"; $m->{id} = $replay; $replay_by = time + 10;
+          my $m = $msg->($init); $replays++; $replay = "burrow-replay-$replays"; $m->{id} = $replay; $replay_by = time + 10;
           put($up, $js->encode($m) . "\n") or $lose->();
         } else { ($ready, $lost_at) = (1, undef) }
       } else { $retry_at = time + (time - $lost_at < 60 ? 2 : 15) }
@@ -4198,9 +4198,9 @@ if ($mode eq '--bridge') {
 
 # Phase 4: a run lives in `run/<run>/` (0700) under a supervisor detached
 # from the connection: the agent's output goes to `out` and `err` there, its
-# input comes from Hollow through whichever attacher is connected, and an
+# input comes from Burrow through whichever attacher is connected, and an
 # `exit` file (the code, written last, by rename) says it ended. A dropped
-# connection ends only the attacher: Hollow's leader reconnects with
+# connection ends only the attacher: Burrow's leader reconnects with
 # `--attach`, and the output goes on from the byte it had.
 #
 # The attacher: proves the attach secret to the supervisor (which then
@@ -4222,7 +4222,7 @@ sub attach {
   # leader that asked (`$lines`, overnight R2) every mark also ends with it,
   # so one cut short can't pass for a whole one, and `in` says so.
   my $end = $lines ? " $nonce" : '';
-  my $mark = sub { return put(\*STDERR, "hollow-remote: $nonce @_$end\n") };
+  my $mark = sub { return put(\*STDERR, "burrow-remote: $nonce @_$end\n") };
   $SIG{PIPE} = 'IGNORE';
   my ($of, $ef);
   (open($of, '<', "$rd/out") && open($ef, '<', "$rd/err")) or do { $mark->('gone'); exit 2 };
@@ -4235,7 +4235,7 @@ sub attach {
     # the supervisor itself, not a file), never to a socket someone else
     # put at that path.
     my $peer = peer_pid($ctl);
-    my $ok = $ctl && $sup_live->() && "$peer" eq $sup && put($ctl, "HOLLOW-ATTACH 1 $secret $relay\n") ? (read_line($ctl, 10) // '') : '';
+    my $ok = $ctl && $sup_live->() && "$peer" eq $sup && put($ctl, "BURROW-ATTACH 1 $secret $relay\n") ? (read_line($ctl, 10) // '') : '';
     if ($ok =~ /\Aok (\d+) ([01])\z/) { $mark->("in $1 $2 $sup") } else { close $ctl if $ctl; $ctl = undef }
   }
   # Ended (or ending) without a supervisor to take input: nothing more goes in.
@@ -4258,23 +4258,23 @@ sub attach {
     my $cut = rindex($ebuf, "\n") + 1;
     if ($cut) {
       my $chunk = substr($ebuf, 0, $cut, ''); my $o = '';
-      if ($lines) { for my $l (split /(?<=\n)/, $chunk) { $o .= "hollow-remote: $nonce e $epos " . substr($l, 0, -1) . " $nonce\n"; $epos += length $l } }
+      if ($lines) { for my $l (split /(?<=\n)/, $chunk) { $o .= "burrow-remote: $nonce e $epos " . substr($l, 0, -1) . " $nonce\n"; $epos += length $l } }
       else { ($o, $epos) = ($chunk, $epos + $cut) }
-      put(\*STDERR, $o . "hollow-remote: $nonce err $epos$end\n") or exit 0;
+      put(\*STDERR, $o . "burrow-remote: $nonce err $epos$end\n") or exit 0;
     }
     if (!$moved) {
       if ($ended) {
         my $code = 70; if (open(my $e, '<', "$rd/exit")) { my $v = <$e> // ''; chomp $v; $code = $v if $v =~ /\A\d{1,3}\z/; close $e }
         # The last line, if it never got its newline (`f`: none counted).
-        my $tail = !length $ebuf ? '' : $lines ? "hollow-remote: $nonce f $epos $ebuf $nonce\n" : "$ebuf\n";
-        put(\*STDERR, $tail . "hollow-remote: $nonce done $code$end\n");
+        my $tail = !length $ebuf ? '' : $lines ? "burrow-remote: $nonce f $epos $ebuf $nonce\n" : "$ebuf\n";
+        put(\*STDERR, $tail . "burrow-remote: $nonce done $code$end\n");
         exit($code > 255 ? 255 : $code);
       }
       # Once the exit file is there, one more pass drains what came before it.
       if (-e "$rd/exit") { $ended = 1; next }
       if (!$ctl && !$sup_live->()) {
         $orphan_at //= time;
-        if (time - $orphan_at > 5) { put(\*STDERR, "hollow-remote: the run's supervisor on this host ended without finishing it\nhollow-remote: $nonce done 70$end\n"); exit 70 }
+        if (time - $orphan_at > 5) { put(\*STDERR, "burrow-remote: the run's supervisor on this host ended without finishing it\nburrow-remote: $nonce done 70$end\n"); exit 70 }
       }
     }
     for my $r ($sel->can_read($moved ? 0 : 0.05)) {
@@ -4295,8 +4295,8 @@ sub attach {
 
 # The run's supervisor (`--run`'s grandchild, in a session of its own, with
 # no terminal or connection): starts the agent and stays with it whatever
-# happens to the connection. Stop is a TERM (Hollow's collect sends it); 12
-# hours without a word from Hollow stops it too.
+# happens to the connection. Stop is a TERM (Burrow's collect sends it); 12
+# hours without a word from Burrow stops it too.
 sub supervise {
   my ($h, $rd, $ready, $secret) = @_;
   my ($token, $relay, $dir, $run) = map { $h->{$_} // '' } qw(token sock dir run);
@@ -4309,7 +4309,7 @@ sub supervise {
   # its leader is gone, so the two never overlap.
   my $mark = "$dir.running";
   wait_free($mark) or $fail->("the previous turn is still finishing on this host");
-  # Hollow finished the turn (Stop) before this run got here: don't start.
+  # Burrow finished the turn (Stop) before this run got here: don't start.
   my $stop_file = "$root/run/" . substr($run, 0, 8) . ".stop";
   -e $stop_file and $fail->("the turn was stopped before it started here");
   if (open(my $m, '>', "$mark.$$")) { print $m "$$\n$run\n"; close $m; rename("$mark.$$", $mark) }
@@ -4336,19 +4336,19 @@ sub supervise {
   my $scratch = "$h->{scratch}/$run"; mkdir($scratch, 0700);
   my %env = %{ $h->{env} || {} };
   $ENV{$_} = $env{$_} for keys %env;
-  $ENV{HOLLOW_RELAY_SOCK} = $tsock; delete $ENV{HOLLOW_RELAY_TOKEN};
-  $ENV{TMPDIR} = "$scratch/"; $ENV{HOLLOW_SCRATCH_DIR} = $scratch;
-  my $tag = "hollow-remote-$run"; $ENV{HOLLOW_REMOTE_RUN} = $tag;
+  $ENV{BURROW_RELAY_SOCK} = $tsock; delete $ENV{BURROW_RELAY_TOKEN};
+  $ENV{TMPDIR} = "$scratch/"; $ENV{BURROW_SCRATCH_DIR} = $scratch;
+  my $tag = "burrow-remote-$run"; $ENV{BURROW_REMOTE_RUN} = $tag;
   $ENV{PORT} = $h->{port}; $ENV{PW_PORT} = $h->{port}; $ENV{CARGO_TARGET_DIR} = $h->{target};
-  $ENV{HOLLOW_SLOT_REMOTE} = 'off'; $ENV{PATH} = "$root/bin:" . ($ENV{PATH} // '/usr/bin:/bin');
-  $ENV{HOLLOW_BUILD_SLOT_DIR} = "/tmp/hollow-build-slots-$<";
-  $ENV{HOLLOW_THIS_MAC} = "$root/bin/this-mac.md";
+  $ENV{BURROW_SLOT_REMOTE} = 'off'; $ENV{PATH} = "$root/bin:" . ($ENV{PATH} // '/usr/bin:/bin');
+  $ENV{BURROW_BUILD_SLOT_DIR} = "/tmp/burrow-build-slots-$<";
+  $ENV{BURROW_THIS_MAC} = "$root/bin/this-mac.md";
   # Remote runners: the run's own git configuration when GitHub is on.
   run_git_config($scratch, $h->{dir});
   $ENV{CARGO_PROFILE_DEV_DEBUG} //= '0'; $ENV{CARGO_PROFILE_TEST_DEBUG} //= '0';
   my $prog = $h->{program};
   my @argv = ($prog, @{ $h->{args} || [] });
-  @argv = ('/usr/bin/perl', "$root/bin/hollow-remote-run", '--probe', @{ $h->{args} || [] }) if $prog eq 'hollow-remote-probe';
+  @argv = ('/usr/bin/perl', "$root/bin/burrow-remote-run", '--probe', @{ $h->{args} || [] }) if $prog eq 'burrow-remote-probe';
   pipe(my $in_r, my $in_w) or $fail->("no pipe for the agent's input");
   my $pid = fork() // $fail->("can't start $prog");
   if (!$pid) {
@@ -4380,8 +4380,8 @@ sub supervise {
       else { defined POSIX::dup2($src, $want) or exit 70; close $pfh }
     }
     open(STDOUT, '>>', "$rd/out") or exit 70;
-    chdir($h->{cwd}) or do { print STDERR "hollow-remote: no folder $h->{cwd}\n"; exit 70 };
-    exec { $argv[0] } @argv or do { print STDERR "hollow-remote: $prog couldn't start ($!)\n"; exit 127 };
+    chdir($h->{cwd}) or do { print STDERR "burrow-remote: no folder $h->{cwd}\n"; exit 70 };
+    exec { $argv[0] } @argv or do { print STDERR "burrow-remote: $prog couldn't start ($!)\n"; exit 127 };
   }
   # Both sides set the group, so a stop in the gap still reaches it.
   POSIX::setpgid($pid, $pid);
@@ -4428,11 +4428,11 @@ sub supervise {
       if ($r == $ctl) {
         my $conn = $ctl->accept or next;
         my ($magic, $v, $t, $path) = split / /, (read_line($conn, 2) // ''), 4;
-        if (!(defined $path && $magic eq 'HOLLOW-ATTACH' && $v eq '1' && same($t, $secret) && relay_ok($run, $path))) { close $conn; next }
+        if (!(defined $path && $magic eq 'BURROW-ATTACH' && $v eq '1' && same($t, $secret) && relay_ok($run, $path))) { close $conn; next }
         my $peer = peer_pid($conn);
         # A new attach replaces the last: that attacher goes, and so do the
         # tool connections made through its relay (their agents reconnect).
-        if ($att) { $detach->(); kill('TERM', $att_pid) if $att_pid > 1 && cmd_of($att_pid) =~ /hollow-remote-run/ }
+        if ($att) { $detach->(); kill('TERM', $att_pid) if $att_pid > 1 && cmd_of($att_pid) =~ /burrow-remote-run/ }
         kill('TERM', keys %kids);
         ($att, $att_pid, $fbuf, $relay) = ($conn, $peer, '', $path);
         $sel->add($att);
@@ -4468,13 +4468,13 @@ sub supervise {
     }
     if ($stop && !$stopped) { $stopped = time; $signal->('TERM') }
     if ($stopped && time - $stopped >= 10) { $signal->('KILL') }
-    if (!$stop && time - $heard > 12 * 3600) { say_err("no word from Hollow for 12 hours: the run stops"); $stop = 1 }
+    if (!$stop && time - $heard > 12 * 3600) { say_err("no word from Burrow for 12 hours: the run stops"); $stop = 1 }
   }
   # What the agent left running ends with it: everything sampled, and any
   # process still carrying this run's tag (ps -E shows it for non-Apple
   # programs: node, cargo, claude; /proc on Linux, `tagged`).
   $sample->();
-  my %tagged = tagged("HOLLOW_REMOTE_RUN=$tag");
+  my %tagged = tagged("BURROW_REMOTE_RUN=$tag");
   $seen{$_} = $tagged{$_} for keys %tagged;
   $signal->('TERM');
   for (1 .. 20) { last unless grep { kill(0, $_) } keys %seen; select(undef, undef, undef, 0.25) }
@@ -4491,16 +4491,16 @@ sub supervise {
   if (ref $h->{folder} eq 'HASH') {
     my $f = $h->{folder};
     my ($fdir, $frepo, $base, $fref) = map { $f->{$_} // '' } qw(dir repo base result_ref);
-    if (index($fdir, "$root/folders/") == 0 && index($frepo, "$root/repos/") == 0 && $base =~ /\A[0-9a-f]{40,64}\z/ && $fref =~ m{\Arefs/hollow-session/[0-9a-f]+-result\z} && -d $fdir) {
+    if (index($fdir, "$root/folders/") == 0 && index($frepo, "$root/repos/") == 0 && $base =~ /\A[0-9a-f]{40,64}\z/ && $fref =~ m{\Arefs/burrow-session/[0-9a-f]+-result\z} && -d $fdir) {
       my $fidx = "$root/scratch/.folder-index.$$"; my $fex = "$root/scratch/.folder-exclude.$$";
       if (open(my $o, '>', $fex)) { print $o ($f->{exclude} // ''); close $o }
       local $ENV{GIT_DIR} = $frepo; local $ENV{GIT_WORK_TREE} = $fdir; local $ENV{GIT_INDEX_FILE} = $fidx;
-      local $ENV{GIT_AUTHOR_NAME} = 'hollow-folder'; local $ENV{GIT_AUTHOR_EMAIL} = 'hollow-folder@localhost';
-      local $ENV{GIT_COMMITTER_NAME} = 'hollow-folder'; local $ENV{GIT_COMMITTER_EMAIL} = 'hollow-folder@localhost';
+      local $ENV{GIT_AUTHOR_NAME} = 'burrow-folder'; local $ENV{GIT_AUTHOR_EMAIL} = 'burrow-folder@localhost';
+      local $ENV{GIT_COMMITTER_NAME} = 'burrow-folder'; local $ENV{GIT_COMMITTER_EMAIL} = 'burrow-folder@localhost';
       # The snapshot itself when nothing changed. When git failed, no result
       # and the marker stays (round 2 review): the next preparation keeps
       # the copy (`salvage_folder`) instead of taking it as unchanged.
-      my $fres = folder_commit($fdir, $fex, $base, 'hollow-folder: the turn on the runner');
+      my $fres = folder_commit($fdir, $fex, $base, 'burrow-folder: the turn on the runner');
       if (defined $fres) {
         $fres = $base if $fres eq '';
         quiet('git', '-C', $fdir, '-c', 'core.autocrlf=false', '-c', 'core.attributesFile=/dev/null', 'update-ref', $fref, $fres)
@@ -4526,9 +4526,9 @@ sub supervise {
     # third review), and a result kept on a branch never holds them.
     my $tree = capture('git', '-C', $dir, 'write-tree');
     if ($tree ne '' && $tree ne capture('git', '-C', $dir, 'rev-parse', 'HEAD^{tree}')) {
-      local $ENV{GIT_AUTHOR_NAME} = 'hollow-session'; local $ENV{GIT_AUTHOR_EMAIL} = 'hollow-session@localhost';
-      local $ENV{GIT_COMMITTER_NAME} = 'hollow-session'; local $ENV{GIT_COMMITTER_EMAIL} = 'hollow-session@localhost';
-      my $r = capture('git', '-C', $dir, '-c', 'commit.gpgSign=false', 'commit-tree', $tree, '-p', $headc, '-m', "hollow-session: uncommitted changes on $headc");
+      local $ENV{GIT_AUTHOR_NAME} = 'burrow-session'; local $ENV{GIT_AUTHOR_EMAIL} = 'burrow-session@localhost';
+      local $ENV{GIT_COMMITTER_NAME} = 'burrow-session'; local $ENV{GIT_COMMITTER_EMAIL} = 'burrow-session@localhost';
+      my $r = capture('git', '-C', $dir, '-c', 'commit.gpgSign=false', 'commit-tree', $tree, '-p', $headc, '-m', "burrow-session: uncommitted changes on $headc");
       $result = $r if $r =~ /\A[0-9a-f]+\z/;
     }
     unlink $tmpidx;
@@ -4551,14 +4551,14 @@ sub supervise {
 if ($mode eq '--attach') {
   # `--attach <run> <stdout offset> <err offset> <relay socket> <supervisor
   # pid> [1]`, with `<attach secret> <nonce>` as the first line of stdin:
-  # Hollow's leader reconnecting (`1`: it reads `err` lines as marks).
+  # Burrow's leader reconnecting (`1`: it reads `err` lines as marks).
   my $first = ''; my $c;
   while (sysread(STDIN, $c, 1)) { last if $c eq "\n"; $first .= $c; if (length($first) > 200) { say_err("bad attach line"); exit 2 } }
   my ($secret, $nonce) = split / /, $first, 2;
   (defined $nonce && $nonce =~ /\A[0-9a-f]{8,64}\z/) or do { say_err("bad attach line"); exit 2 };
   my ($run, $out_at, $err_at, $relay, $sup, $lines) = @ARGV;
   (name_ok($run) && ($out_at // '') =~ /\A\d+\z/ && ($err_at // '') =~ /\A\d+\z/ && ($sup // '') =~ /\A\d+\z/) or do { say_err("usage: --attach <run> <out> <err> <relay> <pid>"); exit 2 };
-  -f "$root/run/$run/out" or do { put(\*STDERR, "hollow-remote: $nonce gone" . (($lines // '') eq '1' ? " $nonce" : '') . "\n"); exit 2 };
+  -f "$root/run/$run/out" or do { put(\*STDERR, "burrow-remote: $nonce gone" . (($lines // '') eq '1' ? " $nonce" : '') . "\n"); exit 2 };
   relay_ok($run, $relay) or do { say_err("bad relay socket"); exit 2 };
   attach($run, $secret, $relay, $out_at, $err_at, $nonce, $sup, ($lines // '') eq '1' ? 1 : 0);
 }
@@ -4582,7 +4582,7 @@ if ($mode eq '--run') {
   name_ok($run) or do { say_err("bad run id"); exit 2 };
   length($token) >= 16 or do { say_err("no relay token"); exit 2 };
   relay_ok($run, $relay) or do { say_err("bad relay socket"); exit 2 };
-  ($h->{program} // '') =~ /\A(claude|codex|hollow-remote-probe)\z/ or do { say_err("not an agent: " . ($h->{program} // '')); exit 2 };
+  ($h->{program} // '') =~ /\A(claude|codex|burrow-remote-probe)\z/ or do { say_err("not an agent: " . ($h->{program} // '')); exit 2 };
   my $rd = "$root/run/$run";
   mkdir($rd, 0700) or do { say_err("can't make $rd ($!)"); exit 70 };
   for my $f ('out', 'err') { open(my $o, '>', "$rd/$f") or do { say_err("can't write $rd/$f ($!)"); exit 70 }; close $o }
@@ -4604,7 +4604,7 @@ if ($mode eq '--run') {
   $h = undef; $token = '';
   attach($run, $secret, $relay, 0, 0, $nonce, $sup, $lines);
 }
-# A stand-in agent for checking the runner without an agent sign-in (Hollow's
+# A stand-in agent for checking the runner without an agent sign-in (Burrow's
 # tests and the real-runner checks): each argument is an action, run in
 # order, reporting on stdout. It can do nothing an agent can't.
 if ($mode eq '--probe') {
@@ -4613,14 +4613,14 @@ if ($mode eq '--probe') {
     my ($what, @rest) = split /:/, $a, 3;
     if ($what eq 'where') {
       print encode_json({ host => host_name(), user => scalar(getpwuid($<)), cwd => capture('pwd', '-P'),
-        token_len => length($ENV{CLAUDE_CODE_OAUTH_TOKEN} // ''), relay => ($ENV{HOLLOW_RELAY_SOCK} ? 1 : 0),
+        token_len => length($ENV{CLAUDE_CODE_OAUTH_TOKEN} // ''), relay => ($ENV{BURROW_RELAY_SOCK} ? 1 : 0),
         port => $ENV{PORT} // '', tmpdir => $ENV{TMPDIR} // '', target => $ENV{CARGO_TARGET_DIR} // '',
-        local_only => join(',', grep { defined $ENV{$_} } qw(HOLLOW_RUN_TAG HOLLOW_BOUND_RUN_IDS HOLLOW_REMOTE_HEADER)) }) . "\n";
+        local_only => join(',', grep { defined $ENV{$_} } qw(BURROW_RUN_TAG BURROW_BOUND_RUN_IDS BURROW_REMOTE_HEADER)) }) . "\n";
     } elsif ($what eq 'bridge') {
       my ($name, $text) = @rest;
       pipe(my $r, my $w); pipe(my $r2, my $w2);
       my $kid = fork();
-      if (!$kid) { open(STDIN, '<&', $r); open(STDOUT, '>&', $w2); close $w; close $r2; exec('/usr/bin/perl', "$root/bin/hollow-remote-run", '--bridge', $name) or exit 127 }
+      if (!$kid) { open(STDIN, '<&', $r); open(STDOUT, '>&', $w2); close $w; close $r2; exec('/usr/bin/perl', "$root/bin/burrow-remote-run", '--bridge', $name) or exit 127 }
       close $r; close $w2; print $w "$text\n"; close $w;
       local $/; my $got = <$r2> // ''; waitpid($kid, 0); chomp $got;
       print "bridge $name: $got\n";
@@ -4648,7 +4648,7 @@ if ($mode eq '--probe') {
     elsif ($what eq 'err') { print STDERR join(':', @rest), "\n" }
     elsif ($what eq 'hold') {
       my ($name, $file) = @rest; my $k = fork();
-      if (defined $k && !$k) { open(STDOUT, '>', '/dev/null'); my $s = IO::Socket::UNIX->new(Type => SOCK_STREAM(), Peer => $ENV{HOLLOW_RELAY_SOCK}) or exit 1; syswrite($s, "$name\n"); my $b; 1 while sysread($s, $b, 4096); open(my $o, '>', $file) or exit 1; print $o "closed\n"; close $o; exit 0 }
+      if (defined $k && !$k) { open(STDOUT, '>', '/dev/null'); my $s = IO::Socket::UNIX->new(Type => SOCK_STREAM(), Peer => $ENV{BURROW_RELAY_SOCK}) or exit 1; syswrite($s, "$name\n"); my $b; 1 while sysread($s, $b, 4096); open(my $o, '>', $file) or exit 1; print $o "closed\n"; close $o; exit 0 }
       print "holding $name\n";
     }
     elsif ($what eq 'wait') { for (1 .. 100) { last if -e $rest[0]; select(undef, undef, undef, 0.1) } print -e $rest[0] ? "saw $rest[0]\n" : "no $rest[0]\n" }
@@ -4658,19 +4658,19 @@ if ($mode eq '--probe') {
   }
   exit 0;
 }
-say_err("usage: hollow-remote-run --prepare … | --run | --attach … | --bridge <name>");
+say_err("usage: burrow-remote-run --prepare … | --run | --attach … | --bridge <name>");
 exit 2;
 "#;
 
 /// The run's local leader, `/usr/bin/perl -e` this `<config file|-> <relay
 /// socket> <runner socket base> <run> -- <ssh> <options…> <host>`, with
-/// `HOLLOW_RELAY_TOKEN` and `HOLLOW_REMOTE_HEADER` in its environment (deleted
+/// `BURROW_RELAY_TOKEN` and `BURROW_REMOTE_HEADER` in its environment (deleted
 /// at once, so nothing it starts inherits them). It listens on the relay
 /// socket (0600, in a 0700 folder) and serves each relay connection in a
-/// child: the first line must be `HOLLOW-RELAY 1 <token> <name>`, and that
+/// child: the first line must be `BURROW-RELAY 1 <token> <name>`, and that
 /// server starts from the config file with the connection as its stdin and
 /// stdout. It starts ssh (`-R <base>.<n>.sock:<relay>`, a new name each
-/// connection) running `hollow-remote-run --run`, writes the header line and
+/// connection) running `burrow-remote-run --run`, writes the header line and
 /// then `<attach secret> <nonce>` (the secret proves an attacher to the
 /// run's supervisor; the nonce, new each connection, marks the runner's
 /// lines), then frames its own stdin (`D <length>` and the bytes; `E` when
@@ -4691,39 +4691,39 @@ pub(crate) const LEADER_PL: &str = r#"
 use strict; use warnings;
 use IO::Socket::UNIX; use IO::Select; use POSIX qw(:sys_wait_h); use JSON::PP;
 my ($config, $sock, $rbase, $run, $sep, @ssh) = @ARGV;
-(defined $sep && $sep eq '--' && @ssh >= 2 && ($run // '') =~ /\A[0-9a-f]{1,32}\z/) or do { print STDERR "hollow-remote: usage\n"; exit 2 };
+(defined $sep && $sep eq '--' && @ssh >= 2 && ($run // '') =~ /\A[0-9a-f]{1,32}\z/) or do { print STDERR "burrow-remote: usage\n"; exit 2 };
 my $host = pop @ssh;
-my $token = delete $ENV{HOLLOW_RELAY_TOKEN} // ''; my $header = delete $ENV{HOLLOW_REMOTE_HEADER} // '';
-length($token) >= 16 or do { print STDERR "hollow-remote: no relay token\n"; exit 2 };
+my $token = delete $ENV{BURROW_RELAY_TOKEN} // ''; my $header = delete $ENV{BURROW_REMOTE_HEADER} // '';
+length($token) >= 16 or do { print STDERR "burrow-remote: no relay token\n"; exit 2 };
 $SIG{PIPE} = 'IGNORE';
 my %servers;
 if ($config ne '-') {
-  open(my $fh, '<', $config) or do { print STDERR "hollow-remote: can't read this run's tool configuration ($!)\n"; exit 70 };
+  open(my $fh, '<', $config) or do { print STDERR "burrow-remote: can't read this run's tool configuration ($!)\n"; exit 70 };
   # Raw bytes in, raw bytes out: values stay UTF-8 for the environment.
   local $/; my $cfg = eval { JSON::PP->new->decode(<$fh>) } || {}; close $fh;
   %servers = %{ $cfg->{mcpServers} || {} };
 }
 unlink $sock; my $mask = umask(077);
-my $srv = IO::Socket::UNIX->new(Type => SOCK_STREAM(), Local => $sock, Listen => 64) or do { print STDERR "hollow-remote: can't open the tool relay ($!)\n"; exit 70 };
+my $srv = IO::Socket::UNIX->new(Type => SOCK_STREAM(), Local => $sock, Listen => 64) or do { print STDERR "burrow-remote: can't open the tool relay ($!)\n"; exit 70 };
 umask($mask); chmod 0600, $sock;
 open(my $null, '<', '/dev/null');
 sub put { my ($fh, $b) = @_; my $o = 0; while ($o < length $b) { my $w = syswrite($fh, $b, length($b) - $o, $o); return 0 unless $w; $o += $w } return 1 }
-sub say_err { put(\*STDERR, "hollow-remote: @_\n") }
+sub say_err { put(\*STDERR, "burrow-remote: @_\n") }
 sub sq { my $s = shift; $s =~ s/'/'\\''/g; return "'$s'" }
 sub random_hex { my $n = shift; open(my $u, '<', '/dev/urandom') or die "no randomness\n"; my $raw = ''; read($u, $raw, $n) == $n or die "no randomness\n"; close $u; return unpack('H*', $raw) }
 # Proves an attacher to the run's supervisor there. Unlike the relay token,
 # it never goes to a relay socket. A leader picking up a run an earlier
-# Hollow started (overnight R1, HOLLOW_REMOTE_ATTACH) is given that run's.
-my $given = delete $ENV{HOLLOW_ATTACH_SECRET} // '';
+# Burrow started (overnight R1, BURROW_REMOTE_ATTACH) is given that run's.
+my $given = delete $ENV{BURROW_ATTACH_SECRET} // '';
 my $secret = $given =~ /\A[0-9a-f]{16,64}\z/ ? $given : random_hex(16);
-# Where this run's facts are kept for a restarted Hollow (overnight R1).
-my $state = delete $ENV{HOLLOW_REMOTE_STATE} // '';
-my $attach = delete $ENV{HOLLOW_REMOTE_ATTACH} // '';
+# Where this run's facts are kept for a restarted Burrow (overnight R1).
+my $state = delete $ENV{BURROW_REMOTE_STATE} // '';
+my $attach = delete $ENV{BURROW_REMOTE_ATTACH} // '';
 # Remote runners (2026-11-03): the run's credentials, handed out one request
-# at a time (`hollow-credential-github|gcloud` on the relay), never sent
+# at a time (`burrow-credential-github|gcloud` on the relay), never sent
 # ahead and never in what this leader starts: the GitHub token, or the argv
 # that mints a Google Cloud access token on this Mac; else why not.
-my %cred = map { my $v = delete $ENV{"HOLLOW_CRED_$_"} // ''; $v =~ s/[\r\n]+/ /g; ($_ => $v) } qw(GITHUB GITHUB_WHY GCLOUD_MINT GCLOUD_WHY GCLOUD_LEVEL);
+my %cred = map { my $v = delete $ENV{"BURROW_CRED_$_"} // ''; $v =~ s/[\r\n]+/ /g; ($_ => $v) } qw(GITHUB GITHUB_WHY GCLOUD_MINT GCLOUD_WHY GCLOUD_LEVEL);
 # The access level goes back with each Google Cloud token (the runner's guard
 # uses it, not a variable of the run's).
 $cred{GCLOUD_LEVEL} = 'limited' unless $cred{GCLOUD_LEVEL} =~ /\A(limited|full|service-account)\z/;
@@ -4731,10 +4731,10 @@ sub cred_line {
   my $what = shift;
   if ($what eq 'github') {
     return "ok $cred{GITHUB}" if $cred{GITHUB} =~ /\A[A-Za-z0-9_]{10,255}\z/;
-    return 'no ' . ($cred{GITHUB_WHY} ne '' ? $cred{GITHUB_WHY} : "GitHub isn't turned on for this workspace's runner turns (Runs on, On the runner, in Hollow on the Mac)");
+    return 'no ' . ($cred{GITHUB_WHY} ne '' ? $cred{GITHUB_WHY} : "GitHub isn't turned on for this workspace's runner turns (Runs on, On the runner, in Burrow on the Mac)");
   }
   my $argv = $cred{GCLOUD_MINT} ne '' ? eval { JSON::PP->new->decode($cred{GCLOUD_MINT}) } : undef;
-  return 'no ' . ($cred{GCLOUD_WHY} ne '' ? $cred{GCLOUD_WHY} : "Google Cloud isn't turned on for this workspace's runner turns (Runs on, On the runner, in Hollow on the Mac)") unless ref $argv eq 'ARRAY' && @$argv;
+  return 'no ' . ($cred{GCLOUD_WHY} ne '' ? $cred{GCLOUD_WHY} : "Google Cloud isn't turned on for this workspace's runner turns (Runs on, On the runner, in Burrow on the Mac)") unless ref $argv eq 'ARRAY' && @$argv;
   pipe(my $r, my $w) or return 'no the Mac that started this run couldn\'t open a pipe';
   my $kid = fork() // return 'no the Mac that started this run couldn\'t start gcloud';
   if (!$kid) { close $r; open(STDIN, '<', '/dev/null'); open(STDOUT, '>&', $w); open(STDERR, '>', '/dev/null'); exec { $argv->[0] } @$argv or exit 127 }
@@ -4753,10 +4753,10 @@ sub serve {
   while (sysread($conn, $c, 1)) { last if $c eq "\n"; $line .= $c; exit 0 if length($line) > 4096 }
   alarm 0;
   my ($magic, $v, $t, $name) = split / /, $line, 4;
-  exit 0 unless defined $name && $magic eq 'HOLLOW-RELAY' && $v eq '1' && length($t) == length($token);
+  exit 0 unless defined $name && $magic eq 'BURROW-RELAY' && $v eq '1' && length($t) == length($token);
   my $diff = 0; $diff |= ord(substr($t, $_, 1)) ^ ord(substr($token, $_, 1)) for 0 .. length($token) - 1;
   exit 0 if $diff;
-  if ($name =~ /\Ahollow-credential-(github|gcloud)\z/) { put($conn, cred_line($1) . "\n"); exit 0 }
+  if ($name =~ /\Aburrow-credential-(github|gcloud)\z/) { put($conn, cred_line($1) . "\n"); exit 0 }
   my $s = $servers{$name} or exit 0;
   my $cmd = $s->{command} // exit 0;
   my %env = %{ $s->{env} || {} }; $ENV{$_} = $env{$_} for keys %env;
@@ -4774,7 +4774,7 @@ my ($n, $ever, $done, $gone, $dropped, $retry_at, $backoff) = (0, 0, undef, 0, u
 my ($damaged, $bare) = (0, 0);
 my (%c, %kids);
 # Overnight R1: `<stdout bytes> <err offset> <supervisor pid> <first socket
-# number>` of a run an earlier Hollow left going: the first connection
+# number>` of a run an earlier Burrow left going: the first connection
 # attaches from there. This turn's own first message (the Continue that
 # asked for it) isn't the run's, so it is dropped; what comes after (a
 # steer) and the input's end go to the run, after the input it already had.
@@ -4782,8 +4782,8 @@ my ($reattach, $skip, $ibase) = (0, 0, undef);
 # The run is known to have started there, so a failed first connection
 # reconnects like any later one.
 if ($attach =~ /\A(\d+) (\d+) (\d+) (\d{1,6})\z/ && $4 > 0) { ($got, $err_at, $sup, $n, $reattach, $skip, $ever) = ($1, $2, $3, $4, 1, 1, 1); $header = '' }
-elsif ($attach ne '') { print STDERR "hollow-remote: usage\n"; exit 2 }
-length($header) || $reattach or do { print STDERR "hollow-remote: no run header\n"; exit 2 };
+elsif ($attach ne '') { print STDERR "burrow-remote: usage\n"; exit 2 }
+length($header) || $reattach or do { print STDERR "burrow-remote: no run header\n"; exit 2 };
 # A new attempt's leader names its own run at once (its supervisor pid comes
 # with `in`), so the turn's file never pairs the last run with this one's
 # byte count.
@@ -4808,7 +4808,7 @@ sub connect_runner {
   # exec: no shell stays between ssh and the run holding its stdin (a
   # Linux runner: a dumpable shell's /proc/<pid>/fd/0 would be open to the
   # account). zsh execs a lone command anyway.
-  my $run_cmd = 'exec /usr/bin/perl "$HOME/hollow-remote/bin/hollow-remote-run"';
+  my $run_cmd = 'exec /usr/bin/perl "$HOME/burrow-remote/bin/burrow-remote-run"';
   my $cmd = $n == 0 ? "$run_cmd --run" : "$run_cmd --attach " . join(' ', $run, $got, $err_at, sq($relay), $sup, $bare ? () : 1);
   my @cmd = (@ssh, '-o', 'ExitOnForwardFailure=yes', '-R', "$relay:$sock", $host, $cmd);
   my ($ir, $iw, $or, $ow, $er, $ew);
@@ -4816,7 +4816,7 @@ sub connect_runner {
   my $pid = fork(); return 0 unless defined $pid;
   if (!$pid) {
     open(STDIN, '<&', $ir) or exit 127; open(STDOUT, '>&', $ow) or exit 127; open(STDERR, '>&', $ew) or exit 127;
-    exec { $cmd[0] } @cmd or do { print STDERR "hollow-remote: ssh couldn't start ($!)\n"; exit 127 };
+    exec { $cmd[0] } @cmd or do { print STDERR "burrow-remote: ssh couldn't start ($!)\n"; exit 127 };
   }
   close $ir; close $ow; close $ew; $iw->blocking(0);
   # Each connection's marks carry a nonce of its own: text from the run's
@@ -4832,7 +4832,7 @@ sub err_line {
   # After a broken count nothing more from this connection is passed on.
   return if $c{bad};
   my $nonce = $c{nonce};
-  my $p = "hollow-remote: $nonce ";
+  my $p = "burrow-remote: $nonce ";
   # Not one of the runner's lines (ssh's own words, the runner's messages):
   # passed on as they are.
   if (index($l, $nonce) < 0) { put(\*STDERR, "$l\n"); return }
@@ -4934,7 +4934,7 @@ while (1) {
     close $c{out} if $c{out}; close $c{err} if $c{err}; close $c{in} if $c{in};
     # A cut-off last line: passed on, unless it is one of the runner's
     # (a line of `err` among them comes again after a reconnect).
-    my $own = "hollow-remote: $c{nonce} ";
+    my $own = "burrow-remote: $c{nonce} ";
     put(\*STDERR, $c{lbuf}) if length $c{lbuf} && !$c{bad} && index($c{lbuf}, $c{nonce}) < 0 && index($c{lbuf}, $own) != 0 && index($own, $c{lbuf}) != 0;
     my ($status, $bad) = ($c{status}, $c{damaged}); %c = ();
     quit($done) if defined $done;

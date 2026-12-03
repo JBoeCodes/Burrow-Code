@@ -56,10 +56,10 @@ fn the_default_deny_list_holds_until_the_person_allows_one() {
         "com.1password.1password",
         "com.agilebits.onepassword7",
         "org.keepassxc.keepassxc",
-        "com.hollow.app",
+        "com.burrow.app",
         "name:terminal",
         "name:system settings",
-        "name:hollow",
+        "name:burrow",
     ] {
         assert!(none.denied(app), "{app}");
     }
@@ -160,25 +160,25 @@ fn names_are_compared_as_names_and_sub_bundles_follow_their_app() {
         "Bitwarden Desktop",
         "Keychain Access.app",
         "System Settings.app",
-        "Hollow Dev",
+        "Burrow Dev",
         "iTerm2",
     ] {
         assert!(none.denied(&name(n)), "{n}");
     }
-    for n in ["Notes", "Terminal Velocity Game", "Hollowed"] {
+    for n in ["Notes", "Terminal Velocity Game", "Burrowed"] {
         // A name that only begins with a denied word in the same token is
-        // another app ("Hollowed"); one that starts a new word is denied.
+        // another app ("Burrowed"); one that starts a new word is denied.
         let denied = none.denied(&name(n));
         assert_eq!(denied, n == "Terminal Velocity Game", "{n}");
     }
     for id in [
-        "com.hollow.app.candidate",
+        "com.burrow.app.candidate",
         "com.apple.terminal.helper",
         "com.apple.systempreferences.x",
     ] {
         assert!(none.denied(id), "{id}");
     }
-    assert!(!none.denied("com.hollow.apped"));
+    assert!(!none.denied("com.burrow.apped"));
     // The person's name allowance is normalized the same way.
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(
@@ -231,7 +231,7 @@ fn a_loose_wildcard_in_the_file_allows_nothing() {
         .unwrap();
         let p = Policy::load_from(dir.path());
         assert!(
-            p.denied("com.apple.terminal") && p.denied("com.hollow.app"),
+            p.denied("com.apple.terminal") && p.denied("com.burrow.app"),
             "{entry}"
         );
     }

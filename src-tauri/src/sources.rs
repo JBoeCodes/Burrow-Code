@@ -4,7 +4,7 @@
 //! One rule answers "who owns this field of this item": [`resolve`] reads
 //! where a workspace's tasks live, [`owner_of`] says who owns one field of
 //! one item, and [`label`] is the words every surface shows ("Tracked in
-//! Linear", "Stored in Hollow", "Read-only from Notion"), computed here and
+//! Linear", "Stored in Burrow", "Read-only from Notion"), computed here and
 //! sent as data so the phone and the desktop never disagree.
 //!
 //! **Config** (`config.json`, top-level `sources`, beside `tracker`):
@@ -51,14 +51,14 @@ mod tests;
 pub const VERSION: u32 = 1;
 /// The workspace override key.
 pub const OVERRIDE_KEY: &str = "tasks_source";
-/// The end of the "Was tracked in ..." line a switch to Hollow adds to a
+/// The end of the "Was tracked in ..." line a switch to Burrow adds to a
 /// tracked workspace's PROJECT.md.
-pub const WAS_TRACKED_MARK: &str = "<!-- hollow:was-tracked -->";
+pub const WAS_TRACKED_MARK: &str = "<!-- burrow:was-tracked -->";
 
 /// Task-file keys the mirror writes beyond the fields, read-only and
 /// identity keys (`tracker::mirror::task`).
 const TASK_MIRROR_KEYS: &[&str] = &["status_type", "scope", "tracker_pending", "project_url"];
-/// The project fields Hollow sends (the engine's `owned_field("project")`).
+/// The project fields Burrow sends (the engine's `owned_field("project")`).
 pub(crate) const PROJECT_FIELDS: &[&str] = &[
     "title",
     "description",
@@ -198,7 +198,7 @@ impl SourcesConfig {
             Some(v) if v.as_u64() == Some(VERSION as u64) => {}
             Some(_) => {
                 config.problems.push(
-                    "The sources settings are a version this Hollow doesn't read; tasks follow the tracker settings."
+                    "The sources settings are a version this Burrow doesn't read; tasks follow the tracker settings."
                         .into(),
                 );
                 return config;
@@ -245,7 +245,7 @@ impl SourcesConfig {
                 if let Some(owner) = knowledge.get("owner").filter(|v| !v.is_null()) {
                     if owner.as_str() != Some("vault") {
                         config.problems.push(
-                            "Knowledge always lives in your Hollow folder; its owner setting was ignored."
+                            "Knowledge always lives in your Burrow folder; its owner setting was ignored."
                                 .into(),
                         );
                     }
@@ -258,7 +258,7 @@ impl SourcesConfig {
         }
         if block.get("personal").is_some_and(|v| !v.is_null()) {
             config.problems.push(
-                "Personal context always lives in your Hollow folder; the personal setting was ignored."
+                "Personal context always lives in your Burrow folder; the personal setting was ignored."
                     .into(),
             );
         }
@@ -359,7 +359,7 @@ pub fn write_block(
     }
 }
 
-/// What Hollow knows about reaching the tracker, gathered by the caller (the
+/// What Burrow knows about reaching the tracker, gathered by the caller (the
 /// saved key's state and the ledger), so the rules here touch no Keychain.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Access {
@@ -495,7 +495,7 @@ pub struct Binding {
     pub team_id: Option<String>,
     pub team_key: Option<String>,
     pub tracker_project: Option<String>,
-    /// The link a switch to Hollow kept ("Was tracked in Linear").
+    /// The link a switch to Burrow kept ("Was tracked in Linear").
     pub was_tracked: Option<String>,
     /// A knowledge reference's connector: everything it holds is read-only.
     pub read_only: Option<String>,
@@ -625,7 +625,7 @@ pub fn resolve(ctx: &Context, vault: &Path, workspace: Option<&str>) -> Binding 
             Some(team) => Some(team),
             None => {
                 problems.push(format!(
-                    "This workspace names team {} that Settings doesn't allow; it can't widen Hollow's scope.",
+                    "This workspace names team {} that Settings doesn't allow; it can't widen Burrow's scope.",
                     if tracker_settings::looks_like_team_key(named) { named } else { "a team" }
                 ));
                 None
@@ -663,7 +663,7 @@ pub fn resolve(ctx: &Context, vault: &Path, workspace: Option<&str>) -> Binding 
                     "another tracker"
                 };
                 Some(format!(
-                    "This workspace names {p}, which Settings doesn't use; it can't widen Hollow's scope and inherits Settings."
+                    "This workspace names {p}, which Settings doesn't use; it can't widen Burrow's scope and inherits Settings."
                 ))
             } else if ov.tracker_team.is_some() && team.is_none() {
                 Some("This workspace's team isn't allowed; it inherits Settings.".to_string())
@@ -730,7 +730,7 @@ pub fn owner_of(binding: &Binding, kind: ItemKind, key: &str) -> Owner {
     }
 }
 
-/// Whether Hollow sends `key` of a `kind` item to the tracker (the
+/// Whether Burrow sends `key` of a `kind` item to the tracker (the
 /// provider's writable fields; the engine's field maps agree, see tests).
 pub fn sends(binding: &Binding, kind: ItemKind, key: &str) -> bool {
     if binding.read_only.is_some() || binding.owner != OwnerKind::Tracker {
@@ -790,7 +790,7 @@ pub enum LabelKind {
 #[serde(rename_all = "camelCase")]
 pub struct SourceLabel {
     pub kind: LabelKind,
-    /// "Tracked in Linear", "Stored in Hollow", "Read-only from Notion",
+    /// "Tracked in Linear", "Stored in Burrow", "Read-only from Notion",
     /// "Linear unreachable since 9:40 AM".
     pub text: String,
     pub provider_name: Option<String>,
@@ -800,7 +800,7 @@ pub struct SourceLabel {
     pub open_label: Option<String>,
     /// The last successful read, while unreachable (RFC 3339).
     pub since: Option<String>,
-    /// "Was tracked in Linear" and its link, after a switch to Hollow.
+    /// "Was tracked in Linear" and its link, after a switch to Burrow.
     pub was_tracked: Option<String>,
     pub was_tracked_url: Option<String>,
 }
@@ -830,7 +830,7 @@ fn short_time(at: &str) -> String {
 pub fn label(binding: &Binding, item: &ItemFacts) -> SourceLabel {
     let mut out = SourceLabel {
         kind: LabelKind::Stored,
-        text: "Stored in Hollow".into(),
+        text: "Stored in Burrow".into(),
         provider_name: None,
         url: None,
         open_label: None,
@@ -870,7 +870,7 @@ pub fn label(binding: &Binding, item: &ItemFacts) -> SourceLabel {
     }
     if item.mirrored() && !binding.chosen {
         // The tracker block went away under a mirror: lost access, never
-        // "Stored in Hollow".
+        // "Stored in Burrow".
         let name = display_of(item.tracker.as_deref());
         out.kind = LabelKind::Unreachable;
         out.text = format!("{name} unreachable");
@@ -899,7 +899,7 @@ pub struct LedgerFacts {
     pub held: u32,
     pub conflicts: u32,
     pub generation: u32,
-    pub stored_in_hollow: bool,
+    pub stored_in_burrow: bool,
     pub mirrored_tasks: u32,
     pub mirrored_projects: u32,
 }
@@ -925,7 +925,7 @@ impl LedgerFacts {
             held: count(state.held.len()),
             conflicts: count(state.records.values().map(|r| r.conflicts.len()).sum()),
             generation: state.generation,
-            stored_in_hollow: state.stored_in_hollow,
+            stored_in_burrow: state.stored_in_burrow,
             mirrored_tasks: count(state.records.values().filter(|r| r.kind == "task").count()),
             mirrored_projects: count(
                 state
@@ -999,12 +999,12 @@ pub struct SourcesStatus {
     pub references: Vec<ReferenceRow>,
     /// The ledger's owner generation.
     pub generation: u32,
-    /// Tasks are stored in Hollow and the tracker pass reads and sends nothing.
-    pub stored_in_hollow: bool,
+    /// Tasks are stored in Burrow and the tracker pass reads and sends nothing.
+    pub stored_in_burrow: bool,
     /// An owner switch that stopped part way; finish or roll it back.
     pub unfinished_migration: Option<String>,
     /// Task-file keys the tracker owns under Settings' binding (editors hold
-    /// them), and the part Hollow sends; empty while tasks live in Hollow.
+    /// them), and the part Burrow sends; empty while tasks live in Burrow.
     pub tracker_task_keys: Vec<String>,
     pub sent_task_keys: Vec<String>,
     /// The same for a tracked workspace's PROJECT.md.
@@ -1153,9 +1153,9 @@ pub fn status(
             }
         })
         .collect();
-    if facts.stored_in_hollow && ctx.sources.tasks == OwnerKind::Tracker {
+    if facts.stored_in_burrow && ctx.sources.tasks == OwnerKind::Tracker {
         problems.push(
-            "The tracker pass is off: its history says tasks are stored in Hollow. Switch tasks to the tracker to sync again."
+            "The tracker pass is off: its history says tasks are stored in Burrow. Switch tasks to the tracker to sync again."
                 .into(),
         );
     }
@@ -1171,7 +1171,7 @@ pub fn status(
         workspaces: workspace_rows(ctx, vault),
         references,
         generation: facts.generation,
-        stored_in_hollow: facts.stored_in_hollow,
+        stored_in_burrow: facts.stored_in_burrow,
         unfinished_migration: None,
         problems,
     }

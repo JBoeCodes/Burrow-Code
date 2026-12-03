@@ -182,7 +182,7 @@ fn a_branch_continues_from_the_chosen_turn_and_the_original_is_unchanged() {
     );
     assert!(text.ends_with("Next action: "), "{text}");
     assert!(!text.contains("Try tabs"), "{text}");
-    assert!(!text.contains("refs/hollow"), "{text}");
+    assert!(!text.contains("refs/burrow"), "{text}");
 }
 
 #[test]

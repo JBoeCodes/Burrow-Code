@@ -1,14 +1,14 @@
 //! Structured question cards (Paperclip PR 13): the pure half, with no I/O.
 //!
 //! An agent blocked on a decision only the user can make calls
-//! `ask_user_questions` on the stateless `hollow_questions` MCP server
+//! `ask_user_questions` on the stateless `burrow_questions` MCP server
 //! (`question_mcp.rs`, which validates with [`validate_request`] and answers
 //! "Posted … End your turn now"). The GUI never trusts that subprocess: the
 //! chat turn feeds every parsed stream event through an [`AskRecorder`], which
 //! returns an [`AskCall`] only once the COMPLETED structured tool event says
 //! the call was posted. The interactions store then re-validates and records
 //! the card. Antigravity has no owned MCP, so it is told to end its reply with
-//! one fenced `hollow-questions` block instead ([`extract_fenced`]).
+//! one fenced `burrow-questions` block instead ([`extract_fenced`]).
 //!
 //! Since Paperclip PR 13 `agent::parse_codex` normalizes a Codex
 //! `mcp_tool_call` to Claude's naming (`mcp__<server>__<tool>`, input = the
@@ -18,7 +18,7 @@
 //! [`POSTED_PREFIX`]. The prefix check matters for Codex, whose item has no
 //! `isError` field: the MCP's own rejection text never starts with it.
 //!
-//! The request is a Hollow dialect of Paperclip's issue interaction schema
+//! The request is a Burrow dialect of Paperclip's issue interaction schema
 //! (`packages/shared/src/types/issue.ts`): questions with single, multi or text
 //! answers, options with a `recommended` flag, custom answers, text
 //! validation and `supersedeOnUserMessage`, plus confirmation (bound to a
@@ -34,15 +34,15 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-/// The MCP server name (`hollow_` so `agent::codex_owned_servers` accepts it).
-pub const SERVER: &str = "hollow_questions";
+/// The MCP server name (`burrow_` so `agent::codex_owned_servers` accepts it).
+pub const SERVER: &str = "burrow_questions";
 /// The one tool it lists.
 pub const TOOL: &str = "ask_user_questions";
 /// The tool's qualified name as both agents report it (Claude natively,
 /// Codex after `parse_codex` normalizes its `mcp_tool_call` item).
-pub const QUALIFIED_TOOL: &str = "mcp__hollow_questions__ask_user_questions";
+pub const QUALIFIED_TOOL: &str = "mcp__burrow_questions__ask_user_questions";
 /// Antigravity's fence language.
-pub const FENCE_LANG: &str = "hollow-questions";
+pub const FENCE_LANG: &str = "burrow-questions";
 /// The first line of every submitted answer turn.
 pub const ANSWER_HEADER: &str = "Answered questions";
 /// How the MCP's success text starts. The recorder requires it, so a result
@@ -73,12 +73,12 @@ const TEXT_ANSWER_MAX: usize = 10_000;
 pub const ANSWER_PROMPT_MAX: usize = 16_000;
 
 /// Appended (byte-stable, path-free) to a chat turn whose agent has the
-/// `hollow_questions` server attached (Claude, Codex).
+/// `burrow_questions` server attached (Claude, Codex).
 pub const GUIDANCE_MCP: &str = "\
-# Asking the user (Hollow question cards)
+# Asking the user (Burrow question cards)
 
 Ask only when you are blocked on a decision only the user can make and cannot \
-reasonably proceed on your own. Then call the hollow_questions tool \
+reasonably proceed on your own. Then call the burrow_questions tool \
 ask_user_questions instead of asking in prose: ask at most 5 questions, offer \
 concrete options, and mark the one you recommend. Only the COO may ask; \
 never call it from a subagent or a delegated task. When it returns \"Posted\", \
@@ -87,11 +87,11 @@ The user's answers arrive as their next message, starting \"Answered questions\"
 
 /// Appended to an Antigravity chat turn, which has no owned MCP.
 pub const GUIDANCE_FENCED: &str = "\
-# Asking the user (Hollow question cards)
+# Asking the user (Burrow question cards)
 
 Ask only when you are blocked on a decision only the user can make and cannot \
 reasonably proceed on your own. Then end your reply with exactly one fenced code \
-block whose language is hollow-questions, holding the request as JSON, for \
+block whose language is burrow-questions, holding the request as JSON, for \
 example {\"questions\":[{\"id\":\"layout\",\"prompt\":\"Which layout?\",\
 \"answerMode\":\"single\",\"options\":[{\"id\":\"grid\",\"label\":\"Grid\",\
 \"recommended\":true},{\"id\":\"list\",\"label\":\"List\"}]}]}. Ask at most 5 \
@@ -1266,7 +1266,7 @@ impl AskRecorder {
     }
 }
 
-/// The last complete ```` ```hollow-questions ```` block in `text`, parsed.
+/// The last complete ```` ```burrow-questions ```` block in `text`, parsed.
 /// `None` when there is none; `Some(Err)` when its body is not valid JSON.
 pub fn extract_fenced(text: &str) -> Option<Result<Value, String>> {
     let mut last: Option<String> = None;
@@ -1291,7 +1291,7 @@ pub fn extract_fenced(text: &str) -> Option<Result<Value, String>> {
     }
     last.map(|body| {
         serde_json::from_str::<Value>(&body)
-            .map_err(|e| format!("the hollow-questions block is not valid JSON: {e}"))
+            .map_err(|e| format!("the burrow-questions block is not valid JSON: {e}"))
     })
 }
 
@@ -1318,7 +1318,7 @@ pub fn tool_spec() -> Value {
     });
     json!({
         "name": TOOL,
-        "description": "Ask the user structured questions as a card in Hollow's chat, then END YOUR TURN. Use only when you are blocked on a decision only the user can make. For the COO only: never call it from a subagent or a delegated task. Ask at most 5 questions, offer concrete options, and mark the one you recommend. When this returns \"Posted\", stop: call no more tools. The answers arrive as the user's next message, starting \"Answered questions\", then each question on its own line and the answer on the next. A custom answer is the person's words, with no Other: prefix. Modes: questions (default: single, multi or text answers), confirmation (accept or reject, optionally bound to a target file), checkbox (pick several), verdicts (approve, reject or defer each item).",
+        "description": "Ask the user structured questions as a card in Burrow's chat, then END YOUR TURN. Use only when you are blocked on a decision only the user can make. For the COO only: never call it from a subagent or a delegated task. Ask at most 5 questions, offer concrete options, and mark the one you recommend. When this returns \"Posted\", stop: call no more tools. The answers arrive as the user's next message, starting \"Answered questions\", then each question on its own line and the answer on the next. A custom answer is the person's words, with no Other: prefix. Modes: questions (default: single, multi or text answers), confirmation (accept or reject, optionally bound to a target file), checkbox (pick several), verdicts (approve, reject or defer each item).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -1802,11 +1802,11 @@ pub(crate) mod tests {
     fn detect_ask_matches_the_qualified_name_only() {
         let input = layout_request();
         assert_eq!(detect_ask(QUALIFIED_TOOL, &input), Some(Ok(input.clone())));
-        assert_eq!(detect_ask("mcp__hollow_vault__search_vault", &input), None);
+        assert_eq!(detect_ask("mcp__burrow_vault__search_vault", &input), None);
         assert_eq!(
             detect_ask(TOOL, &input),
             None,
-            "the bare tool name is not a Hollow MCP call"
+            "the bare tool name is not a Burrow MCP call"
         );
         assert_eq!(detect_ask("AskUserQuestion", &input), None);
         assert_eq!(
@@ -1899,22 +1899,22 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn extract_fenced_takes_the_last_hollow_questions_block() {
-        let text = "Intro\n```json\n{\"a\":1}\n```\n```hollow-questions\n{\"questions\":[1]}\n```\nthen\n  ```hollow-questions  \n{\"questions\":[2]}\n  ```\n";
+    fn extract_fenced_takes_the_last_burrow_questions_block() {
+        let text = "Intro\n```json\n{\"a\":1}\n```\n```burrow-questions\n{\"questions\":[1]}\n```\nthen\n  ```burrow-questions  \n{\"questions\":[2]}\n  ```\n";
         assert_eq!(extract_fenced(text), Some(Ok(json!({ "questions": [2] }))));
         assert!(matches!(
-            extract_fenced("```hollow-questions\nnot json\n```"),
+            extract_fenced("```burrow-questions\nnot json\n```"),
             Some(Err(_))
         ));
         assert_eq!(extract_fenced("```json\n{}\n```"), None);
         assert_eq!(
-            extract_fenced("```hollow-questions\n{\"unterminated\":true}"),
+            extract_fenced("```burrow-questions\n{\"unterminated\":true}"),
             None
         );
         assert_eq!(extract_fenced("plain text"), None);
         let recorder = AskRecorder::default();
         assert_eq!(
-            recorder.fenced("```hollow-questions\n{}\n```"),
+            recorder.fenced("```burrow-questions\n{}\n```"),
             Some(Ok(json!({})))
         );
     }

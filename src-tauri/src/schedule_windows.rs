@@ -17,7 +17,7 @@
 //! `vault_workflows::next_run_after` fires it at the window's next start.
 //!
 //! **Catch-up** ([`CatchUp`], frontmatter `catch_up:`) says what happens to an
-//! occurrence missed while Hollow was closed: `skip` (the misfire grace, as
+//! occurrence missed while Burrow was closed: `skip` (the misfire grace, as
 //! before), `run-once-on-wake` (one run, however many were missed; the
 //! default for windows) or `run-all` (each missed one, at most
 //! [`RUN_ALL_MAX`]). A cron automation without `catch_up:` keeps its grace.
@@ -26,7 +26,7 @@
 //! occurrence: their keys come from `period.rs` (a day, a weekday or an ISO
 //! week), so N missed occurrences collapse to one run, the property that
 //! module's harness pins. The first time a job is seen, occurrences that
-//! already ended are stamped, never run: installing Hollow on a Thursday does
+//! already ended are stamped, never run: installing Burrow on a Thursday does
 //! not draft last Friday's update.
 
 use crate::period::{self, Period};
@@ -225,7 +225,7 @@ impl WindowSettings {
 fn state_root() -> Option<PathBuf> {
     #[cfg(test)]
     {
-        Some(crate::test_temp::process_dir("hollow-test-scheduler-"))
+        Some(crate::test_temp::process_dir("burrow-test-scheduler-"))
     }
     #[cfg(not(test))]
     {
@@ -405,7 +405,7 @@ pub(crate) fn next_window_run(schedule: &str, now: DateTime<Utc>) -> Option<Date
 
 // ── Catch-up ───────────────────────────────────────────────────────────────
 
-/// What happens to occurrences missed while Hollow was closed.
+/// What happens to occurrences missed while Burrow was closed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum CatchUp {
@@ -590,7 +590,7 @@ pub(crate) struct WindowJob {
         -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), String>> + Send>>,
 }
 
-/// Hollow's window jobs.
+/// Burrow's window jobs.
 pub(crate) const JOBS: &[WindowJob] = &[
     // #4: the Friday weekly update (decision 2: drafted Friday 15:00).
     WindowJob {
@@ -599,7 +599,7 @@ pub(crate) const JOBS: &[WindowJob] = &[
         catch_up: CatchUp::RunOnceOnWake,
         run: crate::digest::weekly_job,
     },
-    // A18: each tracked project's Friday status, written into Hollow (and
+    // A18: each tracked project's Friday status, written into Burrow (and
     // optionally copied to the tracker). Does nothing while
     // `tracker.fridayStatus` is off (the default).
     WindowJob {
@@ -681,7 +681,7 @@ pub(crate) fn start_timer(app: tauri::AppHandle) {
             };
             run_jobs(&app, &config, Utc::now()).await;
             // P1c: paused chats whose resume time has come (a time missed
-            // while Hollow was closed comes due at the first tick after
+            // while Burrow was closed comes due at the first tick after
             // launch), each through Resume's own claim.
             crate::commands::resume_due_paused(Some(&app), &config).await;
         }
@@ -945,7 +945,7 @@ pub(crate) fn windows_card(
     if lines.is_empty() {
         return Err("Those are already the schedule windows. Nothing changed.".into());
     }
-    let mut card = crate::app_actions::Card::new("Hollow app tools: change the schedule windows");
+    let mut card = crate::app_actions::Card::new("Burrow app tools: change the schedule windows");
     for line in lines {
         card = card.line(line);
     }
@@ -1369,7 +1369,7 @@ pub(crate) mod tests {
         let w = named("friday-pm");
         let job =
             |now, last: Option<&str>| decide_job(&w, &Eastern, now, CatchUp::RunOnceOnWake, last);
-        // Last ran the week before; Hollow is closed all Friday 10-09 and
+        // Last ran the week before; Burrow is closed all Friday 10-09 and
         // opens Saturday 09:00.
         let open = local(2026, 10, 10, 9, 0);
         assert_eq!(

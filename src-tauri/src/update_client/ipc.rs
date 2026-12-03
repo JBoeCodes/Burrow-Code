@@ -3,7 +3,7 @@
 //! the plugin's blocking calls never hold the event loop. The token goes in
 //! once (`update_connect`) and never comes back out.
 //!
-//! None is a `hollow_app` action (`docs/HOLLOW_APP_COMMAND_MAP.tsv`: the
+//! None is a `burrow_app` action (`docs/BURROW_APP_COMMAND_MAP.tsv`: the
 //! reads are plumbing, the rest the person's own clicks): no agent installs
 //! a channel update (design section 7). An agent proposes a Local build only
 //! through `build.install_built_app`, which always asks (row U10).
@@ -15,7 +15,7 @@ use super::settings::UpdateSettings;
 use super::state::{Channel, UpdateState};
 use std::sync::Arc;
 
-const NOT_RUNNING: &str = "Hollow's updater isn't running in this window.";
+const NOT_RUNNING: &str = "Burrow's updater isn't running in this window.";
 
 /// Run `f` with the client on a plain thread and wait for it.
 pub(super) async fn on_client<T: Send + 'static>(
@@ -24,7 +24,7 @@ pub(super) async fn on_client<T: Send + 'static>(
     let client = super::client().ok_or(NOT_RUNNING)?;
     let (tx, rx) = tokio::sync::oneshot::channel();
     std::thread::Builder::new()
-        .name("hollow-update-call".into())
+        .name("burrow-update-call".into())
         .spawn(move || {
             let _ = tx.send(f(&client));
         })
@@ -85,7 +85,7 @@ pub async fn update_connect(token: String) -> Result<UpdateConnected, String> {
     .await
 }
 
-/// "Use the new token": store the token a Connect Hollow link brought while
+/// "Use the new token": store the token a Connect Burrow link brought while
 /// another was stored (`pendingConnect`), then check.
 #[tauri::command]
 pub async fn update_confirm_connect() -> Result<UpdateState, String> {
@@ -151,7 +151,7 @@ pub async fn update_ack_last_result() -> Result<(), String> {
     on_client(|c| c.ack_last_result()).await
 }
 
-/// "Show in Update button" in Changes, Hollow app (row U10): offer the
+/// "Show in Update button" in Changes, Burrow app (row U10): offer the
 /// build workspace's finished build as "Local build of <branch>" again
 /// (after Not now, or when it wasn't offered). The person's click; the
 /// install itself is still the Update button's Restart to update.
@@ -163,7 +163,7 @@ pub async fn update_offer_local_build(
     let vault = state.config.vault_path.clone();
     let (tx, rx) = tokio::sync::oneshot::channel();
     std::thread::Builder::new()
-        .name("hollow-update-call".into())
+        .name("burrow-update-call".into())
         .spawn(move || {
             let _ = tx.send(super::offer_local_build(&vault, &id, true));
         })

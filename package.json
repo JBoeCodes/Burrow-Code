@@ -1,5 +1,5 @@
 {
-  "name": "hollow",
+  "name": "burrow",
   "version": "0.5.15",
   "license": "MIT",
   "private": true,
@@ -26,7 +26,7 @@
     "perf:soak": "node scripts/perf-soak.mjs",
     "smoke:critical": "PW_PORT=${PW_PORT:-1431} playwright test --project=chromium-desktop --workers=1 tests/smoke/app-smoke.spec.ts tests/smoke/layout.spec.ts tests/smoke/top-bar-visible.spec.ts tests/smoke/rail-tree.spec.ts tests/smoke/quick-chats.spec.ts tests/smoke/canvas-inline.spec.ts tests/smoke/canvas-focus.spec.ts tests/smoke/canvas-kit-ask.spec.ts tests/smoke/preview-pane.spec.ts tests/smoke/next-level-conversation.spec.ts tests/smoke/keyboard-shortcuts.spec.ts tests/smoke/launch-ipc.spec.ts tests/smoke/transition-click.spec.ts",
     "bundle:budget": "node scripts/check-bundle-budget.mjs",
-    "plan:check": "node scripts/validate-hollow-5-control.mjs",
+    "plan:check": "node scripts/validate-burrow-5-control.mjs",
     "version:check": "node scripts/version.mjs check",
     "version:bump": "node scripts/version.mjs bump",
     "test:watch": "vitest",

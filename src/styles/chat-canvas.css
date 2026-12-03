@@ -1,4 +1,4 @@
-/* A hollow-canvas fence in a reply (ChatMessage → ChatCanvas, Canvas C3):
+/* A burrow-canvas fence in a reply (ChatMessage → ChatCanvas, Canvas C3):
    the skeleton while it draws, the broken state with its source and
    "Ask to fix", the saved-copy note, and the version label with its
    list of revisions (wave 2 C2). The frame itself is a
@@ -63,7 +63,7 @@ button.chat-artifact-version:hover { background:var(--primary-soft-strong); }
 .chat-artifact-text-note { color:var(--muted); font-size:var(--fs-meta); }
 }
 @layer components {
-/* Ask-canvas Send (question cards, 2026-10-14): Hollow's own button under the
+/* Ask-canvas Send (question cards, 2026-10-14): Burrow's own button under the
    frame; its click is what sends the canvas's answers. */
 .chat-ask-send { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:8px 10px; border-top:1px solid var(--hairline); }
 .chat-ask-send-note { color:var(--muted); font:400 var(--fs-caption) var(--ui); }

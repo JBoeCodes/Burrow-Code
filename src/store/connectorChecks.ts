@@ -2,7 +2,7 @@
  * The last connector checks (next-level P16), shared by Settings,
  * Connectors and the composer's next-turn connector list. Settings runs the
  * checks; the composer only reads them, so opening a conversation never
- * probes anything. Kept in localStorage (`hollow.connectorChecks.v1`) so a
+ * probes anything. Kept in localStorage (`burrow.connectorChecks.v1`) so a
  * row can say "checked 2h ago as jo@x.com in Acme" after a restart; age and
  * login rules are applied by `connectorCapability`, never here.
  */
@@ -10,7 +10,7 @@ import { createSignal } from 'solid-js';
 import type { ConnectorStatus, M365Status } from '../connectorsLibrary';
 import type { M365Check } from '../connectorCapability';
 
-const KEY = 'hollow.connectorChecks.v1';
+const KEY = 'burrow.connectorChecks.v1';
 interface Stored { statuses: Record<string, ConnectorStatus>; m365: M365Check | null }
 
 function read(): Stored {

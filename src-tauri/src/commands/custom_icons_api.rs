@@ -251,7 +251,7 @@ pub(crate) fn replace_card(
     let saved = icons::path(target).and_then(|p| icons::read_at(&p));
     Ok(match saved {
         Ok(Some(r)) if r.preset.is_none() => Some(
-            crate::app_actions::Card::new("Hollow app tools: replace an uploaded icon")
+            crate::app_actions::Card::new("Burrow app tools: replace an uploaded icon")
                 .line(format!(
                     "Replaces the {} icon the person uploaded. Its saved original picture is discarded.",
                     if target == "mainAgent" { "COO" } else { "app" }

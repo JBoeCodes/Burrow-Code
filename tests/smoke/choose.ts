@@ -45,7 +45,7 @@ export async function showWorkspaceList(page: Page) {
 }
 
 /**
- * Choose an option in Hollow's themed Select (src/components/Select.tsx) —
+ * Choose an option in Burrow's themed Select (src/components/Select.tsx) —
  * the replacement for native <select> (audit R01). `value` matches an
  * option's data-value; `{ label }` matches its visible label. A MultiSelect
  * stays open while choosing, so it is closed with Escape afterwards.

@@ -40,7 +40,7 @@
 @container (max-width: 420px) {
   .task-field-grid, .task-field-grid.three { grid-template-columns: 1fr; }
 }
-@container hollow-window (max-width: 53.75em) {
+@container burrow-window (max-width: 53.75em) {
   .task-field-grid, .task-field-grid.three { grid-template-columns: 1fr; }
 }
 .task-priority-opt.p1[aria-checked="true"] { color: var(--error); }

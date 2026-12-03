@@ -5,9 +5,9 @@
 //
 // Joins three things, all in the repository's common git directory or its
 // history, and reads no chat or message text:
-// - runs: `hollow-gate-runs/*.json`, one per `npm run gate`, failed ones too
+// - runs: `burrow-gate-runs/*.json`, one per `npm run gate`, failed ones too
 //   (scripts/gate-run.mjs, from 2026-10-17 on);
-// - passing records: `hollow-gate-records/*.json` (scripts/gate-record.mjs);
+// - passing records: `burrow-gate-records/*.json` (scripts/gate-record.mjs);
 // - the PRs merged to `--ref`: `git log --first-parent --merges`.
 //
 // A passing gate belongs to the PR whose merge first brought its commit to
@@ -33,7 +33,7 @@ import { RECORDS_DIR } from './gate-record.mjs';
 import { RUNS_DIR } from './gate-run.mjs';
 
 /** The fingerprint inputs: a copy of source-provenance.mjs's filter (gate-stats.test.mjs keeps them equal). */
-export const INPUTS = /^(src\/|src-tauri\/src\/|scripts\/|public\/|package(-lock)?\.json$|index\.html$|vite\.config\.ts$|tsconfig\.json$|rust-toolchain\.toml$|docs\/(WHATS_NEW\.md|HOLLOW_APP_COMMAND_MAP\.tsv)$|src-tauri\/(Cargo\.(toml|lock)|tauri(\.[a-z-]+)?\.conf\.json|build\.rs|capabilities\/|icons\/))/;
+export const INPUTS = /^(src\/|src-tauri\/src\/|scripts\/|public\/|package(-lock)?\.json$|index\.html$|vite\.config\.ts$|tsconfig\.json$|rust-toolchain\.toml$|docs\/(WHATS_NEW\.md|BURROW_APP_COMMAND_MAP\.tsv)$|src-tauri\/(Cargo\.(toml|lock)|tauri(\.[a-z-]+)?\.conf\.json|build\.rs|capabilities\/|icons\/))/;
 
 /** Nearest-rank percentile of `values` (null when empty). */
 export function percentile(values, p) {
@@ -45,7 +45,7 @@ export function percentile(values, p) {
 const round = n => Math.round(n * 100) / 100;
 
 /**
- * The drift tests whose fix is to regenerate and commit (HOLLOW_REGENERATE_*):
+ * The drift tests whose fix is to regenerate and commit (BURROW_REGENERATE_*):
  * the prompt fixtures (`*_fixture_is_current`), the IPC bindings
  * (`generated_types_are_current`) and IPC fixtures (`ts_bindings::fixture_*`),
  * and the AGENT_CONTEXT contract table. gate-stats.test.mjs keeps it in step
@@ -185,7 +185,7 @@ export function analyze({ runs, records, git, ref, since, until }) {
     causes[cause] += 1;
   }
   const failed = Object.values(causes).reduce((a, b) => a + b, 0);
-  // Runs per machine (since 2026-11-01 a run names its `host`; hollow-slot
+  // Runs per machine (since 2026-11-01 a run names its `host`; burrow-slot
   // --remote brings a gate run on the remote runner back here).
   const hosts = {};
   for (const r of windowRuns) {

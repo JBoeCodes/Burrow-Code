@@ -12,7 +12,7 @@
 // and What's new (S1), and the canvas gallery (overnight 10-11/12 F3).
 // Today, the weekly review, the map and Mission Control left the list in
 // consolidation D (2026-10-13): they are views of Your work, not overlays.
-// Ask your vault (`.av-backdrop`) and Ask Hollow left with One Ask
+// Ask your vault (`.av-backdrop`) and Ask Burrow left with One Ask
 // (2026-11-03): every question is a chat.
 // The commitments ledger, the canvas gallery and the Runbooks view left with
 // consolidation lane B: Tasks → Commitments, Library → Results → Canvases and

@@ -1,5 +1,5 @@
 // Zero-dependency syntax highlighter tuned for the languages that actually
-// show up in Hollow chat (TS/JS, Rust, Python, JSON, shell, CSS, HTML, diff).
+// show up in Burrow chat (TS/JS, Rust, Python, JSON, shell, CSS, HTML, diff).
 //
 // Safety: tokenize() returns an array of {type, value} tokens; the renderer
 // (components/Highlight.tsx) emits each as a Solid text node or a <span> with

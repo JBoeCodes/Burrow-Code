@@ -47,7 +47,7 @@ export function noteIpc(command: string, args?: unknown, now = performance.now()
     if (!warned) {
       warned = true;
       const over = launchIpcReport(now).repeated;
-      if (over.length) console.warn('[hollow] launch IPC repeats over budget', over);
+      if (over.length) console.warn('[burrow] launch IPC repeats over budget', over);
     }
     return;
   }

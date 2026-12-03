@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LEAD_MAX, splitLead } from './leadText';
 
 const AGENTS_HINT =
-  'Choose the agent and model Hollow uses across new chats, assistance, imports, background checks and automations. '
+  'Choose the agent and model Burrow uses across new chats, assistance, imports, background checks and automations. '
   + 'Individual conversations and automations can override these defaults. '
   + 'Some of these need a particular agent and stop instead of switching: see Runtime capabilities below. '
   + 'Below them: Chat (how new chats start), Accounts, Self-hosted models and Skills.';
@@ -12,7 +12,7 @@ describe('Settings help text cut after its first sentence (2026-11-07)', () => {
     const cut = splitLead(AGENTS_HINT);
     expect(cut).not.toBeNull();
     const [lead, rest] = cut!;
-    expect(lead).toBe('Choose the agent and model Hollow uses across new chats, assistance, imports, background checks and automations.');
+    expect(lead).toBe('Choose the agent and model Burrow uses across new chats, assistance, imports, background checks and automations.');
     expect(rest.startsWith('Individual conversations')).toBe(true);
     // Nothing is dropped: lead and rest together are the whole text.
     expect(`${lead} ${rest}`).toBe(AGENTS_HINT);
@@ -29,18 +29,18 @@ describe('Settings help text cut after its first sentence (2026-11-07)', () => {
   it('does not cut at a tiny first sentence, a lowercase continuation or a trailing stop', () => {
     const tiny = `Yes. ${'More words follow in the same unbroken sentence '.repeat(4)}and so on.`;
     expect(splitLead(tiny)).toBeNull();
-    const lower = `${'Hollow reads the setting e.g. and then continues in lower case '.repeat(4)}end.`;
+    const lower = `${'Burrow reads the setting e.g. and then continues in lower case '.repeat(4)}end.`;
     expect(splitLead(lower)).toBeNull();
     // A final stop has nothing after it to put behind More: show the whole text.
     expect(splitLead(`${'word '.repeat(40)}done. `)).toBeNull();
   });
 
   it('does not cut after an abbreviation or a one or two letter word', () => {
-    const text = 'Hollow uses an installed agent such as Claude, e.g. Claude Code, or the U.S. Gov build of it vs. Codex for every chat. '
+    const text = 'Burrow uses an installed agent such as Claude, e.g. Claude Code, or the U.S. Gov build of it vs. Codex for every chat. '
       + 'Individual chats can override the choice. '
       + 'The rest is detail that only matters after you have looked at the first sentence once.';
     const [lead, rest] = splitLead(text)!;
-    expect(lead).toBe('Hollow uses an installed agent such as Claude, e.g. Claude Code, or the U.S. Gov build of it vs. Codex for every chat.');
+    expect(lead).toBe('Burrow uses an installed agent such as Claude, e.g. Claude Code, or the U.S. Gov build of it vs. Codex for every chat.');
     expect(rest.startsWith('Individual chats')).toBe(true);
     // A real sentence that ends in a short word only keeps one more sentence in the lead.
     const short = 'Turn this on for every chat that should use the runner, so builds and tests stay off this Mac whenever it is busy, and leave it on. '

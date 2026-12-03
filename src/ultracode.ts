@@ -11,10 +11,10 @@ export function ultracodeNote(agent: string, on: boolean): string {
   return on ? `On for this chat. ${what}` : `Off. ${what}`;
 }
 
-/** Where a conversation's switch is kept (localStorage), by its Hollow
+/** Where a conversation's switch is kept (localStorage), by its Burrow
  *  session key (P1-10): each conversation's own, like Canvases. */
 export function chatUltracodeStorageKey(sessionKey: string): string {
-  return `hollow.ultracode.${sessionKey}`;
+  return `burrow.ultracode.${sessionKey}`;
 }
 
 /** A stored switch: `true` when on, null otherwise (off is the default and
@@ -42,12 +42,12 @@ export function ultracodeOnKeyChange(prev: string | null, next: string | null, c
 }
 
 /** Settings PR 7 (one home each): a conversation's own reasoning effort,
- *  chosen in the composer's Effort list and kept under its Hollow session key
+ *  chosen in the composer's Effort list and kept under its Burrow session key
  *  (localStorage, like Ultracode). It never touches the app default, which
  *  lives only in Settings, Models, Effort; a chat with none runs at that
  *  default. */
 export function chatEffortStorageKey(sessionKey: string): string {
-  return `hollow.effort.${sessionKey}`;
+  return `burrow.effort.${sessionKey}`;
 }
 
 const CHAT_EFFORT_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'];

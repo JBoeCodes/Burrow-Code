@@ -116,7 +116,7 @@ export function activityWords(step: { name: string; target: string }): string {
   if (/^(bash|exec|exec_command|shell|run_command|terminal)$/.test(name)) {
     const command = step.target.trim();
     if (/[;&|><`\n]|\$\(/.test(command)) return 'Working in the terminal';
-    if (/^(?:hollow-slot\s+--remote\s+)(?:npm run gate|npm test|cargo test)\b/.test(command)) return 'Running the checks';
+    if (/^(?:burrow-slot\s+--remote\s+)(?:npm run gate|npm test|cargo test)\b/.test(command)) return 'Running the checks';
     if (/^cargo fmt\b/.test(command)) return command.includes('--check') ? 'Checking code formatting' : 'Formatting the code';
     if (/^(?:npm (?:test|run (?:gate|test\S*|typecheck))|npx (?:vitest|playwright)|cargo (?:test|clippy))\b/.test(command)) return 'Checking the changes';
     if (/^git (?:status|diff|log|show|ls-files)\b/.test(command)) return 'Reviewing repository changes';
@@ -344,7 +344,7 @@ export function rowWhen(row: SubagentRow, at: string, now: number): string {
   return ago;
 }
 
-/** A row's quiet second line, Hollow's addition under the title: model and
+/** A row's quiet second line, Burrow's addition under the title: model and
  *  effort, how long it worked (a running row's ticks at the right instead)
  *  and tokens. A queued row that hasn't worked yet has neither. */
 export function rowMeta(row: SubagentRow, at: string, now: number, names?: ModelNames | null): string[] {
@@ -422,14 +422,14 @@ export function pollMs(view: Pick<SubagentsView, 'running' | 'queued'> | null | 
   return view && view.running + view.queued > 0 ? 3_000 : 20_000;
 }
 
-/** A tool call that starts or messages a subagent, by Hollow's app tools
+/** A tool call that starts or messages a subagent, by Burrow's app tools
  *  (`start_session`, `send_to_session`, or `run_action` with
  *  `sessions.start`): its kind, the words to show and, once its result came
  *  back, the conversation's key. Null for any other call. */
 export function subagentCall(name: string, input: unknown, result?: string | null): { kind: 'start' | 'message'; label: string; sessionKey: string | null } | null {
   const parts = name.split('__');
   const tool = parts[parts.length - 1] ?? '';
-  if (parts[0] !== 'mcp' || parts[1] !== 'hollow_app') return null;
+  if (parts[0] !== 'mcp' || parts[1] !== 'burrow_app') return null;
   const i = input && typeof input === 'object' ? (input as Record<string, unknown>) : {};
   const args = tool === 'run_action' && i.id === 'sessions.start' && i.args && typeof i.args === 'object' ? (i.args as Record<string, unknown>) : i;
   const kind = tool === 'start_session' || (tool === 'run_action' && i.id === 'sessions.start') ? 'start' : tool === 'send_to_session' ? 'message' : null;

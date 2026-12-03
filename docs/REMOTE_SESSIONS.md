@@ -4,20 +4,20 @@
 `workspaces/boelab-778c8a32c0c4c034/outputs/mac-mini-plan.md`). Code:
 `src-tauri/src/remote_session.rs` (tests in `remote_session_tests.rs`), wired
 in `chat.rs` (`execute_turn`, `finish_observed_run`) and `agent.rs`
-(`build_with_codex_servers`). Phase 1, `hollow-slot --remote`, is in
+(`build_with_codex_servers`). Phase 1, `burrow-slot --remote`, is in
 [WORKSPACES.md](WORKSPACES.md) (Remote runs); since smart routing
-(2026-11-03) a plain `hollow-slot <cmd>` chooses between this Mac and the
+(2026-11-03) a plain `burrow-slot <cmd>` chooses between this Mac and the
 runner itself (WORKSPACES.md, Smart routing), and `--remote` only forces it.
 
 ## What moves and what stays
 
 A build workspace's Claude or Codex turn can run its **agent process** on the
-remote runner (the SSH host in `~/.config/hollow/slot-remote`, the one
-`hollow-slot --remote` uses; on Alex's Mac `runner-host`, the Mac mini's
+remote runner (the SSH host in `~/.config/burrow/slot-remote`, the one
+`burrow-slot --remote` uses; on Alex's Mac `runner-host`, the Mac mini's
 `runner` account). Everything else stays on this Mac: the conversation and
 its transcript, the run queue, History and receipts, the usage ledger,
-question cards, Stop, and **every tool Hollow serves** (`hollow_app`,
-`hollow_tasks`, `hollow_vault`, the library's stdio connectors). The vault
+question cards, Stop, and **every tool Burrow serves** (`burrow_app`,
+`burrow_tasks`, `burrow_vault`, the library's stdio connectors). The vault
 never leaves this Mac.
 
 Where it is chosen (one setting, visible in three places; a vault
@@ -42,7 +42,7 @@ Build workspaces moved in Phase 2 (their work is in git); a vault
 workspace's own chats move too since Phase 3 (below, "Workspace folders").
 The COO and chats in Chats always run here, and so do Antigravity and
 Grok. So does a chat turn on a self-hosted model (self-hosted models Q7,
-2026-11-03), whatever Runs on says: Hollow serves the model through this
+2026-11-03), whatever Runs on says: Burrow serves the model through this
 Mac's local forwarder, which the runner can't reach, and signs in to its
 endpoint here. `remote_session::turn_place` decides it before anything is
 sent, and, when Runs on is the runner, the turn's first line says why
@@ -52,7 +52,7 @@ quit wasn't brought back because the runner didn't answer (or wasn't asked,
 because it didn't answer minutes ago), which a later message brings back
 once the runner answers; `runner` for work only a turn there brings back,
 by the morning report's `left_on_runner` rule). The one call to the runner such a turn
-makes is Overnight R1's: a turn still running there from before Hollow quit
+makes is Overnight R1's: a turn still running there from before Burrow quit
 is stopped and brought back first, as for any message (below, "Anything
 else"), and its line follows the first one. Details in
 [agents.md, Self-hosted models](reference/agents.md#self-hosted-models).
@@ -65,19 +65,19 @@ else"), and its line follows the first one. Details in
    chat's `.hollow-attachments/` is added by name with `add -f`, since its
    own `.gitignore` of `/*` keeps it out of `status` and `add -A`; the tree
    kept for comparing, `snapshot_tree`, leaves it out) is
-   pushed into the runner's bare repository `~/hollow-remote/repos/<repo>.git`,
-   as `hollow-slot --remote` does (the runner has no GitHub credentials). The
-   runner checks it out in `~/hollow-remote/sessions/<worktree>-<hash>` (a git
+   pushed into the runner's bare repository `~/burrow-remote/repos/<repo>.git`,
+   as `burrow-slot --remote` does (the runner has no GitHub credentials). The
+   runner checks it out in `~/burrow-remote/sessions/<worktree>-<hash>` (a git
    worktree of that repository), on the same branch, with a dirty tree's
    changes left uncommitted; gives it a scratch folder, a port no other session
    folder holds (2700-2999), a build folder (a clone of the same worktree's
-   `hollow-slot` one when there is one) and `npm ci` when `package-lock.json`
+   `burrow-slot` one when there is one) and `npm ci` when `package-lock.json`
    changed. The runner's tools are sent each turn
-   (`~/hollow-remote/bin/hollow-remote-run`, and `hollow-slot` so the agent's
+   (`~/burrow-remote/bin/burrow-remote-run`, and `burrow-slot` so the agent's
    gates run in the runner's own slots, and `this-mac.md`, the runner's own
    machine note from `this_mac::runner_note`). The supervisor sets
-   `HOLLOW_THIS_MAC` to that note, `HOLLOW_BUILD_SLOT_DIR` to the runner's
-   slot folder and `HOLLOW_SLOT_REMOTE=off`; this Mac's values of all three
+   `BURROW_THIS_MAC` to that note, `BURROW_BUILD_SLOT_DIR` to the runner's
+   slot folder and `BURROW_SLOT_REMOTE=off`; this Mac's values of all three
    stay out of the header (`LOCAL_ONLY_ENV`).
 2. **Build.** The agent command is built exactly as for a local turn (account
    routing, run tag, the brokers' bound run ids, the run's private tool
@@ -85,17 +85,17 @@ else"), and its line follows the first one. Details in
    **local leader**: `/usr/bin/perl -e LEADER_PL <config> <relay socket>
    <runner socket base> <run> -- ssh … <host>`; the leader adds each
    connection's `-R <base>.<n>.sock:<relay socket>` and the runner command
-   (`hollow-remote-run --run`, then `--attach` on a reconnect) itself.
+   (`burrow-remote-run --run`, then `--attach` on a reconnect) itself.
 3. **Run.** The leader listens on the relay socket, starts ssh, and writes the
    agent's command line and environment as one JSON line to ssh's stdin, then
    its own stdin (a steerable turn's messages) in frames after it. On the
-   runner, `hollow-remote-run --run` reads that line and starts the run's
+   runner, `burrow-remote-run --run` reads that line and starts the run's
    **supervisor**, detached from the connection (below, "Surviving a dropped
    connection"), which starts the agent in its own process group; `--run`
    then streams the agent's output back over ssh into the usual stream parser
    and passes the input on.
 4. **Tools.** Each tool the agent starts on the runner is
-   `hollow-remote-run --bridge <name>`. It connects to the run's own **tool
+   `burrow-remote-run --bridge <name>`. It connects to the run's own **tool
    socket** there, which the run's supervisor serves: it admits a connection only when the
    connecting process (`LOCAL_PEERPID`) descends from the agent, then forwards
    it through the relay with the run's token. The leader starts **that server
@@ -142,7 +142,7 @@ else"), and its line follows the first one. Details in
    receipt's file capture runs after this, so it shows the runner's changes
    like a local turn's.
 
-The agent is told it runs on the runner and that Hollow's build tools
+The agent is told it runs on the runner and that Burrow's build tools
 (`build.build_commit`, `build.publish`, `build.status`) act on this Mac's
 copy until the turn ends, so it commits with git there. It is also told
 that paths under this Mac's worktree are at the runner's copy (an attached
@@ -152,7 +152,7 @@ outside that folder.
 
 **Who commits there (2026-11-02).** The runner account (`runner`) has no
 git identity, so before this an agent's commit there was git's guess from the
-account: `Hollow runner <runner@build-mac.localdomain>` (found on the first
+account: `Burrow runner <runner@build-mac.localdomain>` (found on the first
 real Claude turn after the 0e3a0efa install). Now the preparation resolves the
 identity this Mac's git uses for the checkout (`checkout_identity`:
 `git -c user.useConfigOnly=true var GIT_AUTHOR_IDENT` and
@@ -160,7 +160,7 @@ identity this Mac's git uses for the checkout (`checkout_identity`:
 included, or in the workspace's folder for a workspace chat's turn), so
 includes and `includeIf` (by `gitdir`, by a remote's URL)
 pick a work identity where one is set, a repository's own config wins, and
-Hollow's own `GIT_AUTHOR_*` would win as they do for a commit here. The
+Burrow's own `GIT_AUTHOR_*` would win as they do for a commit here. The
 leader puts it in the run header's environment as `GIT_AUTHOR_NAME/EMAIL` and
 `GIT_COMMITTER_NAME/EMAIL` (the same channel as the account token: ssh's
 stdin, never a command line, never the runner's config); a variable the
@@ -178,14 +178,14 @@ log as `[remote] no git identity from <folder>: <git's last line>`, an email
 in it left out. A repository git won't trust (another owner) is read as no
 repository, so its own `user.*` is skipped and the global identity goes (a
 commit in it here would be refused). The runner's own
-transport commits (`hollow-session`, `hollow-folder` result refs) keep their
+transport commits (`burrow-session`, `burrow-folder` result refs) keep their
 fixed names; they never reach a branch. The agents' `Co-Authored-By`
-trailers are untouched. `hollow-slot --remote` does the same for its command
+trailers are untouched. `burrow-slot --remote` does the same for its command
 (WORKSPACES.md, Remote runs). Shown on the real mini (11-02, the probe agent
 through the real launch path, `real_runner_commit_carries_this_macs_identity`):
 a commit made there as `runner` came back as `example-user
 <dev@example.com>` for author and committer; withheld, the same probe
-showed `Hollow runner <runner@build-mac.localdomain>`.
+showed `Burrow runner <runner@build-mac.localdomain>`.
 
 The chat shows a quiet line when the turn starts ("Running on the runner
 (runner-host) …") and when its work comes back (applied, unchanged, kept on a
@@ -199,7 +199,7 @@ reopened).
   when the connecting process (its pid from `LOCAL_PEERPID`) descends from a
   registered run leader and the request's run id is that run's
   (`run_auth::check_peer`), then checks the server's proof. Here every tool
-  server is a child of the leader, which Hollow registers as the run leader
+  server is a child of the leader, which Burrow registers as the run leader
   exactly like a local agent CLI (the guard adopts it with the run tag and
   bound run ids). The proofs live only in the run's 0600 config file on this
   Mac; the runner's config names only the bridge.
@@ -207,25 +207,25 @@ reopened).
   connection only when its first line carries the run's 32-hex relay token
   (compared in constant time) and names a server in the run's config;
   anything else is closed before any server starts. The relay socket is 0600
-  in a 0700 folder (`/tmp/hollow-relay-<uid>`); on the runner it is in
-  `~/hollow-remote/run` (0700), named per connection (`<run>.<n>.sock`).
+  in a 0700 folder (`/tmp/burrow-relay-<uid>`); on the runner it is in
+  `~/burrow-remote/run` (0700), named per connection (`<run>.<n>.sock`).
 - **On the runner the token stays inside the run's perl processes**
   (`--run`'s supervisor and the attachers, which prove it to the supervisor
   on its control socket; Phase 4). It is never in the
   agent's environment: on macOS `ps -E` shows a process's environment to
   other processes of the same user when the program isn't Apple's own (node,
   `claude`, `codex`), so any other `runner` process (another run, a
-  `hollow-slot --remote` gate's branch code) could have read it there. They
+  `burrow-slot --remote` gate's branch code) could have read it there. They
   are `/usr/bin/perl`, whose environment `ps -E` doesn't show; the agent gets
   only the path of its tool socket, which admits the agent's own descendants
-  and adds the token itself, the same peer check Hollow's brokers make here.
+  and adds the token itself, the same peer check Burrow's brokers make here.
 - **Account tokens** never touch a command line or a file. The Claude account
-  Hollow's routing picked rides as `CLAUDE_CODE_OAUTH_TOKEN` in the leader's
+  Burrow's routing picked rides as `CLAUDE_CODE_OAUTH_TOKEN` in the leader's
   environment (deleted at start), then in the header over the SSH channel, then
   in the agent's environment on the runner, as it does locally. A turn routed
   to the Claude Code login (no token: none of the added accounts is usable) is
   refused with a clear message: the runner has no login and must never use
-  one. A command that names the login (`HOLLOW_CLAUDE_ACCOUNT=login`) is refused
+  one. A command that names the login (`BURROW_CLAUDE_ACCOUNT=login`) is refused
   even with a token in its environment, and the leader carries the account id
   (not secret) so the usage ledger records the added account: before 2026-11-14
   the leader dropped it and every remote run was ledgered `login` (ENG-33). Codex takes only an API key from its environment (`CODEX_API_KEY`,
@@ -241,17 +241,17 @@ reopened).
   group and to every process and group it saw the agent start (sampled once
   a second: Claude's Bash tool and Codex run commands in groups of their
   own), and when the agent ends it does the same for what it left behind,
-  including any process still carrying the run's tag (`HOLLOW_REMOTE_RUN`,
+  including any process still carrying the run's tag (`BURROW_REMOTE_RUN`,
   found with `ps -E` for programs that show their environment). A command
   double-forked into a session of its own between two samples, running an
   Apple program, can escape, as it can locally. A **dropped connection** ends
   nothing there (Phase 4, below). Verified against the real mini: the agent
-  was gone 2.2 s after the stopped turn's finish, no `hollow-remote-run`
+  was gone 2.2 s after the stopped turn's finish, no `burrow-remote-run`
   process left (`ps`).
 - **The runner has the same authority as a local turn, no more.** It runs
   branch code as `runner` (a standard user, no sudo, no stored GitHub or
   Google Cloud credentials, no agent sign-in; a workspace can hand its turns
-  GitHub and Google Cloud one request at a time, below), and the agent there has the same Hollow
+  GitHub and Google Cloud one request at a time, below), and the agent there has the same Burrow
   tools a local agent has, with the same cards. What it can't do is reach
   this Mac's files: work comes back only as git objects, applied as a
   fast-forward onto an unchanged worktree or kept on a branch. Two limits to
@@ -281,7 +281,7 @@ session: scratch folder, port and build folder as for a worktree. A build
 workspace's turn takes its vault folder (brief, plan, outputs) beside the
 worktree as the agent's one extra folder there, so the agent edits the brief
 and plan with its own tools as it does here. Each conversation gets its own
-copy (`~/hollow-remote/folders/<folder>-<hash of folder and conversation>`),
+copy (`~/burrow-remote/folders/<folder>-<hash of folder and conversation>`),
 so two chats in one workspace never share one, and a chat's native session
 resumes there.
 
@@ -295,13 +295,13 @@ build workspaces, because a vault folder may hold sources (exports, notes
 about people) that should stay on this Mac unless the person sends them.
 
 **How it travels.** The vault isn't a git repository, so the folder goes as
-git objects from Hollow's own private repository (app data,
+git objects from Burrow's own private repository (app data,
 `RemoteFolders/<vault>.git`; the folder is its work tree only through
 `GIT_WORK_TREE` and an index of its own per folder, so nothing is written
 into the vault; git runs with `core.autocrlf=false`, no attributes file and
 `LC_ALL=C`, so bytes travel as they are). Each turn: a snapshot commit of
 the folder, leaving out junk (`.DS_Store`, `node_modules/`, `.trash/`),
-Hollow's own `sessions/` records (never taken back from the runner),
+Burrow's own `sessions/` records (never taken back from the runner),
 secret-looking names (below), any repository inside the folder, and files
 over 50 MB (the agent there doesn't see them, and their absence there
 removes nothing here; one that grew past the cap, became a repository or
@@ -330,7 +330,7 @@ other file, in bounds. Git has no switch for that (`add -f` drops
    `-f` git refused a file changed since it was added, which is how a file
    that grew past the cap used to stay in the index);
 2. runs `add -A` as before;
-3. lists what is still untracked with Hollow's exclude list and no
+3. lists what is still untracked with Burrow's exclude list and no
    `.gitignore` (`ls-files -z --others --exclude-from=<list>`): exactly
    what only the folder's `.gitignore` files hid; less what may not travel
    (inside a cache too, checked per path, since the walk's names can differ
@@ -349,10 +349,10 @@ other file, in bounds. Git has no switch for that (`add -f` drops
    (`drop_what_stays`): a `.gitignore` negation (`!node_modules/`,
    `!/sessions/`, `!render.mov`) outranks `core.excludesFile`, so `add -A`
    can take junk, `sessions/`, a secret or a file over the cap. So what
-   stays is Hollow's call alone, whatever a `.gitignore` says.
+   stays is Burrow's call alone, whatever a `.gitignore` says.
 A file sent that way is then in the folder's index, so later `add -A` runs
 change or remove it like any other. Secret-looking (`secret_looking`) is
-Hollow's rule `directory_connections::secret_name` (what `read_source`
+Burrow's rule `directory_connections::secret_name` (what `read_source`
 refuses and repo receipts withhold: `.env` and `.env.*`, `*.pem`, `*.key`,
 `id_rsa*`, `id_ed25519*`, names with `secret`, `password`, `credential` or
 `service-account`, `token*`, `.netrc`, `.ssh/` and the rest) plus key files
@@ -397,7 +397,7 @@ is applied file by file against what is here now:
 - changed on both sides: merged line by line when the file is Markdown or
   plain text (`.md`, `.markdown`, `.txt`) that was there before, all three
   versions are UTF-8 under 1 MB and the edits don't overlap
-  (`shared_docs::merge3`, the merge Hollow's own writes use), written only
+  (`shared_docs::merge3`, the merge Burrow's own writes use), written only
   if the file is still what was read; otherwise (JSON, code, binaries, a
   file added on both sides) this Mac's version stays and the runner's is
   written beside it as a conflicted copy (`vault::keep_conflict_copy`, the
@@ -431,7 +431,7 @@ The result is applied against the snapshot that was sent (a result whose
 parent isn't that snapshot is refused), never a base the runner names. A
 kept result (below) is applied only when its parent is a snapshot this Mac
 sent for that folder for an earlier turn: each snapshot is remembered as
-`refs/hollow-folder/<hash>/sent/<sha>` in the private repository (the newest
+`refs/burrow-folder/<hash>/sent/<sha>` in the private repository (the newest
 16 per folder, by commit time; `remote_folder::was_sent`), and stays after
 its result came back, so a result kept on it again (a drop that failed
 there, a later attempt of the same turn kept after it died) still applies,
@@ -446,12 +446,12 @@ already the same here is left alone; nothing here is written over or
 removed), the start line names the copies ("made on a copy this Mac can't
 confirm it sent", the first 10), and the runner drops it like any other;
 copies aren't idempotent, so each one brought is marked in the private
-repository (`refs/hollow-folder/<hash>/brought/<sha>`) while the runner
+repository (`refs/burrow-folder/<hash>/brought/<sha>`) while the runner
 still lists it, and a drop that failed there is only sent again
 (overnight P3L-4: it was
 left there with only an app-log line, listed again at every preparation,
 with no way to drop it). On the first snapshot after this was added
-the last one sent before it (`refs/hollow-folder/<hash>/snap`) is counted as
+the last one sent before it (`refs/burrow-folder/<hash>/snap`) is counted as
 sent, so a result kept on it then still comes back.
 Every file written counts as the run's own in History
 (`automated_history::note_own_writes`), so a turn that shared its workspace
@@ -463,8 +463,8 @@ here three ways against its own snapshot, after which the folder is sent
 again so the new turn's copy has those changes; the start line says so.
 
 **Limits.** Paths in the prompt name this Mac's folder; the agent is told
-where its copy is and to use relative paths. Hollow's own tools
-(`hollow_vault`, `hollow_tasks`, `hollow_app`) still act on this Mac's vault
+where its copy is and to use relative paths. Burrow's own tools
+(`burrow_vault`, `burrow_tasks`, `burrow_app`) still act on this Mac's vault
 directly during the turn, so a file changed both ways in one turn is
 treated as changed on both sides. A copy whose run died before writing
 its result (the runner restarting mid-turn: its `.running` marker left with
@@ -487,17 +487,17 @@ for the next one, for an hour from the first failed keep (stamped
 `<folder>.keep-failed`; overnight P3L-5: it counted from when the run was
 last heard, which can be hours earlier, so the first failure gave up at
 once). After that the copy is moved aside to
-`~/hollow-remote/aside/<folder>-<time>-<pid>` (not reset; only a rename
+`~/burrow-remote/aside/<folder>-<time>-<pid>` (not reset; only a rename
 that fails, said with its error, falls back to the old reset) and the
 folder starts fresh, so one that can never be kept doesn't stop the folder
 for good; the turn's start line names where it went ("kept it aside at …
 (for up to 14 days)"). A worktree copy's `.git` link is renamed
-`.git-was-worktree` and its HEAD written to `.hollow-aside` (the fresh
+`.git-was-worktree` and its HEAD written to `.burrow-aside` (the fresh
 checkout reuses the session's admin folder, so git in the aside copy would
 move the live session; a repository an agent made in a folder copy, a
 `.git` folder, is left as it is). The run's own commits are unreachable
 once the fresh checkout resets the branch and stay in the bare repository
-only until its gc prunes them (two weeks by default): `.hollow-aside`
+only until its gc prunes them (two weeks by default): `.burrow-aside`
 names the HEAD to recover them before then. A preparation that fails after
 moving one still names it on its last line, and a build turn whose folder
 then fails (or a folder sent a second time) names the copy too. A worktree copy whose git directory isn't this repository's
@@ -518,7 +518,7 @@ on 2026-11-03 with a `.gitignore` naming `build/` and `.env` (overnight R3:
 ## Surviving a dropped connection (Phase 4)
 
 2026-11-02. A run on the runner outlives its connection: this Mac sleeping,
-Wi-Fi changing or ssh dying only pauses the stream, and Hollow reconnects and
+Wi-Fi changing or ssh dying only pauses the stream, and Burrow reconnects and
 picks up where it was. Code: `REMOTE_RUN_PL` (`--run`, `--attach`, the
 supervisor, `--bridge`) and `LEADER_PL` in `remote_session.rs`.
 
@@ -585,7 +585,7 @@ supervisor, `--bridge`) and `LEADER_PL` in `remote_session.rs`.
   reconnecting for ever. Any whole mark says the format, so a damaged `in`
   doesn't hide it; on a reconnect a damaged `in` asks again too. Limits:
   ssh's own words that land on such a line aren't shown; ones that land in a
-  mark's first bytes leave that start (`hollow-rem…` with them) as text; and
+  mark's first bytes leave that start (`burrow-rem…` with them) as text; and
   a damaged `in` on a run's first connection is only left out: that
   connection takes no input, and if it later drops the turn ends there
   instead of reconnecting (it is the connection's first write, so this is
@@ -595,7 +595,7 @@ supervisor, `--bridge`) and `LEADER_PL` in `remote_session.rs`.
   answers each waiting request with a JSON-RPC error ("unreachable right now;
   try again"; the call may already have run here), refuses new ones at once
   while it reconnects (every 2 s, every 15 s after a minute, for 12 hours as
-  the leader does), and replays `initialize` (id `hollow-replay-<n>`, its
+  the leader does), and replays `initialize` (id `burrow-replay-<n>`, its
   answer swallowed) and `initialized` to the new server, so the agent keeps
   its MCP servers.
 - **Ending.** Stop and every other finish reach the run only through
@@ -604,21 +604,21 @@ supervisor, `--bridge`) and `LEADER_PL` in `remote_session.rs`.
   TERMs the supervisor of the turn's own run (its id starts with the turn's
   id, so another conversation's run in the same folder is never stopped);
   once the folder is free it removes the turn's finished runs' folders there
-  (their output). A run whose leader is gone (Hollow quit mid-turn) goes on
+  (their output). A run whose leader is gone (Burrow quit mid-turn) goes on
   until its conversation's next turn picks it up or brings it back (After
-  Hollow quits, below), or until another preparation of its folder, which
+  Burrow quits, below), or until another preparation of its folder, which
   stops it when no attacher is connected or none was heard for 45 s, and
   keeps its result (brought here as `<branch>-mini-<n>`); a new attempt of a
-  turn (an account switch) does the same to the last. With no word from Hollow for 12 hours the
+  turn (an account switch) does the same to the last. With no word from Burrow for 12 hours the
   supervisor stops the run itself. The host preparation removes `run/<run>/`
   folders and stop files over a day old whose supervisor is gone. The 12
-  hours hold while this Mac sleeps; awake but offline, Hollow's own stall
+  hours hold while this Mac sleeps; awake but offline, Burrow's own stall
   watchdog ends a turn with no output sooner, as for a local turn.
 - **Verified** against the real Mac mini (`real_runner_reattach_after_a_drop`):
   the leader's ssh killed mid-turn, the agent still running there, the leader
   reconnected, every line arrived once, a tool call made after the drop was
   served here through the new forward, the commit came back, and no
-  `hollow-remote-run` process was left.
+  `burrow-remote-run` process was left.
 - **Limits.** The runner's account is one trust domain: a process running as
   it (another run, a gate's branch code, the agent's own commands) can
   append to a run's `out` file and so add events to that run's stream, as it
@@ -632,13 +632,13 @@ supervisor, `--bridge`) and `LEADER_PL` in `remote_session.rs`.
   written); what it had left in its folder is kept at the next preparation
   (Workspace folders, Limits) and comes back then. A resident supervisor (a
   launchd agent on the runner) would let the run itself go on; not built.
-  A Hollow that quits mid-turn reattaches at the conversation's next turn
+  A Burrow that quits mid-turn reattaches at the conversation's next turn
   (below).
 
-## After Hollow quits (overnight R1)
+## After Burrow quits (overnight R1)
 
 2026-11-03. A quit (or a crash, or an install's restart) kills the turn's
-leader with Hollow's runs; the run there goes on. Before this, the table of
+leader with Burrow's runs; the run there goes on. Before this, the table of
 remote turns was in memory only, so the next preparation of the folder
 stopped the run and its work came back as a `<branch>-mini-<n>`, with the
 native session on the runner remembering work the new turn's checkout
@@ -648,16 +648,16 @@ didn't have.
   this Mac's app data, `RemoteTurns/` (0700; each file 0600): its target
   (`<hash of the session key>.json`, written by `begin_turn`), what its
   leader knows (`<turn>.state`: run id, relay token, attach secret,
-  supervisor pid and err offset; written by the leader, `HOLLOW_REMOTE_STATE`,
+  supervisor pid and err offset; written by the leader, `BURROW_REMOTE_STATE`,
   as it starts, when `in` arrives and after each run of stderr lines), the
-  agent, and the stdout bytes Hollow has handled (`<turn>.out`, a
+  agent, and the stdout bytes Burrow has handled (`<turn>.out`, a
   fixed-width number written in place after each line by
   `remote_session::Progress` in the attempt's drive). Only a line that is a
   whole JSON event counts at once (the agents' streams are one per line);
   any other counts once a line follows it, so a line cut off by the quit is
   never counted and comes whole after the reattach. A record that replaces
   an earlier one (its runner didn't answer) takes that one's files with it,
-  and a record is read only when its host, ids and paths are ones Hollow
+  and a record is read only when its host, ids and paths are ones Burrow
   writes. They go once the turn's work came
   back (`forget_turn`, after `collect` in `finish_observed_run`); records
   older than 14 days are pruned. The relay token and attach secret are at
@@ -677,13 +677,13 @@ didn't have.
     reuses the run id and relay token (the supervisor adds that token to
     every tool connection, so tool calls made from then on are served here
     by this turn's servers and proofs), passes the attach secret and starts
-    with `--attach <run> <stdout bytes Hollow handled> <err offset> ...` on a
-    random forwarded socket number (`HOLLOW_REMOTE_ATTACH`, no header) and a
+    with `--attach <run> <stdout bytes Burrow handled> <err offset> ...` on a
+    random forwarded socket number (`BURROW_REMOTE_ATTACH`, no header) and a
     local relay socket of its own; a failed first connection reconnects as
     any later one does. The output from that byte on reaches this turn's transcript
     once; the new turn's own first input line (the Continue) is dropped, later
     steers go to the run after the input it already had, and the input's end
-    (Hollow closes it at the `result`, as for any steerable turn) lets the
+    (Burrow closes it at the `result`, as for any steerable turn) lets the
     agent exit. The start line says "Picked up the turn that was still
     running on the runner …" (`reattached`). Its work comes back at this
     turn's finish like any turn's: applied when the worktree is as it was
@@ -693,7 +693,7 @@ didn't have.
     folder): if the run is still there, that earlier turn is **brought back
     first** (`settle_stale` runs its `collect`, which stops it there as Stop
     does, and its folder's), with "The turn that was running on the runner
-    when Hollow quit was stopped there before this one." in front of the
+    when Burrow quit was stopped there before this one." in front of the
     usual line (`earlier`); this turn then prepares from that work. It runs
     before this turn's repository snapshot, so this turn's receipt doesn't
     show that work, and its folder files aren't credited to this run. A
@@ -714,14 +714,14 @@ didn't have.
 - **Never automatic.** Nothing reattaches at launch: the person's Continue
   (or another message) decides, as `restart_resume` requires for anything an
   interrupted chat does next.
-- **Limits.** Exact for lines Hollow handled: a crash between handling a line
+- **Limits.** Exact for lines Burrow handled: a crash between handling a line
   and counting it shows that line twice; a line with invalid UTF-8 would
   count differently. Tool calls after the reattach are served by this
   turn's servers, so a connector the earlier turn had and this one doesn't
   is refused. What the earlier turn had only in memory (text it was still
   streaming) is in neither turn. The run's own `result` reports its whole
   usage, which this turn's ledger row takes (the interrupted row has only
-  what it saw). A turn an older Hollow started (the install that
+  what it saw). A turn an older Burrow started (the install that
   brings this in) left no record, so its work comes back as before. Codex
   never reattaches.
 
@@ -740,9 +740,9 @@ self-hosted model, above, which run here):
   while logging in (its SSH server refuses for a while after failed logins),
   and otherwise off, asleep, restarting or the network, with "after a
   restart it waits at the FileVault unlock screen until someone signs in on
-  it". `hollow-slot --remote` matches the same errors when it falls back
+  it". `burrow-slot --remote` matches the same errors when it falls back
   (`r_why`, shorter words);
-- its `hollow-run-preflight` refusing (disk under 20 GB, memory under 30%):
+- its `burrow-run-preflight` refusing (disk under 20 GB, memory under 30%):
   "runner-host isn't taking work now (<its line>)";
 - no runner set up: the turn says where to name one.
 - a Codex turn whose sign-in is ChatGPT (no API key): refused with why, before
@@ -761,7 +761,7 @@ below.
 
 **Naming a runner turns nothing on (M7, PER-21, 2026-11-15).** Absent
 Overnight and worker chats follows Runs on, and absent Builds and tests is
-This Mac (`HOLLOW_SLOT_ROUTE=this-mac`; Auto is a saved `auto`). Runs on and
+This Mac (`BURROW_SLOT_ROUTE=this-mac`; Auto is a saved `auto`). Runs on and
 App builds were already off when absent. A one-time freeze at launch
 (`agent_settings::freeze_runner_defaults_at_launch`, before the run queue
 starts) keeps a setup from before M7 as it was: when `runnerDefaultsFrozen`
@@ -857,7 +857,7 @@ self-hosted chat's own `stayed` notes, one a turn, never push the last
 start out; self-hosted models Q7 follow-up) are read by
 `night_queue::left_on_runner`, and after the last turn that started there
 a failed return whose work is still on the runner, or no return at all
-(Hollow quit mid-turn), adds "Its work is still on the runner (<host>):
+(Burrow quit mid-turn), adds "Its work is still on the runner (<host>):
 the next turn there from this conversation brings it back (set the
 workspace's Runs on to Remote runner first if it runs here)." to the
 item's note (Automations → Last night, whose line now prefers the morning
@@ -911,7 +911,7 @@ a start line ends "It went there because Runs on is set to the runner."
 Records from before RT1 have no
 `route` and keep their old line. A chosen runner that can't take a turn
 still fails it (nothing ran, no route); a self-hosted turn's `stayed` line
-already says why and gets no route. `hollow-slot` keeps its own decisions
+already says why and gets no route. `burrow-slot` keeps its own decisions
 in `route-log` (where, why, then a `here` line with the fallback's reason).
 
 ## GitHub and Google Cloud on the runner
@@ -933,17 +933,17 @@ pull requests and reach Google Cloud, when its workspace turns them on.
   GitHub access**): a **runner token** (the default), a fine-grained token the
   person makes for the runner (only the repositories it should push to;
   Repository permissions Contents and Pull requests, Read and write; nothing
-  else), saved in this Mac's Keychain (`runner.github.token` in Hollow's
+  else), saved in this Mac's Keychain (`runner.github.token` in Burrow's
   secret bundle); or **this Mac's gh login** (`gh auth token`, broader: every
   repository that login reaches). Never stored on the runner.
 - **How it gets there: one request at a time.** The secrets go only into the
-  run's leader's environment (`HOLLOW_CRED_GITHUB`, or the argv that mints a
-  Google Cloud token here, `HOLLOW_CRED_GCLOUD_MINT`; deleted at start like
+  run's leader's environment (`BURROW_CRED_GITHUB`, or the argv that mints a
+  Google Cloud token here, `BURROW_CRED_GCLOUD_MINT`; deleted at start like
   the relay token; `/usr/bin/perl`, whose environment `ps -E` doesn't show),
   read when the leader is built (each attempt, a reattach too), never into
   `RemoteTarget` or its saved record. The header carries only flags
-  (`HOLLOW_RUNNER_GITHUB=on`, `HOLLOW_RUNNER_CLOUD=<access>`, `GH_REPO`,
-  `HOLLOW_RUNNER_ORIGIN`, `GIT_TERMINAL_PROMPT=0`; none named like KEY,
+  (`BURROW_RUNNER_GITHUB=on`, `BURROW_RUNNER_CLOUD=<access>`, `GH_REPO`,
+  `BURROW_RUNNER_ORIGIN`, `GIT_TERMINAL_PROMPT=0`; none named like KEY,
   SECRET or TOKEN, which Codex drops from its commands; and this Mac's own
   values of these, `GH_TOKEN`, `GITHUB_TOKEN`, the Google variables and
   `GIT_CONFIG_GLOBAL` never ride along). With GitHub on, the run's supervisor
@@ -951,19 +951,19 @@ pull requests and reach Google Cloud, when its workspace turns them on.
   `GIT_CONFIG_GLOBAL` at it (`run_git_config`): it includes the runner
   account's own global files, then, for `https://github.com` only, an empty
   helper (dropping any other, such as Apple's Keychain one) and
-  `hollow-remote-run --credential`; `url.https://github.com/.insteadOf` for
+  `burrow-remote-run --credential`; `url.https://github.com/.insteadOf` for
   `git@github.com:` and `ssh://git@github.com/`; and `origin` from this Mac's
   checkout's GitHub remote under an `includeIf "gitdir:"` of the run's own
   repository, so no other repository the agent touches gets it (the
-  runner's repository is Hollow's transport and has no remote). A folder turn
+  runner's repository is Burrow's transport and has no remote). A folder turn
   gets the helper but no `origin`. Ordinary lookups (a commit's identity
   included) still see the runner account's global values, but
   `git config --global --get` reads only the run's file, and a
   `git config --global` write lands there and goes with the run.
-  On the runner, git's helper and the `gh` and `gcloud` wrappers Hollow puts
-  first on the agent's PATH (`~/hollow-remote/bin`, sent each turn) connect to
+  On the runner, git's helper and the `gh` and `gcloud` wrappers Burrow puts
+  first on the agent's PATH (`~/burrow-remote/bin`, sent each turn) connect to
   the run's tool socket, which admits only the agent's descendants, and ask
-  for `hollow-credential-github` or `-gcloud`; the supervisor splices that to
+  for `burrow-credential-github` or `-gcloud`; the supervisor splices that to
   the relay with the run's token, and the leader answers `ok <value>` or
   `no <why>`, starting no server. `gh` gets `GH_TOKEN` for that one process;
   `gcloud` gets a 0600 token file in the run's scratch
@@ -998,7 +998,7 @@ pull requests and reach Google Cloud, when its workspace turns them on.
   `a_runner_turn_gets_github_and_cloud_one_call_at_a_time_and_keeps_none`
   (git's helper, gh and gcloud get it, past a credential helper in the
   runner account's own global config, whose other settings still apply; the
-  refusals, also with the agent setting `HOLLOW_RUNNER_CLOUD=full`; `origin`
+  refusals, also with the agent setting `BURROW_RUNNER_CLOUD=full`; `origin`
   only in the run's checkout; no token in any file on the runner, the
   per-call file gone, nothing on argv, in the header or in what the leader
   printed; a process outside the agent gets nothing from the tool socket),
@@ -1008,7 +1008,7 @@ pull requests and reach Google Cloud, when its workspace turns them on.
   `GITHUB_TOKEN` and the Google variables are local-only).
 - **Verified against the real Mac mini** (2026-11-03,
   `real_runner_cloud_read_through_a_forwarded_token`, `--ignored`, with
-  `HOLLOW_REMOTE_IT_HOST` and `HOLLOW_REMOTE_IT_GCP_PROJECT`): `gcloud run services list --project
+  `BURROW_REMOTE_IT_HOST` and `BURROW_REMOTE_IT_GCP_PROJECT`): `gcloud run services list --project
   example-project` listed three services there through a token this Mac's
   gcloud minted, handed over one request at a time; `gcloud builds approve`
   was refused; nothing was left in the run's scratch, and no file in its
@@ -1025,7 +1025,7 @@ Settings → Devices → Remote runner shows the runner's state (overnight N1,
 `src-tauri/src/remote_status.rs`): Answering, Not taking work (its
 preflight said no), Not answering (with what to check, as above) or Check
 failed; when it was checked and how long that took; the machine's name and
-its `hollow-run-preflight` line as facts (free disk, memory free, Rust,
+its `burrow-run-preflight` line as facts (free disk, memory free, Rust,
 Node, browser); remote sessions running there now; and its newest gate run
 (passed or failed and at which step, how long, for which worktree and
 commit, or running now). One ssh call runs `RUNNER_STATUS_PL` there, which
@@ -1045,39 +1045,39 @@ Remote runners 2 (2026-11-03): a runner belongs to one person, made
 explicit in four ways (`src-tauri/src/runner_owner.rs`, tests in
 `runner_owner_tests.rs`).
 
-- **No runner until you name one.** Hollow ships no host or account name;
+- **No runner until you name one.** Burrow ships no host or account name;
   `scripts/check-no-host-names.test.mjs` scans what ships (src, src-tauri/src
   outside `#[cfg(test)]` modules, the app's config files) for the names of
   the machines it is built on. Settings → Devices → **Remote
-  runner** shows **Off** with **Set up** until `~/.config/hollow/slot-remote`
+  runner** shows **Off** with **Set up** until `~/.config/burrow/slot-remote`
   names a host. Set up takes an SSH host (a `Host` in `~/.ssh/config` for the
   runner's own account), **Check** asks it how it is (the read-only status
   check, `runner_check_host`) and **Use this runner** writes the file
   (`runner_set`); **Turn off** writes `off` and keeps the old host as a
-  comment. `HOLLOW_SLOT_REMOTE` in Hollow's environment still wins, and then
+  comment. `BURROW_SLOT_REMOTE` in Burrow's environment still wins, and then
   Settings refuses to write. Runs on's choice reads **Remote runner**, and
   the turn notices say "the runner (<host>)". Since M6 (2026-11-15) the
   stored value is `runner`; `mac-mini`, the value before it, is still read
   and accepted everywhere as the same choice (Settings fields, the
   per-workspace and build workspace Runs on files, actions, the phone API,
-  `HOLLOW_SLOT_ROUTE`). Reading never rewrites a file, and a save writes
+  `BURROW_SLOT_ROUTE`). Reading never rewrites a file, and a save writes
   `runner` only into a field the person changes: an agent settings save
   keeps an old `mac-mini` it leaves alone, and the phone's failed-send undo
-  puts one back as it was. Two places keep emitting `mac-mini`: the `HOLLOW_SLOT_ROUTE`
-  Hollow sets for a turn, so an older installed `hollow-slot` (this Mac's
+  puts one back as it was. Two places keep emitting `mac-mini`: the `BURROW_SLOT_ROUTE`
+  Burrow sets for a turn, so an older installed `burrow-slot` (this Mac's
   until the next install, the runner's) still routes, and the phone API's
-  `runsOn`, which the shipped iPhone app reads. Someone else's Hollow, with
+  `runsOn`, which the shipped iPhone app reads. Someone else's Burrow, with
   no file, shows Off and never reaches your machine.
 - **The runner records its owner.** **Record me as owner** (under the
   runner's state) writes
-  `~/hollow-remote/owner.json` there, 0600, replaced whole:
-  `{"v":1,"installId","key","at","by"}`. `installId` is this Hollow's own
+  `~/burrow-remote/owner.json` there, 0600, replaced whole:
+  `{"v":1,"installId","key","at","by"}`. `installId` is this Burrow's own
   id (32 hex characters, app data `install-id`, made on first use; it names
-  this Hollow and grants nothing); `key` is the SHA256 fingerprint of the key
+  this Burrow and grants nothing); `key` is the SHA256 fingerprint of the key
   this Mac offers that host and its runner account lets in (of every
   `IdentityFile` in `ssh -G <host>`, by its `.pub`, the first one that
   account's authorized_keys holds; `ssh-keygen -l -E sha256`). Replacing
-  another Hollow's record asks first. It is the person's click or the
+  another Burrow's record asks first. It is the person's click or the
   COO's `build.runner_record_owner` (external, with a card, L13), and it changes nothing else there (no sshd,
   firewall or account change).
 - **The status check judges it.** `RUNNER_STATUS_PL` also reads that file
@@ -1086,34 +1086,34 @@ explicit in four ways (`src-tauri/src/runner_owner.rs`, tests in
   first; each key once, 50 listed, with counts of keys, key lines and
   fingerprints read). `runner_owner::judge` makes the status's `owner`:
   `you` (this install id, or this Mac's own key, which covers a candidate
-  build with its own app data), `other` (another Hollow) or `none`, when
+  build with its own app data), `other` (another Burrow) or `none`, when
   it was recorded,
   how many keys open the runner account and how many are neither the
   owner's nor this Mac's, and warnings, worst first: another key can log in
   (whoever holds it can run as that account and read what runs there, your
-  turns' files and credentials while they run); another Hollow recorded
+  turns' files and credentials while they run); another Burrow recorded
   itself; the record names a key this Mac no longer offers; lines that
   aren't readable keys; no key readable at all (sshd may keep them
   elsewhere), said rather than counted as zero. Settings shows them under the state with **Record
-  me as owner** when the record is missing, another Hollow's, or names an
+  me as owner** when the record is missing, another Burrow's, or names an
   old key; agents read the same in `build.runner_status`.
-- **`hollow-slot` warns too.** The host preparation's capability line ends
+- **`burrow-slot` warns too.** The host preparation's capability line ends
   `keys=<n> others=<n> owner=yes|none` (smart routing's `caps` line, counted
   against the owner key in `owner.json`), and every remote call says
-  `hollow-slot: warning: <host> lets <n> SSH key(s) in besides its owner's`
+  `burrow-slot: warning: <host> lets <n> SSH key(s) in besides its owner's`
   when another key can log in, or `... lets <n> SSH keys in and has no owner
   recorded` when several can and none is recorded.
 
 Don't share the runner's tailnet node or its runner account's key: anyone
 who can reach it and log in runs code as that account, beside your turns.
-One person's runner is checked against that person's Hollow only; Sam's
-Hollow, with no runner named, shows Off and its own Set up.
+One person's runner is checked against that person's Burrow only; Sam's
+Burrow, with no runner named, shows Off and its own Set up.
 **Builds and tests (smart routing 3, 2026-11-03).** Under Runs on, Settings →
 Devices → Builds and tests (This Mac, the default since M7 / Auto / Remote runner)
-is where `hollow-slot` sends each turn's build and test commands
+is where `burrow-slot` sends each turn's build and test commands
 (docs/WORKSPACES.md, Smart routing); every turn gets it as
-`HOLLOW_SLOT_ROUTE` (`this-mac` for the default, so an inherited value never stands in),
-never sent to the runner. Its block lists `hollow-slot`'s latest six
+`BURROW_SLOT_ROUTE` (`this-mac` for the default, so an inherited value never stands in),
+never sent to the runner. Its block lists `burrow-slot`'s latest six
 decisions from `route-log` and the runner's last tool report from
 `runner-caps`, which `runner_status` and `build.runner_status` carry as
 `routing`, read fresh from this Mac's slot folder and cut to one line of 300
@@ -1133,7 +1133,7 @@ what it shows is what runs: a shell line run with `/bin/sh -c` on this Mac
 `-a -x -o BatchMode=yes -o ConnectTimeout=10 -o ControlPath=none`, a
 multi-line script fed to `/bin/sh -s` through a quoted here-document), a
 gcloud argv shown shell-quoted (a test types each into a shell and compares
-the argv), or one of Hollow's own actions, named as such.
+the argv), or one of Burrow's own actions, named as such.
 
 - **Check** runs every step's check commands in order, each bounded (30 s)
   and ended with its process group, and reports per step: Done, Not yet
@@ -1167,12 +1167,12 @@ the argv), or one of Hollow's own actions, named as such.
   first. Admin commands use `sudo -n`; when sudo there wants a password the
   step fails saying so and shows **by hand** commands for Terminal: copy the
   same script to the admin's home, then `ssh -t <admin> 'sudo /bin/sh
-  ~/hollow-setup-<step>.sh; rm -f ...'`, which asks for the password there.
+  ~/burrow-setup-<step>.sh; rm -f ...'`, which asks for the password there.
 
 **A Mac you own, always on.** Fields: the admin login (`user@host` or an
 alias, used for setup only), its address (from the admin login when empty),
-the runner alias (default `hollow-runner`), the runner account (default
-`hollowworker`) and the key file (default `~/.ssh/id_ed25519_<alias>`).
+the runner alias (default `burrow-runner`), the runner account (default
+`burrowworker`) and the key file (default `~/.ssh/id_ed25519_<alias>`).
 With a runner already set up, the alias comes from `slot-remote`, the
 account and address from `ssh -G <alias>`, and the key file from the
 alias's own Host block in `~/.ssh/config` (its first `IdentityFile` under
@@ -1183,12 +1183,12 @@ one in an `Include`d file).
 | Step | Check (read-only) | Apply |
 |---|---|---|
 | 1 Admin login | `ssh <admin> 'id -un; sw_vers -productVersion; uname -m; sudo -n true ...'` | none; by hand `ssh-copy-id <admin>` (asks the password once) |
-| 2 Hidden standard user | `dscl . -read /Users/<acct>`, `dseditgroup -o checkmember` for `admin` and `com.apple.access_ssh` (when that group exists), its home | creates a user: `sysadminctl -addUser` (full name Hollow runner) with a throwaway random password made there; then, on every Apply and only for an account whose full name is Hollow runner, a fresh random one fed to `dscl .` on its stdin (`passwd`, printf is built in), so the password it keeps was in no argv, `ps` line or sudo log, even after an Apply that stopped right after sysadminctl (a failure prints a fixed line, never dscl's output); never kept or shown; an account someone else made keeps its password; `createhomedir -c -u`, `dscl . -create ... IsHidden 1`, joins `com.apple.access_ssh` when it exists; refuses an existing admin account |
-| 3 A key of its own | the key file and its fingerprint, `ssh -G <alias>` (HostName, User, IdentityFile), `ssh <alias> true` | `ssh-keygen -t ed25519` when missing; appends `Host <alias>` (HostName, User, IdentityFile, IdentitiesOnly yes, ForwardAgent no) to `~/.ssh/config` after copying it to `config.bak-hollow-<date>`; refuses when a `Host <alias>` already says otherwise, skips when it says the same; installs the public key in the account's `authorized_keys` (700/600, never twice) as that account itself (`sudo -n -u <acct>`), never as root, so a link planted in that home can't reach a root-owned file; only a well-formed `ssh-ed25519 <base64>` line leaves this Mac (an `awk` match, else nothing is sent and the script there refuses) |
+| 2 Hidden standard user | `dscl . -read /Users/<acct>`, `dseditgroup -o checkmember` for `admin` and `com.apple.access_ssh` (when that group exists), its home | creates a user: `sysadminctl -addUser` (full name Burrow runner) with a throwaway random password made there; then, on every Apply and only for an account whose full name is Burrow runner, a fresh random one fed to `dscl .` on its stdin (`passwd`, printf is built in), so the password it keeps was in no argv, `ps` line or sudo log, even after an Apply that stopped right after sysadminctl (a failure prints a fixed line, never dscl's output); never kept or shown; an account someone else made keeps its password; `createhomedir -c -u`, `dscl . -create ... IsHidden 1`, joins `com.apple.access_ssh` when it exists; refuses an existing admin account |
+| 3 A key of its own | the key file and its fingerprint, `ssh -G <alias>` (HostName, User, IdentityFile), `ssh <alias> true` | `ssh-keygen -t ed25519` when missing; appends `Host <alias>` (HostName, User, IdentityFile, IdentitiesOnly yes, ForwardAgent no) to `~/.ssh/config` after copying it to `config.bak-burrow-<date>`; refuses when a `Host <alias>` already says otherwise, skips when it says the same; installs the public key in the account's `authorized_keys` (700/600, never twice) as that account itself (`sudo -n -u <acct>`), never as root, so a link planted in that home can't reach a root-owned file; only a well-formed `ssh-ed25519 <base64>` line leaves this Mac (an `awk` match, else nothing is sent and the script there refuses) |
 | 4 Toolchains | as the runner: its PATH for ssh commands, git, node, cargo, rustc (and rustup's 1.96.0), uv, python3, gh, gcloud, `pg_ctl` of Homebrew's `postgresql@*`, Playwright Chromium | admin: `brew install node uv gh postgresql@17`, `brew install --cask gcloud-cli`, the SDK opened `go+rX`; runner: a `~/.zshenv` line putting `~/.cargo/bin`, `~/.local/bin` and Homebrew on its PATH (a non-interactive ssh command reads only that file), rustup 1.96.0 `--profile minimal` with rustfmt and clippy, `npx -y playwright@1.61.1 install chromium` |
-| 5 Preflight | finds `hollow-run-preflight` (PATH, then `~/.local/bin`) and runs it | writes Hollow's default (`PREFLIGHT_SH`: macOS and Linux; `no: ...` and exit 1 under 20 GB free disk or 30% free memory, else `ok host= free= mem= rust= node=`) to `~/.local/bin`, 755; a different one there is kept as `.bak-hollow-<date>` |
-| 6 No sleep, SSH keepalive | `pmset -g`, `ClientAlive*` lines in `/etc/ssh/sshd_config` and `sshd_config.d/*` (plain reads) | changes sleep settings and sshd: `pmset -a sleep 0 disksleep 0 autorestart 1`, writes `/etc/ssh/sshd_config.d/100-hollow-keepalive.conf` (`ClientAliveInterval 30`, `ClientAliveCountMax 4`), `sshd -t` must pass, else the file is removed and the step fails; nothing restarts sshd (launchd starts `sshd` per connection on macOS, `inetdCompatibility` in `ssh.plist`, so new connections read it and no session is cut) |
-| 7 Use it | `slot-remote` names the alias; the runner status check (`remote_status::check`) is ready and its owner is this Hollow | in order: the status check of the alias (it runs the preflight), `record_owner`, Hollow's own `hollow-slot` put in place (`build_slots::ensure_tool`, shown), a test call `hollow-slot --on <alias> sh -c 'uname -sm; node --version; cargo --version'` in a throwaway git repository in `$TMPDIR` (a fallback to this Mac fails the step), and only then `runner_owner::set_runner`, so a runner that fails any of these never replaces the one in use; shows, never runs, `hollow-slot --remote npm run gate` |
+| 5 Preflight | finds `burrow-run-preflight` (PATH, then `~/.local/bin`) and runs it | writes Burrow's default (`PREFLIGHT_SH`: macOS and Linux; `no: ...` and exit 1 under 20 GB free disk or 30% free memory, else `ok host= free= mem= rust= node=`) to `~/.local/bin`, 755; a different one there is kept as `.bak-burrow-<date>` |
+| 6 No sleep, SSH keepalive | `pmset -g`, `ClientAlive*` lines in `/etc/ssh/sshd_config` and `sshd_config.d/*` (plain reads) | changes sleep settings and sshd: `pmset -a sleep 0 disksleep 0 autorestart 1`, writes `/etc/ssh/sshd_config.d/100-burrow-keepalive.conf` (`ClientAliveInterval 30`, `ClientAliveCountMax 4`), `sshd -t` must pass, else the file is removed and the step fails; nothing restarts sshd (launchd starts `sshd` per connection on macOS, `inetdCompatibility` in `ssh.plist`, so new connections read it and no session is cut) |
+| 7 Use it | `slot-remote` names the alias; the runner status check (`remote_status::check`) is ready and its owner is this Burrow | in order: the status check of the alias (it runs the preflight), `record_owner`, Burrow's own `burrow-slot` put in place (`build_slots::ensure_tool`, shown), a test call `burrow-slot --on <alias> sh -c 'uname -sm; node --version; cargo --version'` in a throwaway git repository in `$TMPDIR` (a fallback to this Mac fails the step), and only then `runner_owner::set_runner`, so a runner that fails any of these never replaces the one in use; shows, never runs, `burrow-slot --remote npm run gate` |
 
 **A Google Cloud machine.** Built and tested against stubs only: a stand-in
 gcloud records each argv and answers canned output; no real project, VM,
@@ -1197,8 +1197,8 @@ Settings says so beside the estimate. Fields: project id, zone (region from
 it), machine type (`e2-standard-4`, `e2-standard-8`, `n2-standard-8`,
 `t2a-standard-8` on Arm, `e2-standard-16`), boot disk GB (200), stop after N
 idle minutes (30), expected hours a month (160), billing account and a
-monthly budget in USD, runner alias (`hollow-gcp`), instance and service
-account names (`hollow-runner`), key file.
+monthly budget in USD, runner alias (`burrow-gcp`), instance and service
+account names (`burrow-runner`), key file.
 
 - **Google Cloud sign-in** checks `gcloud config list account` and
   `gcloud projects describe`; by hand, `gcloud auth login`.
@@ -1234,8 +1234,8 @@ account names (`hollow-runner`), key file.
   also when an earlier command failed. The startup script (`STARTUP_SH`,
   `bash -n` clean, `set -u` and `pipefail`, so a failed `curl | sh` fails
   its install) first installs a systemd timer that powers the VM off after
-  N minutes with no SSH connection, no `hollow-remote-run` or `hollow-slot`
-  process and no install under way (a `/run/hollow-installing` marker,
+  N minutes with no SSH connection, no `burrow-remote-run` or `burrow-slot`
+  process and no install under way (a `/run/burrow-installing` marker,
   counted for 90 minutes at most), so a VM whose install fails or hangs
   still stops and one mid-install doesn't; then `/etc/environment` for
   every login and the default preflight in `/usr/local/bin`; then the
@@ -1249,7 +1249,7 @@ account names (`hollow-runner`), key file.
   has a NAT for that region makes the NAT command fail; Create stops there
   and says so.
 - **This Mac's way in**: the key, `gcloud compute os-login ssh-keys add`,
-  the ProxyCommand helper `~/.config/hollow/gcp-runner-proxy` (`PROXY_SH`:
+  the ProxyCommand helper `~/.config/burrow/gcp-runner-proxy` (`PROXY_SH`:
   starts the VM when it isn't RUNNING, waits for it, then `exec gcloud
   compute start-iap-tunnel <instance> 22 --listen-on-stdin`), and a
   `Host <alias>` block whose User is the OS Login name from
@@ -1264,8 +1264,8 @@ The commands are the person's clicks: `runner_setup_plan`,
 `runner_cloud_create` are Tauri commands, and since L13 (2026-11-10) also the
 COO's `build.*` actions of the same names (reads, or external with a card).
 `real_mac_setup_check` (`--ignored`) runs Check against a real Mac:
-`HOLLOW_SETUP_IT_ADMIN`, `HOLLOW_SETUP_IT_HOST` (the runner alias) and
-`HOLLOW_SETUP_IT_ACCOUNT`. It runs on the person's Mac (it logs in as the
+`BURROW_SETUP_IT_ADMIN`, `BURROW_SETUP_IT_HOST` (the runner alias) and
+`BURROW_SETUP_IT_ACCOUNT`. It runs on the person's Mac (it logs in as the
 admin, which the runner account can't). First live run, 2026-11-03, against
 the Mac mini that was set up by hand on 11-01, in 1.8 s: admin, account, key
 (`id_ed25519_mini_run`, from its Host block), toolchains and preflight Done;
@@ -1276,21 +1276,21 @@ Apply).
 ## Disk on the runner
 
 Overnight N5, 2026-11-02. Everything lives under `runner`'s
-`~/hollow-remote`, and two things prune it, each only its own folders. A
+`~/burrow-remote`, and two things prune it, each only its own folders. A
 disk under the preflight's 20 GB refusal recovers by itself: a preparation
 prunes sessions before its preflight, and a refusal (there or in
-`hollow-slot`) runs `hollow-slot`'s prune once and asks again.
+`burrow-slot`) runs `burrow-slot`'s prune once and asks again.
 - **Remote sessions** (`HOST_PREP_PL`, at every preparation): a session's
   `sessions/<id>` or `folders/<id>` with `scratch/<id>`,
   `targets/session-<id>` and its small files in `sessions/` goes once it
-  hasn't been used for `HOLLOW_REMOTE_DAYS` (14) days. Then, while the
-  volume has less than `HOLLOW_REMOTE_MIN_FREE_GB` (40) free, the least
+  hasn't been used for `BURROW_REMOTE_DAYS` (14) days. Then, while the
+  volume has less than `BURROW_REMOTE_MIN_FREE_GB` (40) free, the least
   recently used go one at a time, each deleted before free space is read
   again, and only those unused for 12 hours: a session takes no lock between
   its preparation and its run, and a run can last that long. Never the ids
   the turn being prepared uses (stamped `sessions/<id>.prepared` first, so
   a preparation running beside it sees them as in use), never one whose run
-  is live (a `.running` marker whose pid is a `hollow-remote-run`; a build
+  is live (a `.running` marker whose pid is a `burrow-remote-run`; a build
   workspace's vault folder beside its worktree gets the run's marker too).
   Both are asked again right before each removal, which renames the folders
   aside first, since a preparation beside this one may have started on it.
@@ -1301,7 +1301,7 @@ prunes sessions before its preflight, and a refusal (there or in
   session's next turn checks out again from them. Copies moved to `aside/`
   (overnight P3L-5) go after the same 14 days, or, oldest first, once 12
   hours old while the volume is under the floor.
-- **`hollow-slot --remote`** (`remote_prune`, at every call): worktree
+- **`burrow-slot --remote`** (`remote_prune`, at every call): worktree
   folders past the newest 8 or unused for 14 days, then, under the same
   40 GB floor, the least recently used ones unused for an hour (what the
   first rules set aside is deleted first, so it counts), never the call's
@@ -1312,12 +1312,12 @@ prunes sessions before its preflight, and a refusal (there or in
   without a `work/<id>.used` to the trash, which included remote sessions'
   build folders, even mid-turn.
 
-Free space comes from `df` on the volume (`HOLLOW_REMOTE_DF` stands in for
+Free space comes from `df` on the volume (`BURROW_REMOTE_DF` stands in for
 it in tests), not `du` of the folder: build folders are APFS clones of one
 another, so `du` counts shared blocks once per clone (it reported 41 GB of
 build folders on the mini). The floor is twice the preflight's 20 GB
 refusal, so pruning starts well before the runner stops taking work. When
-the disk is low for reasons outside `~/hollow-remote`, the idle limits keep
+the disk is low for reasons outside `~/burrow-remote`, the idle limits keep
 pruning from clearing everything a chain is using; the preflight then
 refuses and says why.
 
@@ -1329,7 +1329,7 @@ folder's files, and once the count rule pruned that folder (2026-11-02
 03:01, the ninth worktree) every Rust build there failed with "failed to
 read plugin permissions". Every run now rewrites text files under
 `<profile>/build/` that name another build folder to name its own
-(`r_repath` in `hollow-slot`, `repath` in `REMOTE_RUN_PL`; a grep, about
+(`r_repath` in `burrow-slot`, `repath` in `REMOTE_RUN_PL`; a grep, about
 0.1 s), keeping their times so cargo sees nothing new. Not covered: files
 with a NUL (binaries), `<triple>/<profile>/build` (no `--target` builds run
 there), symlinks, and paths compiled into artifacts.
@@ -1337,10 +1337,10 @@ there), symlinks, and paths compiled into artifacts.
 ## Linux runner
 
 2026-11-03, item 4 of the remote runners build. The runner side
-(`hollow-remote-run`, the host preparation, the status probe and
-`hollow-slot`'s host half) also runs on a Linux host, and a macOS runner
+(`burrow-remote-run`, the host preparation, the status probe and
+`burrow-slot`'s host half) also runs on a Linux host, and a macOS runner
 runs the same commands as before. Most Linux code sits behind perl's `$^O eq
-'linux'` or `hollow-slot`'s `uname -s` (`hs_os`); a few fallbacks run on any
+'linux'` or `burrow-slot`'s `uname -s` (`hs_os`); a few fallbacks run on any
 system once the macOS source gave nothing, which on a Mac never happens:
 the `/proc/meminfo` reading, Stop's `/proc/<pid>/cmdline` check and the
 `uname -n` / `POSIX::uname` machine name. What changes there:
@@ -1360,7 +1360,7 @@ the `/proc/meminfo` reading, Stop's `/proc/<pid>/cmdline` check and the
   memory (`/proc/<pid>/mem`, ptrace), environment or descriptors, and their
   `/proc` entries turn root's; one that opened a descriptor before (the
   header and secret are already in the stdin pipe when perl starts) keeps
-  it. What Hollow's own readers
+  it. What Burrow's own readers
   lose: nothing they need. The run-tag search reads other processes'
   `environ`, never the supervisor's own; the agent is exec'd, which makes it
   dumpable again; command lines and `stat` stay readable to the account, so
@@ -1370,7 +1370,7 @@ the `/proc/meminfo` reading, Stop's `/proc/<pid>/cmdline` check and the
 - **Process facts from `/proc`:** command lines, the parent and group table
   the supervisor samples, and the run's tag in other processes' environment
   (`/proc/<pid>/environ` of this account's processes, where macOS has
-  `ps -E`), so procps isn't needed. `hollow-slot`'s parent walk reads
+  `ps -E`), so procps isn't needed. `burrow-slot`'s parent walk reads
   `/proc/<pid>/stat`, and Stop's check of a supervisor falls back to
   `/proc/<pid>/cmdline` when `ps` is missing.
 - **Locks:** util-linux `flock -o -n -E 75` for a try and `flock -o` for a
@@ -1415,7 +1415,7 @@ merely starts `mlx_`, such as `tools/mlx_bench.py`), `tauri build`, a webkit bro
 (`--project=webkit`, `--project "webkit"` inside `sh -c`, `--browser
 webkit`, `--browser.name=webkit`), and any Rust build, `npm run gate` or
 `gate:rust` included, in a checkout whose `src-tauri/tauri.conf.json`
-exists (Hollow's links AppKit and WebKit and is built and signed here). With
+exists (Burrow's links AppKit and WebKit and is built and signed here). With
 a Linux runner such work stays here and the routing line says why ("on this
 Mac (the runner runs Linux and gate needs macOS ...)"); `--remote` and
 `--on` run it there anyway, saying so. A report with no `os=` comes from a
@@ -1428,8 +1428,8 @@ and vitest, Python, Portal, Playwright's Chromium, `gate:frontend`.
 `JSON::PP` and `shasum` (Debian's full `perl` package, not `perl-base`);
 util-linux (`flock`); git; and Node, Rust, uv or Postgres as the work needs.
 `hostname` and procps are optional. Its login shell's PATH must reach them
-for a non-login `ssh host <cmd>`. `/bin/sh` there is dash: `hollow-slot`
-was checked under it. A btrfs or XFS volume for `~/hollow-remote` keeps
+for a non-login `ssh host <cmd>`. `/bin/sh` there is dash: `burrow-slot`
+was checked under it. A btrfs or XFS volume for `~/burrow-remote` keeps
 build folders cheap to start.
 
 **Checked:** in a Debian 13 container (colima, `debian:stable-slim` with
@@ -1437,7 +1437,7 @@ build folders cheap to start.
 account; BUILD_LOG 2026-11-03): the status probe printed `os=linux`, the
 peer check named the other end on both sides, two holders of one slot lock
 took turns through `flock`, the memory floor read `/proc/meminfo`, a nested
-`hollow-slot` ran in its caller's slot (the `/proc` parent walk), the
+`burrow-slot` ran in its caller's slot (the `/proc` parent walk), the
 preparation's line said `os=linux`, and a whole `--on` run against the same
 box (a stand-in ssh) brought its exit code back, cloned a build folder and
 was stopped cleanly. That run predates the review's changes: `no_dump` and
@@ -1460,7 +1460,7 @@ re-grounded with the conversation, exactly as switching agents does.
 
 - `remote_session_tests.rs` plays the runner with a stand-in `ssh` (the
   command runs in its own session in a fake home; `-R` is a symlink to the
-  relay socket) and the runner's own probe agent (`hollow-remote-run
+  relay socket) and the runner's own probe agent (`burrow-remote-run
   --probe`), with a real `run_auth` peer check behind a test broker.
 - Phase 4 locally: `a_dropped_connection_reattaches_and_the_output_arrives_once`
   (the leader's ssh killed mid-run; stdout and stderr lines once each),
@@ -1473,8 +1473,8 @@ re-grounded with the conversation, exactly as switching agents does.
   `a_run_whose_leader_is_gone_is_stopped_at_the_next_preparation`,
   `stopping_the_turn_ends_the_agent_on_the_host` (Stop through `collect`) and
   `a_bridge_reconnects_and_replays_initialize` (a stand-in tool socket, no ssh).
-- After a quit (overnight R1): `a_restarted_hollow_reattaches_to_its_run_from_the_bytes_it_handled`
-  (the leader killed with its group after Hollow handled one line; a new
+- After a quit (overnight R1): `a_restarted_burrow_reattaches_to_its_run_from_the_bytes_it_handled`
+  (the leader killed with its group after Burrow handled one line; a new
   leader from the record attaches: the rest once, a tool call served through
   the run's relay token, the work applied), `another_message_after_a_restart_brings_the_earlier_turns_work_back`,
   `a_stale_turn_whose_run_is_gone_is_forgotten`,
@@ -1489,5 +1489,5 @@ re-grounded with the conversation, exactly as switching agents does.
 - `real_runner_round_trip_and_stop`, `real_runner_workspace_folder_round_trip`,
   `real_runner_reattach_after_a_drop` and
   `real_runner_commit_carries_this_macs_identity` (`#[ignore]`) run the same flows
-  against a real runner: `HOLLOW_REMOTE_IT_HOST=runner-host cargo test --lib
+  against a real runner: `BURROW_REMOTE_IT_HOST=runner-host cargo test --lib
   remote_session::tests::real_runner -- --ignored --test-threads=1` from this Mac.

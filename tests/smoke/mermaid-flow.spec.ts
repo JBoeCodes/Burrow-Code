@@ -66,7 +66,7 @@ for (const theme of ['light', 'dark']) test(`draws Mermaid and preserves source 
 });
 test('unsupported diagrams remain source with a reason', async ({ page }) => {
   await reply(page, '```mermaid\nsequenceDiagram\nAlice->>Bob: Hi\n```');
-  await expect(page.locator('.work-conversation .chat-canvas-note')).toHaveText('Not drawn: sequence diagram. Hollow draws Mermaid flowcharts.');
+  await expect(page.locator('.work-conversation .chat-canvas-note')).toHaveText('Not drawn: sequence diagram. Burrow draws Mermaid flowcharts.');
   await expect(page.locator('.work-conversation .chat-msg pre')).toContainText('Alice->>Bob: Hi');
   await expect(page.locator('.work-conversation .chat-msg iframe')).toHaveCount(0);
 });

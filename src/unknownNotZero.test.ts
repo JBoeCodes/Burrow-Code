@@ -1,4 +1,4 @@
-// P0-04: a source Hollow couldn't read is unknown, never zero, in what Today
+// P0-04: a source Burrow couldn't read is unknown, never zero, in what Today
 // and Weekly review show and in the facts the model writes from.
 import { describe, expect, it } from 'vitest';
 import { calendarCoverageOf, countsLine, factsDigest, todayCoverage, type TodayFacts } from './todayBrief';

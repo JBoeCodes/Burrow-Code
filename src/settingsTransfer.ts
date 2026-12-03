@@ -5,10 +5,10 @@ import type { SettingsExported, SettingsImportApplied, SettingsImportPreview } f
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** The default file name: `hollow-settings-2026-10-10.json`. */
+/** The default file name: `burrow-settings-2026-10-10.json`. */
 export function exportFileName(now: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `hollow-settings-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
+  return `burrow-settings-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
 }
 
 /** After an export: how many settings went where, and what was left out. */

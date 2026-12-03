@@ -1,7 +1,7 @@
 //! Computer control's Doctor (Cua CU10): the checks behind the Settings
 //! sheet's list, each with a state, a line and a copyable fix. It reads and
 //! installs nothing: a fix is words for the person (or for a build run's
-//! Needs Owner list), never a command Hollow runs.
+//! Needs Owner list), never a command Burrow runs.
 //!
 //! What it can check today is what lives on this Mac: the switch, the broker,
 //! the engine pin, the Driver binary against its pinned SHA-256 (This Mac), the
@@ -24,7 +24,7 @@ pub struct Check {
     /// the VM exists).
     pub state: &'static str,
     pub line: String,
-    /// Copyable steps for a person; never run by Hollow.
+    /// Copyable steps for a person; never run by Burrow.
     pub fix: Option<String>,
 }
 
@@ -48,7 +48,7 @@ fn check(
 pub(crate) struct Inputs<'a> {
     pub enabled: bool,
     pub listening: bool,
-    /// Hollow's support folder (holds the pin and the deny-list file).
+    /// Burrow's support folder (holds the pin and the deny-list file).
     pub support_dir: Option<&'a Path>,
     pub free_bytes: Option<u64>,
     /// Whether a host answers on its ssh port.
@@ -73,9 +73,9 @@ pub(crate) fn checks(i: &Inputs<'_>) -> Vec<Check> {
             )
         },
         if i.listening {
-            check("broker", "Hollow's desktop link", "ok", "Listening.", None)
+            check("broker", "Burrow's desktop link", "ok", "Listening.", None)
         } else {
-            check("broker", "Hollow's desktop link", "fail", "Not listening: chats get only the basic verbs.", Some("Restart Hollow. If it stays off, the app log names the socket it could not bind."))
+            check("broker", "Burrow's desktop link", "fail", "Not listening: chats get only the basic verbs.", Some("Restart Burrow. If it stays off, the app log names the socket it could not bind."))
         },
     ];
     out.extend(engine_checks(i));
@@ -128,8 +128,8 @@ pub(crate) fn checks(i: &Inputs<'_>) -> Vec<Check> {
             Some("Edit the connector in Settings, Connectors: pin its version (name@x.y.z) and add the opt-outs named above."),
         )
     });
-    out.push(check("driver-permissions", "Driver permissions", "unknown", "Not checked: Hollow can read what the Driver was granted only once it runs.", Some("In System Settings, Privacy and Security, give CuaDriver (not Hollow) Accessibility and Screen Recording.")));
-    out.push(check("telemetry", "Driver telemetry", "unknown", "Not checked until the Driver is installed.", Some("Turn the Driver's telemetry off after installing it (its docs name the setting); Hollow's design keeps it off.")));
+    out.push(check("driver-permissions", "Driver permissions", "unknown", "Not checked: Burrow can read what the Driver was granted only once it runs.", Some("In System Settings, Privacy and Security, give CuaDriver (not Burrow) Accessibility and Screen Recording.")));
+    out.push(check("telemetry", "Driver telemetry", "unknown", "Not checked until the Driver is installed.", Some("Turn the Driver's telemetry off after installing it (its docs name the setting); Burrow's design keeps it off.")));
     out.push(check("vm", "Sandbox VM", "unknown", "Not checked: the VM, its storage volume and Lume are set up on the Mac mini by a later step.", Some("See the build run's Needs Owner list: the licence call, the consent click in the VM and the storage folder.")));
     out
 }
@@ -140,7 +140,7 @@ fn engine_checks(i: &Inputs<'_>) -> Vec<Check> {
             "pin",
             "Cua Driver",
             "fail",
-            "Hollow's support folder isn't available.",
+            "Burrow's support folder isn't available.",
             None,
         )];
     };
@@ -151,7 +151,7 @@ fn engine_checks(i: &Inputs<'_>) -> Vec<Check> {
             "Cua Driver",
             "fail",
             "Not set up: no pinned version.",
-            Some("Hollow never installs the Driver itself. Put computer-engine.json (the exact version and SHA-256, and where it runs) in Hollow's support folder; the build run's Needs Owner list has the steps."),
+            Some("Burrow never installs the Driver itself. Put computer-engine.json (the exact version and SHA-256, and where it runs) in Burrow's support folder; the build run's Needs Owner list has the steps."),
         )];
     };
     let cfg = match EngineConfig::parse(&text) {
@@ -202,7 +202,7 @@ fn driver_check(driver: &Path, pinned_sha: &str) -> Check {
     }
     match computer_broker::file_sha256(driver) {
         Ok(sha) if sha == pinned_sha => check("driver", "Driver on this Mac", "ok", "Present and matches the pin.", None),
-        Ok(_) => check("driver", "Driver on this Mac", "fail", "Its SHA-256 doesn't match the pin, so Hollow refuses it.", Some("The Driver changed outside Hollow. Reinstall the pinned release, or update the pin in a deliberate step.")),
+        Ok(_) => check("driver", "Driver on this Mac", "fail", "Its SHA-256 doesn't match the pin, so Burrow refuses it.", Some("The Driver changed outside Burrow. Reinstall the pinned release, or update the pin in a deliberate step.")),
         Err(e) => check("driver", "Driver on this Mac", "fail", format!("Could not be read: {e}."), Some(fix)),
     }
 }

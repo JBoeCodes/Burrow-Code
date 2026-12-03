@@ -28,7 +28,7 @@ export function suppressToast(n: ToastNotification): boolean {
   return !urgent;
 }
 
-/** Backend error texts that mean the user (or Hollow on their behalf)
+/** Backend error texts that mean the user (or Burrow on their behalf)
  *  stopped the run before it did anything: `run_queue::CANCELLED_BEFORE_START`
  *  and the run permit's stop while waiting for a slot. */
 export const EXPECTED_CANCELLATIONS = [

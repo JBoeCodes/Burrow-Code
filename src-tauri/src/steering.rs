@@ -34,7 +34,7 @@ use tokio::sync::mpsc::UnboundedSender;
 
 /// No turn is running in this conversation (it ended, or never started).
 pub const STEER_NOT_RUNNING: &str = "STEER_NOT_RUNNING";
-/// This conversation's agent has no true steer on Hollow's transport.
+/// This conversation's agent has no true steer on Burrow's transport.
 pub const STEER_UNSUPPORTED: &str = "STEER_UNSUPPORTED";
 /// The turn has finished its answer and its input is closed: the message
 /// goes as the next one instead (the composer re-sends it with `after`).
@@ -80,11 +80,11 @@ pub enum SteerSupport {
     None,
 }
 
-/// Steer now per agent, on the transport Hollow runs it with today. Probed
+/// Steer now per agent, on the transport Burrow runs it with today. Probed
 /// 2026-10-21 (design note): Codex steers only over `app-server`, which its
 /// qualified chat turns use (`crate::codex_app_server`); older or unknown
 /// versions use exec without steering. Grok steers
-/// only over ACP (Hollow runs `grok -p`), and Antigravity's stream input
+/// only over ACP (Burrow runs `grok -p`), and Antigravity's stream input
 /// only queues a whole next turn.
 ///
 /// AC1 (2026-11-17): the agent's `steer` capability decides first, so no
@@ -965,7 +965,7 @@ fn load_held() -> HeldMap {
 }
 
 /// False once an unreadable file couldn't be moved aside: then nothing is
-/// saved over it (holds are refused) until Hollow restarts.
+/// saved over it (holds are refused) until Burrow restarts.
 static HELD_WRITABLE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 
 fn set_aside(path: &std::path::Path) {
@@ -1030,7 +1030,7 @@ fn with_store_as<R>(save: Save, f: impl FnOnce(&mut Store) -> (R, bool)) -> Resu
                 Err("an unreadable earlier file is in the way".to_string())
             };
             if let Err(error) = saved {
-                let error = format!("Hollow couldn't save the waiting message: {error}");
+                let error = format!("Burrow couldn't save the waiting message: {error}");
                 if save == Save::OrKeep {
                     eprintln!("[steering] {error}; kept in memory, saved again later");
                     HELD_DIRTY.store(true, std::sync::atomic::Ordering::SeqCst);

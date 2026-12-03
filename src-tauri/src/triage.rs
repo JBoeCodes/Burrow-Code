@@ -18,7 +18,7 @@
 //!   [`W_PROJECT`]), the same people ([`W_PERSON`] each, at most [`W_CAP`]),
 //!   and TF-IDF shared terms with the title and brief (cosine × 0.8, at most
 //!   [`W_CAP`]); combined `1 − Π(1 − w)` and offered only at [`SUGGEST_MIN`].
-//! - **Inbox state** ([`mark`]): `{vault}/.hollow/triage.json`, which items
+//! - **Inbox state** ([`mark`]): `{vault}/.burrow/triage.json`, which items
 //!   the person dismissed or filed (and where), so they leave the inbox. It
 //!   holds ids only; dismissing never deletes, resolves or moves anything.
 //!   Entries older than [`STATE_KEEP_DAYS`] are dropped on the next write
@@ -164,7 +164,7 @@ fn ages_out(id: &str) -> bool {
 }
 
 fn state_path(vault: &Path) -> PathBuf {
-    vault.join(".hollow").join("triage.json")
+    vault.join(".burrow").join("triage.json")
 }
 
 fn rfc3339(t: std::time::SystemTime) -> String {
@@ -769,7 +769,7 @@ mod tests {
         write(
             root,
             &format!("workspaces/{id}/WORKSPACE.md"),
-            &format!("---\nhollow_workspace: 1\ntitle: \"{title}\"\nstatus: active\n---\n\n# {title}\n\n{brief}\n"),
+            &format!("---\nburrow_workspace: 1\ntitle: \"{title}\"\nstatus: active\n---\n\n# {title}\n\n{brief}\n"),
         );
     }
 

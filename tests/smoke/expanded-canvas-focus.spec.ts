@@ -41,7 +41,7 @@ async function openWorkspace(page: Page) {
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page.locator('.work-header h1')).toHaveText('Release');
   // As in WebKit (the app's web view): no browser scroll anchoring to keep a
-  // canvas in place on its own, so these tests see Hollow's re-anchoring.
+  // canvas in place on its own, so these tests see Burrow's re-anchoring.
   await page.addStyleTag({ content: '.preview-visual, .preview-visual * { overflow-anchor: none !important; }' });
 }
 
@@ -55,7 +55,7 @@ async function ask(page: Page, prompt: string, runId: string) {
 }
 
 
-const tallCanvas = '```hollow-canvas\n<hc-canvas id="expanded" title="Expanded report" height="1400"><main><h1>Expanded report</h1>' + Array.from({length: 60}, (_, i) => `<p>Section ${i + 1}: checks and next steps.</p>`).join('') + '</main></hc-canvas>\n```';
+const tallCanvas = '```burrow-canvas\n<hc-canvas id="expanded" title="Expanded report" height="1400"><main><h1>Expanded report</h1>' + Array.from({length: 60}, (_, i) => `<p>Section ${i + 1}: checks and next steps.</p>`).join('') + '</main></hc-canvas>\n```';
 const pane = (page: Page) => page.getByRole('complementary', { name: 'Preview' });
 const back = (page: Page) => pane(page).getByRole('button', { name: 'Back to canvas: Expanded report', exact: true });
 // Read the real scroll owner, so the regression also runs on the old layout.
@@ -100,7 +100,7 @@ test('late height changes keep a reading position and unrelated turns keep the e
   await pane(page).locator('iframe').evaluate(el => { el.dataset.sameFrame = 'yes'; el.style.height = '1800px'; });
   await expect.poll(() => scroll(page)).toBe(700);
   await ask(page, 'Another report', 'run-expanded-2');
-  await emit(page, {type:'assistantDelta', text: '```hollow-canvas\n<hc-canvas id="new-report" title="Other report"><p>New</p></hc-canvas>\n```'});
+  await emit(page, {type:'assistantDelta', text: '```burrow-canvas\n<hc-canvas id="new-report" title="Other report"><p>New</p></hc-canvas>\n```'});
   await emit(page, {type:'done', sessionId:null});
   await expect(pane(page).locator('iframe')).toHaveAttribute('data-same-frame', 'yes');
   await expect.poll(() => scroll(page)).toBe(700);

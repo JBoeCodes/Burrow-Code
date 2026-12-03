@@ -1,22 +1,22 @@
 [package]
-name = "hollow"
+name = "burrow"
 version = "0.5.15"
-description = "Hollow: outcome workspaces with local files, agents, and connected sources"
-authors = ["Hollow Contributors"]
+description = "Burrow: outcome workspaces with local files, agents, and connected sources"
+authors = ["Burrow Contributors"]
 license = "MIT"
 edition = "2021"
 rust-version = "1.89"
 
 [lib]
-name = "hollow_lib"
+name = "burrow_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-# `test`: the mock runtime, which `hollow serve` uses only to hold its
-# `AppState` so Hollow app tool handlers get a `tauri::State` (M1 PR 5,
+# `test`: the mock runtime, which `burrow serve` uses only to hold its
+# `AppState` so Burrow app tool handlers get a `tauri::State` (M1 PR 5,
 # `serve_actions.rs`). It adds the `tauri::test` module and no dependencies,
 # and changes nothing in the Wry runtime the app runs on.
 tauri = { version = "2", features = ["tray-icon", "image-png", "macos-private-api", "unstable", "test"] }
@@ -41,7 +41,7 @@ tauri-plugin-autostart = "2"
 tauri-plugin-window-state = "~2.4"
 # The updater client (updates design section 2, lane U row U5,
 # `update_client/`): check and download with its minisign signature check
-# only; Hollow's own installer (`update_install/`) does the swap and the
+# only; Burrow's own installer (`update_install/`) does the swap and the
 # plugin's `install()` is never called. Rust API only (no npm package).
 # Pinned to 2.12: 2.13 and later require tauri 2.12 (same reason as the
 # window-state pin above). Default features off: no `zip` (Windows only) and
@@ -51,7 +51,7 @@ tauri-plugin-updater = { version = "~2.12", default-features = false, features =
 # its redirect policy type in `update_client/fetch.rs`: the token's requests
 # follow redirects on the update host alone.
 reqwest_updater = { package = "reqwest", version = "0.13", default-features = false }
-# Unpacking the downloaded `Hollow.app.tar.gz` member by member with path
+# Unpacking the downloaded `Burrow.app.tar.gz` member by member with path
 # checks (`update_client/unpack.rs`). Both are already in the lock graph
 # through the updater plugin on macOS.
 tar = "0.4"

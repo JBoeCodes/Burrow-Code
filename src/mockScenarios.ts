@@ -67,9 +67,9 @@ export const SCENARIOS: Record<string, MockScenario> = {
       set('mockBuiltins', '1');
       set('mockConnectors', [{ id: 'microsoft_365', name: 'Microsoft 365', description: '', transport: 'claudeAi', command: '', args: [], url: 'https://microsoft365.mcp.claude.com/mcp', serverId: '', iconUrl: '', envKeys: [], headerKeys: [], agents: ['claude'], chat: true }]);
       set('mockCompanionBackend', {
-        url: 'https://hollow-companion.example.ts.net', connected: false, lastContactAt: iso(26 * H),
+        url: 'https://burrow-companion.example.ts.net', connected: false, lastContactAt: iso(26 * H),
         // The bridge's own words for no answer (companion_bridge.rs `unreachable_words`).
-        lastError: "Hollow couldn't reach hollow-companion.example.ts.net. Check the address, that the backend is running and that this Mac can reach it. If the backend is on your tailnet, check that Tailscale is running and connected on this Mac.",
+        lastError: "Burrow couldn't reach burrow-companion.example.ts.net. Check the address, that the backend is running and that this Mac can reach it. If the backend is on your tailnet, check that Tailscale is running and connected on this Mac.",
         mirrorError: null, mirroredTasks: 12, lastPushAt: iso(26 * H), mirroredDocs: null, docsError: null, docsSupported: null, scope: null, scopeError: null,
       });
       addUnreadable(['Linear sync']);
@@ -77,15 +77,15 @@ export const SCENARIOS: Record<string, MockScenario> = {
     },
   },
   interrupted: {
-    summary: 'Hollow quit while work ran: a chat to resume, its unsent follow-up, an interrupted turn with Continue, and an interrupted automation in the run queue.',
+    summary: 'Burrow quit while work ran: a chat to resume, its unsent follow-up, an interrupted turn with Continue, and an interrupted automation in the run queue.',
     states: ['interrupted'],
     apply() {
       const askedAt = iso(0.5 * H);
       set('mockInterruptedChats', [{ sessionKey: REPORT_CHAT, title: 'Revise the labour section', agent: 'claude', workspaceId: REPORT, askedAt, model: null, permissionMode: 'acceptEdits', agentStarted: false }]);
-      addNeedsYou([needsYou(`interrupted:${askedAt}`, 'interrupted', 'Resume 1 interrupted chat', { detail: 'Hollow quit while they ran: Revise the labour section', at: askedAt })]);
+      addNeedsYou([needsYou(`interrupted:${askedAt}`, 'interrupted', 'Resume 1 interrupted chat', { detail: 'Burrow quit while they ran: Revise the labour section', at: askedAt })]);
       const row = (id: number, source: string, sourceId: string, label: string, extra: Record<string, unknown> = {}) => ({
         id, source, sourceId, label, detail: null, reason: source === 'chat' ? 'chat' : 'schedule', status: 'interrupted', priority: 0, position: null, attempt: 1, coalescedCount: 0,
-        requestedAt: iso(0.6 * H), claimedAt: iso(0.55 * H), finishedAt: iso(0.5 * H), historyRunId: null, error: 'Hollow quit before this finished', waitingSince: null, waitingHolder: null, heldReason: null, cancelRequested: false, waitingReason: null, ...extra,
+        requestedAt: iso(0.6 * H), claimedAt: iso(0.55 * H), finishedAt: iso(0.5 * H), historyRunId: null, error: 'Burrow quit before this finished', waitingSince: null, waitingHolder: null, heldReason: null, cancelRequested: false, waitingReason: null, ...extra,
       });
       set('mockRunQueue', [
         row(51, 'cron', 'morning-brief', 'Morning brief'),
@@ -149,7 +149,7 @@ export const SCENARIOS: Record<string, MockScenario> = {
     },
   },
   'library-scale': {
-    summary: 'The real library’s size (the review saw 213 workspaces): exactly 213 workspaces, the same name in a project folder, a Hollow workspace, a Notion mirror and a build, twice in one place, titles longer than a row, a conversation in most of them, and a busy review list. Use on `demo=large` (and `missions=1` for running work).',
+    summary: 'The real library’s size (the review saw 213 workspaces): exactly 213 workspaces, the same name in a project folder, a Burrow workspace, a Notion mirror and a build, twice in one place, titles longer than a row, a conversation in most of them, and a busy review list. Use on `demo=large` (and `missions=1` for running work).',
     states: ['large', 'duplicate-name'],
     apply() {
       const at = (h: number) => iso(h * H);
@@ -160,12 +160,12 @@ export const SCENARIOS: Record<string, MockScenario> = {
       const have = JSON.parse(localStorage.getItem('mockWorkspaces') ?? '[]') as { id: string; title: string; cwd: string }[];
       const added = [
         ws('local-q3-folder', 'Q3 review', '/Users/fixture/Projects/q3-review', 0.8),
-        ws('q3-hollow', 'Q3 review', vault('q3-hollow'), 0.7),
+        ws('q3-burrow', 'Q3 review', vault('q3-burrow'), 0.7),
         ws('notion-0123456789abcdef0123456789abcdef', 'Q3 review', vault('notion-q3'), 0.6),
-        ws('q3-build', 'Q3 review', '/Users/fixture/Hollow/Worktrees/q3/q3-review', 0.5, { build: { repo: '/Users/fixture/Projects/q3', worktree: '/Users/fixture/Hollow/Worktrees/q3/q3-review', branch: 'feature/q3-review', base: 'origin/main', exists: true } }),
+        ws('q3-build', 'Q3 review', '/Users/fixture/Burrow/Worktrees/q3/q3-review', 0.5, { build: { repo: '/Users/fixture/Projects/q3', worktree: '/Users/fixture/Burrow/Worktrees/q3/q3-review', branch: 'feature/q3-review', base: 'origin/main', exists: true } }),
         ws('budget-east', 'Budget', vault('budget-east'), 1),
         ws('budget-west', 'Budget', vault('budget-west'), 1.1),
-        ws('long-hollow', long, vault('long-hollow'), 0.4),
+        ws('long-burrow', long, vault('long-burrow'), 0.4),
         ws('notion-fedcba9876543210fedcba9876543210', long, vault('notion-long'), 0.3),
       ];
       // The same-named set first, so trimming to 213 never drops it.
@@ -199,7 +199,7 @@ export const SCENARIOS: Record<string, MockScenario> = {
       });
       const done = [
         row('s-20261108-sub00011', 'Map review', 'codex', 'gpt-6-astra'),
-        row('s-20261108-sub00012', 'Hollow context', 'claude', 'claude-sonnet-5-5'),
+        row('s-20261108-sub00012', 'Burrow context', 'claude', 'claude-sonnet-5-5'),
         row('s-20261108-sub00013', 'Delta docs', 'claude', null),
         row('s-20261108-sub00014', 'Delta source', 'grok', null),
       ];
@@ -210,7 +210,7 @@ export const SCENARIOS: Record<string, MockScenario> = {
         verificationState: 'unverified', checks: [], failures: [], historyRunId: 'run-sub-12', sessionKey: key,
         cfo: { agent: 'claude', model: 'claude-sonnet-5-5', effort: 'high', effortSource: 'cfo', kind: 'research', reason: 'reads the repo for context' }, files: [] };
       const conversation = {
-        summary: { key, title: 'Hollow context', agent: 'claude', harnessSessionId: 'claude-sub-12', cwd: '/Users/fixture/vault/workspaces/local-q3-review',
+        summary: { key, title: 'Burrow context', agent: 'claude', harnessSessionId: 'claude-sub-12', cwd: '/Users/fixture/vault/workspaces/local-q3-review',
           createdAt: ago(73), lastActivityAt: ago(72), endedAt: ago(72), turnCount: 2, parentKey: REPORT_CHAT, forkKind: 'subagent', adopted: false, stints: [], resumable: 'native' },
         eventsRetained: true, permissionMode: 'acceptEdits',
         turns: [
@@ -223,7 +223,7 @@ export const SCENARIOS: Record<string, MockScenario> = {
     },
   },
   unavailable: {
-    summary: 'Stores Hollow couldn’t read: the Results review state was damaged and moved aside, the session store is unreachable, and the tasks folder can’t be read.',
+    summary: 'Stores Burrow couldn’t read: the Results review state was damaged and moved aside, the session store is unreachable, and the tasks folder can’t be read.',
     states: ['unavailable'],
     apply(hooks) {
       set('mockResultReviewsDamaged', '1');

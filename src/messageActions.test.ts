@@ -67,7 +67,7 @@ describe('which messages Retry and Edit can send again (C3 review)', () => {
     expect(hostWrittenTurn(user('Claude ran out of usage again. Can Codex continue that request here?'))).toBe(false);
   });
 
-  it('knows the messages Hollow wrote', () => {
+  it('knows the messages Burrow wrote', () => {
     for (const t of [wake, cont, card, canvas, handoff]) expect(hostWrittenTurn(t), t.text).toBe(true);
     expect(hostWrittenTurn(user('Answered questions'))).toBe(true);
     for (const t of [plain, image, page, file, user('Answered questions about the launch, please')]) expect(hostWrittenTurn(t), t.text).toBe(false);
@@ -180,7 +180,7 @@ describe('Up-arrow recall (overnight 2026-11-07, D1)', () => {
     expect(recallList([], [])).toEqual([]);
   });
 
-  it('skips what Hollow wrote, system notices, empty messages and a message that holds an attachment block', () => {
+  it('skips what Burrow wrote, system notices, empty messages and a message that holds an attachment block', () => {
     const turns = [
       ask('mine'),
       { role: 'system', text: 'Switched account' },

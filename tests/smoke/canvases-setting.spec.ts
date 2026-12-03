@@ -106,7 +106,7 @@ test('a chat chooses its own Canvases in the model menu; it is sent with the tur
   expect((await saved(page)).canvases).toBe('off');
   const key = await page.evaluate(() => localStorage.getItem('chatAgentSessionKey'));
   expect(key).toBeTruthy();
-  expect(await page.evaluate(k => localStorage.getItem(`hollow.canvases.${k}`), key)).toBe('most');
+  expect(await page.evaluate(k => localStorage.getItem(`burrow.canvases.${k}`), key)).toBe('most');
 
   // Another conversation follows the setting; coming back brings the choice back.
   const runtime = '/src/store/runtime.ts';

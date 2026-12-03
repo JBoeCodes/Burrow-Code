@@ -76,7 +76,7 @@ import {
 /// An automation the backend's permission check refuses (a pending review, a
 /// rejected change, or unreadable permission records) runs neither on
 /// schedule nor from Run now, so its next-run text must not say it "starts
-/// when Hollow is free". `permissionHold` comes from `list_workflows`, which
+/// when Burrow is free". `permissionHold` comes from `list_workflows`, which
 /// applies the scheduler's own rule.
 ///
 /// A usage budget that holds it (`budgetHold`, Paperclip PR 8a: a hard-stop
@@ -354,7 +354,7 @@ function WorkflowsView() {
   async function deleteWorkflow(w: Workflow) {
     const ok = await showConfirm({
       title: `Delete automation "${w.title}"?`,
-      body: 'This removes the automation’s file from your Hollow folder, including its run history.',
+      body: 'This removes the automation’s file from your Burrow folder, including its run history.',
       confirmLabel: 'Delete',
       danger: true,
     });
@@ -1012,7 +1012,7 @@ function WorkflowDetailPane(props: WorkflowEditorProps & { windows: AutomationWi
               <input
                 type="text"
                 aria-label="Working folder"
-                placeholder="(empty: runs in the Hollow folder)"
+                placeholder="(empty: runs in the Burrow folder)"
                 value={cwd()}
                 onInput={e => setCwd(e.currentTarget.value)}
               />
@@ -1112,7 +1112,7 @@ function WorkflowDetailPane(props: WorkflowEditorProps & { windows: AutomationWi
                 value={outputGlob()}
                 onInput={e => setOutputGlob(e.currentTarget.value)}
               />
-              <span class="workflow-hint">Files matching this show as its latest result. Leave it empty and Hollow shows the files its recent runs wrote. Results stay in the vault: an automation publishes or sends nothing unless its prompt asks for exactly that.</span>
+              <span class="workflow-hint">Files matching this show as its latest result. Leave it empty and Burrow shows the files its recent runs wrote. Results stay in the vault: an automation publishes or sends nothing unless its prompt asks for exactly that.</span>
             </label>
             <label class="workflow-field">
               <span class="workflow-label">Notifications</span>
@@ -1266,7 +1266,7 @@ function WorkflowBudgets(props: { slug: string; agent: string }) {
   const list = createMemo(() => (budgetsView.error ? null : applicableBudgets(budgetsView()?.budgets ?? [], props.slug, props.agent)));
   return (
     <Show when={list() !== null} fallback={<p class="workflow-hint">Usage budgets couldn’t be read, so automations are held until they can.</p>}>
-      <Show when={list()!.length} fallback={<p class="workflow-hint">No budget applies. Each run uses model allowance with no cap from Hollow. Add one in Settings → Usage.</p>}>
+      <Show when={list()!.length} fallback={<p class="workflow-hint">No budget applies. Each run uses model allowance with no cap from Burrow. Add one in Settings → Usage.</p>}>
         <ul class="workflow-budget-list">
           <For each={list()!}>
             {b => (
@@ -1476,7 +1476,7 @@ function NewWorkflowForm(props: {
 }
 
 /// Structured schedule editor over the stored 7-field cron format. Presets
-/// cover the shapes Hollow writes (Manual / Every weekday / Daily / Weekly at
+/// cover the shapes Burrow writes (Manual / Every weekday / Daily / Weekly at
 /// a local time-of-day); the "Custom cron" escape hatch reveals the raw
 /// field. Round-trips existing strings — the stored format never changes.
 function SchedulePicker(props: { value: string; onChange: (v: string) => void; windows: AutomationWindows | null }) {

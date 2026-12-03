@@ -16,7 +16,7 @@ function connector(over: Partial<ConnectorView>): ConnectorView {
   return {
     id: 'notion', name: 'Notion', description: '', transport: 'http', command: '', args: [], url: 'https://x', serverId: '',
     iconUrl: '', envKeys: [], headerKeys: [], agents: ['claude', 'codex'], chat: true, automations: true, mode: 'always',
-    autoApprove: false, enabled: true, origin: 'hollow', updatedAt: '', ...over,
+    autoApprove: false, enabled: true, origin: 'burrow', updatedAt: '', ...over,
   };
 }
 
@@ -64,7 +64,7 @@ describe('buildConfigPreview', () => {
     expect(line(p, 'where', 'Works in')!.value).toBe('Launch workspace');
     expect(line(p, 'where', 'Results land in')!.value).toBe('workspaces/launch/outputs/*');
     expect(line(p, 'effects', 'Permission mode')!.value).toBe('Edit files');
-    expect(line(p, 'effects', 'Hollow tools')!.value).toBe('tasks (read and write), Hollow app (read and write), teammates');
+    expect(line(p, 'effects', 'Burrow tools')!.value).toBe('tasks (read and write), Burrow app (read and write), teammates');
     expect(line(p, 'effects', 'Connectors')!.value).toBe('Notion, Microsoft 365 (when relevant)');
     const limits = p.groups.find(g => g.id === 'limits')!.lines;
     expect(limits).toHaveLength(2);
@@ -90,10 +90,10 @@ describe('buildConfigPreview', () => {
     expect(p.runnable).toBe(false);
   });
 
-  it('flags an agent that is not installed and agents Hollow cannot attach tools to', () => {
+  it('flags an agent that is not installed and agents Burrow cannot attach tools to', () => {
     const p = buildConfigPreview(settings({ agent: 'grok' }), ctx({ connectors: [connector({})] }));
     expect(line(p, 'who', 'Agent')!.tone).toBe('error');
-    expect(line(p, 'effects', 'Hollow tools')!.value).toMatch(/can’t attach tools to Grok/);
+    expect(line(p, 'effects', 'Burrow tools')!.value).toMatch(/can’t attach tools to Grok/);
     expect(line(p, 'effects', 'Connectors')!.value).toBe('None');
     const unread = buildConfigPreview(settings(), ctx({ connectors: null, budgets: null }));
     expect(line(unread, 'effects', 'Connectors')!.tone).toBe('warn');
@@ -107,15 +107,15 @@ describe('access rules mirror the backend', () => {
     expect(taskAccess('acceptEdits', [])).toBe('write');
     expect(taskAccess('acceptEdits', ['Read'])).toBe('read');
     expect(taskAccess('acceptEdits', ['Bash(git *)'])).toBe('write');
-    expect(taskAccess('acceptEdits', ['mcp__hollow_tasks__list_tasks'])).toBe('read');
-    expect(taskAccess('acceptEdits', ['mcp__hollow_tasks__create_task'])).toBe('write');
-    expect(taskAccess('acceptEdits', ['mcp__hollow_tasks__set_project_status'])).toBe('write');
-    expect(taskAccess('acceptEdits', ['mcp__hollow_tasks__get_project'])).toBe('read');
+    expect(taskAccess('acceptEdits', ['mcp__burrow_tasks__list_tasks'])).toBe('read');
+    expect(taskAccess('acceptEdits', ['mcp__burrow_tasks__create_task'])).toBe('write');
+    expect(taskAccess('acceptEdits', ['mcp__burrow_tasks__set_project_status'])).toBe('write');
+    expect(taskAccess('acceptEdits', ['mcp__burrow_tasks__get_project'])).toBe('read');
     expect(appAccess('plan', [])).toBe('read');
     expect(appAccess('acceptEdits', ['Read'])).toBeNull();
-    expect(appAccess('acceptEdits', ['mcp__hollow_app'])).toBe('write');
-    expect(appAccess('plan', ['mcp__hollow_app'])).toBe('read');
-    expect(appAccess('acceptEdits', ['mcp__hollow_app__list_workspaces'])).toBe('read');
+    expect(appAccess('acceptEdits', ['mcp__burrow_app'])).toBe('write');
+    expect(appAccess('plan', ['mcp__burrow_app'])).toBe('read');
+    expect(appAccess('acceptEdits', ['mcp__burrow_app__list_workspaces'])).toBe('read');
   });
 
   it('connectors: plan mode, non-owned agents, claude.ai on Codex and a restricted allowlist attach nothing extra', () => {

@@ -187,7 +187,7 @@ pub async fn toggle_plan_row(
 /// their receipt and usage, result events and installs, newest first, one
 /// page of at most `limit` (default 500, at most 2,000) after `cursor` (the
 /// previous page's `nextCursor`; Canvas C6 P3). Read-only over records
-/// Hollow already keeps; reading writes nothing, and a re-read reads only
+/// Burrow already keeps; reading writes nothing, and a re-read reads only
 /// what changed.
 #[tauri::command]
 pub async fn workspace_activity(
@@ -445,7 +445,7 @@ fn emit_workspaces_changed(app: &tauri::AppHandle, action: &str) {
     );
 }
 
-/// `hollowHome` and `projectsPath` from the loaded config file (either may
+/// `burrowHome` and `projectsPath` from the loaded config file (either may
 /// be missing on older installs).
 pub(crate) fn config_paths(state: &AppState) -> (Option<String>, Option<String>) {
     if state.config_path.as_os_str().is_empty() {
@@ -455,7 +455,7 @@ pub(crate) fn config_paths(state: &AppState) -> (Option<String>, Option<String>)
         return (None, None);
     };
     let get = |key: &str| map.get(key).and_then(|v| v.as_str()).map(str::to_string);
-    (get("hollowHome"), get("projectsPath"))
+    (get("burrowHome"), get("projectsPath"))
 }
 
 /// [`create_build_workspace`]'s input: the workspace fields plus the stale

@@ -5,7 +5,7 @@
  * `readSourcesManifest` reads SOURCES.md tolerantly: each `## <file>` is an
  * entry, and its `Label: value` lines (a list item or a plain line, the label
  * bold or not) give the recognised fields (Snapshot, Original, Origin,
- * Captured, SHA-256, Contents). Hollow's own attach writes that shape
+ * Captured, SHA-256, Contents). Burrow's own attach writes that shape
  * (`workspaces.rs`); agents write it by hand, so other labels, prose, nested
  * lists and code stay as the entry's notes, exactly as written. A bullet
  * before any entry that starts with a file name (`- report.csv · finance
@@ -352,7 +352,7 @@ const baseName = (p: string) => p.split('/').pop() ?? p;
  * One card per listed source, in the listing's order, with its SOURCES.md
  * entry. An entry is claimed by its `Snapshot:` link first, then by a name
  * equal to the path under `sources/`, then by the file name when only one
- * listed file has it (Hollow writes `[` and `]` in a name as spaces). Several
+ * listed file has it (Burrow writes `[` and `]` in a name as spaces). Several
  * entries for one file: the last is shown, the rest are `earlier`.
  */
 export function sourceCardsModel(manifest: SourcesManifest | null, sources: readonly SourceContext[], omitted = 0, now = new Date()): SourceCardsModel {

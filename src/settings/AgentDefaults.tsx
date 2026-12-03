@@ -12,7 +12,7 @@ import { CANVAS_FREQUENCIES, CANVAS_FREQUENCY_LABELS, canvasesForSave, settingCa
 import type { Suggestions as LearningSuggestions } from '../generated/ipc';
 import { api } from '../api';
 import { permModeNote, permModeOptions, permModeUnavailable } from '../permModes';
-import { agentModeDanger, agentModeDescriptions, agentModeLabels, agentModeOrder, hollowCardsLine, shownMode } from '../agentPermModes';
+import { agentModeDanger, agentModeDescriptions, agentModeLabels, agentModeOrder, burrowCardsLine, shownMode } from '../agentPermModes';
 import { DEADLINE_MAX_MIN, RUNNER, WATCHDOG_DEFAULT_MIN, WATCHDOG_MAX_MIN, agentDeadline, agentSettingsPayload, agentWatchdog, appBuildsOnForSave, buildsOnForSave, deadlineMinutes, draftFromSettings, runsOnForSave, sameAgentSettings, savePayload, unattendedRunsOnForSave, watchdogMinutes, whenOutForSave, withAgentDeadline, withAgentWatchdog, withPiece, type AgentFormPiece } from '../agentSettingsPayload';
 import type { AgentSettings } from '../types';
 import { Select } from '../components/Select';
@@ -27,7 +27,7 @@ import { flashSaved, registerDirty } from './settingsDirty';
 
 /// Settings, Personalization, How many learnings to suggest (fewer learnings, 10-11; renamed from
 /// "Learning suggestions" in Settings PR 7, which `settingsResolve.ts` keeps as an alias): how
-/// many learnings Hollow proposes from your chats and agents' runs. Saved at
+/// many learnings Burrow proposes from your chats and agents' runs. Saved at
 /// once; the next turn reads it. Read again when an agent changes it
 /// (`settingsRevision`, overnight H6), keeping the shown value meanwhile; a
 /// save answers through `refetch(saved)` (`savedOrRead`) so a read in flight
@@ -68,7 +68,7 @@ export const LEARNING_SUGGESTION_MODES: readonly LearningSuggestions[] = ['off',
 export const LEARNING_SUGGESTION_LABELS: Record<LearningSuggestions, string> = { off: 'Off', important: 'Important only', all: 'All' };
 
 export const LEARNING_SUGGESTION_HINTS: Record<LearningSuggestions, string> = {
-  off: 'Hollow proposes no learnings. Teach Hollow still works.',
+  off: 'Burrow proposes no learnings. Teach Burrow still works.',
   important: 'One suggestion at most per exchange, only for lasting preferences or costly mistakes.',
   all: 'Up to three suggestions per exchange, whatever their impact.',
 };
@@ -367,9 +367,9 @@ export function RunnerSettings() {
       <div class="settings-row">
         <div class="settings-row-label">
           <label for="builds-on" class="settings-row-k">Builds and tests</label>
-          <div class="settings-row-v">Where hollow-slot runs builds and tests. This Mac by default.</div>
+          <div class="settings-row-v">Where burrow-slot runs builds and tests. This Mac by default.</div>
           <MoreFold>
-            <div class="settings-row-v">Auto decides each one: gates, Rust builds, whole test suites, typechecks, lints and builds go to the runner; one test file, anything that needs this Mac (its database, gcloud, GitHub, the keychain, files outside the checkout) and anything that writes into the checkout stay here. Remote runner sends whatever can go there; This Mac keeps every command here unless it asks for the runner itself (hollow-slot --remote). App install builds follow App builds, in Advanced. Turns that start after you save use it.</div>
+            <div class="settings-row-v">Auto decides each one: gates, Rust builds, whole test suites, typechecks, lints and builds go to the runner; one test file, anything that needs this Mac (its database, gcloud, GitHub, the keychain, files outside the checkout) and anything that writes into the checkout stay here. Remote runner sends whatever can go there; This Mac keeps every command here unless it asks for the runner itself (burrow-slot --remote). App install builds follow App builds, in Advanced. Turns that start after you save use it.</div>
           </MoreFold>
           <RouteDecisionsBlock />
         </div>
@@ -473,7 +473,7 @@ export function RunLimits() {
 }
 
 /// Settings, Advanced, App builds and web backend (plan 3.3, 4.2 row 32):
-/// where Build app compiles Hollow, with Save app builds. Shown with or
+/// where Build app compiles Burrow, with Save app builds. Shown with or
 /// without a runner: with none, Remote runner says so and a build stays here.
 export function AppBuildsRow() {
   const form = createAgentForm('appBuilds');
@@ -487,9 +487,9 @@ export function AppBuildsRow() {
       <div class="settings-row">
         <div class="settings-row-label">
           <label for="app-builds-on" class="settings-row-k">App builds</label>
-          <div class="settings-row-v">Where Build app compiles Hollow. If the runner can’t, it builds here.</div>
+          <div class="settings-row-v">Where Build app compiles Burrow. If the runner can’t, it builds here.</div>
           <MoreFold>
-            <div class="settings-row-v">Remote runner compiles it there, signed ad hoc because the runner has no signing key; this Mac then signs it again with its own identity, and the build waits in the Update button as usual. What the runner builds is signed with this Mac's identity and gets Hollow's permissions, so use it only with a runner you control; it may also link against an older macOS SDK than this Mac's, so try one build there by hand before relying on it. The runner is set up in Devices.</div>
+            <div class="settings-row-v">Remote runner compiles it there, signed ad hoc because the runner has no signing key; this Mac then signs it again with its own identity, and the build waits in the Update button as usual. What the runner builds is signed with this Mac's identity and gets Burrow's permissions, so use it only with a runner you control; it may also link against an older macOS SDK than this Mac's, so try one build there by hand before relying on it. The runner is set up in Devices.</div>
           </MoreFold>
         </div>
         <Select id="app-builds-on" label="App builds" value={appBuildsOnForSave(draft().appBuildsOn) ?? ''} disabled={disabled()} searchable={false}
@@ -535,7 +535,7 @@ export function PermissionModeRow() {
           <div class="settings-row-k">Permission mode for new chats</div>
           <div class="settings-row-v">Each agent starts new chats in its own mode, named as it names them.</div>
           {/* Settings words budget (2026-11-15): a risky row's longer help sits behind its own More. */}
-          <MoreFold><div class="settings-row-v">{hollowCardsLine('claude')}</div></MoreFold>
+          <MoreFold><div class="settings-row-v">{burrowCardsLine('claude')}</div></MoreFold>
           <Show when={said()}><div class="settings-note" role="status">{said()}</div></Show>
         </div>
       </div>

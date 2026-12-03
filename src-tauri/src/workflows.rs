@@ -37,10 +37,10 @@
 //! **Skips and misfires** are decided at claim, per source (see `run_pump`).
 //! A cron occurrence due past its **misfire grace** window (default 120 min,
 //! frontmatter `misfire_grace_min`) is skipped and rescheduled rather than
-//! fired late, so schedules missed while Hollow was closed never fire in one
+//! fired late, so schedules missed while Burrow was closed never fire in one
 //! catch-up burst. Its run-log row says why: `not run: <reason>` when the
 //! workflow cannot run as written (an empty prompt, or a permission refusal),
-//! `missed while Hollow was closed` only for a genuine misfire, and a
+//! `missed while Burrow was closed` only for a genuine misfire, and a
 //! contention note naming the holder when that occurrence waited on the lease
 //! (its row's wait episode). Every such write happens only under the
 //! scheduler's bookkeeping lease ([`skip_bookkeeping`]), so none is ever
@@ -60,9 +60,9 @@
 //!
 //! **Permission stamps (Paperclip PR 5).** [`precheck`] reads the workflow
 //! through `workflow_permissions::verify`, which compares it with the
-//! settings Hollow last approved and returns the exact parsed workflow the
+//! settings Burrow last approved and returns the exact parsed workflow the
 //! run executes (there is no second read). A workflow changed outside
-//! Hollow's automation editor is refused before the lease is ever tried: Run
+//! Burrow's automation editor is refused before the lease is ever tried: Run
 //! now at once, and every queued row at claim (held within its window, then
 //! skipped with its own note). `verify` releases its write guard before
 //! returning, so the lease is never taken under it.
@@ -241,7 +241,7 @@ impl Runnable {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum PrecheckFailure {
     /// The workflow may not run as written yet: its automation settings
-    /// changed outside Hollow's editor and await (or were denied) approval,
+    /// changed outside Burrow's editor and await (or were denied) approval,
     /// or the permission records cannot be read (Paperclip PR 5's
     /// `workflow_permissions::verify`, which releases its own guard before
     /// returning, so the lease is never taken under it). `reason` is the full
@@ -263,7 +263,7 @@ pub(crate) enum PrecheckFailure {
     /// configuration error. Run now shows it; at claim a trigger row is
     /// spent (so a broken workflow does not re-fire), a cron row is retried
     /// silently within grace and past grace skipped with
-    /// [`invalid_skip_entry`] (never the misfire note, since Hollow was
+    /// [`invalid_skip_entry`] (never the misfire note, since Burrow was
     /// open), reported in neither notification.
     ///
     /// [`invalid_skip_entry`]: vault_workflows::invalid_skip_entry
@@ -652,7 +652,7 @@ pub(crate) async fn run(
 }
 
 /// Run now's enqueue, without waiting for the run: [`run`] awaits the
-/// receiver; Hollow app tools' `run_automation` (PR A3) returns at once,
+/// receiver; Burrow app tools' `run_automation` (PR A3) returns at once,
 /// because the new run waits for the lease the calling run holds. `app` is
 /// only for the queue event (`None` in tests).
 pub(crate) async fn start_run_now(
@@ -803,7 +803,7 @@ pub(crate) fn manual_outcome(
             Err(error
                 .unwrap_or_else(|| format!("workflow {slug} did not run ({})", status.as_str())))
         }
-        // The pump dropped the waiter without an outcome: Hollow is stopping.
+        // The pump dropped the waiter without an outcome: Burrow is stopping.
         Err(_) => Err(run_queue::INTERRUPTED_RUNNING.to_string()),
     }
 }
@@ -1473,7 +1473,7 @@ pub(crate) async fn execute(
         None
     };
 
-    // Paperclip PR 9b: classify a failure from the exit branch (Hollow's own
+    // Paperclip PR 9b: classify a failure from the exit branch (Burrow's own
     // stops first, then an outside signal only when the leader died before
     // the stop sequence, then the CLI's error envelope). Only a transient
     // failure of an unattended run earns its one retry, decided in finalize.
@@ -1656,7 +1656,7 @@ struct PreparedSpawn {
 
 /// A workflow's allowlist as the spawn passes it. An empty list (no
 /// restriction) stays empty. A tool-restricted workflow must explicitly
-/// permit each attached Hollow server, or its allowlist would block their
+/// permit each attached Burrow server, or its allowlist would block their
 /// tools, so the whole-server token of each server in `servers` is added
 /// once; an entry the author already wrote is not repeated, and a server that
 /// isn't attached adds nothing.
@@ -1669,7 +1669,7 @@ pub(crate) fn restricted_allowlist(
         return tools;
     }
     for (server, token) in [
-        ("hollow_team", crate::team_mcp::TEAM_TOOL_ALLOW),
+        ("burrow_team", crate::team_mcp::TEAM_TOOL_ALLOW),
         (
             crate::tasks_mcp::SERVER_NAME,
             crate::tasks_mcp::TASKS_TOOL_ALLOW,
@@ -1778,7 +1778,7 @@ pub(crate) fn guarded_retry_effects(
 ) -> Result<crate::run_effects::OutsideEffects, String> {
     let receipt = crate::evidence::find_by_history_run(vault, failed)
         .map_err(|e| format!("couldn't read the failed run's record, so the retry didn't start: {e}"))?
-        .ok_or_else(|| format!("Hollow has no record of run {failed}, so it can't tell what that run already did; the retry didn't start. Use Run now instead."))?;
+        .ok_or_else(|| format!("Burrow has no record of run {failed}, so it can't tell what that run already did; the retry didn't start. Use Run now instead."))?;
     if receipt.source != "workflow" || receipt.source_id.as_deref() != Some(slug) {
         return Err(format!(
             "run {failed} isn't a run of this automation; the retry didn't start."
@@ -1794,7 +1794,7 @@ pub(crate) fn guarded_retry_effects(
 /// Lease-hold cost: this runs AFTER the lease is taken, so its time is time
 /// the vault is held before the agent even starts. Retrieval is the bulk of
 /// it (Paperclip PR 4's multi-term search scans up to 16 terms over up to
-/// 32 MB of notes), and a chat send in that window is refused with "Hollow is
+/// 32 MB of notes), and a chat send in that window is refused with "Burrow is
 /// busy: workflow `…` holds the vault". A stop pressed meanwhile is honored
 /// before spawn, including during Codex's connector probe in
 /// `build_command`.
@@ -1867,7 +1867,7 @@ async fn prepare_spawn(vault: &Path, plan: SpawnPlan<'_>) -> Result<PreparedSpaw
     let vars = workflow_hygiene::template_vars(vault, workflow, &spawn_cwd, ctx, Local::now());
     let (prompt, external_values) = workflow_hygiene::compose_prompt(&prompt, &vars);
     let var_note = if external_values {
-        format!("\n{}", workflow_hygiene::HOLLOW_VAR_NOTE)
+        format!("\n{}", workflow_hygiene::BURROW_VAR_NOTE)
     } else {
         String::new()
     };
@@ -1923,7 +1923,7 @@ async fn prepare_spawn(vault: &Path, plan: SpawnPlan<'_>) -> Result<PreparedSpaw
     manifest.set_retrieval(retrieved.retrieval, retrieved.jev);
     manifest.add_lifecycle(retrieved.history, retrieved.lifecycle);
     let retrieved = retrieved.text;
-    // An automation has no hollow_vault (no reader): its notes point at its
+    // An automation has no burrow_vault (no reader): its notes point at its
     // own file tools.
     let sources_started = Instant::now();
     let workspace_context = crate::workspaces::context_for(
@@ -1985,7 +1985,7 @@ async fn prepare_spawn(vault: &Path, plan: SpawnPlan<'_>) -> Result<PreparedSpaw
         manifest.layer("workspace", context);
     }
 
-    // The Hollow servers an automation gets (`mcp_attach`, only for an
+    // The Burrow servers an automation gets (`mcp_attach`, only for an
     // adapter with owned MCP): teamwork (never for a `plan`
     // workflow: a teammate would be a way to make changes, Paperclip PR 13)
     // and the task tools. Both get the
@@ -2010,9 +2010,9 @@ async fn prepare_spawn(vault: &Path, plan: SpawnPlan<'_>) -> Result<PreparedSpaw
     };
     let tasks_access =
         crate::tasks_mcp::TasksAccess::for_workflow(&permission_mode, &workflow.allowed_tools);
-    // Hollow app tools (PR A1): unrestricted automations read and write; a
+    // Burrow app tools (PR A1): unrestricted automations read and write; a
     // tool-restricted one gets the server only when its (stamped) allowed
-    // tools name it, so a reviewed list is never widened to all of Hollow.
+    // tools name it, so a reviewed list is never widened to all of Burrow.
     let app_access =
         crate::app_mcp::AppAccess::for_workflow(&permission_mode, &workflow.allowed_tools);
     let app_grant =
@@ -2094,11 +2094,11 @@ async fn prepare_spawn(vault: &Path, plan: SpawnPlan<'_>) -> Result<PreparedSpaw
         } else {
             crate::tasks_mcp::PROMPT_GUIDANCE
         };
-        format!("<hollow-tasks>\n{guidance}\n</hollow-tasks>")
+        format!("<burrow-tasks>\n{guidance}\n</burrow-tasks>")
     });
     let app_block = attached.app.then(|| {
         format!(
-            "<hollow-app>\n{}\n</hollow-app>",
+            "<burrow-app>\n{}\n</burrow-app>",
             crate::app_mcp::prompt_guidance(&permission_mode, true, attached.app_read_only)
         )
     });
@@ -2108,7 +2108,7 @@ async fn prepare_spawn(vault: &Path, plan: SpawnPlan<'_>) -> Result<PreparedSpaw
         .map(String::as_str)
         .collect();
     // The scratch guidance (Paperclip PR 15a) sits inside the boundary,
-    // after 9a-2's variable note; it names only `$HOLLOW_SCRATCH_DIR`.
+    // after 9a-2's variable note; it names only `$BURROW_SCRATCH_DIR`.
     let mut spec = agent::RunSpec {
         prompt: workflow_boundary_prompt(
             &var_note,
@@ -2183,12 +2183,12 @@ async fn prepare_spawn(vault: &Path, plan: SpawnPlan<'_>) -> Result<PreparedSpaw
 }
 
 /// The messaging boundary every automation prompt starts with.
-const WORKFLOW_BOUNDARY: &str = "Hollow has no built-in email, Slack or Teams features. Do not read or sync retired message folders or rebuild those features. Use local vault notes, tasks, projects, Calendar and recordings, and only the connectors this run was given in a <hollow-connectors> note. An automation never sends, publishes or deletes anything through a connector unless its prompt explicitly asks for exactly that.";
+const WORKFLOW_BOUNDARY: &str = "Burrow has no built-in email, Slack or Teams features. Do not read or sync retired message folders or rebuild those features. Use local vault notes, tasks, projects, Calendar and recordings, and only the connectors this run was given in a <burrow-connectors> note. An automation never sends, publishes or deletes anything through a connector unless its prompt explicitly asks for exactly that.";
 
-/// An automation's spawn prompt: the `<hollow-workspace-boundary>` block
+/// An automation's spawn prompt: the `<burrow-workspace-boundary>` block
 /// (with 9a-2's prompt-variable note, then each `inside` line on its own
 /// line), then each `after` block followed by a blank line, then the
-/// prompt (cross-m34 §4; PR 12 puts `<hollow-tasks>` after the boundary,
+/// prompt (cross-m34 §4; PR 12 puts `<burrow-tasks>` after the boundary,
 /// PR 15a's scratch note goes inside). With no extras the text is exactly
 /// what it was before PR 12.
 fn workflow_boundary_prompt(
@@ -2197,12 +2197,12 @@ fn workflow_boundary_prompt(
     after: &[&str],
     prompt: &str,
 ) -> String {
-    let mut out = format!("<hollow-workspace-boundary>\n{WORKFLOW_BOUNDARY}{var_note}");
+    let mut out = format!("<burrow-workspace-boundary>\n{WORKFLOW_BOUNDARY}{var_note}");
     for line in inside {
         out.push('\n');
         out.push_str(line);
     }
-    out.push_str("\n</hollow-workspace-boundary>\n\n");
+    out.push_str("\n</burrow-workspace-boundary>\n\n");
     for block in after {
         out.push_str(block);
         out.push_str("\n\n");
@@ -2508,7 +2508,7 @@ async fn drive_workflow_stream(
 }
 
 /// Paperclip PR 8b: a run a usage budget ended keeps `last_status: error` and
-/// carries this exit kind (the run-log marker `<!-- hollow-exit: budget -->`).
+/// carries this exit kind (the run-log marker `<!-- burrow-exit: budget -->`).
 const EXIT_KIND_BUDGET: &str = vault_workflows::EXIT_KIND_BUDGET;
 
 /// How an ended workflow run is recorded.
@@ -2536,7 +2536,7 @@ fn budget_stop_message(notice: Option<&str>) -> String {
 ///
 /// * `LimitReached`: the budget guard ended the run. An error carrying the
 ///   guard's notice, exit kind budget. The output is dropped, as for any run
-///   Hollow ended.
+///   Burrow ended.
 /// * `Stopped`: the user's cancel. `drive` checks the stop before the limit,
 ///   so a Stop pressed as the limit trips wins.
 /// * `TimedOut`: unchanged.
@@ -2582,7 +2582,7 @@ fn classify_exit(
             None,
         ),
         // The watchdog (Paperclip PR 15b): an error, output dropped as
-        // for any run Hollow ended. `execute` words it with the limit's
+        // for any run Burrow ended. `execute` words it with the limit's
         // minutes ([`stalled_exit`]); this is the minute-less fallback.
         Ended::Stalled => class(
             String::new(),
@@ -3073,7 +3073,7 @@ pub(crate) struct SettleInput<'a> {
     pub(crate) history_finished: bool,
     /// The finished record carries PR 5 protected-change flags.
     pub(crate) history_flagged: bool,
-    /// The run may have acted outside its files or ran calls Hollow can't
+    /// The run may have acted outside its files or ran calls Burrow can't
     /// see into (`RetryInput::outside_effects_unsafe`).
     pub(crate) outside_effects_unsafe: bool,
     /// The run's diff shows something a person can open.
@@ -3348,7 +3348,7 @@ pub enum MisfireDecision {
     /// Due, but missed by more than the grace window — skip it and advance
     /// `next_run_at`, so a 6pm "close my day" can't fire at noon the next
     /// launch. This says nothing about WHY it was missed: the caller decides
-    /// whether Hollow was closed (the misfire note) or the run waited on the
+    /// whether Burrow was closed (the misfire note) or the run waited on the
     /// vault lease past its grace (a contention note naming the holder).
     Skip,
 }
@@ -3455,7 +3455,7 @@ pub fn start_scheduler(app: impl Into<Core>, vault: PathBuf) {
 /// launch after a workflow file is added by hand in Obsidian. An unparseable
 /// schedule has nothing to heal to, so it is left untouched rather than
 /// rewritten. Returns false, writing nothing, when another writer (a headless
-/// `hollow notion-sync`, say) holds the vault; the per-tick heal in
+/// `burrow notion-sync`, say) holds the vault; the per-tick heal in
 /// [`enqueue_due`] still fixes missing next runs once the vault is free.
 fn startup_bookkeeping(vault: &Path) -> bool {
     let guard = match automated_history::scheduler_write_lease(vault) {
@@ -3482,7 +3482,7 @@ fn startup_bookkeeping(vault: &Path) -> bool {
 /// The misfire grace window for `grace_min` minutes. An absurd hand-edited
 /// value saturates to "never stale" rather than panicking: chrono's
 /// `Duration::minutes` panics out of range, and the release profile aborts
-/// on panic, so one bad `misfire_grace_min` would crash Hollow every tick.
+/// on panic, so one bad `misfire_grace_min` would crash Burrow every tick.
 pub(crate) fn grace_window(grace_min: u64) -> chrono::Duration {
     i64::try_from(grace_min)
         .ok()
@@ -3590,7 +3590,7 @@ fn advance_completed(vault: &Path, slug: &str) {
 ///    the queue's lock.
 /// 4. **Touch**: when someone holds the lease, every queued row it blocks
 ///    counts one wait (`run_queue::touch_waiting`), so a wait episode never
-///    looks abandoned while Hollow is open.
+///    looks abandoned while Burrow is open.
 ///
 /// A workflow that is running here, or has a claimed or running row, is
 /// skipped for cron and triggers alike: evaluation resumes once it ends, and

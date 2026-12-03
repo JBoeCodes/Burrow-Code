@@ -5,14 +5,14 @@
  */
 import type { HistoryChange, HistoryCoverage, HistoryRun } from './types';
 
-const SOURCE: Record<string, string> = { chat: 'Conversation', workflow: 'Automation', heartbeat: 'Heartbeat', notion: 'Notion sync', ingest: 'Import', teammate: 'Teammate', ask: 'Ask Hollow', workspaceArchive: 'Archive older entries' };
+const SOURCE: Record<string, string> = { chat: 'Conversation', workflow: 'Automation', heartbeat: 'Heartbeat', notion: 'Notion sync', ingest: 'Import', teammate: 'Teammate', ask: 'Ask Burrow', workspaceArchive: 'Archive older entries' };
 
 export function runOutcome(status: string): { label: string; tone: 'ok' | 'warn' | 'error' } {
   const s = status.toLowerCase();
   if (s === 'success') return { label: 'Completed', tone: 'ok' };
   if (s === 'running') return { label: 'Running', tone: 'warn' };
   if (s === 'cancelled' || s === 'canceled') return { label: 'Stopped', tone: 'warn' };
-  // Cut off when Hollow quit, reconciled at the next start: not a failure.
+  // Cut off when Burrow quit, reconciled at the next start: not a failure.
   if (s === 'interrupted') return { label: 'Interrupted', tone: 'warn' };
   return { label: 'Failed', tone: 'error' };
 }
@@ -136,12 +136,12 @@ export function isSharedRestoreConflict(message: string): boolean {
 }
 
 /** Rust `unverified_refusal` (Q-R11): a restore refused because the run
- *  ended with Hollow's process, so its change list is unknown. */
+ *  ended with Burrow's process, so its change list is unknown. */
 export function isChangesUnknown(message: string): boolean {
   return message.includes('changes unknown');
 }
 
-/** "Ran at the same time as Conversation in Hollow" (one peer) or "… as 2
+/** "Ran at the same time as Conversation in Burrow" (one peer) or "… as 2
  *  other runs in this workspace". Empty when it ran alone. */
 export function overlapLine(run: Pick<HistoryRun, 'overlaps'>, title: (runId: string) => string | undefined): string {
   const peers = run.overlaps ?? [];

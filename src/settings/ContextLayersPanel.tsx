@@ -147,7 +147,7 @@ export function ContextLayersPanel() {
   const localOnly = () => void (async () => {
     if (!await showConfirm({
       title: 'Keep personal context on this Mac only?',
-      body: 'Hollow forgets the remote and stops syncing. Your files stay here and the repo stays on GitHub. Nothing here is backed up until you connect again.',
+      body: 'Burrow forgets the remote and stops syncing. Your files stay here and the repo stays on GitHub. Nothing here is backed up until you connect again.',
       confirmLabel: 'Local only',
     })) return;
     await act(() => contextPersonalLocalOnly(), 'Local only: sync is off and no remote is saved.');
@@ -163,7 +163,7 @@ export function ContextLayersPanel() {
     await setContextRoot(layer, path.trim());
     clear();
   }, 'Folder saved.');
-  // CX22: the same four layers without Hollow. The brief is its own lazy chunk, loaded when
+  // CX22: the same four layers without Burrow. The brief is its own lazy chunk, loaded when
   // the panel opens so the click can write the clipboard in the same tick (WebKit drops the
   // user gesture across an await); if it has not arrived yet, the click loads it first.
   let briefText = '';
@@ -304,7 +304,7 @@ export function ContextLayersPanel() {
       <div class="settings-row task-tracker-row" data-layer="org">
         <div class="settings-row-label">
           <div class="settings-row-k">Organization</div>
-          <div class="settings-row-v">Shared company context, read only on every Mac. Hollow never creates it.</div>
+          <div class="settings-row-v">Shared company context, read only on every Mac. Burrow never creates it.</div>
           <div class="task-tracker-fields">
             <Field label="Status">
               <Chip pill={orgPill(s()?.org.root)} />
@@ -325,10 +325,10 @@ export function ContextLayersPanel() {
               <Show when={access()}>{a => <><Chip pill={accessPill(a())} /><span class="task-tracker-value">{a().text}</span></>}</Show>
             </Field>
             <p class="task-tracker-value">Request access: ask the org repo’s owner to add your GitHub account, then Check access.</p>
-            <Field label="Set up without Hollow">
+            <Field label="Set up without Burrow">
               <Button size="sm" variant="secondary" onClick={() => openExternal(GUIDE_URL)}>Open the guide</Button>
               <Button size="sm" variant="ghost" disabled={busy()} aria-label="Copy the setup brief for another AI assistant" onClick={copyBrief}>Copy setup brief</Button>
-              <span class="task-tracker-value">For a colleague, or a tool, that does not use Hollow.</span>
+              <span class="task-tracker-value">For a colleague, or a tool, that does not use Burrow.</span>
             </Field>
           </div>
         </div>

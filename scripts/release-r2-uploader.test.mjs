@@ -21,11 +21,11 @@ test('SigV4 matches the AWS S3 documentation examples', () => {
 });
 
 test('uriEncode keeps unreserved characters and slashes only where asked', () => {
-  assert.equal(uriEncode('builds/0.6.1/Hollow.app.tar.gz', true), 'builds/0.6.1/Hollow.app.tar.gz');
+  assert.equal(uriEncode('builds/0.6.1/Burrow.app.tar.gz', true), 'builds/0.6.1/Burrow.app.tar.gz');
   assert.equal(uriEncode('a b/c+d~', false), 'a%20b%2Fc%2Bd~');
 });
 
-const ENV = { HOLLOW_R2_ACCESS_KEY_ID: 'R2-ACCESS-SECRET-1', HOLLOW_R2_SECRET_ACCESS_KEY: 'R2-SECRET-SECRET-2', HOLLOW_R2_ENDPOINT: 'https://acct.r2.cloudflarestorage.com' };
+const ENV = { BURROW_R2_ACCESS_KEY_ID: 'R2-ACCESS-SECRET-1', BURROW_R2_SECRET_ACCESS_KEY: 'R2-SECRET-SECRET-2', BURROW_R2_ENDPOINT: 'https://acct.r2.cloudflarestorage.com' };
 
 function fakeFetch(answers) {
   const calls = [];
@@ -44,14 +44,14 @@ test('put, get, delete and a paged list go to the bucket path with signed header
   ];
   const { fetch, calls } = fakeFetch([{ status: 200 }, { status: 200, body: '{"v":1}' }, { status: 404 }, { status: 204 }, { status: 404 }, ...pages]);
   const up = createR2Uploader({ env: ENV, fetch, now: () => new Date('2026-11-15T12:00:00Z') });
-  await up.put('builds/0.6.1/Hollow.app.tar.gz', Buffer.from('bytes'), { contentType: 'application/gzip' });
+  await up.put('builds/0.6.1/Burrow.app.tar.gz', Buffer.from('bytes'), { contentType: 'application/gzip' });
   assert.equal(await up.get('channels/nightly.json'), '{"v":1}');
   assert.equal(await up.get('channels/main.json'), null);
   await up.delete('builds/0.6.1/a');
   await up.delete('builds/0.6.1/gone');
   assert.deepEqual(await up.list('builds/'), ['builds/0.6.1/a', 'builds/0.6.2/b']);
 
-  assert.equal(calls[0].url, 'https://acct.r2.cloudflarestorage.com/hollow-updates/builds/0.6.1/Hollow.app.tar.gz');
+  assert.equal(calls[0].url, 'https://acct.r2.cloudflarestorage.com/hollow-updates/builds/0.6.1/Burrow.app.tar.gz');
   assert.equal(calls[0].method, 'PUT');
   assert.equal(calls[0].headers['x-amz-content-sha256'], createHash('sha256').update('bytes').digest('hex'));
   assert.equal(calls[0].headers['content-type'], 'application/gzip');
@@ -74,10 +74,10 @@ test('errors name the status and S3 code only, never a credential', async () => 
 });
 
 test('missing or bad settings are refused by name', () => {
-  assert.deepEqual(missingR2Config({}), ['HOLLOW_R2_ACCESS_KEY_ID', 'HOLLOW_R2_SECRET_ACCESS_KEY', 'HOLLOW_R2_ENDPOINT']);
-  assert.throws(() => createR2Uploader({ env: {} }), /needs HOLLOW_R2_ACCESS_KEY_ID/);
-  assert.throws(() => createR2Uploader({ env: { ...ENV, HOLLOW_R2_ENDPOINT: 'http://acct.r2.cloudflarestorage.com' } }), /must be https/);
-  assert.throws(() => createR2Uploader({ env: { ...ENV, HOLLOW_R2_BUCKET: 'Bad_Bucket' } }), /not a bucket name/);
+  assert.deepEqual(missingR2Config({}), ['BURROW_R2_ACCESS_KEY_ID', 'BURROW_R2_SECRET_ACCESS_KEY', 'BURROW_R2_ENDPOINT']);
+  assert.throws(() => createR2Uploader({ env: {} }), /needs BURROW_R2_ACCESS_KEY_ID/);
+  assert.throws(() => createR2Uploader({ env: { ...ENV, BURROW_R2_ENDPOINT: 'http://acct.r2.cloudflarestorage.com' } }), /must be https/);
+  assert.throws(() => createR2Uploader({ env: { ...ENV, BURROW_R2_BUCKET: 'Bad_Bucket' } }), /not a bucket name/);
 });
 
 test('a request that runs past its limit fails with a timeout, naming no credential', async () => {

@@ -44,7 +44,7 @@ const PreviewReviewNotes = lazy(() => import('./PreviewReviewNotes'));
 // A Result's review bar (COO rebuild L4) loads with the first Result opened.
 const ResultReviewBar = lazy(() => import('./ResultReviewBar').then(m => ({ default: m.ResultReviewBar })));
 /** The Files picker's entry for a build workspace's Changes tab. */
-const CHANGES_OPTION = 'hollow:changes';
+const CHANGES_OPTION = 'burrow:changes';
 
 /** Kinds that have a rendered "Preview" mode besides their source. */
 const RENDERED_KINDS: ChatArtifactKind[] = ['html', 'markdown', 'svg', 'image', 'diagram'];
@@ -63,7 +63,7 @@ const KIND_LABEL: Record<ChatArtifactKind, string> = {
 /**
  * A file in the Preview pane (run 15 P1; it was the side panel's Files view).
  * HTML renders as a live sandboxed document, Markdown rendered, SVG/images
- * as pictures, videos through `hollow-media`, CSV/TSV as a table, JSON
+ * as pictures, videos through `burrow-media`, CSV/TSV as a table, JSON
  * pretty-printed and code highlighted, with a Preview/Source toggle, the
  * conversation's files in a picker, refresh, open-externally and reveal, and
  * an "Ask the agent to fix" affordance that hands rendering errors (captured
@@ -415,7 +415,7 @@ export function ChatPreview(props: { toolbar: HTMLElement | undefined; onFacts?:
                     <img class="chat-preview-img" src={f().dataUrl ?? ''} alt={artifact()?.name ?? 'image'} />
                   </Show>
 
-                  {/* video — plays here through the hollow-media scheme */}
+                  {/* video — plays here through the burrow-media scheme */}
                   {/* `kind()` follows the path at once while `f()` still holds the
                       last file, so a switch away never grants the new path. */}
                   <Show when={f().kind === 'video' && kind() === 'video'}>

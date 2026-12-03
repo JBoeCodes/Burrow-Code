@@ -7,13 +7,13 @@
 //!   account's token), an `op://Vault/Item/field` reference, in
 //!   `<app data>/onepassword.json` (0600, never the vault, so an agent that
 //!   writes the vault can't point a secret anywhere). A reference names an
-//!   item, it is not the secret; Hollow never saves, caches on disk or logs a
+//!   item, it is not the secret; Burrow never saves, caches on disk or logs a
 //!   value 1Password gave it.
 //! - **When it is used.** [`crate::secret_store::get`] asks [`lookup`] first:
 //!   with the switch on and a reference saved for that key, the value is read
 //!   at that moment with `op read --no-newline <reference>`. With the switch
 //!   off, or no reference, [`lookup`] says `None` and `op` is never run (an
-//!   off Hollow does not even look for the program on a read path).
+//!   off Burrow does not even look for the program on a read path).
 //! - **Fallback.** A reference that can't be read (`op` missing, 1Password
 //!   locked, not signed in, no such item, no answer in 30 s) never blocks the
 //!   Keychain: the Keychain value for the same key is used when there is one,
@@ -28,11 +28,11 @@
 //! - **What the child sees.** `op` runs with a cleared environment: `PATH`
 //!   (with the usual Homebrew folders added), `HOME`, `USER`, `LOGNAME`,
 //!   `TMPDIR`, locale and XDG folders, and the person's own `OP_*` variables
-//!   (a service account or Connect server, if they use one). Not Hollow's, an
+//!   (a service account or Connect server, if they use one). Not Burrow's, an
 //!   agent's or a connector's tokens. Stdin is empty, the value comes back on
 //!   a pipe (never a file, never argv), and its buffers are overwritten after
 //!   it is copied out. **The reference is on `op`'s command line**: it names
-//!   an item, so another process of this user can see which item Hollow
+//!   an item, so another process of this user can see which item Burrow
 //!   reads, never what is in it.
 //! - **Redaction.** [`scrub_resolved`] (called by `claude_runner::redact`, which
 //!   every log, health line, transcript snapshot and error excerpt already
@@ -45,7 +45,7 @@
 //! - **Errors** are one of [`OpError`]'s fixed messages. `op`'s stderr is read
 //!   only to choose between them and is dropped.
 //!
-//! Settings, Accounts, 1Password is the person's control; the Hollow app
+//! Settings, Accounts, 1Password is the person's control; the Burrow app
 //! actions (`settings.accounts.onepassword_*`) change the same file only
 //! behind a card that always asks.
 
@@ -94,7 +94,7 @@ impl OpError {
     /// What a person (or a caller's error) is told.
     pub(crate) fn message(self) -> &'static str {
         match self {
-            OpError::NotInstalled => "The 1Password command line tool (op) isn't installed on this Mac, so Hollow is using the Keychain.",
+            OpError::NotInstalled => "The 1Password command line tool (op) isn't installed on this Mac, so Burrow is using the Keychain.",
             OpError::Locked => "1Password is locked, or its approval prompt was dismissed. Unlock 1Password and try again.",
             OpError::NotSignedIn => "1Password isn't signed in for the command line tool. Turn on Integrate with 1Password CLI in the 1Password app (Settings, Developer), or run op signin in Terminal.",
             OpError::ItemNotFound => "1Password couldn't find that reference. Check the vault, item and field names.",
@@ -236,7 +236,7 @@ pub(crate) fn has_reference(key: &str) -> bool {
 
 // ---- Finding and running op -------------------------------------------------
 
-/// The folders `op` is looked for in besides `PATH` (Hollow opened from
+/// The folders `op` is looked for in besides `PATH` (Burrow opened from
 /// Finder has a short one).
 const EXTRA_DIRS: &[&str] = &[
     "/opt/homebrew/bin",
@@ -508,7 +508,7 @@ struct Failure {
 impl Failure {
     /// Locked, not signed in and timed out (no scope) are about 1Password
     /// itself and stay remembered until the person presses Check, changes a
-    /// setting or restarts Hollow: otherwise an agent calling a read-only
+    /// setting or restarts Burrow: otherwise an agent calling a read-only
     /// action in a loop would raise an unlock prompt every
     /// [`FAIL_MEMORY`]. A failure of one reference lasts [`FAIL_MEMORY`].
     fn live(&self) -> bool {
@@ -749,7 +749,7 @@ pub(crate) fn status() -> Status {
 }
 
 /// `op --version` then `op whoami`, for Settings' Check button. Runs only
-/// when the switch is on (an off Hollow runs nothing), forgets remembered
+/// when the switch is on (an off Burrow runs nothing), forgets remembered
 /// failures first, and reads no secret.
 pub(crate) fn check() -> Status {
     let on = enabled();

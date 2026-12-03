@@ -1,4 +1,4 @@
-//! The HTTP client for another Mac's Hollow (M2 PR 2, the MacBook side of
+//! The HTTP client for another Mac's Burrow (M2 PR 2, the MacBook side of
 //! the peer link; the server side and the routes are
 //! `docs/phone-api/machines.md`).
 //!
@@ -34,7 +34,7 @@
 //! shown twice. A dead token, a
 //! Mac that needs an update or a chat that's gone ends it.
 //!
-//! **Pairing** ([`pair_over_ssh_with`]): `ssh <alias> hollow serve pair --machine
+//! **Pairing** ([`pair_over_ssh_with`]): `ssh <alias> burrow serve pair --machine
 //! --json` (stdin closed, stdout capped at 4 KiB, 20 seconds) prints the other
 //! Mac's code and identity; the tunnel opens, `POST /v1/machines/pair` trades
 //! the code for a token, the token goes to `secret_store`, the record to
@@ -77,14 +77,14 @@ pub(crate) const STABLE_AFTER: Duration = Duration::from_secs(30);
 /// Text the other Mac (or ssh) controls is shown at most this long.
 pub(crate) const REMOTE_TEXT_MAX: usize = 200;
 const IN_FLIGHT: usize = 8;
-/// `hollow serve pair --machine --json`'s stdout, at most.
+/// `burrow serve pair --machine --json`'s stdout, at most.
 const PAIR_STDOUT_CAP: usize = 4096;
 const PAIR_TIMEOUT: Duration = Duration::from_secs(20);
 /// What the other Mac runs to open its machine window: the serve binary and
 /// data folder `docs/HEADLESS_SERVE.md` installs, relative to that account's
 /// home (ssh starts there).
 pub(crate) const DEFAULT_PAIR_COMMAND: &str =
-    "hollow-serve/bin/hollow serve pair --machine --json --data-dir=\"$HOME/hollow-serve/data\"";
+    "burrow-serve/bin/burrow serve pair --machine --json --data-dir=\"$HOME/burrow-serve/data\"";
 
 /// Text another Mac or its ssh controls (an error message, a name, a line of
 /// stderr), made safe to show: control and direction-changing characters
@@ -133,14 +133,14 @@ pub(crate) enum PeerState {
 /// person can read.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum PeerError {
-    /// The Mac couldn't be reached: the tunnel, ssh, its Hollow not
+    /// The Mac couldn't be reached: the tunnel, ssh, its Burrow not
     /// answering, or no answer in time.
     Offline(String),
     /// It answered 401: this Mac's token is dead there. Pair again.
     TokenRevoked(String),
     /// No token saved for it here. Pair again.
     PairingNeeded(String),
-    /// Its Hollow is older (no peer routes) or newer than this one speaks.
+    /// Its Burrow is older (no peer routes) or newer than this one speaks.
     UpdateNeeded(String),
     /// 403 `forbidden`: a route a Mac may not use, or not over this link.
     Forbidden(String),
@@ -222,7 +222,7 @@ impl std::fmt::Display for PeerError {
 
 // ── What the other Mac sends ─────────────────────────────────────────────
 // Mirrors of `phone_access::wire`'s shapes, read leniently: a field a later
-// Hollow adds is ignored, one it drops reads as its default.
+// Burrow adds is ignored, one it drops reads as its default.
 
 /// `GET /v1/machine`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -431,13 +431,13 @@ struct PairAnswer {
 pub(crate) struct SseEvent {
     pub event: String,
     pub data: Value,
-    /// AG5: the frame's `id:` line, absent from a Hollow older than that.
+    /// AG5: the frame's `id:` line, absent from a Burrow older than that.
     pub id: Option<String>,
 }
 
 // ── The client ───────────────────────────────────────────────────────────
 
-/// How a client reaches the other Mac's Hollow.
+/// How a client reaches the other Mac's Burrow.
 #[derive(Clone)]
 pub(crate) enum Dial {
     /// The tunnel's socket, opening the tunnel first.
@@ -477,7 +477,7 @@ impl std::fmt::Debug for PeerClient {
 }
 
 impl PeerClient {
-    /// A client without a token (pairing), for a Mac whose Hollow answers on
+    /// A client without a token (pairing), for a Mac whose Burrow answers on
     /// `remote_port` there.
     pub(crate) fn new(dial: Dial, remote_port: u16, name: &str) -> Self {
         Self {
@@ -570,7 +570,7 @@ impl PeerClient {
             .uri(path)
             .header(hyper::header::HOST, &self.host)
             .header(hyper::header::ACCEPT, accept)
-            .header(hyper::header::USER_AGENT, "Hollow-peer/1");
+            .header(hyper::header::USER_AGENT, "Burrow-peer/1");
         if let Some(token) = &self.token {
             req = req.header(hyper::header::AUTHORIZATION, format!("Bearer {token}"));
         }
@@ -584,7 +584,7 @@ impl PeerClient {
             None => Bytes::new(),
         };
         req.body(Full::new(bytes))
-            .map_err(|e| PeerError::Internal(format!("Hollow couldn't make that request ({e}).")))
+            .map_err(|e| PeerError::Internal(format!("Burrow couldn't make that request ({e}).")))
     }
 
     /// A new connection to the other Mac. With a tunnel this opens it first,
@@ -656,7 +656,7 @@ impl PeerClient {
             let _ = conn.await;
         });
         sender.send_request(req).await.map_err(|_| {
-            self.offline("its Hollow didn't answer (it may not be running there, or its phone and peer link is off)")
+            self.offline("its Burrow didn't answer (it may not be running there, or its phone and peer link is off)")
         })
     }
 
@@ -681,7 +681,7 @@ impl PeerClient {
                 .await
                 .map_err(|e| match e {
                     Capped::TooLarge => PeerError::TooLarge(format!(
-                        "{} sent more than Hollow reads at once.",
+                        "{} sent more than Burrow reads at once.",
                         self.name
                     )),
                     Capped::Failed(why) => self.offline(&format!("the answer was cut off ({why})")),
@@ -738,7 +738,7 @@ impl PeerClient {
         match (status, code) {
             (401, _) | (_, "unauthorized") => self.revoked(),
             (421, _) | (_, "misdirected") => PeerError::Misdirected(format!(
-                "{} refused the request's address (its Hollow answers on another port than this Mac has saved).",
+                "{} refused the request's address (its Burrow answers on another port than this Mac has saved).",
                 self.name
             )),
             (_, "forbidden") => PeerError::Forbidden(message),
@@ -771,7 +771,7 @@ impl PeerClient {
         }
         serde_json::from_slice(&bytes).map_err(|e| {
             PeerError::Internal(format!(
-                "{} answered in a shape this Hollow doesn't read ({e}). Update Hollow on both Macs.",
+                "{} answered in a shape this Burrow doesn't read ({e}). Update Burrow on both Macs.",
                 self.name
             ))
         })
@@ -794,7 +794,7 @@ impl PeerClient {
         let (status, bytes) = self.call("GET", "/v1/machine", None).await?;
         if status == 404 {
             return Err(PeerError::UpdateNeeded(format!(
-                "{}'s Hollow is older than the peer link. Update Hollow there.",
+                "{}'s Burrow is older than the peer link. Update Burrow there.",
                 self.name
             )));
         }
@@ -803,7 +803,7 @@ impl PeerClient {
         }
         let info: MachineInfo = serde_json::from_slice(&bytes).map_err(|e| {
             PeerError::Internal(format!(
-                "{} sent an identity Hollow can't read ({e}).",
+                "{} sent an identity Burrow can't read ({e}).",
                 self.name
             ))
         })?;
@@ -853,7 +853,7 @@ impl PeerClient {
 
     /// A2: `GET /v1/machine/usage`, the other Mac's account snapshot
     /// (call only when its `capabilities` list `usage`). `None` when it
-    /// speaks a newer usage shape than this Hollow reads; at most
+    /// speaks a newer usage shape than this Burrow reads; at most
     /// [`crate::peer_usage::ACCOUNTS_MAX`] accounts are kept.
     pub(crate) async fn usage(&self) -> Result<Option<crate::peer_usage::PeerUsage>, PeerError> {
         let mut usage: crate::peer_usage::PeerUsage =
@@ -1086,11 +1086,11 @@ impl PeerClient {
     }
 }
 
-/// AG8: what a stream's `hello` says. Read leniently: a field this Hollow
+/// AG8: what a stream's `hello` says. Read leniently: a field this Burrow
 /// doesn't know is ignored, so a newer server can add to it.
 #[derive(Debug, PartialEq)]
 pub(crate) struct StreamHello {
-    /// The other Mac's `"<version> <commit>"`, absent from a Hollow older
+    /// The other Mac's `"<version> <commit>"`, absent from a Burrow older
     /// than AG8 (2026-11-17).
     pub build: Option<String>,
     /// AG5: whether the server replayed from the `Last-Event-ID` sent; absent
@@ -1108,7 +1108,7 @@ pub(crate) fn read_hello(name: &str, data: &Value) -> Result<StreamHello, PeerEr
         .and_then(Value::as_u64)
     else {
         return Err(PeerError::UpdateNeeded(format!(
-            "{name} began its stream with a hello this Hollow can't read. Update Hollow on both Macs."
+            "{name} began its stream with a hello this Burrow can't read. Update Burrow on both Macs."
         )));
     };
     let build = data["build"].as_str().map(remote_text);
@@ -1118,12 +1118,12 @@ pub(crate) fn read_hello(name: &str, data: &Value) -> Result<StreamHello, PeerEr
     };
     if api > STREAM_API {
         return Err(PeerError::UpdateNeeded(format!(
-            "{name}'s Hollow streams a newer API ({theirs}) than this one ({STREAM_API}). Update Hollow on this Mac."
+            "{name}'s Burrow streams a newer API ({theirs}) than this one ({STREAM_API}). Update Burrow on this Mac."
         )));
     }
     if api < STREAM_API {
         return Err(PeerError::UpdateNeeded(format!(
-            "{name}'s Hollow streams an older API ({theirs}) than this one ({STREAM_API}). Update Hollow on {name}."
+            "{name}'s Burrow streams an older API ({theirs}) than this one ({STREAM_API}). Update Burrow on {name}."
         )));
     }
     Ok(StreamHello {
@@ -1135,7 +1135,7 @@ pub(crate) fn read_hello(name: &str, data: &Value) -> Result<StreamHello, PeerEr
 /// AG8: distinct unknown event kinds one stream remembers (and warns about).
 pub(crate) const DROPPED_KINDS_MAX: usize = 32;
 
-/// AG8: the event kinds a stream sent that this Hollow doesn't read
+/// AG8: the event kinds a stream sent that this Burrow doesn't read
 /// ([`STREAM_EVENTS`](crate::phone_access::STREAM_EVENTS)).
 /// They are dropped, not shown and not fatal, so a newer peer's additions
 /// can't break the link; the log gets one warning per kind per stream.
@@ -1145,7 +1145,7 @@ pub(crate) struct DroppedEvents {
 }
 
 impl DroppedEvents {
-    /// `None` for a kind this Hollow reads. Otherwise the event is dropped:
+    /// `None` for a kind this Burrow reads. Otherwise the event is dropped:
     /// `Some(warning)` the first time the kind is seen, `Some("")` after
     /// (and for any kind past [`DROPPED_KINDS_MAX`]).
     pub(crate) fn note(&mut self, name: &str, build: Option<&str>, kind: &str) -> Option<String> {
@@ -1165,7 +1165,7 @@ impl DroppedEvents {
             None => name.to_string(),
         };
         Some(format!(
-            "[peer] dropping `{}` events from {from}: this Hollow doesn't know that kind. Update Hollow on this Mac to see them.",
+            "[peer] dropping `{}` events from {from}: this Burrow doesn't know that kind. Update Burrow on this Mac to see them.",
             remote_text(kind)
         ))
     }
@@ -1180,13 +1180,13 @@ impl DroppedEvents {
 fn check_peer_api(name: &str, theirs: u32) -> Result<(), PeerError> {
     if theirs > PEER_API {
         return Err(PeerError::UpdateNeeded(format!(
-            "{name}'s Hollow speaks a newer peer link ({theirs}) than this one ({PEER_API}). Update Hollow on this Mac."
+            "{name}'s Burrow speaks a newer peer link ({theirs}) than this one ({PEER_API}). Update Burrow on this Mac."
         )));
     }
     Ok(())
 }
 
-/// A path segment: a chat key or card id as Hollow gives them out.
+/// A path segment: a chat key or card id as Burrow gives them out.
 fn segment<'a>(value: &'a str, what: &str) -> Result<&'a str, PeerError> {
     let ok = !value.is_empty()
         && value.len() <= 128
@@ -1199,7 +1199,7 @@ fn segment<'a>(value: &'a str, what: &str) -> Result<&'a str, PeerError> {
         Ok(value)
     } else {
         Err(PeerError::BadRequest(format!(
-            "That {what} id isn't one Hollow gives out."
+            "That {what} id isn't one Burrow gives out."
         )))
     }
 }
@@ -1264,7 +1264,7 @@ impl EventStream {
             }
             if self.buf.len() > BODY_CAP {
                 return Err(PeerError::TooLarge(format!(
-                    "{} sent an event larger than Hollow reads.",
+                    "{} sent an event larger than Burrow reads.",
                     self.name
                 )));
             }
@@ -1548,7 +1548,7 @@ async fn follow_stream(
             )))
         }
     };
-    // AG8: kinds a newer peer sends that this Hollow doesn't read.
+    // AG8: kinds a newer peer sends that this Burrow doesn't read.
     let mut dropped = DroppedEvents::default();
     *connected_at = Some(Instant::now());
     sink(FollowEvent::Connected { reconnected });
@@ -1744,7 +1744,7 @@ impl ThisMac {
     }
 }
 
-/// `hollow serve pair --machine --json`'s line. Its Debug and Display never
+/// `burrow serve pair --machine --json`'s line. Its Debug and Display never
 /// show the code.
 #[derive(Clone, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -1794,7 +1794,7 @@ pub(crate) fn parse_pair_code(alias: &str, stdout: &str) -> Result<PairCode, Pee
         .next()
         .ok_or_else(|| {
             PeerError::Unavailable(format!(
-                "{alias} didn't print a pairing code. Check that Hollow runs there (hollow serve)."
+                "{alias} didn't print a pairing code. Check that Burrow runs there (burrow serve)."
             ))
         })?;
     let id_ok = found
@@ -1803,7 +1803,7 @@ pub(crate) fn parse_pair_code(alias: &str, stdout: &str) -> Result<PairCode, Pee
         .is_some_and(crate::phone_access::valid_machine_id);
     if !found.machine || !id_ok || found.code.trim().is_empty() {
         return Err(PeerError::UpdateNeeded(format!(
-            "{alias}'s Hollow opened no window for another Mac. Update Hollow there."
+            "{alias}'s Burrow opened no window for another Mac. Update Burrow there."
         )));
     }
     Ok(found)
@@ -1868,7 +1868,7 @@ pub(crate) async fn read_pair_code(
         })?;
     if out.len() > PAIR_STDOUT_CAP {
         return Err(PeerError::Unavailable(format!(
-            "{alias} printed more than a pairing code. Check the command Hollow runs there."
+            "{alias} printed more than a pairing code. Check the command Burrow runs there."
         )));
     }
     let err = String::from_utf8_lossy(&err).trim().to_string();
@@ -1884,7 +1884,7 @@ pub(crate) async fn read_pair_code(
             .to_string(),
         )),
         Some(127) => Err(PeerError::Unavailable(format!(
-            "Hollow isn't where this Mac looked on {alias} (hollow-serve/bin/hollow). Install hollow serve there first."
+            "Burrow isn't where this Mac looked on {alias} (burrow-serve/bin/burrow). Install burrow serve there first."
         ))),
         _ if last.is_empty() => Err(PeerError::Unavailable(format!(
             "{alias} couldn't open a pairing window."
@@ -1912,7 +1912,7 @@ pub(crate) async fn pair_with_code(
         && known.len() >= crate::peer_machines::MACHINES_MAX
     {
         return Err(PeerError::Local(format!(
-            "Hollow pairs with at most {} other Macs. Forget one first.",
+            "Burrow pairs with at most {} other Macs. Forget one first.",
             crate::peer_machines::MACHINES_MAX
         )));
     }
@@ -2244,10 +2244,10 @@ mod tests {
         let newer = message(json!({"api": 2, "build": "9.9.9 abc1234"}));
         assert!(newer.contains("newer"), "{newer}");
         assert!(newer.contains("9.9.9 abc1234"), "{newer}");
-        assert!(newer.contains("Update Hollow on this Mac"), "{newer}");
+        assert!(newer.contains("Update Burrow on this Mac"), "{newer}");
         let older = message(json!({"api": 0}));
         assert!(older.contains("older"), "{older}");
-        assert!(older.contains("Update Hollow on Mac mini"), "{older}");
+        assert!(older.contains("Update Burrow on Mac mini"), "{older}");
         // A malformed hello is fatal, not guessed at.
         for bad in [json!(null), json!([]), json!({"api": "1"}), json!({})] {
             assert!(message(bad).contains("can't read"));
@@ -2548,7 +2548,7 @@ mod tests {
     }
 
     fn info(id: &str) -> Value {
-        json!({"machineId": id, "slug": "mac-mini", "name": "Mac mini", "app": "hollow", "api": 1,
+        json!({"machineId": id, "slug": "mac-mini", "name": "Mac mini", "app": "burrow", "api": 1,
             "peerApi": 1, "version": "0.5.17", "commit": "abc1234", "headless": true,
             "capabilities": ["chats", "send", "stop", "cards", "events"]})
     }
@@ -2622,7 +2622,7 @@ mod tests {
                         ("GET", "/v1/machine") => match mode {
                             "check-fails" => Scripted::Json(
                                 500,
-                                json!({"error": {"code": "internal", "message": "Hollow couldn't do that."}}),
+                                json!({"error": {"code": "internal", "message": "Burrow couldn't do that."}}),
                             ),
                             "other-id" => Scripted::Json(200, info("m-00000000000000ff")),
                             _ => Scripted::Json(200, info(id)),

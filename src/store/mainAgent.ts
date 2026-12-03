@@ -13,7 +13,7 @@ import { agentLabel } from '../agentLabel';
 
 // The Main agent's entry points (main agent M1, 2026-10-07): the top bar's
 // orb runs `toggleMainAgent`; its system-wide key and the tray item run
-// `openMainAgent` (they bring Hollow forward on it, never away from it).
+// `openMainAgent` (they bring Burrow forward on it, never away from it).
 
 /** The Main agent is what the window shows. */
 export const mainAgentOpen = () => activePage() === 'today' && isMainAgent(workspaceId()) && !!workspaceDetail();
@@ -133,8 +133,8 @@ createRoot(() => {
   const refresh = () => { void refreshMainAgentStatus(); };
   if (typeof window !== 'undefined') {
     window.addEventListener('focus', refresh);
-    window.addEventListener('hollow-main-agent-settings', refresh);
-    onCleanup(() => { window.removeEventListener('focus', refresh); window.removeEventListener('hollow-main-agent-settings', refresh); });
+    window.addEventListener('burrow-main-agent-settings', refresh);
+    onCleanup(() => { window.removeEventListener('focus', refresh); window.removeEventListener('burrow-main-agent-settings', refresh); });
   }
   createEffect(() => {
     const status = mainAgentStatus();

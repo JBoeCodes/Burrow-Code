@@ -17,7 +17,7 @@
  */
 import type { CannedRequest, RunQueueItem, SendAccepted } from './types';
 
-/** A request Hollow drafted into the composer (a curated Refresh, Explain
+/** A request Burrow drafted into the composer (a curated Refresh, Explain
  *  visually) and its tag (overnight 9 A1). */
 export type CannedDraft = { text: string; canned: CannedRequest };
 
@@ -150,7 +150,7 @@ export function queuedCancelNotice(intent: QueuedTurnIntent): string | null {
 }
 
 /** The transcript notice when a queued turn fails before it starts (for
- *  example Hollow could not admit it). Its `done` puts the text back. */
+ *  example Burrow could not admit it). Its `done` puts the text back. */
 export function queuedFailureNotice(message: string, restored = true): string {
   const reason = message.trim().replace(/[.\s]+$/, '');
   // `restored` false (2026-10-15): the message box already held other text,
@@ -251,9 +251,9 @@ export const RESTORED_QUEUED_TURNS_KEY = 'restoredQueuedTurns';
 /** `run_pump::CARD_HOLD_WAIT`. A queued row with this reason is a wake held
  *  for an open card, not a message the person sent. */
 export const CARD_HOLD_WAIT = 'an open question card';
-/** Shown once when a turn queued before Hollow quit is put back. */
+/** Shown once when a turn queued before Burrow quit is put back. */
 export const INTERRUPTED_TURN_NOTICE =
-  'A message you queued before Hollow quit was never sent. It is back in the composer; send it again when you are ready.';
+  'A message you queued before Burrow quit was never sent. It is back in the composer; send it again when you are ready.';
 
 const LIVE: ReadonlySet<string> = new Set(['queued', 'claimed', 'running']);
 
@@ -286,7 +286,7 @@ export type QueuedRowAction =
   | ({ kind: 'update'; started: boolean } & RowWait)
   /** The adopted turn's row is no longer live, and its end event was missed. */
   | { kind: 'unadopt' }
-  /** A turn the previous Hollow process queued but never started. */
+  /** A turn the previous Burrow process queued but never started. */
   | { kind: 'restore'; row: RunQueueItem; seen: string[] };
 
 export interface QueuedRowContext {

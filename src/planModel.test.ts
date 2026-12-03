@@ -63,12 +63,12 @@ describe('plan model (Canvas C5a), on the real workspace plan', () => {
   it('flags the waiting-on-you section', () => {
     expect(p.waitingOnYou?.heading).toBe('Waiting on the user');
     expect(p.sections.filter(s => s.waitingOnYou)).toHaveLength(1);
-    expect(p.waitingOnYou!.open[1].text).toBe('Connect Notion/M365/Superhuman/Wispr/Zoom on claude.ai as `<email>` (<org-account>), then Settings → Connectors → Check again. Notion and M365 also have Hollow\'s own built-in connectors (#241)');
+    expect(p.waitingOnYou!.open[1].text).toBe('Connect Notion/M365/Superhuman/Wispr/Zoom on claude.ai as `<email>` (<org-account>), then Settings → Connectors → Check again. Notion and M365 also have Burrow\'s own built-in connectors (#241)');
   });
 
   it('gives each row its exact line identity', () => {
     // From `sed -n 72p PLAN.md | tr -d '\n' | shasum -a 256`.
-    expect(p.waitingOnYou!.open[1].id).toEqual({ line: 72, sha256: '96dffb70f48f31c10dbf8c58074fd8f15e5580a699e74afbb331174dd1126f38' });
+    expect(p.waitingOnYou!.open[1].id).toEqual({ line: 72, sha256: 'bc579e41b567002e2d2a31b7eaf268e51253f0ddcf4e6a5a98b382bc0a3716b7' });
     expect(p.sections[1].done[0].id).toEqual({ line: 13, sha256: '1851dc1df2e57e23f3c9e03a169d43f3e177df7f5e4aeabecba7efaf391e0d56' });
     expect(planRowId(13, sourceOf(PLAN)[12])).toEqual(p.sections[1].done[0].id);
   });
@@ -125,8 +125,8 @@ describe('plan model (Canvas C5a), other shapes', () => {
     expect(u.sections.map(s => s.heading)).toEqual(['A']);
     expect(u.counts.total).toBe(1);
     expectNothingLost(unclosed, u);
-    const front = readPlan('---\nhollow_plan: 1\n---\n# Plan\n- [ ] a');
-    expect(front.frontmatter).toEqual({ line: 1, endLine: 3, markdown: '---\nhollow_plan: 1\n---' });
+    const front = readPlan('---\nburrow_plan: 1\n---\n# Plan\n- [ ] a');
+    expect(front.frontmatter).toEqual({ line: 1, endLine: 3, markdown: '---\nburrow_plan: 1\n---' });
     expect(front.counts.total).toBe(1);
     const titled = readPlan('# Plan\n\n## Only heading');
     expect(titled.sections).toMatchObject([{ heading: 'Only heading', counts: { total: 0 }, rows: [], notes: [] }]);

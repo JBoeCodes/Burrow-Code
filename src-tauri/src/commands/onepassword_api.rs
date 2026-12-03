@@ -1,7 +1,7 @@
 //! 1Password as an optional second secret path (t3code parity row 7.5,
 //! 2026-11-20; `onepassword.rs`): Settings, Accounts, 1Password.
 //!
-//! Each command's body is a plain `pub(crate)` function the Hollow app
+//! Each command's body is a plain `pub(crate)` function the Burrow app
 //! actions call too (`settings.accounts.onepassword_*`), behind the card
 //! builders below. Turning the path on and pointing a secret at a reference
 //! are confirm actions that still ask in `auto` (secrets class). Nothing here
@@ -101,13 +101,13 @@ pub async fn onepassword_clear_reference(key: String) -> Result<Status, String> 
 pub(crate) fn set_enabled_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String> {
     let on = a.0.get("enabled").and_then(Value::as_bool).unwrap_or(false);
     let card = if on {
-        Card::new("Hollow app tools: turn on 1Password secrets")
-            .line("Hollow will run the 1Password command line tool (op read) when it needs a secret you point at an op:// reference, instead of reading the Keychain.")
+        Card::new("Burrow app tools: turn on 1Password secrets")
+            .line("Burrow will run the 1Password command line tool (op read) when it needs a secret you point at an op:// reference, instead of reading the Keychain.")
             .line("Nothing is saved from 1Password. If 1Password can't answer, the Keychain value is used when there is one.")
             .line("No secret has a reference yet unless you set one.")
     } else {
-        Card::new("Hollow app tools: turn off 1Password secrets").line(
-            "Hollow goes back to the Keychain for every secret. Saved references are kept, unused.",
+        Card::new("Burrow app tools: turn off 1Password secrets").line(
+            "Burrow goes back to the Keychain for every secret. Saved references are kept, unused.",
         )
     };
     Ok(Some(card))
@@ -122,11 +122,11 @@ pub(crate) fn set_reference_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, Str
         .map_err(|e| format!("{} Nothing changed.", e.message()))?;
     let on = onepassword::enabled();
     Ok(Some(
-        Card::new("Hollow app tools: read a secret from 1Password")
+        Card::new("Burrow app tools: read a secret from 1Password")
             .line(format!("Secret: {label}"))
             .line(format!("Reference: {reference}"))
             .line(if on {
-                "1Password secrets are on: Hollow will read this at use time with op read."
+                "1Password secrets are on: Burrow will read this at use time with op read."
             } else {
                 "1Password secrets are off, so this has no effect until they are turned on."
             })
@@ -138,7 +138,7 @@ pub(crate) fn set_reference_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, Str
 pub(crate) fn clear_reference_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String> {
     let label = slot_label(&arg(a, "key"))?;
     Ok(Some(
-        Card::new("Hollow app tools: stop reading a secret from 1Password")
+        Card::new("Burrow app tools: stop reading a secret from 1Password")
             .line(format!("Secret: {label}"))
             .line("Its reference is forgotten and the Keychain value, if there is one, is used again."),
     ))

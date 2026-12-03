@@ -1,6 +1,6 @@
-//! Startup removal of state files Hollow itself used to keep in the vault
+//! Startup removal of state files Burrow itself used to keep in the vault
 //! and no longer reads. Each entry is an exact root-level name that only
-//! Hollow ever wrote: one-time migration markers whose migration was removed,
+//! Burrow ever wrote: one-time migration markers whose migration was removed,
 //! and derived caches of retired features. User notes are never on this
 //! list, and a symlink or folder at one of these names is left alone.
 //!
@@ -10,12 +10,12 @@
 //!   repair marker (the repair shipped in June and was removed).
 //! - `.heartbeat-review-migration-v1.json`: the one-time import of the
 //!   JSONL heartbeat queues into the review queue (removed).
-//! - `.hollow-change-index.json`, `.hollow-change-journal.jsonl`: the
+//! - `.burrow-change-index.json`, `.burrow-change-journal.jsonl`: the
 //!   "Since last visit" change feed, whose card was never mounted.
 //! - `.notion-content-index.json`: the retired Notion content import.
 //!
 //! Moved out of the vault the same day, by their own modules on first use:
-//! `.hollow-directories.json` (`directory_connections::manifest_path`) and
+//! `.burrow-directories.json` (`directory_connections::manifest_path`) and
 //! `_calendar/week.json` (`calendar::cache_path`).
 
 use std::path::Path;
@@ -24,8 +24,8 @@ pub const RETIRED_STATE_FILES: &[&str] = &[
     ".automation-seeded",
     ".workflow-schedule-tz-fixed",
     ".heartbeat-review-migration-v1.json",
-    ".hollow-change-index.json",
-    ".hollow-change-journal.jsonl",
+    ".burrow-change-index.json",
+    ".burrow-change-journal.jsonl",
     ".notion-content-index.json",
 ];
 
@@ -84,10 +84,10 @@ mod tests {
         let target = v.join("target.txt");
         fs::write(&target, "outside").unwrap();
         std::os::unix::fs::symlink(&target, v.join(".automation-seeded")).unwrap();
-        fs::create_dir(v.join(".hollow-change-index.json")).unwrap();
+        fs::create_dir(v.join(".burrow-change-index.json")).unwrap();
         assert!(retire_legacy_state(v).is_empty());
         assert!(fs::symlink_metadata(v.join(".automation-seeded")).is_ok());
         assert_eq!(fs::read_to_string(&target).unwrap(), "outside");
-        assert!(v.join(".hollow-change-index.json").is_dir());
+        assert!(v.join(".burrow-change-index.json").is_dir());
     }
 }

@@ -468,7 +468,7 @@ fn hardened_git_never_runs_the_repos_fsmonitor_program() {
     run(&t, "callers", json!({ "name": "a" }));
     assert!(crate::code_index::checkout_root(repo.path()).is_some());
     assert_eq!(crate::code_index::dirty_files(&t.root), 0);
-    assert!(!marker.exists(), "Hollow's git ran core.fsmonitor");
+    assert!(!marker.exists(), "Burrow's git ran core.fsmonitor");
     assert!(!repo.path().join(".git/index.lock").exists());
 }
 

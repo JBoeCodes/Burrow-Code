@@ -30,7 +30,7 @@ function flat(p: CanvasParse): Expect {
   }
 }
 
-describe('hollow-canvas fence parser (Canvas C3)', () => {
+describe('burrow-canvas fence parser (Canvas C3)', () => {
   it('limits and reasons match the shared golden', () => {
     expect(golden.limits).toEqual({
       bodyBytes: MAX_BODY_BYTES, rootTagBytes: MAX_ROOT_TAG_BYTES, rootAttributes: MAX_ROOT_ATTRIBUTES,
@@ -96,7 +96,7 @@ describe('hollow-canvas fence parser (Canvas C3)', () => {
     expect(decodeAttribute('&#x;')).toBeNull();
   });
 
-  it('the chat renders a hollow-canvas fence as a canvas segment this parser reads', () => {
+  it('the chat renders a burrow-canvas fence as a canvas segment this parser reads', () => {
     // Wave 2 C1 wired the parser into the transcript (chatSegments → ChatCanvas).
     const segs = parseSegments(`Status:\n\n\`\`\`${CANVAS_FENCE}\n<hc-canvas id="a" title="A"></hc-canvas>\n\`\`\``);
     expect(segs.map(s => s.kind)).toEqual(['md', 'canvas']);

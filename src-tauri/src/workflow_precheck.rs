@@ -38,12 +38,12 @@
 //!    `automations.save` strips it from its input (`app_actions::workflow_input`)
 //!    and its card shows the command, so an agent cannot set one. The gate
 //!    runs the VERIFIED workflow's command, the one that was approved.
-//! 2. *What it can do.* Hollow has no per-command tier or sandbox for a
+//! 2. *What it can do.* Burrow has no per-command tier or sandbox for a
 //!    shell command outside an agent turn (the permission modes belong to
 //!    the agent CLI), so this runs the narrowest thing available and does not
 //!    claim to be a sandbox: `/bin/sh -c`, a scrubbed environment (`PATH`,
 //!    `HOME`, `LANG` only: no API keys, no proxy or network variables, no
-//!    `HOLLOW_*`), the automation's working folder as cwd, no stdin, its own
+//!    `BURROW_*`), the automation's working folder as cwd, no stdin, its own
 //!    process group that is ended with everything it started on exit, on
 //!    timeout and when stopped, and output that is read through a 16 KB tail
 //!    and then dropped (never stored, never in the run log). It runs as the
@@ -717,14 +717,14 @@ mod tests {
 
     #[test]
     fn a_command_that_cannot_start_fails_closed() {
-        let missing = here().join("hollow-precheck-no-such-folder-oc13");
+        let missing = here().join("burrow-precheck-no-such-folder-oc13");
         assert!(matches!(
             run("exit 0", &missing, TIMEOUT),
             Verdict::Unrunnable(_)
         ));
         // The shell starts but the program does not exist: exit 127 is a
         // broken precheck, never a quiet skip (P2-2).
-        match run("hollow-no-such-program-oc13", &here(), TIMEOUT) {
+        match run("burrow-no-such-program-oc13", &here(), TIMEOUT) {
             Verdict::Unrunnable(why) => assert!(why.contains("127"), "{why}"),
             other => panic!("a misspelt command must be broken, got {other:?}"),
         }
@@ -970,7 +970,7 @@ mod tests {
         let typo = saved(
             v,
             "Typo Precheck Oc13",
-            Some("hollow-no-such-program-oc13 --x"),
+            Some("burrow-no-such-program-oc13 --x"),
         );
         match settled(v, &typo, "d-typo", TIMEOUT) {
             PrecheckGate::Skip(

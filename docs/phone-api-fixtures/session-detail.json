@@ -3,7 +3,7 @@
     "key": "s-20261104-6e772c5f",
     "title": "Release notes for 5.2",
     "agent": "claude",
-    "workspace": {"id": "hollow-companion-app-cdc399a4852fa14c", "title": "Hollow Companion App", "kind": "vault"},
+    "workspace": {"id": "burrow-companion-app-cdc399a4852fa14c", "title": "Burrow Companion App", "kind": "vault"},
     "createdAt": "2026-11-04T16:07:11.658361+00:00",
     "lastActivityAt": "2026-11-04T16:18:09.702896+00:00",
     "turnCount": 3,
@@ -31,7 +31,7 @@
       "id": "s-20261104-6e772c5f-1-assistant",
       "ord": 1,
       "role": "assistant",
-      "text": "Three things changed:\n\n- **Phone access** for chats\n- Faster `search_vault`\n- [Smart routing](https://example.com/routing) for builds\n\n```hollow-canvas\n<hc-canvas id=\"changes\" title=\"Three changes since 5.1\"><hc-stats><hc-stat label=\"PRs\" value=\"42\"></hc-stat></hc-stats></hc-canvas>\n```\n\n```hollow-next\nDraft the release notes\nList the PRs\n```",
+      "text": "Three things changed:\n\n- **Phone access** for chats\n- Faster `search_vault`\n- [Smart routing](https://example.com/routing) for builds\n\n```burrow-canvas\n<hc-canvas id=\"changes\" title=\"Three changes since 5.1\"><hc-stats><hc-stat label=\"PRs\" value=\"42\"></hc-stat></hc-stats></hc-canvas>\n```\n\n```burrow-next\nDraft the release notes\nList the PRs\n```",
       "agent": "claude",
       "startedAt": "2026-11-04T16:07:11.700000+00:00",
       "status": "success",
@@ -67,7 +67,7 @@
       "error": null,
       "truncated": false,
       "tools": [
-        {"id": "toolu_03", "name": "mcp__hollow_questions__ask_user_questions", "status": "done", "detail": null}
+        {"id": "toolu_03", "name": "mcp__burrow_questions__ask_user_questions", "status": "done", "detail": null}
       ],
       "questions": {
         "id": "qi-5d1f0c2a9b7e4f13",

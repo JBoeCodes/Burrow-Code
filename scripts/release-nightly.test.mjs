@@ -36,8 +36,8 @@ const put = (root, path, text) => { mkdirSync(dirname(join(root, path)), { recur
 const SECRETS = {
   TAURI_SIGNING_PRIVATE_KEY: 'UPDATER-KEY-SECRET-1',
   TAURI_SIGNING_PRIVATE_KEY_PASSWORD: 'UPDATER-PASSWORD-SECRET-2',
-  HOLLOW_R2_ACCESS_KEY_ID: 'R2-ID-SECRET-3',
-  HOLLOW_R2_SECRET_ACCESS_KEY: 'R2-KEY-SECRET-4',
+  BURROW_R2_ACCESS_KEY_ID: 'R2-ID-SECRET-3',
+  BURROW_R2_SECRET_ACCESS_KEY: 'R2-KEY-SECRET-4',
   APPLE_API_KEY: 'APPLE-KEY-SECRET-5',
   APPLE_API_ISSUER: 'APPLE-ISSUER-SECRET-6',
   APPLE_API_KEY_PATH: '/secret/AuthKey-SECRET-7.p8',
@@ -47,7 +47,7 @@ const FP = 'a'.repeat(64);
 
 /** origin (bare), a seed clone that pushes to it, and the builder's clone. */
 function setup(t) {
-  const root = mkdtempSync(join(realpathSync(tmpdir()), 'hollow-nightly-'));
+  const root = mkdtempSync(join(realpathSync(tmpdir()), 'burrow-nightly-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const origin = join(root, 'origin.git');
   const seed = join(root, 'seed');
@@ -68,8 +68,8 @@ function setup(t) {
   const builder = join(root, 'builder');
   g(root, 'clone', '-q', origin, builder);
   const stateDir = join(root, 'state');
-  const env = { ...SECRETS, HOLLOW_SIGNING_IDENTITY: DEV_ID, CARGO_TARGET_DIR: join(root, 'target'), PATH: process.env.PATH };
-  const config = loadConfig({ HOLLOW_NIGHTLY_REPO: builder, HOLLOW_NIGHTLY_STATE_DIR: stateDir, HOLLOW_UPDATES_HOST: 'updates.example.test' });
+  const env = { ...SECRETS, BURROW_SIGNING_IDENTITY: DEV_ID, CARGO_TARGET_DIR: join(root, 'target'), PATH: process.env.PATH };
+  const config = loadConfig({ BURROW_NIGHTLY_REPO: builder, BURROW_NIGHTLY_STATE_DIR: stateDir, BURROW_UPDATES_HOST: 'updates.example.test' });
   return { root, origin, seed, builder, stateDir, env, config };
 }
 
@@ -83,7 +83,7 @@ function mergePr(seed, number, title, file) {
 }
 
 function gateRecord(builder, fp = FP) {
-  const dir = join(builder, '.git', 'hollow-gate-records');
+  const dir = join(builder, '.git', 'burrow-gate-records');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, `${fp}.json`), JSON.stringify({ sourceFingerprint: fp, gate: 'passed', dirty: false }));
 }
@@ -138,7 +138,7 @@ function fakeRun({ env, status = {}, events = [] }) {
     if (name === 'tar') writeFileSync(args[args.indexOf('-czf') + 1], 'TARBYTES');
     if (name === 'sign') writeFileSync(`${args[args.length - 1]}.sig`, 'U0lHTkFUVVJF\n');
     if (name === 'untar') {
-      const app = join(args[args.indexOf('-C') + 1], 'Hollow.app', 'Contents');
+      const app = join(args[args.indexOf('-C') + 1], 'Burrow.app', 'Contents');
       mkdirSync(app, { recursive: true });
       writeFileSync(join(app, 'Info.plist'), '<plist/>');
     }
@@ -178,14 +178,14 @@ test('a good run publishes only after every check passes, manifest last', async 
   assert.ok(firstPut > events.indexOf('stapler'), 'nothing is uploaded before every check passed');
   assert.ok(runner.calls.every(c => c.timeout > 0), 'every step has a time limit');
   const spctl = runner.calls.find(c => c.cmd === '/usr/sbin/spctl');
-  assert.match(spctl.args.at(-1), /\/out\/0\.6\.\d+\/unpacked\/Hollow\.app$/, 'spctl assesses the unpacked archive, not the built bundle');
+  assert.match(spctl.args.at(-1), /\/out\/0\.6\.\d+\/unpacked\/Burrow\.app$/, 'spctl assesses the unpacked archive, not the built bundle');
   const v = result.version;
-  assert.deepEqual(bucket.puts, [`builds/${v}/Hollow.app.tar.gz`, `builds/${v}/Hollow.app.tar.gz.sig`, `builds/${v}/manifest.json`, `builds/${v}/notes.json`, 'channels/nightly.json']);
+  assert.deepEqual(bucket.puts, [`builds/${v}/Burrow.app.tar.gz`, `builds/${v}/Burrow.app.tar.gz.sig`, `builds/${v}/manifest.json`, `builds/${v}/notes.json`, 'channels/nightly.json']);
   assert.equal(await bucket.get(`builds/${v}/manifest.json`), await bucket.get('channels/nightly.json'), 'the build keeps the exact manifest it was published with (row U8)');
 
   const manifest = parseManifest(await bucket.get('channels/nightly.json'), 'nightly');
   assert.ok(manifest, 'the Worker would serve it');
-  assert.equal(manifest.platforms['darwin-aarch64'].url, `https://updates.example.test/builds/${v}/Hollow.app.tar.gz`);
+  assert.equal(manifest.platforms['darwin-aarch64'].url, `https://updates.example.test/builds/${v}/Burrow.app.tar.gz`);
   assert.equal(manifest.platforms['darwin-aarch64'].signature, 'U0lHTkFUVVJF');
   assert.equal(manifest.commit, tip);
   assert.deepEqual(manifest.schema, { sessions: 0, companion: 0, searchIndex: 2, embedIndex: 3, projectIndex: 1 });
@@ -246,7 +246,7 @@ test('an upload failing midway never writes the manifest', async (t) => {
   const { result, bucket } = await go(s, { failOn: `builds/${v}/notes.json` });
   assert.equal(result.status, 'failed');
   assert.equal(result.check, 'upload');
-  assert.deepEqual(bucket.puts, [`builds/${v}/Hollow.app.tar.gz`, `builds/${v}/Hollow.app.tar.gz.sig`, `builds/${v}/manifest.json`]);
+  assert.deepEqual(bucket.puts, [`builds/${v}/Burrow.app.tar.gz`, `builds/${v}/Burrow.app.tar.gz.sig`, `builds/${v}/manifest.json`]);
   assert.ok(!bucket.objects.has('channels/nightly.json'), 'no manifest');
   assert.equal(outbox(s).length, 1);
 });
@@ -333,7 +333,7 @@ test('the second Nightly\'s notes cover only what merged since the first', async
 
 test('prune keeps the newest Nightlies, what each channel points at and the one before it, and recent Mains', async () => {
   const bucket = fakeBucket();
-  for (let n = 1; n <= 30; n++) for (const f of ['Hollow.app.tar.gz', 'notes.json']) bucket.objects.set(`builds/0.6.${n}/${f}`, Buffer.from('x'));
+  for (let n = 1; n <= 30; n++) for (const f of ['Burrow.app.tar.gz', 'notes.json']) bucket.objects.set(`builds/0.6.${n}/${f}`, Buffer.from('x'));
   bucket.objects.set('channels/nightly.json', Buffer.from(JSON.stringify({ version: '0.6.30' })));
   bucket.objects.set('channels/main.json', Buffer.from(JSON.stringify({ version: '0.6.5' })));
   bucket.objects.set('people.json', Buffer.from('{}'));
@@ -376,7 +376,7 @@ test('the builder reads Main history for prune from its state folder', async (t)
   assert.ok(bucket.objects.has('builds/0.6.1/notes.json'), 'a recent Main is kept');
   assert.ok(bucket.objects.has('builds/0.6.6/notes.json'), 'the Nightly before the current one is kept');
   assert.ok(!bucket.objects.has('builds/0.6.2/notes.json'), 'an old Nightly goes');
-  assert.ok(bucket.objects.has('builds/0.6.7/Hollow.app.tar.gz'));
+  assert.ok(bucket.objects.has('builds/0.6.7/Burrow.app.tar.gz'));
 });
 
 test('Main history entries written by promotion read as versions for prune (row U8)', () => {
@@ -434,7 +434,7 @@ test('secrets never reach the log or any argv, and each reaches only its own ste
     const has = (k) => call.env && k in call.env;
     const step = call.cmd === 'npx' ? 'sign' : call.args.join(' ').includes('build-app.mjs') ? 'build' : 'other';
     assert.equal(has('TAURI_SIGNING_PRIVATE_KEY'), step === 'sign', `updater key in ${call.cmd} ${call.args.join(' ')}`);
-    assert.ok(!has('HOLLOW_R2_SECRET_ACCESS_KEY'), 'R2 credentials never reach a tool');
+    assert.ok(!has('BURROW_R2_SECRET_ACCESS_KEY'), 'R2 credentials never reach a tool');
     assert.equal(has('APPLE_API_KEY'), step === 'build', 'the notary key only reaches build-app');
   }
   const outText = readdirSync(join(s.stateDir, 'out'), { recursive: true }).map(f => join(s.stateDir, 'out', f)).filter(f => f.endsWith('.json')).map(f => readFileSync(f, 'utf8')).join('');
@@ -455,11 +455,11 @@ test('a missing updater key or uploader setting fails before any build, and noti
 
   const s2 = setup(t);
   const env2 = { ...s2.env };
-  delete env2.HOLLOW_R2_ENDPOINT;
+  delete env2.BURROW_R2_ENDPOINT;
   const d = deps({ env: env2, bucket: null, runner: fakeRun({ env: env2 }) });
   const r2 = await runNightly({ config: s2.config, env: env2, deps: d, log() {} });
   assert.equal(r2.check, 'config');
-  assert.match(r2.reason, /HOLLOW_R2_ENDPOINT/);
+  assert.match(r2.reason, /BURROW_R2_ENDPOINT/);
 });
 
 test('schema versions come from the source constants and a missing constant is caught', (t) => {
@@ -476,16 +476,16 @@ test('schema versions come from the source constants and a missing constant is c
 });
 
 test('loadConfig refuses a worktree inside the repo and relative paths', () => {
-  assert.throws(() => loadConfig({ HOLLOW_NIGHTLY_REPO: '/r', HOLLOW_NIGHTLY_WORKTREE: '/r/wt', HOLLOW_NIGHTLY_STATE_DIR: '/s' }), /outside/);
-  assert.throws(() => loadConfig({ HOLLOW_NIGHTLY_STATE_DIR: 'rel' }), /absolute/);
-  const c = loadConfig({ HOLLOW_NIGHTLY_REPO: '/r', HOLLOW_NIGHTLY_STATE_DIR: '/s', HOLLOW_NIGHTLY_WRAP: 'hollow-slot --here' });
-  assert.deepEqual([c.worktree, c.outbox, c.host, c.keepNightly, c.keepMain, c.wrap], ['/s/worktree', '/s/outbox', 'updates.example.com', 20, 10, ['hollow-slot', '--here']]);
+  assert.throws(() => loadConfig({ BURROW_NIGHTLY_REPO: '/r', BURROW_NIGHTLY_WORKTREE: '/r/wt', BURROW_NIGHTLY_STATE_DIR: '/s' }), /outside/);
+  assert.throws(() => loadConfig({ BURROW_NIGHTLY_STATE_DIR: 'rel' }), /absolute/);
+  const c = loadConfig({ BURROW_NIGHTLY_REPO: '/r', BURROW_NIGHTLY_STATE_DIR: '/s', BURROW_NIGHTLY_WRAP: 'burrow-slot --here' });
+  assert.deepEqual([c.worktree, c.outbox, c.host, c.keepNightly, c.keepMain, c.wrap], ['/s/worktree', '/s/outbox', 'updates.example.com', 20, 10, ['burrow-slot', '--here']]);
 });
 
 test('the publish path refuses an ad hoc, self-signed or un-notarized build before anything runs', async (t) => {
   for (const [change, re] of [
-    [{ HOLLOW_SIGNING_IDENTITY: '-', APPLE_API_KEY: '', APPLE_API_ISSUER: '', APPLE_API_KEY_PATH: '' }, /ad hoc/],
-    [{ HOLLOW_SIGNING_IDENTITY: '' , APPLE_API_KEY: '', APPLE_API_ISSUER: '', APPLE_API_KEY_PATH: '' }, /self-signed/],
+    [{ BURROW_SIGNING_IDENTITY: '-', APPLE_API_KEY: '', APPLE_API_ISSUER: '', APPLE_API_KEY_PATH: '' }, /ad hoc/],
+    [{ BURROW_SIGNING_IDENTITY: '' , APPLE_API_KEY: '', APPLE_API_ISSUER: '', APPLE_API_KEY_PATH: '' }, /self-signed/],
     [{ APPLE_API_KEY: '', APPLE_API_ISSUER: '', APPLE_API_KEY_PATH: '' }, /must be notarized/],
   ]) {
     const s = setup(t);
@@ -536,17 +536,17 @@ test('the channel never moves back and the served version is never overwritten',
 });
 
 test('tauri signer sign gets the key from the environment and an empty --password when none is set', () => {
-  assert.deepEqual(signerArgs('/o/Hollow.app.tar.gz', { TAURI_SIGNING_PRIVATE_KEY_PATH: '/k' }), ['--no-install', 'tauri', 'signer', 'sign', '--password', '', '/o/Hollow.app.tar.gz']);
-  assert.deepEqual(signerArgs('/o/Hollow.app.tar.gz', { TAURI_SIGNING_PRIVATE_KEY_PATH: '/k', TAURI_SIGNING_PRIVATE_KEY_PASSWORD: 'pw' }), ['--no-install', 'tauri', 'signer', 'sign', '/o/Hollow.app.tar.gz']);
+  assert.deepEqual(signerArgs('/o/Burrow.app.tar.gz', { TAURI_SIGNING_PRIVATE_KEY_PATH: '/k' }), ['--no-install', 'tauri', 'signer', 'sign', '--password', '', '/o/Burrow.app.tar.gz']);
+  assert.deepEqual(signerArgs('/o/Burrow.app.tar.gz', { TAURI_SIGNING_PRIVATE_KEY_PATH: '/k', TAURI_SIGNING_PRIVATE_KEY_PASSWORD: 'pw' }), ['--no-install', 'tauri', 'signer', 'sign', '/o/Burrow.app.tar.gz']);
 });
 
 const TAURI_BIN = fileURLToPath(new URL('../node_modules/.bin/tauri', import.meta.url));
 test('a real tauri signer sign with a throwaway key and those arguments writes a .sig', { skip: !existsSync(TAURI_BIN) && 'no tauri CLI here' }, (t) => {
-  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'hollow-signer-'));
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'burrow-signer-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const key = join(dir, 'updater.key');
   execFileSync(TAURI_BIN, ['signer', 'generate', '--ci', '-p', '', '-w', key], { stdio: 'ignore', env: { PATH: process.env.PATH, CI: 'true' } });
-  const file = join(dir, 'Hollow.app.tar.gz');
+  const file = join(dir, 'Burrow.app.tar.gz');
   writeFileSync(file, 'TARBYTES');
   const env = { PATH: process.env.PATH, TAURI_SIGNING_PRIVATE_KEY_PATH: key };
   const args = signerArgs(file, env).slice(2); // drop `--no-install tauri`: run the binary itself

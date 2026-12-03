@@ -22,11 +22,11 @@
 //! live in `workflow_hygiene.rs` as planned.
 //!
 //! Rules (the contract's "classified from the EXIT BRANCH"):
-//! - Hollow's own ends (cancel, timeout, budget) never retry, whatever the
+//! - Burrow's own ends (cancel, timeout, budget) never retry, whatever the
 //!   CLI printed.
 //! - A signal retries only when the agent's leader died of an outside
-//!   SIGKILL/SIGTERM/SIGHUP/SIGINT before Hollow's stop sequence began
-//!   (`process_group::Driven.leader_exited_first`). A signal Hollow's own
+//!   SIGKILL/SIGTERM/SIGHUP/SIGINT before Burrow's stop sequence began
+//!   (`process_group::Driven.leader_exited_first`). A signal Burrow's own
 //!   settle delivered, a crash signal or any other signal is permanent.
 //! - Otherwise only the CLI's error envelope decides: sign-in, then usage
 //!   limit, are permanent; rate limit and network errors are transient.
@@ -51,19 +51,19 @@ use std::path::Path;
 /// Seconds between a failed run's finish and its retry's `not_before`.
 pub(crate) const RETRY_DELAY_SECS: i64 = 60;
 /// A retry claimed more than this long after its `not_before` (the machine
-/// slept, Hollow was closed, the vault stayed busy) is skipped as stale.
+/// slept, Burrow was closed, the vault stayed busy) is skipped as stale.
 pub(crate) const RETRY_STALE_AFTER_MIN: i64 = 30;
 /// Bound on the payload's error excerpt, in characters.
 const ERROR_EXCERPT_CHARS: usize = 300;
 
-/// Claude's result subtype when Hollow's own `--max-budget-usd` stopped the
+/// Claude's result subtype when Burrow's own `--max-budget-usd` stopped the
 /// run (captured live: `is_error: true`, no `result` text, exit 1). Only PR 8
-/// passes that flag, so this is always Hollow's own stop.
+/// passes that flag, so this is always Burrow's own stop.
 pub(crate) const SUBTYPE_MAX_BUDGET: &str = crate::result_kind::SUBTYPE_MAX_BUDGET;
 /// Claude's result subtype when the run hit its turn limit.
 pub(crate) const SUBTYPE_MAX_TURNS: &str = crate::result_kind::SUBTYPE_MAX_TURNS;
 
-/// Where a run failed. Everything before `Run` is Hollow's own preparation.
+/// Where a run failed. Everything before `Run` is Burrow's own preparation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum FailureStage {
     /// Agent resolution, retrieval, context or command building failed.
@@ -86,8 +86,8 @@ pub(crate) struct FailureFacts<'a> {
     pub budget_stop: bool,
     /// The leader's terminating signal (`exit_signal`), if it had one.
     pub signal: Option<i32>,
-    /// The leader's exit status was observed before Hollow's stop sequence
-    /// began, so a signal in it came from outside Hollow.
+    /// The leader's exit status was observed before Burrow's stop sequence
+    /// began, so a signal in it came from outside Burrow.
     pub leader_exited_first: bool,
     /// The CLI's error-result subtype (`Result { is_error: true, subtype }`).
     pub result_subtype: Option<&'a str>,
@@ -142,7 +142,7 @@ pub(crate) enum PermanentKind {
     Unknown,
 }
 
-/// Which of Hollow's own stops ended the run.
+/// Which of Burrow's own stops ended the run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum OwnStopKind {
     Cancelled,
@@ -197,7 +197,7 @@ impl FailureClass {
 // its own order below: AUTH, QUOTA, RATE, NETWORK.
 
 /// Classify a failed run. The order is the rule: preparation failures, then
-/// Hollow's own stops, then signals, then the CLI's error envelope.
+/// Burrow's own stops, then signals, then the CLI's error envelope.
 pub(crate) fn classify_failure(facts: &FailureFacts<'_>) -> FailureClass {
     use FailureClass::{OwnStop, Permanent, Transient};
 
@@ -208,7 +208,7 @@ pub(crate) fn classify_failure(facts: &FailureFacts<'_>) -> FailureClass {
         FailureStage::Run(ended) => ended,
     };
 
-    // Hollow's own stops. The budget comes first: PR 8's guard may end the
+    // Burrow's own stops. The budget comes first: PR 8's guard may end the
     // run through the stop signal, and a CLI-enforced budget exits normally.
     if facts.budget_stop || facts.result_subtype == Some(SUBTYPE_MAX_BUDGET) {
         return OwnStop(OwnStopKind::Budget);
@@ -322,7 +322,7 @@ pub(crate) struct RetryInput<'a> {
     /// The finished record carries PR 5 protected-change flags.
     pub history_flagged: bool,
     /// The run may have acted outside its files, or ran calls whose effects
-    /// Hollow can't see (`run_effects::OutsideEffects::allows_automatic_retry`
+    /// Burrow can't see (`run_effects::OutsideEffects::allows_automatic_retry`
     /// is false, or its receipt could not be written). Running it again
     /// unattended could repeat a completed external action, so it never
     /// retries on its own; the run review offers a guarded retry instead.
@@ -482,7 +482,7 @@ pub(crate) enum RetrySkipReason {
     /// The claim admitted the row but the run could not be started (the
     /// file went away after the lease was taken, the run registry failed).
     NotStarted,
-    /// Hollow stopped while the retry was claimed or running (startup
+    /// Burrow stopped while the retry was claimed or running (startup
     /// recovery marked its row interrupted), so it never finished.
     Interrupted,
     /// PR 5 refused the workflow as written (its settings changed outside
@@ -506,7 +506,7 @@ impl RetrySkipReason {
             RetrySkipReason::Missing => "the automation no longer exists",
             RetrySkipReason::Invalid => "the automation cannot run as written",
             RetrySkipReason::NotStarted => "it could not be started",
-            RetrySkipReason::Interrupted => "Hollow stopped before it finished",
+            RetrySkipReason::Interrupted => "Burrow stopped before it finished",
             RetrySkipReason::Refused => "its settings changed and await approval",
             RetrySkipReason::Unavailable => "its permission records could not be read",
             RetrySkipReason::BudgetPaused => "a usage budget paused it",
@@ -736,7 +736,7 @@ mod tests {
             assert_eq!(classify_failure(&facts), Permanent(PermanentKind::Config));
         }
 
-        // Hollow's own stops never retry, even over transient-looking text.
+        // Burrow's own stops never retry, even over transient-looking text.
         let stopped = FailureFacts {
             stderr_tail: "API Error: 529 overloaded",
             ..FailureFacts::at(FailureStage::Run(Ended::Stopped))
@@ -760,7 +760,7 @@ mod tests {
             classify_failure(&limit_reached),
             OwnStop(OwnStopKind::Budget)
         );
-        // Paperclip PR 15b: a watchdog stall is Hollow's own stop, never
+        // Paperclip PR 15b: a watchdog stall is Burrow's own stop, never
         // transient, even when the SIGTERM it sent shows in the status.
         let stalled = FailureFacts {
             stderr_tail: "fetch failed: ECONNRESET",
@@ -911,7 +911,7 @@ mod tests {
                 signalled(signal, true),
                 Transient(TransientKind::ExternalSignal)
             );
-            // Without leader-first, Hollow's own settle may have sent it.
+            // Without leader-first, Burrow's own settle may have sent it.
             assert_eq!(signalled(signal, false), Permanent(PermanentKind::Unknown));
         }
         for signal in [libc::SIGSEGV, libc::SIGABRT, libc::SIGBUS, libc::SIGILL] {
@@ -938,7 +938,7 @@ mod tests {
     /// The live `--max-budget-usd 0.01` capture (FINDINGS.md fact 3): its
     /// error result carries a subtype and no `result` text.
     #[test]
-    fn the_captured_budget_result_is_hollows_own_stop_and_never_retries() {
+    fn the_captured_budget_result_is_burrows_own_stop_and_never_retries() {
         let fixture = include_str!("../fixtures/usage/claude-max-budget.jsonl");
         let mut state = crate::agent::ParseState::default();
         let mut result = None;
@@ -995,7 +995,7 @@ mod tests {
     }
 
     /// Plan completion L2: a run that may have acted outside its files, or
-    /// ran calls Hollow can't see into, never retries on its own, however
+    /// ran calls Burrow can't see into, never retries on its own, however
     /// transient its failure.
     #[test]
     fn a_run_with_outside_effects_never_retries_on_its_own() {
@@ -1050,7 +1050,7 @@ mod tests {
         assert!(retry_plan(&trigger).is_some());
 
         // Never more than one, never for an attended run, never for a
-        // permanent failure or one of Hollow's own stops.
+        // permanent failure or one of Burrow's own stops.
         let none = [
             RetryInput {
                 source: RunSource::Manual,

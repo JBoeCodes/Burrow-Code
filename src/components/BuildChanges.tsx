@@ -36,7 +36,7 @@ export function BuildChanges(props: { workspace: WorkWorkspace }) {
   const [prTitle, setPrTitle] = createSignal('');
   const [prBody, setPrBody] = createSignal('');
   const [acting, setActing] = createSignal<string | null>(null);
-  // The app build: one signal, fed by the Hollow app section's reads and
+  // The app build: one signal, fed by the Burrow app section's reads and
   // self-install-event, for that section and the delivery record (P1-46).
   const [appBuild, setAppBuild] = createSignal<AppBuildStatus | null>(null);
   createEffect(on(id, () => setAppBuild(null), { defer: true }));

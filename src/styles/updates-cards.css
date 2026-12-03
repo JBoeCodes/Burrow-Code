@@ -21,7 +21,7 @@
     user-select: text;
   }
   .updates-link code { overflow-wrap: anywhere; user-select: all; }
-  @container hollow-window (max-width: 53.75em) {
+  @container burrow-window (max-width: 53.75em) {
     .updates-card-actions { align-items: stretch; flex-direction: column; }
   }
 }

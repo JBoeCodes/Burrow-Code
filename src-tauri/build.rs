@@ -19,10 +19,10 @@ fn main() {
     let status = std::process::Command::new("node")
         .arg("../scripts/source-provenance.mjs")
         .status()
-        .expect("Node is required to fingerprint Hollow build inputs");
-    assert!(status.success(), "could not fingerprint Hollow source");
+        .expect("Node is required to fingerprint Burrow build inputs");
+    assert!(status.success(), "could not fingerprint Burrow source");
     println!("cargo:rerun-if-changed=../scripts/source-provenance.mjs");
     // The release build's 0.6.<n> stamp (scripts/release/build-app.mjs).
-    println!("cargo:rerun-if-env-changed=HOLLOW_BUILD_VERSION");
+    println!("cargo:rerun-if-env-changed=BURROW_BUILD_VERSION");
     tauri_build::build()
 }

@@ -20,7 +20,7 @@ describe('skills catalog (audit H13)', () => {
   it('explains ownership and who can use each copy', () => {
     expect(skillOwner(list[1]).badge).toBe('Shared');
     expect(skillOwner(list[1]).usedBy).toMatch(/No agent loads it by itself; a chat lists it to the agent when a request fits, and its Use in button asks the agent to read it\. Editable here/);
-    expect(skillOwner(list[0]).usedBy).toMatch(/Installed for Claude\. Claude’s own runtime may load it by itself \(Hollow doesn’t verify that per run\).*Read-only/);
+    expect(skillOwner(list[0]).usedBy).toMatch(/Installed for Claude\. Claude’s own runtime may load it by itself \(Burrow doesn’t verify that per run\).*Read-only/);
     expect(skillOwner(list[3]).usedBy).toMatch(/Bundled with Codex/);
     expect(skillOwner(list[2]).usedBy).toBe('From the document-skills plugin for Claude (anthropic, 1.2). Read-only here.');
   });
@@ -47,7 +47,7 @@ describe('skill availability for the selected agent (next-level P18)', () => {
     expect(skillRuntime(list[1])).toBeNull();
     const claude = skillAvailability(h, 'claude', 'Claude');
     expect(claude).toMatchObject({ auto: true, copy: { source: 'provider:claude' } });
-    expect(claude.text).toMatch(/Claude’s own runtime may load the Claude copy by itself; Hollow doesn’t verify that per run.*other copy is read only if you choose it/);
+    expect(claude.text).toMatch(/Claude’s own runtime may load the Claude copy by itself; Burrow doesn’t verify that per run.*other copy is read only if you choose it/);
     const codex = skillAvailability(h, 'codex', 'Codex');
     expect(codex).toMatchObject({ auto: false, copy: { source: 'shared' } });
     expect(codex.text).toMatch(/The Use in button asks it to read the Shared copy/);
@@ -62,9 +62,9 @@ describe('skill availability for the selected agent (next-level P18)', () => {
 
 describe('truthful skill delivery (agent effectiveness F9, wave 4 · V1)', () => {
   const codexPlugin = skill({ name: 'deck', source: 'plugin:codex/openai/slides@2.0', sourceKind: 'plugin', plugin: 'slides' });
-  it('Codex plugins are off in Hollow runs, so Codex never loads their skills there', () => {
+  it('Codex plugins are off in Burrow runs, so Codex never loads their skills there', () => {
     expect(skillRuntime(codexPlugin)).toBeNull();
-    expect(skillOwner(codexPlugin).usedBy).toMatch(/Plugins are off in Hollow’s Codex runs, so Codex doesn’t load it there/);
+    expect(skillOwner(codexPlugin).usedBy).toMatch(/Plugins are off in Burrow’s Codex runs, so Codex doesn’t load it there/);
     const [deck] = buildCatalog([codexPlugin]);
     expect(skillAvailability(deck, 'codex', 'Codex').auto).toBe(false);
   });
@@ -79,7 +79,7 @@ describe('truthful skill delivery (agent effectiveness F9, wave 4 · V1)', () =>
       expect(text).not.toMatch(/every agent loads|work(s)? with any agent|(?<!may |No agent )loads (it|the|this copy) by itself|points it at/);
     }
   });
-  it('Use in workspace asks the agent to read the SKILL.md, through Hollow’s app tools or its own file tools', () => {
+  it('Use in workspace asks the agent to read the SKILL.md, through Burrow’s app tools or its own file tools', () => {
     const prompt = useSkillPrompt({ name: 'humanizer', path: '/Users/me/.agents/skills/humanizer/SKILL.md' });
     expect(prompt).toContain('Use the skill "humanizer" for this task.');
     expect(prompt).toContain('run_action skills.read_skill with {"path": "/Users/me/.agents/skills/humanizer/SKILL.md"}');

@@ -4,7 +4,7 @@ use super::AppState;
 use tauri::State;
 
 /// Read-only backup posture. `managed_elsewhere` is the machine-local user
-/// acknowledgement from Settings; Hollow never stores it in the vault.
+/// acknowledgement from Settings; Burrow never stores it in the vault.
 #[tauri::command]
 pub fn backup_health(
     state: State<'_, AppState>,

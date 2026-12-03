@@ -92,7 +92,7 @@ pub(crate) async fn search(ctx: &Arc<Ctx>, query: &str) -> Result<Reply, ApiErro
     let cursor = routes::query_param(query, "cursor").filter(|c| !c.is_empty());
     if let Some(cursor) = &cursor {
         crate::page_cursor::Keyset::decode(cursor)
-            .map_err(|_| ApiError::bad_request("cursor is not one Hollow gave.".to_string()))?;
+            .map_err(|_| ApiError::bad_request("cursor is not one Burrow gave.".to_string()))?;
     }
     let ctx = ctx.clone();
     // The permit travels into the scan, so it is held until the scan ends,

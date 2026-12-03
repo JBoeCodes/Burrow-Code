@@ -1,4 +1,4 @@
-//! Move Hollow home: the pure re-key functions (no file system).
+//! Move Burrow home: the pure re-key functions (no file system).
 //!
 //! - [`stem_for`]: the per-vault store stem of a path as given (no
 //!   canonicalize; `session_store::vault_file_stem` canonicalizes first and
@@ -8,7 +8,7 @@
 //! - [`claude_dir_name`]: Claude Code's per-project folder name for a cwd.
 //! - [`rewrite_paths`]: single-pass, segment-aware, longest-prefix path
 //!   rewrite. A mapping matches only at a path boundary on both sides, so
-//!   `/x/hollow-vault2` and `/x/hollow-vault.bak` never match `/x/hollow-vault`,
+//!   `/x/burrow-vault2` and `/x/burrow-vault.bak` never match `/x/burrow-vault`,
 //!   and output is never rescanned.
 //! - [`rewrite_ids`]: exact `local-<24 hex>` token rewrite.
 //! - [`rewrite_json_strings`]: a byte-preserving JSON string rewriter (only
@@ -39,7 +39,7 @@ pub fn workspace_id(path: &Path) -> String {
     format!("local-{}", &hash[..24])
 }
 
-/// Whether `s` is a workspace id Hollow derives from a path.
+/// Whether `s` is a workspace id Burrow derives from a path.
 pub fn is_local_id(s: &str) -> bool {
     s.len() == 30
         && s.starts_with("local-")
@@ -75,7 +75,7 @@ fn name_char(c: char) -> bool {
 /// tab, a quote or backtick, or one of `,;:)]}<>|&\` (a `PATH`-like list,
 /// a plist `<string>`, a script's `&&`); or a `.` that ends a
 /// sentence (then the end or whitespace). Never a space: Finder names copies
-/// `projects 2` and `hollow-vault copy`, so a space can continue a name.
+/// `projects 2` and `burrow-vault copy`, so a space can continue a name.
 fn ends_path(rest: &str) -> bool {
     let mut chars = rest.chars();
     match chars.next() {
@@ -375,7 +375,7 @@ pub fn rewrite_json_strings(
     Some((out, count))
 }
 
-/// The JSON store rewrite for Hollow's own files: a string equal to the old
+/// The JSON store rewrite for Burrow's own files: a string equal to the old
 /// stem becomes the new stem; any other string gets [`rewrite_text`].
 pub fn rewrite_store_json(
     text: &str,

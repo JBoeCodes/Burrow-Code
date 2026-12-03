@@ -8,7 +8,7 @@ import { join, dirname } from 'node:path';
 import { planRetirement, applyRetirement } from './retire-messaging-data.mjs';
 
 function fixture(t) {
-  const root = mkdtempSync(join(realpathSync(tmpdir()), 'hollow-messaging-'));
+  const root = mkdtempSync(join(realpathSync(tmpdir()), 'burrow-messaging-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const vault = join(root, 'vault');
   mkdirSync(vault);

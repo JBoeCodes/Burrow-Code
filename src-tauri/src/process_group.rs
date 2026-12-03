@@ -16,7 +16,7 @@
 //! 3. it was recorded, as pid plus `ps` start time, by the once-a-second
 //!    sampling that runs while the leader is alive, and that start time still
 //!    matches (so a reused pid is never taken for one of ours); or
-//! 4. its environment carries this run's exact `HOLLOW_RUN_TAG=<32 hex>`
+//! 4. its environment carries this run's exact `BURROW_RUN_TAG=<32 hex>`
 //!    token, which survives setsid, double-fork and reparenting.
 //!
 //! [`drive`] and [`run_to_completion`] are the only waiters for such a child.
@@ -29,10 +29,10 @@
 //! environment of Apple platform binaries (`/bin/sh`, `/bin/sleep`, `perl`)
 //! from `ps -E`, so a detached platform binary whose launching shell exited
 //! between two samples is invisible to every mechanism above. `Verified`
-//! therefore means "no process Hollow could find from this run remains".
+//! therefore means "no process Burrow could find from this run remains".
 //!
-//! Never isolate or signal a process group from inside a Hollow MCP
-//! subprocess (`hollow team-mcp` and friends): those children must keep the
+//! Never isolate or signal a process group from inside a Burrow MCP
+//! subprocess (`burrow team-mcp` and friends): those children must keep the
 //! server's group and inherited tag so the GUI's sweep reaches them. Use
 //! [`GroupGuard::inherited`] semantics there (a spec whose scope is inherited).
 //!
@@ -41,7 +41,7 @@
 //! [`Supervision::limit`] (`Ended::LimitReached`, Paperclip PR 8b), or the
 //! no-output watchdog finds it quiet for too long (`Ended::Stalled`,
 //! Paperclip PR 15b, [`Supervision::watch`]; every agent since merged plan
-//! slice 3, paused while a Hollow card is pending). A limit and a stall are
+//! slice 3, paused while a Burrow card is pending). A limit and a stall are
 //! terminated exactly like a stop (a stall with the longer
 //! [`Timings::stall_grace`]); the variants exist so the caller reports them
 //! as errors, never as the user's cancel. For an inherited run (a team-mcp
@@ -54,10 +54,10 @@
 //! process set, or at least 15 cs of CPU within [`Timings::activity_window`],
 //! counts as activity for the watchdog.
 //!
-//! Runs that outlive Hollow itself (a quit, crash or install relaunch
+//! Runs that outlive Burrow itself (a quit, crash or install relaunch
 //! mid-run) are [`orphans`]' job: every isolated guard is recorded in the
 //! app-data run ledger at adopt and removed at settle, the next launch ends
-//! what a dead Hollow's entries still name, and a clean quit settles this
+//! what a dead Burrow's entries still name, and a clean quit settles this
 //! process's live entries. A termination signal settles them the same way,
 //! and a crash is caught by the [`reaper`] child, which sweeps them the
 //! moment this process exits (A·R8).
@@ -81,7 +81,7 @@ use tokio::time::{Instant, MissedTickBehavior};
 /// Environment variable carrying a run's identity token. The name must never
 /// contain KEY, SECRET or TOKEN: Codex strips such variables from the shell
 /// environment it gives tool commands by default.
-pub const RUN_TAG_ENV: &str = "HOLLOW_RUN_TAG";
+pub const RUN_TAG_ENV: &str = "BURROW_RUN_TAG";
 /// Longest stderr line kept; the rest of an over-long line is discarded.
 pub const STDERR_LINE_MAX: usize = 4096;
 /// Longest agent stdout line [`drive`] delivers. A longer one (a huge base64
@@ -90,7 +90,7 @@ pub const STDERR_LINE_MAX: usize = 4096;
 pub const STDOUT_LINE_MAX: usize = 16 * 1024 * 1024;
 /// `type` of the event [`drive`] delivers in place of an over-long stdout
 /// line. No agent CLI uses it; [`crate::agent::parse_line`] recognizes it.
-pub const DROPPED_LINE_TYPE: &str = "hollow_stdout_line_dropped";
+pub const DROPPED_LINE_TYPE: &str = "burrow_stdout_line_dropped";
 /// Newest stderr bytes an agent run keeps for its error message.
 pub const STDERR_TAIL_MAX: usize = 16 * 1024;
 /// Newest stderr bytes a short CLI call ([`run_to_completion`]) keeps.
@@ -101,10 +101,10 @@ const RECORD_CAP: usize = 4096;
 /// Stand-in deadline for timers that are not armed.
 const FAR: Duration = Duration::from_secs(366 * 24 * 60 * 60);
 
-/// What Hollow could establish after ending a run's processes.
+/// What Burrow could establish after ending a run's processes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StopOutcome {
-    /// Every scan succeeded and no process Hollow could identify remains.
+    /// Every scan succeeded and no process Burrow could identify remains.
     Verified,
     /// A scan failed, a process survived, or identity tracking overflowed.
     Unconfirmed,
@@ -294,7 +294,7 @@ pub fn end_probe_group(pid: u32) {
 }
 
 /// Add the run tag to every server's `env` in a `{"mcpServers":{…}}` config,
-/// so a Hollow MCP server carries it even under a CLI (Codex) that passes MCP
+/// so a Burrow MCP server carries it even under a CLI (Codex) that passes MCP
 /// servers only whitelisted environment variables. Invalid input is returned
 /// unchanged; the adapter's own validation reports it.
 pub fn with_run_tag(mcp_config: &str, tag: &RunTag) -> String {
@@ -414,7 +414,7 @@ impl GroupGuard {
     }
 
     /// [`GroupGuard::adopt`] without a ledger entry, for a child whose own
-    /// registry already ends it after Hollow restarts (`services.rs` keeps
+    /// registry already ends it after Burrow restarts (`services.rs` keeps
     /// `services.json` with pid + start time).
     pub fn adopt_unrecorded(cmd: &Command, child: &Child) -> Self {
         Self::adopt_in(cmd, child, None, None)
@@ -621,7 +621,7 @@ impl GroupGuard {
         // 1b. Overnight A3: after the leader exited on its own, wait (at most
         //     `linger`, only while some are alive) for its processes to exit
         //     by themselves, then count the ones still running: work it left.
-        //     Never after Hollow's own stop (the leader is still alive then).
+        //     Never after Burrow's own stop (the leader is still alive then).
         let _ = child.try_wait();
         let others = |ours: &Ours| {
             ours.members
@@ -838,7 +838,7 @@ fn leader_of(_child: &Child) -> Option<i32> {
 #[derive(Debug, Clone)]
 pub enum StderrPolicy {
     Silent,
-    /// Echo each line to Hollow's own stderr, prefixed with the label.
+    /// Echo each line to Burrow's own stderr, prefixed with the label.
     Echo(String),
 }
 
@@ -896,7 +896,7 @@ pub struct Driven {
     pub stderr_tail: String,
     /// The leader's exit status was observed before [`GroupGuard::settle`]
     /// began (Paperclip PR 9b). A signal in that status therefore came from
-    /// outside Hollow, never from its own stop sequence. False when stdout
+    /// outside Burrow, never from its own stop sequence. False when stdout
     /// was missing (settle ran first) and when the loop ended with the leader
     /// still running.
     pub leader_exited_first: bool,
@@ -909,7 +909,7 @@ pub struct Driven {
 impl Driven {
     /// Processes the agent left running when it exited on its own (overnight
     /// A3): [`Self::leftovers`] after a normal exit observed before settle,
-    /// else 0 (after Hollow's own stop, leftovers are expected).
+    /// else 0 (after Burrow's own stop, leftovers are expected).
     pub fn left_running(&self) -> usize {
         if self.ended == Ended::Exited && self.leader_exited_first {
             self.leftovers
@@ -1015,7 +1015,7 @@ pub async fn drive<F: FnMut(&str)>(
             _ = &mut deadline_timer, if deadline.is_some() => break Ended::TimedOut,
             _ = &mut stall_timer, if stall_limit.is_some() => {
                 let limit_ms = i64::try_from(stall_limit.unwrap_or(FAR).as_millis()).unwrap_or(i64::MAX);
-                // A pending Hollow card pauses it (merged plan slice 3).
+                // A pending Burrow card pauses it (merged plan slice 3).
                 let last = activity.as_ref().map_or(0, |a| a.quiet_since_mono_ms());
                 match stall_step(crate::run_activity::mono_ms(), last, limit_ms) {
                     StallStep::Fire => break Ended::Stalled,
@@ -1064,7 +1064,7 @@ pub async fn drive<F: FnMut(&str)>(
     };
 
     // Read before settle can reap the leader: a status seen here was not
-    // caused by Hollow's own stop sequence.
+    // caused by Burrow's own stop sequence.
     let leader_exited_first = status.is_some();
     // A stall settles with the longer stall grace (the contract's 5 s).
     let settle_t = settle_timings(ended, &t);
@@ -1135,7 +1135,7 @@ pub struct GroupOutput {
     /// `stop` was requested before the CLI exited; its processes were ended.
     pub stopped: bool,
     /// What settling established. [`run_to_completion`] also reports an
-    /// unconfirmed cleanup on Hollow's stderr itself, for callers with no
+    /// unconfirmed cleanup on Burrow's stderr itself, for callers with no
     /// receipt to put it in.
     pub outcome: Option<StopOutcome>,
     /// Writing `input` to the child's stdin failed.
@@ -1437,7 +1437,7 @@ fn deliverable(line: BoundedLine, tail: &Mutex<Tail>) -> String {
         BoundedLine::Line(line) => line,
         BoundedLine::TooLong { bytes } => {
             let note = format!(
-                "hollow: dropped an agent stdout line of {bytes} bytes (limit {STDOUT_LINE_MAX})"
+                "burrow: dropped an agent stdout line of {bytes} bytes (limit {STDOUT_LINE_MAX})"
             );
             tail.lock()
                 .unwrap_or_else(PoisonError::into_inner)
@@ -1557,7 +1557,7 @@ struct Proc {
 /// Parse `pid ppid pgid stat <5 lstart tokens>` followed by `time` (the
 /// environment-free scan) or by `command + environment` (`with_env`).
 /// Malformed lines are skipped. `tagged` requires `with_env` and the exact
-/// whitespace-delimited token `HOLLOW_RUN_TAG=<tag>`; `cpu_cs` is read only
+/// whitespace-delimited token `BURROW_RUN_TAG=<tag>`; `cpu_cs` is read only
 /// without `with_env`, where a command line can never be mistaken for it.
 #[cfg_attr(not(unix), allow(dead_code))]
 fn parse_ps(out: &str, with_env: bool, tag: Option<&str>) -> Vec<Proc> {
@@ -1698,7 +1698,7 @@ struct Ours {
     /// (pid, pgid, start time).
     members: Vec<(i32, i32, String)>,
     /// Groups to signal whole: member groups other than pgid ≤ 1 and
-    /// Hollow's own group.
+    /// Burrow's own group.
     groups: BTreeSet<i32>,
     /// Members that sit in a group we must never signal; signalled by pid.
     pids: BTreeSet<i32>,
@@ -1895,7 +1895,7 @@ fn last_errno() -> Option<i32> {
     std::io::Error::last_os_error().raw_os_error()
 }
 
-/// Signal a whole group. Refuses pgid ≤ 1 and Hollow's own group.
+/// Signal a whole group. Refuses pgid ≤ 1 and Burrow's own group.
 #[cfg(unix)]
 fn signal_group(pgid: i32, signal: i32) -> bool {
     if pgid <= 1 || pgid == own_pgrp() {
@@ -1906,7 +1906,7 @@ fn signal_group(pgid: i32, signal: i32) -> bool {
     unsafe { libc::killpg(pgid, signal) == 0 }
 }
 
-/// Signal one process. Refuses pid ≤ 1 and Hollow itself.
+/// Signal one process. Refuses pid ≤ 1 and Burrow itself.
 #[cfg(unix)]
 fn signal_pid(pid: i32, signal: i32) -> bool {
     if pid <= 1 || pid == own_pid() {
@@ -2084,9 +2084,9 @@ pub(crate) mod test_support {
             .into_owned()
     }
 
-    /// The test binary's file name (ASCII, e.g. `hollow_lib-<hash>`). It
+    /// The test binary's file name (ASCII, e.g. `burrow_lib-<hash>`). It
     /// appears in a helper's argv only once the helper has exec'd, because
-    /// the launching script refers to the binary as `"$HOLLOW_TEST_EXE"`.
+    /// the launching script refers to the binary as `"$BURROW_TEST_EXE"`.
     pub(crate) fn self_exe_name() -> String {
         std::env::current_exe()
             .expect("test binary path")
@@ -2109,7 +2109,7 @@ pub(crate) mod test_support {
     /// `sleeper_helper` test: a NON-platform binary whose environment `ps -E`
     /// can read, detached into its own group and reparented to launchd once
     /// the launching shell exits. Only the run tag can find it afterwards.
-    pub(crate) const TAGGED_ORPHAN_SCRIPT: &str = "set -m; \"$HOLLOW_TEST_EXE\" --exact process_group::tests::sleeper_helper --ignored --test-threads=1 >/dev/null 2>&1 & echo $!";
+    pub(crate) const TAGGED_ORPHAN_SCRIPT: &str = "set -m; \"$BURROW_TEST_EXE\" --exact process_group::tests::sleeper_helper --ignored --test-threads=1 >/dev/null 2>&1 & echo $!";
 }
 
 #[cfg(test)]
@@ -2122,7 +2122,7 @@ mod tests {
     #[test]
     #[ignore = "helper process for the run-tag sweep tests"]
     fn sleeper_helper() {
-        let seconds: u64 = std::env::var("HOLLOW_TEST_SLEEP_SECS")
+        let seconds: u64 = std::env::var("BURROW_TEST_SLEEP_SECS")
             .ok()
             .and_then(|s| s.parse().ok())
             .unwrap_or(0)
@@ -2414,11 +2414,11 @@ mod tests {
         );
         assert!(started.elapsed() >= Duration::from_millis(400));
         assert_eq!(driven.outcome, Some(StopOutcome::Verified));
-        assert!(!driven.leader_exited_first, "Hollow's own stop ended it");
+        assert!(!driven.leader_exited_first, "Burrow's own stop ended it");
         assert!(wait_gone(leader, Duration::from_secs(3)).await);
     }
 
-    /// Merged plan slice 3 (A·R2): a run waiting on a pending Hollow card
+    /// Merged plan slice 3 (A·R2): a run waiting on a pending Burrow card
     /// is not quiet. A silent run held past several limits exits on its own
     /// instead of stalling; once the card is released (here, mid-run), the
     /// quiet clock restarts and the watchdog ends it a full limit later.
@@ -2554,7 +2554,7 @@ mod tests {
             row(104, 1, 104),        // recorded orphan, start time matches
             row(105, 1, 105),        // recorded pid now reused (start differs)
             row(106, 1, 106),        // tagged, unrelated parent
-            row(107, 101, own_pgid), // joined Hollow's own group
+            row(107, 101, own_pgid), // joined Burrow's own group
             row(108, 100, 100),      // zombie
             row(1, 0, 1),            // launchd
             row(own_pid, 1, own_pgid),
@@ -3011,8 +3011,8 @@ mod tests {
         let (cmd, mut child) = spawn_isolated(
             TAGGED_ORPHAN_SCRIPT,
             &[
-                ("HOLLOW_TEST_EXE", exe.as_str()),
-                ("HOLLOW_TEST_SLEEP_SECS", "60"),
+                ("BURROW_TEST_EXE", exe.as_str()),
+                ("BURROW_TEST_SLEEP_SECS", "60"),
             ],
         );
         let orphan: i32 = read_line(&mut child, Duration::from_secs(5))
@@ -3132,7 +3132,7 @@ mod tests {
     }
 
     /// Paperclip PR 9b: a signal the leader died of before settle came from
-    /// outside Hollow; one settle delivered is Hollow's own.
+    /// outside Burrow; one settle delivered is Burrow's own.
     #[cfg(unix)]
     #[tokio::test]
     async fn drive_reports_whether_the_leader_exited_before_the_stop_sequence() {
@@ -3200,8 +3200,8 @@ mod tests {
         let (cmd, mut child) = spawn_isolated(
             TAGGED_ORPHAN_SCRIPT,
             &[
-                ("HOLLOW_TEST_EXE", exe.as_str()),
-                ("HOLLOW_TEST_SLEEP_SECS", "60"),
+                ("BURROW_TEST_EXE", exe.as_str()),
+                ("BURROW_TEST_SLEEP_SECS", "60"),
             ],
         );
         let orphan: i32 = read_line(&mut child, Duration::from_secs(5))

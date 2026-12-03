@@ -6,7 +6,7 @@
 //! `session/update` notifications and may ask the host things
 //! (`session/request_permission`, `fs/*`, `terminal/*`). Written from the
 //! protocol's spec and the 2026-11-17 live probe of `grok agent stdio`
-//! (grok 1.0.88; vault `outputs/hollow-build-run-2026-11-17/oc1-grok-acp-probe.md`).
+//! (grok 1.0.88; vault `outputs/burrow-build-run-2026-11-17/oc1-grok-acp-probe.md`).
 //!
 //! **A pure state machine**, like `codex_app_server::AppSession`:
 //! [`AcpSession`] never touches a process. The chat turn spawns the agent
@@ -55,7 +55,7 @@
 //!   `cacheCreationTokens`, `costUsdTicks`). No usage reads as unknown,
 //!   never zero; the cost only when Grok calls it complete. `end_turn`, `max_tokens` and `refusal` are
 //!   a success with that stop reason; `max_turn_requests` is
-//!   `error_max_turns`; `cancelled` is nothing after a stop Hollow asked
+//!   `error_max_turns`; `cancelled` is nothing after a stop Burrow asked
 //!   ([`AcpSession::note_stopping`]) and a failure otherwise. Output that
 //!   ends before the answer is a failed `result` ([`AcpSession::ended_early`]).
 //!   Everything else is dropped: `plan`, `user_message_chunk`, commands and
@@ -75,7 +75,7 @@ use crate::agent::AgentKind;
 use serde_json::{json, Map, Value};
 use std::collections::{HashMap, HashSet};
 
-/// The ACP version Hollow speaks (what grok 1.0.88 answered).
+/// The ACP version Burrow speaks (what grok 1.0.88 answered).
 pub const PROTOCOL_VERSION: u64 = 1;
 
 /// The words a refused Grok `session/load` starts its failure with
@@ -84,7 +84,7 @@ pub const PROTOCOL_VERSION: u64 = 1;
 #[cfg(test)]
 pub const LOAD_FAILED: &str = "Grok couldn't load session";
 
-/// One CLI's ACP dialect: how its stdio server starts and whether Hollow's
+/// One CLI's ACP dialect: how its stdio server starts and whether Burrow's
 /// switch may select it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Dialect {
@@ -97,7 +97,7 @@ pub struct Dialect {
     pub selectable: bool,
 }
 
-/// The dialects Hollow knows. Grok's is probed (`grok agent stdio`), behind
+/// The dialects Burrow knows. Grok's is probed (`grok agent stdio`), behind
 /// Settings' switch. Antigravity's (`agy acp`) was probed live on agy 1.5.13
 /// (2026-11-20): `initialize`, `session/new` with `mcpServers`, config options
 /// (`model` as a base id, `thought_level`, `mode`), `session/request_permission`
@@ -128,7 +128,7 @@ pub fn selectable(kind: AgentKind) -> bool {
     dialect(kind).is_some_and(|d| d.selectable)
 }
 
-/// How a Hollow permission mode runs over Grok's ACP server.
+/// How a Burrow permission mode runs over Grok's ACP server.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GrokAcpMode {
     /// `grok --sandbox <profile>` (probed: the top-level flag reaches a
@@ -138,7 +138,7 @@ pub struct GrokAcpMode {
     pub always_approve: bool,
 }
 
-/// Hollow's permission mode over Grok's ACP server, or why the turn stays on
+/// Burrow's permission mode over Grok's ACP server, or why the turn stays on
 /// the headless path. A mode goes over ACP only when it maps exactly onto
 /// what headless `grok -p` gets (`agent::build_grok`), never looser:
 ///
@@ -146,7 +146,7 @@ pub struct GrokAcpMode {
 /// |---|---|---|
 /// | `bypassPermissions` | ACP | headless is `--permission-mode bypassPermissions --sandbox off`; ACP gets `--sandbox off` and always-approve (`grok agent --always-approve` plus `_meta.yoloMode`), Grok's own name for the same mode |
 /// | `auto` | headless | `_meta.autoMode` exists, but Grok's docs say a configured always-approve supersedes it on `session/new`, so the turn could run looser than headless `--permission-mode auto` |
-/// | `plan`, `default`, `acceptEdits` | headless | a stdio session takes no permission mode: `grok --permission-mode` is ignored there (probed: the session's startup hints say `permission_mode: None` and the config's mode is seeded), and ACP can only turn auto or always-approve on, so it would start in the person's configured mode, not the one Hollow asks for |
+/// | `plan`, `default`, `acceptEdits` | headless | a stdio session takes no permission mode: `grok --permission-mode` is ignored there (probed: the session's startup hints say `permission_mode: None` and the config's mode is seeded), and ACP can only turn auto or always-approve on, so it would start in the person's configured mode, not the one Burrow asks for |
 ///
 /// Any other value is headless too (headless runs it as acceptEdits).
 /// Matched untrimmed, exactly as `agent::build_grok` and
@@ -178,7 +178,7 @@ pub struct StartParams {
     pub effort: Option<String>,
     /// `session/new`'s and `session/load`'s `_meta`.
     pub session_meta: Value,
-    /// Hollow's mode, named on the `system/init` line.
+    /// Burrow's mode, named on the `system/init` line.
     pub perm: String,
     /// Whose server this is: its name in failures and its config option ids.
     pub agent: AgentKind,
@@ -207,7 +207,7 @@ pub struct Step {
 }
 
 /// ACP's `mcpServers` for a turn, from the `{"mcpServers": {...}}` config
-/// Hollow builds for Claude and Codex (`mcp_attach`, the person's shared
+/// Burrow builds for Claude and Codex (`mcp_attach`, the person's shared
 /// connectors included): a stdio entry (`command`, `args`, an `env` map)
 /// becomes `{name, command, args, env: [{name, value}]}`, an `http` or `sse`
 /// entry `{type, name, url, headers: [{name, value}]}`. Anything else (a
@@ -298,7 +298,7 @@ impl PermissionAsk {
         json!({"jsonrpc": "2.0", "id": self.rpc_id, "result": {"outcome": outcome}}).to_string()
     }
 
-    /// What the approval card says Hollow is being asked to do.
+    /// What the approval card says Burrow is being asked to do.
     pub fn action_text(&self) -> String {
         let text = |key: &str| {
             self.input
@@ -428,13 +428,13 @@ impl AcpSession {
                     "fs": {"readTextFile": false, "writeTextFile": false},
                     "terminal": false,
                 },
-                "clientInfo": {"name": "hollow", "version": env!("CARGO_PKG_VERSION")},
+                "clientInfo": {"name": "burrow", "version": env!("CARGO_PKG_VERSION")},
             }),
         );
         (session, vec![first])
     }
 
-    /// The agent's name in what Hollow says about its server.
+    /// The agent's name in what Burrow says about its server.
     fn label(&self) -> &'static str {
         self.params.agent.label()
     }
@@ -451,7 +451,7 @@ impl AcpSession {
         self.session_id.as_deref()
     }
 
-    /// Hollow's Stop (or a turn guard) is ending the process group: a
+    /// Burrow's Stop (or a turn guard) is ending the process group: a
     /// `cancelled` answer or the output ending is that stop, not a failure.
     pub fn note_stopping(&mut self) {
         self.stopping = true;
@@ -471,7 +471,7 @@ impl AcpSession {
         let mut lines = Vec::new();
         self.close_message(&mut lines);
         let line = self.failure(format!(
-            "{}'s ACP session ended {stage}, with no answer to Hollow's request.",
+            "{}'s ACP session ended {stage}, with no answer to Burrow's request.",
             self.label()
         ));
         self.finished = true;
@@ -512,7 +512,7 @@ impl AcpSession {
                     self.on_response(pending, &msg, &mut step);
                 } else if id.is_null() && !self.finished && !self.pending.is_empty() {
                     // An error the server couldn't tie to a request (it
-                    // couldn't read one of Hollow's): the request it lost
+                    // couldn't read one of Burrow's): the request it lost
                     // is never answered, so the turn ends now, not at the
                     // watchdog.
                     if let Some(error) = msg.get("error") {
@@ -622,7 +622,7 @@ impl AcpSession {
             "id": id,
             "error": {
                 "code": -32601,
-                "message": format!("Method not found: Hollow offers {method} to no agent"),
+                "message": format!("Method not found: Burrow offers {method} to no agent"),
             },
         })
         .to_string()
@@ -649,7 +649,7 @@ impl AcpSession {
                     return self.fail(
                         step,
                         format!(
-                            "{}'s ACP server speaks protocol version {said}; Hollow speaks {PROTOCOL_VERSION}.",
+                            "{}'s ACP server speaks protocol version {said}; Burrow speaks {PROTOCOL_VERSION}.",
                             self.label()
                         ),
                     );
@@ -792,7 +792,7 @@ impl AcpSession {
         let (subtype, is_error) = match stop.as_str() {
             "max_turn_requests" => ("error_max_turns", true),
             "cancelled" if self.stopping => {
-                // Hollow's own stop: no terminal line, as headless leaves none.
+                // Burrow's own stop: no terminal line, as headless leaves none.
                 self.finished = true;
                 return;
             }
@@ -963,7 +963,7 @@ impl AcpSession {
     }
 
     /// The tool's headless name. Antigravity names an MCP tool
-    /// `mcp_<server>_<tool>`; Hollow's cards, preapprovals and tool chips read
+    /// `mcp_<server>_<tool>`; Burrow's cards, preapprovals and tool chips read
     /// Claude's `mcp__<server>__<tool>`, so a name that starts with one of
     /// this session's servers is spelled that way.
     fn named(&self, update: &Value) -> String {

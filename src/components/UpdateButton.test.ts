@@ -41,8 +41,8 @@ describe('UpdateButton disclosure contracts', () => {
     expect(source).toContain('aria-haspopup="dialog"');
     expect(source).toContain('role="dialog" aria-labelledby={`${id}-heading`}');
     expect(source).toContain('<h2 id={`${id}-heading`}>');
-    expect(source).toContain('Hollow update: ');
-    expect(source).toContain('Hollow {release().version} {updateState()?.phase.phase');
+    expect(source).toContain('Burrow update: ');
+    expect(source).toContain('Burrow {release().version} {updateState()?.phase.phase');
     expect(source).toContain('panel?.focus()');
     expect(source).toContain('trigger?.focus()');
     for (const event of ['pointerdown', 'focusin', 'keydown']) {
@@ -54,7 +54,7 @@ describe('UpdateButton disclosure contracts', () => {
   it('retains the installing disclosure and replaces actions with restart status', () => {
     expect(source).toContain("updateState()?.phase.phase === 'installing' || updateInstalling()");
     expect(source).toContain('<Show when={installing()} fallback={<div class="update-actions">');
-    expect(source).toContain('<p role="status">Restarting Hollow to update...</p>');
+    expect(source).toContain('<p role="status">Restarting Burrow to update...</p>');
     expect(source).toContain('if (open() && installing()) queueMicrotask(() => panel?.focus())');
     expect(source).toContain('clearUpdateError();');
   });

@@ -153,7 +153,7 @@ No data, view preference or route changes.
 One token system (frontier F2, 2026-09-29): a neutral palette with one accent
 (Crimson accent `--primary`), quiet type, hairline borders and three elevation levels,
 the same in light, dark, Liquid Glass and custom palettes.
-`components/HollowMark.tsx` renders the saved app icon in the rail's existing 18 px
+`components/BurrowMark.tsx` renders the saved app icon in the rail's existing 18 px
 mark slot; Reset restores the transparent Studio doorway asset (`src/assets/brand/`).
 It changes only the image source, preserving the header geometry and accessible name.
 Home's decorative doorway panorama stays stock. See
@@ -222,7 +222,7 @@ frontend archive.
 
 **Base layer (T0, 2026-11-20).** `tokens.css` ends its token block with a second, additive
 group adapted from t3code's MIT design system (licence notice in
-[THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md); Hollow's own colours, no T3 marks).
+[THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md); Burrow's own colours, no T3 marks).
 It defines no colour: only derived mixes of existing tokens, so the four-place colour
 registration does not apply, and it sits after the dark block so `artifactSandbox.test.ts`
 still reads only colours there. Groups: contrast (`--contrast-boost`,
@@ -240,7 +240,7 @@ are stepped, run only while visible and motion-safe, and hold still otherwise. `
 pins the names and the one-switch reduced-motion rule.
 
 **Panel animation duration (0.2, 2026-11-20).** `store/panelAnimation.ts`: a persisted
-0 to 400 ms setting (`hollow.studio.panelAnimationMs`, default 0 = off), Settings → General →
+0 to 400 ms setting (`burrow.studio.panelAnimationMs`, default 0 = off), Settings → General →
 **Panel animation** (range, readout, Turn off button). It writes `--panel-duration-user` on
 `<html>`; `--panel-duration` reads it, and reduced motion (app setting or system) and navigation
 (`data-panel-still`) force 0ms. `applyActivePage` calls `suppressPanelAnimation()`, which holds
@@ -333,7 +333,7 @@ mark on the original, a block widget beneath with Accept/Reject; Tab or
 cursor on the suggestion's lines and is indent everywhere else; ⌘⇧Enter
 focuses the bar, ←/→ move, Esc goes back) and the `/` menu at a line start
 outside code and frontmatter (Task, Table, Callout, Date, Link a note, Ask
-Hollow…), a second completion source beside `[[`. State, request and menu
+Burrow…), a second completion source beside `[[`. State, request and menu
 items are `inlineAiModel.ts` (node-tested): one suggestion, mapped through
 edits elsewhere, dropped when its own text is edited or deleted (the answer
 would be stale); Accept is one undoable change (`userEvent: input.ai`) that
@@ -429,8 +429,8 @@ named export palettes are read afresh and baked into the capture document before
 scripts start. Choosing an export theme does not change the app or workspace theme.
 
 Users can drop kitty-format `*.theme` files into the themes folder
-(`~/Library/Application Support/Hollow/themes/` on macOS,
-`~/.config/Hollow/themes/` on Linux) and pick them from Settings →
+(`~/Library/Application Support/Burrow/themes/` on macOS,
+`~/.config/Burrow/themes/` on Linux) and pick them from Settings →
 General → Appearance. The Rust parser in [`themes.rs`](../../src-tauri/src/themes.rs) accepts
 both `accent = "#hex"` and the kitty space form `accent #hex`; only
 `accent`, `foreground`, `background` are required, the rest fall back to
@@ -464,7 +464,7 @@ local padding override. Text size still scales the type and responsive gutter.
 
 `tokens.css` names compact (<=53.75em, 860px at Default), medium (<=68.75em,
 1100px), and wide (>68.75em). These are queries against the root named
-`hollow-window` inline-size container. The root font scales with `--text-scale`,
+`burrow-window` inline-size container. The root font scales with `--text-scale`,
 so larger type moves the layout thresholds. Media-query em uses the browser's
 initial font and does not follow the app's text setting; a browser regression
 compares both mechanisms. `windowLayout.ts` reads `--window-compact-em`,
@@ -521,7 +521,7 @@ task selection, Close and New flush any waiting visual update before changing
 state. Motion gates and existing overlay-click recovery remain authoritative.
 
 ```
-.app.hollow-shell (flex row, 100vw × 100vh)
+.app.burrow-shell (flex row, 100vw × 100vh)
 ├── .work-rail.rail      (Rail.tsx: 44 px brand row (name only), labelled
 │                         Work / Tasks / Library / Automations (nav
 │                         "Main"), the workspace tree, and the Settings row
@@ -609,7 +609,7 @@ runs the person's page jumps inside `document.startViewTransition`:
 Work's and the palette's workspace and chat opens; it waits ≤120 ms for
 the load so the new snapshot is the loaded page). `selectWorkspace` stays
 still, so launch restores, merges, moves and agents' navigation never
-animate. Only the page column animates (`hollow-page`, named only while
+animate. Only the page column animates (`burrow-page`, named only while
 `html.is-transitioning`); the rail and top bar don't (the old root snapshot
 is hidden, so glass can't ghost). Clicks don't pass through the overlay in
 Chromium (it hit-tests `<html>` while one plays, whatever

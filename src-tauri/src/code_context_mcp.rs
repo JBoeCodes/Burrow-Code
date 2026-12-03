@@ -1,8 +1,8 @@
-//! `hollow_code_context` (CC2): the code-context tools (`code_context`) as an
+//! `burrow_code_context` (CC2): the code-context tools (`code_context`) as an
 //! owned MCP server for Claude and Codex, over stdio (the hidden
 //! `code-context-mcp` subcommand) or the shared endpoint
 //! (`shared_mcp_host`), plus its attach entry and Settings toggle. Read
-//! only; the checkout root comes from `HOLLOW_CODE_ROOT`.
+//! only; the checkout root comes from `BURROW_CODE_ROOT`.
 
 use crate::code_context::{self, Target, ENV_ROOT, ENV_VAULT};
 use serde_json::{json, Value};
@@ -13,7 +13,7 @@ use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 const DEFAULT_PROTOCOL: &str = "2024-11-05";
 
 /// The server's name in an mcpServers map.
-pub(crate) const SERVER_NAME: &str = "hollow_code_context";
+pub(crate) const SERVER_NAME: &str = "burrow_code_context";
 
 /// Settings → "Look up code" (`codeContextMcpEnabled`); on by default.
 static CODE_CONTEXT_MCP_ENABLED: AtomicBool = AtomicBool::new(true);
@@ -26,10 +26,10 @@ pub fn code_context_mcp_enabled() -> bool {
     CODE_CONTEXT_MCP_ENABLED.load(Ordering::Relaxed)
 }
 
-/// The `hollow_code_context` entry for an mcpServers map, or `None` when
+/// The `burrow_code_context` entry for an mcpServers map, or `None` when
 /// the toggle is off, `cwd` is not inside a git work tree, or its git root
 /// is the home folder or holds or sits inside the vault (the vault has
-/// `hollow_vault`; `code_context::root_refusal`). The root is the cwd's git
+/// `burrow_vault`; `code_context::root_refusal`). The root is the cwd's git
 /// top level; the vault goes along so the server refuses it too.
 pub fn server_entry(cwd: &Path, vault_root: Option<&Path>) -> Option<(&'static str, Value)> {
     if !code_context_mcp_enabled() {
@@ -101,7 +101,7 @@ pub(crate) fn handle(req: &Value, target: &Target) -> Option<Value> {
             Some(result(json!({
                 "protocolVersion": pv,
                 "capabilities": { "tools": {} },
-                "serverInfo": { "name": "hollow-code-context", "version": env!("CARGO_PKG_VERSION") },
+                "serverInfo": { "name": "burrow-code-context", "version": env!("CARGO_PKG_VERSION") },
             })))
         }
         "tools/list" => Some(result(json!({ "tools": code_context::specs() }))),
@@ -122,9 +122,9 @@ pub(crate) fn handle(req: &Value, target: &Target) -> Option<Value> {
 /// The `code-context` subcommand's output for `args` (`<tool> '<json>'`,
 /// or `--help`/`tools`), and its exit code. The text blocks of the MCP
 /// result, one per line, so stdout is byte for byte what `handle` returns.
-/// The root is `HOLLOW_CODE_ROOT`, else the git top level of the cwd; it is
+/// The root is `BURROW_CODE_ROOT`, else the git top level of the cwd; it is
 /// refused, as the attached server's is, when it is the home folder or
-/// holds the vault (`HOLLOW_CODE_VAULT`, else config.json's vault).
+/// holds the vault (`BURROW_CODE_VAULT`, else config.json's vault).
 pub(crate) fn cli(args: &[String], target: &Target) -> (String, i32) {
     let usage = || {
         let names: Vec<String> = code_context::specs()
@@ -132,7 +132,7 @@ pub(crate) fn cli(args: &[String], target: &Target) -> (String, i32) {
             .filter_map(|s| s["name"].as_str().map(str::to_string))
             .collect();
         format!(
-            "usage: hollow code-context <tool> '<json arguments>'\ntools: {}\n`hollow code-context tools` prints their JSON schemas.\n`hollow code-context build-base --repo <path> --commit <sha> --out <file>` builds a base index of a commit; `hollow code-context import-base <file>` takes one in.\nThe checkout is the current folder's git root; the home folder and a root that holds the vault are refused.\nSettings > Look up code is app state this command can't read: it turns agents' attached server on or off, not this command.\n",
+            "usage: burrow code-context <tool> '<json arguments>'\ntools: {}\n`burrow code-context tools` prints their JSON schemas.\n`burrow code-context build-base --repo <path> --commit <sha> --out <file>` builds a base index of a commit; `burrow code-context import-base <file>` takes one in.\nThe checkout is the current folder's git root; the home folder and a root that holds the vault are refused.\nSettings > Look up code is app state this command can't read: it turns agents' attached server on or off, not this command.\n",
             names.join(", ")
         )
     };

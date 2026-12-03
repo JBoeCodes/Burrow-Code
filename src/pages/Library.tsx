@@ -82,8 +82,8 @@ export function Library() {
   const setConnected=(v:boolean)=>setLibraryMode(v?'connected':'notes');
   // Leaving Library: Results starts with every type next time.
   onCleanup(resetResultsType);
-  const [views,setViews]=createSignal<LibraryView[]>(readViews((()=>{try{return localStorage.getItem('hollow.library.views');}catch{return null;}})()));
-  const saveViews=(v:LibraryView[])=>{setViews(v);try{localStorage.setItem('hollow.library.views',JSON.stringify(v));}catch{/* session only */}};
+  const [views,setViews]=createSignal<LibraryView[]>(readViews((()=>{try{return localStorage.getItem('burrow.library.views');}catch{return null;}})()));
+  const saveViews=(v:LibraryView[])=>{setViews(v);try{localStorage.setItem('burrow.library.views',JSON.stringify(v));}catch{/* session only */}};
   const [template,setTemplate]=createSignal('blank');
   const [connectedProject,setConnectedProject]=createSignal('');
   // `connected-file:{"path","find"}` (JSON): open one connected file (P07 palette lookup).
@@ -202,7 +202,7 @@ export function Library() {
   }
   async function moveNote(p:string){
     if(draftOpen(p))return;setError('');
-    const folder=await showPrompt({title:`Move “${noteTitle(p)}” to a folder`,body:'A folder in the vault, such as library/projects; type / for the vault’s top level. Hollow makes the folder if it doesn’t exist. Links by name keep working.',confirmLabel:'Move',input:{label:'Folder',value:noteFolder(p)}});
+    const folder=await showPrompt({title:`Move “${noteTitle(p)}” to a folder`,body:'A folder in the vault, such as library/projects; type / for the vault’s top level. Burrow makes the folder if it doesn’t exist. Links by name keep working.',confirmLabel:'Move',input:{label:'Folder',value:noteFolder(p)}});
     if(folder===null)return;
     const to=movedNotePath(p,folder,noteIndex().map(n=>n.path));
     if('error' in to){setError(to.error);return;}

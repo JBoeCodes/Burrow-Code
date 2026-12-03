@@ -1,10 +1,10 @@
-//! The crash reaper (A·R8): agent runs end when the Hollow that started them
+//! The crash reaper (A·R8): agent runs end when the Burrow that started them
 //! exits, however it exits.
 //!
 //! A quit and a termination signal settle live runs in-process
 //! ([`orphans::settle_at_quit`], [`orphans::settle_on_signal`]). A crash runs
 //! no code: release builds abort on panic, and nothing survives a SIGKILL.
-//! So at setup the GUI starts `hollow reaper <its pid> <run ledger path>`
+//! So at setup the GUI starts `burrow reaper <its pid> <run ledger path>`
 //! ([`spawn`]), a child that does nothing until its parent exits and then
 //! sweeps that parent's ledger entries ([`orphans::sweep_exited`]), the same
 //! identification and SIGTERM → grace → SIGKILL as the boot sweep, which
@@ -13,20 +13,20 @@
 //! Why this shape:
 //! - macOS has no `PR_SET_PDEATHSIG`, and agent CLIs move their tool shells
 //!   into new groups and sessions, so nothing can make every descendant die
-//!   with Hollow by inheritance. A watcher outside Hollow can end them all
+//!   with Burrow by inheritance. A watcher outside Burrow can end them all
 //!   through the ledger, which already identifies them.
 //! - It waits with kqueue `EVFILT_PROC`/`NOTE_EXIT` on the parent pid: no
-//!   wakeups while Hollow runs, and it fires the moment Hollow exits. The
+//!   wakeups while Burrow runs, and it fires the moment Burrow exits. The
 //!   exit itself is judged by `getppid()` changing (the kernel reparents the
 //!   reaper when its parent exits), which cannot be fooled by pid reuse; it
 //!   is re-checked every [`RECHECK`] in case kqueue fails. A supervisor pipe
-//!   would need its write end kept out of every agent CLI Hollow spawns, or
+//!   would need its write end kept out of every agent CLI Burrow spawns, or
 //!   the read end never sees EOF while those agents live.
 //! - The reaper leads its own process group (a Ctrl-C or `killpg` aimed at
-//!   Hollow's group does not take it down too), ignores SIGHUP and SIGINT,
+//!   Burrow's group does not take it down too), ignores SIGHUP and SIGINT,
 //!   carries no run tag (no sweep ever matches it), and once its parent is
 //!   gone it can live at most [`AFTER_EXIT_LIMIT_SECS`] (an `alarm`), so it
-//!   never holds up an install that waits for Hollow's processes to go.
+//!   never holds up an install that waits for Burrow's processes to go.
 //!
 //! Runs it stops get the queue's ordinary interrupted note at the next
 //! launch, not [`orphans::LEFTOVER_STOPPED_NOTE`]: by then nothing of them
@@ -74,7 +74,7 @@ pub(crate) fn spawn() {
 }
 
 /// Start `cmd` as a reaper: its own process group, no run tag, stdin and
-/// stdout closed (stderr is Hollow's, for its log lines). Never waited for
+/// stdout closed (stderr is Burrow's, for its log lines). Never waited for
 /// and never killed (a dropped std `Child` is neither): it exits on its own
 /// once its parent has. Returns its pid.
 #[cfg(unix)]
@@ -93,7 +93,7 @@ pub(crate) fn launch(_cmd: std::process::Command) -> Result<u32, String> {
     Err("no reaper on this platform".into())
 }
 
-/// `hollow reaper <parent pid> <ledger path>`: wait for `parent` to exit,
+/// `burrow reaper <parent pid> <ledger path>`: wait for `parent` to exit,
 /// then end the runs its ledger entries still name.
 #[cfg(unix)]
 pub fn run(parent: i32, ledger: PathBuf) {
@@ -128,7 +128,7 @@ pub fn run(parent: i32, ledger: PathBuf) {
     let pids: usize = sweep.ended.iter().map(|e| e.pids.len()).sum();
     if pids > 0 {
         log(&format!(
-            "Hollow pid {parent} exited with {} run(s) live; stopped {pids} process(es)",
+            "Burrow pid {parent} exited with {} run(s) live; stopped {pids} process(es)",
             sweep.ended.len()
         ));
     }

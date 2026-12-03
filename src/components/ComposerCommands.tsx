@@ -9,7 +9,7 @@ import '../styles/composer-commands.css';
  * click here, not only by typing "/": choosing one puts it in the message
  * box (nothing runs until you send), and Claude Code's own MCP-server and
  * plugin lists run at once, read-only. Those two are Claude Code's own
- * setup, not Hollow's connectors (Settings, Connectors). "All commands…"
+ * setup, not Burrow's connectors (Settings, Connectors). "All commands…"
  * opens the slash list with the agent's skills too.
  *
  * Since 2026-11-01 it is the composer's + menu, "Attach and commands": its

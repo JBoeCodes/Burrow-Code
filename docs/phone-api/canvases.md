@@ -2,13 +2,13 @@
 
 2026-11-07 (overnight lane I1). Part of the phone chat API ([PHONE_CHAT_API.md](../PHONE_CHAT_API.md)); the same
 file lives in both repositories, with the same fixtures in `docs/phone-api-fixtures/canvases/`. Transport, auth,
-errors and shapes are v1's unless this file says otherwise. Every route here needs the device token. An older Hollow
-answers each of them 404 `not_found` ("Hollow has no such route."): the app then keeps v1's "open it in Hollow on the
+errors and shapes are v1's unless this file says otherwise. Every route here needs the device token. An older Burrow
+answers each of them 404 `not_found` ("Burrow has no such route."): the app then keeps v1's "open it in Burrow on the
 Mac" row.
 
-What it adds: the iPhone app draws Hollow's canvases (`hollow-canvas` fences, [CANVAS.md](../CANVAS.md)) itself, in a
-`WKWebView` with Hollow's own canvas kit and host runtime, and answers an ask-canvas as the Mac's Send under it does.
-Canvases are read from Hollow's canvas store (`workspace_canvases`) and the conversation's own transcript; only the
+What it adds: the iPhone app draws Burrow's canvases (`burrow-canvas` fences, [CANVAS.md](../CANVAS.md)) itself, in a
+`WKWebView` with Burrow's own canvas kit and host runtime, and answers an ask-canvas as the Mac's Send under it does.
+Canvases are read from Burrow's canvas store (`workspace_canvases`) and the conversation's own transcript; only the
 answer route writes, and it writes nothing but the person's message.
 
 ## The document the app builds
@@ -27,10 +27,10 @@ The app draws every canvas as one HTML document:
   (a fixture holds the pair, so the two agree).
 - `kit.head` carries the Canvas mode's policy as a `<meta>` (scripts inline only, no network: `img-src` and
   `media-src` only `data:` and `blob:`, `font-src` only `data:`, `connect-src 'none'`), the theme tokens for light and dark,
-  Hollow's artifact styles, the kit's stylesheet, Hollow's host runtime (`src/components/sandbox-doc.js`) and the
+  Burrow's artifact styles, the kit's stylesheet, Burrow's host runtime (`src/components/sandbox-doc.js`) and the
   kit's script, byte for byte as the Mac serves its own frames. `askHead` is the ask kit's stylesheet and script.
 
-The app's web view (the client's half, not Hollow's): JavaScript on; a `WKContentRuleList` that blocks every load
+The app's web view (the client's half, not Burrow's): JavaScript on; a `WKContentRuleList` that blocks every load
 whose URL is not `data:` or `blob:`; no navigation away from the document (a link opens only after a confirm sheet
 naming the full address, and only `https:` and `mailto:`); no file access; no persistent website data. The Canvas
 mode's `<meta>` policy holds as well.
@@ -44,7 +44,7 @@ canvas bridge v1 ([CANVAS.md](../CANVAS.md#the-bridge-v1)) through the page's ow
   sends `theme` (`{"__hc": 1, "kind": "theme", "vars": kit.themes[scheme], "scheme": "light" | "dark"}`), then
   `init` (`canvasId`, `kit`, `locale`, `reducedMotion`, and `state` from the read route, else null), then `motion`
   (`reducedMotion`, `textureAllowed: !reducedMotion`, `textureLevel: "full"`). It sends `theme` again whenever
-  the phone's appearance changes, so a canvas that redraws on `hollow-theme` follows it.
+  the phone's appearance changes, so a canvas that redraws on `burrow-theme` follows it.
 - **Canvas to host:** a script the app adds at document start (in its own content world) forwards every
   `{"__hc": 1}` message whose `kind` is a child kind (`size`, `settled`, `error`, `navigate`, `open`, `blocked`,
   `state`, `draft`, `ask-invalid`) to the app. The app treats each as untrusted and checks it as
@@ -78,7 +78,7 @@ What every canvas document shares (fixture `canvases/canvas-kit.json`, its long 
   them does; every canvas route also gives it as `kitSha256`, so the app fetches the kit only when its cached copy's
   `sha256` differs.
 - `themes`: the `--app-*` tokens the Mac's frames see (`THEME_TOKENS` in `src/components/htmlSandbox.ts`), with
-  Hollow's stock light and dark values from `src/styles/tokens.css`. `head` holds the same values as CSS, light in
+  Burrow's stock light and dark values from `src/styles/tokens.css`. `head` holds the same values as CSS, light in
   `:root` and dark in `@media (prefers-color-scheme: dark)`.
 - About 130 KB. It holds no data: no chat, canvas or workspace.
 
@@ -106,7 +106,7 @@ Every canvas the chat's replies drew, in transcript order (fixture `canvases/ses
 }
 ```
 
-- One entry per closed `hollow-canvas` fence in an assistant turn that validates (`canvas_fence::validate`), in
+- One entry per closed `burrow-canvas` fence in an assistant turn that validates (`canvas_fence::validate`), in
   order; `turnId` is the turn's id as `GET /v1/sessions/{key}` gives it and `index` the fence's place among that
   turn's valid fences with the same canvas `id` (0 first; almost always 0). The app matches a reply's fence to its
   entry by `turnId`, the root's `id` and that place. At most the newest 200 entries.
@@ -119,7 +119,7 @@ Every canvas the chat's replies drew, in transcript order (fixture `canvases/ses
   characters), read from the chat's messages as the Mac's lock reads them (`canvas_answers::answered`); else null.
 - The app offers an ask-canvas's Send only when `ask`, `revision` equals `latestRevision`, and `answered` is null.
   An earlier revision is shown read-only ("A newer version of this canvas replaced it.").
-- 404 `not_found`: the chat isn't in Hollow or was archived.
+- 404 `not_found`: the chat isn't in Burrow or was archived.
 
 ### `GET /v1/sessions/{key}/canvases/{id}?revision=<n>`
 
@@ -168,7 +168,7 @@ does (fixture `canvases/answer-request.json`):
 - `answers` and `summary` are the kit's `draft` (the app's `collect` asked for them): `answers` a map of field
   names (`^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$`) to text, a number, a list of texts, a `{row: text}` map or null, at
   most 16 KiB as compact JSON; `summary` 1 to 500 characters, no control characters but newlines and tabs.
-- Hollow checks that `revision` is the canvas's current saved revision, that it is an ask-canvas, and that this
+- Burrow checks that `revision` is the canvas's current saved revision, that it is an ask-canvas, and that this
   chat hasn't answered it, then writes the message as the Mac's composer gets it (`canvasAnswerText` in
   `src/canvas/askAnswer.ts`; only the hidden block's key order differs, see below):
 
@@ -178,7 +178,7 @@ does (fixture `canvases/answer-request.json`):
   - Launch budget: 20 k$
   - When?: This Friday
 
-  ```hollow-canvas-answer
+  ```burrow-canvas-answer
   {"canvasId":"launch-order","revision":3,"answers":{"budget":20,"day":"This Friday","order":["Docs","Beta","Pricing page"]}}
   ```
   ````

@@ -1,11 +1,11 @@
 //! Companion apps, phase T0: the applier for signed device operations
-//! arriving through `.hollow-sync/` in the vault (the local / iCloud road).
+//! arriving through `.burrow-sync/` in the vault (the local / iCloud road).
 //! The contract is `docs/COMPANION_PROTOCOL.md`; the design is the vault
 //! workspace's `outputs/companion-apps-2026-10/design.md`.
 //!
-//! Hollow stays the only writer of vault Markdown. A paired device (the Mac
+//! Burrow stays the only writer of vault Markdown. A paired device (the Mac
 //! menu-bar app now; the web app and phones later) writes a write-once,
-//! signed op file into `.hollow-sync/inbox/<deviceId>/<opId>.json`; this
+//! signed op file into `.burrow-sync/inbox/<deviceId>/<opId>.json`; this
 //! module verifies the signature against the key stored OUTSIDE the vault
 //! (`<support>/Companion/devices.json`), applies the op once (the applied-op
 //! ledger `<support>/Companion/applied.db` dedups by opId) through
@@ -19,10 +19,10 @@
 //!
 //! **Trust.** An op is the person acting, so it may do what agents may not.
 //! The signature is the boundary: an agent can write a file under
-//! `.hollow-sync/` (Hollow's own write gates refuse it, see
+//! `.burrow-sync/` (Burrow's own write gates refuse it, see
 //! `run_guard::is_protected_path`, but a CLI's own tools can't be stopped),
 //! yet it can't sign as a paired device. Pairing needs a code shown only in
-//! Hollow's Settings and kept only in memory.
+//! Burrow's Settings and kept only in memory.
 
 use crate::task_broker::{self, CompanionRefusal};
 use crate::types::Task;
@@ -38,12 +38,12 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Mutex};
 
-/// The vault-root folder devices and Hollow exchange files through.
-pub(crate) const SYNC_DIR: &str = ".hollow-sync";
+/// The vault-root folder devices and Burrow exchange files through.
+pub(crate) const SYNC_DIR: &str = ".burrow-sync";
 /// Raised after a pass that changed something (Settings, Devices).
 pub(crate) const EVENT: &str = "companion-changed";
 pub(crate) const CONFLICT_KIND: &str = "companion_conflict";
-/// An op sent more than [`OLD_OP_DAYS`] days before Hollow saw it: held
+/// An op sent more than [`OLD_OP_DAYS`] days before Burrow saw it: held
 /// until the person applies or discards it (design §3.6).
 pub(crate) const OLD_OP_KIND: &str = "companion_old_op";
 /// Ops whose signed `at` is older than this many days ask first.
@@ -83,7 +83,7 @@ static DEVICES: Mutex<()> = Mutex::new(());
 
 // ── Store (outside the vault) ────────────────────────────────────────────
 
-/// Hollow's companion state outside the vault: paired keys and the
+/// Burrow's companion state outside the vault: paired keys and the
 /// applied-op ledger. Tests use a temp folder.
 #[derive(Clone, Debug)]
 pub(crate) struct Store {
@@ -105,13 +105,13 @@ struct Held {
 /// The road an envelope came by.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Road {
-    /// `.hollow-sync/inbox/` (receipts are files beside it).
+    /// `.burrow-sync/inbox/` (receipts are files beside it).
     Inbox,
     /// The `companion_bridge` long-poll (receipts go back to the daemon).
     Backend,
 }
 
-/// A paired device as Hollow trusts it.
+/// A paired device as Burrow trusts it.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Device {
@@ -134,7 +134,7 @@ pub(crate) const LEDGER_SCHEMA_VERSION: i64 = 0;
 /// the snackbar can show as they are. The raw error stays last, after ": ",
 /// so `plainError` turns "database is locked" and the like into a sentence.
 fn ledger_err(e: impl std::fmt::Display) -> String {
-    format!("Couldn't use Hollow's record of changes already applied from your devices: {e}")
+    format!("Couldn't use Burrow's record of changes already applied from your devices: {e}")
 }
 
 impl Store {
@@ -224,7 +224,7 @@ impl Store {
             )
             .map_err(ledger_err)?;
         }
-        crate::hollow_databases::stamp_schema_version(&conn, LEDGER_SCHEMA_VERSION)
+        crate::burrow_databases::stamp_schema_version(&conn, LEDGER_SCHEMA_VERSION)
             .map_err(ledger_err)?;
         Ok(conn)
     }
@@ -492,22 +492,30 @@ pub(crate) fn normalize_code(raw: &str) -> String {
 }
 
 fn proof_message(device_id: &str, public_key: &str) -> String {
-    format!("hollow-pair-v1\n{device_id}\n{public_key}")
+    format!("burrow-pair-v1\n{device_id}\n{public_key}")
 }
 
-/// `base64(HMAC-SHA256(code, "hollow-pair-v1\n" + deviceId + "\n" + publicKey))`.
+/// `base64(HMAC-SHA256(code, "burrow-pair-v1\n" + deviceId + "\n" + publicKey))`.
 pub(crate) fn pair_proof(code: &str, device_id: &str, public_key: &str) -> String {
     let key = ring::hmac::Key::new(ring::hmac::HMAC_SHA256, normalize_code(code).as_bytes());
     let tag = ring::hmac::sign(&key, proof_message(device_id, public_key).as_bytes());
     B64.encode(tag.as_ref())
 }
 
+/// Today's proof, or one a companion from before the rename made with the
+/// old prefix (`legacy_names::OLD_PAIR_PREFIX`). Burrow makes only today's.
 fn proof_matches(code: &str, device_id: &str, public_key: &str, proof: &str) -> bool {
     let Ok(tag) = B64.decode(proof.trim()) else {
         return false;
     };
     let key = ring::hmac::Key::new(ring::hmac::HMAC_SHA256, code.as_bytes());
-    ring::hmac::verify(&key, proof_message(device_id, public_key).as_bytes(), &tag).is_ok()
+    let old = format!(
+        "{}\n{device_id}\n{public_key}",
+        crate::legacy_names::OLD_PAIR_PREFIX
+    );
+    [proof_message(device_id, public_key), old]
+        .iter()
+        .any(|m| ring::hmac::verify(&key, m.as_bytes(), &tag).is_ok())
 }
 
 /// A 65-byte uncompressed P-256 point, base64.
@@ -570,7 +578,7 @@ fn decide_pairing_with(
             repair = true;
         } else {
             return Err(
-                "this device id is already paired with another key; revoke it in Hollow first"
+                "this device id is already paired with another key; revoke it in Burrow first"
                     .into(),
             );
         }
@@ -578,7 +586,7 @@ fn decide_pairing_with(
     {
         let mut guard = PAIRING.lock().unwrap_or_else(|e| e.into_inner());
         let Some(open) = guard.as_mut().filter(|c| c.expires > now) else {
-            return Err("No pairing code is open in Hollow. Open Settings → Devices → Pair a device, then try again.".into());
+            return Err("No pairing code is open in Burrow. Open Settings → Devices → Pair a device, then try again.".into());
         };
         if !proof_matches(
             &open.code,
@@ -589,9 +597,9 @@ fn decide_pairing_with(
             open.failures += 1;
             if open.failures >= CODE_MAX_FAILURES {
                 *guard = None;
-                return Err("The code doesn't match, and too many tries closed it. Open a new code in Hollow.".into());
+                return Err("The code doesn't match, and too many tries closed it. Open a new code in Burrow.".into());
             }
-            return Err("The code doesn't match the one Hollow shows.".into());
+            return Err("The code doesn't match the one Burrow shows.".into());
         }
         *guard = None;
     }
@@ -631,7 +639,7 @@ fn write_device_status(
     )
 }
 
-/// Every pairing request in `.hollow-sync/pair/`, decided and removed.
+/// Every pairing request in `.burrow-sync/pair/`, decided and removed.
 fn process_pairing(vault: &Path, store: &Store, now: DateTime<Utc>) -> usize {
     let Ok(dir) = safe_dir(vault, &["pair"], false) else {
         return 0;
@@ -713,7 +721,7 @@ pub(crate) fn revoke_bound<'a>(
 }
 
 /// Decide a pairing request that came through the backend (the same
-/// request a device would write to `.hollow-sync/pair/`). Ok(name) when
+/// request a device would write to `.burrow-sync/pair/`). Ok(name) when
 /// paired; Err is the reason the device is told.
 pub(crate) fn decide_remote_pairing(
     store: &Store,
@@ -1021,7 +1029,7 @@ pub(crate) enum Delivery {
 }
 
 /// Verify and apply one envelope's exact text, once per `(deviceId, opId)`
-/// across both roads: the `.hollow-sync/inbox/` files and the backend
+/// across both roads: the `.burrow-sync/inbox/` files and the backend
 /// (`companion_bridge`). The caller holds [`pass_lock`]. Err only when the
 /// ledger (or an old op's card) couldn't be read or written.
 pub(crate) fn deliver(
@@ -1166,7 +1174,7 @@ fn open_envelope_text(
     }
     let device = store
         .device(device_id)
-        .ok_or("This device isn't paired with Hollow (or was revoked).")?;
+        .ok_or("This device isn't paired with Burrow (or was revoked).")?;
     if !verify(&device.public_key, &env.payload, &env.sig) {
         return Err("The op's signature doesn't verify; nothing was applied.".into());
     }
@@ -1209,7 +1217,7 @@ fn required_str<'a>(payload: &'a Map<String, Value>, key: &str) -> Result<&'a st
 }
 
 /// The op kinds [`apply_payload`] applies. The bridge declares exactly these
-/// to the backend (`X-Hollow-Kinds`), which hands this Hollow no other kind:
+/// to the backend (`X-Burrow-Kinds`), which hands this Burrow no other kind:
 /// an unknown kind would be refused here and its op id burned in the ledger.
 pub(crate) const APPLIED_KINDS: [&str; 8] = [
     "task.create",
@@ -1704,22 +1712,22 @@ pub(crate) fn accept_conflict(
         || !OP_ID.is_match(op_id)
     {
         return Err(
-            "This card doesn't name a companion change Hollow recorded; reject it instead.".into(),
+            "This card doesn't name a companion change Burrow recorded; reject it instead.".into(),
         );
     }
     let receipt = store
         .seen(device_id, op_id)?
-        .ok_or("Hollow has no record of this device change; reject the card instead.")?;
+        .ok_or("Burrow has no record of this device change; reject the card instead.")?;
     let conflict = receipt
         .conflicts
         .iter()
         .find(|c| c.field == field)
         .cloned()
-        .ok_or("Hollow's record of this change has no conflict on that field; reject the card instead.")?;
+        .ok_or("Burrow's record of this change has no conflict on that field; reject the card instead.")?;
     // A repeating task's refused finish carries a reason and never got a
     // card; accepting one would roll the task forward a second time.
     if receipt.reason.is_some() {
-        return Err("Hollow didn't make a card for this change; reject it instead.".into());
+        return Err("Burrow didn't make a card for this change; reject it instead.".into());
     }
     let reference = receipt.reference.clone().unwrap_or_default();
     let device = store
@@ -1767,7 +1775,7 @@ pub(crate) fn accept_conflict(
 
 /// What the device hears when the person discards an old op.
 const DISCARDED: &str =
-    "You chose not to apply this change: it was sent more than 14 days before Hollow saw it.";
+    "You chose not to apply this change: it was sent more than 14 days before Burrow saw it.";
 const VAULT_BUSY: &str = "A run is using the vault, so nothing was applied. Try again shortly.";
 /// Apply it on a card whose ids or op details no longer match the held op
 /// (card text lives in the vault, where an agent can edit it).
@@ -1864,7 +1872,7 @@ fn enqueue_old_op(
     let what = op_summary(vault, p);
     let date = sent.with_timezone(&Local).format("%b %-d");
     let mut body = format!(
-        "{} sent this on {date}, {days} days ago, and Hollow is only seeing it now. \
+        "{} sent this on {date}, {days} days ago, and Burrow is only seeing it now. \
          A change this old waits for you: Apply it makes it now; Discard it drops it.",
         device.name
     );
@@ -1903,7 +1911,7 @@ fn old_op_ids(item: &crate::review_queue::ReviewItem) -> Result<(String, String)
     let text = |key: &str| p.get(key).and_then(Value::as_str).unwrap_or_default();
     let (device_id, op_id) = (text("deviceId"), text("opId"));
     if item.kind != OLD_OP_KIND || !DEVICE_ID.is_match(device_id) || !OP_ID.is_match(op_id) {
-        return Err("This card doesn't name a change Hollow kept; discard it instead.".into());
+        return Err("This card doesn't name a change Burrow kept; discard it instead.".into());
     }
     // The review queue stores fingerprints lowercased (`review_queue::enqueue`).
     if item.fingerprint != old_op_fingerprint(device_id, op_id).to_lowercase() {
@@ -1981,9 +1989,9 @@ fn apply_held(
         }
         return Ok(receipt);
     }
-    let held = held.ok_or("Hollow no longer has this change; discard the card.")?;
+    let held = held.ok_or("Burrow no longer has this change; discard the card.")?;
     let (device, payload) = open_envelope_text(store, device_id, op_id, &held.envelope)
-        .map_err(|reason| format!("Hollow can't apply this change: {reason}"))?;
+        .map_err(|reason| format!("Burrow can't apply this change: {reason}"))?;
     match apply_payload(vault, store, &device, op_id, &payload, now) {
         Outcome::Waiting | Outcome::Held { .. } => Err(VAULT_BUSY.into()),
         Outcome::Done { receipt, .. } => {
@@ -1996,7 +2004,7 @@ fn apply_held(
 
 fn refused_message(receipt: &Receipt) -> String {
     let reason = receipt.reason.as_deref().unwrap_or("no reason given.");
-    format!("Hollow couldn't apply this change: {reason}")
+    format!("Burrow couldn't apply this change: {reason}")
 }
 
 /// Answer a decided held op on each road it came by. An inbox copy gets
@@ -2084,8 +2092,8 @@ fn forget_old_ops(vault: &Path, store: &Store, device_id: &str) {
 
 // ── Files ────────────────────────────────────────────────────────────────
 
-/// `vault/.hollow-sync/<parts…>` when every component is a real folder (no
-/// symlink anywhere: a link could aim Hollow's deletes and writes outside
+/// `vault/.burrow-sync/<parts…>` when every component is a real folder (no
+/// symlink anywhere: a link could aim Burrow's deletes and writes outside
 /// the vault). With `create`, missing components are made one at a time.
 fn safe_dir(vault: &Path, parts: &[&str], create: bool) -> Result<PathBuf, String> {
     let mut dir = vault.to_path_buf();
@@ -2202,7 +2210,7 @@ pub(crate) fn waiting_ops(vault: &Path) -> usize {
         .sum()
 }
 
-// ── Running inside Hollow ────────────────────────────────────────────────
+// ── Running inside Burrow ────────────────────────────────────────────────
 
 /// Ask the background loop for a pass now (a new pairing code, say).
 pub(crate) fn kick() {
@@ -2211,8 +2219,8 @@ pub(crate) fn kick() {
     }
 }
 
-/// Start the applier: a pass at launch (ops sent while Hollow was quit),
-/// then on every change under `.hollow-sync/` and every [`SCAN_SECS`]
+/// Start the applier: a pass at launch (ops sent while Burrow was quit),
+/// then on every change under `.burrow-sync/` and every [`SCAN_SECS`]
 /// (iCloud doesn't always raise file events promptly).
 pub(crate) fn start(app: impl Into<crate::core_host::Core>, vault: PathBuf) {
     let app = app.into();
@@ -2254,7 +2262,7 @@ pub(crate) fn start(app: impl Into<crate::core_host::Core>, vault: PathBuf) {
 
 fn watch(dir: &Path, tx: mpsc::Sender<()>) -> Option<notify::RecommendedWatcher> {
     use notify::Watcher;
-    // Only device writes wake a pass; Hollow's own receipts and device
+    // Only device writes wake a pass; Burrow's own receipts and device
     // answers would otherwise wake it again.
     let mut watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
         let from_device = event.is_ok_and(|e| {
@@ -2290,7 +2298,7 @@ fn status(vault: &Path, store: &Store) -> CompanionStatus {
 }
 
 fn app_store() -> Result<Store, String> {
-    Store::for_app().ok_or_else(|| "Hollow's support folder is unavailable.".into())
+    Store::for_app().ok_or_else(|| "Burrow's support folder is unavailable.".into())
 }
 
 /// Settings' reading, the open code included (the window only; an agent
@@ -2306,7 +2314,7 @@ pub fn companion_status(
     status_now(&state.config.vault_path)
 }
 
-/// Open a pairing code: creates `.hollow-sync/pair/` so a device can answer.
+/// Open a pairing code: creates `.burrow-sync/pair/` so a device can answer.
 /// The person's click returns the code to Settings; the COO's action
 /// ([`agent_pairing_start`]) never sees it.
 pub(crate) fn pairing_start(vault: &Path) -> Result<PairingCode, String> {
@@ -2381,7 +2389,7 @@ pub(crate) async fn agent_revoke_device(
 //
 // A pairing code lets a device act as the person, so what an agent gets
 // back never holds one: whether a code is open and until when, and the
-// paired devices. The code itself shows only in Hollow's Settings.
+// paired devices. The code itself shows only in Burrow's Settings.
 
 /// Companion devices as the COO sees them: never the open code.
 #[derive(Debug, Clone, Serialize)]
@@ -2414,7 +2422,7 @@ pub struct AgentPairingStarted {
 }
 
 /// The COO opens a pairing code (after the person's card): the code shows
-/// in Hollow's Settings, which is told to read it again, and only there.
+/// in Burrow's Settings, which is told to read it again, and only there.
 pub(crate) fn agent_pairing_start(
     vault: &Path,
     app: Option<&tauri::AppHandle>,
@@ -2427,7 +2435,7 @@ pub(crate) fn agent_pairing_start(
     Ok(AgentPairingStarted {
         started: true,
         expires_at: code.expires_at,
-        note: "A pairing code is open for 10 minutes. The person reads it in Hollow's Settings (Devices, Companion devices) and types it on the device; agents never see it.".into(),
+        note: "A pairing code is open for 10 minutes. The person reads it in Burrow's Settings (Devices, Companion devices) and types it on the device; agents never see it.".into(),
     })
 }
 
@@ -2597,7 +2605,7 @@ impl TempDir {
             .map(|d| d.as_nanos())
             .unwrap_or_default();
         let dir =
-            std::env::temp_dir().join(format!("hollow-companion-{}-{nanos}", std::process::id()));
+            std::env::temp_dir().join(format!("burrow-companion-{}-{nanos}", std::process::id()));
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         Ok(Self(dir))
     }
@@ -2609,7 +2617,7 @@ impl Drop for TempDir {
     }
 }
 
-/// `hollow companion-fixtures <dir>`: golden fixtures produced by the real
+/// `burrow companion-fixtures <dir>`: golden fixtures produced by the real
 /// parser, quick-add parser, pairing proof, signature check and applier (in
 /// a temporary vault), for the companion repo's Swift / TypeScript tests.
 pub fn export_fixtures(out: &Path, commit: &str) -> Result<PathBuf, String> {
@@ -2757,7 +2765,7 @@ pub fn export_fixtures(out: &Path, commit: &str) -> Result<PathBuf, String> {
     )?;
 
     let fixtures = json!({
-        "v": 1, "hollowCommit": commit, "today": FIXTURE_TODAY,
+        "v": 1, "burrowCommit": commit, "today": FIXTURE_TODAY,
         "tasks": tasks, "quickAdd": quick_add, "pairing": pairing, "signatures": signatures, "ops": ops,
     });
     fs::create_dir_all(out).map_err(|e| e.to_string())?;
@@ -2797,7 +2805,7 @@ pub(crate) fn pairing_test_lock() -> std::sync::MutexGuard<'static, ()> {
     LOCK.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// `hollow companion-apply <vault> <store> [--pair-code CODE]` (debug builds
+/// `burrow companion-apply <vault> <store> [--pair-code CODE]` (debug builds
 /// only): one applier pass over a TEMPORARY vault, for end-to-end tests of
 /// the companion apps. Refuses any vault outside the temp folder.
 #[cfg(debug_assertions)]
@@ -3084,7 +3092,7 @@ mod tests {
         put(&v, "tasks/call.md", LOCAL);
         let before = fs::read_to_string(v.join("tasks/call.md")).unwrap();
         let payload = json!({ "kind": "task.set_status", "ref": "vault:tasks/call.md", "baseHash": hash(&v, "tasks/call.md"), "from": "Not started", "to": "Done" });
-        // Signed by a key Hollow never paired (what an agent could produce).
+        // Signed by a key Burrow never paired (what an agent could produce).
         let (agent_key, _) = test_key();
         let mut env = test_envelope(
             &agent_key,
@@ -3207,11 +3215,11 @@ mod tests {
         let write = |code: &str| {
             let req = json!({ "v": 1, "deviceId": "mac-aabbccdd", "name": "Menu bar", "platform": "macos",
                 "publicKey": public, "at": "2026-10-12T21:00:00Z", "proof": pair_proof(code, "mac-aabbccdd", &public) });
-            put(&v, ".hollow-sync/pair/mac-aabbccdd.json", &req.to_string());
+            put(&v, ".burrow-sync/pair/mac-aabbccdd.json", &req.to_string());
         };
         let status = || -> Value {
             serde_json::from_str(
-                &fs::read_to_string(v.join(".hollow-sync/devices/mac-aabbccdd.json")).unwrap(),
+                &fs::read_to_string(v.join(".burrow-sync/devices/mac-aabbccdd.json")).unwrap(),
             )
             .unwrap()
         };
@@ -3229,10 +3237,28 @@ mod tests {
         assert_eq!(status()["status"], "paired", "{}", status());
         assert_eq!(store.devices()[0].public_key, public);
         assert!(open_code(Utc::now()).is_none(), "a code pairs one device");
-        assert!(!v.join(".hollow-sync/pair/mac-aabbccdd.json").exists());
+        assert!(!v.join(".burrow-sync/pair/mac-aabbccdd.json").exists());
         revoke(&v, &store, "mac-aabbccdd").unwrap();
         assert!(store.devices().is_empty());
         assert_eq!(status()["status"], "revoked");
+    }
+
+    /// A companion from before the 2026-12-02 rename proves with the old
+    /// prefix: accepted. Burrow's own proof uses only today's.
+    #[test]
+    fn a_pairing_proof_under_the_old_prefix_matches() {
+        let key = ring::hmac::Key::new(ring::hmac::HMAC_SHA256, b"ABCD2345");
+        let old = format!("{}\nmac-1\npk", crate::legacy_names::OLD_PAIR_PREFIX);
+        let tag = B64.encode(ring::hmac::sign(&key, old.as_bytes()).as_ref());
+        assert!(proof_matches("ABCD2345", "mac-1", "pk", &tag));
+        assert!(proof_matches(
+            "ABCD2345",
+            "mac-1",
+            "pk",
+            &pair_proof("ABCD2345", "mac-1", "pk")
+        ));
+        assert!(!proof_matches("ABCD2345", "mac-2", "pk", &tag));
+        assert!(proof_message("mac-1", "pk").starts_with("burrow-pair-v1\n"));
     }
 
     #[test]
@@ -3262,8 +3288,8 @@ mod tests {
     #[test]
     fn a_symlinked_sync_folder_is_never_followed() {
         let (d, v, store, key, _) = setup();
-        // An agent points `.hollow-sync/pair` and `inbox` at folders outside
-        // the vault (Hollow's own support folder, say).
+        // An agent points `.burrow-sync/pair` and `inbox` at folders outside
+        // the vault (Burrow's own support folder, say).
         let outside = d.path().join("outside");
         fs::create_dir_all(outside.join("mac-11223344")).unwrap();
         fs::write(outside.join("budgets.json"), "{}").unwrap();
@@ -3295,7 +3321,7 @@ mod tests {
         put(&v, "tasks/call.md", LOCAL);
         let before = fs::read_to_string(v.join("tasks/call.md")).unwrap();
         // A run writes its own card into the queue: a field devices can't
-        // send, and an op Hollow never recorded.
+        // send, and an op Burrow never recorded.
         for (field, op_id) in [("recurrence", op(1)), ("due", op(2))] {
             let card = crate::review_queue::enqueue(
                 &v,
@@ -3369,7 +3395,7 @@ mod tests {
         // An agent drops junk under the device's opId before the real op.
         put(
             &v,
-            &format!(".hollow-sync/inbox/{DEVICE}/{}.json", op(1)),
+            &format!(".burrow-sync/inbox/{DEVICE}/{}.json", op(1)),
             "{not json",
         );
         process(&v, &store, Local::now());
@@ -3388,11 +3414,11 @@ mod tests {
     }
 
     #[test]
-    fn the_sync_folder_is_protected_from_hollows_own_agent_writes() {
+    fn the_sync_folder_is_protected_from_burrows_own_agent_writes() {
         assert!(crate::run_guard::is_protected_path(
-            ".hollow-sync/inbox/mac-1234/01JA9M3Q8Z5X7Y2W4V6T8S0001.json"
+            ".burrow-sync/inbox/mac-1234/01JA9M3Q8Z5X7Y2W4V6T8S0001.json"
         ));
-        assert!(crate::run_guard::is_protected_path(".hollow-sync"));
+        assert!(crate::run_guard::is_protected_path(".burrow-sync"));
         assert!(!crate::run_guard::is_protected_path("tasks/call.md"));
     }
 
@@ -3638,7 +3664,7 @@ mod tests {
         assert_eq!(times_said(&v, "Old news"), 0);
         assert_eq!(times_said(&v, "Other news"), 0);
         assert_eq!(old_card(&v, &op(1)).status, "pending");
-        // The card as Hollow raised it still applies.
+        // The card as Burrow raised it still applies.
         accept_old_op(&v, &store, &card, now).unwrap();
         assert_eq!(times_said(&v, "Old news"), 1);
         assert_eq!(times_said(&v, "Other news"), 0);
@@ -3730,7 +3756,7 @@ mod tests {
         let summary = op_summary(v, &line);
         assert_eq!(summary, "A line for the plan of “Launch plan”");
         assert_eq!(op_text(&line).as_deref(), Some("Book the venue"));
-        // A workspace Hollow can't read is named by its id.
+        // A workspace Burrow can't read is named by its id.
         let mut brief = line.clone();
         brief.insert("file".into(), json!("brief"));
         brief.insert("workspace".into(), json!("gone-2"));
@@ -3821,7 +3847,7 @@ mod tests {
         };
         assert!(
             err.starts_with(
-                "Couldn't use Hollow's record of changes already applied from your devices: "
+                "Couldn't use Burrow's record of changes already applied from your devices: "
             ),
             "{err}"
         );

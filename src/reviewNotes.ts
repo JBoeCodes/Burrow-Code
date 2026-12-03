@@ -8,7 +8,7 @@
  *  after the agent edits the file `reanchor` can find it again. Text is plain
  *  text everywhere: it is shown as text nodes and sent as words, never HTML. */
 
-export const REVIEW_NOTES_KEY = 'hollow.reviewNotes.v1';
+export const REVIEW_NOTES_KEY = 'burrow.reviewNotes.v1';
 /** Notes kept per file (the oldest are dropped past this) and files kept. */
 export const MAX_NOTES_PER_FILE = 200;
 export const MAX_NOTE_FILES = 40;

@@ -5,12 +5,12 @@ import { BINDINGS, type Binding, type LiveValues } from './liveModel';
 export function liveDeclarations(html: string): { keys: Binding[]; project: string; invalid: boolean } {
   const template = document.createElement('template'); template.innerHTML = html;
   const keys = new Set<Binding>(); let invalid = false;
-  for (const el of template.content.querySelectorAll('[data-hollow-bind]')) {
-    const key = el.getAttribute('data-hollow-bind') ?? '';
+  for (const el of template.content.querySelectorAll('[data-burrow-bind]')) {
+    const key = el.getAttribute('data-burrow-bind') ?? '';
     if (!(BINDINGS as readonly string[]).includes(key) || !['HC-STAT', 'HC-PROGRESS', 'HC-GAUGE', 'SPAN'].includes(el.tagName)) invalid = true;
     else keys.add(key as Binding);
   }
-  const project = template.content.querySelector('hc-canvas')?.getAttribute('data-hollow-project') ?? '';
+  const project = template.content.querySelector('hc-canvas')?.getAttribute('data-burrow-project') ?? '';
   if (project.length > 1024 || /[\x00-\x1f]/.test(project)) invalid = true;
   return { keys: [...keys], project, invalid };
 }

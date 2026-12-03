@@ -12,9 +12,9 @@
 //!   an outbox entry from an older one is held, never sent to the new
 //!   destination (`tracker_sync::hold_stale`).
 //! - No network, ever: the tracker side is never archived, deleted or
-//!   edited. A switch to Hollow keeps every mirror file and adds a "Was
+//!   edited. A switch to Burrow keeps every mirror file and adds a "Was
 //!   tracked in Linear" line to each tracked workspace's PROJECT.md; the
-//!   ledger then says `storedInHollow` and the tracker pass reads and sends
+//!   ledger then says `storedInBurrow` and the tracker pass reads and sends
 //!   nothing until a switch back.
 //! - An interrupted apply resumes: its record says `applying`, and the next
 //!   apply of the same switch finishes the remaining steps (files already
@@ -22,7 +22,7 @@
 //!
 //! Per workspace, this build switches a workspace that mirrors no tracker
 //! project (a personal one) either way. Moving one tracked project to
-//! Hollow while the rest stay tracked needs the pass to skip that project,
+//! Burrow while the rest stay tracked needs the pass to skip that project,
 //! which is a follow-up; it is refused with a message.
 //!
 //! Records live in `<migrations>/<id>/` (the app's own folder beside
@@ -100,7 +100,7 @@ pub struct Plan {
     pub config_change: Option<String>,
     pub generation_from: u32,
     pub generation_to: u32,
-    pub stored_in_hollow_after: bool,
+    pub stored_in_burrow_after: bool,
     pub queued_edits: u32,
     pub held_edits: u32,
     pub conflicts: u32,
@@ -139,7 +139,7 @@ pub struct Record {
     pub generation_to: u32,
     pub stored_before: bool,
     pub stored_after: bool,
-    /// The switch changes the ledger (one exists, or a switch to Hollow
+    /// The switch changes the ledger (one exists, or a switch to Burrow
     /// creates one so the pass stays off).
     pub ledger_step: bool,
     pub ledger_existed: bool,
@@ -166,7 +166,7 @@ const RECORD: &str = "record.json";
 const LEDGER_BEFORE: &str = "ledger.before.json";
 const CONFIG_BEFORE: &str = "config.before.json";
 
-/// The marker line a switch to Hollow adds to a tracked PROJECT.md.
+/// The marker line a switch to Burrow adds to a tracked PROJECT.md.
 fn marker_line(provider_name: &str, key: Option<&str>, url: Option<&str>) -> String {
     let key = key.unwrap_or("its project");
     match url {
@@ -270,7 +270,7 @@ fn plan_inner(env: &Env, target: &Target) -> Result<Planned, String> {
     let mut refused: Option<String> = None;
     let from;
     let mut config = None;
-    let mut stored_after = facts.stored_in_hollow;
+    let mut stored_after = facts.stored_in_burrow;
     match &target.workspace {
         None => {
             from = ctx.sources.tasks;
@@ -296,7 +296,7 @@ fn plan_inner(env: &Env, target: &Target) -> Result<Planned, String> {
                                 )
                                 .map_err(|e| format!("{rel}: {e}"))?;
                                 overlay.set(&rel, next.into_bytes())?;
-                                why.insert(rel, "Its tasks_source: tracker would have no tracker pass while tasks are stored in Hollow; removed.".into());
+                                why.insert(rel, "Its tasks_source: tracker would have no tracker pass while tasks are stored in Burrow; removed.".into());
                             }
                         }
                         if ov.tracker_project.is_some() && ov.was_tracked.is_none() {
@@ -352,7 +352,7 @@ fn plan_inner(env: &Env, target: &Target) -> Result<Planned, String> {
             match target.to {
                 OwnerKind::Vault if from == OwnerKind::Tracker => {
                     if ov.tracker_project.is_some() {
-                        refused = Some(format!("{title} mirrors a {provider_name} project. Moving one tracked project to Hollow while the rest stay tracked isn't built yet: switch every workspace in Settings, Sources, or keep it tracked. Nothing was changed."));
+                        refused = Some(format!("{title} mirrors a {provider_name} project. Moving one tracked project to Burrow while the rest stay tracked isn't built yet: switch every workspace in Settings, Sources, or keep it tracked. Nothing was changed."));
                     } else {
                         let rel = ov.file.clone();
                         let text = overlay.text(&rel).ok_or_else(|| {
@@ -369,13 +369,13 @@ fn plan_inner(env: &Env, target: &Target) -> Result<Planned, String> {
                         overlay.set(&rel, next.into_bytes())?;
                         why.insert(
                             rel,
-                            "tasks_source: vault (this workspace's tasks stay in Hollow).".into(),
+                            "tasks_source: vault (this workspace's tasks stay in Burrow).".into(),
                         );
                     }
                 }
                 OwnerKind::Tracker if from == OwnerKind::Vault => {
-                    if ctx.sources.tasks != OwnerKind::Tracker || facts.stored_in_hollow {
-                        refused = Some(format!("Tasks are stored in Hollow in Settings, Sources, so the tracker pass is off; one workspace can't be tracked on its own yet. Switch every workspace to {provider_name} first. Nothing was changed."));
+                    if ctx.sources.tasks != OwnerKind::Tracker || facts.stored_in_burrow {
+                        refused = Some(format!("Tasks are stored in Burrow in Settings, Sources, so the tracker pass is off; one workspace can't be tracked on its own yet. Switch every workspace to {provider_name} first. Nothing was changed."));
                     } else if ctx.tracker.missing(KeyState::Saved).is_some() {
                         refused = Some("Choose a task tracker and its team in Settings, Sources first. Nothing was changed.".into());
                     } else {
@@ -417,7 +417,7 @@ fn plan_inner(env: &Env, target: &Target) -> Result<Planned, String> {
     // A ledger whose stored flag disagrees with Settings is fixed by the
     // same switch (a config edited by hand).
     let ledger_mismatch =
-        target.workspace.is_none() && ledger_existed && facts.stored_in_hollow != stored_after;
+        target.workspace.is_none() && ledger_existed && facts.stored_in_burrow != stored_after;
     let nothing_to_do =
         files.is_empty() && config.is_none() && from == target.to && !ledger_mismatch;
     let ledger_step =
@@ -437,15 +437,15 @@ fn plan_inner(env: &Env, target: &Target) -> Result<Planned, String> {
             ),
         };
         next.generation = generation_to;
-        next.stored_in_hollow = stored_after;
+        next.stored_in_burrow = stored_after;
         Some(next)
     } else {
         None
     };
-    if stored_after && !facts.stored_in_hollow {
+    if stored_after && !facts.stored_in_burrow {
         notes.push(format!("The {provider_name} pass stops: nothing is read from or sent to {provider_name} until tasks are switched back. Mirror files stay as they are."));
     }
-    if ledger_existed && !stored_after && facts.stored_in_hollow {
+    if ledger_existed && !stored_after && facts.stored_in_burrow {
         notes.push(format!("The {provider_name} pass starts again after the switch; its first pass changes no mirror bytes."));
     }
     notes.push(format!(
@@ -466,10 +466,10 @@ fn plan_inner(env: &Env, target: &Target) -> Result<Planned, String> {
         }),
         generation_from,
         generation_to,
-        stored_in_hollow_after: if ledger_step {
+        stored_in_burrow_after: if ledger_step {
             stored_after
         } else {
-            facts.stored_in_hollow
+            facts.stored_in_burrow
         },
         queued_edits: facts.queued,
         held_edits: facts.held,
@@ -647,8 +647,8 @@ pub(crate) async fn apply_with(
                 vault,
                 generation_from: planned.plan.generation_from,
                 generation_to: planned.plan.generation_to,
-                stored_before: super::read_ledger(&env.vault).is_some_and(|l| l.stored_in_hollow),
-                stored_after: planned.plan.stored_in_hollow_after,
+                stored_before: super::read_ledger(&env.vault).is_some_and(|l| l.stored_in_burrow),
+                stored_after: planned.plan.stored_in_burrow_after,
                 ledger_step: planned.ledger.is_some(),
                 ledger_existed: planned.ledger_existed,
                 ledger_before_sha: None,
@@ -715,7 +715,7 @@ pub(crate) async fn apply_with(
                     .ok_or("The tracker's history went missing during the switch.")?,
             };
             next.generation = record.generation_to;
-            next.stored_in_hollow = record.stored_after;
+            next.stored_in_burrow = record.stored_after;
             tracker_sync::save(&env.vault, &next)?;
             record.ledger_after_sha = sha_of(&path);
             save_record(&dir, &record)?;
@@ -854,7 +854,7 @@ pub async fn rollback(env: &Env, id: &str) -> Result<Record, String> {
             } else if let Some(mut ledger) = super::read_ledger(&env.vault) {
                 // A pass ran since: keep its work, put back the owner.
                 ledger.generation = record.generation_from;
-                ledger.stored_in_hollow = record.stored_before;
+                ledger.stored_in_burrow = record.stored_before;
                 tracker_sync::save(&env.vault, &ledger)?;
                 notes.push("The tracker's history changed after the switch; its generation and stored flag were put back.".to_string());
             }

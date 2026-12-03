@@ -2,7 +2,7 @@
 //! `docs/SCHEDULER.md#the-weekly-update`).
 //!
 //! **Gather** ([`gather`], pure core [`gather_from`]): one week's facts from
-//! records Hollow already keeps, never from a model: each workspace's
+//! records Burrow already keeps, never from a model: each workspace's
 //! Activity (`workspace_activity`: conversations, runs and their cost,
 //! results and their reviews, installs) and the tasks. Every line carries its
 //! evidence (a vault path or a record id); a line with none, or whose date
@@ -43,7 +43,7 @@ const EVENTS_PER_WORKSPACE: usize = 2_000;
 /// The template written when the person has none. `{{…}}` are filled in.
 pub(crate) const DEFAULT_TEMPLATE: &str = "# {{title}}
 
-Week {{week}} ({{range}}). Drafted by Hollow from its own records on {{drafted}}. Every line links its evidence;
+Week {{week}} ({{range}}). Drafted by Burrow from its own records on {{drafted}}. Every line links its evidence;
 a line marked *not verified* has none. Review it before sharing.
 
 ## Shipped
@@ -340,7 +340,7 @@ pub(crate) fn gather_from(
         }
     }
 
-    let n = |text: String| DigestLine::with(text, "Hollow's records for the week", None);
+    let n = |text: String| DigestLine::with(text, "Burrow's records for the week", None);
     f.numbers.push(n(format!(
         "{conversations} conversation{} active, {runs} run{} ({failed} failed)",
         if conversations == 1 { "" } else { "s" },
@@ -652,7 +652,7 @@ pub(crate) fn this_week(now: DateTime<Utc>) -> String {
 }
 
 /// Draft the weekly update for `week` (ISO, `2026-W41`; default this week)
-/// into `workspaces/main/outputs/weekly/<Friday>.md`, from Hollow's records.
+/// into `workspaces/main/outputs/weekly/<Friday>.md`, from Burrow's records.
 /// An existing draft is left as it is.
 #[tauri::command]
 pub async fn digest_weekly(
@@ -675,7 +675,7 @@ pub async fn digest_weekly(
 /// The prose turn's message.
 pub(crate) fn prose_message(week: &str, path: &str) -> String {
     format!(
-        "{} your weekly update for {week} is drafted at `{path}` from Hollow's records. Rewrite its prose in place so it reads well for the people who get it: use only the facts already in it, keep every evidence link and every *not verified* label, add nothing new, and keep the section headings. Then reply in one or two lines: \"Your weekly update is ready\" with the path. Don't publish or send it anywhere: the person reviews it first. This is a check-in, not a new request: don't start new work.",
+        "{} your weekly update for {week} is drafted at `{path}` from Burrow's records. Rewrite its prose in place so it reads well for the people who get it: use only the facts already in it, keep every evidence link and every *not verified* label, add nothing new, and keep the section headings. Then reply in one or two lines: \"Your weekly update is ready\" with the path. Don't publish or send it anywhere: the person reviews it first. This is a check-in, not a new request: don't start new work.",
         crate::main_agent::WAKE_PREFIX
     )
 }
@@ -775,7 +775,7 @@ pub(crate) async fn run_weekly_job(
                 &vault,
                 crate::notifications::NotificationInput {
                     title: "Your week in review is ready".into(),
-                    body: format!("{week}: what shipped, what slipped and next week. Press g then e in Hollow."),
+                    body: format!("{week}: what shipped, what slipped and next week. Press g then e in Burrow."),
                     kind: "info".into(),
                     source: Some("weekly-review".into()),
                     action_label: Some("Open".into()),
@@ -790,7 +790,7 @@ pub(crate) async fn run_weekly_job(
     if !prose_due(&crate::schedule_windows::load_jobs(), &week) {
         return Ok(());
     }
-    match crate::main_agent::queue_hollow_turn(
+    match crate::main_agent::queue_burrow_turn(
         &app,
         &config,
         prose_message(&week, &drafted.path),
@@ -1139,7 +1139,7 @@ mod tests {
     #[test]
     fn the_week_reads_the_ledgers_department_and_cost_columns() {
         let dir = tempfile::Builder::new()
-            .prefix("hollow-digest-")
+            .prefix("burrow-digest-")
             .tempdir()
             .unwrap();
         let v = dir.path();
@@ -1258,7 +1258,7 @@ mod tests {
     }
 
     #[test]
-    fn the_prose_turn_is_hollows_and_sends_nothing() {
+    fn the_prose_turn_is_burrows_and_sends_nothing() {
         let m = prose_message("2026-W41", "workspaces/main/outputs/weekly/2026-10-09.md");
         assert!(m.starts_with(crate::main_agent::WAKE_PREFIX));
         assert!(m.contains("use only the facts already in it"));

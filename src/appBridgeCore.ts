@@ -160,7 +160,7 @@ export interface PendingUiSettings {
   versions?: Record<string, number> | null;
 }
 
-/** Apply what the COO queued while Hollow's window was closed (Rust
+/** Apply what the COO queued while Burrow's window was closed (Rust
  *  `take_pending_ui_settings`), each through the same store setter a live
  *  `set` uses. A key the webview doesn't own, or a value its setter refuses,
  *  is skipped and the rest still apply. Then `ack` (Rust

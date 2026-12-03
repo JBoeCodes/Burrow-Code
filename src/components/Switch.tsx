@@ -4,10 +4,10 @@ export function Switch(props: { checked: boolean; label: string; disabled?: bool
   return <button
     type="button"
     role="switch"
-    class="hollow-switch"
+    class="burrow-switch"
     aria-checked={props.checked}
     aria-label={props.label}
     disabled={props.disabled}
     onClick={e => { e.stopPropagation(); props.onChange(!props.checked); }}
-  ><span class="hollow-switch-knob" /></button>;
+  ><span class="burrow-switch-knob" /></button>;
 }

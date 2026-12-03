@@ -13,7 +13,7 @@ const SIZES = [
 for (const size of SIZES) for (const scale of ['100', '125']) for (const theme of ['light', 'dark']) {
   test(`side card fits ${size.width}x${size.height} text ${scale} ${theme}`, async ({ page }, info) => {
     await page.setViewportSize(size);
-    await page.addInitScript(([t, s]) => { localStorage.setItem('theme', t); localStorage.setItem('hollow.studio.textScale', s); }, [theme, scale]);
+    await page.addInitScript(([t, s]) => { localStorage.setItem('theme', t); localStorage.setItem('burrow.studio.textScale', s); }, [theme, scale]);
     await seedSubagents(page);
     await page.goto('/?mock=1&demo=1');
     await page.getByRole('button', { name: 'Open Q3 regional operations review', exact: true }).click();

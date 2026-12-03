@@ -101,7 +101,7 @@ test('the route chip on a routed turn opens that chat on that Mac', async ({ pag
     localStorage.setItem('mockWorkspaceSessions', JSON.stringify([summary]));
     localStorage.setItem('mockWorkspaceConversations', JSON.stringify({ [key]: { summary, eventsRetained: true, turns: [
       { id: `${key}-u`, role: 'user', text: 'Run the nightly build', tools: [], agent: 'claude', runId: 'run-r', startedAt: at, transcriptIncomplete: false },
-      { id: `${key}-a`, role: 'assistant', text: 'Sent it to the runner.', tools: [{ id: 'tool-route', name: 'mcp__hollow_app__run_action', input: { id: 'sessions.route_to_runner' }, result: receipt, isError: false, status: 'done' }], agent: 'claude', runId: 'run-r', startedAt: at, status: 'success', transcriptIncomplete: false },
+      { id: `${key}-a`, role: 'assistant', text: 'Sent it to the runner.', tools: [{ id: 'tool-route', name: 'mcp__burrow_app__run_action', input: { id: 'sessions.route_to_runner' }, result: receipt, isError: false, status: 'done' }], agent: 'claude', runId: 'run-r', startedAt: at, status: 'success', transcriptIncomplete: false },
     ] } }));
     localStorage.setItem('mockPeers', 'demo');
   }, [ROUTED, cwd], '/?mock=1');
@@ -148,8 +148,8 @@ test('Library, Conversations: another Mac’s chats under "On Mac mini", read-on
   await expect(chats.getByRole('button', { name: /^Open Nightly build on the mini on Mac mini/ })).toBeVisible();
   await expect(chats.getByRole('button', { name: /^Open Pick a release name on Mac mini/ })).toBeVisible();
   await chats.screenshot({ path: info.outputPath('library-on-mac-mini.png') });
-  // Back to Hollow's own list: the remote rows go.
-  await aside.locator('.chat-history-sources').getByText('Hollow', { exact: true }).click();
+  // Back to Burrow's own list: the remote rows go.
+  await aside.locator('.chat-history-sources').getByText('Burrow', { exact: true }).click();
   await expect(chats).toHaveCount(0);
 
   // Unreachable: the list stays, read-only, and says so with its actions.

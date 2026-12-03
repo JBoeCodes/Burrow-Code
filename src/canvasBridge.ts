@@ -1,5 +1,5 @@
 /** Canvas bridge v1 (Canvas C1, 2026-10-04): the typed, versioned message
- *  contract between Hollow and a sandboxed artifact frame.
+ *  contract between Burrow and a sandboxed artifact frame.
  *
  *  A frame runs in an opaque origin (`sandbox="allow-scripts"`, no
  *  same-origin), so postMessage is its only channel to the host. In Canvas and
@@ -170,13 +170,13 @@ const BLOCKED_HOST = /^[a-z0-9_]([a-z0-9_.-]{0,251}[a-z0-9_])?$|^\[[0-9a-f:.]{2,
  *  a fresh JSON copy, never the posted object. */
 export interface StateMessage { kind: 'state'; canvasId: string; state: CanvasState }
 /** C4: an ask-canvas's answers, a fresh copy. Question cards (2026-10-14):
- *  only ever the reply to the host's `collect` (its `nonce`), which Hollow's
+ *  only ever the reply to the host's `collect` (its `nonce`), which Burrow's
  *  own Send button posts; the host then sends them as the person's message. */
 export interface DraftMessage { kind: 'draft'; canvasId: string; answers: DraftAnswers; summary: string; nonce: string }
 /** The reply to `collect` when `count` answers need attention; the frame
  *  shows which. */
 export interface AskInvalidMessage { kind: 'ask-invalid'; nonce: string; count: number }
-/** Host → child: Hollow's Send was pressed; hand over the answers. */
+/** Host → child: Burrow's Send was pressed; hand over the answers. */
 export interface CollectMessage { __hc: typeof BRIDGE_VERSION; kind: 'collect'; nonce: string }
 /** A `collect` nonce: what the host makes (`newCollectNonce`). */
 export const COLLECT_NONCE = /^[a-z0-9]{16,40}$/;
@@ -188,7 +188,7 @@ export const COLLECT_NONCE = /^[a-z0-9]{16,40}$/;
  *  - `locked`: its answer was already sent;
  *  - `not-current`: an earlier revision, or a canvas that isn't saved;
  *  - `unavailable`: this view can't send to a conversation;
- *  - `unrequested`: not the reply to a `collect` Hollow's Send just posted
+ *  - `unrequested`: not the reply to a `collect` Burrow's Send just posted
  *    (a canvas script can never send on its own);
  *  - `busy`: a send is still going, or the conversation is still opening
  *    (while it answers, the answers are queued for after the turn, P1-33);
@@ -478,7 +478,7 @@ export function initMessage(o: { canvasId: string | null; kit: string; locale: s
   };
 }
 
-/** Hollow's Send asks the frame for its answers. */
+/** Burrow's Send asks the frame for its answers. */
 export function collectMessage(nonce: string): CollectMessage {
   return { __hc: BRIDGE_VERSION, kind: 'collect', nonce };
 }
@@ -511,7 +511,7 @@ export interface DraftGate {
   locked: boolean;
   /** The host view's own refusal (`not-current`, `unavailable`), or null. */
   host: DraftRefusal | null;
-  /** It answers the `collect` Hollow's Send posted, within its time. */
+  /** It answers the `collect` Burrow's Send posted, within its time. */
   requested: boolean;
   /** A send from this frame is still going. */
   pending: boolean;
@@ -554,7 +554,7 @@ export function themeMessage(scheme: ColorScheme, pairs: Array<[string, string]>
 /** Canvas C6 P1: the refusals the host logs. Every `Rejection` but `source`
  *  and `origin` (another window's message, not this frame's) and every
  *  `DraftRefusal` but `confirm` and `cancelled` (the person choosing, not a
- *  refusal of the frame) and `not-sent` and `send-failed` (Hollow's own send
+ *  refusal of the frame) and `not-sent` and `send-failed` (Burrow's own send
  *  failing after it took the draft). A `state` dropped because the person
  *  isn't using the frame is logged as `focus`. `canvas_bridge_log.rs` holds the same list. */
 export const LOGGED_REASONS = ['not-object', 'too-large', 'version', 'unknown-kind', 'unsupported', 'invalid', 'canvas', 'not-ask', 'locked', 'not-current', 'unavailable', 'focus', 'unrequested', 'busy'] as const;

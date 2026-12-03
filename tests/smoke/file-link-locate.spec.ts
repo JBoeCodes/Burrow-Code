@@ -102,13 +102,13 @@ test('a path written in the prose opens in the Preview pane', async ({ page }, i
 test('a Mac mini path maps back to this chat’s folder', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium-desktop', 'the Preview pane split is desktop-only');
   const cwd = await openProject(page);
-  const remote = '/Users/runner/hollow-remote/folders/w1-ab12/outputs/runner.md';
+  const remote = '/Users/runner/burrow-remote/folders/w1-ab12/outputs/runner.md';
   await reply(page, [
     { type: 'toolUse', id: 'w1', name: 'Write', input: { file_path: remote, content: '# from the mini' } },
     { type: 'toolResult', id: 'w1', content: 'written', isError: false },
     { type: 'assistantText', text: 'Done on the runner.' },
   ]);
-  await missing(page, ['/hollow-remote/folders/w1-ab12/outputs/runner.md']);
+  await missing(page, ['/burrow-remote/folders/w1-ab12/outputs/runner.md']);
   await page.locator('.work-conversation .chat-run-fold-head').last().click();
   await page.locator('.work-conversation').getByRole('button', { name: 'Preview runner.md', exact: true }).first().click();
   await expect(shown(page)).toHaveAttribute('title', endsWithPath(`${cwd}/outputs/runner.md`));
@@ -163,12 +163,12 @@ test('a tool row’s file chip is a button beside the row’s toggle, not inside
 
 test('a file no folder holds is explained in words, a scratch file as cleared', async ({ page }) => {
   await openProject(page);
-  await reply(page, [{ type: 'assistantText', text: 'See `outputs/gone.md` and `/private/tmp/hollow-run-501/ab/chart.png`.' }]);
+  await reply(page, [{ type: 'assistantText', text: 'See `outputs/gone.md` and `/private/tmp/burrow-run-501/ab/chart.png`.' }]);
   await missing(page, ['gone.md', 'chart.png']);
   const refs = lastReply(page).locator('code.file-ref');
   await refs.first().click();
-  await expect(page.locator('.snackbar').filter({ hasText: "Hollow couldn't find gone.md in this chat's folder, its project or the vault." })).toBeVisible();
+  await expect(page.locator('.snackbar').filter({ hasText: "Burrow couldn't find gone.md in this chat's folder, its project or the vault." })).toBeVisible();
   await refs.last().click();
-  await expect(page.locator('.snackbar').filter({ hasText: "chart.png was in the turn's scratch folder, which Hollow clears when a turn ends." })).toBeVisible();
+  await expect(page.locator('.snackbar').filter({ hasText: "chart.png was in the turn's scratch folder, which Burrow clears when a turn ends." })).toBeVisible();
   await expect(pane(page)).toHaveCount(0);
 });

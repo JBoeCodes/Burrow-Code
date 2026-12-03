@@ -45,7 +45,7 @@ fn an_unknown_command_or_option_is_refused_with_its_name_and_never_starts_the_ap
         match classify(&args(bad)) {
             Launch::Reject(message) => {
                 assert!(message.contains("unknown command or option"), "{message}");
-                assert!(message.contains("hollow --help"), "{message}");
+                assert!(message.contains("burrow --help"), "{message}");
                 assert!(message.contains(bad.iter().find(|a| !a.starts_with("--hidden")).unwrap()));
             }
             other => panic!("{bad:?} gave {other:?}"),
@@ -86,7 +86,7 @@ fn the_command_list_matches_the_arms_of_main() {
     listed.sort();
     assert_eq!(arms, listed);
     assert!(
-        crate::source_pins::contains(main, "hollow_lib::gate_gui_launch()"),
+        crate::source_pins::contains(main, "burrow_lib::gate_gui_launch()"),
         "main.rs must gate the app start"
     );
 }
@@ -100,7 +100,7 @@ fn help_lists_the_usage_and_every_command_and_version_names_the_build() {
     for (name, purpose) in COMMANDS {
         assert!(help.contains(name) && help.contains(purpose), "{name}");
     }
-    assert!(version_text().starts_with("Hollow "), "{}", version_text());
+    assert!(version_text().starts_with("Burrow "), "{}", version_text());
     assert!(!version_text().contains('\n'));
 }
 
@@ -153,7 +153,7 @@ fn an_unwritable_lock_folder_never_stops_the_app_from_starting() {
 fn child(test: &str, mode: &str, extra: &[(&str, &Path)]) -> std::process::Child {
     let mut cmd = Command::new(std::env::current_exe().unwrap());
     cmd.args(["--exact", test, "--nocapture", "--test-threads=1"])
-        .env("HOLLOW_LAUNCH_TEST_CHILD", mode)
+        .env("BURROW_LAUNCH_TEST_CHILD", mode)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::piped());
@@ -182,7 +182,7 @@ fn elog_survives_a_stderr_pipe_nobody_reads_where_eprintln_panics() {
 
 #[test]
 fn stderr_child() {
-    let Ok(mode) = std::env::var("HOLLOW_LAUNCH_TEST_CHILD") else {
+    let Ok(mode) = std::env::var("BURROW_LAUNCH_TEST_CHILD") else {
         return;
     };
     // Let the parent close its end first.
@@ -216,8 +216,8 @@ fn a_launch_in_another_process_sees_the_lock_this_process_holds() {
         "launch::tests::second_launch_child",
         "second",
         &[
-            ("HOLLOW_LAUNCH_TEST_LOCK", &path),
-            ("HOLLOW_LAUNCH_TEST_OUT", &out),
+            ("BURROW_LAUNCH_TEST_LOCK", &path),
+            ("BURROW_LAUNCH_TEST_OUT", &out),
         ],
     );
     assert!(other.wait().unwrap().success());
@@ -227,8 +227,8 @@ fn a_launch_in_another_process_sees_the_lock_this_process_holds() {
         "launch::tests::second_launch_child",
         "second",
         &[
-            ("HOLLOW_LAUNCH_TEST_LOCK", &path),
-            ("HOLLOW_LAUNCH_TEST_OUT", &out),
+            ("BURROW_LAUNCH_TEST_LOCK", &path),
+            ("BURROW_LAUNCH_TEST_OUT", &out),
         ],
     );
     assert!(later.wait().unwrap().success());
@@ -237,11 +237,11 @@ fn a_launch_in_another_process_sees_the_lock_this_process_holds() {
 
 #[test]
 fn second_launch_child() {
-    if std::env::var("HOLLOW_LAUNCH_TEST_CHILD").is_err() {
+    if std::env::var("BURROW_LAUNCH_TEST_CHILD").is_err() {
         return;
     }
-    let path = std::path::PathBuf::from(std::env::var("HOLLOW_LAUNCH_TEST_LOCK").unwrap());
-    let out = std::env::var("HOLLOW_LAUNCH_TEST_OUT").unwrap();
+    let path = std::path::PathBuf::from(std::env::var("BURROW_LAUNCH_TEST_LOCK").unwrap());
+    let out = std::env::var("BURROW_LAUNCH_TEST_OUT").unwrap();
     let answer = match acquire(&path, Duration::ZERO) {
         Acquire::First(_) => "first",
         Acquire::Running => "running",

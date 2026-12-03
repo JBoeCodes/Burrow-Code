@@ -18,11 +18,11 @@ use tauri::State;
 fn staging() -> Result<Staging, String> {
     staging::default_root()
         .map(Staging::new)
-        .ok_or_else(|| "Hollow has no app support folder for staging a scan.".to_string())
+        .ok_or_else(|| "Burrow has no app support folder for staging a scan.".to_string())
 }
 
 fn default_roots() -> Result<Vec<ScanRoot>, String> {
-    let home = dirs::home_dir().ok_or("Hollow can't find your home folder.")?;
+    let home = dirs::home_dir().ok_or("Burrow can't find your home folder.")?;
     let codex_home = std::env::var_os("CODEX_HOME")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from);

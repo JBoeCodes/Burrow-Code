@@ -15,10 +15,10 @@
 //! camelCase: `{schemaVersion:1, budgets:[BudgetDef], pauses:{<budgetId>:
 //! BudgetPause}, notices:{<key>: rfc3339}}`. Writes are a private temp file
 //! (0600, exclusive create) → fsync → rename, under [`BUDGETS_LOCK`], and only
-//! by the GUI process; `hollow team-mcp` only reads. Every API takes an
+//! by the GUI process; `burrow team-mcp` only reads. Every API takes an
 //! explicit [`Store`]: production call sites use [`Store::for_app`], which
 //! ignores the vault; test builds key the file by vault
-//! (`{temp}/hollow-test-budgets-{pid}/{vault stem}/budgets.json`) so parallel
+//! (`{temp}/burrow-test-budgets-{pid}/{vault stem}/budgets.json`) so parallel
 //! tests never share a store.
 //!
 //! **Failure handling.** A missing file means no budgets. An unreadable,
@@ -27,7 +27,7 @@
 //! ([`load_failure_notice`]), and is reported by [`report_load_error`]: one
 //! `budgets` health failure and one error notification per distinct error per
 //! hour (PR 5's permission store uses 10 minutes per vault; an hour per error
-//! is this plan's choice). Hollow rereads the file before every run, so a
+//! is this plan's choice). Burrow rereads the file before every run, so a
 //! repaired file takes effect without a restart, and [`report_load_ok`]
 //! records the recovery.
 //!
@@ -36,7 +36,7 @@
 //! reads are shown, never counted. `costUsd` = the sum of reported and
 //! estimated (Claude subscription, list-price; Codex at a price the person
 //! entered, overnight 9 A13) costs; Codex and Antigravity report no price of
-//! their own (Antigravity's is Hollow's estimate at Google's list rates), so
+//! their own (Antigravity's is Burrow's estimate at Google's list rates), so
 //! spending budgets that could never trip are refused
 //! by [`validate_def`]. Windows are local day, week (Monday, `YYYY-Www`) and
 //! month, from PR 6's one window function (`usage_ledger::window_bounds_in`).
@@ -117,7 +117,7 @@
 //! implemented. The claim's [`RunBudget`] (its `file_hash` and limits) is
 //! dropped after the claim, so [`after_run`] evaluates the file as it is now:
 //! an agent that raises a limit mid-run gets the new limit at run end, and the
-//! only effect is the one "Budgets changed outside Hollow" notice from
+//! only effect is the one "Budgets changed outside Burrow" notice from
 //! [`Store::load_for_write`]. PR 8b carries the claim's `RunBudget` into the
 //! run: a Claude run's mid-run [`BudgetGuard`] checks the CLAIM's token limits
 //! in memory and never re-reads the file, so a mid-run edit cannot loosen the
@@ -173,20 +173,20 @@ pub const DEFAULT_WARN_PERCENT: u8 = 80;
 /// "Suggest a limit" needs this much ledger history (D2: no default caps
 /// until a week of data exists).
 pub const SUGGESTION_MIN_DAYS: i64 = 7;
-/// `.hollow-health.jsonl` subsystem id for store failures.
+/// `.burrow-health.jsonl` subsystem id for store failures.
 pub const HEALTH_SUBSYSTEM: &str = "budgets";
 const SCHEMA_VERSION: u32 = 1;
 /// One store-error notice per distinct error per this interval.
 const LOAD_ERROR_INTERVAL: Duration = Duration::from_secs(60 * 60);
 const REPAIR_HINT: &str =
-    "Nothing was overwritten; move or repair the file. Hollow reads it again before each run.";
+    "Nothing was overwritten; move or repair the file. Burrow reads it again before each run.";
 const ID_MAX: usize = 64;
 const SLUG_MAX: usize = 200;
 const HEALTH_DETAIL_CAP: usize = 300;
 
 /// Serializes every host load → modify → save. Poison-tolerant.
 pub(crate) static BUDGETS_LOCK: Lazy<Mutex<()>> = Lazy::new(|| Mutex::new(()));
-/// Store path → sha256 of the file Hollow last wrote, or first trusted
+/// Store path → sha256 of the file Burrow last wrote, or first trusted
 /// (`None` = the file was absent). Trust on first use, per process.
 static HOST_HASH: Lazy<Mutex<HashMap<PathBuf, Option<String>>>> =
     Lazy::new(|| Mutex::new(HashMap::new()));
@@ -490,7 +490,7 @@ impl RunIntent {
 /// Whether `agent`'s runs report `metric` at all: Claude and Grok report
 /// both, Codex tokens only (no price of its own; A13's estimate at the
 /// person's price is too soft to hard-stop on), Antigravity the same as Codex
-/// since 2026-11-20 (per-step tokens; its price is Hollow's estimate at
+/// since 2026-11-20 (per-step tokens; its price is Burrow's estimate at
 /// Google's list rates, never the CLI's own).
 pub fn can_report(agent: AgentKind, metric: Metric) -> bool {
     match (agent, metric) {
@@ -508,7 +508,7 @@ fn unreportable_reason(agent: AgentKind, metric: Metric) -> String {
             "Codex reports no price of its own (any cost is an estimate at a price you entered), so a spending budget on Codex alone isn't offered. Use a token budget instead.".into()
         }
         (AgentKind::Antigravity, Metric::CostUsd) => {
-            "Antigravity reports no price of its own (any cost is Hollow's estimate at Google's list rates), so a spending budget on Antigravity alone isn't offered. Use a token budget instead.".into()
+            "Antigravity reports no price of its own (any cost is Burrow's estimate at Google's list rates), so a spending budget on Antigravity alone isn't offered. Use a token budget instead.".into()
         }
         (kind, metric) => format!("{} runs report no {}.", kind.label(), metric.noun()),
     }
@@ -907,7 +907,7 @@ impl Store {
         #[cfg(test)]
         {
             Ok(Store {
-                path: crate::test_temp::process_dir("hollow-test-budgets-")
+                path: crate::test_temp::process_dir("burrow-test-budgets-")
                     .join(crate::session_store::vault_file_stem(vault))
                     .join(FILE_NAME),
             })
@@ -987,7 +987,7 @@ impl Store {
         self.read()
     }
 
-    /// True when `hash` is what Hollow last wrote or trusted for this store.
+    /// True when `hash` is what Burrow last wrote or trusted for this store.
     #[cfg(test)]
     pub fn is_host_hash(&self, hash: Option<&str>) -> bool {
         match lock(&HOST_HASH).get(&self.path) {
@@ -996,7 +996,7 @@ impl Store {
         }
     }
 
-    /// True once this process has seen the file change outside Hollow.
+    /// True once this process has seen the file change outside Burrow.
     pub fn foreign_edit_seen(&self) -> bool {
         lock(&FOREIGN_SEEN)
             .iter()
@@ -1004,7 +1004,7 @@ impl Store {
     }
 
     /// [`Store::load`] for a host write: a file that differs from the one
-    /// Hollow last wrote or trusted is flagged (one warning notification per
+    /// Burrow last wrote or trusted is flagged (one warning notification per
     /// distinct foreign file) and then used as-is, so the caller's save
     /// merges on top of it rather than silently discarding a hand edit.
     pub fn load_for_write(&self, vault: &Path) -> Result<BudgetsFile, String> {
@@ -1032,15 +1032,15 @@ impl Store {
             return;
         }
         eprintln!(
-            "[budgets] {} changed outside Hollow; using the current file",
+            "[budgets] {} changed outside Burrow; using the current file",
             self.path.display()
         );
         send(
             vault,
             NotificationInput {
-                title: "Budgets changed outside Hollow".into(),
+                title: "Budgets changed outside Burrow".into(),
                 body: format!(
-                    "{} was edited by something other than Hollow. Review your budgets in \
+                    "{} was edited by something other than Burrow. Review your budgets in \
                      Settings → Usage.",
                     self.path.display()
                 ),
@@ -1159,7 +1159,7 @@ pub(crate) fn report_load_error(vault: &Path, error: &str) {
 /// The store read cleanly after [`report_load_error`] reported a failure for
 /// `vault` in this process: record `budgets` as healthy again (otherwise the
 /// failure would stay the subsystem's last word after the user repaired the
-/// file, since Hollow never needs a restart to pick it up), and re-arm the
+/// file, since Burrow never needs a restart to pick it up), and re-arm the
 /// hourly notice for this store's errors so a later breakage is announced
 /// at once. A no-op when nothing was reported. Callers are the same paths
 /// as [`report_load_error`], after a successful [`Store::load`].
@@ -1634,7 +1634,7 @@ fn warn_notice(
 
 fn unavailable_notice(def: &BudgetDef, bounds: &WindowBounds, error: &str) -> BudgetNotice {
     let message = format!(
-        "{BUDGET_PAUSED_PREFIX} {} has a hard-stop budget and Hollow could not read the usage \
+        "{BUDGET_PAUSED_PREFIX} {} has a hard-stop budget and Burrow could not read the usage \
          ledger ({error}), so automations under it are held.",
         def.scope.label()
     );
@@ -2639,7 +2639,7 @@ pub fn after_run(
 /// ([`BudgetEffect::ClaimLimitKept`] + [`BudgetEffect::Paused`]), so an agent
 /// that raises its own limit mid-run gets no extra room. A budget the edit
 /// deleted or turned soft cannot hold a pause (it lapses at once); that edit
-/// keeps only the "Budgets changed outside Hollow" notice. A host save
+/// keeps only the "Budgets changed outside Burrow" notice. A host save
 /// during the run (Settings) changes the hash too, and is treated the same
 /// way: the next claim reads the new limit anyway.
 pub fn after_run_claimed(
@@ -2863,7 +2863,7 @@ fn note_safe(text: &str) -> String {
 /// The notice of a run its guard stopped at an enforced token limit.
 pub fn stop_notice(def: &BudgetDef, bounds: &WindowBounds, value: f64) -> BudgetNotice {
     let message = note_safe(&format!(
-        "{BUDGET_STOP_PREFIX} {} reached {} {} limit ({}) during this run, so Hollow stopped \
+        "{BUDGET_STOP_PREFIX} {} reached {} {} limit ({}) during this run, so Burrow stopped \
          it. Raise and resume the budget in Automations, or wait for the {} to reset.",
         def.scope.label(),
         window_adjective(def.window),
@@ -3788,7 +3788,7 @@ fn observed_now(vault: &Path, def: &BudgetDef, now: DateTime<Utc>) -> Result<f64
         .map(|totals| totals.value(def.metric))
         .map_err(|error| {
             format!(
-                "Hollow could not read this {}'s usage ({error}), so nothing was changed.",
+                "Burrow could not read this {}'s usage ({error}), so nothing was changed.",
                 window_noun(def.window)
             )
         })
@@ -4292,7 +4292,7 @@ pub(crate) fn main_agent_spent(vault: &Path, now: DateTime<Utc>) -> f64 {
 
 /// The Main agent's day as `(on its own, asked for by the person)`
 /// (overnight 10-11 A1). On its own: its wake and check-in turns (their
-/// message is Hollow's), chats such turns started, swarm parts and pressure
+/// message is Burrow's), chats such turns started, swarm parts and pressure
 /// tests; the cap stops these. Asked for: the person's own turns and the
 /// chats those started, shown apart and never capped (on 10-10 two lanes the
 /// person asked for spent past $100 and silenced every wake after 17:51).
@@ -4327,7 +4327,7 @@ pub(crate) fn main_agent_split(vault: &Path, now: DateTime<Utc>) -> (f64, f64) {
             .map_or(0.0, |run| {
                 crate::descendants::recorded_chain_cost(vault, &run, &since, &mut counted)
             });
-        if c.by_hollow || swarm.contains(&c.queue_id) {
+        if c.by_burrow || swarm.contains(&c.queue_id) {
             on_its_own += cost;
         } else {
             person += cost;

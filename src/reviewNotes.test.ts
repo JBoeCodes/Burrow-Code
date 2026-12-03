@@ -167,7 +167,7 @@ describe('storage', () => {
     const s = memory();
     const notes = [noteOn(PLAN, 4), { ...noteOn(PLAN, 8), resolved: true, sentAt: 5 }];
     saveReviewNotes('/v/plan.md', notes, 10, s);
-    expect(REVIEW_NOTES_KEY).toBe('hollow.reviewNotes.v1');
+    expect(REVIEW_NOTES_KEY).toBe('burrow.reviewNotes.v1');
     expect(s.m.has(REVIEW_NOTES_KEY)).toBe(true);
     expect(loadReviewNotes('/v/plan.md', s)).toEqual(notes);
     expect(loadReviewNotes('/v/other.md', s)).toEqual([]);

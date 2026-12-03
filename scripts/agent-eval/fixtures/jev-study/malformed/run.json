@@ -47,7 +47,7 @@
   "startedAt": "2026-10-07T19:12:02.179964+00:00",
   "state": "complete",
   "stopped": null,
-  "tool": "hollow jev-study",
+  "tool": "burrow jev-study",
   "updatedAt": "2026-10-07T19:12:02.203096+00:00",
   "version": "test"
 }

@@ -1,11 +1,11 @@
 //! Goal and project "why" for agent context (Paperclip PR 10).
 //!
-//! Hollow links projects to goals (`goal_urls`) but used to send neither to an
+//! Burrow links projects to goals (`goal_urls`) but used to send neither to an
 //! agent. This module resolves the project a workspace (or a task) belongs to,
 //! reads its linked goals best-effort, and builds a small, capped block that
 //! the three consumers inject as reference evidence:
 //!
-//! - `workspaces::context`: the `goalAlignment` key of the `<hollow-workspace>`
+//! - `workspaces::context`: the `goalAlignment` key of the `<burrow-workspace>`
 //!   envelope, capped at [`ALIGNMENT_CAP`] bytes after the envelope's own
 //!   escaping and never counted toward the 48 KB file total;
 //! - `commands::task_assist`: a `<project-alignment>` block for Break down and
@@ -49,10 +49,10 @@ const REFERENCE_CAP: usize = 120;
 const SHORT_CAP: usize = 120;
 
 /// The note carried by the flag-only block for a hand-set `project_url`
-/// Hollow cannot resolve. No sync recreates a locally deleted note,
+/// Burrow cannot resolve. No sync recreates a locally deleted note,
 /// so the flag names only what the user can do.
 const UNRESOLVED_NOTE: &str =
-    "WORKSPACE.md project_url names a project note Hollow could not find; restore the note or correct project_url.";
+    "WORKSPACE.md project_url names a project note Burrow could not find; restore the note or correct project_url.";
 
 /// How a workspace's project was found.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -114,7 +114,7 @@ pub(crate) fn escape_tag_delims(s: &str) -> String {
         .replace('>', "\\u003e")
 }
 
-/// Length of `v` as the `<hollow-workspace>` envelope carries it: JSON with
+/// Length of `v` as the `<burrow-workspace>` envelope carries it: JSON with
 /// only `<` escaped.
 pub(crate) fn envelope_len(v: &Value) -> usize {
     serde_json::to_string(v)

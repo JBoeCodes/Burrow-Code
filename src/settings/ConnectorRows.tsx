@@ -1,4 +1,4 @@
-// Settings, Connectors: Hollow’s own Plaud row (L4, X18: extracted from
+// Settings, Connectors: Burrow’s own Plaud row (L4, X18: extracted from
 // pages/Settings.tsx).
 import { Show, createSignal, onMount } from 'solid-js';
 import { PlainErrorText } from '../components/ui';
@@ -8,7 +8,7 @@ import { RECORDINGS_SIGN_IN_ROW } from '../meetingsCopy';
 import { errMsg } from '../utils';
 import { api } from '../api';
 
-/// Plaud's two accesses in one block (P1-20): Recordings in Hollow (Hollow's own
+/// Plaud's two accesses in one block (P1-20): Recordings in Burrow (Burrow's own
 /// Plaud sign-in, read on demand: Connect / Test / Disconnect, which asks
 /// first) and Plaud tools for agents (the connector's own sign-in; its status
 /// comes from `serviceHealth`, passed in as `agents`). Drives the global
@@ -75,7 +75,7 @@ export function PlaudConnectorRow() {
       <div class="settings-row-label">
         <div class="settings-row-k">{RECORDINGS_SIGN_IN_ROW}</div>
         <div class={`settings-row-v ${isWarn() ? 'warn' : ''}`}>
-          {label()} · Hollow’s own Plaud sign-in, read on demand
+          {label()} · Burrow’s own Plaud sign-in, read on demand
         </div>
         {/* The agents' Plaud connector shows its state once, on its own row in Your connectors (Settings PR 7). */}
         <Show when={testError()} fallback={<Show when={note()}>{n => <div class="settings-row-warn">{n()}</div>}</Show>}>
@@ -84,8 +84,8 @@ export function PlaudConnectorRow() {
       </div>
       <div style="display:flex; gap:6px;">
         <Show when={connected()}>
-          <button class="btn ghost" onClick={test} title="Checks that Plaud still accepts Hollow’s sign-in">Test</button>
-          <button class="btn ghost" onClick={() => void disconnect()} title="Signs Hollow’s Recordings out of Plaud; asks first">Disconnect</button>
+          <button class="btn ghost" onClick={test} title="Checks that Plaud still accepts Burrow’s sign-in">Test</button>
+          <button class="btn ghost" onClick={() => void disconnect()} title="Signs Burrow’s Recordings out of Plaud; asks first">Disconnect</button>
         </Show>
         <button
           class={`btn ${connected() ? 'ghost' : 'primary'}`}

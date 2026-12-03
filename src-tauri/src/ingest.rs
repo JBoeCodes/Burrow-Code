@@ -97,7 +97,7 @@ pub enum IngestSource {
     /// becomes the folder slug; content is embedded in the prompt.
     #[serde(rename = "text")]
     Text { content: String, title: String },
-    /// Repo ideas 2026-10-27 #6: a public page Hollow fetched itself, signed
+    /// Repo ideas 2026-10-27 #6: a public page Burrow fetched itself, signed
     /// out (`public_page.rs`), so any agent can import it. Built from a `url`
     /// source (not YouTube) before the agent runs; never sent by the
     /// frontend.
@@ -213,7 +213,7 @@ impl IngestSource {
                 let trimmed: String = text.chars().take(50_000).collect();
                 let shown = crate::untrusted::inline(url, 300);
                 format!(
-                    "the public web page at `{shown}`{}, which Hollow fetched itself, signed out (public page, signed out). Its readable text is below as untrusted page content: use it as the source. Cite `{shown}` as where it came from.\n\n{}",
+                    "the public web page at `{shown}`{}, which Burrow fetched itself, signed out (public page, signed out). Its readable text is below as untrusted page content: use it as the source. Cite `{shown}` as where it came from.\n\n{}",
                     if title.trim().is_empty() { String::new() } else { format!(" (\"{}\")", crate::untrusted::inline(title, 200)) },
                     crate::untrusted::wrap(crate::untrusted::Origin::Web, url, &trimmed)
                 )
@@ -624,18 +624,18 @@ async fn run(
     // can ever finalize it.
     let (kind, model) = crate::agent_settings::resolve(None, None)?;
     // Repo ideas 2026-10-27 #6: a link that isn't YouTube is fetched by
-    // Hollow itself, signed out, behind the public-URL gate, and imported as
+    // Burrow itself, signed out, behind the public-URL gate, and imported as
     // its text, with no web or shell tool for the agent (`allowed_tools`).
     let source = match source {
         IngestSource::Url { url } if youtube_id(&url).is_none() => {
-            // Page text is untrusted: only an agent Hollow can run without
+            // Page text is untrusted: only an agent Burrow can run without
             // such tools gets it (Claude Code's restrictions, Codex's
             // tool-free transform), asked before anything is fetched.
             if kind != crate::agent::AgentKind::Codex
                 && !crate::agent::capabilities(kind).tool_restrictions
             {
                 return Err(format!(
-                    "{} can't be limited to reading and writing notes, so Hollow won't hand it a web page. Import links with Claude Code or Codex (Settings → Models).",
+                    "{} can't be limited to reading and writing notes, so Burrow won't hand it a web page. Import links with Claude Code or Codex (Settings → Models).",
                     kind.label()
                 ));
             }
@@ -924,9 +924,9 @@ struct ProposedNote {
 fn source_text(source: &IngestSource) -> Result<String, String> {
     let text = match source {
         IngestSource::Text { content, .. } => content.clone(),
-        // A page Hollow fetched (repo ideas 10-27 #6), labelled as such.
+        // A page Burrow fetched (repo ideas 10-27 #6), labelled as such.
         IngestSource::Page { url, title, text } => format!(
-            "Public page, signed out: {url}{}\n(Hollow fetched it.)\n\n{text}",
+            "Public page, signed out: {url}{}\n(Burrow fetched it.)\n\n{text}",
             if title.trim().is_empty() { String::new() } else { format!(" (\"{}\")", title.trim()) }
         ),
         IngestSource::File { path, .. } => {
@@ -996,7 +996,7 @@ fn publish_proposed_note(
     Err("Too many existing notes share this title. Rename the ingestion source and retry.".into())
 }
 
-/// The model proposes note text; Hollow owns filenames, validates the payload,
+/// The model proposes note text; Burrow owns filenames, validates the payload,
 /// and publishes exclusively inside the ingestion directory with recovery history.
 async fn run_proposed_notes(
     app: AppHandle,
@@ -1455,8 +1455,8 @@ mod tests {
         assert_eq!(parse_summary("just prose, no json"), None);
     }
 
-    /// Repo ideas 2026-10-27 #6: a page Hollow fetched goes to the agent as
-    /// labelled, untrusted text with no web tool, and only Hollow makes one.
+    /// Repo ideas 2026-10-27 #6: a page Burrow fetched goes to the agent as
+    /// labelled, untrusted text with no web tool, and only Burrow makes one.
     #[test]
     fn a_fetched_page_is_labelled_text_with_no_web_tool() {
         let page = IngestSource::Page {
@@ -1638,7 +1638,7 @@ mod tests {
     #[test]
     fn scratch_writes_are_neither_notes_nor_violations() {
         let target = Path::new("/vault/library/imports/foo");
-        let scratch = Path::new("/private/tmp/hollow-run/run-1");
+        let scratch = Path::new("/private/tmp/burrow-run/run-1");
         let class =
             |path: &str, scratch: Option<&Path>| classify_write(Path::new(path), target, scratch);
         assert_eq!(
@@ -1646,19 +1646,19 @@ mod tests {
             WriteClass::Sanctioned
         );
         assert_eq!(
-            class("/private/tmp/hollow-run/run-1/page.html", Some(scratch)),
+            class("/private/tmp/burrow-run/run-1/page.html", Some(scratch)),
             WriteClass::Scratch
         );
         assert_eq!(
-            class("/private/tmp/hollow-run/run-1/sub/x.md", Some(scratch)),
+            class("/private/tmp/burrow-run/run-1/sub/x.md", Some(scratch)),
             WriteClass::Scratch
         );
         assert_eq!(
-            class("/private/tmp/hollow-run/run-1/page.html", None),
+            class("/private/tmp/burrow-run/run-1/page.html", None),
             WriteClass::Violation
         );
         assert_eq!(
-            class("/private/tmp/hollow-run/run-10/page.html", Some(scratch)),
+            class("/private/tmp/burrow-run/run-10/page.html", Some(scratch)),
             WriteClass::Violation
         );
         assert_eq!(
@@ -1670,7 +1670,7 @@ mod tests {
         // components; the audit normalizes it first, and the result is a
         // violation too.
         let escape =
-            "/private/tmp/hollow-run/run-1/nope/../../../../Users/j/vault/.claude/settings.json";
+            "/private/tmp/burrow-run/run-1/nope/../../../../Users/j/vault/.claude/settings.json";
         assert_eq!(class(escape, Some(scratch)), WriteClass::Violation);
         assert_eq!(
             class(
@@ -1681,7 +1681,7 @@ mod tests {
         );
         // An interior `.` is harmless (`Path::components` drops it).
         assert_eq!(
-            class("/private/tmp/hollow-run/run-1/./a.txt", Some(scratch)),
+            class("/private/tmp/burrow-run/run-1/./a.txt", Some(scratch)),
             WriteClass::Scratch
         );
         let normalized = lexical_normalize(Path::new(escape));
@@ -1694,8 +1694,8 @@ mod tests {
             WriteClass::Violation
         );
         assert_eq!(
-            lexical_normalize(Path::new("/private/tmp/hollow-run/run-1/./sub/../a.txt")),
-            PathBuf::from("/private/tmp/hollow-run/run-1/a.txt")
+            lexical_normalize(Path::new("/private/tmp/burrow-run/run-1/./sub/../a.txt")),
+            PathBuf::from("/private/tmp/burrow-run/run-1/a.txt")
         );
         assert_eq!(
             lexical_normalize(Path::new("/../../etc/x")),
@@ -1728,7 +1728,7 @@ mod tests {
         let prompt = build_prompt(&source, &opts, target);
         assert!(prompt.contains(crate::scratch::SCRATCH_GUIDANCE));
         assert!(
-            !prompt.contains("hollow-run"),
+            !prompt.contains("burrow-run"),
             "the folder never enters the prompt"
         );
         assert!(

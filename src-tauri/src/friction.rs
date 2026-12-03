@@ -1,4 +1,4 @@
-//! Friction → fix loop (master plan #13, Phase 4): where Hollow keeps hitting
+//! Friction → fix loop (master plan #13, Phase 4): where Burrow keeps hitting
 //! the same wall, counted across runs, and a way to draft a fix that only a
 //! person starts.
 //!
@@ -7,7 +7,7 @@
 //!   tool's name and its result), and a shell step that exited cleanly but
 //!   whose output shows a check's failure (OF16: `npx vitest run | tail`
 //!   printing `Tests  2 failed`; the spine's `checkFailed`);
-//! - a Hollow app action that failed or was refused (`.app-actions.jsonl` and
+//! - a Burrow app action that failed or was refused (`.app-actions.jsonl` and
 //!   its rotated copy; never the person's own Deny, which is a decision, not
 //!   friction; a card that timed out is friction);
 //! - the person's explicit Not useful vote on a turn (`turn_feedback`), with
@@ -573,7 +573,7 @@ pub fn collect(vault: &Path, since: &str) -> Vec<Signal> {
     })
     .unwrap_or_default();
     out.extend(steps);
-    // Refused or failed Hollow app actions (the current log and the rotated one).
+    // Refused or failed Burrow app actions (the current log and the rotated one).
     let mut denied = Vec::new();
     for name in [crate::app_broker::AUDIT_FILE, ".app-actions.1.jsonl"] {
         if let Ok(text) = std::fs::read_to_string(vault.join(name)) {
@@ -642,7 +642,7 @@ fn same_message(a: &str, b: &str) -> bool {
     !a.is_empty() && !b.is_empty() && (a.starts_with(b) || b.starts_with(a))
 }
 
-/// Signals that aren't a wall of Hollow's, and what's left of the rest
+/// Signals that aren't a wall of Burrow's, and what's left of the rest
 /// (overnight S3, from the friction list itself):
 /// - an agent's own shell command that failed with nothing to say beyond its
 ///   exit code (`Exit code 1` and no output; Codex's `Exit code 1 (no
@@ -653,7 +653,7 @@ fn same_message(a: &str, b: &str) -> bool {
 ///   output is signed by its exit code and command head ([`signed_as`]);
 ///   when the command isn't known it loses the `Exit code N` line, so its
 ///   signature comes from what the command said;
-/// - a failed Hollow app tool step that the action audit log already
+/// - a failed Burrow app tool step that the action audit log already
 ///   records for the same run with the same message (one failure, counted
 ///   once, under the action's name), or that only carried back the
 ///   person's Deny (`denied`, run id and normalised message: a decision,
@@ -689,7 +689,7 @@ pub fn without_noise(signals: Vec<Signal>, denied: &[(String, String)]) -> Vec<S
                     }
                 }
             }
-            let app_tool = tool.starts_with("mcp__hollow_app__") || tool.starts_with("hollow_app");
+            let app_tool = tool.starts_with("mcp__burrow_app__") || tool.starts_with("burrow_app");
             let message = normalize(&s.message);
             let echoed = app_tool
                 && s.run_id.as_ref().is_some_and(|r| {
@@ -708,7 +708,7 @@ pub fn without_noise(signals: Vec<Signal>, denied: &[(String, String)]) -> Vec<S
 /// command and code recur in [`EXIT_MIN_CHATS`] or more chats on
 /// [`EXIT_MIN_DAYS`] or more days. Every other class stays: a failed check
 /// read from the output (`check-failed`), an error with its own words, a
-/// refused or failed Hollow action, a Not useful vote. One hit that was a
+/// refused or failed Burrow action, a Not useful vote. One hit that was a
 /// check keeps every hit of its signature (the same command head and code),
 /// even a `cargo build` hit signed alike. A dropped pattern loses all its hits; it comes back whole once it crosses the line (the
 /// counts are recomputed from the steps on every refresh).
@@ -925,14 +925,14 @@ pub fn list_view(vault: &Path, now: DateTime<Utc>) -> Result<Value, String> {
         "draftsThisWeek": drafts_this_week(vault, now)?,
         "weeklyDraftCap": WEEKLY_DRAFTS,
         "windowDays": WINDOW_DAYS,
-        "note": "Counted from failed steps, failed or refused Hollow app actions (never the person's Deny) and explicit Not useful votes. A shell exit code alone counts only when a check failed or it recurs in 3 or more chats on 2 or more days. New and growing patterns come first (trend: new, growing, steady). Only the person starts a fix draft (on a card); nothing is pushed, opened as a pull request or installed.",
+        "note": "Counted from failed steps, failed or refused Burrow app actions (never the person's Deny) and explicit Not useful votes. A shell exit code alone counts only when a check failed or it recurs in 3 or more chats on 2 or more days. New and growing patterns come first (trend: new, growing, steady). Only the person starts a fix draft (on a card); nothing is pushed, opened as a pull request or installed.",
     }))
 }
 
-/// "Hollow hit the same wall 7 times: …".
+/// "Burrow hit the same wall 7 times: …".
 pub fn headline(p: &Pattern) -> String {
     format!(
-        "Hollow hit the same wall {} time{} this week: {} on {} ({} chat{})",
+        "Burrow hit the same wall {} time{} this week: {} on {} ({} chat{})",
         p.week_count,
         if p.week_count == 1 { "" } else { "s" },
         p.error_class,
@@ -1006,7 +1006,7 @@ pub fn branch_for(sig: &str) -> String {
 /// How a friction fix's brief opens: a `main_agent::WAKE_PREFIX` message
 /// that is the new conversation's task, not a check-in
 /// (`main_agent::is_wake_message`).
-pub(crate) const FIX_OPEN: &str = "⟲ Hollow: draft a fix for a friction pattern";
+pub(crate) const FIX_OPEN: &str = "⟲ Burrow: draft a fix for a friction pattern";
 
 /// The task packet the draft session gets: the same for any agent.
 pub fn packet(p: &Pattern) -> String {
@@ -1027,7 +1027,7 @@ pub fn packet(p: &Pattern) -> String {
         })
         .collect();
     format!(
-        "{FIX_OPEN} the person chose (master plan #13). You are on a new local branch in a build workspace.\n\nPattern {sig}: {class} on `{tool}`, {count} times in {days} days across {chats} chats.\nNormalised message: {msg}\nExamples (newest first):\n{examples}\n\nHow to work:\n1. Find the cause. Read the examples' sessions with hollow_app read_session if you need more.\n2. Red first: add a regression test that fails on this branch as it is, and show it failing.\n3. Make the smallest fix; show the test passing.\n4. Run the gate one step at a time (never two at once; this machine allows two toolchain slots in all, and another may be in use): cargo fmt, cargo clippy -D warnings, TMPDIR=/tmp cargo test --lib, tsc --noEmit, vitest (VITEST_MIN_FORKS=1 VITEST_MIN_THREADS=1), node --test scripts/*.test.mjs.\n5. Update CLAUDE.md and docs/BUILD_LOG.md as the repo requires, and commit locally.\n6. End with \"Ready to install?\", the diffstat and the gate results.\n\nNever push, open a pull request, run the test bed, build a candidate or install: each of those is the person's own decision, made separately.",
+        "{FIX_OPEN} the person chose (master plan #13). You are on a new local branch in a build workspace.\n\nPattern {sig}: {class} on `{tool}`, {count} times in {days} days across {chats} chats.\nNormalised message: {msg}\nExamples (newest first):\n{examples}\n\nHow to work:\n1. Find the cause. Read the examples' sessions with burrow_app read_session if you need more.\n2. Red first: add a regression test that fails on this branch as it is, and show it failing.\n3. Make the smallest fix; show the test passing.\n4. Run the gate one step at a time (never two at once; this machine allows two toolchain slots in all, and another may be in use): cargo fmt, cargo clippy -D warnings, TMPDIR=/tmp cargo test --lib, tsc --noEmit, vitest (VITEST_MIN_FORKS=1 VITEST_MIN_THREADS=1), node --test scripts/*.test.mjs.\n5. Update CLAUDE.md and docs/BUILD_LOG.md as the repo requires, and commit locally.\n6. End with \"Ready to install?\", the diffstat and the gate results.\n\nNever push, open a pull request, run the test bed, build a candidate or install: each of those is the person's own decision, made separately.",
         sig = p.signature,
         class = p.error_class,
         tool = p.tool,
@@ -1192,7 +1192,7 @@ mod tests {
         action.run_id = Some("run-1".into());
         let mut step = sig(
             "2026-10-10T03:26:16Z",
-            "mcp__hollow_app__run_action",
+            "mcp__burrow_app__run_action",
             "This session was itself started by an agent 2 levels deep; nothing started.",
             "s-a1b2c3d4",
         );
@@ -1201,14 +1201,14 @@ mod tests {
         other_run.run_id = Some("run-2".into());
         let mut unaudited = sig(
             "2026-10-10T03:49:11Z",
-            "mcp__hollow_app__describe_action",
+            "mcp__burrow_app__describe_action",
             "unknown action `sessions.start_session`",
             "s-a1b2c3d4",
         );
         unaudited.run_id = Some("run-1".into());
         let mut deny = sig(
             "2026-10-10T03:50:00Z",
-            "mcp__hollow_app__run_action",
+            "mcp__burrow_app__run_action",
             "The user declined gardener.apply; nothing changed.",
             "s-a1b2c3d4",
         );
@@ -1240,8 +1240,8 @@ mod tests {
                 "Bash",
                 "Bash",
                 "sessions.start",
-                "mcp__hollow_app__run_action",
-                "mcp__hollow_app__describe_action"
+                "mcp__burrow_app__run_action",
+                "mcp__burrow_app__describe_action"
             ],
             "{kept:?}"
         );
@@ -1347,7 +1347,7 @@ mod tests {
         assert_eq!(bash.message, "cat: <path>: no such file or directory");
         assert_eq!(
             headline(&p[0]),
-            "Hollow hit the same wall 2 times this week: task_invalid on tasks.update_task (2 chats)"
+            "Burrow hit the same wall 2 times this week: task_invalid on tasks.update_task (2 chats)"
         );
     }
 

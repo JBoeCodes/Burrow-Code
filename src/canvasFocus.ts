@@ -4,7 +4,7 @@
  *
  * The rules, decided here so the node Vitest suite covers them (ChatBody only
  * supplies the geometry and the events):
- * - A finished reply with a `hollow-canvas` fence (ask-canvases and broken
+ * - A finished reply with a `burrow-canvas` fence (ask-canvases and broken
  *   ones too) anchors the TOP of its last canvas, `CANVAS_FOCUS_PAD` below the
  *   scroller's top. Tall canvases align their top, never their centre.
  * - Only someone who was following the stream is moved. Someone who scrolled
@@ -36,7 +36,7 @@ export function replyCanvas(turns: ReadonlyArray<{ role: string; text: string }>
   for (let i = turns.length - 1; i >= Math.max(0, from); i--) {
     const t = turns[i];
     if (t.role === 'user') return null;
-    if (t.role !== 'assistant' || !t.text.includes('hollow-canvas')) continue;
+    if (t.role !== 'assistant' || !t.text.includes('burrow-canvas')) continue;
     const canvases = parseSegments(t.text).filter(s => s.kind === 'canvas');
     const last = canvases[canvases.length - 1];
     if (!last || last.kind !== 'canvas') continue;

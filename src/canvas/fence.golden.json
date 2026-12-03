@@ -1,5 +1,5 @@
 {
-  "_comment": "The hollow-canvas fence rules (Canvas C3). src/canvas/fence.ts (parseCanvasFence) and src-tauri/src/canvas_fence.rs (parse) are both tested against every case here, so the chat parser and the save-time re-validation cannot drift. A body is a string, or {prefix, fill, times, suffix} meaning prefix + fill repeated times + suffix. closed: whether the closing fence line has arrived. A ready/drawing expectation lists the root; inner is checked when present. An invalid expectation names a code from reasons.",
+  "_comment": "The burrow-canvas fence rules (Canvas C3). src/canvas/fence.ts (parseCanvasFence) and src-tauri/src/canvas_fence.rs (parse) are both tested against every case here, so the chat parser and the save-time re-validation cannot drift. A body is a string, or {prefix, fill, times, suffix} meaning prefix + fill repeated times + suffix. closed: whether the closing fence line has arrived. A ready/drawing expectation lists the root; inner is checked when present. An invalid expectation names a code from reasons.",
   "limits": {
     "bodyBytes": 131072,
     "rootTagBytes": 4096,

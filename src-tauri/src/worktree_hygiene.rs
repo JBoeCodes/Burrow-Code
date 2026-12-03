@@ -511,7 +511,7 @@ pub(crate) fn parse_worktrees(porcelain: &str) -> (Option<String>, Vec<Listed>) 
     (main, out)
 }
 
-/// The literal `~` folders Hollow looks for under `dir`: each reached only
+/// The literal `~` folders Burrow looks for under `dir`: each reached only
 /// through real folders, so a link never leads outside it.
 fn tilde_candidates(dir: &Path) -> Vec<PathBuf> {
     let real_dir = |p: &Path| std::fs::symlink_metadata(p).is_ok_and(|m| m.is_dir());
@@ -2032,12 +2032,12 @@ mod tests {
             .unwrap()
     }
 
-    /// Prints the report for `HOLLOW_HYGIENE_REPO`; reads only (git reads,
-    /// lsof and du). `HOLLOW_HYGIENE_REPO=<repo> cargo test --lib live_report -- --ignored --nocapture`.
+    /// Prints the report for `BURROW_HYGIENE_REPO`; reads only (git reads,
+    /// lsof and du). `BURROW_HYGIENE_REPO=<repo> cargo test --lib live_report -- --ignored --nocapture`.
     #[tokio::test]
     #[ignore = "reads a real repository; run by hand"]
     async fn live_report_reads_only() {
-        let repo = std::env::var("HOLLOW_HYGIENE_REPO").expect("HOLLOW_HYGIENE_REPO");
+        let repo = std::env::var("BURROW_HYGIENE_REPO").expect("BURROW_HYGIENE_REPO");
         let vault = tempfile::tempdir().unwrap();
         let r = report_for(vault.path(), &[repo].into_iter().collect(), &Opts::full()).await;
         for x in &r.repos {
@@ -2600,7 +2600,7 @@ mod tests {
     #[tokio::test]
     async fn clean_removes_exactly_the_bound_list_and_keeps_branches() {
         let b = bed();
-        // Its clean build's provenance outlives it (S12). Ignored, as in Hollow.
+        // Its clean build's provenance outlives it (S12). Ignored, as in Burrow.
         let common = git(&b.repo, &["rev-parse", "--git-common-dir"], QUICK)
             .await
             .unwrap();

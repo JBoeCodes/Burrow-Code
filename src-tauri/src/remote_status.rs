@@ -1,7 +1,7 @@
 //! The remote runner's state (overnight N1 and N2, 2026-11-02): Settings,
 //! Devices shows it under Runs on with Check now, and agents read it
 //! with `build.runner_status`. One ssh call runs [`RUNNER_STATUS_PL`] there:
-//! the machine's name, its `hollow-run-preflight` line (free disk, memory,
+//! the machine's name, its `burrow-run-preflight` line (free disk, memory,
 //! toolchain versions), the remote sessions running there now and its newest
 //! gate run record. The last answer stays in memory, so Settings shows it at
 //! once and asks again only when it is old or the person presses Check now.
@@ -12,7 +12,7 @@
 //!
 //! [`likely_causes`] turns ssh's error into what to check when the runner
 //! doesn't answer; a turn's refusal (`remote_session::unreachable_message`)
-//! and the status share it, and `hollow-slot --remote` says the same in
+//! and the status share it, and `burrow-slot --remote` says the same in
 //! shell (`r_why` in `build_slots::SLOT_TOOL`).
 
 use crate::remote_session::{configured_runner, valid_host, SSH_OPTS};
@@ -49,18 +49,18 @@ pub struct RunnerStatus {
     /// Its system, `darwin` or `linux` (perl's `$^O` there; a Linux runner,
     /// 2026-11-03). `None` from a runner whose probe predates it.
     pub os: Option<String>,
-    /// Its `hollow-run-preflight` status line, `None` when it has none.
+    /// Its `burrow-run-preflight` status line, `None` when it has none.
     pub preflight: Option<String>,
     /// Remote sessions whose supervisor is running there now.
     pub running: Option<u64>,
     /// Whether a gate (`node scripts/gate-run.mjs`) is running there now.
     pub gate_running: bool,
-    /// Its newest gate run record (`hollow-gate-runs/`), from any repository.
+    /// Its newest gate run record (`burrow-gate-runs/`), from any repository.
     pub last_gate: Option<RunnerGate>,
     /// Who it belongs to and who else can log in there (remote runners 2,
     /// `runner_owner::judge`); `None` until it answered a check.
     pub owner: Option<crate::runner_owner::RunnerOwner>,
-    /// Smart routing (2026-11-03): `hollow-slot`'s latest decisions and the
+    /// Smart routing (2026-11-03): `burrow-slot`'s latest decisions and the
     /// runner's tools, read fresh from this Mac's slot folder for each
     /// answer (`commands::build_api::runner_status`); never cached here.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -551,12 +551,12 @@ fn check_within(ssh: &str, host: &str, limit: Duration) -> RunnerStatus {
             if probe.get("preflightStalled").and_then(Value::as_bool) == Some(true) {
                 status.state = "refusing";
                 status.message = Some(format!(
-                    "{host} answered, but its hollow-run-preflight didn't finish in 15 s. Turns set to run there and hollow-slot calls sent there wait on it too; check it there."
+                    "{host} answered, but its burrow-run-preflight didn't finish in 15 s. Turns set to run there and burrow-slot calls sent there wait on it too; check it there."
                 ));
             } else if probe.get("preflightOk").and_then(Value::as_bool) == Some(false) {
                 status.state = "refusing";
                 status.message = Some(format!(
-                    "{host} isn't taking work now ({}). Turns set to run there stop with this reason; hollow-slot runs build and test commands here instead.",
+                    "{host} isn't taking work now ({}). Turns set to run there stop with this reason; burrow-slot runs build and test commands here instead.",
                     status.preflight.as_deref().unwrap_or("its preflight said no")
                 ));
             } else {
@@ -686,11 +686,11 @@ pub(crate) fn likely_causes(ssh_error: &str) -> &'static str {
 /// (`os`: `darwin` or `linux`; on Linux the process lists come from `/proc`),
 /// its preflight line and whether it passed (found as the host preparation finds it; given
 /// 15 s, then its process group is killed and `preflightStalled` is set), the
-/// remote sessions whose supervisor is alive in `~/hollow-remote/run`,
+/// remote sessions whose supervisor is alive in `~/burrow-remote/run`,
 /// whether a gate is running (a `node … scripts/gate-run.mjs` process of this
 /// account), and the newest gate run record in any repository in
-/// `~/hollow-remote/repos` (record names start with their start time), its
-/// owner record (`~/hollow-remote/owner.json`: installId, key, at) and the
+/// `~/burrow-remote/repos` (record names start with their start time), its
+/// owner record (`~/burrow-remote/owner.json`: installId, key, at) and the
 /// SHA256 fingerprints of the keys its account lets in (`keys`: each once,
 /// at most 50, from `ssh-keygen -l` on `~/.ssh/authorized_keys` and
 /// `authorized_keys2`, `/usr/bin/ssh-keygen` first; `keyCount` how many
@@ -700,7 +700,7 @@ pub(crate) fn likely_causes(ssh_error: &str) -> &'static str {
 /// characters there too. Changes nothing there.
 pub(crate) const RUNNER_STATUS_PL: &str = r#"
 use strict; use warnings; use JSON::PP; use POSIX ();
-my $home = $ENV{HOME} // ''; my $root = "$home/hollow-remote";
+my $home = $ENV{HOME} // ''; my $root = "$home/burrow-remote";
 # Text for the answer: control characters as spaces, trimmed, 300 at most.
 # $bytes first decodes what a command printed (UTF-8 when it is).
 my $cut = sub { my $t = shift // ''; $t =~ s/[\x00-\x1f\x7f]+/ /g; $t =~ s/\A\s+|\s+\z//g; return length($t) > 300 ? substr($t, 0, 300) : $t };
@@ -721,7 +721,7 @@ my $mine_of = sub {
   return $all;
 };
 my $pre = '';
-for my $p (split(/:/, $ENV{PATH} // ''), "$home/.local/bin") { if ($p ne '' && -x "$p/hollow-run-preflight") { $pre = "$p/hollow-run-preflight"; last } }
+for my $p (split(/:/, $ENV{PATH} // ''), "$home/.local/bin") { if ($p ne '' && -x "$p/burrow-run-preflight") { $pre = "$p/burrow-run-preflight"; last } }
 if ($pre) {
   my ($out, $ok) = ('', 0);
   if (pipe(my $r, my $w)) {
@@ -738,7 +738,7 @@ if ($pre) {
         alarm 15; local $/; $out = <$r> // ''; waitpid($pid, 0); alarm 0;
       };
       if ($@) { $timed_out = 1; kill('KILL', -$pid); kill('KILL', $pid); waitpid($pid, 0) }
-      if ($timed_out) { $out = "hollow-run-preflight didn't finish in 15 s"; $ok = 0; $o{preflightStalled} = JSON::PP::true } else { $ok = $? == 0 }
+      if ($timed_out) { $out = "burrow-run-preflight didn't finish in 15 s"; $ok = 0; $o{preflightStalled} = JSON::PP::true } else { $ok = $? == 0 }
     }
   }
   my @lines = grep { /\S/ } split /\n/, ($out // '');
@@ -751,7 +751,7 @@ if (opendir(my $rd, "$root/run")) {
     open(my $f, '<', "$root/run/$r/pid") or next; my $p = <$f> // ''; close $f; chomp $p;
     next unless $p =~ /\A\d+\z/ && kill(0, $p);
     my $cmd = $cmd_of->($p);
-    $n++ if $cmd =~ /hollow-remote-run/;
+    $n++ if $cmd =~ /burrow-remote-run/;
   }
 }
 $o{running} = $n;
@@ -761,7 +761,7 @@ my ($best, $bestname);
 if (opendir(my $d, "$root/repos")) {
   for my $r (readdir $d) {
     next unless $r =~ /\A[A-Za-z0-9._-]+\.git\z/;
-    my $g = "$root/repos/$r/hollow-gate-runs";
+    my $g = "$root/repos/$r/burrow-gate-runs";
     opendir(my $gd, $g) or next;
     for my $f (readdir $gd) {
       next unless $f =~ /\A\d{4}-\d\d-\d\dT[0-9-]+Z-[0-9a-z]+\.json\z/;

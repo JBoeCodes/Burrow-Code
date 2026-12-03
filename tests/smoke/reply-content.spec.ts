@@ -208,7 +208,7 @@ test('pictures waiting for a read slot still load after the folder alone changes
   await expect(page.locator('#reply-study')).not.toContainText('Image unavailable');
 });
 
-test('home links use the OS home; unsupported schemes stay in Hollow; web links explain command-click', async ({ page }) => {
+test('home links use the OS home; unsupported schemes stay in Burrow; web links explain command-click', async ({ page }) => {
   await mount(page, 'reply', '[home](~/notes.md) and `~/My Notes/a.md:12` and [call](tel:123) and [mail](mailto:a@example.test) and [custom](widget:thing) and [web](https://example.test/page)');
   const study = page.locator('#reply-study');
   // A local file link is a chip named with its words and path (2026-11-10).
@@ -217,11 +217,11 @@ test('home links use the OS home; unsupported schemes stay in Hollow; web links 
   await study.locator('code.file-ref').click();
   await expect.poll(() => page.evaluate(() => window.replyFixture.state().preview)).toBe('/Users/mock/My Notes/a.md');
   await study.getByRole('link', { name: 'call', exact: true }).click();
-  await expect(page.getByText("Hollow can't open 'tel:' links", { exact: true })).toBeVisible();
+  await expect(page.getByText("Burrow can't open 'tel:' links", { exact: true })).toBeVisible();
   await study.getByRole('link', { name: 'mail', exact: true }).click();
-  await expect(page.getByText("Hollow can't open 'mailto:' links", { exact: true })).toBeVisible();
+  await expect(page.getByText("Burrow can't open 'mailto:' links", { exact: true })).toBeVisible();
   await study.getByRole('link', { name: 'custom', exact: true }).click();
-  await expect(page.getByText("Hollow can't open 'widget:' links", { exact: true })).toBeVisible();
+  await expect(page.getByText("Burrow can't open 'widget:' links", { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\?mock=1/);
   await expect(study.getByRole('link', { name: 'web', exact: true })).toHaveAttribute('title', /https:\/\/example.test\/page.*\n⌘-click/);
   await expect(study.getByRole('link', { name: 'web', exact: true })).toHaveCSS('text-decoration-line', 'underline');
@@ -232,7 +232,7 @@ test('image-map links cannot navigate the app to an unsupported scheme', async (
   const area = page.locator('#reply-study area');
   await expect(area).toHaveAttribute('href', 'widget:thing');
   expect(await area.evaluate(el => !el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })))).toBe(true);
-  await expect(page.getByText("Hollow can't open 'widget:' links", { exact: true })).toBeVisible();
+  await expect(page.getByText("Burrow can't open 'widget:' links", { exact: true })).toBeVisible();
 });
 
 test('reply decoration keeps executable markup and automatic remote requests out', async ({ page }) => {

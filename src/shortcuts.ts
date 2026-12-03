@@ -79,7 +79,7 @@ export const COMMANDS: readonly ShortcutCommand[] = [
   { id: 'workspace-conversation', label: 'Workspace conversation', group: 'Navigate', default: 'CmdOrCtrl+Shift+C', noMenuItem: true },
   { id: 'jump', label: 'Jump to a workspace or chat', group: 'Navigate', default: 'CmdOrCtrl+J', noMenuItem: true },
   // The top bar's search icon (L1, 11-12). ⌘⇧K is no macOS chord, and no
-  // other Hollow command has it.
+  // other Burrow command has it.
   { id: 'search-chats', label: 'Search chats', group: 'Navigate', default: 'CmdOrCtrl+Shift+K', noMenuItem: true },
   { id: 'new-conversation', label: 'New conversation', group: 'Create', default: 'CmdOrCtrl+N' },
   { id: 'new-quick-chat', label: 'New chat', group: 'Create', default: '' },
@@ -119,13 +119,13 @@ export const CHORD_KEYS: readonly string[] = [
 
 /** Chords macOS or the Edit and File menus already own (five asks A4: the
  *  full list in `macReserved.ts`); a command can't take them, except the
- *  two Hollow uses for their macOS meaning (`reservedReason`). */
+ *  two Burrow uses for their macOS meaning (`reservedReason`). */
 export const RESERVED: Readonly<Record<Chord, string>> = MAC_RESERVED;
 
 // ── The saved settings ───────────────────────────────────────────────────
 
 export interface ShortcutSettings {
-  /** Off: no Hollow shortcut works, in the window or system-wide. */
+  /** Off: no Burrow shortcut works, in the window or system-wide. */
   enabled: boolean;
   /** Command id → chord, `''` for none. Only commands the user changed. */
   keys: Record<string, Chord>;

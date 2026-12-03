@@ -34,14 +34,14 @@ beforeEach(() => {
 });
 
 it('moves the old localStorage levels to Rust once, then drops them', async () => {
-  h.values.set(`hollow.effort.${A}`, 'high');
-  h.values.set(`hollow.effort.${B}`, 'ultracode'); // not a level: never sent
-  h.values.set('hollow.ultracode.x', 'true');
+  h.values.set(`burrow.effort.${A}`, 'high');
+  h.values.set(`burrow.effort.${B}`, 'ultracode'); // not a level: never sent
+  h.values.set('burrow.ultracode.x', 'true');
   h.values.set('chatAgent', 'claude');
   await migrateLegacyEfforts();
   expect(h.chatEffortsImport).toHaveBeenCalledTimes(1);
   expect(h.chatEffortsImport).toHaveBeenCalledWith([[A, 'high']]);
-  expect([...h.values.keys()].filter(k => k.startsWith('hollow.effort.'))).toEqual([]);
+  expect([...h.values.keys()].filter(k => k.startsWith('burrow.effort.'))).toEqual([]);
   expect(h.values.get('chatAgent')).toBe('claude');
   // A second start has nothing left to move.
   await migrateLegacyEfforts();
@@ -49,17 +49,17 @@ it('moves the old localStorage levels to Rust once, then drops them', async () =
 });
 
 it('keeps the old values when Rust refuses the import, so the next start retries', async () => {
-  h.values.set(`hollow.effort.${A}`, 'low');
+  h.values.set(`burrow.effort.${A}`, 'low');
   h.chatEffortsImport.mockRejectedValueOnce(new Error('store busy'));
   await migrateLegacyEfforts();
-  expect(h.values.get(`hollow.effort.${A}`)).toBe('low');
+  expect(h.values.get(`burrow.effort.${A}`)).toBe('low');
   await migrateLegacyEfforts();
   expect(h.chatEffortsImport).toHaveBeenCalledTimes(2);
-  expect(h.values.has(`hollow.effort.${A}`)).toBe(false);
+  expect(h.values.has(`burrow.effort.${A}`)).toBe(false);
 });
 
 it('loading reads Rust after the move: Rust wins over an old value', async () => {
-  h.values.set(`hollow.effort.${A}`, 'low');
+  h.values.set(`burrow.effort.${A}`, 'low');
   // Rust already had a level for A (the import never overwrites it).
   h.chatEffortsList.mockResolvedValue([[A, 'max'], [B, 'medium']]);
   expect(await loadChatEfforts()).toBe(true);

@@ -75,8 +75,8 @@ test.beforeEach(async ({ page }, info) => {
 test('the gallery lists saved canvases, searches them, and compares two versions', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openWorkspace(page);
-  await reply(page, 'Where is the release?', 'run-g-1', `Here.\n\n\`\`\`hollow-canvas\n${canvas(1)}\n\`\`\``, 1);
-  await reply(page, 'And now?', 'run-g-2', `Now.\n\n\`\`\`hollow-canvas\n${canvas(2)}\n\`\`\``, 2);
+  await reply(page, 'Where is the release?', 'run-g-1', `Here.\n\n\`\`\`burrow-canvas\n${canvas(1)}\n\`\`\``, 1);
+  await reply(page, 'And now?', 'run-g-2', `Now.\n\n\`\`\`burrow-canvas\n${canvas(2)}\n\`\`\``, 2);
 
   await page.keyboard.press('Meta+k');
   await page.locator('.palette-input').fill('canvas gallery');
@@ -148,7 +148,7 @@ const curated = (n: number) => `<hc-canvas id="plan-glance" title="Plan at a gla
 
 /** What a frame's bridge init gave it: its canvas id and one saved value. */
 const initOf = (frame: import('@playwright/test').FrameLocator) => frame.locator('html').evaluate(() => {
-  const api = (window as unknown as { hollowCanvas: { init: { canvasId: unknown } | null; get: (k: string) => unknown } }).hollowCanvas;
+  const api = (window as unknown as { burrowCanvas: { init: { canvasId: unknown } | null; get: (k: string) => unknown } }).burrowCanvas;
   return api.init ? { canvasId: api.init.canvasId, kept: api.get('a11') ?? null } : 'no init yet';
 });
 

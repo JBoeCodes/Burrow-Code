@@ -9,7 +9,7 @@ import { GO_TARGETS } from './keyboardLeader';
 
 // Five asks A4, Alex: "make sure the shortcuts don't overlap with mac
 // shortcuts". This file fails on any default binding macOS owns.
-describe('no Hollow shortcut takes a macOS one', () => {
+describe('no Burrow shortcut takes a macOS one', () => {
   it('lists every chord the backlog reserves', () => {
     const backlog = [
       'Q', 'W', 'H', 'M', 'Tab', 'Space', '`', ',', 'C', 'V', 'X', 'Z', 'Shift+Z', 'A', 'S', 'F', 'G', 'Shift+G', 'P', 'N', 'O', 'T', 'R',
@@ -68,10 +68,10 @@ describe('no Hollow shortcut takes a macOS one', () => {
 // study, MIT, read 2026-11-19 at t3code `packages/shared/src/keybindings.ts`), as a ban
 // fixture. Every chord has a verdict, so a later lane cannot land a default that collides
 // with a macOS chord just because the reference used it:
-//   reserved  macOS owns it; no Hollow command may default to it (reservedReason or the
+//   reserved  macOS owns it; no Burrow command may default to it (reservedReason or the
 //             in-surface ⌥ rule refuses it);
-//   owned     Hollow already binds it, to the named command or in-surface key;
-//   free      no Hollow default may take it unless this row is changed on purpose, with
+//   owned     Burrow already binds it, to the named command or in-surface key;
+//   free      no Burrow default may take it unless this row is changed on purpose, with
 //             a visible click path, in the same PR.
 type Verdict = 'reserved' | 'altlocal' | `owned:${string}` | `local:${string}` | 'free';
 const REFERENCE_CHORDS: readonly [string, Verdict][] = [

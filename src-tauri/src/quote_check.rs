@@ -6,7 +6,7 @@
 //! looked again when the person **accepted** it: a transcript can be re-synced
 //! or a turn change between the extraction and the click. So [`check`] runs at
 //! accept time (`records::accept_proposal`, before anything is claimed or
-//! written): for an anchor Hollow can read, the quote must appear verbatim in
+//! written): for an anchor Burrow can read, the quote must appear verbatim in
 //! the text there (whitespace and case folded), else the accept is refused with
 //! the nearest real line shown and the item stays pending (the card can't edit
 //! a quote or an anchor, so the way on is to reject it and have it proposed
@@ -37,7 +37,7 @@ pub(crate) enum Quote {
     Miss { nearest: Option<String> },
 }
 
-/// An anchor Hollow can read.
+/// An anchor Burrow can read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Anchor {
     /// Turn `turn` (1-based, user messages counted) of conversation `key`.
@@ -46,7 +46,7 @@ pub(crate) enum Anchor {
     Transcript { path: String, at: String },
 }
 
-/// The anchor `text` names, or `None` for anything Hollow can't read.
+/// The anchor `text` names, or `None` for anything Burrow can't read.
 pub(crate) fn parse_anchor(text: &str) -> Option<Anchor> {
     let text = text.trim();
     let bare = text.strip_prefix("chat:").unwrap_or(text);
@@ -192,7 +192,7 @@ mod tests {
     use crate::extract::tests::{source, vault_with_transcript};
 
     #[test]
-    fn anchors_hollow_can_read_and_the_ones_it_cannot() {
+    fn anchors_burrow_can_read_and_the_ones_it_cannot() {
         assert_eq!(
             parse_anchor("s-20261009-ab#turn4"),
             Some(Anchor::Turn {

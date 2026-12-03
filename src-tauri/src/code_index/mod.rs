@@ -1,4 +1,4 @@
-//! The code-context index (CC2, design: the hollow workspace's
+//! The code-context index (CC2, design: the burrow workspace's
 //! `outputs/code-context-2026-11/design.md`): one SQLite file per checkout
 //! holding every definition and every name-scan edge of its Rust,
 //! TypeScript (TSX) and Python files, with resolution annotations.
@@ -345,16 +345,16 @@ fn stamp(listing: &Listing) -> String {
 }
 
 /// The index folder: `cache`, else the OS cache folder's
-/// `hollow/code-index`.
+/// `burrow/code-index`.
 pub(crate) fn cache_dir(cache: Option<&Path>) -> Option<PathBuf> {
     match cache {
         Some(dir) => Some(dir.to_path_buf()),
-        None => Some(dirs::cache_dir()?.join("hollow").join("code-index")),
+        None => Some(dirs::cache_dir()?.join("burrow").join("code-index")),
     }
 }
 
 /// The index file of `root` under `cache` (the OS cache folder's
-/// `hollow/code-index` when `None`).
+/// `burrow/code-index` when `None`).
 pub(crate) fn index_path(root: &Path, cache: Option<&Path>) -> Option<PathBuf> {
     let key = short_sha(root.to_string_lossy().as_bytes());
     Some(cache_dir(cache)?.join(format!("{key}.sqlite")))
@@ -597,7 +597,7 @@ impl BuildLock {
                         continue;
                     }
                     if Instant::now() >= deadline {
-                        return Err("another Hollow process is building this checkout's code index; try again in a minute.".into());
+                        return Err("another Burrow process is building this checkout's code index; try again in a minute.".into());
                     }
                     std::thread::sleep(Duration::from_millis(50));
                 }

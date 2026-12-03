@@ -3,7 +3,7 @@ import { checkedPhrase, forLogin } from './capabilityState';
 import { connectorCapability } from './connectorCapability';
 import type { ConnectorView } from './connectorsLibrary';
 
-const conn = (over: Partial<ConnectorView>): ConnectorView => ({ id: 'c1', name: 'Plaud', description: '', transport: 'stdio', command: 'plaud-mcp', args: [], url: '', serverId: '', iconUrl: '', envKeys: [], headerKeys: [], agents: ['claude'], chat: true, automations: false, mode: 'always', autoApprove: false, enabled: true, origin: 'hollow', updatedAt: '', ...over });
+const conn = (over: Partial<ConnectorView>): ConnectorView => ({ id: 'c1', name: 'Plaud', description: '', transport: 'stdio', command: 'plaud-mcp', args: [], url: '', serverId: '', iconUrl: '', envKeys: [], headerKeys: [], agents: ['claude'], chat: true, automations: false, mode: 'always', autoApprove: false, enabled: true, origin: 'burrow', updatedAt: '', ...over });
 
 describe('capability vocabulary (next-level P00/P16)', () => {
   it('a check under one login does not certify another', () => {
@@ -19,7 +19,7 @@ describe('capability vocabulary (next-level P00/P16)', () => {
     expect(checkedPhrase('2026-10-01T11:55:00Z', now)).toBe('checked 5m ago');
     expect(checkedPhrase('2026-09-29T12:00:00Z', now)).toBe('checked 2d ago');
   });
-  it('local and remote servers Hollow cannot probe are configured, not checked', () => {
+  it('local and remote servers Burrow cannot probe are configured, not checked', () => {
     expect(connectorCapability(conn({}))).toMatchObject({ label: 'Configured, not checked', tone: 'neutral' });
     expect(connectorCapability(conn({ transport: 'http', url: 'https://mcp.example.com' })).tone).not.toBe('ok');
     expect(connectorCapability(conn({ transport: 'claudeAi' })).label).toBe('Configured, not checked');

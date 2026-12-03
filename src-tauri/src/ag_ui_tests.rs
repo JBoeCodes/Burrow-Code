@@ -144,7 +144,7 @@ fn corpus() -> Vec<(String, Vec<Value>)> {
 }
 
 /// Every corpus stream, passing and failing alike: the translator keeps the
-/// AG-UI sequence valid even when Hollow's own stream breaks a G rule.
+/// AG-UI sequence valid even when Burrow's own stream breaks a G rule.
 #[test]
 fn every_corpus_stream_translates_to_a_valid_ag_ui_sequence() {
     let streams = corpus();
@@ -200,10 +200,10 @@ fn a_text_and_tool_turn_maps_event_for_event() {
     assert_eq!(out.last().unwrap()["result"], "Done.");
 }
 
-/// Hollow's own state never crosses: its events produce nothing, and an
+/// Burrow's own state never crosses: its events produce nothing, and an
 /// error, pause or error result ends the run with a fixed message only.
 #[test]
-fn hollow_state_and_error_text_never_cross() {
+fn burrow_state_and_error_text_never_cross() {
     let secret = "Budget limit reached: Work account ($40) at /Users/someone/vault";
     let quiet = [
         json!({ "type": "session", "sessionId": "c-1" }),

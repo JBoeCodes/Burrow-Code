@@ -217,7 +217,7 @@ button.rail-machine-row:hover, .rail-machine-row.is-open { background: var(--fil
 .remote-chat-actions { display: flex; align-items: center; gap: var(--sp-2); }
 .remote-chat-note { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-meta); color: var(--muted); }
 .remote-chat-send { width: 30px; height: 30px; padding: 0; border-radius: var(--r-pill); display: inline-flex; align-items: center; justify-content: center; }
-@container hollow-window (max-width: 53.75em) {
+@container burrow-window (max-width: 53.75em) {
   .remote-chat-head, .remote-chat-banner { padding-inline: var(--sp-3); }
   .remote-chat-turns { padding-inline: var(--sp-3); }
   .remote-chat-composer { margin-inline: var(--sp-2); }

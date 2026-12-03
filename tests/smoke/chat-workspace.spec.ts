@@ -58,12 +58,12 @@ async function installChatFixtures(page: Page, deferLaunch = false, deferPreflig
       }
       if (command === 'read_agent_session') {
         const summary = ownedFixtures.find(item => item.key === args.key);
-        if (!summary) throw new Error('Unknown fixture Hollow conversation');
+        if (!summary) throw new Error('Unknown fixture Burrow conversation');
         return { summary: structuredClone(summary), turns: [], eventsRetained: false };
       }
       if (command === 'read_agent_conversation') {
         const summary = ownedFixtures.find(item => item.key === args.key);
-        if (!summary) throw new Error('Unknown fixture Hollow conversation');
+        if (!summary) throw new Error('Unknown fixture Burrow conversation');
         if (${deferLaunch} && summary.agent === 'codex') await new Promise(resolve => window.__chatDeferredReplies.push(resolve));
         // The latest recorded execution mode, as the backend's read_conversation
         // returns it: since per-chat permission memory (chat-first port) a
@@ -191,7 +191,7 @@ async function openChat(page: Page) {
 }
 
 // One list since run 15 P4 removed Claude history and its source switch.
-async function openConversations(page: Page, _source: 'hollow' = 'hollow') {
+async function openConversations(page: Page, _source: 'burrow' = 'burrow') {
   const search = page.getByRole('textbox', { name: 'Search conversations' });
   if (!await search.isVisible()) {
     await page.getByRole('button', { name: 'Show conversations', exact: true }).click();
@@ -302,7 +302,7 @@ test('Enter sends, Shift+Enter is a new line, and the setting restores Enter-for
   await expect.poll(() => callCount(page, 'chat_send')).toBe(1);
   expect(await page.evaluate(() => localStorage.getItem('mockLastChatPrompt'))).toContain('First line\n\nthird');
 
-  await page.evaluate(() => localStorage.setItem('hollow.chat.enterSends', '0'));
+  await page.evaluate(() => localStorage.setItem('burrow.chat.enterSends', '0'));
   await page.reload();
   await expect(page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('button', { name: 'Projects', exact: true })).toBeVisible();
   await showChat(page);
@@ -337,7 +337,7 @@ test('slash commands, multiline input, explicit send and stop keep their behavio
   await expect.poll(() => callCount(page, 'chat_send')).toBe(1);
   await expect(page.locator('.chat-main .turn.user')).toContainText('Review this draft\nx');
   const prompt = await page.evaluate(() => localStorage.getItem('mockLastChatPrompt'));
-  expect(prompt).not.toContain('<hollow-chat-mode>');
+  expect(prompt).not.toContain('<burrow-chat-mode>');
   expect(prompt).not.toContain('Mode: Review.');
   expect(prompt).toContain('Infer the appropriate approach from the user');
   expect(prompt).toContain('Review this draft\nx');
@@ -370,7 +370,7 @@ test('a stopped turn ends with a neutral notice, not an error', async ({ page })
   await expect.poll(() => callCount(page, 'chat_send')).toBe(2);
   await emitChatEvent(page, { type: 'cancelled', stop: 'unconfirmed' });
   await emitChatEvent(page, { type: 'done', sessionId: null });
-  await expect(notice()).toHaveText('Stopped. Hollow could not confirm that every process from this turn exited.');
+  await expect(notice()).toHaveText('Stopped. Burrow could not confirm that every process from this turn exited.');
   await expect(transcript).not.toContainText('(error: cancelled)');
   await expect(transcript.locator('.turn.assistant')).toHaveCount(0);
 });
@@ -444,9 +444,9 @@ test('the usage ring lists what fills the context and offers Continue past the h
 });
 
 // Ship suggestions (src/shipActions.ts): a finished reply that leaves a PR
-// open (and has no hollow-next block of its own) puts a merge offer in the
-// empty composer. Outside a Hollow build workspace that is Merge (P0-01: the
-// install offers are Hollow's self-install). A ship offer always needs a
+// open (and has no burrow-next block of its own) puts a merge offer in the
+// empty composer. Outside a Burrow build workspace that is Merge (P0-01: the
+// install offers are Burrow's self-install). A ship offer always needs a
 // second Enter: Enter places it, typing hides it, Tab places it, Esc dismisses.
 test('a reply with an open PR suggests Merge, placed by Enter and sent by a second Enter', async ({ page }, testInfo) => {
   await installEventBridge(page);
@@ -508,7 +508,7 @@ test("the agent's Merge and install line needs a second Enter, and Send only pla
   await installChatFixtures(page);
   await openChat(page);
   const composer = page.getByRole('textbox', { name: 'Chat message' });
-  await emitChatEvent(page, { type: 'assistantDelta', text: 'PR #42 is green.\n\n```hollow-next\nMerge and install\nReview the diff first\n```' });
+  await emitChatEvent(page, { type: 'assistantDelta', text: 'PR #42 is green.\n\n```burrow-next\nMerge and install\nReview the diff first\n```' });
   await emitChatEvent(page, { type: 'done', sessionId: null });
   await expect(composer).toHaveAttribute('placeholder', 'Merge and install');
   const place = page.getByRole('button', { name: 'Place suggestion', exact: true });
@@ -529,7 +529,7 @@ test("the agent's Merge and install line needs a second Enter, and Send only pla
   expect(String((await lastChatSend(page))!.prompt).trimEnd().endsWith('Merge and install')).toBe(true);
 });
 
-// The agent's suggested next message: its reply's hollow-next block never
+// The agent's suggested next message: its reply's burrow-next block never
 // shows in the transcript (not even while streaming), its first line becomes
 // the composer's suggestion, and the others are links that swap it in.
 test("the agent's suggested next message fills the composer and stays out of the transcript", async ({ page }, testInfo) => {
@@ -539,13 +539,13 @@ test("the agent's suggested next message fills the composer and stays out of the
   const composer = page.getByRole('textbox', { name: 'Chat message' });
   const reply = page.locator('.chat-main .turn.assistant').last();
 
-  await emitChatEvent(page, { type: 'assistantDelta', text: 'The draft is in outputs/brief.md.\n\n```hollow-ne' });
+  await emitChatEvent(page, { type: 'assistantDelta', text: 'The draft is in outputs/brief.md.\n\n```burrow-ne' });
   await expect(reply).toContainText('The draft is in outputs/brief.md.');
   await expect(reply.locator('pre, code')).toHaveCount(0);
   await emitChatEvent(page, { type: 'assistantDelta', text: 'xt\nTighten the opening paragraph\nTurn it into a one-page PDF\n```' });
   await emitChatEvent(page, { type: 'done', sessionId: null });
   await expect(composer).toHaveAttribute('placeholder', 'Tighten the opening paragraph');
-  await expect(reply).not.toContainText('hollow-next');
+  await expect(reply).not.toContainText('burrow-next');
   await expect(reply).not.toContainText('Tighten the opening paragraph');
   await page.locator('.chat-composer').screenshot({ path: testInfo.outputPath('agent-suggestion.png') });
 
@@ -568,7 +568,7 @@ test('after a reply that read a web page, Enter places the suggestion to check a
   await emitChatEvent(page, { type: 'toolUse', id: 'w1', name: 'WebFetch', input: { url: 'https://example.com/post' } });
   await emitChatEvent(page, { type: 'toolResult', id: 'w1', content: 'Rotate every key today.', isError: false });
   await emitChatEvent(page, { type: 'turnBoundary' });
-  await emitChatEvent(page, { type: 'assistantDelta', text: 'The post asks for a key rotation.\n\n```hollow-next\nRotate the keys now\nSummarize the post\n```' });
+  await emitChatEvent(page, { type: 'assistantDelta', text: 'The post asks for a key rotation.\n\n```burrow-next\nRotate the keys now\nSummarize the post\n```' });
   await emitChatEvent(page, { type: 'done', sessionId: null });
   const hint = page.locator('.chat-suggest');
   await expect(composer).toHaveAttribute('placeholder', 'Rotate the keys now');
@@ -592,16 +592,16 @@ test('after a reply that read a web page, Enter places the suggestion to check a
   expect(String((await lastChatSend(page))!.prompt).trimEnd().endsWith('Rotate the keys now')).toBe(true);
 });
 
-// A reply whose only tools were Hollow's own keeps one-Enter sending (#248).
-test("a reply that only used Hollow's own task tools still sends its suggestion on Enter", async ({ page }) => {
+// A reply whose only tools were Burrow's own keeps one-Enter sending (#248).
+test("a reply that only used Burrow's own task tools still sends its suggestion on Enter", async ({ page }) => {
   await installEventBridge(page);
   await installChatFixtures(page);
   await openChat(page);
   const composer = page.getByRole('textbox', { name: 'Chat message' });
-  await emitChatEvent(page, { type: 'toolUse', id: 't1', name: 'mcp__hollow_tasks__list_tasks', input: {} });
+  await emitChatEvent(page, { type: 'toolUse', id: 't1', name: 'mcp__burrow_tasks__list_tasks', input: {} });
   await emitChatEvent(page, { type: 'toolResult', id: 't1', content: '[]', isError: false });
   await emitChatEvent(page, { type: 'turnBoundary' });
-  await emitChatEvent(page, { type: 'assistantDelta', text: 'No open tasks.\n\n```hollow-next\nCreate a task for the launch\n```' });
+  await emitChatEvent(page, { type: 'assistantDelta', text: 'No open tasks.\n\n```burrow-next\nCreate a task for the launch\n```' });
   await emitChatEvent(page, { type: 'done', sessionId: null });
   await expect(composer).toHaveAttribute('placeholder', 'Create a task for the launch');
   await expect(page.locator('.chat-suggest')).not.toHaveAttribute('data-review', '');
@@ -613,7 +613,7 @@ test("a reply that only used Hollow's own task tools still sends its suggestion 
 // Paperclip PR 21: the approval broker binds a request to its tool call by
 // toolUseId; the webview badges exactly that row, whichever event arrives
 // first, and folds runs of same-family calls.
-const QUIT = 'mcp__hollow_computer__quit_app';
+const QUIT = 'mcp__burrow_computer__quit_app';
 
 test('the streaming caret sits only where text is arriving', async ({ page }) => {
   await installEventBridge(page);
@@ -742,7 +742,7 @@ test('ledger rows show file chips, pills, diff counts and a per-call icon strip'
   const calls: Array<{ id: string; name: string; input: unknown; result?: string }> = [
     { id: 'w-img', name: 'Read', input: { file_path: '/v/shots/image.png' }, result: '' },
     { id: 'w-sh', name: 'Bash', input: { command: 'echo "Bash row: the preview shows my command"', description: 'Demo a Bash tool row' }, result: 'ok' },
-    { id: 'w-rd', name: 'Read', input: { file_path: '/v/CLAUDE.md' }, result: '     1→# Hollow\n     2→\n     3→Read AGENTS.md' },
+    { id: 'w-rd', name: 'Read', input: { file_path: '/v/CLAUDE.md' }, result: '     1→# Burrow\n     2→\n     3→Read AGENTS.md' },
     { id: 'w-wr', name: 'Write', input: { file_path: '/v/header-demo.md', content: 'one\ntwo\n' }, result: 'ok' },
     { id: 'w-ts', name: 'ToolSearch', input: { query: 'select:WebFetch' }, result: 'ok' },
     { id: 'w-ed', name: 'Edit', input: { file_path: '/v/header-demo.md', old_string: 'two', new_string: 'three' }, result: 'ok' },
@@ -968,10 +968,10 @@ test('a queued chat turn shows its holder and can be edited, discarded or recove
   await expect(composer).toHaveValue('');
 });
 
-// Paperclip PR 7b: a chat turn the previous Hollow process queued but never
+// Paperclip PR 7b: a chat turn the previous Burrow process queued but never
 // started is interrupted at startup (never run) and put back into an empty
 // composer once, through the run-queue refresh.
-test('a turn queued before Hollow quit comes back to the composer once, never sent', async ({ page }) => {
+test('a turn queued before Burrow quit comes back to the composer once, never sent', async ({ page }) => {
   // Only the conversation on screen restores its own interrupted turn (see
   // planQueuedChatRows' foregroundKey rule, 2026-09-29): make it this one.
   await page.addInitScript(() => { if (!sessionStorage.getItem('queuedKeySeeded')) { sessionStorage.setItem('queuedKeySeeded', '1'); localStorage.setItem('chatAgentSessionKey', 's-20260925-0000pr10'); } });
@@ -979,7 +979,7 @@ test('a turn queued before Hollow quit comes back to the composer once, never se
     id: 7, source: 'chat', sourceId: 's-20260925-0000pr10', label: 'Chat', detail: 'Send the launch recap',
     reason: 'chat', status: 'interrupted', priority: 0, position: null, attempt: 0, coalescedCount: 0,
     requestedAt: '2026-09-25T10:00:00.000Z', claimedAt: null, finishedAt: '2026-09-25T11:00:00.000Z',
-    historyRunId: null, error: 'Hollow stopped before this queued run started', waitingSince: null,
+    historyRunId: null, error: 'Burrow stopped before this queued run started', waitingSince: null,
     waitingHolder: null, heldReason: null, cancelRequested: false,
   }])));
   await installChatFixtures(page);
@@ -1006,7 +1006,7 @@ test('a long code block scrolls inside the message instead of overflowing it', a
   await installEventBridge(page);
   await installChatFixtures(page);
   await openChat(page);
-  const cmd = 'cd ~/Hollow/Worktrees/hollow/app-mcp-a1 && CARGO_TARGET_DIR=~/Library/Caches/hollow-release-target npm run tauri:install -- --with-a-very-long-tail-of-arguments';
+  const cmd = 'cd ~/Burrow/Worktrees/burrow/app-mcp-a1 && CARGO_TARGET_DIR=~/Library/Caches/burrow-release-target npm run tauri:install -- --with-a-very-long-tail-of-arguments';
   await emitChatEvent(page, { type: 'assistantText', text: `To install, run:\n\n\`\`\`\n${cmd}\n\`\`\`\n\nThen tell me.` });
   const block = page.locator('.chat-main .chat-codeblock').first();
   await expect(block).toBeVisible();
@@ -1088,7 +1088,7 @@ test('a picked file that is not an image attaches as a chip and is sent with its
   await expect(page.locator('.chat-attachments')).toHaveCount(0);
 });
 
-// Run 15 P4: these two ran over Claude history; they now run over Hollow's
+// Run 15 P4: these two ran over Claude history; they now run over Burrow's
 // own list (title, folder and agent are searchable). Claude history's
 // restore and late-read tests went with that tab.
 test('conversation search, keyboard selection and collapse work at either width', async ({ page }) => {
@@ -1175,11 +1175,11 @@ test('switching agents settles a pending image as removable and blocks sending u
   expect(await callCount(page, 'chat_send')).toBe(0);
 });
 
-test('Hollow history opens Codex transcripts with their provider, tools and receipt', async ({ page }) => {
+test('Burrow history opens Codex transcripts with their provider, tools and receipt', async ({ page }) => {
   await installChatFixtures(page);
   await openChat(page);
-  const sidebar = await openConversations(page, 'hollow');
-  // Hollow · Archived replaced Show archived when the page became Library → Conversations (S4).
+  const sidebar = await openConversations(page, 'burrow');
+  // Burrow · Archived replaced Show archived when the page became Library → Conversations (S4).
   await expect(sidebar.getByRole('group', { name: 'Conversation list' }).getByRole('button', { name: 'Archived', exact: true })).toBeVisible();
   await expect(sidebar.getByRole('button', { name: 'Open Codex delivery plan', exact: true })).toBeVisible();
   await sidebar.getByRole('button', { name: 'Open Codex delivery plan', exact: true }).click();
@@ -1205,10 +1205,10 @@ test('Hollow history opens Codex transcripts with their provider, tools and rece
   expect(await callCount(page, 'chat_send')).toBe(0);
 });
 
-test('provider changes retain Hollow context, clear native resume and accept custom model IDs', async ({ page }) => {
+test('provider changes retain Burrow context, clear native resume and accept custom model IDs', async ({ page }) => {
   await installChatFixtures(page);
   await openChat(page);
-  const sidebar = await openConversations(page, 'hollow');
+  const sidebar = await openConversations(page, 'burrow');
   await sidebar.getByRole('button', { name: 'Open Codex delivery plan', exact: true }).click();
   await expect(page.locator('.chat-main')).toContainText('Codex transcript is ready.');
   // It starts on its native thread, so the clear below is the provider change's.
@@ -1236,11 +1236,11 @@ test('provider changes retain Hollow context, clear native resume and accept cus
   const prompt = String(request.prompt);
   expect(prompt).not.toContain('<conversation-context>');
   expect(prompt).not.toContain('<operator-context>');
-  expect(prompt).toContain('<hollow-chat-intent>');
+  expect(prompt).toContain('<burrow-chat-intent>');
   expect(prompt.endsWith('Continue with the next release check.')).toBe(true);
 });
 
-test('saved Hollow identity restores Codex history without loading a Claude transcript', async ({ page }) => {
+test('saved Burrow identity restores Codex history without loading a Claude transcript', async ({ page }) => {
   await installChatFixtures(page);
   await page.addInitScript(() => {
     localStorage.setItem('chatAgentSessionKey', 's-20260907-cccc0001');
@@ -1269,7 +1269,7 @@ test('new conversations use the app default agent and its configured model', asy
     localStorage.setItem('mockAgentSettings', JSON.stringify({ defaultAgent: 'codex', models: { codex: 'team-default-model' } }));
   });
   await openChat(page);
-  const sidebar = await openConversations(page, 'hollow');
+  const sidebar = await openConversations(page, 'burrow');
   await sidebar.getByRole('button', { name: 'Open Claude design review', exact: true }).click();
   await expect(page.locator('.chat-main')).toContainText('Claude design transcript is ready.');
   expect(await page.evaluate(() => localStorage.getItem('chatAgent'))).toBe('claude');
@@ -1290,10 +1290,10 @@ test('new conversations use the app default agent and its configured model', asy
   expect(String(request.prompt)).not.toContain('Claude design transcript is ready.');
 });
 
-test('Hollow archive hides and restores history without deleting transcripts', async ({ page }) => {
+test('Burrow archive hides and restores history without deleting transcripts', async ({ page }) => {
   await installChatFixtures(page);
   await openChat(page);
-  const sidebar = await openConversations(page, 'hollow');
+  const sidebar = await openConversations(page, 'burrow');
   const row = sidebar.locator('.session-row').filter({ has: page.getByRole('button', { name: 'Open Codex delivery plan', exact: true }) });
   await row.getByRole('button', { name: 'Settle conversation', exact: true }).click();
   await expect(sidebar.getByRole('button', { name: 'Open Codex delivery plan', exact: true })).toHaveCount(0);
@@ -1310,7 +1310,7 @@ test('Hollow archive hides and restores history without deleting transcripts', a
   await expect(row).toBeVisible();
   await row.getByRole('button', { name: 'Restore conversation', exact: true }).click();
   await expect(row).toHaveCount(0);
-  await listView.getByRole('button', { name: 'Hollow', exact: true }).click();
+  await listView.getByRole('button', { name: 'Burrow', exact: true }).click();
   await expect(row).toBeVisible();
   await row.getByRole('button', { name: 'Open Codex delivery plan', exact: true }).click();
   await expect(page.locator('.chat-main')).toContainText('Codex transcript is ready.');
@@ -1319,11 +1319,11 @@ test('Hollow archive hides and restores history without deleting transcripts', a
 });
 
 // P1-39: the ⋯ beside the open conversation's title is its history row's
-// menu, Rename and Copy ID included, and the working folder names the Hollow folder.
+// menu, Rename and Copy ID included, and the working folder names the Burrow folder.
 test('the open conversation’s title has the one conversation menu', async ({ page }) => {
   await installChatFixtures(page);
   await openChat(page);
-  const sidebar = await openConversations(page, 'hollow');
+  const sidebar = await openConversations(page, 'burrow');
   const row = sidebar.locator('.session-row').filter({ has: page.getByRole('button', { name: 'Open Codex delivery plan', exact: true }) });
   await row.getByRole('button', { name: /^Actions for / }).click();
   const fromRow = await page.locator('.ctx-menu [role="menuitem"]').allTextContents();
@@ -1349,10 +1349,10 @@ test('the open conversation’s title has the one conversation menu', async ({ p
 test('an open archived conversation restores by durable key after reload', async ({ page }) => {
   await installChatFixtures(page);
   await openChat(page);
-  let sidebar = await openConversations(page, 'hollow');
+  let sidebar = await openConversations(page, 'burrow');
   await sidebar.getByRole('button', { name: 'Open Codex delivery plan', exact: true }).click();
   await expect(page.locator('.chat-main')).toContainText('Codex transcript is ready.');
-  sidebar = await openConversations(page, 'hollow');
+  sidebar = await openConversations(page, 'burrow');
   const row = sidebar.locator('.session-row').filter({ has: page.getByRole('button', { name: 'Open Codex delivery plan', exact: true }) });
   await row.getByRole('button', { name: 'Settle conversation', exact: true }).click();
   await expect(row).toHaveCount(0);
@@ -1363,7 +1363,7 @@ test('an open archived conversation restores by durable key after reload', async
   await showChat(page);
   await expect(page.locator('.chat-main')).toContainText('Codex transcript is ready.');
   await expect(page.getByRole('heading', { name: 'Codex delivery plan', exact: true })).toBeVisible();
-  sidebar = await openConversations(page, 'hollow');
+  sidebar = await openConversations(page, 'burrow');
   await expect(sidebar.getByRole('button', { name: 'Open Codex delivery plan', exact: true })).toHaveCount(0);
   expect(await callCount(page, 'read_agent_session')).toBe(1);
   expect(await callCount(page, 'read_agent_conversation')).toBe(1);
@@ -1374,20 +1374,20 @@ test('an open archived conversation restores by durable key after reload', async
   expect(await callCount(page, 'chat_send')).toBe(0);
 });
 
-test('late Hollow history cannot replace another provider or revive a new conversation', async ({ page }) => {
+test('late Burrow history cannot replace another provider or revive a new conversation', async ({ page }) => {
   await installChatFixtures(page, true);
   await openChat(page);
-  let sidebar = await openConversations(page, 'hollow');
+  let sidebar = await openConversations(page, 'burrow');
   await sidebar.getByRole('button', { name: 'Open Codex delivery plan', exact: true }).click();
   await expect.poll(() => callCount(page, 'read_agent_conversation')).toBe(1);
-  sidebar = await openConversations(page, 'hollow');
+  sidebar = await openConversations(page, 'burrow');
   await sidebar.getByRole('button', { name: 'Open Claude design review', exact: true }).click();
   await expect(page.locator('.chat-main')).toContainText('Claude design transcript is ready.');
   await releaseReplies(page);
   await expect(page.locator('.chat-main')).not.toContainText('Codex transcript is ready.');
   expect(await page.evaluate(() => localStorage.getItem('chatAgent'))).toBe('claude');
   expect(await page.evaluate(() => localStorage.getItem('chatSessionId'))).toBe('claude-owned-session');
-  sidebar = await openConversations(page, 'hollow');
+  sidebar = await openConversations(page, 'burrow');
   await sidebar.getByRole('button', { name: 'Open Codex delivery plan', exact: true }).click();
   await expect.poll(() => callCount(page, 'read_agent_conversation')).toBe(3);
   await page.locator('.library-conversations').getByRole('button', { name: 'New chat', exact: true }).click();
@@ -1468,7 +1468,7 @@ test('a question card renders, submits once, and sends the answers as the next t
   expect(prompt.startsWith('Answered questions')).toBe(true);
   expect(prompt).toContain('Which layout?\nGrid');
   expect(prompt).not.toContain('<page-context>');
-  expect(prompt).not.toContain('<hollow-chat-intent>');
+  expect(prompt).not.toContain('<burrow-chat-intent>');
   expect(request.sessionId).toBe(CARD_NATIVE);
   expect(request.sessionKey).toBe(CARD_KEY);
   await expect(card).toHaveCount(0);
@@ -1530,7 +1530,7 @@ test('archiving the open conversation hides its question card', async ({ page })
   await installChatFixtures(page);
   await openChat(page);
   await expect(questionCard(page)).toBeVisible();
-  const sidebar = await openConversations(page, 'hollow');
+  const sidebar = await openConversations(page, 'burrow');
   const row = sidebar.locator('.session-row').filter({ has: page.getByRole('button', { name: 'Open Claude design review', exact: true }) });
   await row.getByRole('button', { name: 'Settle conversation', exact: true }).click();
   await expect.poll(() => callCount(page, 'organize_conversation')).toBe(1);
@@ -1562,7 +1562,7 @@ test('answers survive a failed answer turn', async ({ page }) => {
 test('Continue resumes an interrupted turn once and never auto-sends', async ({ page }) => {
   await installChatFixtures(page, false, false, true);
   await openChat(page);
-  const sidebar = await openConversations(page, 'hollow');
+  const sidebar = await openConversations(page, 'burrow');
   await sidebar.getByRole('button', { name: 'Open Claude design review', exact: true }).click();
   const transcript = page.locator('.chat-main');
   await expect(transcript).toContainText('Checking the release branch.');
@@ -1601,7 +1601,7 @@ test('a session reset clears the native id and the old session\'s question cards
 
   await emitChatEvent(page, { type: 'sessionReset', reason: 'resumeFailed', agent: 'claude', sessionKey: CARD_KEY });
   await expect(questionCard(page)).toHaveCount(0);
-  await expect(page.locator('.chat-main')).toContainText('The previous Claude session could not be resumed, so Hollow started a fresh one');
+  await expect(page.locator('.chat-main')).toContainText('The previous Claude session could not be resumed, so Burrow started a fresh one');
   expect(await page.evaluate(() => localStorage.getItem('chatSessionId'))).toBeNull();
   expect(await callCount(page, 'chat_send')).toBe(0);
 });

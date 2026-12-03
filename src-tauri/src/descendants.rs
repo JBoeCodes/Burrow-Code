@@ -2,7 +2,7 @@
 //! completion of the durable child tasks it started, and its cost with
 //! theirs.
 //!
-//! **Completion without polling.** A durable child task (`hollow_app`
+//! **Completion without polling.** A durable child task (`burrow_app`
 //! `start_session` / `send_to_session`, `delegation.rs`) is one queued chat
 //! turn, recorded for the asking run with its run-queue row
 //! (`DelegationRecord::child_queue_id`). The asking agent learns that it
@@ -13,7 +13,7 @@
 //!   conversation or any of several (overnight OB10a), that returns as soon
 //!   as a turn ends (or at the deadline, saying how long each has run, or at
 //!   once when the turns are queued behind the vault this very turn holds);
-//! - a `<hollow-child-finished>` note ([`notes_for_turn`]) at the front of
+//! - a `<burrow-child-finished>` note ([`notes_for_turn`]) at the front of
 //!   the asking conversation's next turn, listing the child turns that ended
 //!   since and were not reported yet. A retry of that same turn carries the
 //!   same note again; any later turn doesn't. The note says it is news, not
@@ -72,9 +72,9 @@ use std::time::{Duration, Instant};
 const MAX_DEPTH: u32 = 4;
 /// The note's tag (`sessions::split_injected_context`,
 /// `run_manifest::composer_layers`: layer `childFinished`).
-pub(crate) const NOTE_TAG: &str = "hollow-child-finished";
-const NOTE_OPEN: &str = "<hollow-child-finished>";
-const NOTE_CLOSE: &str = "</hollow-child-finished>";
+pub(crate) const NOTE_TAG: &str = "burrow-child-finished";
+const NOTE_OPEN: &str = "<burrow-child-finished>";
+const NOTE_CLOSE: &str = "</burrow-child-finished>";
 /// Child turns one note lists; the rest wait for the next turn.
 pub(crate) const MAX_NOTES: usize = 8;
 /// The asking conversation's newest delegations a note looks through.
@@ -94,24 +94,24 @@ pub(crate) const CHAIN_DAYS: i64 = 7;
 /// How often a wait reads the queue row again.
 const WAIT_POLL: Duration = Duration::from_millis(400);
 
-const NOTE_HEADER: &str = "Durable child tasks you started have ended since your last turn. Each is reported once: this is news, not a new request, so don't redo work for it. Each line carries the end of its answer, its files and pull requests; call hollow_app read_session only when you need more.";
-const BEHIND_THIS_TURN: &str = "It is queued for the vault, which this turn holds, so it starts only after this turn ends. Don't wait for it now: finish this turn, and Hollow tells you in your next turn when it has ended (read_session then has its answer).";
-const BEHIND_THIS_TURNS_SLOT: &str = "It is waiting for a free chat slot (Settings → Chat → Chats running at once), and this turn holds the only one it could take, so it starts only after this turn ends. Don't wait for it now: finish this turn, and Hollow tells you in your next turn when it has ended (read_session then has its answer).";
-const BEHIND_THIS_WORKTREE: &str = "It is queued for the build workspace this turn holds alone, so it starts only after this turn ends. Don't wait for it now: finish this turn, and Hollow tells you in your next turn when it has ended (read_session then has its answer).";
+const NOTE_HEADER: &str = "Durable child tasks you started have ended since your last turn. Each is reported once: this is news, not a new request, so don't redo work for it. Each line carries the end of its answer, its files and pull requests; call burrow_app read_session only when you need more.";
+const BEHIND_THIS_TURN: &str = "It is queued for the vault, which this turn holds, so it starts only after this turn ends. Don't wait for it now: finish this turn, and Burrow tells you in your next turn when it has ended (read_session then has its answer).";
+const BEHIND_THIS_TURNS_SLOT: &str = "It is waiting for a free chat slot (Settings → Chat → Chats running at once), and this turn holds the only one it could take, so it starts only after this turn ends. Don't wait for it now: finish this turn, and Burrow tells you in your next turn when it has ended (read_session then has its answer).";
+const BEHIND_THIS_WORKTREE: &str = "It is queued for the build workspace this turn holds alone, so it starts only after this turn ends. Don't wait for it now: finish this turn, and Burrow tells you in your next turn when it has ended (read_session then has its answer).";
 /// A timed-out wait's advice (overnight OB10a: 92% of waits came back
 /// "running", one chat made 98 of them): a chat hears of its children's
 /// ends in its next turn's note ([`notes_for_turn`]); the Main agent is
 /// woken for it, and another chat when it asked to be (`sessions.wake_me`
 /// `onSessionsEnd`, overnight OB10b). An automation run has no next turn,
 /// and another conversation's turn is never noted.
-const STILL_RUNNING: &str = "When a child task you started ends, Hollow reports it once as a <hollow-child-finished> note at the start of your next turn. If nothing else in this turn needs its answer, end the turn; to be woken when it ends, call run_action sessions.wake_me {onSessionsEnd: {keys}} first, where offered. read_session has its answer once it has ended.";
+const STILL_RUNNING: &str = "When a child task you started ends, Burrow reports it once as a <burrow-child-finished> note at the start of your next turn. If nothing else in this turn needs its answer, end the turn; to be woken when it ends, call run_action sessions.wake_me {onSessionsEnd: {keys}} first, where offered. read_session has its answer once it has ended.";
 /// [`STILL_RUNNING`] in a Main agent thread, which is woken for its chats
 /// already and is refused a wake on their ends (`wake_me::schedule_on_end`):
 /// OB10a's wording.
-const STILL_RUNNING_MAIN: &str = "When a child task you started ends, Hollow reports it once as a <hollow-child-finished> note at the start of your next turn. If nothing else in this turn needs its answer, end the turn (call run_action sessions.wake_me first, where offered, if you must come back on your own); read_session has its answer once it has ended.";
+const STILL_RUNNING_MAIN: &str = "When a child task you started ends, Burrow reports it once as a <burrow-child-finished> note at the start of your next turn. If nothing else in this turn needs its answer, end the turn (call run_action sessions.wake_me first, where offered, if you must come back on your own); read_session has its answer once it has ended.";
 const STILL_RUNNING_RUN: &str =
     "Wait again only if this run needs its answer; read_session has it once it has ended.";
-const BEHIND_ALL: &str = "Each is queued behind this turn, so none starts before this turn ends. Don't wait for them now: finish this turn, and Hollow tells you in your next turn when each has ended (read_session then has its answer).";
+const BEHIND_ALL: &str = "Each is queued behind this turn, so none starts before this turn ends. Don't wait for them now: finish this turn, and Burrow tells you in your next turn when each has ended (read_session then has its answer).";
 /// Conversations one wait names, at most (overnight OB10a).
 pub(crate) const WAIT_MAX_KEYS: usize = 12;
 
@@ -446,7 +446,7 @@ pub(crate) async fn wait_for_session(
 }
 
 /// [`wait_for_session`] with the caller's liveness injected: a wait whose
-/// caller's run has ended (stopped: its `hollow_app` server is gone) stops
+/// caller's run has ended (stopped: its `burrow_app` server is gone) stops
 /// reading at once instead of holding a broker thread to its deadline.
 pub(crate) async fn wait_with<K: AsRef<str>>(
     vault: &Path,
@@ -732,7 +732,7 @@ fn finished(vault: &Path, caller: &Caller, key: &str, row: &QueueRow, waited: u6
 
 // ── The note in the asking conversation's next turn ──────────────────────
 
-/// The `<hollow-child-finished>` note for conversation `key`'s turn
+/// The `<burrow-child-finished>` note for conversation `key`'s turn
 /// `turn_ord`, with the number of child turns it lists; empty with none.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Notes {
@@ -1049,7 +1049,7 @@ fn handover_record(vault: &Path, row: &QueueRow) -> Option<DelegationRecord> {
 
 /// `, handed over to <key>` (or `, its successor <key> was withdrawn`) for
 /// the turn that ran as `row`, so whoever hears of its ending learns the
-/// successor's key from Hollow, not only from its reply (morning M3).
+/// successor's key from Burrow, not only from its reply (morning M3).
 pub(crate) fn handed_over(vault: &Path, row: &QueueRow) -> String {
     match successor_of_turn(vault, row) {
         Some((key, false)) => format!(", handed over to {key}"),
@@ -1083,7 +1083,7 @@ const SUMMARY_PATH_CHARS: usize = 120;
 /// Pull requests a summary names, at most.
 const SUMMARY_PRS: usize = 5;
 /// Characters kept of a PR's action or the verification state (both one
-/// word when Hollow wrote them; the store is agent-writable).
+/// word when Burrow wrote them; the store is agent-writable).
 const WORD_CHARS: usize = 24;
 /// Answer characters one wake or note shares among the children it lists.
 const ANSWER_SHARED_CHARS: usize = 3_600;
@@ -1098,7 +1098,7 @@ pub(crate) fn answer_budget(children: usize) -> usize {
 }
 
 /// What one ended child turn left (overnight OB17), from its transcript and
-/// its evidence receipt: what a `<hollow-child-finished>` note's line and a
+/// its evidence receipt: what a `<burrow-child-finished>` note's line and a
 /// Main agent wake's line carry after the child's status and end time, so
 /// the asker rarely needs `read_session` first.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -2464,7 +2464,7 @@ pub(crate) mod tests {
         let notes = notes_for_turn(v, parent, ord + 1);
         assert_eq!(notes.children, 8);
         let text = &notes.text;
-        assert!(text.contains("call hollow_app read_session only when you need more"));
+        assert!(text.contains("call burrow_app read_session only when you need more"));
         for c in 0..8u64 {
             assert!(
                 text.contains(&format!("- s-ob17-child-{c} (claude): done, ended ")),
@@ -2899,7 +2899,7 @@ pub(crate) mod tests {
     }
 
     /// Morning M3: whoever hears of a chat's ending learns the successor it
-    /// handed over to, from Hollow (the note's line, a wait's answer).
+    /// handed over to, from Burrow (the note's line, a wait's answer).
     #[test]
     fn an_ending_names_the_successor_it_handed_over_to() {
         let dir = tempfile::tempdir().unwrap();
@@ -3000,7 +3000,7 @@ pub(crate) mod tests {
                     deletions: None,
                     not_recoverable: false,
                     also_changed_by: Vec::new(),
-                    hollow_write: false,
+                    burrow_write: false,
                 })
                 .collect(),
             pull_requests: prs

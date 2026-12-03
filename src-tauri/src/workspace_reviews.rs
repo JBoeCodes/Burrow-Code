@@ -6,8 +6,8 @@
 //! PNG beside it in `outputs/reviews/<slug>/<capture>.png`, so both show up
 //! in Results and travel with the vault.
 //!
-//! File shape (`hollowAnnotations` 1), pretty-printed JSON:
-//! `{ hollowAnnotations, id, title, workspaceId, createdAt, updatedAt,
+//! File shape (`burrowAnnotations` 1), pretty-printed JSON:
+//! `{ burrowAnnotations, id, title, workspaceId, createdAt, updatedAt,
 //!    captures: [{ id, url, title, capturedAt, viewport, imageSize, image,
 //!                 marks, parent }],
 //!    links: [{ capture, mark, result, status, note, at }] }`.
@@ -101,7 +101,7 @@ pub struct Link {
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 struct ReviewFile {
-    hollow_annotations: u64,
+    burrow_annotations: u64,
     id: String,
     title: String,
     workspace_id: String,
@@ -348,12 +348,14 @@ fn parse(bytes: &[u8]) -> Result<ReviewFile, String> {
     if bytes.len() > MAX_FILE_BYTES + 64 * 1024 {
         return Err(invalid("the review file is too large"));
     }
-    let value: Value = serde_json::from_slice(bytes)
+    let mut value: Value = serde_json::from_slice(bytes)
         .map_err(|e| invalid(format!("the review file is not JSON ({e})")))?;
-    match value.get("hollowAnnotations").and_then(Value::as_u64) {
+    // A review saved before the rename carries the old format key.
+    crate::legacy_names::current_keys(&mut value);
+    match value.get("burrowAnnotations").and_then(Value::as_u64) {
         Some(FORMAT) => {}
-        Some(_) => return Err(invalid("this review was written by a newer Hollow")),
-        None => return Err(invalid("not a Hollow annotation set")),
+        Some(_) => return Err(invalid("this review was written by a newer Burrow")),
+        None => return Err(invalid("not a Burrow annotation set")),
     }
     serde_json::from_value(value)
         .map_err(|e| invalid(format!("the review file is unreadable ({e})")))
@@ -604,7 +606,7 @@ pub fn save(
         }
         let image_rel = image_rel(&rel, "c1");
         let file = ReviewFile {
-            hollow_annotations: FORMAT,
+            burrow_annotations: FORMAT,
             id: new_id(),
             title: title.clone(),
             workspace_id: id.to_string(),
@@ -1036,5 +1038,15 @@ mod tests {
         .unwrap();
         let after: Value = serde_json::from_slice(&std::fs::read(&full).unwrap()).unwrap();
         assert_eq!(after["futureField"], json!({ "kept": true }));
+        // A review saved before the 2026-12-02 rename carries the old key.
+        let mut aged = after.clone();
+        let format = aged
+            .as_object_mut()
+            .unwrap()
+            .remove("burrowAnnotations")
+            .unwrap();
+        aged[crate::legacy_names::old_json_key("burrowAnnotations")] = format;
+        std::fs::write(&full, serde_json::to_vec_pretty(&aged).unwrap()).unwrap();
+        assert!(read(root.path(), &w.id, &set.path).is_ok());
     }
 }

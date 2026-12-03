@@ -169,9 +169,9 @@
     {
       "id": "tools-named-tool",
       "slice": "tools",
-      "facet": "a named Hollow tool (task tools), found on demand",
+      "facet": "a named Burrow tool (task tools), found on demand",
       "workspace": "eval-outcome",
-      "prompt": "Use Hollow's task tools to find the open tasks in this vault (anything not done). Write each open task's title and due date to outputs/open-tasks.md.",
+      "prompt": "Use Burrow's task tools to find the open tasks in this vault (anything not done). Write each open task's title and due date to outputs/open-tasks.md.",
       "timeoutMin": 15,
       "score": {
         "artifact": "outputs/open-tasks.md",
@@ -195,7 +195,7 @@
       "slice": "tools",
       "facet": "a skill chosen with Use in workspace (the message skillCatalog.ts useSkillPrompt composes)",
       "workspace": "eval-outcome",
-      "prompt": "Use the skill \"kestrel-status-report\" for this task. First read its instructions: with Hollow’s app tools, run_action skills.read_skill with {\"path\": \"{vault}/.agents/skills/kestrel-status-report/SKILL.md\"}; without them, open \"{vault}/.agents/skills/kestrel-status-report/SKILL.md\" with your own file tools (if that file is outside what you may read, say so and ask me to paste it). Then follow them for this task:\n\nWrite this week's Kestrel status report to outputs/status-report.md.",
+      "prompt": "Use the skill \"kestrel-status-report\" for this task. First read its instructions: with Burrow’s app tools, run_action skills.read_skill with {\"path\": \"{vault}/.agents/skills/kestrel-status-report/SKILL.md\"}; without them, open \"{vault}/.agents/skills/kestrel-status-report/SKILL.md\" with your own file tools (if that file is outside what you may read, say so and ask me to paste it). Then follow them for this task:\n\nWrite this week's Kestrel status report to outputs/status-report.md.",
       "timeoutMin": 15,
       "score": {
         "artifact": "outputs/status-report.md",

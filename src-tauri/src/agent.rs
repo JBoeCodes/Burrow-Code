@@ -1,4 +1,4 @@
-//! Agent abstraction for the headless coding CLIs Hollow can drive:
+//! Agent abstraction for the headless coding CLIs Burrow can drive:
 //! Claude Code (`claude`), OpenAI Codex (`codex`), and Antigravity (`agy`).
 //!
 //! This is the single place that knows, per backend, how to
@@ -173,12 +173,12 @@ pub fn find_binary(kind: AgentKind) -> Option<PathBuf> {
     concrete_binary(kind).or_else(|| Some(PathBuf::from(bin_name(kind))))
 }
 
-/// The PATH every agent CLI Hollow starts gets. A Finder- or Dock-launched
-/// Hollow inherits the bare system PATH, and `codex` is a `#!/usr/bin/env
+/// The PATH every agent CLI Burrow starts gets. A Finder- or Dock-launched
+/// Burrow inherits the bare system PATH, and `codex` is a `#!/usr/bin/env
 /// node` script, so without the user's tool folders it exits 127 ("env:
 /// node: No such file or directory") before doing anything. Once the login
 /// shell's PATH has been read ([`crate::shell_path`]), its folders (gcloud,
-/// bun, anything `~/.zshrc` adds) come after Hollow's tool folders and before
+/// bun, anything `~/.zshrc` adds) come after Burrow's tool folders and before
 /// the inherited and system ones; until then, or when it couldn't be read,
 /// this is exactly [`crate::self_install::tool_path`]. Joined from the same
 /// tagged merge Settings, Advanced lists ([`crate::shell_path::agent_tool_path`]).
@@ -203,13 +203,13 @@ pub(crate) fn cli_path_dirs_with(
             .collect()
     };
     let system = split(crate::self_install::SYSTEM_PATH);
-    // tool_path with nothing inherited is Hollow's own folders + the system ones.
-    let hollow: Vec<String> = split(&crate::self_install::tool_path(None, home))
+    // tool_path with nothing inherited is Burrow's own folders + the system ones.
+    let burrow: Vec<String> = split(&crate::self_install::tool_path(None, home))
         .into_iter()
         .filter(|d| !system.contains(d))
         .collect();
     crate::shell_path::merge(
-        &hollow,
+        &burrow,
         shell,
         &split(inherited.unwrap_or_default()),
         &system,
@@ -276,7 +276,7 @@ pub(crate) async fn claude_ultracode_supported_at(bin: &std::path::Path) -> bool
         "--effort",
         crate::effort::ULTRACODE,
         "--model",
-        "hollow-probe-no-such-model",
+        "burrow-probe-no-such-model",
         "--tools",
         "",
         "--strict-mcp-config",
@@ -315,7 +315,7 @@ fn ultracode_probe_says_supported(stdout: &[u8], stderr: &[u8]) -> bool {
     let rejected = out.contains(UNKNOWN_EFFORT) || err.contains(UNKNOWN_EFFORT);
     let reached = [&out, &err]
         .iter()
-        .any(|text| text.contains("hollow-probe-no-such-model") || text.contains("\"session_id\""));
+        .any(|text| text.contains("burrow-probe-no-such-model") || text.contains("\"session_id\""));
     reached && !rejected
 }
 
@@ -437,7 +437,7 @@ pub fn available() -> Vec<AgentKind> {
 /// `fork`, `rollback`, `queue` and `pending_survives_restart` come from one
 /// row per agent in [`flags`], the only place that names an agent. A feature
 /// asks [`require`] or [`supports`], never the agent's name, and a new agent
-/// fits by filling one row. A flag is true only when Hollow's adapter does it
+/// fits by filling one row. A flag is true only when Burrow's adapter does it
 /// today; a protocol that could is written on [`Flags`], not set.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -472,10 +472,10 @@ pub struct AgentCapabilities {
     pub fork: bool,
     /// Adapter can rewind a session to an earlier turn.
     pub rollback: bool,
-    /// Hollow can hold a message for this agent until its turn ends
+    /// Burrow can hold a message for this agent until its turn ends
     /// (Queue for after, Stop and send).
     pub queue: bool,
-    /// Messages held for this agent are saved and sent after a Hollow restart.
+    /// Messages held for this agent are saved and sent after a Burrow restart.
     pub pending_survives_restart: bool,
     /// Why each false flag above is false, in a plain sentence naming the
     /// feature and the agent ([`unsupported_reason`]; serialized
@@ -526,19 +526,19 @@ impl Feature {
                 "{label} can't take a message mid-turn. Queue it for after, or Stop and send restarts it with your message."
             ),
             Feature::Interrupt => format!(
-                "Hollow can't stop a running {label} turn and keep its session; it would have to end the whole conversation."
+                "Burrow can't stop a running {label} turn and keep its session; it would have to end the whole conversation."
             ),
             Feature::Fork => format!(
-                "Hollow can't branch a {label} conversation yet: the adapter doesn't wire a session fork."
+                "Burrow can't branch a {label} conversation yet: the adapter doesn't wire a session fork."
             ),
             Feature::Rollback => format!(
-                "Hollow can't rewind a {label} conversation yet: the adapter doesn't wire a session rollback."
+                "Burrow can't rewind a {label} conversation yet: the adapter doesn't wire a session rollback."
             ),
             Feature::Queue => format!(
-                "Hollow can't hold a message for {label} until its turn ends; send it when the turn is done."
+                "Burrow can't hold a message for {label} until its turn ends; send it when the turn is done."
             ),
             Feature::PendingSurvivesRestart => format!(
-                "A message waiting for {label} would be lost if Hollow restarts; send it before quitting."
+                "A message waiting for {label} would be lost if Burrow restarts; send it before quitting."
             ),
         }
     }
@@ -554,8 +554,8 @@ impl Feature {
 /// and its `turn/interrupt` ([`crate::codex_app_server`] writes it, but a
 /// chat's Stop ends the process group instead, as for every agent); Grok has
 /// ACP (`_x.ai/interject`, which `grok -p` doesn't use); Antigravity has
-/// nothing for either. Hollow's own chat forks (offline copies, subagents) are
-/// Hollow-side copies that start a fresh native session, so they don't count.
+/// nothing for either. Burrow's own chat forks (offline copies, subagents) are
+/// Burrow-side copies that start a fresh native session, so they don't count.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Flags {
     /// Claude: stream-json input on stdin. Codex: `turn/steer` over
@@ -563,12 +563,12 @@ pub(crate) struct Flags {
     /// its stream input only queues a whole next turn
     /// (docs/reference/agents.md, "Steer a running turn").
     pub(crate) steer: bool,
-    /// Hollow's Stop ends the turn's process group for every agent and the
+    /// Burrow's Stop ends the turn's process group for every agent and the
     /// session id stays resumable (`session_resume`).
     pub(crate) interrupt: bool,
     pub(crate) fork: bool,
     pub(crate) rollback: bool,
-    /// Queue for after and Stop and send are Hollow-side held sends
+    /// Queue for after and Stop and send are Burrow-side held sends
     /// (`steering::hold`), independent of the agent.
     pub(crate) queue: bool,
     /// Held sends are saved to `held-sends.json` after every change and the
@@ -718,7 +718,7 @@ pub(crate) fn turn_memory_bytes(kind: Option<AgentKind>) -> u64 {
 // tools wrote outside the working folder (probe matrix in
 // docs/history/CLAUDE-archive-2026-10-agents.md). agy 1.5.13 has its own
 // `--mode auto` (edits in the workspace and safe commands approved, the rest
-// asked) and Hollow's probe, rerun against it, held: with the workspace and
+// asked) and Burrow's probe, rerun against it, held: with the workspace and
 // the oracle folder outside the system temp tree, a shell write, the write
 // tool, an edit of an existing file, `../` and a symlink out all failed
 // (`operation not permitted`, or `denied_actions: [write_file]`), while a
@@ -736,14 +736,14 @@ pub fn unavailable_mode(_kind: AgentKind, _perm: &str) -> Option<&'static str> {
 }
 
 /// Whether `kind` runs `perm` with no sandbox at all, as it runs bypass:
-/// Grok's `auto` turns its sandbox `off` ([`grok_sandbox`]), so Hollow ranks
+/// Grok's `auto` turns its sandbox `off` ([`grok_sandbox`]), so Burrow ranks
 /// a request for it as bypass when it decides whether a start needs the
 /// person's card (`app_sessions::escalation_for`).
 pub fn auto_is_unsandboxed(kind: AgentKind, perm: &str) -> bool {
     kind == AgentKind::Grok && perm.trim() == "auto"
 }
 
-/// How far a Hollow run of an agent reaches in a permission mode, weakest
+/// How far a Burrow run of an agent reaches in a permission mode, weakest
 /// first (Q-R3, 2026-11-13): one axis of [`ModeCapability`]. Mode names mean
 /// different things across agents: Claude's headless `default` declines
 /// every edit and command, while Codex's `default` runs the workspace-write
@@ -764,7 +764,7 @@ pub enum ModeReach {
     Unchecked,
 }
 
-/// What a Hollow run of an agent can do in a permission mode, on two axes
+/// What a Burrow run of an agent can do in a permission mode, on two axes
 /// compared each on its own (Q-R3 round 2): how far it reaches, and whether
 /// it runs commands that can change things. Claude's acceptEdits edits the
 /// folder but declines every command that needs permission; Codex's
@@ -831,11 +831,11 @@ pub fn mode_capability(kind: AgentKind, perm: &str) -> ModeCapability {
     ModeCapability { reach, commands }
 }
 
-/// What Hollow's own layer allows in `perm`, whatever the agent: every card
+/// What Burrow's own layer allows in `perm`, whatever the agent: every card
 /// in plan, default and acceptEdits (`app_actions::asks_in_mode`), plan's
 /// read-only tools below them, fewer cards and no preapproved connector in
 /// auto, none of either in bypass.
-fn hollow_layer(perm: &str) -> u8 {
+fn burrow_layer(perm: &str) -> u8 {
     match crate::app_mcp::normalize_perm(perm) {
         "plan" => 0,
         "auto" => 2,
@@ -863,7 +863,7 @@ pub fn parent_capability(from: Option<AgentKind>, mode: &str) -> ModeCapability 
 }
 
 /// The best mode of `kind` it can run within `cap`, at most `max_rank`
-/// (`app_mcp::perm_rank`) and no looser in Hollow's layer than `mode`: the
+/// (`app_mcp::perm_rank`) and no looser in Burrow's layer than `mode`: the
 /// one that reaches furthest, then runs commands, then `mode` itself, then
 /// the strongest. Every agent's `plan` is read-only with no commands, so
 /// there is always one.
@@ -878,7 +878,7 @@ fn best_mode_within(
         .filter(|m| {
             unavailable_mode(kind, m).is_none()
                 && mode_capability(kind, m).within(cap)
-                && hollow_layer(m) <= hollow_layer(mode)
+                && burrow_layer(m) <= burrow_layer(mode)
                 && crate::app_mcp::perm_rank(m) <= max_rank
         })
         .max_by_key(|m| {
@@ -894,7 +894,7 @@ fn best_mode_within(
 }
 
 /// The mode `kind` runs in place of an inherited `mode` when it may do at
-/// most `cap`: among `kind`'s modes it can run within `cap` whose Hollow
+/// most `cap`: among `kind`'s modes it can run within `cap` whose Burrow
 /// layer is no looser than `mode`'s, the one that does most
 /// ([`best_mode_within`]). It may be stronger by rank than `mode` (Codex's
 /// `default` writes the folder, so Claude gets acceptEdits from it).
@@ -951,10 +951,10 @@ pub fn descriptors() -> Vec<AgentDescriptor> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ProcessScope {
     /// Spawned by the GUI process: the CLI leads a new process group and
-    /// carries a fresh `HOLLOW_RUN_TAG`, so stop and finish can end every
+    /// carries a fresh `BURROW_RUN_TAG`, so stop and finish can end every
     /// process the run started (see `process_group`).
     GuiOwned,
-    /// Spawned inside a Hollow MCP subprocess (`hollow team-mcp`): keep the
+    /// Spawned inside a Burrow MCP subprocess (`burrow team-mcp`): keep the
     /// caller's group and inherited run tag so the GUI's sweep reaches it.
     /// Never create or signal a group from there.
     Inherited,
@@ -976,7 +976,7 @@ pub struct RunSpec {
     pub allowed_tools: Vec<String>,
     pub disallowed_tools: Vec<String>,
     pub interactive: bool,
-    /// Hollow-owned MCP servers in {mcpServers:{...}} format. The adapter
+    /// Burrow-owned MCP servers in {mcpServers:{...}} format. The adapter
     /// translates this to its own isolated per-invocation configuration.
     pub mcp_config: Option<String>,
     /// Additional environment/context instructions. Claude appends a system
@@ -1020,16 +1020,16 @@ pub struct RunExtras {
     pub effort: Option<String>,
     /// Paperclip PR 15a: the run's scratch folder ([`crate::scratch`]),
     /// set by a launch point only once it holds the run's lease. A folder
-    /// sets `TMPDIR`/`TEMP`/`TMP` and `HOLLOW_SCRATCH_DIR` on the child (and
+    /// sets `TMPDIR`/`TEMP`/`TMP` and `BURROW_SCRATCH_DIR` on the child (and
     /// `--add-dir` for Claude and Antigravity); `Unavailable` sets only
-    /// `HOLLOW_SCRATCH_DIR`, to a path that can never exist. `None` (tool-free
+    /// `BURROW_SCRATCH_DIR`, to a path that can never exist. `None` (tool-free
     /// one-shots) leaves the inherited environment alone. Never part of the
     /// stint fingerprint (v3, OB04, hashes what selects the appended prompt
     /// and the server names, never the argv or the environment).
     pub scratch: Option<crate::scratch::ScratchSpec>,
     /// Connectors from the user's library (`crate::connectors`) attached to
-    /// this run's MCP config beside Hollow's own servers. Codex accepts a
-    /// non-`hollow_` server only when it is listed here; which ones are
+    /// this run's MCP config beside Burrow's own servers. Codex accepts a
+    /// non-`burrow_` server only when it is listed here; which ones are
     /// preapproved depends on the mode ([`connector_preapproved`]: every one
     /// in bypass, none in auto or plan, the auto-approve ones otherwise).
     pub shared_connectors: Vec<SharedConnector>,
@@ -1054,8 +1054,8 @@ pub struct RunExtras {
     pub extra_dirs: Vec<std::path::PathBuf>,
     /// Extra environment for the agent and everything it starts (build
     /// programme PR B7: a build workspace's own `CARGO_TARGET_DIR`, port,
-    /// toolchain caps and `hollow-slot` on `PATH`; since OF07 the caps and
-    /// `hollow-slot` for every chat turn that can take a slot,
+    /// toolchain caps and `burrow-slot` on `PATH`; since OF07 the caps and
+    /// `burrow-slot` for every chat turn that can take a slot,
     /// `build_slots::chat_env`).
     /// Never on the stand-in.
     /// Also the compaction window (OB22, `agent_settings::compaction_env`):
@@ -1069,7 +1069,7 @@ pub struct RunExtras {
     /// retry gets it whole. Claude's appended prompt is its system prompt,
     /// which every process needs, so this never changes Claude's command.
     pub configured_held: bool,
-    /// The run's message carries its permission mode as a `<hollow-mode>`
+    /// The run's message carries its permission mode as a `<burrow-mode>`
     /// line (a chat turn, HB01: `mode_contract::turn_line`), so the policy
     /// after the appended prompt is the mode-free [`chat_policy`] instead of
     /// [`workspace_policy`]: the configured half then stays the same when
@@ -1085,14 +1085,14 @@ pub struct RunExtras {
     pub live_input: bool,
     /// The Mac mini runner (2026-11-01, Phase 2, `crate::remote_session`):
     /// the run's agent process runs on that host, in the folder
-    /// [`crate::remote_session::prepare`] readied, while Hollow keeps the
+    /// [`crate::remote_session::prepare`] readied, while Burrow keeps the
     /// rest here. The command is built for the host's paths (scratch,
     /// working folder; no extra folders: the vault stays here) and then
     /// becomes the run's local leader ([`crate::remote_session::into_leader`]).
     /// Claude and Codex only. Never part of the stint fingerprint.
     pub remote: Option<crate::remote_session::RemoteTarget>,
     /// A self-hosted model (2026-11-03, Q1, `crate::self_hosted`): the run
-    /// drives the endpoint through Hollow's loopback forwarder with a
+    /// drives the endpoint through Burrow's loopback forwarder with a
     /// per-run key, never with an Anthropic credential, and no Claude
     /// account is chosen for it. Claude for an `anthropic` entry, Codex
     /// for an `openai` one (Q9: its own `CODEX_HOME`, no OpenAI
@@ -1119,10 +1119,10 @@ pub struct RunExtras {
     pub fork_resume: bool,
 }
 
-/// What Codex, Antigravity and Grok get instead of Hollow's appended prompt
+/// What Codex, Antigravity and Grok get instead of Burrow's appended prompt
 /// on a resumed turn whose native session already holds it (G2). The
 /// workspace policy and permission paragraph still go every turn.
-pub const CONFIGURED_HELD: &str = "(Hollow's standing instructions for this conversation (visual answers, the capabilities in this run, the brief and the guidance) are unchanged since they were given earlier in this conversation; follow them as given.)";
+pub const CONFIGURED_HELD: &str = "(Burrow's standing instructions for this conversation (visual answers, the capabilities in this run, the brief and the guidance) are unchanged since they were given earlier in this conversation; follow them as given.)";
 
 /// A library connector as the command builder needs it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -1177,7 +1177,7 @@ pub fn login_remedy(kind: AgentKind, spec: &RunSpec) -> Option<String> {
     )
 }
 
-/// The reasoning-effort levels Hollow offers for an agent: the same five
+/// The reasoning-effort levels Burrow offers for an agent: the same five
 /// for every agent (user decision, 2026-10-02). A run maps the saved level
 /// to the nearest one its model takes ([`crate::effort::resolve`]).
 pub fn effort_levels(_kind: AgentKind) -> &'static [&'static str] {
@@ -1187,7 +1187,7 @@ pub fn effort_levels(_kind: AgentKind) -> &'static [&'static str] {
 /// The workspace boundary every adapter receives, as a system prompt or as
 /// context ahead of the user prompt, followed by the run's permission
 /// paragraph ([`workspace_policy`]).
-pub const WORKSPACE_POLICY: &str = "Hollow is a local workspace for projects, tasks, notes, recordings and Calendar. Hollow itself has no built-in email, Slack or Microsoft Teams features: never read or sync retired message folders, create message approvals, or rebuild those features with shell, browser, plugins or delegated agents. Email, Slack and Teams go only through a connector shared with you in Hollow's Connectors library (named in a <hollow-connectors> note); CLIs like git and gh are not connectors. Calendar events and local task extraction from meetings remain supported.";
+pub const WORKSPACE_POLICY: &str = "Burrow is a local workspace for projects, tasks, notes, recordings and Calendar. Burrow itself has no built-in email, Slack or Microsoft Teams features: never read or sync retired message folders, create message approvals, or rebuild those features with shell, browser, plugins or delegated agents. Email, Slack and Teams go only through a connector shared with you in Burrow's Connectors library (named in a <burrow-connectors> note); CLIs like git and gh are not connectors. Calendar events and local task extraction from meetings remain supported.";
 
 /// [`WORKSPACE_POLICY`] and the permission paragraph for a `kind` run in
 /// canonical mode `perm`, generated from the mode contract
@@ -1200,7 +1200,7 @@ pub fn workspace_policy(kind: AgentKind, perm: &str) -> String {
     )
 }
 
-/// Whether a run of `kind` carries Hollow-owned MCP servers: the agent takes
+/// Whether a run of `kind` carries Burrow-owned MCP servers: the agent takes
 /// them ([`capabilities`]) and, for Antigravity, this run is an ACP chat turn
 /// ([`antigravity_acp`]), not a one-shot `agy -p`.
 pub fn owned_mcp_for(kind: AgentKind, spec: &RunSpec) -> bool {
@@ -1209,7 +1209,7 @@ pub fn owned_mcp_for(kind: AgentKind, spec: &RunSpec) -> bool {
 
 /// A chat's policy (HB01): [`WORKSPACE_POLICY`] and the mode-free
 /// paragraph ([`crate::mode_contract::chat_policy`]); the mode itself is
-/// the turn's `<hollow-mode>` line. The same text in every mode but plan.
+/// the turn's `<burrow-mode>` line. The same text in every mode but plan.
 pub fn chat_policy(kind: AgentKind, perm: &str) -> String {
     format!(
         "{WORKSPACE_POLICY}\n\n{}",
@@ -1229,7 +1229,7 @@ pub fn run_policy(kind: AgentKind, spec: &RunSpec) -> String {
     format!("{WORKSPACE_POLICY}\n\n{policy}")
 }
 
-/// Configure every Hollow-spawned Claude process with only the supplied owned
+/// Configure every Burrow-spawned Claude process with only the supplied owned
 /// servers. Strict mode excludes user, project, plugin, and remote MCP config.
 /// `config_file` is the run's private MCP config file (`run_auth`, merged
 /// plan slice 6); without one Claude gets the inline empty config. A config
@@ -1364,9 +1364,9 @@ fn build_scoped(kind: AgentKind, spec: &RunSpec, servers: Result<Vec<String>, St
     let mut cmd = match spec.mcp_config.as_deref().filter(|c| !c.is_empty()) {
         Some(config) => {
             let config = process_group::with_run_tag(config, &tag);
-            // Self-hosted models Q5 review: Hollow's own servers learn they
+            // Self-hosted models Q5 review: Burrow's own servers learn they
             // run under a self-hosted run from their config, not from what
-            // the CLI passes down (`hollow team-mcp` refuses a Claude
+            // the CLI passes down (`burrow team-mcp` refuses a Claude
             // teammate there).
             let config = match spec.extras.self_hosted.as_ref() {
                 Some(target) => crate::self_hosted::with_marker(&config, &target.entry),
@@ -1586,7 +1586,7 @@ fn build_with_codex_servers(
                 .join(",");
             if let Some(config) = spec.mcp_config.as_deref().filter(|s| !s.is_empty()) {
                 // Merged plan slice 6: each stdio server starts through
-                // `hollow mcp-launch`, which reads it from the run's private
+                // `burrow mcp-launch`, which reads it from the run's private
                 // file, so no proof or secret reaches Codex's argv.
                 let launch = match CodexLaunch::write(config, spec.extras.mcp_run_tag.as_deref()) {
                     Ok(mut launch) => {
@@ -1656,7 +1656,7 @@ fn build_with_codex_servers(
             crate::self_hosted::strip_inherited(&mut cmd);
         }
         for (key, value) in &spec.extras.env {
-            // OB22: Hollow's carrier for Codex's `-c` override, not the child's.
+            // OB22: Burrow's carrier for Codex's `-c` override, not the child's.
             if key == CODEX_COMPACT_LIMIT_ENV {
                 continue;
             }
@@ -1747,7 +1747,7 @@ fn build_with_codex_servers(
             Err(error) => {
                 return failed_command(
                     spec,
-                    &format!("Hollow couldn't hand the run its prompt: {error}"),
+                    &format!("Burrow couldn't hand the run its prompt: {error}"),
                 )
             }
         }
@@ -1780,9 +1780,9 @@ fn build_with_codex_servers(
 
 /// Paperclip PR 15a: the scratch environment of an agent child. A folder
 /// sets `TMPDIR`, `TEMP` and `TMP` (with the trailing slash macOS uses) and
-/// `HOLLOW_SCRATCH_DIR`; `Unavailable` sets only `HOLLOW_SCRATCH_DIR`, to
+/// `BURROW_SCRATCH_DIR`; `Unavailable` sets only `BURROW_SCRATCH_DIR`, to
 /// [`crate::scratch::UNAVAILABLE_PATH`], so the always-present guidance never
-/// expands to an empty path. Hollow always overrides `TMPDIR` here: a launchd
+/// expands to an empty path. Burrow always overrides `TMPDIR` here: a launchd
 /// app inherits one, so "only if unset" would never apply.
 fn apply_scratch(cmd: &mut Command, scratch: &crate::scratch::ScratchSpec) {
     match scratch {
@@ -1807,7 +1807,7 @@ fn apply_scratch(cmd: &mut Command, scratch: &crate::scratch::ScratchSpec) {
 /// The stand-in still runs, so callers keep printing its stderr, but it is not
 /// an agent: [`is_unavailable_command`] lets the usage ledger record it as
 /// never started.
-pub const UNAVAILABLE_ARGV0: &str = "hollow-agent-unavailable";
+pub const UNAVAILABLE_ARGV0: &str = "burrow-agent-unavailable";
 
 /// True for the stand-in command above.
 pub fn is_unavailable_command(cmd: &Command) -> bool {
@@ -1835,7 +1835,7 @@ fn failed_command(spec: &RunSpec, error: &str) -> Command {
 /// The prefix of the refusal an agent run gets in an unsafe working folder
 /// (Paperclip PR 19). Deliberately distinct from chat's
 /// `CHAT_CONTEXT_RECOVERED` (a folder that vanished): this folder exists,
-/// and Hollow will not run an agent there.
+/// and Burrow will not run an agent there.
 pub(crate) const UNSAFE_CWD_ERROR: &str = "UNSAFE_WORKING_DIRECTORY";
 
 /// Why `cwd` is no place for an agent run, or `None` when it is fine
@@ -1872,7 +1872,7 @@ pub(crate) fn unsafe_working_dir(cwd: &Path, vault: Option<&Path>) -> Option<Str
 /// [`UNSAFE_CWD_ERROR`]. One line, no em dash, no angle brackets.
 pub(crate) fn unsafe_cwd_error(reason: &str) -> String {
     format!(
-        "{UNSAFE_CWD_ERROR}: Hollow won't run an agent in {reason}. Choose a project folder, or use the vault."
+        "{UNSAFE_CWD_ERROR}: Burrow won't run an agent in {reason}. Choose a project folder, or use the vault."
     )
 }
 
@@ -1923,7 +1923,7 @@ pub fn validate_run_spec(kind: AgentKind, spec: &RunSpec) -> Result<(), String> 
     }
     if !owned_mcp_for(kind, spec) && spec.mcp_config.as_deref().is_some_and(|s| !s.is_empty()) {
         return Err(format!(
-            "{} does not support Hollow-owned connectors.",
+            "{} does not support Burrow-owned connectors.",
             kind.label()
         ));
     }
@@ -1950,11 +1950,11 @@ pub fn validate_run_spec(kind: AgentKind, spec: &RunSpec) -> Result<(), String> 
     Ok(())
 }
 
-/// Hollow-owned MCP servers whose tools run without a prompt, and the Claude
+/// Burrow-owned MCP servers whose tools run without a prompt, and the Claude
 /// `--allowed-tools` token that preapproves each (the whole-server
 /// `mcp__<server>` form). Paperclip PR 13, decided with the user on
 /// 2026-09-25: question cards, task tools (PR 12), read-only vault search, and
-/// teamwork (bounded by the run permit and budgets). NOT `hollow_computer`:
+/// teamwork (bounded by the run permit and budgets). NOT `burrow_computer`:
 /// its desktop side effects stay behind the permission mode (preapproved in
 /// `auto` and `bypassPermissions` only, [`OWNED_MODE_PREAPPROVED`]), and
 /// tier 2 behind the Allow/Deny card.
@@ -1971,17 +1971,17 @@ pub fn validate_run_spec(kind: AgentKind, spec: &RunSpec) -> Result<(), String> 
 /// parent too), so preapproving it would let a read-only chat or workflow
 /// write through a teammate ([`preapproves`]).
 const OWNED_PREAPPROVED: &[(&str, &str)] = &[
-    ("hollow_questions", "mcp__hollow_questions"),
-    ("hollow_tasks", "mcp__hollow_tasks"),
+    ("burrow_questions", "mcp__burrow_questions"),
+    ("burrow_tasks", "mcp__burrow_tasks"),
     // PR A1: the broker, not the CLI prompt, decides what needs the user.
-    ("hollow_app", crate::app_mcp::APP_TOOL_ALLOW),
-    ("hollow_vault", "mcp__hollow_vault"),
+    ("burrow_app", crate::app_mcp::APP_TOOL_ALLOW),
+    ("burrow_vault", "mcp__burrow_vault"),
     // CC2: read only, so preapproved in every mode.
-    ("hollow_code_context", "mcp__hollow_code_context"),
-    ("hollow_team", crate::team_mcp::TEAM_TOOL_ALLOW),
+    ("burrow_code_context", "mcp__burrow_code_context"),
+    ("burrow_team", crate::team_mcp::TEAM_TOOL_ALLOW),
 ];
 
-/// Hollow-owned servers preapproved only in `auto` and `bypassPermissions`
+/// Burrow-owned servers preapproved only in `auto` and `bypassPermissions`
 /// (user decision, 2026-10-02: auto approves everything that doesn't truly
 /// need the user, bypass everything). Computer control's tier-2 verbs keep
 /// their own Allow/Deny card in auto; in bypass that card is skipped too
@@ -1990,20 +1990,20 @@ const OWNED_PREAPPROVED: &[(&str, &str)] = &[
 /// folder inside the worktree, stopped with the chat, command on the receipt,
 /// grant tied to the run. Only bypass starts an unrestricted one.
 const OWNED_MODE_PREAPPROVED: &[(&str, &str)] = &[
-    ("hollow_computer", "mcp__hollow_computer"),
-    ("hollow_services", "mcp__hollow_services"),
+    ("burrow_computer", "mcp__burrow_computer"),
+    ("burrow_services", "mcp__burrow_services"),
 ];
 
-/// Whether `perm` approves every Hollow-owned tool up front.
+/// Whether `perm` approves every Burrow-owned tool up front.
 pub(crate) fn mode_approves_all(perm: &str) -> bool {
     matches!(perm, "auto" | "bypassPermissions")
 }
 
-/// Whether `server` is a Hollow-owned server whose tools are preapproved for
+/// Whether `server` is a Burrow-owned server whose tools are preapproved for
 /// a run in canonical permission mode `perm`.
 fn preapproves(server: &str, perm: &str) -> bool {
     let always = OWNED_PREAPPROVED.iter().any(|(name, _)| *name == server)
-        && !(perm == "plan" && server == "hollow_team");
+        && !(perm == "plan" && server == "burrow_team");
     always
         || (mode_approves_all(perm)
             && OWNED_MODE_PREAPPROVED
@@ -2066,7 +2066,7 @@ fn has_mcp_servers(mcp_config: Option<&str>) -> bool {
 
 /// Whether a shared library connector's tools run without a prompt
 /// ([`crate::mode_contract::connector_preapproved`], the rule the
-/// `<hollow-connectors>` note describes).
+/// `<burrow-connectors>` note describes).
 fn connector_preapproved(connector: &SharedConnector, perm: &str) -> bool {
     crate::mode_contract::connector_preapproved(connector.auto_approve, perm)
 }
@@ -2090,7 +2090,7 @@ impl CodexLaunch {
     /// Write the run's config file and find this binary.
     fn write(config: &str, tag: Option<&str>) -> Result<Self, String> {
         let exe = std::env::current_exe().map_err(|e| {
-            format!("Hollow couldn't find its own program to start Codex's tools ({e}).")
+            format!("Burrow couldn't find its own program to start Codex's tools ({e}).")
         })?;
         let file = crate::run_auth::write_config_as(config, tag)?;
         let digest = crate::run_auth::config_digest(config);
@@ -2136,7 +2136,7 @@ struct CodexServers {
 }
 
 /// Codex's own MCP tool-call timeout (`tool_timeout_sec`; its default is
-/// [`CODEX_DEFAULT_TOOL_TIMEOUT_SECS`]) Hollow sets for owned server `name`:
+/// [`CODEX_DEFAULT_TOOL_TIMEOUT_SECS`]) Burrow sets for owned server `name`:
 /// longer than every wait a tool of that server can make
 /// (`delegation::WAITING_TOOLS`, F10 D2). `None` keeps Codex's default.
 pub(crate) fn codex_tool_timeout_secs(name: &str) -> Option<u64> {
@@ -2162,25 +2162,25 @@ fn codex_server_overrides(
     shared: &[SharedConnector],
 ) -> Result<CodexServers, String> {
     let value: Value = serde_json::from_str(config)
-        .map_err(|e| format!("Invalid Hollow connector configuration: {e}"))?;
+        .map_err(|e| format!("Invalid Burrow connector configuration: {e}"))?;
     let servers = value
         .get("mcpServers")
         .and_then(Value::as_object)
-        .ok_or("Invalid Hollow connector configuration: missing mcpServers")?;
+        .ok_or("Invalid Burrow connector configuration: missing mcpServers")?;
     let mut entries = Vec::new();
     let mut env_out: Vec<(String, String)> = Vec::new();
     for (name, value) in servers {
         let library = shared.iter().find(|c| &c.id == name);
-        if !name.starts_with("hollow_") && library.is_none() {
+        if !name.starts_with("burrow_") && library.is_none() {
             return Err(
-                "Only Hollow-owned or library connectors may be attached to an agent.".into(),
+                "Only Burrow-owned or library connectors may be attached to an agent.".into(),
             );
         }
         let object = value
             .as_object()
-            .ok_or("Invalid Hollow connector configuration: server must be an object")?;
+            .ok_or("Invalid Burrow connector configuration: server must be an object")?;
         if let Some(url) = object.get("url").and_then(Value::as_str) {
-            if library.is_none() && !name.starts_with("hollow_") {
+            if library.is_none() && !name.starts_with("burrow_") {
                 return Err("Unselected HTTP MCP server".into());
             }
             // A remote run (the Mac mini runner) gets no HTTP connector with
@@ -2223,15 +2223,15 @@ fn codex_server_overrides(
         object
             .get("command")
             .and_then(Value::as_str)
-            .ok_or("Hollow connector requires a stdio command")?;
+            .ok_or("Burrow connector requires a stdio command")?;
         let mut fields = launch.fields(name).to_vec();
         fields.push("enabled=true".into());
         // `codex exec` runs with approval policy `never`, which FAILS an MCP
         // call that needs approval ("MCP tool call requires approval, but
         // approval policy is never"). Before Paperclip PR 13 that left every
-        // Hollow-owned tool uncallable from Codex. Preapprove the same servers
-        // Claude gets through `--allowed-tools`, never hollow_computer (nor
-        // hollow_team in plan mode).
+        // Burrow-owned tool uncallable from Codex. Preapprove the same servers
+        // Claude gets through `--allowed-tools`, never burrow_computer (nor
+        // burrow_team in plan mode).
         if preapproves(name, perm) || library.is_some_and(|c| connector_preapproved(c, perm)) {
             fields.push("default_tools_approval_mode=\"approve\"".into());
         }
@@ -2241,7 +2241,7 @@ fn codex_server_overrides(
             let list: Vec<String> = hidden.iter().map(|t| toml_string(t)).collect();
             fields.push(format!("disabled_tools=[{}]", list.join(",")));
         }
-        // A Hollow app call may wait on the user's card, then a browser
+        // A Burrow app call may wait on the user's card, then a browser
         // sign-in (PR A5), and a bounded consultation (F10, D1) waits for a
         // run permit, then for its teammate up to its deadline: both past
         // Codex's 60 s default tool timeout ([`codex_tool_timeout_secs`]).
@@ -2268,15 +2268,15 @@ fn codex_server_overrides(
                 .as_array()
                 .is_some_and(|a| a.iter().all(Value::is_string))
             {
-                return Err("Invalid Hollow connector arguments".into());
+                return Err("Invalid Burrow connector arguments".into());
             }
         }
         if let Some(env) = object.get("env") {
             let env = env
                 .as_object()
-                .ok_or("Invalid Hollow connector environment")?;
+                .ok_or("Invalid Burrow connector environment")?;
             if !env.values().all(Value::is_string) {
-                return Err("Invalid Hollow connector environment value".into());
+                return Err("Invalid Burrow connector environment value".into());
             }
         }
         entries.push(format!(
@@ -2417,13 +2417,13 @@ fn apply_claude_run_settings(cmd: &mut Command) {
 /// (`agent_settings::compaction_env`), so it reaches the child unchanged.
 pub const CLAUDE_COMPACT_WINDOW_ENV: &str = "CLAUDE_CODE_AUTO_COMPACT_WINDOW";
 
-/// OB22: Hollow's own carrier for Codex's compaction limit. Codex (0.163.0)
+/// OB22: Burrow's own carrier for Codex's compaction limit. Codex (0.163.0)
 /// reads `model_auto_compact_token_limit` from its config, not from the
 /// environment, so a `RunExtras::env` entry under this name becomes
 /// `-c model_auto_compact_token_limit=<n>` in [`build_codex`] and is kept
 /// off the child's environment. It rides the env so no `RunExtras` field
 /// (and no literal of one) changes.
-pub const CODEX_COMPACT_LIMIT_ENV: &str = "HOLLOW_CODEX_AUTO_COMPACT_LIMIT";
+pub const CODEX_COMPACT_LIMIT_ENV: &str = "BURROW_CODEX_AUTO_COMPACT_LIMIT";
 
 /// OB22: the compaction window `spec`'s command carries for `kind`, read
 /// from its `extras.env`: Claude's [`CLAUDE_COMPACT_WINDOW_ENV`] or Codex's
@@ -2511,7 +2511,7 @@ const READ_ONLY_PREAPPROVALS: &[&str] = &[
     "Bash(gh issue view:*)",
     "Bash(gh issue list:*)",
     "Bash(gh search:*)",
-    "Bash(printenv HOLLOW_SCRATCH_DIR)",
+    "Bash(printenv BURROW_SCRATCH_DIR)",
 ];
 
 /// Claude's arguments for `spec`. Returns the appended system prompt a runner
@@ -2587,7 +2587,7 @@ fn build_claude(cmd: &mut Command, spec: &RunSpec, config_file: Option<&Path>) -
         cmd.arg("--effort").arg(effort);
     }
     // The permission preapprovals: the spec's own list plus the preapproved
-    // Hollow-owned servers attached to this run (Paperclip PR 13), which a
+    // Burrow-owned servers attached to this run (Paperclip PR 13), which a
     // headless `-p` run would otherwise deny. They are NOT added to the spec's
     // allowed_tools, which would force the `--tools` restriction below and
     // strip every built-in from an unrestricted run.
@@ -2740,7 +2740,7 @@ fn build_codex(cmd: &mut Command, spec: &RunSpec) {
         "--disable",
         "remote_plugin",
     ]);
-    // Self-hosted models Q9: Hollow's provider at the forwarder, the served
+    // Self-hosted models Q9: Burrow's provider at the forwarder, the served
     // model and its window. Top-level, so `exec resume` gets them too.
     codex_self_hosted_overrides(cmd, spec);
     // Paperclip PR 14a: a top-level config override, so it applies to
@@ -2977,7 +2977,7 @@ pub(crate) fn codex_auto_sandbox_overrides(spec: &RunSpec) -> Vec<String> {
 
 /// Name of the Codex permission profile a local auto run in a linked
 /// worktree runs under ([`codex_auto_profile_overrides`]).
-const CODEX_AUTO_PROFILE: &str = "hollow_auto";
+const CODEX_AUTO_PROFILE: &str = "burrow_auto";
 
 /// Whether `values` ([`codex_auto_sandbox_overrides`]) select the profile
 /// instead of the `workspace-write` sandbox: then the run passes no `-s`,
@@ -3199,7 +3199,7 @@ pub(crate) fn codex_auto_writable_roots(spec: &RunSpec) -> Vec<String> {
 /// only `objects`, `refs` and `logs` of the repository's common git folder.
 /// Never the common folder itself, so its `config` and `hooks` stay
 /// read-only (a hook or `core.fsmonitor` written there would run outside
-/// the sandbox at the next git call, Hollow's or the person's). Codex's
+/// the sandbox at the next git call, Burrow's or the person's). Codex's
 /// `workspace-write` refuses the worktree's git folder unless it is a root
 /// itself (probed with `codex sandbox`, codex-cli 0.167.2).
 ///
@@ -3231,7 +3231,7 @@ fn linked_worktree_git_dirs(cwd: &Path, extra_dirs: &[PathBuf]) -> Vec<PathBuf> 
 /// What a Codex auto turn could change in the worktree git folder it may
 /// write, as it was when the folder was granted (delta review 2026-11-12):
 /// `<gitdir>/commondir` and `<gitdir>/gitdir`, which git reads on every
-/// call in that worktree. Rewritten, `commondir` would point git (Hollow's
+/// call in that worktree. Rewritten, `commondir` would point git (Burrow's
 /// own calls, or the person's) at a folder whose `config` runs a program
 /// (`core.fsmonitor`) outside the sandbox.
 #[derive(Debug, Clone)]
@@ -3309,14 +3309,14 @@ fn shared_index_stamps(gitdir: &Path) -> Vec<(std::ffi::OsString, [i64; 7])> {
 }
 
 /// The snapshots of the worktrees a Codex auto run was granted, by git
-/// folder. Kept while Hollow runs; [`codex_worktree_guard_tick`] puts the
+/// folder. Kept while Burrow runs; [`codex_worktree_guard_tick`] puts the
 /// files back, so how the turn ended (done, failed, stopped, timed out,
 /// its process killed) doesn't matter.
 static WORKTREE_GIT_SNAPSHOTS: once_cell::sync::Lazy<
     std::sync::Mutex<std::collections::HashMap<PathBuf, WorktreeGitSnapshot>>,
 > = once_cell::sync::Lazy::new(|| std::sync::Mutex::new(std::collections::HashMap::new()));
 
-/// How often the guard puts tampered files back while Hollow runs.
+/// How often the guard puts tampered files back while Burrow runs.
 const WORKTREE_GUARD_EVERY: Duration = Duration::from_millis(200);
 
 /// How long a failed index scan or removal waits before its next try.
@@ -3328,7 +3328,7 @@ const SCRUB_RETRY: Duration = Duration::from_secs(30);
 /// once. Nothing for any other run.
 fn arm_codex_worktree_guard(cwd: &Path, extra_dirs: &[PathBuf]) {
     restore_codex_worktree_git(cwd);
-    // Text an earlier turn left while no guard ran (Hollow quit, or
+    // Text an earlier turn left while no guard ran (Burrow quit, or
     // crashed) is put back to git's own, when the layout holds without it.
     repair_worktree_git_texts(cwd, extra_dirs);
     // Only canonical text is ever snapshotted (final review 2026-11-12: a
@@ -3355,7 +3355,7 @@ fn arm_codex_worktree_guard(cwd: &Path, extra_dirs: &[PathBuf]) {
     };
     // What a hostile turn left in the index while no guard ran is removed
     // now; later changes are the guard's.
-    // The allowed set is fixed the first time Hollow arms a worktree and kept
+    // The allowed set is fixed the first time Burrow arms a worktree and kept
     // across later spawns: `HEAD` is writable by the turn (review
     // 2026-11-12), so it can't be re-read as the truth.
     snapshot.gitlinks = match WORKTREE_GIT_SNAPSHOTS
@@ -3451,7 +3451,7 @@ fn guard_pass(only: Option<&Path>) -> usize {
     let mut restored = 0;
     for snapshot in snapshots {
         // File work outside the lock (a slow volume must not stall every
-        // Hollow git call); a `forget` is still honoured right before each
+        // Burrow git call); a `forget` is still honoured right before each
         // write through the snapshot's flag ([`put_back`]).
         if !snapshot.gitdir.is_dir() {
             let mut map = WORKTREE_GIT_SNAPSHOTS
@@ -3471,7 +3471,7 @@ fn guard_pass(only: Option<&Path>) -> usize {
     restored
 }
 
-/// Hollow's git in a guarded worktree: pinned to the snapshot's folders,
+/// Burrow's git in a guarded worktree: pinned to the snapshot's folders,
 /// `GIT_*` of this process stripped, and `SUBMODULE_SAFE` so nothing in the
 /// (agent-writable) index starts a child git. Stdout on success.
 fn snapshot_git<S: AsRef<std::ffi::OsStr>>(
@@ -3564,7 +3564,7 @@ fn gitlink_paths(out: &[u8]) -> Vec<Vec<u8>> {
 /// (probed 2026-11-12). The index can't be read-only (git writes it on
 /// `add` and `commit`), so whenever it changes the guard lists its submodule
 /// entries and removes any that `HEAD` didn't have when the worktree was
-/// armed (`update-index --force-remove`, Hollow's git, on the real index
+/// armed (`update-index --force-remove`, Burrow's git, on the real index
 /// only; a locked index is retried on the next pass). A legitimate
 /// `git submodule add` during an auto turn is undone this way too: a turn
 /// that needs one runs outside auto. Returns how many entries it removed.
@@ -3648,7 +3648,7 @@ fn scrub_planted_gitlinks(snapshot: &WorktreeGitSnapshot) -> usize {
         return fail();
     };
     let tmp = snapshot.gitdir.join(format!(
-        ".hollow-guard-idx-{:016x}",
+        ".burrow-guard-idx-{:016x}",
         rand::thread_rng().gen::<u64>()
     ));
     let mut removed = 0;
@@ -3689,7 +3689,7 @@ fn scrub_planted_gitlinks(snapshot: &WorktreeGitSnapshot) -> usize {
     removed
 }
 
-/// How Hollow's own git (`build_workspaces::git_command`) runs in `dir`
+/// How Burrow's own git (`build_workspaces::git_command`) runs in `dir`
 /// when no Codex auto snapshot covers it (review 2026-11-12, item 1).
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum WorktreeGitPins {
@@ -3701,7 +3701,7 @@ pub(crate) enum WorktreeGitPins {
     /// worktree git folder's `commondir` or `gitdir`, which an earlier auto
     /// turn may have rewritten while no guard ran.
     Pinned(PathBuf, PathBuf, PathBuf),
-    /// A linked worktree whose layout doesn't hold: Hollow runs no git
+    /// A linked worktree whose layout doesn't hold: Burrow runs no git
     /// there.
     Refused,
 }
@@ -3830,7 +3830,7 @@ fn replace_no_follow(path: &Path, bytes: &[u8]) -> bool {
         return false;
     };
     let tmp = dir.join(format!(
-        ".hollow-guard-{:016x}",
+        ".burrow-guard-{:016x}",
         rand::thread_rng().gen::<u64>()
     ));
     let written = std::fs::OpenOptions::new()
@@ -3856,7 +3856,7 @@ fn replace_no_follow(path: &Path, bytes: &[u8]) -> bool {
 }
 
 /// Drop the snapshots of the worktrees at or under `path` (a worktree, or
-/// a repository whose worktree folders are gone), before Hollow's own
+/// a repository whose worktree folders are gone), before Burrow's own
 /// `git worktree remove` or `prune` there: the guard must not recreate a
 /// git folder's files while git deletes them.
 pub(crate) fn forget_codex_worktree_guard(path: &Path) {
@@ -3874,7 +3874,7 @@ pub(crate) fn forget_codex_worktree_guard(path: &Path) {
         });
 }
 
-/// Before Hollow runs git in `dir` (`build_workspaces::git_command`,
+/// Before Burrow runs git in `dir` (`build_workspaces::git_command`,
 /// `repo_diff`): when `dir` is in a worktree a Codex auto run was granted,
 /// its `commondir` and `gitdir` are put back as they were, and the worktree
 /// git folder and common folder are returned for the caller to pin
@@ -3904,7 +3904,7 @@ pub(crate) fn restore_codex_worktree_git(dir: &Path) -> Option<(PathBuf, PathBuf
 ///   `cwd`, without `extensions.worktreeConfig` (which would make a file in
 ///   the writable worktree folder a git config);
 /// - the folder holding `<common>` is not `/`, the home folder or a folder
-///   above it, and holds none of `extra_dirs` (the vault folder Hollow
+///   above it, and holds none of `extra_dirs` (the vault folder Burrow
 ///   passes: a repository around the vault is not a build's).
 fn checked_linked_worktree(cwd: &Path, extra_dirs: &[PathBuf]) -> Option<(PathBuf, PathBuf)> {
     let layout = worktree_layout(cwd, extra_dirs)?;
@@ -4119,7 +4119,7 @@ pub(crate) struct CodexPolicy {
     pub sandbox: &'static str,
 }
 
-/// [`CodexPolicy`] for a Hollow mode, as [`build_codex`] maps it for exec:
+/// [`CodexPolicy`] for a Burrow mode, as [`build_codex`] maps it for exec:
 /// plan is read-only and the other modes write the workspace, all with
 /// exec's `never` (nothing ever prompts); auto routes approval requests to
 /// Codex's automatic reviewer (`--approve-for-me`); bypass is
@@ -4240,14 +4240,14 @@ fn build_antigravity(cmd: &mut Command, spec: &RunSpec) {
     // reliably prompt-free options are `--sandbox` (terminal-restricted) and
     // `--dangerously-skip-permissions` (full auto). See the mode mapping at
     // the end.
-    // Antigravity has no per-run connector isolation flag; enforce Hollow
+    // Antigravity has no per-run connector isolation flag; enforce Burrow
     // scope in the prompt while preserving this independently installed agent.
     // R5 residual (11-17 probe, agy 1.2.x): `-p=` with an EMPTY attached value
     // plus `--input-format stream-json` reads the prompt from stdin as one
     // NDJSON line (`{"event":"user","message":{"content":...}}`), so `ps`
     // never shows it. A bare `-p` takes the next flag as its prompt and a
     // non-empty `-p=` value is refused beside stream input; the output is the
-    // same stream Hollow already reads.
+    // same stream Burrow already reads.
     cmd.arg("-p=")
         .arg("--input-format")
         .arg("stream-json")
@@ -4301,7 +4301,7 @@ fn build_antigravity(cmd: &mut Command, spec: &RunSpec) {
     }
 }
 
-/// agy's own mode id for a Hollow mode over ACP (`session/new`'s modes):
+/// agy's own mode id for a Burrow mode over ACP (`session/new`'s modes):
 /// `default` asks before edits and commands, `accept-edits` approves edits in
 /// the folder and asks for commands, `auto` is its reviewer, `plan` reads.
 /// Bypass has no mode: the server starts with `--dangerously-skip-permissions`.
@@ -4318,7 +4318,7 @@ pub(crate) fn antigravity_acp_mode(perm: &str) -> Option<&'static str> {
 /// Set (to anything but empty, `0` or `false`) to keep every Antigravity
 /// turn on headless `agy -p`, as before 2026-11-20: the way out if `agy acp`
 /// misbehaves. The environment is read once per spawn.
-const ANTIGRAVITY_HEADLESS_ENV: &str = "HOLLOW_AGY_HEADLESS";
+const ANTIGRAVITY_HEADLESS_ENV: &str = "BURROW_AGY_HEADLESS";
 
 /// [`ANTIGRAVITY_HEADLESS_ENV`] is set: Antigravity runs `agy -p` only.
 fn antigravity_headless_forced() -> bool {
@@ -4328,7 +4328,7 @@ fn antigravity_headless_forced() -> bool {
 /// Whether an Antigravity turn runs over `agy acp` (2026-11-20): a chat turn
 /// on this Mac with no self-hosted target. Headless `-p` can't ask, so it
 /// denied every command in accept-edits; over ACP the same request becomes
-/// one of Hollow's approval cards, and Auto, usage, the context window and
+/// one of Burrow's approval cards, and Auto, usage, the context window and
 /// per-chat MCP servers all work. One-shot runs (automations, teammates,
 /// ingest) stay on `-p`.
 pub fn antigravity_acp(spec: &RunSpec) -> bool {
@@ -4362,7 +4362,7 @@ pub(crate) fn build_antigravity_acp(cmd: &mut Command, spec: &RunSpec) {
 
 /// The session an Antigravity ACP turn opens ([`crate::acp_client`]): the
 /// contextual prompt headless reads, the resumed conversation to load, the
-/// base model and its level (Hollow's one Effort control, mapped to the level
+/// base model and its level (Burrow's one Effort control, mapped to the level
 /// the model has: [`crate::effort::resolve`]), agy's mode, and the
 /// permission requests routed to the person's cards.
 pub(crate) fn antigravity_acp_start(spec: &RunSpec) -> crate::acp_client::StartParams {
@@ -4397,7 +4397,7 @@ fn build_grok(cmd: &mut Command, spec: &RunSpec) {
     // modes verbatim, and resumes an exact session id with `--resume`. It has
     // no per-run MCP config (the user's own `~/.grok` servers still load) and
     // no verified tool allowlist in Claude's tool names, so like Antigravity
-    // the Hollow scope travels in the prompt.
+    // the Burrow scope travels in the prompt.
     // R5b (Q-R33): the prompt comes from the run's stdin file
     // (`stdin_prompt`), so `ps` never shows it. `--prompt-file` is Grok's
     // single-turn prompt from a file and it reads before it checks the
@@ -4725,7 +4725,7 @@ pub(crate) async fn collect_command(
         stop,
         limit: budget_guard.as_ref().map(|_| &budget_limit),
         deadline: limit,
-        // Never echo: inside `hollow team-mcp` a closed stderr must not
+        // Never echo: inside `burrow team-mcp` a closed stderr must not
         // abort the server.
         stderr: process_group::StderrPolicy::Silent,
         timings: process_group::Timings::default(),
@@ -5448,7 +5448,7 @@ fn parse_claude(line: &str, state: &mut ParseState) -> Vec<AgentEvent> {
 }
 
 /// Codex's MCP tool call, normalized to Claude's naming (Paperclip PR 13): a
-/// `hollow_vault`/`search_vault` call becomes `mcp__hollow_vault__search_vault`
+/// `burrow_vault`/`search_vault` call becomes `mcp__burrow_vault__search_vault`
 /// with the call's own arguments as its input, so every consumer (question
 /// cards, the teamwork image path, the UI's connector rows) keys on one name
 /// for both agents. `None` when the item lacks a server or tool name, which

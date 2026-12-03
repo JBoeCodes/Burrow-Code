@@ -57,7 +57,7 @@ test('a PowerPoint file shows each slide with its text', async ({ page }) => {
 test('an Office file that cannot be read says why and offers its app', async ({ page }) => {
   await page.goto('/?mock=1');
   await page.evaluate(() => localStorage.setItem('mockOfficePreviewError', JSON.stringify({
-    'broken.docx': "Hollow couldn't read the text in this file: not a readable Office file. Open it in its app instead.",
+    'broken.docx': "Burrow couldn't read the text in this file: not a readable Office file. Open it in its app instead.",
   })));
   await open(page, '/mock/vault/notes/broken.docx');
   const doc = pane(page).getByRole('region', { name: 'Word preview: broken.docx' });

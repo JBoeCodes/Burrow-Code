@@ -4,7 +4,7 @@
 //! (S32): when a chat moves to another Mac (the MacBook closing, PR2's
 //! trigger), its history goes there once, so it keeps going there and the
 //! person opens it on either Mac. Design, trigger and the offline path:
-//! `outputs/hollow-build-run-2026-11-14/m5-plan.md` in the Hollow vault
+//! `outputs/burrow-build-run-2026-11-14/m5-plan.md` in the Burrow vault
 //! workspace; wire contract: `docs/phone-api/machines.md` (Moving a chat).
 //!
 //! **Who owns a chat.** Each Mac's own Sessions DB keeps a home record
@@ -588,7 +588,7 @@ fn main_refused() -> MoveError {
 }
 
 /// A vault-relative folder no moved chat may run in: the Main agent's (each
-/// Mac has its own) and any dot-folder (`.git`, `.hollow`, ...).
+/// Mac has its own) and any dot-folder (`.git`, `.burrow`, ...).
 fn reserved_folder(rel: &Path) -> Result<(), MoveError> {
     if rel.starts_with(Path::new("workspaces").join(crate::workspaces::MAIN_AGENT_ID)) {
         return Err(main_refused());
@@ -732,7 +732,7 @@ fn read_cut(
         )
         .optional()
         .map_err(|e| MoveError::internal(format!("move read: {e}")))?
-        .ok_or_else(|| MoveError::new("not_found", "That chat isn't in Hollow."))?;
+        .ok_or_else(|| MoveError::new("not_found", "That chat isn't in Burrow."))?;
     if archived {
         return Err(MoveError::new(
             "conflict",
@@ -1458,7 +1458,7 @@ pub(crate) fn settle_abort(
 /// WIRING (PR2): only the Tauri command behind the person's own click
 /// (Forget this Mac, and Release here on a stuck chat, each after a confirm
 /// dialog) may call `by_the_person`. Never an app action, an agent tool, a
-/// phone or peer route, or `hollow serve`; a test fails if any of those
+/// phone or peer route, or `burrow serve`; a test fails if any of those
 /// modules names it.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct UserConfirmed(());
@@ -1646,7 +1646,7 @@ fn in_move(tx: &Transaction<'_>, move_id: &str) -> Result<Option<(String, String
 /// Turn statuses that aren't finished.
 const UNFINISHED: [&str; 5] = ["running", "queued", "claimed", "pending", "starting"];
 
-/// An effort as Hollow names it (`effort::canonical`: a level, `minimal`
+/// An effort as Burrow names it (`effort::canonical`: a level, `minimal`
 /// read as `low`, or ultracode); `None` for a value it doesn't know (a
 /// legacy `ultra`, a hand edit). Turns store efforts unvalidated, so a move
 /// never refuses a chat for one: the sender normalises and the receiver
@@ -1665,7 +1665,7 @@ fn check_bundle(bundle: &MoveBundle, caller: &str) -> Result<(), MoveError> {
     if !version_ok {
         return Err(MoveError::new(
             "bad_request",
-            "That move comes from another Hollow version; update both Macs.",
+            "That move comes from another Burrow version; update both Macs.",
         ));
     }
     if !valid_move_id(&bundle.move_id) {
@@ -1683,7 +1683,7 @@ fn check_bundle(bundle: &MoveBundle, caller: &str) -> Result<(), MoveError> {
         return Err(MoveError::bad("That isn't a chat's key."));
     }
     if crate::agent::AgentKind::from_opt(&bundle.session.agent).is_none() {
-        return Err(MoveError::bad("That chat's agent isn't one Hollow runs."));
+        return Err(MoveError::bad("That chat's agent isn't one Burrow runs."));
     }
     if bundle.turns.len() > TURNS_MAX {
         return Err(too_large());
@@ -1715,7 +1715,7 @@ fn check_bundle(bundle: &MoveBundle, caller: &str) -> Result<(), MoveError> {
             .is_some_and(|mode| !crate::app_mcp::PERMISSION_MODES.contains(&mode))
         {
             return Err(MoveError::bad(
-                "A turn's permission mode isn't one Hollow has.",
+                "A turn's permission mode isn't one Burrow has.",
             ));
         }
     }
@@ -2441,7 +2441,7 @@ pub(crate) fn move_status(
     let synced = with_read(vault, |conn| crate::chat_offline::outcome_in(conn, move_id))?;
     if let Some((outcome, key, peer)) = synced {
         if peer != caller {
-            return Err(MoveError::new("not_found", "Hollow has no such move."));
+            return Err(MoveError::new("not_found", "Burrow has no such move."));
         }
         status.state = "imported";
         status.key = Some(key);
@@ -2450,7 +2450,7 @@ pub(crate) fn move_status(
     }
     match found {
         Some((_, _, peer)) if peer != caller => {
-            return Err(MoveError::new("not_found", "Hollow has no such move."))
+            return Err(MoveError::new("not_found", "Burrow has no such move."))
         }
         Some((key, state, _)) => {
             status.state = if state == IN_IMPORTED {
@@ -2498,7 +2498,7 @@ pub(crate) struct Staging {
 /// staging area) of its own, so moves in tests running alongside never take
 /// each other's places ("busy"). An area nobody holds that has nothing
 /// staged is let go here, so the map keeps only areas in use. Parts staged
-/// under a vault path the app has since left (Move Hollow home) aren't
+/// under a vault path the app has since left (Move Burrow home) aren't
 /// found by a commit at the new path; that `not_found` proves nothing to
 /// the sender, so the move waits and the next contact sends it again, as
 /// after a restart.
@@ -2721,7 +2721,7 @@ pub(crate) fn commit(
     }
     let bytes = staging(vault).take(move_id, caller, body)?;
     let bundle: MoveBundle = serde_json::from_slice(&bytes)
-        .map_err(|_| MoveError::bad("The move isn't the JSON Hollow expects."))?;
+        .map_err(|_| MoveError::bad("The move isn't the JSON Burrow expects."))?;
     if bundle.move_id != move_id {
         return Err(MoveError::bad("The move's id doesn't match its route."));
     }

@@ -91,7 +91,7 @@ fn thread_config(cmd: &Command) -> Option<Map<String, Value>> {
     let shell: Map<_, _> = env
         .iter()
         .filter(|(k, _)| {
-            (k.starts_with("HOLLOW_") || matches!(k.as_str(), "TMPDIR" | "TEMP" | "TMP"))
+            (k.starts_with("BURROW_") || matches!(k.as_str(), "TMPDIR" | "TEMP" | "TMP"))
                 && !k.starts_with(crate::run_auth::CODEX_HEADER_ENV_PREFIX)
         })
         .map(|(k, v)| (k.clone(), json!(v)))
@@ -116,7 +116,7 @@ fn server_command(cmd: &Command) -> (Command, [u8; 32]) {
             }
         }
     }
-    env.retain(|k, _| !k.to_string_lossy().starts_with("HOLLOW_") || k == "HOLLOW_SELF_HOSTED_KEY");
+    env.retain(|k, _| !k.to_string_lossy().starts_with("BURROW_") || k == "BURROW_SELF_HOSTED_KEY");
     // Chat scratch paths belong to thread shells. They must neither split
     // the account pool nor disappear under an otherwise live shared server.
     for key in ["TMPDIR", "TEMP", "TMP"] {
@@ -378,7 +378,7 @@ impl Routes {
         if method == "initialize" {
             self.send(
                 id,
-                &json!({"jsonrpc":"2.0", "id":local, "result":{"userAgent":"hollow-shared"}}),
+                &json!({"jsonrpc":"2.0", "id":local, "result":{"userAgent":"burrow-shared"}}),
             );
             return Ok(None);
         }
@@ -720,7 +720,7 @@ async fn serve_pooled(
         next: 1,
         bytes: bytes.clone(),
     };
-    let init = json!({"id":1,"method":"initialize","params":{"clientInfo":{"name":"hollow","version":env!("CARGO_PKG_VERSION")},"capabilities":{"experimentalApi":false}}});
+    let init = json!({"id":1,"method":"initialize","params":{"clientInfo":{"name":"burrow","version":env!("CARGO_PKG_VERSION")},"capabilities":{"experimentalApi":false}}});
     let initialized = async {
         write_value(&mut input, &init).await?;
         loop {
@@ -828,13 +828,13 @@ mod tests {
         let mut cmd = Command::new("codex");
         cmd.args(["--disable", "apps", "-c", mcp, "app-server"])
             .env(crate::process_group::RUN_TAG_ENV, "turn-a")
-            .env("HOLLOW_MCP_SECRET_HEADER_0", "private-capability");
+            .env("BURROW_MCP_SECRET_HEADER_0", "private-capability");
         cmd
     }
 
     #[test]
     fn thread_config_owns_headers_and_shell_identity() {
-        let cmd = command("mcp_servers={a={url=\"http://127.0.0.1:1/mcp/a\",env_http_headers={Authorization=\"HOLLOW_MCP_SECRET_HEADER_0\"},tool_timeout_sec=480}}");
+        let cmd = command("mcp_servers={a={url=\"http://127.0.0.1:1/mcp/a\",env_http_headers={Authorization=\"BURROW_MCP_SECRET_HEADER_0\"},tool_timeout_sec=480}}");
         let config = thread_config(&cmd).unwrap();
         assert_eq!(
             config["mcp_servers"]["a"]["http_headers"]["Authorization"],
@@ -843,17 +843,17 @@ mod tests {
         assert_eq!(config["mcp_servers"]["a"]["tool_timeout_sec"], 480);
         assert!(config["mcp_servers"]["a"].get("env_http_headers").is_none());
         assert_eq!(
-            config["shell_environment_policy.set"]["HOLLOW_RUN_TAG"],
+            config["shell_environment_policy.set"]["BURROW_RUN_TAG"],
             "turn-a"
         );
         assert!(config["shell_environment_policy.set"]
-            .get("HOLLOW_MCP_SECRET_HEADER_0")
+            .get("BURROW_MCP_SECRET_HEADER_0")
             .is_none());
         let (server, _) = server_command(&cmd);
         assert!(server
             .as_std()
             .get_envs()
-            .all(|(key, _)| !key.to_string_lossy().starts_with("HOLLOW_")
+            .all(|(key, _)| !key.to_string_lossy().starts_with("BURROW_")
                 || key == crate::process_group::RUN_TAG_ENV));
         assert!(server
             .as_std()
@@ -863,7 +863,7 @@ mod tests {
 
     #[test]
     fn stdio_unknown_flags_and_unscoped_commands_keep_private_processes() {
-        assert!(thread_config(&command("mcp_servers={a={command=\"hollow\"}}")).is_none());
+        assert!(thread_config(&command("mcp_servers={a={command=\"burrow\"}}")).is_none());
         let mut cmd = command("mcp_servers={}");
         cmd.env_remove(crate::process_group::RUN_TAG_ENV);
         assert!(thread_config(&cmd).is_none());
@@ -877,7 +877,7 @@ mod tests {
         let a = command("mcp_servers={}");
         let mut b = command("mcp_servers={}");
         b.env(crate::process_group::RUN_TAG_ENV, "turn-b")
-            .env("HOLLOW_MCP_SECRET_HEADER_0", "other-capability");
+            .env("BURROW_MCP_SECRET_HEADER_0", "other-capability");
         assert_eq!(server_command(&a).1, server_command(&b).1);
         b.env("CODEX_HOME", "/another/account");
         assert_ne!(server_command(&a).1, server_command(&b).1);
@@ -890,14 +890,14 @@ mod tests {
             .env("TEMP", "/chat/b")
             .env("TMP", "/chat/b");
         assert_eq!(server_command(&c).1, server_command(&d).1);
-        c.env("HOLLOW_SELF_HOSTED_KEY", "account-a");
-        d.env("HOLLOW_SELF_HOSTED_KEY", "account-b");
+        c.env("BURROW_SELF_HOSTED_KEY", "account-a");
+        d.env("BURROW_SELF_HOSTED_KEY", "account-b");
         assert_ne!(server_command(&c).1, server_command(&d).1);
         assert!(server_command(&c)
             .0
             .as_std()
             .get_envs()
-            .any(|(k, v)| k == "HOLLOW_SELF_HOSTED_KEY"
+            .any(|(k, v)| k == "BURROW_SELF_HOSTED_KEY"
                 && v == Some(std::ffi::OsStr::new("account-a"))));
     }
 

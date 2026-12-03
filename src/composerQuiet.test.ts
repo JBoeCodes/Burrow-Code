@@ -14,7 +14,7 @@ const flat = (text: string) => text.replace(/\s+/g, '');
 // P1-10: a quieter composer, the fixes only (D13's Agent menu fold is not built).
 describe('Ultracode belongs to the conversation (P1-10)', () => {
   it('is kept under the conversation key and read back like Canvases', () => {
-    expect(chatUltracodeStorageKey('s-20261024-aaaa0001')).toBe('hollow.ultracode.s-20261024-aaaa0001');
+    expect(chatUltracodeStorageKey('s-20261024-aaaa0001')).toBe('burrow.ultracode.s-20261024-aaaa0001');
     expect(parseStoredUltracode('true')).toBe(true);
     expect(parseStoredUltracode(null)).toBeNull();
     expect(parseStoredUltracode('false')).toBeNull();

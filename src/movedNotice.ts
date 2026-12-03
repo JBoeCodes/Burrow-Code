@@ -10,7 +10,7 @@
  * storage it is handed; vitest loads it directly.
  */
 
-export const MOVED_KEY = 'hollow.movedNotices';
+export const MOVED_KEY = 'burrow.movedNotices';
 const MAX = 50;
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;

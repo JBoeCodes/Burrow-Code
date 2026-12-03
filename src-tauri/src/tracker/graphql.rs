@@ -1,4 +1,4 @@
-//! `tracker.graphql`: any Linear GraphQL request with Hollow's own API key
+//! `tracker.graphql`: any Linear GraphQL request with Burrow's own API key
 //! (the tracker engine's saved key), so an agent can do in Linear what an
 //! admin can, settings included (a project status, a label, a workflow
 //! state). Alex's go, 2026-11-11; the official Linear connector has no
@@ -41,7 +41,7 @@
 //!   workflow state (its `id`, `ids`, or an `issueId`, `issueIds`,
 //!   `relatedIssueId`, `commentId` or `attachmentId` anywhere in its arguments
 //!   or variables; an issue mutation's `parentId`) has that entity's team read
-//!   first with one `HollowTeamGuard` query, and anything not in the AI team,
+//!   first with one `BurrowTeamGuard` query, and anything not in the AI team,
 //!   or not found, is refused (2026-11-12). Projects, project milestones,
 //!   labels and cycles (their `id`, or a `projectId`, `projectMilestoneId`,
 //!   `cycleId`, `labelId(s)` or a label's `parentId`) are read the same way:
@@ -97,7 +97,7 @@ pub(crate) const ORG_ID: &str = "00000000-0000-4000-8000-000000000001";
 const MAX_QUERY: usize = 100_000;
 const MAX_VARIABLES: usize = 200_000;
 pub(super) const ORG_QUERY: &str =
-    "query HollowOrgGuard { viewer { organization { id urlKey name } } }";
+    "query BurrowOrgGuard { viewer { organization { id urlKey name } } }";
 /// How long a rate-limit window lasts when Linear names no reset.
 const DEFAULT_WINDOW: i64 = 60;
 /// Words that make a mutation ask on a card in every mode.
@@ -680,7 +680,7 @@ impl Operation {
     }
 
     /// Whether this call asks on a card in every mode. A by-id target whose
-    /// team Hollow can't read is not a reason: [`preflight`] refuses it, and a
+    /// team Burrow can't read is not a reason: [`preflight`] refuses it, and a
     /// card can't approve it past the team rule.
     fn asks(&self, variables: &Value) -> bool {
         self.destructive(variables) || self.access()
@@ -702,7 +702,7 @@ impl Operation {
 /// Whether this call asks on a card in every mode: a destructive mutation
 /// ([`Operation::destructive`]) or one that grants access or reaches outside
 /// the organization ([`Operation::access`]). One acting by id on something
-/// whose team Hollow can't read ([`targets`]) doesn't ask: it is refused
+/// whose team Burrow can't read ([`targets`]) doesn't ask: it is refused
 /// before any card, and every target it can read has its team confirmed
 /// before sending, whatever the card said. A query that doesn't parse is
 /// refused when it runs, so it doesn't ask.
@@ -726,7 +726,7 @@ fn team_key(key: &str) -> bool {
         || lower.ends_with("teamids")
 }
 
-/// A team id or key of one of the two teams Hollow may touch (AI and HOL).
+/// A team id or key of one of the two teams Burrow may touch (AI and HOL).
 fn ours(text: &str) -> bool {
     allowed_team(text)
         .is_some_and(|id| PERSONAL_ALLOWED.with(|p| p.get()) || id != PERSONAL_TEAM_ID)
@@ -1182,7 +1182,7 @@ pub(crate) struct Target {
     pub id: String,
 }
 
-/// A mutation's by-id targets: the ones Hollow reads the team of before
+/// A mutation's by-id targets: the ones Burrow reads the team of before
 /// sending, and the root fields that act by id on something it can't (the
 /// call is refused).
 #[derive(Debug, Default)]
@@ -1206,7 +1206,7 @@ impl Targets {
     }
 }
 
-/// What the field's own `id` (or `ids`) names, when Hollow can read its team.
+/// What the field's own `id` (or `ids`) names, when Burrow can read its team.
 fn by_id_kind(field: &str, arg: &str) -> Option<Entity> {
     match arg {
         "ids" => (field == "issueBatchUpdate").then_some(Entity::Issue),
@@ -1237,7 +1237,7 @@ fn ref_kind(field: &str, key: &str) -> Option<Entity> {
     }
 }
 
-/// What a key that would otherwise be unchecked names, when Hollow can read
+/// What a key that would otherwise be unchecked names, when Burrow can read
 /// its team: a project, milestone, label or cycle. Only asked of a key
 /// [`unchecked_id`] holds, so an AI issue's own attribute ids still need no
 /// read (a workspace label stays usable on it).
@@ -1266,7 +1266,7 @@ fn json_ids(value: &Value) -> Option<Vec<String>> {
 }
 
 /// The ids at `at` in a field's arguments: a string, a variable, null or a
-/// flat list of them. `None` when Hollow can't read them.
+/// flat list of them. `None` when Burrow can't read them.
 fn arg_ids(args: &[Tok], at: usize, variables: &Value) -> Option<Vec<String>> {
     let one = |tok: &Tok| -> Option<Vec<String>> {
         match tok {
@@ -1774,7 +1774,7 @@ fn preflight_inner(query: &str, variables: &Value) -> Result<Summary, String> {
     }
     if let Some(field) = &op.secret_field {
         return Err(format!(
-            "the query selects `{field}`, a secret-named field; Hollow doesn't return secrets. Nothing was sent."
+            "the query selects `{field}`, a secret-named field; Burrow doesn't return secrets. Nothing was sent."
         ));
     }
     if op.kind == OpKind::Mutation && op.has_spread {
@@ -1790,7 +1790,7 @@ fn preflight_inner(query: &str, variables: &Value) -> Result<Summary, String> {
     let targets = targets(&op, variables);
     if !targets.unresolved.is_empty() {
         return Err(format!(
-            "Hollow can't read which team {} acts on (an id it can't resolve to a team), so it is refused, approved or not. {TEAM_ONLY} Nothing was sent.",
+            "Burrow can't read which team {} acts on (an id it can't resolve to a team), so it is refused, approved or not. {TEAM_ONLY} Nothing was sent.",
             targets.unresolved.join(", ")
         ));
     }
@@ -1835,7 +1835,7 @@ fn spent(endpoint: &str, reply: &Value) -> Result<(), String> {
     Ok(())
 }
 
-/// One read of every target's team (`HollowTeamGuard`); each must be in an
+/// One read of every target's team (`BurrowTeamGuard`); each must be in an
 /// allowed team, by id, and a project or milestone in every one of its
 /// teams. Not found, no team (a workspace label, shared across teams), a
 /// team list cut short or another team: refused.
@@ -1853,7 +1853,7 @@ async fn confirm_targets(
         body.push_str(&format!(" t{n}: {root}(id: $t{n}) {{ {team} }}"));
         vars.insert(format!("t{n}"), json!(target.id));
     }
-    let query = format!("query HollowTeamGuard({}) {{{body} }}", defs.join(", "));
+    let query = format!("query BurrowTeamGuard({}) {{{body} }}", defs.join(", "));
     // The guard read failing stops the call: the request isn't sent.
     let reply = adapter
         .raw(&query, Value::Object(vars))
@@ -1871,7 +1871,7 @@ async fn confirm_targets(
         let shown: String = scrub_text(adapter, &target.id).chars().take(80).collect();
         let Some(teams) = teams else {
             return Err(format!(
-                "Hollow couldn't confirm which team {word} {shown:?} is in, so it is refused. {TEAM_ONLY} Nothing was sent."
+                "Burrow couldn't confirm which team {word} {shown:?} is in, so it is refused. {TEAM_ONLY} Nothing was sent."
             ));
         };
         if teams.is_empty() {
@@ -1885,10 +1885,10 @@ async fn confirm_targets(
         let verb = if teams.len() > 1 { "spans" } else { "is in" };
         return Err(match other.get("key").and_then(Value::as_str) {
             Some(key) => format!(
-                "{word} {shown:?} {verb} team {key}, which Hollow doesn't use. {TEAM_ONLY} Nothing was sent."
+                "{word} {shown:?} {verb} team {key}, which Burrow doesn't use. {TEAM_ONLY} Nothing was sent."
             ),
             None => format!(
-                "Hollow couldn't confirm which team {word} {shown:?} is in, so it is refused. {TEAM_ONLY} Nothing was sent."
+                "Burrow couldn't confirm which team {word} {shown:?} is in, so it is refused. {TEAM_ONLY} Nothing was sent."
             ),
         });
     }

@@ -128,7 +128,7 @@ export async function dismissUpdate() {
   return release ? readState(() => api.updateDismiss(release.version)) : Promise.resolve(null);
 }
 
-/** Changes, Hollow app: Show in Update button (row U10). Throws the reason, for the panel. */
+/** Changes, Burrow app: Show in Update button (row U10). Throws the reason, for the panel. */
 export async function offerLocalBuild(id: string): Promise<UpdateState> {
   const state = await api.updateOfferLocalBuild(id);
   acceptState(state);

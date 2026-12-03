@@ -25,8 +25,8 @@ pub(super) fn info_plist(version: &str, id: &str) -> String {
 <key>CFBundleIdentifier</key><string>{id}</string>
 <key>CFBundleShortVersionString</key><string>{version}</string>
 <key>CFBundleVersion</key><string>{version}</string>
-<key>CFBundleExecutable</key><string>hollow</string>
-<key>CFBundleName</key><string>Hollow</string>
+<key>CFBundleExecutable</key><string>burrow</string>
+<key>CFBundleName</key><string>Burrow</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 </dict></plist>
 "#
@@ -44,7 +44,7 @@ fn make_bundle_with_id(at: &Path, version: &str, sign: &str, id: &str) {
     std::fs::create_dir_all(at.join("Contents/MacOS")).unwrap();
     std::fs::write(at.join("Contents/Info.plist"), info_plist(version, id)).unwrap();
     std::fs::write(
-        at.join("Contents/MacOS/hollow"),
+        at.join("Contents/MacOS/burrow"),
         format!("binary {version}"),
     )
     .unwrap();
@@ -324,7 +324,7 @@ impl Launcher for FakeLauncher {
             return Ok(());
         }
         let now = self.clock.now_ms();
-        let exe = app.join("Contents/MacOS/hollow");
+        let exe = app.join("Contents/MacOS/burrow");
         let mut spawn = |alive: bool| {
             w.next_pid += 1;
             let pid = 50_000 + w.next_pid;
@@ -396,7 +396,7 @@ impl H {
     }
 
     pub(super) fn app(&self) -> PathBuf {
-        self.apps.join("Hollow.app")
+        self.apps.join("Burrow.app")
     }
 
     pub(super) fn layout(&self) -> Layout {
@@ -411,7 +411,7 @@ impl H {
     }
 
     pub(super) fn staged(&self, version: &str, sign: &str) -> PathBuf {
-        let at = self.root.join("download").join(version).join("Hollow.app");
+        let at = self.root.join("download").join(version).join("Burrow.app");
         make_bundle(&at, version, sign);
         at
     }
@@ -634,12 +634,12 @@ fn a_start_that_dies_before_the_settle_time_is_a_failed_start() {
 }
 
 #[test]
-fn hollow_still_running_is_waited_for_then_refused_with_nothing_moved() {
+fn burrow_still_running_is_waited_for_then_refused_with_nothing_moved() {
     let h = H::new().with_installed();
     h.world
         .borrow_mut()
         .procs
-        .insert(4321, (h.app().join("Contents/MacOS/hollow"), true, 1));
+        .insert(4321, (h.app().join("Contents/MacOS/burrow"), true, 1));
     let staged = h.staged("0.6.2", TEAM_OK);
     let out = h.install(&h.args(&staged, "0.6.2"));
     assert_eq!(out.exit, Exit::AppRunning, "{}", out.message);
@@ -772,7 +772,7 @@ fn a_second_installer_is_refused_while_one_holds_the_lock() {
     let staged = h.staged("0.6.2", TEAM_OK);
     let out = h.install(&h.args(&staged, "0.6.2"));
     assert_eq!(out.exit, Exit::Busy, "{}", out.message);
-    assert!(out.message.contains("another Hollow installer is running"));
+    assert!(out.message.contains("another Burrow installer is running"));
     assert!(out.message.contains("first"));
     assert_eq!(version_of(&h.app()).as_deref(), Some("0.6.1"));
     assert!(out.journal.is_none());
@@ -906,8 +906,8 @@ fn the_wrong_team_version_bundle_id_or_signature_is_refused_with_nothing_moved()
         (
             "other bundle id",
             Box::new(|h: &H| {
-                let s = h.root.join("dl/Hollow.app");
-                make_bundle_with_id(&s, "0.6.2", TEAM_OK, "com.hollow.app.candidate");
+                let s = h.root.join("dl/Burrow.app");
+                make_bundle_with_id(&s, "0.6.2", TEAM_OK, "com.burrow.app.candidate");
                 h.args(&s, "0.6.2")
             }),
         ),
@@ -921,7 +921,7 @@ fn the_wrong_team_version_bundle_id_or_signature_is_refused_with_nothing_moved()
         (
             "inside the installed app",
             Box::new(|h: &H| {
-                let s = h.app().join("Contents/Resources/Hollow.app");
+                let s = h.app().join("Contents/Resources/Burrow.app");
                 make_bundle(&s, "0.6.2", TEAM_OK);
                 h.args(&s, "0.6.2")
             }),
@@ -930,7 +930,7 @@ fn the_wrong_team_version_bundle_id_or_signature_is_refused_with_nothing_moved()
             "a symlink to a bundle",
             Box::new(|h: &H| {
                 let real = h.staged("0.6.2", TEAM_OK);
-                let link = h.root.join("link/Hollow.app");
+                let link = h.root.join("link/Burrow.app");
                 std::fs::create_dir_all(link.parent().unwrap()).unwrap();
                 std::os::unix::fs::symlink(&real, &link).unwrap();
                 h.args(&link, "0.6.2")
@@ -969,7 +969,7 @@ fn the_wrong_team_version_bundle_id_or_signature_is_refused_with_nothing_moved()
             }
             "wrong version" => "version 0.6.2, not the expected 0.6.3",
             "bad signature" => "signature does not verify",
-            "other bundle id" => "bundle identifier is com.hollow.app.candidate",
+            "other bundle id" => "bundle identifier is com.burrow.app.candidate",
             "downgrade" => "0.5.9 is older than the installed 0.6.1",
             "inside the installed app" => "which the install replaces",
             "a symlink to a bundle" => "is a symlink; pass the bundle itself",
@@ -999,7 +999,7 @@ fn the_wrong_team_version_bundle_id_or_signature_is_refused_with_nothing_moved()
 fn an_inside_symlink_is_fine_and_a_downgrade_is_allowed_with_the_flag() {
     let h = H::new().with_installed();
     let s = h.staged("0.5.9", TEAM_OK);
-    std::os::unix::fs::symlink("MacOS/hollow", s.join("Contents/current")).unwrap();
+    std::os::unix::fs::symlink("MacOS/burrow", s.join("Contents/current")).unwrap();
     let mut args = h.args(&s, "0.5.9");
     args.allow_downgrade = true;
     let out = h.install(&args);
@@ -1218,7 +1218,7 @@ fn a_crash_while_undoing_is_finished_by_recovery() {
 fn an_unreadable_or_other_schema_journal_is_set_aside_and_does_not_block() {
     for (name, text) in [
         ("damaged", "{ half".to_string()),
-        ("schema", r#"{"schema":99,"kind":"install","id":"x","pid":1,"startedAt":"","state":"prepared","app":"/x/Hollow.app"}"#.to_string()),
+        ("schema", r#"{"schema":99,"kind":"install","id":"x","pid":1,"startedAt":"","state":"prepared","app":"/x/Burrow.app"}"#.to_string()),
     ] {
         let h = H::new().with_installed();
         let dir = h.state.join(journal::DIR);
@@ -1236,12 +1236,12 @@ fn an_unreadable_or_other_schema_journal_is_set_aside_and_does_not_block() {
 fn a_journal_from_an_older_shape_still_reads_with_defaults() {
     // Optional fields default; `plan` (which may be null) and `movesDone`
     // must be present: a missing one makes the journal unreadable.
-    let text = r#"{"schema":1,"kind":"install","id":"old","pid":1,"startedAt":"2026-11-15T00:00:00.000Z","state":"healthy","app":"/x/Hollow.app","plan":null,"movesDone":0}"#;
+    let text = r#"{"schema":1,"kind":"install","id":"old","pid":1,"startedAt":"2026-11-15T00:00:00.000Z","state":"healthy","app":"/x/Burrow.app","plan":null,"movesDone":0}"#;
     let record: journal::Record = serde_json::from_str(text).unwrap();
     assert!(record.plan.is_none() && record.steps.is_empty() && record.attempts.is_empty());
-    let missing = r#"{"schema":1,"kind":"install","id":"old","pid":1,"startedAt":"","state":"promoted","app":"/x/Hollow.app"}"#;
+    let missing = r#"{"schema":1,"kind":"install","id":"old","pid":1,"startedAt":"","state":"promoted","app":"/x/Burrow.app"}"#;
     assert!(serde_json::from_str::<journal::Record>(missing).is_err());
-    let no_plan = r#"{"schema":1,"kind":"install","id":"old","pid":1,"startedAt":"","state":"promoted","app":"/x/Hollow.app","movesDone":0}"#;
+    let no_plan = r#"{"schema":1,"kind":"install","id":"old","pid":1,"startedAt":"","state":"promoted","app":"/x/Burrow.app","movesDone":0}"#;
     assert!(
         serde_json::from_str::<journal::Record>(no_plan).is_err(),
         "a missing plan is not read as none"
@@ -1398,14 +1398,14 @@ fn parse(args: &[&str]) -> Result<cli::Mode, String> {
 fn the_command_line_parses_install_go_back_and_status() {
     let Ok(cli::Mode::Install(a)) = parse(&[
         "--staged",
-        "/tmp/x/Hollow.app",
+        "/tmp/x/Burrow.app",
         "--expected-version",
         "0.6.2",
     ]) else {
         panic!("install");
     };
     assert_eq!(a.team, Team::Id(DEFAULT_TEAM.into()));
-    assert_eq!(a.app, PathBuf::from("/Applications/Hollow.app"));
+    assert_eq!(a.app, PathBuf::from("/Applications/Burrow.app"));
     assert_eq!(
         a.snapshot_source,
         Some((PathBuf::from("/tmp/Sessions"), false))
@@ -1415,7 +1415,7 @@ fn the_command_line_parses_install_go_back_and_status() {
 
     let Ok(cli::Mode::Install(a)) = parse(&[
         "--staged",
-        "/tmp/x/Hollow.app",
+        "/tmp/x/Burrow.app",
         "--expected-version",
         "0.6.2",
         "--expected-team",
@@ -1424,7 +1424,7 @@ fn the_command_line_parses_install_go_back_and_status() {
         "--no-relaunch",
         "--allow-downgrade",
         "--app",
-        "/tmp/a/Hollow.app",
+        "/tmp/a/Burrow.app",
         "--journal-dir",
         "/tmp/j",
         "--install-id",
@@ -1441,7 +1441,7 @@ fn the_command_line_parses_install_go_back_and_status() {
     assert_eq!(a.install_id, "a_b");
     assert_eq!(a.timing.settle_ms, 3_000);
 
-    let args: Vec<String> = ["--staged", "/x/Hollow.app", "--expected-version", "1"]
+    let args: Vec<String> = ["--staged", "/x/Burrow.app", "--expected-version", "1"]
         .iter()
         .map(|s| s.to_string())
         .collect();
@@ -1465,16 +1465,16 @@ fn the_command_line_parses_install_go_back_and_status() {
 fn a_bad_command_line_is_a_usage_error() {
     for bad in [
         vec![],
-        vec!["--staged", "/x/Hollow.app"],
+        vec!["--staged", "/x/Burrow.app"],
         vec!["--expected-version", "1"],
         vec!["--bogus"],
         vec!["--staged"],
         vec!["--go-back", "--status"],
-        vec!["--status", "--app", "relative/Hollow.app"],
+        vec!["--status", "--app", "relative/Burrow.app"],
         vec!["--status", "--app", "/x/NotAnApp"],
         vec![
             "--staged",
-            "/x/Hollow.app",
+            "/x/Burrow.app",
             "--expected-version",
             "1",
             "--expected-team",
@@ -1487,7 +1487,7 @@ fn a_bad_command_line_is_a_usage_error() {
     }
     let args = vec![
         "--staged".to_string(),
-        "/x/Hollow.app".into(),
+        "/x/Burrow.app".into(),
         "--expected-version".into(),
         "1".into(),
     ];
@@ -1555,9 +1555,9 @@ fn small_parsers_read_codesign_ps_and_versions() {
     );
     assert!(team_from_codesign("TeamIdentifier=EVIL000000\nTeamIdentifier=TEAM000000\n").is_err());
     assert!(team_from_codesign("Identifier=x\n").is_err());
-    let ps = "  101 /A/Hollow.app/Contents/MacOS/hollow\n  102 /A/Hollow.app/Contents/MacOS/hollow team-mcp\n  103 /A/Hollow.app/Contents/MacOS/hollow -psn_0_1\n  104 /A/Hollow.app/Contents/MacOS/hollow install-update --go-back\n  105 /bin/zsh\n";
+    let ps = "  101 /A/Burrow.app/Contents/MacOS/burrow\n  102 /A/Burrow.app/Contents/MacOS/burrow team-mcp\n  103 /A/Burrow.app/Contents/MacOS/burrow -psn_0_1\n  104 /A/Burrow.app/Contents/MacOS/burrow install-update --go-back\n  105 /bin/zsh\n";
     assert_eq!(
-        app_pids(ps, Path::new("/A/Hollow.app/Contents/MacOS/hollow")),
+        app_pids(ps, Path::new("/A/Burrow.app/Contents/MacOS/burrow")),
         vec![101, 103]
     );
     use std::cmp::Ordering::*;
@@ -1571,14 +1571,14 @@ fn small_parsers_read_codesign_ps_and_versions() {
 }
 
 #[test]
-fn the_detached_command_runs_install_update_in_its_own_group_without_hollow_variables() {
+fn the_detached_command_runs_install_update_in_its_own_group_without_burrow_variables() {
     let dir = tempfile::tempdir().unwrap();
-    let bin = dir.path().join("hollow");
+    let bin = dir.path().join("burrow");
     let out = dir.path().join("seen");
     std::fs::write(
         &bin,
         format!(
-            "#!/bin/sh\necho \"$1 $2 pid=$$ pgid=$(ps -o pgid= -p $$ | tr -d ' ') stray=${{HOLLOW_RUN_TAG-unset}} keep=${{KEEP_ME-unset}}\" > {}\n",
+            "#!/bin/sh\necho \"$1 $2 pid=$$ pgid=$(ps -o pgid= -p $$ | tr -d ' ') stray=${{BURROW_RUN_TAG-unset}} keep=${{KEEP_ME-unset}}\" > {}\n",
             out.display()
         ),
     )
@@ -1587,8 +1587,8 @@ fn the_detached_command_runs_install_update_in_its_own_group_without_hollow_vari
     std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
     let env = vec![
         ("PATH".into(), "/usr/bin:/bin".into()),
-        ("HOLLOW_RUN_TAG".into(), "run-1".into()),
-        ("HOLLOW_APP_DATA_DIR".into(), "/x".into()),
+        ("BURROW_RUN_TAG".into(), "run-1".into()),
+        ("BURROW_APP_DATA_DIR".into(), "/x".into()),
         ("KEEP_ME".into(), "yes".into()),
     ];
     let mut cmd = super::detach::detached_command(
@@ -1602,7 +1602,7 @@ fn the_detached_command_runs_install_update_in_its_own_group_without_hollow_vari
         .get_envs()
         .map(|(k, _)| k.to_string_lossy().into_owned())
         .collect();
-    assert!(names.iter().all(|k| !k.starts_with("HOLLOW_")), "{names:?}");
+    assert!(names.iter().all(|k| !k.starts_with("BURROW_")), "{names:?}");
     let status = cmd.spawn().unwrap().wait().unwrap();
     assert!(status.success());
     let seen = std::fs::read_to_string(&out).unwrap();
@@ -1768,7 +1768,7 @@ fn a_single_instance_handoff_during_the_reopen_counts_as_started() {
 fn stop_terms_only_the_process_this_installer_started() {
     use super::health::{stop, Ours};
     let h = H::new();
-    let exe = h.app().join("Contents/MacOS/hollow");
+    let exe = h.app().join("Contents/MacOS/burrow");
     {
         let mut w = h.world.borrow_mut();
         w.procs.insert(900, (exe.clone(), true, 5));
@@ -1790,16 +1790,16 @@ fn stop_terms_only_the_process_this_installer_started() {
     ];
     let err = stop(&exe, &ours, h.clock.now_ms(), &deps, &Timing::default()).unwrap_err();
     assert_eq!(h.world.borrow().terminated, vec![900]);
-    assert!(err.contains("another Hollow (pid 901)"), "{err}");
+    assert!(err.contains("another Burrow (pid 901)"), "{err}");
     assert!(h.world.borrow().procs.contains_key(&901), "never killed");
 }
 
 #[test]
-fn another_hollow_running_after_a_failed_start_is_reported_and_left_alone() {
+fn another_burrow_running_after_a_failed_start_is_reported_and_left_alone() {
     let h = H::new().with_installed();
     h.script(&[Behaves::Crashes]);
     let world = h.world.clone();
-    let exe = h.app().join("Contents/MacOS/hollow");
+    let exe = h.app().join("Contents/MacOS/burrow");
     let hook = move |s: &str| {
         if s == "promoted" {
             // Started long before the launch: not this installer's.
@@ -1860,7 +1860,7 @@ fn the_run_after_an_exit_9_with_one_failed_start_goes_back_instead_of_keeping_it
     let h = H::new().with_installed();
     h.script(&[Behaves::Crashes]);
     let world = h.world.clone();
-    let exe = h.app().join("Contents/MacOS/hollow");
+    let exe = h.app().join("Contents/MacOS/burrow");
     let hook = move |s: &str| {
         if s == "promoted" {
             world.borrow_mut().procs.insert(777, (exe.clone(), true, 1));
@@ -1870,7 +1870,7 @@ fn the_run_after_an_exit_9_with_one_failed_start_goes_back_instead_of_keeping_it
     let out = run::install(&h.args(&staged, "0.6.2"), &h.deps(&hook));
     assert_eq!(out.exit, Exit::NeedsHand, "{}", out.message);
     assert_eq!(version_of(&h.app()).as_deref(), Some("0.6.2"));
-    // The other Hollow quit; the next run recovers.
+    // The other Burrow quit; the next run recovers.
     h.world.borrow_mut().procs.clear();
     recover(&h).unwrap();
     let j = only_journal(&h);
@@ -1895,7 +1895,7 @@ fn a_set_aside_journal_that_was_moving_apps_blocks_until_a_person_looks() {
     // Readable JSON, but `plan` and `movesDone` are missing in a moving state.
     std::fs::write(
         dir.join("y.json"),
-        r#"{"schema":1,"kind":"install","id":"y","pid":1,"startedAt":"","state":"promoted","app":"/x/Hollow.app"}"#,
+        r#"{"schema":1,"kind":"install","id":"y","pid":1,"startedAt":"","state":"promoted","app":"/x/Burrow.app"}"#,
     )
     .unwrap();
     for run in 0..2 {
@@ -1954,7 +1954,7 @@ fn an_old_set_aside_journal_no_longer_blocks_the_leftover_retry_and_extras_are_p
 fn a_late_handoff_is_found_within_the_poll_and_gets_a_whole_settle_time() {
     let h = H::new().with_installed();
     h.script(&[Behaves::HandsOffLate]);
-    let exe = h.app().join("Contents/MacOS/hollow");
+    let exe = h.app().join("Contents/MacOS/burrow");
     let timing = Timing::default();
     let before = h.clock.now_ms();
     let got = super::health::attempt(&h.app(), &exe, &h.deps(&|_| {}), &timing);
@@ -1973,7 +1973,7 @@ fn a_late_handoff_is_found_within_the_poll_and_gets_a_whole_settle_time() {
 fn a_process_that_appears_after_the_start_timeout_is_named_as_a_late_start() {
     use super::health::stop;
     let h = H::new();
-    let exe = h.app().join("Contents/MacOS/hollow");
+    let exe = h.app().join("Contents/MacOS/burrow");
     let launched = h.clock.now_ms();
     {
         let mut w = h.world.borrow_mut();
@@ -1984,7 +1984,7 @@ fn a_process_that_appears_after_the_start_timeout_is_named_as_a_late_start() {
         err.contains("started after the reopen check gave up"),
         "{err}"
     );
-    assert!(!err.contains("another Hollow"), "{err}");
+    assert!(!err.contains("another Burrow"), "{err}");
     assert!(h.world.borrow().terminated.is_empty());
 }
 
@@ -2048,7 +2048,7 @@ fn xattr_clears_quarantine_without_following_symlinks() {
 fn an_app_that_keeps_respawning_is_a_failed_start_within_the_watch_cap() {
     let h = H::new().with_installed();
     h.script(&[Behaves::Respawns]);
-    let exe = h.app().join("Contents/MacOS/hollow");
+    let exe = h.app().join("Contents/MacOS/burrow");
     let timing = Timing::default();
     let before = h.clock.now_ms();
     let got = super::health::attempt(&h.app(), &exe, &h.deps(&|_| {}), &timing);
@@ -2075,7 +2075,7 @@ fn the_blocking_set_aside_message_says_how_to_go_back_by_hand() {
     let out = h.install(&h.args(&staged, "0.6.2"));
     assert_eq!(out.exit, Exit::NeedsHand);
     for needle in [
-        ".Hollow.app.previous",
+        ".Burrow.app.previous",
         "install-macos-app.mjs --rollback",
         "--go-back is blocked",
     ] {

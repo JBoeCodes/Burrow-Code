@@ -47,7 +47,7 @@ import { HANDOVER_AT } from './my-context.mjs';
 import { compareScorecards, context, costBlock, defaultDb, indexTranscripts, isPoll, isPollOnly, isPythonEdit, openDb, readCalls, renderComparison, summaryFromVault, transcriptBlock, weight } from './scorecard.mjs';
 
 export const SCHEMA = 1;
-export const KIND = 'hollow-morning-report';
+export const KIND = 'burrow-morning-report';
 /** The evening lanes' window (HB and HF, 2026-10-16), the default baseline. */
 export const EVENING = { since: '2026-10-16T21:00:00Z', until: '2026-10-16T23:10:00Z' };
 /** The evening lanes' chats, so the baseline doesn't hang on lane-hf.md

@@ -38,8 +38,8 @@ const RETIRED_LABELS: Readonly<Record<string, readonly [string, string?]>> = {
  *  of these lands there instead of on a row that is gone. */
 export const CUT_LABELS: Readonly<Record<string, readonly [section: string, control?: string, from?: readonly string[]]>> = {
   'Bake-off monthly cap': ['usage', 'Budgets'],
-  'Start locally': ['sources', 'Hollow folder'],
-  'Make something now': ['sources', 'Hollow folder'],
+  'Start locally': ['sources', 'Burrow folder'],
+  'Make something now': ['sources', 'Burrow folder'],
   'Connect services': ['connectors', 'Your connectors'],
   'All keys': ['shortcuts', 'Show all keys'],
   // A generic word: only the sections that showed the Help row (Keyboard
@@ -54,7 +54,7 @@ export const CUT_LABELS: Readonly<Record<string, readonly [section: string, cont
   'Service health': ['connectors', 'Your connectors'],
   'Local prioritizing': ['advanced', 'Context prioritizer'],
   'Artwork preview': ['general', 'Texture'],
-  'How Hollow adapts to you': ['personalization'],
+  'How Burrow adapts to you': ['personalization'],
 };
 
 /** Controls renamed since a link or search could have named them (Settings

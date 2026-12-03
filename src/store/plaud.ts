@@ -7,8 +7,8 @@ import { errMsg } from '../utils';
 import { trackTask } from './activityDock';
 
 // ─────────────────────────────────────────────────────────────
-// PLAUD RECORDINGS — Hollow's own Plaud sign-in for Library → Recordings
-// (Recordings in Hollow, P1-20): read on demand, nothing copied unless the
+// PLAUD RECORDINGS — Burrow's own Plaud sign-in for Library → Recordings
+// (Recordings in Burrow, P1-20): read on demand, nothing copied unless the
 // person keeps a transcript. Auth is the `plaud` CLI's own OAuth (`plaud
 // login`), tokens at ~/.plaud/tokens.json; agents use the Plaud connector.
 // ─────────────────────────────────────────────────────────────
@@ -44,7 +44,7 @@ export async function checkPlaudStatus(): Promise<void> {
 
 /// Run `plaud login` (opens the browser, blocks on the OAuth callback).
 /// Recordings stay in Plaud (agents read them through the Plaud connector);
-/// Hollow no longer pulls them into the vault.
+/// Burrow no longer pulls them into the vault.
 export async function connectPlaud(): Promise<void> {
   if (plaudStatus() === 'authenticating') return;
   setPlaudStatus('authenticating');

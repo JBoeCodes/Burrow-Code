@@ -100,7 +100,7 @@ fn plant(root: &Root) {
     put(root, "home/mac-a.md", b"home\n");
     // Out: tasks, history and per-Mac state.
     put(root, "tasks/follow-up.md", b"---\ntitle: x\n---\n");
-    put(root, ".hollow-history/runs/r.json", b"{}\n");
+    put(root, ".burrow-history/runs/r.json", b"{}\n");
     put(root, ".notifications.jsonl", b"{}\n");
     put(root, ".review-queue.json", b"{}\n");
     put(root, "workspaces/w/.computer-actions.jsonl", b"{}\n");
@@ -526,7 +526,7 @@ fn path_rules_follow_the_manifest_and_the_cx1_rules() {
         "LEARNINGS/x.md",
         "tasks/x.md",
         "Tasks/x.md",
-        ".hollow-history/runs/r.json",
+        ".burrow-history/runs/r.json",
         ".trash/x.md",
         ".notifications.jsonl",
         "workspaces/w/log.jsonl",

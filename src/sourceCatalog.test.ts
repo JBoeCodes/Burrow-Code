@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { SOURCE_COLLECTIONS, SOURCE_LIMITS, inSourceCollection, sourcePickerWindow } from './sourceCatalog';
 
 // P1-04: one limits sentence for the Sources section and its list, and it
-// says Hollow reads PDF and Office files itself (doc_text.rs: pdf, docx,
+// says Burrow reads PDF and Office files itself (doc_text.rs: pdf, docx,
 // pptx, xlsx); only images and other formats need a reader.
 describe('Sources limits', () => {
-  it('says Hollow reads PDF and Office files, and only images need a reader', () => {
-    expect(SOURCE_LIMITS).toContain('Hollow reads the text of PDF, Word, PowerPoint and Excel files');
+  it('says Burrow reads PDF and Office files, and only images need a reader', () => {
+    expect(SOURCE_LIMITS).toContain('Burrow reads the text of PDF, Word, PowerPoint and Excel files');
     expect(SOURCE_LIMITS).toContain('images and other formats need a runtime with a file reader, or a text export');
     expect(SOURCE_LIMITS).not.toMatch(/PDF, workbook and image attachments need/);
   });

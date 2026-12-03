@@ -2,7 +2,7 @@ import { showWorkspaceList, projectFilesButton } from './choose';
 /**
  * Journey J1 (consolidation lane B, 2026-10-13): resume the right workspace
  * when several share a name, using visible controls only, no palette, no
- * keys. A project folder, a Hollow workspace, a Notion mirror and a build
+ * keys. A project folder, a Burrow workspace, a Notion mirror and a build
  * workspace are all called "Q3 review"; the rail, Home's "Pick up where you
  * left off" cards, Every workspace and the open workspace's top bar each say
  * which one is which (src/workspaceOrigin.ts), and opening one shows its own
@@ -23,10 +23,10 @@ const vault = (id: string) => `/Users/fixture/vault/workspaces/${id}`;
 const WORKSPACES = [
   // First, so the mock's icon owner (example-user) is this folder's.
   ws('local-q3-folder', 'Q3 review', '/Users/fixture/Projects/q3-review', 50),
-  ws('q3-hollow', 'Q3 review', vault('q3-hollow'), 40),
+  ws('q3-burrow', 'Q3 review', vault('q3-burrow'), 40),
   ws(NOTION, 'Q3 review', vault('notion-q3'), 30),
-  ws('q3-build', 'Q3 review', '/Users/fixture/Hollow/Worktrees/q3/q3-review', 20, { build: { repo: '/Users/fixture/Projects/q3', worktree: '/Users/fixture/Hollow/Worktrees/q3/q3-review', branch: 'feature/q3-review', base: 'origin/main', exists: true } }),
-  ws('long-hollow', LONG, vault('long-hollow'), 15),
+  ws('q3-build', 'Q3 review', '/Users/fixture/Burrow/Worktrees/q3/q3-review', 20, { build: { repo: '/Users/fixture/Projects/q3', worktree: '/Users/fixture/Burrow/Worktrees/q3/q3-review', branch: 'feature/q3-review', base: 'origin/main', exists: true } }),
+  ws('long-burrow', LONG, vault('long-burrow'), 15),
   ws(NOTION_LONG, LONG, vault('notion-long'), 10),
 ];
 /** The project lead's key, as the backend makes it (`s-project-` and the
@@ -43,9 +43,9 @@ async function seed(page: Page) {
   await page.addInitScript(([workspaces, sessions]) => {
     if (sessionStorage.getItem('j1Seeded')) return;
     sessionStorage.setItem('j1Seeded', '1');
-    localStorage.removeItem('hollow.workspace');
-    localStorage.removeItem('hollow.railCollapsed');
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify((workspaces as { id: string }[]).map(w => w.id).reverse()));
+    localStorage.removeItem('burrow.workspace');
+    localStorage.removeItem('burrow.railCollapsed');
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify((workspaces as { id: string }[]).map(w => w.id).reverse()));
     localStorage.setItem('mockWorkspaces', JSON.stringify(workspaces));
     localStorage.setItem('mockWorkspaceSessions', JSON.stringify(sessions));
     const conversations: Record<string, unknown> = {};
@@ -86,7 +86,7 @@ async function expectOpen(page: Page, id: string, origin: string) {
   const title = WORKSPACES.find(w => w.id === id)!.title;
   await expect(page.locator('.work-header h1')).toHaveText(title);
   // The bar names the origin on hover and to screen readers; a visible label
-  // there read "Hollow works…" (11-06). The rail and Home still show it.
+  // there read "Burrow works…" (11-06). The rail and Home still show it.
   await expect(crumb(page)).toHaveAttribute('title', `${title} (${origin})`);
   await expect(crumb(page)).toContainText(`(${origin})`);
   await expect(crumb(page).locator('.crumb-origin')).toHaveCount(0);
@@ -112,7 +112,7 @@ test('J1 click-only: resume the right workspace among same-named ones', async ({
 
   // The rail tells the four "Q3 review"s apart by where each comes from.
   const hidden = await showSidebar(page);
-  for (const origin of ['Project folder · example-user', 'Hollow workspace', 'Notion project', 'Build · feature/q3-review']) {
+  for (const origin of ['Project folder · example-user', 'Burrow workspace', 'Notion project', 'Build · feature/q3-review']) {
     const row = rail(page).getByRole('button', { name: `Q3 review, ${origin}`, exact: true });
     await expect(row).toBeVisible();
     await expect(row.locator('.work-workspace-origin')).toHaveText(origin);
@@ -121,17 +121,17 @@ test('J1 click-only: resume the right workspace among same-named ones', async ({
   await expect(rail(page).locator('.work-session-row, .work-tree-sessions')).toHaveCount(0);
   await hideSidebar(page, hidden);
 
-  // Home's return cards say it too; resume the Hollow workspace from its card.
+  // Home's return cards say it too; resume the Burrow workspace from its card.
   await showWorkspaceList(page);
   const cards = resume(page);
   await expect(cards.getByRole('button', { name: /^Open Q3 review \(/ })).toHaveCount(4);
-  const hollowCard = cards.getByRole('button', { name: 'Open Q3 review (Hollow workspace)', exact: true });
-  await expect(hollowCard.locator('.ui-row-meta')).toContainText('Hollow workspace');
-  await expect(cards.getByRole('button', { name: 'Actions for Q3 review (Hollow workspace)' })).toBeVisible();
-  await hollowCard.click();
-  await expectOpen(page, 'q3-hollow', 'Hollow workspace');
+  const burrowCard = cards.getByRole('button', { name: 'Open Q3 review (Burrow workspace)', exact: true });
+  await expect(burrowCard.locator('.ui-row-meta')).toContainText('Burrow workspace');
+  await expect(cards.getByRole('button', { name: 'Actions for Q3 review (Burrow workspace)' })).toBeVisible();
+  await burrowCard.click();
+  await expectOpen(page, 'q3-burrow', 'Burrow workspace');
   await showSidebar(page);
-  await expect(rail(page).getByRole('button', { name: 'Q3 review, Hollow workspace', exact: true })).toHaveAttribute('aria-current', 'true');
+  await expect(rail(page).getByRole('button', { name: 'Q3 review, Burrow workspace', exact: true })).toHaveAttribute('aria-current', 'true');
   await hideSidebar(page, hidden);
   await noHorizontalScroll(page);
 

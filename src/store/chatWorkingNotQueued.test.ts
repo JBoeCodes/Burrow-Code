@@ -40,7 +40,7 @@ describe('the queued badge and the working indicator', () => {
 
   it.each([
     'memory',
-    'a free chat slot: Hollow is at its limit of 10 chats at once (Settings → Chat → Chats at once)',
+    'a free chat slot: Burrow is at its limit of 10 chats at once (Settings → Chat → Chats at once)',
     'a free chat slot: this workspace is at its limit of 5 chats at once (Settings → Chat → Chats at once)',
     'a free subagent slot: this chat is at its limit of 6 subagents at once (Settings → Chat → Chats at once)',
     'a free swarm slot: the swarm is at its limit of 3 parts at once (Settings → Background work → Swarm parts at once)',

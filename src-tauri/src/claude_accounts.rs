@@ -1,17 +1,17 @@
 //! Several Claude subscription accounts, and which one each run uses.
 //!
 //! Claude plan limits (the five-hour block and the weekly allowance) are per
-//! account. Someone who pays for more than one plan can spread Hollow's
+//! account. Someone who pays for more than one plan can spread Burrow's
 //! Claude runs across them and stay out of extra usage. This module holds
 //! the accounts, measures each one's usage, and picks the account for every
-//! Claude run Hollow starts from the GUI process.
+//! Claude run Burrow starts from the GUI process.
 //!
 //! **How a run switches account.** Claude Code keeps its browser login in ONE
 //! Keychain item shared by every process on the machine, but the
 //! `CLAUDE_CODE_OAUTH_TOKEN` environment variable overrides it for a single
 //! process (and fails closed: a bad token errors, it never falls back). So an
 //! extra account is a token minted with `claude setup-token` while signed in
-//! as that account (valid a year, inference-only), stored in Hollow's own
+//! as that account (valid a year, inference-only), stored in Burrow's own
 //! Keychain item (service [`KEYCHAIN_SERVICE`], account = the account id).
 //! [`apply`] sets it on the child. Only accounts added in Settings are listed
 //! and routed; Claude Code's own login ([`LOGIN_ID`], selected by leaving the
@@ -19,7 +19,7 @@
 //! have no room, admission waits instead of falling back to that login. The
 //! Claude config dir stays shared (never `CLAUDE_CONFIG_DIR`), so `--resume`
 //! works across accounts: the account paying changes, the conversation
-//! continues. Inference-only scope loses nothing here: Hollow already runs
+//! continues. Inference-only scope loses nothing here: Burrow already runs
 //! Claude with `--strict-mcp-config`, so claude.ai connectors never apply.
 //!
 //! **Automatic rotation.** With no token account saved, [`apply`] does nothing.
@@ -34,11 +34,11 @@
 //! for free: each Claude stream's `rate_limit_event` is attributed to the
 //! account that run used ([`observe_stream`], called by the usage ledger,
 //! which learns the account from [`ACCOUNT_ENV`] on the command). A run on
-//! the login feeds only the Settings, Usage plan card; Hollow never reads
+//! the login feeds only the Settings, Usage plan card; Burrow never reads
 //! Claude Code's Keychain item here.
 //!
 //! **GUI only.** Nothing is chosen until [`register_gui`] runs (lib.rs
-//! setup), so a `hollow team-mcp` delegate never reads a token: its Claude
+//! setup), so a `burrow team-mcp` delegate never reads a token: its Claude
 //! teammate inherits whatever its parent passed down.
 //!
 //! **Hygiene.** Tokens never reach IPC, logs or the vault. They are held in
@@ -63,7 +63,7 @@ pub const LOGIN_ID: &str = "login";
 pub const TOKEN_ENV: &str = "CLAUDE_CODE_OAUTH_TOKEN";
 /// Which account a command was given (the id, never a secret). The usage
 /// ledger reads it back from the command to attribute the run's usage.
-pub const ACCOUNT_ENV: &str = "HOLLOW_CLAUDE_ACCOUNT";
+pub const ACCOUNT_ENV: &str = "BURROW_CLAUDE_ACCOUNT";
 pub const FILE: &str = "claude-accounts.json";
 const SCHEMA: u32 = 1;
 const MAX_ACCOUNTS: usize = 8;
@@ -71,7 +71,7 @@ const PROBE_BASE: &str = "https://api.anthropic.com";
 const PROBE_MODEL: &str = "claude-haiku-4-5";
 const PROBE_TIMEOUT: Duration = Duration::from_secs(12);
 const OAUTH_BETA: &str = "oauth-2025-04-20";
-const USER_AGENT: &str = concat!("Hollow/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("Burrow/", env!("CARGO_PKG_VERSION"));
 /// A probe per account at most this often, unless forced.
 pub const PROBE_MIN_INTERVAL_SECS: i64 = 120;
 /// How often the background refresher probes, while spreading.
@@ -279,7 +279,7 @@ trait SecretStore: Send + Sync {
     fn delete(&self, id: &str) -> Result<(), String>;
 }
 
-/// Tokens live in Hollow's one shared Keychain item (`secret_store`), so
+/// Tokens live in Burrow's one shared Keychain item (`secret_store`), so
 /// several accounts cost at most one Keychain prompt per build.
 struct Keychain;
 
@@ -742,13 +742,13 @@ pub fn apply_login(cmd: &mut Command) {
     }
 }
 
-/// A2: whether this process routes accounts (the app or `hollow serve`),
+/// A2: whether this process routes accounts (the app or `burrow serve`),
 /// so its `GET /v1/machine/usage` has something to say.
 pub(crate) fn routes_here() -> bool {
     global().is_some()
 }
 
-/// A2: this Hollow's Claude accounts for `GET /v1/machine/usage`
+/// A2: this Burrow's Claude accounts for `GET /v1/machine/usage`
 /// ([`Registry::usage_snapshot`]); empty outside the app and serve.
 pub(crate) fn usage_snapshot(now: DateTime<Utc>) -> Vec<crate::phone_access::AccountUsage> {
     global()
@@ -860,7 +860,7 @@ impl LoginLow {
             ("were", "one")
         };
         format!(
-            "{} {verb} left out of this chat: Claude Code's login is at {:.0}% of its {} limit, and claude.ai connectors only run there, so messages that don't need {it} use your added accounts. Name {it} in a message to bring it back for that message (it then runs on the login). Where Connectors offers Hollow's own sign-in for a connector, that works on every account.",
+            "{} {verb} left out of this chat: Claude Code's login is at {:.0}% of its {} limit, and claude.ai connectors only run there, so messages that don't need {it} use your added accounts. Name {it} in a message to bring it back for that message (it then runs on the login). Where Connectors offers Burrow's own sign-in for a connector, that works on every account.",
             names.join(", "),
             self.percent,
             self.window_name()
@@ -870,7 +870,7 @@ impl LoginLow {
 
 /// Spread usage across accounts (2026-10-21): the login is past its line (the
 /// Spread ceiling, or 100% with one account) while an added account has
-/// room, and the person lets Hollow move runs between accounts (the
+/// room, and the person lets Burrow move runs between accounts (the
 /// failover setting). Connectors set to Always then step aside for new
 /// runs unless the request needs them (`connectors::demoted_ids`). `None` outside the GUI.
 pub fn login_out_of_room() -> Option<LoginLow> {
@@ -1086,7 +1086,7 @@ pub(crate) fn waiting_for_room() -> Option<String> {
 pub(crate) fn pick_receipt(cmd: &Command) -> Option<String> {
     cmd.as_std()
         .get_envs()
-        .find(|(key, _)| *key == "HOLLOW_CLAUDE_PICK")
+        .find(|(key, _)| *key == "BURROW_CLAUDE_PICK")
         .and_then(|(_, value)| value)
         .map(|value| value.to_string_lossy().into_owned())
 }
@@ -1574,7 +1574,7 @@ impl Registry {
                 )
             })
             .unwrap_or_else(|| "headroom unknown after usage refresh".to_string());
-        cmd.env("HOLLOW_CLAUDE_PICK", format!("{}: {headroom}; most available room among eligible accounts, excluding provider rejections", self.label(&id).unwrap_or_else(|| id.clone())));
+        cmd.env("BURROW_CLAUDE_PICK", format!("{}: {headroom}; most available room among eligible accounts, excluding provider rejections", self.label(&id).unwrap_or_else(|| id.clone())));
         // A2: a pick is a run or conversation placed on `id`, not the next
         // turn of a conversation already there (a failover's move counts).
         let continues = affinity.is_some_and(|key| {
@@ -1766,7 +1766,7 @@ impl Registry {
     /// The account long unattended work starts on (#16): the usual route,
     /// moved off an account at or above [`long_work_ceiling`] to one with
     /// room in the same organisation, only while failover is on (the person
-    /// lets Hollow move runs between accounts).
+    /// lets Burrow move runs between accounts).
     fn choose_long_work(&self, now: DateTime<Utc>) -> Option<String> {
         let routed = self.choose(None, now)?;
         if routed == LOGIN_ID || !self.failover_enabled() {
@@ -2089,7 +2089,7 @@ impl Registry {
         let mut store = self.store()?;
         if store.accounts.len() >= MAX_ACCOUNTS {
             return Err(format!(
-                "Hollow holds at most {MAX_ACCOUNTS} extra accounts."
+                "Burrow holds at most {MAX_ACCOUNTS} extra accounts."
             ));
         }
         if store
@@ -2564,7 +2564,7 @@ mod tests {
         let now = low("2026-10-21T20:00:00Z");
         assert_eq!(
             now.set_aside_message(&["Superhuman Mail".into()]),
-            "Superhuman Mail was left out of this chat: Claude Code's login is at 105% of its 5-hour limit, and claude.ai connectors only run there, so messages that don't need it use your added accounts. Name it in a message to bring it back for that message (it then runs on the login). Where Connectors offers Hollow's own sign-in for a connector, that works on every account."
+            "Superhuman Mail was left out of this chat: Claude Code's login is at 105% of its 5-hour limit, and claude.ai connectors only run there, so messages that don't need it use your added accounts. Name it in a message to bring it back for that message (it then runs on the login). Where Connectors offers Burrow's own sign-in for a connector, that works on every account."
         );
         assert!(now
             .set_aside_message(&["A".into(), "B".into()])
@@ -3537,9 +3537,9 @@ mod tests {
         assert!(view.accounts.iter().all(|a| a.id != LOGIN_ID));
     }
 
-    // ── A2: two Hollows on the same accounts ──
+    // ── A2: two Burrows on the same accounts ──
 
-    /// One Hollow of a pair: its registry, the other's slot, and the
+    /// One Burrow of a pair: its registry, the other's slot, and the
     /// accounts (the same two logins on both Macs: same tokens, same
     /// organisations, so the same shared keys).
     struct Twin {
@@ -3551,7 +3551,7 @@ mod tests {
 
     type Slot = Arc<Mutex<Option<Arc<Registry>>>>;
 
-    /// The other Hollow's `GET /v1/machine/usage`, through the wire shape
+    /// The other Burrow's `GET /v1/machine/usage`, through the wire shape
     /// and the client's reading of it, as `peer_usage::cached` holds it.
     fn peer_of(slot: Slot, machine_id: &'static str) -> PeerSource {
         Box::new(move |now| {
@@ -3603,7 +3603,7 @@ mod tests {
     }
 
     #[test]
-    fn two_hollows_keep_real_headroom_ahead_of_recent_pick_bias() {
+    fn two_burrows_keep_real_headroom_ahead_of_recent_pick_bias() {
         let now = at(1_790_000_000);
         let (slot_1, slot_2): (Slot, Slot) = Default::default();
         let mac = twin(slot_2.clone(), "m-0000000000000002", now);
@@ -3640,7 +3640,7 @@ mod tests {
         assert!(b_wire.blocked && b_wire.blocked_until.is_some());
         assert_eq!(pick_on(&mini, blocked_at), mini.a);
 
-        // Ten minutes on, the picks are old: each Hollow is on its own again.
+        // Ten minutes on, the picks are old: each Burrow is on its own again.
         let later = now + chrono::Duration::minutes(11);
         mac.reg
             .observe(&mac.b, usage(20.0, 5.0, now.timestamp() + 3600, later));

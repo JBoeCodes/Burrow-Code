@@ -52,7 +52,7 @@ describe('artifact session continuation', () => {
     context.detail.turns = Array.from({ length: 10 }, (_, index) => ({ ...context.detail.turns[0], ord: index + 1, asked: 'x'.repeat(10000) }));
     context.answers = { 10: 'y'.repeat(30000) };
     const prompt = artifactContinuationPrompt('notes/plan.md', context, false);
-    expect(prompt).toContain('Hollow vault root: "/vault"');
+    expect(prompt).toContain('Burrow vault root: "/vault"');
     expect(prompt).toContain('new conversation');
     expect(prompt).toContain('Turn 8');
     expect(prompt).not.toContain('Turn 7');

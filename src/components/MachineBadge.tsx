@@ -2,7 +2,7 @@
 // peers.md`, "The UI"): a machine glyph and the Mac's short word ("mini"),
 // named "On Mac mini" for screen readers, with a dot while the chat waits for
 // an answer. Local chats have no badge. The badge shows the chat's home (which
-// Hollow owns its record), never where its agent runs.
+// Burrow owns its record), never where its agent runs.
 import { Show } from 'solid-js';
 import type { MachineRef } from '../generated/ipc';
 import { badgeLabel, machineWord } from './machineStrip';

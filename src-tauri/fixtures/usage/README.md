@@ -5,7 +5,7 @@ recordings of the installed CLIs, not transcript files.
 
 ## Recorded (user-consented, 2026-09-25)
 
-Captured in a throwaway temp folder (never the vault) with the argv Hollow
+Captured in a throwaway temp folder (never the vault) with the argv Burrow
 builds in `agent.rs` (`build_claude` / `build_codex`). Ids were replaced with
 stable placeholders (`msg-001`, `toolu-001`, `id-001`, ... — consistent within a
 file set, so message-id deduplication is testable), signatures and hook output

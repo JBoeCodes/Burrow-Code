@@ -1,7 +1,7 @@
 //! A decision record's build log comment (DR1b, the comment half of DR1).
 //!
 //! When a decision is recorded or its status changes, and the record names a
-//! tracker issue Hollow has agent work on (`issue: ENG-12`), Hollow composes the
+//! tracker issue Burrow has agent work on (`issue: ENG-12`), Burrow composes the
 //! T3g build log comment with four lines: `What:` (the decision), `Why:`,
 //! `Rejected:` (left out when the record has none) and `Verified:`. It goes
 //! the way every T3g comment goes ([`super::work`], [`super::work_outbox`]):
@@ -104,7 +104,7 @@ fn dry_run(vault: &Path, link: &WorkLink, d: &Decision, change: &str, now: DateT
             outcome: "skipped",
             request_key: Some(&key),
             detail: Some(format!(
-                "Dry run: Hollow would post a decision build log comment on {} ({change}); nothing was sent.",
+                "Dry run: Burrow would post a decision build log comment on {} ({change}); nothing was sent.",
                 link.issue_key.as_deref().unwrap_or(issue_id)
             )),
             ..work::TrackerWrite::default()

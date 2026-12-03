@@ -35,7 +35,7 @@ Optional preparation expiry cancels only that request, preserving shared
 models and query vectors. A model retained after a cancelled load has an idle
 timestamp so ordinary eviction still releases it.
 
-The one current reference for what an agent run in Hollow is given, in what order and size, where each
+The one current reference for what an agent run in Burrow is given, in what order and size, where each
 part is composed, and which tools each provider gets. It describes main after wave 1 of the agent
 effectiveness programme (R1–R3, C1–C2, E1–E2 merged, 2026-10-06), plus wave 2's lane K (K1, the host
 context compiler; K2, the task-state record and profile revision deltas) and S1, S2 and S3 (the host
@@ -60,7 +60,7 @@ Every claim was checked against the code; files are cited, not line numbers. The
 [permission modes](reference/agent-tools.md#permission-modes-across-agents-2026-10-02),
 [connectors and prioritizer](reference/connectors.md#connectors-library-and-context-prioritizer)). What each wave-1
 change proved is in [AGENT_EFFECTIVENESS.md](history/AGENT_EFFECTIVENESS.md). The plan (findings F1–F11) lives in
-the Hollow vault's workspace outputs as `agent-effectiveness/README.md`. Gaps the plan still owns are
+the Burrow vault's workspace outputs as `agent-effectiveness/README.md`. Gaps the plan still owns are
 marked with their wave in the last section.
 
 Update this file in the same change as any layer, bound, entry point or capability it describes.
@@ -74,7 +74,7 @@ to the brief returned by `chat_append_layers`, for every provider: answer and do
 straightforward work directly, consult only relevant project context as needed,
 and create workers only for explicit workers/subagents or task-batch requests.
 Both main roles share `project_agents::WORKER_GUIDANCE`: five Portal tasks
-means five separate local Hollow chats; project lookups and status questions
+means five separate local Burrow chats; project lookups and status questions
 stay direct. `sessions.start_workers` checks the count and every task before
 enqueueing, accepts only attended depth-zero global/project coordinators,
 inherits the caller's provider/model/mode, and reports partial failures and
@@ -91,28 +91,28 @@ workspace runs or ran at that path (ambiguous, refused). One moved to another
 project is refused and its history left in place.
 
 App guidance distinguishes sidebar projects (local workspaces) from the
-legacy task-project notes and legacy `notion-*` folders served by `hollow_tasks`.
+legacy task-project notes and legacy `notion-*` folders served by `burrow_tasks`.
 Missing `projects/` points recovery to `list_workspaces` / `create_workspace`.
-The chat prompt says: "Hollow no longer syncs with Notion; its official
+The chat prompt says: "Burrow no longer syncs with Notion; its official
 connector (notion-official) is an ordinary connector." (`chat.rs`, since
-2026-11-11; Hollow does not hide or deny any of its tools.)
+2026-11-11; Burrow does not hide or deny any of its tools.)
 
-It also says never to run Hollow's binary without a known command (`chat.rs`,
+It also says never to run Burrow's binary without a known command (`chat.rs`,
 2026-11-11; the prompt has no room for more, F6's budget). The binary answers
 `--version` and `--help`, refuses anything else with exit 2, and a second launch
 hands off to the running app ([`launch.rs`](reference/backend-module-map.md)), so a
-probe like `hollow --version` no longer starts a second app. **Apple's Tk `Wish.app`
+probe like `burrow --version` no longer starts a second app. **Apple's Tk `Wish.app`
 crash (2026-11-11 2:10 PM):** an agent probed for Tcl/Tk with `wish 2>&1 </dev/null`;
 `/usr/bin/wish` execs `Wish.app`, which macOS killed on launch ("Launch Constraint
-Violation", SIGKILL) from that chat's shell, and the crash report names Hollow
-because the shell is in Hollow's coalition (responsible pid 15000). No tkinter or matplotlib was
-involved, so `MPLBACKEND=Agg` would not have helped. Hollow can't stop a command an
+Violation", SIGKILL) from that chat's shell, and the crash report names Burrow
+because the shell is in Burrow's coalition (responsible pid 15000). No tkinter or matplotlib was
+involved, so `MPLBACKEND=Agg` would not have helped. Burrow can't stop a command an
 agent types and the prompt budget has no room for a line about it, so this is
 documentation only: check Tcl with `tclsh` (`info patchlevel`), never `wish`,
 `open -a` or a GUI toolkit's demo.
 
 The [installed-client comparison and benchmark](research/claude-client/technical_specification.md)
-separates observed Claude behavior, implemented Hollow changes and future runtime
+separates observed Claude behavior, implemented Burrow changes and future runtime
 experiments. The local reducer speedup is not an inference-latency claim.
 
 ## The two halves of a run
@@ -120,10 +120,10 @@ experiments. The local reducer speedup is not an inference-latency claim.
 Every agent run gets two kinds of text:
 
 - **The configured half.** For chats: the appended prompt (`chat::chat_append_layers`, four parts:
-  "Visual answers in Hollow", the capability index, the brief, guidance) plus the workspace policy and
+  "Visual answers in Burrow", the capability index, the brief, guidance) plus the workspace policy and
   a mode-free permission pointer (`agent::chat_policy` = `WORKSPACE_POLICY` + `mode_contract::chat_policy`;
   plan keeps its own paragraph). Since HB01 (evening 2026-10-16) nothing in a chat's configured half
-  depends on the mode outside plan: the mode is the per-turn `<hollow-mode>` line (layer 7a). Automations,
+  depends on the mode outside plan: the mode is the per-turn `<burrow-mode>` line (layer 7a). Automations,
   teammates and other runs keep `agent::workspace_policy` (`WORKSPACE_POLICY` + `mode_contract::policy`).
   The configuration fingerprint (`chat_resume::config_fingerprint`, `v3:` since OB04) hashes agent, model, whether
   the mode is plan (`chat_resume::mode_class`: `plan` or `act`; for Grok its sandbox profile, since a Grok
@@ -136,9 +136,9 @@ Every agent run gets two kinds of text:
   `compiler.resetParts` list `chat_resume::PARTS` names (`contract`, `agent`, `model`, `mode`, `cwd`,
   `mcp`, `caps`, `canvases`, `workspace`, `skills`), or `unknown` for a stint stamped before OB03. The
   chat's notice says them in plain words
-  (`chatContinue.ts` `configResetClause`, OF03: "The model and the permission mode changed, so Hollow
-  started a fresh Claude session…"). `mcp` and `caps` share one phrase, "Hollow's tools for the agent"
-  (`mcp` is only Hollow's own servers, not the person's connectors), and `caps` isn't said beside
+  (`chatContinue.ts` `configResetClause`, OF03: "The model and the permission mode changed, so Burrow
+  started a fresh Claude session…"). `mcp` and `caps` share one phrase, "Burrow's tools for the agent"
+  (`mcp` is only Burrow's own servers, not the person's connectors), and `caps` isn't said beside
   `agent`, which always changes it; `workspace` is "the kind of conversation" (the prompt kind, not a
   move); `mode` names neither mode, since the event carries no values. `unknown`, unrecognised or
   absent names keep the generic text ("This conversation's agent settings changed…"). An `unknown` stint's
@@ -168,7 +168,7 @@ Every agent run gets two kinds of text:
   not, and tools lead the prompt-cache prefix: such a flip keeps the session and its context but still
   rewrites Claude's prompt cache (a $0 probe against a local endpoint, HB01). Library connectors, effort, profile text and the per-turn layers are
   not in the fingerprint. That is deliberate for the profile and the skills (K2): a profile edit reaches a
-  resumed session as a delta (below) instead of a restart, and Hollow attaches no skills per run (each
+  resumed session as a delta (below) instead of a restart, and Burrow attaches no skills per run (each
   turn is a new CLI process, which loads its own). The visual guide a visual turn carries (G1) is per-turn
   text, not in the fingerprint, so whether a request looks visual never restarts a session.
 - **The per-turn half.** The message: the backend's wrapper (workspace envelope, recall, the clock and
@@ -203,13 +203,13 @@ process needs, so it goes every turn.
 |---|---|---|---|---|---|---|
 | Vault chat (Conversation history, Library → Conversations, `components/ConversationHistory.tsx`) | `ChatBody.tsx` `send` (page context, intent, request, images), then `chat::execute_turn` and `context_compiler` | vault root (or a chosen folder) | visual answers, capability index, environment brief + preview-pane note, guidance | conversation, task state, operator (fresh only), or the operator update (resumed, on a change); page context, intent, request, images | Claude, Codex | yes |
 | Chats (`quick-chats` workspace) | same | `workspaces/quick-chats` | visual answers, capability index, quick-chat brief + preview-pane note, guidance | conversation, task state, operator (or update), intent, request, images | Claude, Codex | yes |
-| COO (`main` workspace, M1–M6; the Main agent until L6, 11-10) | same | `workspaces/main` | visual answers, capability index, `main_agent_prompt` (delegate by default to a project's lead or a subagent, notepad, standing orders, `SCHEDULE_NOTE`) + preview-pane note, guidance; a wake turn (M2) carries `<hollow-child-finished>` | same as a chat in Chats; envelope adds `STANDING_ORDERS.md` | Any agent (L6): the standing-orders deny rule (`chat::coo_denied_tools`) is added only for an agent that holds deny rules (`agent::holds_deny`); the others get it from the prompt | yes |
+| COO (`main` workspace, M1–M6; the Main agent until L6, 11-10) | same | `workspaces/main` | visual answers, capability index, `main_agent_prompt` (delegate by default to a project's lead or a subagent, notepad, standing orders, `SCHEDULE_NOTE`) + preview-pane note, guidance; a wake turn (M2) carries `<burrow-child-finished>` | same as a chat in Chats; envelope adds `STANDING_ORDERS.md` | Any agent (L6): the standing-orders deny rule (`chat::coo_denied_tools`) is added only for an agent that holds deny rules (`agent::holds_deny`); the others get it from the prompt | yes |
 | Workspace chat | same | `workspaces/<id>` | visual answers, capability index, one-paragraph workspace brief, guidance | same as a chat in Chats | Claude, Codex | yes |
-| Build-workspace chat | same | the git worktree | as workspace chat, plus services guidance (not in plan) | same | Claude, Codex, plus `hollow_services` | yes |
-| Child started by an agent (`hollow_app` `start_session` / `send_to_session`: a durable child task) | `app_sessions::start` / `send` → `child_prompt` → `queue_turn` → `commands::send_chat`, then `context_compiler` (entry `appSession`); no frontend | the target workspace's folder or the vault | as the chat for that folder, but a subagent (started with a parent, or `fork_kind = 'subagent'`) gets the lean profile (COO rebuild L10, `chat::lean_subagent`): `LEAN_VISUAL` for the visual layer (no canvases, no guide in its message), `LEAN_INDEX` for the index, and the guidance without the question-card and next-step blocks; the brief and the rest stay | the task packet (first, when it carries anything), conversation and task state (fresh only; none on a start), operator (fresh only) or update (resumed), the task text | as a chat, at depth + 1 | yes, and the parent's view lists it |
+| Build-workspace chat | same | the git worktree | as workspace chat, plus services guidance (not in plan) | same | Claude, Codex, plus `burrow_services` | yes |
+| Child started by an agent (`burrow_app` `start_session` / `send_to_session`: a durable child task) | `app_sessions::start` / `send` → `child_prompt` → `queue_turn` → `commands::send_chat`, then `context_compiler` (entry `appSession`); no frontend | the target workspace's folder or the vault | as the chat for that folder, but a subagent (started with a parent, or `fork_kind = 'subagent'`) gets the lean profile (COO rebuild L10, `chat::lean_subagent`): `LEAN_VISUAL` for the visual layer (no canvases, no guide in its message), `LEAN_INDEX` for the index, and the guidance without the question-card and next-step blocks; the brief and the rest stay | the task packet (first, when it carries anything), conversation and task state (fresh only; none on a start), operator (fresh only) or update (resumed), the task text | as a chat, at depth + 1 | yes, and the parent's view lists it |
 | Automation (workflow) | `workflows::prepare_spawn` | the workflow's `cwd`, else the vault | none appended; the workspace policy only | boundary block, task and app guidance, connectors note, workspace envelope, recall, operator, evidence, request | Claude, Codex (no questions, no computer, no vault search) | yes |
 | Heartbeat | `heartbeat::prepare_beat` | vault | none; the workspace policy only | scratch note (tool pass), recall, operator, already-proposed, beat prompt (+ snapshot for Codex) | none | no |
-| Teammate (`hollow_team` `ask_agent`: a bounded consultation) | `team_mcp` (inside the parent's server) | `cwd` argument, else the parent's cwd | none; the workspace policy only | task packet, role preamble, task, working-folder directive, scratch note | none | no; the parent's view lists it |
+| Teammate (`burrow_team` `ask_agent`: a bounded consultation) | `team_mcp` (inside the parent's server) | `cwd` argument, else the parent's cwd | none; the workspace policy only | task packet, role preamble, task, working-folder directive, scratch note | none | no; the parent's view lists it |
 
 For the chat rows, "message blocks" are what the body holds: the context compiler adds the conversation,
 task-state and operator blocks on a fresh native session (the operator update on a resumed one), the
@@ -223,34 +223,34 @@ instead of fifth.
 
 | # | Layer | Composed in | Bound | Notes |
 |---|---|---|---|---|
-| 1 | "Visual answers in Hollow" | `visual_prompt::visual_prompt` | about 2 KB at When it helps, 1.3 KB at Off (`visual_prompt::tests`); at Most the whole block with the formats, ≤ 16,000 bytes | Every chat and provider. The decision rule, how often, prose first, the ask-canvas "when" line for the chat's question channel and where the visual guide is (layer 14). At Most it also holds the visual guide, as before G1. |
-| 2 | Capability index ("Hollow capabilities in this run") | `chat::capability_index` | about 0.7–1.5 KB (`g1_budget_tests`) | Every chat. One line per capability the run has: the attached owned servers by the names the manifest records (`AttachedCaps::server_names`), answer forms and where their formats are, question cards, library connectors (an agent with owned MCP outside plan), skills (where the turn's `<hollow-skills>` block is, and how this run reads a skill whole: `hollow_vault` `read_skill`, else `hollow_app` `skills.read_skill`, else its own file tools with the fallback when a mode refuses the read; V2), scratch; then the agent's line of the per-provider contract (V1, [Tools per provider](#tools-per-provider-the-contract)): what it doesn't have here and the fallback. The teammate line calls `ask_agent` a bounded consultation and the writable app line calls `start_session` a durable child task, both pointing to "Delegating" (D1). |
-| 3 | Brief | `chat::environment_brief` (vault chat), `chat::quick_chat_prompt` (a chat in Chats), or the workspace paragraph (workspace and build chats) | fixed text plus paths and the capability lines | The vault and chats in Chats also get `PREVIEW_PANE_PROMPT`. The environment brief names each attached owned server with how to use it. The quick-chat and workspace briefs point to the index (before G1 they carried a `computer=…, teamwork=…, questions=…, tasks=…` list without vault search or app tools). A chat whose working folder is a git checkout that isn't the person's (SK1, `repo_trust`; owner = the `origin` remote's GitHub owner against `gh`'s logins plus `repo-trust.json` `owners`; unknown counts as not theirs) (and its orgs, from `gh api user/orgs`, cached a day) gets a `<hollow-repo-trust>` block last in its brief, after any lead's project context: "Untrusted, from this repo", every instruction file at any depth and every skill, and the plainly named skills still waiting for the person's OK (`skills.approve_repo_skill`, an always-ask card; `skills.set_repo_owner` adds an owner). Byte-stable for the same repo state. Workflow runs don't get it. |
+| 1 | "Visual answers in Burrow" | `visual_prompt::visual_prompt` | about 2 KB at When it helps, 1.3 KB at Off (`visual_prompt::tests`); at Most the whole block with the formats, ≤ 16,000 bytes | Every chat and provider. The decision rule, how often, prose first, the ask-canvas "when" line for the chat's question channel and where the visual guide is (layer 14). At Most it also holds the visual guide, as before G1. |
+| 2 | Capability index ("Burrow capabilities in this run") | `chat::capability_index` | about 0.7–1.5 KB (`g1_budget_tests`) | Every chat. One line per capability the run has: the attached owned servers by the names the manifest records (`AttachedCaps::server_names`), answer forms and where their formats are, question cards, library connectors (an agent with owned MCP outside plan), skills (where the turn's `<burrow-skills>` block is, and how this run reads a skill whole: `burrow_vault` `read_skill`, else `burrow_app` `skills.read_skill`, else its own file tools with the fallback when a mode refuses the read; V2), scratch; then the agent's line of the per-provider contract (V1, [Tools per provider](#tools-per-provider-the-contract)): what it doesn't have here and the fallback. The teammate line calls `ask_agent` a bounded consultation and the writable app line calls `start_session` a durable child task, both pointing to "Delegating" (D1). |
+| 3 | Brief | `chat::environment_brief` (vault chat), `chat::quick_chat_prompt` (a chat in Chats), or the workspace paragraph (workspace and build chats) | fixed text plus paths and the capability lines | The vault and chats in Chats also get `PREVIEW_PANE_PROMPT`. The environment brief names each attached owned server with how to use it. The quick-chat and workspace briefs point to the index (before G1 they carried a `computer=…, teamwork=…, questions=…, tasks=…` list without vault search or app tools). A chat whose working folder is a git checkout that isn't the person's (SK1, `repo_trust`; owner = the `origin` remote's GitHub owner against `gh`'s logins plus `repo-trust.json` `owners`; unknown counts as not theirs) (and its orgs, from `gh api user/orgs`, cached a day) gets a `<burrow-repo-trust>` block last in its brief, after any lead's project context: "Untrusted, from this repo", every instruction file at any depth and every skill, and the plainly named skills still waiting for the person's OK (`skills.approve_repo_skill`, an always-ask card; `skills.set_repo_owner` adds an owner). Byte-stable for the same repo state. Workflow runs don't get it. |
 | 4 | Guidance (the manifest's `policy` layer) | `chat_append_layers`: `interaction_schema::guidance`, `tasks_mcp::PROMPT_GUIDANCE[_READ_ONLY]`, `app_mcp::chat_prompt_guidance` (the same in every mode: its card sentence points at layer 7a), `delegation::guidance` ("Delegating", D1), `services_mcp::PROMPT_GUIDANCE`, `next_step::GUIDANCE`, `chat::BACKGROUND_GUIDANCE` with `chat::SHELL_GUIDANCE` (quote globs: zsh aborts on an unmatched one, S16) and `chat::EDIT_GUIDANCE` (OB16: change files with the edit tool even where the CLI allows sed, heredocs or scripts, which Claude Code's bypass-mode reminder does; wait with an `until` loop inside one command, not one tool call per check), `chat::SCREEN_JOBS` (overnight 11-08 S2: the jobs the cut screens did, every chat except a bare scratch turn), `scratch::SCRATCH_GUIDANCE` | fixed text per capability (and plan) | Each part only when its server is attached, except the next-step, background/glob/edit, screen-jobs and scratch parts, which every chat gets. A chat's `chat_prompt_guidance` leaves out the workflow guidance's "A session you start runs on its own…" sentence, which "Delegating" says right after it (OB16 trim). "Delegating" (about 0.55 to 1.4 KB) comes with teammates or with app tools that can write: when to use a bounded consultation or a durable child task, and the packet; with child tasks also `delegation::DEPENDENCY_RULE` (11-10: split by real dependencies, start every independent part at once, past a cap the rest queue). |
-| 5 | Workspace policy and permission pointer | `agent::chat_policy` → `mode_contract::chat_policy` (`run_policy`, because the chat's `RunExtras::mode_per_turn` is set) | 716 bytes (`MODE_POINTER`, 172 of them: the latest `<hollow-mode>` line applies, S02); plan its own paragraph | Added by the adapter. Not a manifest layer. Other runs get `agent::workspace_policy` (~640–880 bytes; default and accept edits are the long ones since OB02). |
-| 6 | `<hollow-workspace>` envelope | `workspaces::context` | 128,000 bytes after escaping. Documents (`WORKSPACE.md`, `PLAN.md`, `SOURCES.md`, `AGENTS.md`, `NOTION.md`) share 48,000 bytes, the largest cut first. A cut WORKSPACE.md keeps everything outside `## Current context` (frontmatter, Outcome, Decisions) and that section's newest dated entries, with one "[Hollow: N older entries in Current context left out; …]" line, and always keeps context_compact's archive pointer line (`context_compact::POINTER`, OF24); a cut PLAN.md keeps the pointer line an earlier Archive older entries wrote (`context_compact::PLAN_POINTER`, whole-line shape only, overnight 10 A9; since V5a, 2026-11-15, written by `workspaces.archive_shared_docs` and the workspace menu's Archive older entries…) and every heading (a `#` line inside a ``` or ~~~ fence is not one; a fence closes only on a run of its own character at least as long with nothing after it, and an opener nothing closes is text, `workspaces::heading_lines`) and each section's first lines, with a "left out" line per section (`workspaces::brief_selection`, `plan_selection`, HB02). Without dated entries or headings (or when a plan's headings alone don't fit) a document is cut to its prefix, as before; a brief whose rest alone is over its share, or a document the 128 KB trim halves, is cut from its end and its note says "the first bytes". Attached sources: ≤ 100 listed; ≤ 24,000 bytes of text in total, as the chunks (≤ 40 lines, ≤ 3,000 bytes; one longer line cut to the window around its best match) that best match the request across files and pass the relevance floor (OF06; when none does, the 3 densest within 8,000 bytes), with no backfill unless the request asks for the whole document or all attached text fits; a one-chunk file goes whole; each file with a coverage note. | Workspace and build chats. Optional `goalAlignment`, added only when it fits. A build workspace adds its worktree note (`build_note`). A workspace with a connected repository or a card adds `projectCard` (PC1, `project_card.rs`): the architecture card's checked status (fresh, stale, invalid, missing) and its text, or, when not fresh, the versioned prompt and the frontmatter to rewrite it with; a card that links a design brief (`design:`, SD1) adds its status to the first line and, when fresh, its text (at most 2 KB); never in the slim envelope. Chats get the fixed `QUICK_CHAT_ENVELOPE`; vault chats get none. |
-| 7 | `<trusted-recall>` | `vault_learning::recall_with_scope`, called through `TurnRequest::recall_cued_by` | ≤ 5 items, ≤ 3,000 characters | Approved learnings only, under the lifecycle policy ([Lifecycle](#lifecycle-s3)): a superseded one only for a historical request, labelled. Global learnings rank by the stems they share with the request (stop words dropped after stemming), then recency; when semantic search is on and the turn's query embeds (the same text retrieval embeds, `TurnRequest::meaning_query`; an empty host subject embeds nothing), a global learning whose statement (its indexed chunks before the first heading, not the "Why Hollow proposed this" or "Source excerpt" sections: `EmbedIndex::statement_cosine`) reaches cosine 0.6 (`MEANING_FLOOR`, which is retrieval's `SEMANTIC_MIN`) also scores 5–15 by meaning (OF26): a shared stem (10) beats a cosine under about 0.78, two always win. Recall waits 100 ms at most for the vector and every global learning's cosine, read under one index lock (`RECALL_MEANING_WAIT`; 25 ms after three late recalls in a row, `RecallPace`, J4; all on a single `hollow-recall-embed` thread; the turn's own thread takes no lock that can block, and while one such thread still runs the next recall doesn't wait), then ranks by stems while the work runs on. Since J3a (11-15) a chat turn's recall is a prefetch: admission starts the turn's inputs on a `hollow-recall-prefetch` thread before it takes the lease (`recall_prefetch`, `chat_queue::prefetch_inputs`), and the turn takes them if ready within 25 ms (`RECALL_PREFETCH_CUTOFF`; no wait at all during a late stretch; never past 100 ms after admission began), else ranks by stems itself (`TurnRequest::recall_past_cutoff`, `timedOut`) and drops the late answer; each pickup logs `[recall] own|agent turn: prefetch ready|late|failed`. A turn that retrieves nothing (bare, or a skipped basis) doesn't embed. `embed_model` keeps the last query vector and reads it again once it holds the model, so retrieval reuses it instead of embedding again, even behind a timed-out recall. Without a vector the ranking is the stem one. The manifest's `recallMeaning` says which: `used`, `skipped`, `timedOut` or `noVector` (absent when semantic search is off). |
-| 7a | `<hollow-clock>`, then `<hollow-mode>` | `chat::clock_line`; `mode_contract::turn_line` (HB01) | clock one line; mode about 0.76–1.0 KB outside plan (`tests/fixtures/prompts/mode-wording.json` `turnLine`; accept edits the longest since OB02, 996 bytes) | The clock every chat turn; the mode line every turn of a fresh session, and on an exactly resumed one only when its session doesn't hold this exact line (S02: a changed mode, such as a permission flip, is always sent; the latest line in the conversation applies). Never cut (`Tier::Fixed`). A plan turn's line repeats plan's paragraph, which its configured half also keeps. The mode line is `mode_contract::policy`, then (default and accept edits, for an agent whose reads stop at its folders: `capability_contract::reads_only_its_roots`, Claude today; OB02) `mode_contract::Reads`' sentence "Reads stop at the working directory and scratch folder" (plus a build workspace's vault folder by path) and `read_session`/`read_source` when attached, then the Hollow app card sentence (`app_cards`) when the app tools can change things, then computer control's tier-2 sentence when it is attached, and ends "This replaces any mode an earlier turn named." The working directory and scratch folder are named, not spelled out: the brief already gives their paths, and at about 90 bytes each in production the paths pushed the heavy G2 turn's workspace layer under its want. Manifest layers `clock` and `permissionMode`. |
-| 7b | `<hollow-context>` (repo features R2b) | `chat::turn_context_note` → `context_gauge::start_note` / `start_line` | one line, ≤ 220 bytes (about 150) | Between the clock and the mode line, only on an exactly resumed session (`Session::Resume`; never a retry or a fresh one) of a turn that isn't plan mode, bare or unattended (`chat::gauge_quiet`), and only when the conversation's stored figure (the `contextSteps` row's `tokens`, written by the previous turn's end) passed a growth step it wasn't told: "This conversation's context is at 412K of 1M. On a long job, finish the step and hand over (sessions.handover)." (the window clause only when known; no subagent clause, since only the main thread reads a turn's message). The step is then stored as told, so neither this channel nor the in-turn note repeats it ("Context gauge and growth steps" below). Never cut (`Tier::Fixed`, a `contextNote` budget ask only when present). Manifest layer `contextNote`; the composer's What your last message used shows "Context note". Off the always-on path: absent below 300K and between steps. |
-| 8 | `<hollow-connectors>` note | `connectors::prompt_note` | one entry per attached connector (the library holds ≤ 50) | Only when a connector is attached. Carries the mode's preapproval sentence and the external confirmation. |
-| 8a | `<hollow-skills>` index | `skill_index::for_turn` through `chat::turn_skills` (V2) | ≤ 5 lines (description ≤ 160 characters), plus the selected skills' `SKILL.md` text inline while it fits 8,192 bytes in total; the pilot's selected skill alone makes about 0.9 KB | Only when a skill fits the request or one was selected ([Skills](#skills-v2)). Every provider; never cut (a `skillIndex` budget layer, fixed tier). The manifest layer `skillIndex`. |
+| 5 | Workspace policy and permission pointer | `agent::chat_policy` → `mode_contract::chat_policy` (`run_policy`, because the chat's `RunExtras::mode_per_turn` is set) | 716 bytes (`MODE_POINTER`, 172 of them: the latest `<burrow-mode>` line applies, S02); plan its own paragraph | Added by the adapter. Not a manifest layer. Other runs get `agent::workspace_policy` (~640–880 bytes; default and accept edits are the long ones since OB02). |
+| 6 | `<burrow-workspace>` envelope | `workspaces::context` | 128,000 bytes after escaping. Documents (`WORKSPACE.md`, `PLAN.md`, `SOURCES.md`, `AGENTS.md`, `NOTION.md`) share 48,000 bytes, the largest cut first. A cut WORKSPACE.md keeps everything outside `## Current context` (frontmatter, Outcome, Decisions) and that section's newest dated entries, with one "[Burrow: N older entries in Current context left out; …]" line, and always keeps context_compact's archive pointer line (`context_compact::POINTER`, OF24); a cut PLAN.md keeps the pointer line an earlier Archive older entries wrote (`context_compact::PLAN_POINTER`, whole-line shape only, overnight 10 A9; since V5a, 2026-11-15, written by `workspaces.archive_shared_docs` and the workspace menu's Archive older entries…) and every heading (a `#` line inside a ``` or ~~~ fence is not one; a fence closes only on a run of its own character at least as long with nothing after it, and an opener nothing closes is text, `workspaces::heading_lines`) and each section's first lines, with a "left out" line per section (`workspaces::brief_selection`, `plan_selection`, HB02). Without dated entries or headings (or when a plan's headings alone don't fit) a document is cut to its prefix, as before; a brief whose rest alone is over its share, or a document the 128 KB trim halves, is cut from its end and its note says "the first bytes". Attached sources: ≤ 100 listed; ≤ 24,000 bytes of text in total, as the chunks (≤ 40 lines, ≤ 3,000 bytes; one longer line cut to the window around its best match) that best match the request across files and pass the relevance floor (OF06; when none does, the 3 densest within 8,000 bytes), with no backfill unless the request asks for the whole document or all attached text fits; a one-chunk file goes whole; each file with a coverage note. | Workspace and build chats. Optional `goalAlignment`, added only when it fits. A build workspace adds its worktree note (`build_note`). A workspace with a connected repository or a card adds `projectCard` (PC1, `project_card.rs`): the architecture card's checked status (fresh, stale, invalid, missing) and its text, or, when not fresh, the versioned prompt and the frontmatter to rewrite it with; a card that links a design brief (`design:`, SD1) adds its status to the first line and, when fresh, its text (at most 2 KB); never in the slim envelope. Chats get the fixed `QUICK_CHAT_ENVELOPE`; vault chats get none. |
+| 7 | `<trusted-recall>` | `vault_learning::recall_with_scope`, called through `TurnRequest::recall_cued_by` | ≤ 5 items, ≤ 3,000 characters | Approved learnings only, under the lifecycle policy ([Lifecycle](#lifecycle-s3)): a superseded one only for a historical request, labelled. Global learnings rank by the stems they share with the request (stop words dropped after stemming), then recency; when semantic search is on and the turn's query embeds (the same text retrieval embeds, `TurnRequest::meaning_query`; an empty host subject embeds nothing), a global learning whose statement (its indexed chunks before the first heading, not the "Why Burrow proposed this" or "Source excerpt" sections: `EmbedIndex::statement_cosine`) reaches cosine 0.6 (`MEANING_FLOOR`, which is retrieval's `SEMANTIC_MIN`) also scores 5–15 by meaning (OF26): a shared stem (10) beats a cosine under about 0.78, two always win. Recall waits 100 ms at most for the vector and every global learning's cosine, read under one index lock (`RECALL_MEANING_WAIT`; 25 ms after three late recalls in a row, `RecallPace`, J4; all on a single `burrow-recall-embed` thread; the turn's own thread takes no lock that can block, and while one such thread still runs the next recall doesn't wait), then ranks by stems while the work runs on. Since J3a (11-15) a chat turn's recall is a prefetch: admission starts the turn's inputs on a `burrow-recall-prefetch` thread before it takes the lease (`recall_prefetch`, `chat_queue::prefetch_inputs`), and the turn takes them if ready within 25 ms (`RECALL_PREFETCH_CUTOFF`; no wait at all during a late stretch; never past 100 ms after admission began), else ranks by stems itself (`TurnRequest::recall_past_cutoff`, `timedOut`) and drops the late answer; each pickup logs `[recall] own|agent turn: prefetch ready|late|failed`. A turn that retrieves nothing (bare, or a skipped basis) doesn't embed. `embed_model` keeps the last query vector and reads it again once it holds the model, so retrieval reuses it instead of embedding again, even behind a timed-out recall. Without a vector the ranking is the stem one. The manifest's `recallMeaning` says which: `used`, `skipped`, `timedOut` or `noVector` (absent when semantic search is off). |
+| 7a | `<burrow-clock>`, then `<burrow-mode>` | `chat::clock_line`; `mode_contract::turn_line` (HB01) | clock one line; mode about 0.76–1.0 KB outside plan (`tests/fixtures/prompts/mode-wording.json` `turnLine`; accept edits the longest since OB02, 996 bytes) | The clock every chat turn; the mode line every turn of a fresh session, and on an exactly resumed one only when its session doesn't hold this exact line (S02: a changed mode, such as a permission flip, is always sent; the latest line in the conversation applies). Never cut (`Tier::Fixed`). A plan turn's line repeats plan's paragraph, which its configured half also keeps. The mode line is `mode_contract::policy`, then (default and accept edits, for an agent whose reads stop at its folders: `capability_contract::reads_only_its_roots`, Claude today; OB02) `mode_contract::Reads`' sentence "Reads stop at the working directory and scratch folder" (plus a build workspace's vault folder by path) and `read_session`/`read_source` when attached, then the Burrow app card sentence (`app_cards`) when the app tools can change things, then computer control's tier-2 sentence when it is attached, and ends "This replaces any mode an earlier turn named." The working directory and scratch folder are named, not spelled out: the brief already gives their paths, and at about 90 bytes each in production the paths pushed the heavy G2 turn's workspace layer under its want. Manifest layers `clock` and `permissionMode`. |
+| 7b | `<burrow-context>` (repo features R2b) | `chat::turn_context_note` → `context_gauge::start_note` / `start_line` | one line, ≤ 220 bytes (about 150) | Between the clock and the mode line, only on an exactly resumed session (`Session::Resume`; never a retry or a fresh one) of a turn that isn't plan mode, bare or unattended (`chat::gauge_quiet`), and only when the conversation's stored figure (the `contextSteps` row's `tokens`, written by the previous turn's end) passed a growth step it wasn't told: "This conversation's context is at 412K of 1M. On a long job, finish the step and hand over (sessions.handover)." (the window clause only when known; no subagent clause, since only the main thread reads a turn's message). The step is then stored as told, so neither this channel nor the in-turn note repeats it ("Context gauge and growth steps" below). Never cut (`Tier::Fixed`, a `contextNote` budget ask only when present). Manifest layer `contextNote`; the composer's What your last message used shows "Context note". Off the always-on path: absent below 300K and between steps. |
+| 8 | `<burrow-connectors>` note | `connectors::prompt_note` | one entry per attached connector (the library holds ≤ 50) | Only when a connector is attached. Carries the mode's preapproval sentence and the external confirmation. |
+| 8a | `<burrow-skills>` index | `skill_index::for_turn` through `chat::turn_skills` (V2) | ≤ 5 lines (description ≤ 160 characters), plus the selected skills' `SKILL.md` text inline while it fits 8,192 bytes in total; the pilot's selected skill alone makes about 0.9 KB | Only when a skill fits the request or one was selected ([Skills](#skills-v2)). Every provider; never cut (a `skillIndex` budget layer, fixed tier). The manifest layer `skillIndex`. |
 | 9 | `<retrieved-evidence>` | `directory_connections::prioritized_context` over `retrieval_broker` | ≤ 8 passages (the one evidence budget, after reranking a pool of ≤ 24), ≤ 900 characters each, plus coverage notices | Untrusted evidence; cite paths and lines. A file's third passage ranks behind every other file's first two. |
 | 10 | `<conversation-context>` | `context_compiler::conversation_bundle` from `session_store::conversation_entries` | last 24 user/assistant entries, last 6,000 characters of each, JSON body ≤ 32,000 characters (Unicode scalar values) | Only on a fresh native session (new, reset, retried). |
-| 11 | `<task-state>` | `task_state::render` from the record `task_state::refresh` folds (K2), merged after the continued conversations' records `task_state::peek` reads (OB14) | 8,000 characters, a hard ceiling after escaping (past the drops below, item texts are cut shorter, then items go); 12 constraints (the first 4 always kept), 6 corrections, 16 steps, 4 open questions, 12 files, 280 characters an item | Only on a fresh native session with a non-empty record, or once on a resumed one that re-grounds the agent (repo features R1, `stable_layers::reground`): the next resumed turn after a turn whose stream reported a `compact_boundary` (any agent; `Baseline::compacted_turn`, cleared by the next turn that finishes, so a stopped re-grounding turn sends it again; a compacting turn stopped before any finished turn recorded its session, such as a first turn, leaves a baseline that names the announced id and holds nothing else, `stable_layers::compacted_mark`), and the refresh of every agent but Claude (the resumed turn after 8 resumed turns of deltas; Codex, Antigravity, Grok: Hollow can't see them compact). That block is the conversation's own record (no continued ones) with one line inside it first (`context_compiler::reground_note`: "Your session compacted its history during turn N…" or "Hollow resends this record after every 8 resumed turns…"), so it can run a little past the 8,000 characters; mid-turn the agent reads its own record, the running turn included, with `hollow_app` `sessions.task_state`, and its next `hollow_app` result after a compaction its stream reported points it there (repo features R2a; "Context gauge and growth steps" below). A header (the user's words; or, when another agent asked a cited turn through `hollow_app`, who asked: those items carry `"by":"agent"`, and a rule the conversation's own task packet's sender added carries `"by":"parent"`, RF-797-F3), then one JSON object: `goal` (the first request that isn't a Main agent wake or check-in, `main_agent::is_wake_message`, which is the goal only when every turn is one; a step retry's or friction fix's `⟲ Hollow:` opening is a request), `constraints` (never a wake's, nor a request Hollow wrote that the person sent unchanged: `chat_send`'s `canned` argument, `canvas`/`canvasRefresh`/`explain`, recorded as `asked_by` `hollow:canvas`…, which also makes the send untyped so it teaches nothing; nor fenced blocks, `>` lines or quoted spans over 40 characters, `task_state::settling_sentences`; schema 4, overnight 9 A1; a sentence that settles something without such a span keeps each one that is a single phrase and a `code` span or settles nothing itself, a path, a command or a commit trailer, schema 5, RF-797-F2; a rule's dedupe key is its clipped stored text), `corrections`, `steps` (`done`/`failed`/`unconfirmed`; a check run takes its receipt's outcome, read from its full output (the step spine's `checkOutcome`): `failed` when its output shows its runner's failure text, even when piped into `tail`, behind `|| true` or exiting 0, `done` when it passed, `unconfirmed` when masked and nothing confirms it, OF16; each target through `claude_runner::redact`, as `read_session` gives tool inputs; a shell command `run_effects::classify_shell` calls read-only, such as `grep`, `cat` or `git status`, is no step, while a test, build or lint run and an unknown command are), `open` (a question card's only while the card is pending or stale; an answered one is left out), `artifacts` (path, change, History's after-hash), each with its `turn` (and `run`), then `transcript` (the key, the earlier turns' count and how to read them: `hollow_app` `read_session` with `lastTurns` = the stored turns, this one included, so it reaches turn 1, capped at `read_session`'s maximum of 100 with a note that older turns are covered only by the record; or "can't be read from here" without app tools). `<` escaped. |
+| 11 | `<task-state>` | `task_state::render` from the record `task_state::refresh` folds (K2), merged after the continued conversations' records `task_state::peek` reads (OB14) | 8,000 characters, a hard ceiling after escaping (past the drops below, item texts are cut shorter, then items go); 12 constraints (the first 4 always kept), 6 corrections, 16 steps, 4 open questions, 12 files, 280 characters an item | Only on a fresh native session with a non-empty record, or once on a resumed one that re-grounds the agent (repo features R1, `stable_layers::reground`): the next resumed turn after a turn whose stream reported a `compact_boundary` (any agent; `Baseline::compacted_turn`, cleared by the next turn that finishes, so a stopped re-grounding turn sends it again; a compacting turn stopped before any finished turn recorded its session, such as a first turn, leaves a baseline that names the announced id and holds nothing else, `stable_layers::compacted_mark`), and the refresh of every agent but Claude (the resumed turn after 8 resumed turns of deltas; Codex, Antigravity, Grok: Burrow can't see them compact). That block is the conversation's own record (no continued ones) with one line inside it first (`context_compiler::reground_note`: "Your session compacted its history during turn N…" or "Burrow resends this record after every 8 resumed turns…"), so it can run a little past the 8,000 characters; mid-turn the agent reads its own record, the running turn included, with `burrow_app` `sessions.task_state`, and its next `burrow_app` result after a compaction its stream reported points it there (repo features R2a; "Context gauge and growth steps" below). A header (the user's words; or, when another agent asked a cited turn through `burrow_app`, who asked: those items carry `"by":"agent"`, and a rule the conversation's own task packet's sender added carries `"by":"parent"`, RF-797-F3), then one JSON object: `goal` (the first request that isn't a Main agent wake or check-in, `main_agent::is_wake_message`, which is the goal only when every turn is one; a step retry's or friction fix's `⟲ Burrow:` opening is a request), `constraints` (never a wake's, nor a request Burrow wrote that the person sent unchanged: `chat_send`'s `canned` argument, `canvas`/`canvasRefresh`/`explain`, recorded as `asked_by` `burrow:canvas`…, which also makes the send untyped so it teaches nothing; nor fenced blocks, `>` lines or quoted spans over 40 characters, `task_state::settling_sentences`; schema 4, overnight 9 A1; a sentence that settles something without such a span keeps each one that is a single phrase and a `code` span or settles nothing itself, a path, a command or a commit trailer, schema 5, RF-797-F2; a rule's dedupe key is its clipped stored text), `corrections`, `steps` (`done`/`failed`/`unconfirmed`; a check run takes its receipt's outcome, read from its full output (the step spine's `checkOutcome`): `failed` when its output shows its runner's failure text, even when piped into `tail`, behind `|| true` or exiting 0, `done` when it passed, `unconfirmed` when masked and nothing confirms it, OF16; each target through `claude_runner::redact`, as `read_session` gives tool inputs; a shell command `run_effects::classify_shell` calls read-only, such as `grep`, `cat` or `git status`, is no step, while a test, build or lint run and an unknown command are), `open` (a question card's only while the card is pending or stale; an answered one is left out), `artifacts` (path, change, History's after-hash), each with its `turn` (and `run`), then `transcript` (the key, the earlier turns' count and how to read them: `burrow_app` `read_session` with `lastTurns` = the stored turns, this one included, so it reaches turn 1, capped at `read_session`'s maximum of 100 with a note that older turns are covered only by the record; or "can't be read from here" without app tools). `<` escaped. |
 | 12 | `<operator-context>` | `context_compiler::operator_block` from `operator::compile`, then `Profile::add_layers` with `context_layers::sections` | 6,000 bytes per `me/` file, 16,000 in total, read in the order Identity, Communication, Anti-patterns, Guardrails, Decisions; on overflow Decisions and Guardrails are kept whole and prose gives way, Identity first (G2); less prose when the turn's budget needs it. The four layer sections: home 4,000 bytes (`HOME_CAP`, lead line included), pinned memories 1,500 (`PINNED_CAP`, PX3), the generated personal index 2,000 (`INDEX_CAP`, PX2), org 2,000 (`ORG_CAP`), each cut to whole lines (home and org with `CUT_MARK`, the index with a closing line that counts the files left out), never cut by the turn budget | Only on a fresh native session, while About you is on (the backend's persisted switch, `operator::Switch`, the source of truth: every turn reads it from disk, the window adopts it at launch and sends only an explicit change) and the digest has text. Five blocks ([CONTEXT_LAYERS.md](CONTEXT_LAYERS.md)): the personal `me/` digest; `## home/<slug>.md` (this machine's home file from the personal clone, while the personal root and the machine slug are set and the file has a body); `## personal/pinned.md` (PX3: memories marked `pinned: true`, whole, within 1,500 bytes; one over the budget is named, not loaded); `## personal/INDEX.md` (generated, PX2: one line per memory and learning in the personal clone, from its `description:` or a learning's `title:`, grouped by type, while the personal root is set and holds a file); `## org/INDEX.md` (the org clone's `INDEX.md`, or a list of its top-level folders and Markdown files while it has none, while the org root is set). A layer section alone (no `me/` text) still sends the block. Each section's changed lines reach a resumed session through layer 13. |
 | 13 | `<operator-update>` | `context_compiler::profile_delta` (K2) | 2,000 characters, 300 a line, then the files to read | Only on a resumed native session, once, when the lines of a `me/` file's digest section (as layer 12 would send it) changed since the session's stored baseline (the sections it was sent); first in the body. A line is `-` only when it is gone from the file itself, never when the digest's caps merely pushed it out. |
-| 14 | `<hollow-visual-guide>` | `chat::TurnGuide` with `visual_prompt::visual_guide` (G1) | about 8 KB (none at Off: delivery `off`, no file; boards removed 2026-10-07) | Not at Most (layer 1 has it). When the request looks visual (`visual_prompt::visual_cue`: Hollow's cue words, four or more numbers, a named data file; never a Main agent check-in, `chat_queue::turn_visual_cue`, whose own guidance says "options") or the guide file couldn't be written, once per native session (`derived_state` `visualGuide`: a resumed session given this guide isn't sent it again; since V1 recorded only once the agent spawned and printed, so a turn stopped before spawn or failing to spawn leaves it unsent). Every turn at When it helps also writes it to `$HOLLOW_SCRATCH_DIR/hollow-visual-guide.md`, which layers 1 and 2 name (none at Off). Not fingerprinted. |
+| 14 | `<burrow-visual-guide>` | `chat::TurnGuide` with `visual_prompt::visual_guide` (G1) | about 8 KB (none at Off: delivery `off`, no file; boards removed 2026-10-07) | Not at Most (layer 1 has it). When the request looks visual (`visual_prompt::visual_cue`: Burrow's cue words, four or more numbers, a named data file; never a Main agent check-in, `chat_queue::turn_visual_cue`, whose own guidance says "options") or the guide file couldn't be written, once per native session (`derived_state` `visualGuide`: a resumed session given this guide isn't sent it again; since V1 recorded only once the agent spawned and printed, so a turn stopped before spawn or failing to spawn leaves it unsent). Every turn at When it helps also writes it to `$BURROW_SCRATCH_DIR/burrow-visual-guide.md`, which layers 1 and 2 name (none at Off). Not fingerprinted. |
 | 15 | `<page-context>` | `ChatBody.tsx` (`ctxPart`) from `store/runtime.ts` `pageContext` | a few lines | Vault chat only, while its toggle is on: the Chat tab's agent, session, cwd, model and mode. |
-| 16 | `<hollow-chat-intent>` | `ChatBody.tsx` (`intentPart`) | 327 bytes, fixed | Every send from the composer. |
+| 16 | `<burrow-chat-intent>` | `ChatBody.tsx` (`intentPart`) | 327 bytes, fixed | Every send from the composer. |
 | 17 | The request | the user's text | | |
 | 18 | `<attached-images>` | `ChatBody.tsx` (`imgPart`) | one path per image | The agent opens them with its own tools. |
 
 Layers 6–9 (with 7a and 8a) are the backend's wrapper (`execute_turn`'s `wrap`). Layers 10–14 are the context compiler's
 (`context_compiler::compile_turn`, then `TurnGuide::apply`): 10–12 on a fresh session, 13 on a resumed
-one, 14 when the turn needs it. Since D2 the compiler also puts a `<hollow-child-finished>` note after
+one, 14 when the turn needs it. Since D2 the compiler also puts a `<burrow-child-finished>` note after
 layer 13's place and before layer 10 on any session, when child task turns this conversation started have
 ended since ([Completion, stop and cost](#completion-stop-and-cost-d2-f10)), followed (2026-10-07) by a
-`<hollow-workspace-shared>` note on every turn in a workspace's own folder (since 2026-10-20, whether or not another
+`<burrow-workspace-shared>` note on every turn in a workspace's own folder (since 2026-10-20, whether or not another
 conversation is live there; not on an exclusive run's turn; a build worktree's turn in a workspace with lanes gets it too since F6 part B, its log named by absolute path in the workspace folder, `shared_workspace_note_in`; `context_compiler::shared_workspace_note(session_key)`, its own
 `workspaceShared` ask): append to your own `log/<session key>.md` (V5b, 2026-11-15; one writer per file, `shared_docs::chat_log_path`; the workspace system prompt says the same and WORKSPACE.md/PLAN.md take only workspace-wide changes; the Main agent keeps PLAN.md for its follow-ups, so its note names no log (since T3a its prompt says not to list started chats there and its wake message no longer says "log it in PLAN.md"); the workspace system prompt carries the chat's real key), re-read a shared file such as WORKSPACE.md, PLAN.md or SOURCES.md right before editing it, change
 only your part with the edit tool, never write it back from an earlier copy or with a shell redirect. Layers 15–18 are the composed
@@ -258,7 +258,7 @@ message the frontend sends with `chat_send`.
 
 **Measured sizes** (G1, `tests/fixtures/prompts/context-budget.json`, accept edits, When it helps; Claude
 and Codex with question cards, task, app and vault tools, Antigravity and Grok with the fenced question
-block). Hollow's configured half per turn, before G1 → after: a vault chat 23,790 → 12,345 bytes (Claude,
+block). Burrow's configured half per turn, before G1 → after: a vault chat 23,790 → 12,345 bytes (Claude,
 Codex) and 20,496 → 8,639 (Antigravity, Grok); a workspace chat 20,204 → 8,735 and 17,774 → 5,892. A
 visual turn adds the 13.4 KB guide block on its session's first visual turn (25,719 and 22,130 that turn),
 then nothing. The probe fixture (a workspace chat with no tools): Claude's append 17,017 → 5,143 bytes,
@@ -278,7 +278,7 @@ that block too (layer 8a).
 
 ### The budget and resumed turns (G2)
 
-**One total per turn** (`context_budget.rs`): 128,000 bytes of Hollow's text for every provider. Claude is
+**One total per turn** (`context_budget.rs`): 128,000 bytes of Burrow's text for every provider. Claude is
 charged its appended system prompt on every turn; Codex, Antigravity and Grok what their prompt carries.
 `chat::TurnComposer` allocates by priority and the manifest records each layer's ask and grant
 (`compiler.budget`):
@@ -309,7 +309,7 @@ as an `<operator-update>` change (only a real `me/` edit is).
 row `stableLayers` records what its native session holds: the native id this turn's stream announced, the
 appended prompt's SHA-256 when the prompt carried it, the envelope's documents, each attached source's
 entry and the excerpts given. "Took the prompt" means a finished reply (a success, or denied actions only)
-and an id the agent announced in this turn, not the resumed id Hollow passed in; a delta is recorded only
+and an id the agent announced in this turn, not the resumed id Burrow passed in; a delta is recorded only
 under the id it was composed against (`chat::stable_layers_holder`). A failed, stopped or silent turn
 leaves the previous baseline (less the per-turn layers it changed, below), so the next turn resends what it
 carried. A turn that resumes exactly that native id, within 8 resumed turns of the last full send, gets:
@@ -320,23 +320,23 @@ carried. A turn that resumes exactly that native id, within 8 resumed turns of t
   `unchangedSourceFiles`; an unchanged quick-chat envelope is left out;
 - for Codex, Antigravity and Grok, the one-line reference instead of the appended prompt;
 - none of the per-turn layers its session holds as is (S02, `stable_layers::TURN_LAYERS`): approved
-  recall, the composer's `<hollow-chat-intent>`, the `<hollow-skills>` index and the `<hollow-mode>` line.
+  recall, the composer's `<burrow-chat-intent>`, the `<burrow-skills>` index and the `<burrow-mode>` line.
   The baseline keeps each one's SHA-256 as the latest turn carried it (`layers`); one whose text changed
   is sent, so a permission flip's new mode line always goes, and an empty one is dropped, so it is sent
   when it comes back. A layer left out counts toward the 8-turn refresh like a delta. These used to go on
   every turn, and every copy stayed in the session's history, cache-read on every later call: on resumed
   turns recall matched the previous turn's 41% of the time and the chat intent 95%, and the mode line is
   663–929 bytes. The agent keeps the earlier copy in its history, and the appended prompt says the latest
-  mode line applies (`MODE_POINTER`; the skills guidance says "the latest `<hollow-skills>` block", which
+  mode line applies (`MODE_POINTER`; the skills guidance says "the latest `<burrow-skills>` block", which
   is left out only when its picks are identical). A resumed turn with no fitting skill, whose session
   holds an earlier block (`stable_layers::holds_skills`: the baseline's native id and a recorded
-  `skillIndex`, held or due for the refresh), sends `<hollow-skills></hollow-skills>` (`skill_index::NONE_FIT`,
+  `skillIndex`, held or due for the refresh), sends `<burrow-skills></burrow-skills>` (`skill_index::NONE_FIT`,
   33 B) so the stale picks stop being the latest; it is recorded like any layer, so later empty turns
   leave it out, and a new session never gets it (overnight A15). An unsettled turn (`unsettled`) or a
   compaction (`forget_layers`) keeps a `skillIndex` entry with no SHA-256, so the block is still due
   after it. Two cases unsettle the record (S02 review):
   - a turn that resumes the baseline's session may leave its message there whatever ends it (a stop, a
-    stall, an API error, a failover whose spawn fails, Hollow quitting), so before the first spawn
+    stall, an API error, a failover whose spawn fails, Burrow quitting), so before the first spawn
     (`stable_layers::unsettle`, against the resumed id) the baseline keeps only the layers that turn
     carries identically, and once the agent ran it does so again with what the run knows (the announced
     id, a compaction, a fresh retry's prompt); the envelope, excerpts and refresh count stay as they were.
@@ -347,12 +347,12 @@ carried. A turn that resumes exactly that native id, within 8 resumed turns of t
     next turn sends them all. The compacting turn itself may run without the mode line until then. The
     envelope's baseline and refresh count are left as they are: a compaction can summarize workspace
     documents away too, and for those the 8-turn refresh is still the only bound (a known limitation;
-    Hollow sees no compaction for Codex, Antigravity or Grok either). The compaction also marks the
+    Burrow sees no compaction for Codex, Antigravity or Grok either). The compaction also marks the
     baseline with its turn (`compacted_turn`, repo features R1), so the next resumed turn carries the
     `<task-state>` record again, once (layer 11).
 
 Everything goes in full on a new, reset or retried session, for another native id, and on the resumed turn
-after every 8 resumed turns of deltas (Hollow can't see a provider's own compaction). The envelope also goes in full when its preamble
+after every 8 resumed turns of deltas (Burrow can't see a provider's own compaction). The envelope also goes in full when its preamble
 changed or the budget cut it; the per-turn layers are decided on their own, so those two leave them as
 above. Measured: a resumed workspace turn on the same sources 41,414 → 10,063 bytes (Claude),
 41,416 → 2,361 (Codex), 38,648 → 2,345 (Antigravity, Grok); a resumed vault chat 12,419 → 1,105 (Codex),
@@ -365,28 +365,28 @@ this is fingerprinted.
 |---|---|---|---|---|
 | Lease | full vault | scoped (`chat::run_scope`) | scoped | scoped |
 | Retrieval scope (`retrieval_broker::resolve_scope`) | all connected projects | all | its project when the workspace id is a connected project's (`workspace`); a project's workspace (`local-…`) whose project left the index keeps that id, so no project evidence (`workspace-disconnected`); else all | the project its worktree was created from (`build-workspace`), whatever the worktree is called; when no connected project holds that repository (its project left the index), the workspace's id, so no project evidence (`workspace-disconnected`) |
-| Services, extra dirs, build env | no | no | no | `hollow_services` (not in plan), the workspace folder as an extra dir, `CARGO_TARGET_DIR`/`PORT`/`PW_PORT` and `hollow-slot` (`build_workspace_env`) |
-| Toolchain caps and `hollow-slot` (OF07) | not in plan | not in plan | not in plan | every mode |
+| Services, extra dirs, build env | no | no | no | `burrow_services` (not in plan), the workspace folder as an extra dir, `CARGO_TARGET_DIR`/`PORT`/`PW_PORT` and `burrow-slot` (`build_workspace_env`) |
+| Toolchain caps and `burrow-slot` (OF07) | not in plan | not in plan | not in plan | every mode |
 | Own `PORT`/`PW_PORT` (F6 part A) | leased per turn, not in plan | leased per turn, not in plan | leased per turn, not in plan | the worktree's stable one |
 
 **Build slots in every chat (OF07).** Every chat turn that can take a slot (`build_slots::can_take_slot`:
 every mode but plan, and for Antigravity only bypass, since its sandboxed accept-edits runs no commands)
-runs with `hollow-slot` first on PATH, `HOLLOW_BUILD_SLOT_DIR` and the toolchain caps
+runs with `burrow-slot` first on PATH, `BURROW_BUILD_SLOT_DIR` and the toolchain caps
 (`build_slots::CAPS`: `CARGO_BUILD_JOBS=8`, `VITEST_MAX_*=4`, vitest minimums 1), and its capability index
-carries the 32-byte line `- Big jobs: \`hollow-slot <cmd>\`` (the simple-text and G2 budgets leave no room for
+carries the 32-byte line `- Big jobs: \`burrow-slot <cmd>\`` (the simple-text and G2 budgets leave no room for
 more; Codex's simple-text turn is 1 byte under its bar). The rest reaches the agent from the tool: every
 build call's first stderr line ("got a build slot; running it now …") and its usage name the dev-server form,
-`hollow-slot --dev-server <cmd>` (one machine-wide, with `PORT`), so a dev server isn't run in a build slot;
+`burrow-slot --dev-server <cmd>` (one machine-wide, with `PORT`), so a dev server isn't run in a build slot;
 a build workspace's note says it too. The index line follows the same rule and
-is dropped when `hollow-slot` couldn't be written. The locks live in `/tmp/hollow-build-slots-<uid>`, which
+is dropped when `burrow-slot` couldn't be written. The locks live in `/tmp/burrow-build-slots-<uid>`, which
 Codex's `workspace-write` and Grok's `read-only` (its `default`) and `workspace` profiles can write.
 Environment only: no permission changes. Chat turns only: workflow steps, heartbeat passes and `ask_agent`
 delegates aren't given it yet. `build.slots_status` (read) lists the two slots, the cargo lock (one Rust build at a time: a cargo, rustc
 or tauri command holds it beside its slot, and a second one waits, saying so), `cargoLane1` (a runner's second
-Rust lane, free on this Mac unless `HOLLOW_SLOT_RUST_LANES=2` is exported) and the dev-server lock with
+Rust lane, free on this Mac unless `BURROW_SLOT_RUST_LANES=2` is exported) and the dev-server lock with
 their holders. See [WORKSPACES.md](WORKSPACES.md) (Build settings).
 
-`HOLLOW_THIS_MAC` points to the generated `this-mac.md` in the slot tool's
+`BURROW_THIS_MAC` points to the generated `this-mac.md` in the slot tool's
 folder on the machine running the session. Remote preparation installs its own
 note with runner environment paths and explicitly unknown hardware, and the
 supervisor sets that path rather than forwarding this Mac's app-data path.
@@ -397,37 +397,37 @@ rendering; no provider's global instruction file is edited. The capability
 index's budgeted text is unchanged. No provider is told to read the note yet:
 that pointer lands when Alex moves his own machine notes into it.
 
-**Remote runs (2026-11-01) and smart routing (2026-11-03).** The rule for agents is "use `hollow-slot`; it
-routes": with a remote runner set up for this Mac (an SSH host in `~/.config/hollow/slot-remote` or
-`HOLLOW_SLOT_REMOTE`), a plain `hollow-slot <cmd>` decides whether the command runs on the runner or here and
+**Remote runs (2026-11-01) and smart routing (2026-11-03).** The rule for agents is "use `burrow-slot`; it
+routes": with a remote runner set up for this Mac (an SSH host in `~/.config/burrow/slot-remote` or
+`BURROW_SLOT_REMOTE`), a plain `burrow-slot <cmd>` decides whether the command runs on the runner or here and
 says where and why in its first line (gates, Rust builds and whole test suites go there; quick checks, writers
 and anything needing this Mac stay here; [WORKSPACES.md](WORKSPACES.md), Smart routing). `--here` and `--remote`
 force it, `--postgres` gives a test suite a throwaway database wherever it runs, and Settings → Devices →
-Builds and tests sets each turn's default (`HOLLOW_SLOT_ROUTE`). When the runner can't take it, it runs here.
-No prompt text changed for it: the index line stays `hollow-slot <cmd>`, and the tool's own line tells the
+Builds and tests sets each turn's default (`BURROW_SLOT_ROUTE`). When the runner can't take it, it runs here.
+No prompt text changed for it: the index line stays `burrow-slot <cmd>`, and the tool's own line tells the
 agent. Same tool, same turns: nothing new for workflow steps, heartbeat passes or `ask_agent` delegates. A
 Codex turn in plan, default or accept edits has no network in its sandbox, so its calls run on this Mac (the tool says
 so at once); in auto and bypass it reaches the runner.
 Since the close-out the tool also holds this Mac's memory floor for every agent: under 30% free memory a
 build or dev server waits once it has its slot, then refuses with exit 69 after 5 minutes (the Claude hook
-applied it to Claude alone, and never to `hollow-slot`). See [WORKSPACES.md](WORKSPACES.md) (Remote runs).
+applied it to Claude alone, and never to `burrow-slot`). See [WORKSPACES.md](WORKSPACES.md) (Remote runs).
 
 **Plan mode** attaches no teammate, no services and no library connectors; task and app tools are
 read-only.
 
 ### Videos an agent makes (2026-10-17)
 
-An mp4, m4v or mov plays inside Hollow, with no special markup, when it sits in the vault (a workspace's `outputs/`
+An mp4, m4v or mov plays inside Burrow, with no special markup, when it sits in the vault (a workspace's `outputs/`
 included), a connected project, a live build worktree, or the conversation's own folder or a repository its receipts
 name. A video the turn made or changed (its receipt lists it, so a render through Bash counts) or that the reply names
 (a link, an inline-code path, a bare absolute path) plays under the reply, three at most; it also opens in the side
 panel's player, and a Result plays in Results. Files in `/tmp`, `~/Movies`, `~/Downloads` or the run's scratch folder don't play (the player says "Outside
-Hollow's folders" and offers QuickTime). Render into `outputs/` with `-movflags +faststart` and H.264 or
+Burrow's folders" and offers QuickTime). Render into `outputs/` with `-movflags +faststart` and H.264 or
 `hvc1`-tagged HEVC: `hev1`-tagged HEVC and WebM don't play in WKWebView here. Don't write raw `<video>` tags.
 
 ## Child sessions started by an agent
 
-`hollow_app`'s `start_session` and `send_to_session` (`app_sessions::start` / `send`) are the
+`burrow_app`'s `start_session` and `send_to_session` (`app_sessions::start` / `send`) are the
 **durable child task** contract (D1, below). They queue an
 ordinary chat turn through `commands::send_chat`, the composer's backend path. The child gets
 everything a chat in its folder gets from the backend: layers 1–8, its own retrieval, recall and
@@ -443,15 +443,15 @@ agent's (`turns.asked_by`), so the child's task-state record says the agent aske
 **The status line (repo ideas 2026-10-27 #7).** The child task packet's header asks every child
 to end its answer with one last line on its own: `Done`, `Partial: what is left` or `Blocked: what
 would unblock it` (`delegation::CHILD_TASK_HEADER`). `child_status::parse` reads it back from the
-answer's last line (trailing fenced blocks such as `hollow-next` skipped; `Status:`, list and
+answer's last line (trailing fenced blocks such as `burrow-next` skipped; `Status:`, list and
 emphasis marks allowed; detail at most 200 characters); a missing or prose line is `unknown`,
-never done. The parent's `<hollow-child-finished>` line says "it says Blocked: …" (or "no status
+never done. The parent's `<burrow-child-finished>` line says "it says Blocked: …" (or "no status
 line"); the person reads it at the end of the subagent's answer in the chat's Subagents tab (the COO page's Chats I started chip went with COO rebuild L3).
-The parser is Hollow's one reader of the line, for any surface that shows a child (#1047's task
+The parser is Burrow's one reader of the line, for any surface that shows a child (#1047's task
 cards included).
 
 **The slim workspace envelope (S01).** A child turn (depth > 0) whose text leads with a task packet
-(`delegation::child_packet_sources` → `SourceRequest::child_packet`) gets a slim `<hollow-workspace>`
+(`delegation::child_packet_sources` → `SourceRequest::child_packet`) gets a slim `<burrow-workspace>`
 instead of the full one, 12,288 bytes at most with its tags and preamble (`workspaces::CHILD_SLIM_ENVELOPE`;
 the JSON gets what the preamble, with every note it may carry, leaves): WORKSPACE.md's frontmatter, its
 lead and its Outcome and Decisions sections (any section whose name starts with "Decisions", such as
@@ -482,17 +482,17 @@ or "don't" among the three words before cancels it: a heuristic, not a parser.
 **Child turns' visual block (overnight 9 A6).** A turn below the person (depth > 0) at Most replies runs
 at When it helps (`visual_prompt::for_turn`): the short block in the appended prompt and the guide only
 with a visual turn, instead of Most's whole guide (about 12 KB) every turn. A packet whose `expected`
-asks for "canvas", "canvases" or "hollow-canvas" (`delegation::child_wants_canvas`) keeps Most; Off and
+asks for "canvas", "canvases" or "burrow-canvas" (`delegation::child_wants_canvas`) keeps Most; Off and
 When it helps are never changed. The fingerprint hashes the level a turn ran at, so `visual_prompt::steady`
 keeps a child turn at its open native session's level when that is the other of Most and When it helps:
 alternating sends don't reset the session. The person's turns run at their own choice, so the person
 typing into a child chat whose session runs at When it helps starts one fresh session, and the agent's
 later turns then stay at Most.
 
-Guards: depth (`HOLLOW_APP_DEPTH` + 1; a caller at `app_mcp::MAX_START_DEPTH` = 2 can't start or send,
+Guards: depth (`BURROW_APP_DEPTH` + 1; a caller at `app_mcp::MAX_START_DEPTH` = 2 can't start or send,
 counted from the COO or a project lead since L1: their turns start from depth 0 whoever messaged them, so
 their subagents are depth 1 and may start helpers, and helpers can't; the server lists the starters at
-`AppGrant::list_depth` (`app_sessions::start_depth`, env `HOLLOW_APP_LIST_DEPTH`) and the broker checks
+`AppGrant::list_depth` (`app_sessions::start_depth`, env `BURROW_APP_LIST_DEPTH`) and the broker checks
 `app_sessions::effective_depth`, while `caller.depth`, which "a chat the person started" checks read, is
 unchanged), at
 most Settings' "Subagents per chat" (`chat_limits::ChatLimits::subagents_per_chat`, 1 to 20 since 2026-11-16, default 6, was
@@ -551,16 +551,16 @@ agents learn `query` from `read_session`'s always-loaded schema (+291 bytes).
 
 | | Bounded consultation | Durable child task |
 |---|---|---|
-| Tool | `hollow_team` `ask_agent` | `hollow_app` `start_session`, `send_to_session` |
-| Waits | yes, in the tool call | no; `wait_for_session` waits up to 300 s for its turn (or the first of several) to end, or the next turn's `<hollow-child-finished>` note reports it; read the answer with `read_session` |
-| Deadline | 180 s (`delegation::CONSULTATION_SECONDS`), or the packet's `budget.seconds` when lower (`delegation::build`), after up to 30 s for a run permit, counted from the asking agent's send (D2); Codex waits 240 s for the tool (`team_mcp::CODEX_TOOL_TIMEOUT_SECS`). Cut off at the deadline with text written, it returns that text flagged `Incomplete:` (OF04, [Teammates](#teammates)); a cancel returns nothing; a timed-out Claude consultation under a budget below 90 s draws a note | none Hollow enforces; the budget is the asking agent's request |
+| Tool | `burrow_team` `ask_agent` | `burrow_app` `start_session`, `send_to_session` |
+| Waits | yes, in the tool call | no; `wait_for_session` waits up to 300 s for its turn (or the first of several) to end, or the next turn's `<burrow-child-finished>` note reports it; read the answer with `read_session` |
+| Deadline | 180 s (`delegation::CONSULTATION_SECONDS`), or the packet's `budget.seconds` when lower (`delegation::build`), after up to 30 s for a run permit, counted from the asking agent's send (D2); Codex waits 240 s for the tool (`team_mcp::CODEX_TOOL_TIMEOUT_SECS`). Cut off at the deadline with text written, it returns that text flagged `Incomplete:` (OF04, [Teammates](#teammates)); a cancel returns nothing; a timed-out Claude consultation under a budget below 90 s draws a note | none Burrow enforces; the budget is the asking agent's request |
 | The parent's stop | ends it (the stop sweep's SIGTERM drops every consultation in flight; its usage row says `cancelled`) | a stopped chat turn cancels the child turn it queued or stops the running one (D2); a normal finish leaves it running |
 | Cost | its `delegate` usage row, under the parent's run id | its turn's own roll-up, listed on the parent's (D2) |
 | Durable state | none: no conversation in History | its own conversation in History |
-| Context | the packet, the task, the working folder (no Hollow tools, profile or conversation) | a chat's: layers 1–14 (the slim workspace envelope with a packet, S01), the profile once per new native session |
+| Context | the packet, the task, the working folder (no Burrow tools, profile or conversation) | a chat's: layers 1–14 (the slim workspace envelope with a packet, S01), the profile once per new native session |
 | Packet | always (its budget has the deadline) | when it carries anything |
 
-The packet (`<hollow-task-packet>`, `Packet::render`): a header for the contract, then one JSON object
+The packet (`<burrow-task-packet>`, `Packet::render`): a header for the contract, then one JSON object
 (`<` escaped): `contract`, `askedBy`, `constraints` (`{text, from}`: `parent` = the asking agent passed
 it, `user` or `agent` = settled in the asking conversation), `sources` (`{path, from, excerpt?}`: `parent`,
 `named` by the asking conversation's newest request, or `changed` by its turns), `expected`, `budget`
@@ -573,7 +573,7 @@ chat parent (`Parent::of_conversation`): its stored task-state record (K2) plus 
 into it, the running one included, folded into a copy (never written), corrections first, and the explicit
 entities of its newest request (F2); deleted files are left out. Only constraints and corrections from the
 parent's newest 8 asks by a person or an agent reach the packet (`session_store::person_ask_ords`; a turn
-Hollow tagged `hollow:*` or a wake isn't one); the record keeps the rest (overnight 9 A1). A child's own
+Burrow tagged `burrow:*` or a wake isn't one); the record keeps the rest (overnight 9 A1). A child's own
 packet's constraints are in its record too (RF-797-F3): `execute_turn` stores them on the turn
 (`delegation::record_child_packet`, `turns.packet_constraints`) and `task_state::fold` adds them before the
 turn's own rules, citing that turn (so the same 8-ask window applies; a rule a later packet carries or the person
@@ -602,13 +602,13 @@ row (`childQueueId`), which says whether it is queued, running or ended, how, an
 
 - **Deadlines.** Each tool that waits on a child or teammate ends at least 15 s before the calling agent's
   own tool timeout for its server (`delegation::caller_tool_timeout`): `ask_agent` 210 s (permit and
-  deadline) against Codex's 240 s, `wait_for_session` 315 s (the `hollow_app` server's wait for the GUI's
+  deadline) against Codex's 240 s, `wait_for_session` 315 s (the `burrow_app` server's wait for the GUI's
   answer, `app_mcp::broker_wait_secs`) against Codex's 480 s. Claude Code's `MCP_TOOL_TIMEOUT` is unset,
   so it has none shorter; Antigravity and Grok get no owned MCP. The bounds count from the agent's send
   because the team and app servers run each tool call as it arrives (`team_mcp::serve_lines`,
-  `app_mcp::serve_lines`, a thread per `hollow_app` call): each used to answer one at a time, so a second
+  `app_mcp::serve_lines`, a thread per `burrow_app` call): each used to answer one at a time, so a second
   consultation waited for the first's 210 s before its own began, and a second `wait_for_session` (or
-  any `hollow_app` call sent beside one) for the first's 315 s, past Codex's 480 s.
+  any `burrow_app` call sent beside one) for the first's 315 s, past Codex's 480 s.
 - **Completion, reported once.** `wait_for_session {key | keys, timeoutSeconds?}` (a read; default 60 s, at
   most 300; `keys`, at most 12, returns when any one ends, each one's answer under `sessions`, and waits past
   an ending already reported to the caller while others still run: only the caller's own children are ever
@@ -623,7 +623,7 @@ row (`childQueueId`), which says whether it is queued, running or ended, how, an
   limit or the app-wide one, filled by that turn alone; `run_pump::waits_only_for_slot_of`, 2026-10-20) (it
   can't start before that turn ends; a child in the caller's own workspace folder otherwise starts beside it
   since 2026-10-07), or when the caller's run has ended. Otherwise the asking conversation's next
-  turn opens with `<hollow-child-finished>` (`descendants::notes_for_turn`, compiled in
+  turn opens with `<burrow-child-finished>` (`descendants::notes_for_turn`, compiled in
   `compile_turn_within` for every session kind, after a packet and an `<operator-update>`, before the
   bundle; budget tier reserved; manifest layer `childFinished`): one line per child turn that ended since
   (key, agent, status, end time, a failure's error cut to 160 characters), at most 8, saying it is news, not
@@ -656,11 +656,11 @@ row (`childQueueId`), which says whether it is queued, running or ended, how, an
 1. The workspace policy and permission paragraph (Claude: as its whole appended system prompt; others: at
    the top of the prompt). There is no visual guide or environment brief: an automation's prompt decides
    its output.
-2. `<hollow-workspace-boundary>`: `WORKFLOW_BOUNDARY`, the prompt-variable note when a variable carried
+2. `<burrow-workspace-boundary>`: `WORKFLOW_BOUNDARY`, the prompt-variable note when a variable carried
    external values, and the scratch guidance.
-3. `<hollow-tasks>` and `<hollow-app>` guidance, when attached. The app guidance uses the automation rule:
+3. `<burrow-tasks>` and `<burrow-app>` guidance, when attached. The app guidance uses the automation rule:
    nothing can ask.
-4. The `<hollow-connectors>` note, with the automation form of the external rule.
+4. The `<burrow-connectors>` note, with the automation form of the external rule.
 5. The workspace envelope (as for chats, when `cwd` is a workspace).
 6. `<trusted-recall>`.
 7. `<operator-context>` (`compose_run_context`, every run while About you is on).
@@ -686,7 +686,7 @@ beat. Since O3 the beat writes a run manifest with its receipt: its prompt's lay
 
 ## Teammates
 
-`hollow_team` `ask_agent` (`team_mcp.rs`), on a Claude or Codex primary, outside plan mode: the
+`burrow_team` `ask_agent` (`team_mcp.rs`), on a Claude or Codex primary, outside plan mode: the
 **bounded consultation** ([above](#the-two-contracts-and-the-task-packet-d1-f10)). The delegate's
 prompt is the task packet, the role preamble from Settings, the `task` argument, a working-folder
 directive (Antigravity also gets an image-generation directive) and, when the parent has a scratch
@@ -724,7 +724,7 @@ before even the guard could write: read it as interrupted.
 
 | Case | What the next turn carries |
 |---|---|
-| A Main-agent wake (acceptEdits) or a `send_to_session` turn at a weaker mode, between bypass turns (HB01) | Native resume: the fingerprint holds only plan or not (Grok: its sandbox profile), so the session, its context and the stable-layer deltas carry on; the turn's `<hollow-mode>` line names its mode and the CLI flag enforces it. Claude rewrites its prompt cache on the flip (its Bash tool text differs by mode). |
+| A Main-agent wake (acceptEdits) or a `send_to_session` turn at a weaker mode, between bypass turns (HB01) | Native resume: the fingerprint holds only plan or not (Grok: its sandbox profile), so the session, its context and the stable-layer deltas carry on; the turn's `<burrow-mode>` line names its mode and the CLI flag enforces it. Claude rewrites its prompt cache on the flip (its Bash tool text differs by mode). |
 | Native resume (same fingerprint) | The CLI's own session holds earlier turns. The compiler adds no conversation bundle, task state or profile (manifest `compiler.session` `resume`); it still folds the task-state record forward (the manifest records its revision). Recall, the connectors note and the evidence are rebuilt and sent again; the envelope goes as an update and Codex, Antigravity and Grok get the one-line reference for the appended prompt, when the session's `stableLayers` baseline names this native id (G2; `compiler.stableLayers`). |
 | Profile or `me/Decisions.md` edited during a resumed conversation | The next resumed turn gets `<operator-update>` once: the changed lines of each `me/` file's digest section since what the session was given (its `profileBaseline`: the digest's sections as sent, stored on every fresh session; a line the digest cut was never given, so it arrives as added once it fits), not the whole profile. A given line pushed out of the digest by its caps (lines added above it, or an earlier file growing until a later one no longer fits) still holds: it isn't reported, stays in the baseline, and is reported once it is deleted from the file. No restart: the fingerprint doesn't hash the profile. A session from before K2 has no baseline, adopts the current profile and gets nothing; with About you off nothing is compared; a session started with it off gets the whole profile as added lines once it is switched on. |
 | Agent or mode switch in the composer, or a new conversation | The frontend clears the native id; the plan is `new`, so the compiler adds the conversation bundle from the session store, the task-state record and, if enabled, the profile (layers 9–11). |
@@ -732,8 +732,8 @@ before even the guard could write: read it as interrupted.
 | A failed resume retried inside the turn | The compiler again, fresh (`retry`), with the task state, so the steps earlier turns finished are marked done and not repeated; the manifest's `compiler` record is replaced and a `session` fallback added. |
 | Sessions -> Continue from summary | A new conversation (new key, no native id) whose window shows the earlier session's turns. The send names that session in `continuedFrom`; on the first fresh turn the compiler bundles its recorded turns (all of them, from this vault's store) ahead of the new conversation's own, merges its task-state record ahead of the new one's (items tagged with its key), then the profile. Later fresh turns of the same window (a switch, a reset) do the same, as the old composer's window-built bundle did. The composer text still carries `artifactContinuationPrompt`'s last 3 summarised turns. |
 | `sessions.handover` successor (HB06) | `app_sessions::handover` queues the successor's first turn with `continuedFrom` = the caller's key, and its header names that key ("read_session <key> for its last answer"). Being an app-session entry, the fresh turn merges the predecessor's task-state record (items tagged with its key) but gets no `<conversation-context>` of its turns (manifest `continuedFrom` and `seeded` 0, `taskState.merged` 1); `start_session` and `send_to_session` continue from nothing. The handing-over turn is usually still running (25 of 30 handovers in the sessions DB): a continued conversation's record is read with `task_state::peek` (OB14), the stored record plus every turn not yet folded into it, the running one included, folded into a copy that is never written, so the predecessor's own `refresh` still folds that turn once it ends. The running turn's finished calls are steps marked `unconfirmed`; a call still waiting on its result (the handover itself) is none. `Parent::of_conversation` shares it (`peek_turns`, its newest 8 pending turns, without receipts). |
-| A new day's COO thread opened by Hollow (OB19) | A wake, check-in, weekly update, morning review or swarm synthesis that finds no thread today queues with `continuedFrom` = the newest earlier COO thread (`main_agent::continued_for`) and its `asked_by` tag (`hostAsker` in the row, OB20). The compiler treats a host-tagged turn like a handover's successor though its entry is `composer`: it merges that thread's task-state record (items tagged with its key) with no `<conversation-context>` (manifest `continuedFrom` and `seeded` 0, `taskState.merged` 1), and the `<task-state>` block opens with one line naming the key and how to read it (`context_compiler::continues_note`: "hollow_app read_session with {"key":…} reads its turns", or that this run can't). A thread with no record still gets that line in a block of its own. |
-| The model of a Hollow turn in a COO thread (fix-up 10-17) | Wakes, check-ins, the weekly update, the morning review and swarm syntheses ask for the model the basis thread's newest turn asked for (`main_agent::thread_basis` → `wake_me::wake_model`: today's thread, else the newest one; the CLI default stays `""`; another agent's model, or no turn yet, gives `None`, the saved default). Before, they all sent `model: None`, so a thread on a non-default model changed its resume fingerprint and got a fresh native session on every wake. So a new day's thread opened by Hollow starts on yesterday's thread's model, as it already took its agent and mode, not the saved default. The isolated morning review keeps the model but still starts a fresh session (its tools differ). |
+| A new day's COO thread opened by Burrow (OB19) | A wake, check-in, weekly update, morning review or swarm synthesis that finds no thread today queues with `continuedFrom` = the newest earlier COO thread (`main_agent::continued_for`) and its `asked_by` tag (`hostAsker` in the row, OB20). The compiler treats a host-tagged turn like a handover's successor though its entry is `composer`: it merges that thread's task-state record (items tagged with its key) with no `<conversation-context>` (manifest `continuedFrom` and `seeded` 0, `taskState.merged` 1), and the `<task-state>` block opens with one line naming the key and how to read it (`context_compiler::continues_note`: "burrow_app read_session with {"key":…} reads its turns", or that this run can't). A thread with no record still gets that line in a block of its own. |
+| The model of a Burrow turn in a COO thread (fix-up 10-17) | Wakes, check-ins, the weekly update, the morning review and swarm syntheses ask for the model the basis thread's newest turn asked for (`main_agent::thread_basis` → `wake_me::wake_model`: today's thread, else the newest one; the CLI default stays `""`; another agent's model, or no turn yet, gives `None`, the saved default). Before, they all sent `model: None`, so a thread on a non-default model changed its resume fingerprint and got a fresh native session on every wake. So a new day's thread opened by Burrow starts on yesterday's thread's model, as it already took its agent and mode, not the saved default. The isolated morning review keeps the model but still starts a fresh session (its tools differ). |
 | Working folder vanished (`recoverChatContext`) | The key is dropped and the window keeps its turns; the left key is appended to `continuedFrom`, so the next turn (a new key, fresh) gets those turns bundled. Before the K1 review fix this path, and the one above, lost the bundle. |
 | Continue (`chatContinue.ts`) | Exactly `CONTINUE_PROMPT` from the composer, on the same native session, so nothing is added; were the session to reset, the compiler adds both blocks as for any turn. The backend wrapper still applies. |
 | Retry under a failed last turn (`chatContinue.ts` `retryIndex`, P1-27) | Offered from the run's own status (a stop or failed checks never offer it; a stall is Continue's; a Main agent wake is never resent). The failed message's own text, sent again as an ordinary send (the draft stays), so the compiler treats it like any turn. Retry with another agent switches the conversation's agent first (`setChatAgentPersistent` clears the native id), so that turn starts fresh with the written conversation. Retry with another model (D1, 11-07) lists the agent's other model families (`retryModelChoices`, four at most; the model menu's cached `loadCatalog`) and sets the chat's model (`setChatModelPersistent`) before the send, so the chat keeps that model; the native id stays, but the model is a resume-fingerprint part, so that send starts a fresh native session, as a model-menu change does. An image-only message isn't offered (its path isn't kept). |
@@ -778,10 +778,10 @@ sources read `TurnRequest::basis_in` (`turn_request::RetrievalBasis`) in place o
 - **Host turns:** a wake or check-in reads its subject (`main_agent::host_subject`): a wake's chat
   titles and workspace names, a check-in's "New since" signal lines; never the template ("report",
   "PLAN.md", "finished"). Its connectors are chosen from the subject too. An empty subject (a check-in
-  with nothing new) skips. Hollow's other messages (swarm, `wake_me`, weekly update, morning review),
+  with nothing new) skips. Burrow's other messages (swarm, `wake_me`, weekly update, morning review),
   night items and runbooks read their request.
 - **Short follow-ups:** a request with fewer than 4 retrieval terms, in a conversation with an earlier
-  non-host turn (`asked_by` not `hollow:*`, not a wake; `session_store::person_asks`), queries its own
+  non-host turn (`asked_by` not `burrow:*`, not a wake; `session_store::person_asks`), queries its own
   terms then its prior's, capped at 16 by the same tokenizer. The prior is the newest of the last 8
   such requests with 4 or more terms, else the task-state goal. Connector selection sends Jev only the
   typed request; the evidence rerank sees the basis query. A turn whose resume plan really resumes its
@@ -803,7 +803,7 @@ sources read `TurnRequest::basis_in` (`turn_request::RetrievalBasis`) in place o
 
 One host retrieval broker (`retrieval_broker.rs`, S1/F3) serves automatic retrieval
 (`directory_connections::prioritized_context`, chats and automations), `search_vault` (the
-`hollow_vault` subprocess) and the app actions `vault.vault_search`, `vault.semantic_search` and
+`burrow_vault` subprocess) and the app actions `vault.vault_search`, `vault.semantic_search` and
 `vault.retrieve`, so candidates, ranking, scope and paths can't drift between them. A test pins the
 parity: for one request and scope, the manifest's pool, `search_vault`'s passages and `vault.retrieve`
 list the same paths in the same order.
@@ -834,7 +834,7 @@ list the same paths in the same order.
   are read: the best 200 by `bm25(words, 0, 2.0, 1.0)` over that index (terms ORed as prefix
   queries, OB12's rule), name matches, the 20 newest and any file the index doesn't hold as it is
   now; name matches first, then BM25 rank, then newest, in the same budgets, and a PDF or Office
-  candidate is read without a name match. The app and the `hollow_vault` subprocess open the
+  candidate is read without a name match. The app and the `burrow_vault` subprocess open the
   index read-only per request, so `search_vault`'s project half ranks the same way. A term that
   isn't one word, a partial index or the switch off means the path above. The budget warning names
   which path ran; files in `restricted` folders and secret-named files are never in the index (a
@@ -881,30 +881,30 @@ list the same paths in the same order.
   the build (an older build installed over it) is left as it is, never dropped or written: semantic
   is `unavailable` and the keyword index likewise falls back to the scan (OF25). Versions are plain
   integers, so a branch build that bumped one leaves main with that index off for good; stderr says
-  so (`[search index]` / `[embed index] … is newer than this build's …`). Recovery: quit Hollow and
+  so (`[search index]` / `[embed index] … is newer than this build's …`). Recovery: quit Burrow and
   delete that vault's `<vault name>-<hash>.db` (and any `-wal`/`-shm`) under the app support
   folder's `SearchIndex/` or `EmbedIndex/`; the next launch rebuilds it (a full re-embed for the
   latter). Other vaults' indexes (never this vault's) are the person's Settings → Advanced → Disk space →
   Remove old indexes…, or `system.remove_stale_indexes` behind a card (repo features R7b): it offers
   only those named `<name>-<16 hex>.db` whose `.db` and non-empty `-wal` are over an hour old and
   that no other process has open (a lock on the `-shm`'s byte 128) and that isn't the file this
-  Hollow's search or meaning-search `engage` opened (whatever its stem), plus any `<db>.removing`
+  Burrow's search or meaning-search `engage` opened (whatever its stem), plus any `<db>.removing`
   tombstone an interrupted removal left over an hour ago, refuses when this vault's folder
   can't be resolved, and removes each by renaming the `.db` aside first, then its `-wal`/`-shm` (the
   `.db` goes back if either can't, by a hard link that never replaces a database made there meanwhile:
   then the old one stays `<db>.removing` and the outcome says so). Just before each rename it probes
   again (the `-shm` lock, an hour's use), so a file opened since the list was made is kept as failed
-  "opened since the list was made; kept". `system.hollow_databases` lists every SQLite file there with its
+  "opened since the list was made; kept". `system.burrow_databases` lists every SQLite file there with its
   owner, size, WAL and `user_version` (`check: true` adds a read-only `quick_check` and row counts,
   stopped after 30 s; FTS5's inverted-index check needs a write, so such a file reads
   `ok (FTS index not validated read-only)`);
   `system.stale_indexes` is the removal's preview. Both read only; a closed WAL-mode file's version
   comes from its header, so measuring creates no `-wal`/`-shm`.
-  Moving the vault changes its stem, so `system.move_hollow_home` (2026-11-12) renames every store
-  named with the old stem and rewrites the Sessions DB's path and workspace columns while Hollow is
+  Moving the vault changes its stem, so `system.move_burrow_home` (2026-11-12) renames every store
+  named with the old stem and rewrites the Sessions DB's path and workspace columns while Burrow is
   quit (a folder in iCloud is copied out, not renamed: iCloud-only files first with `move-home --download`);
-  `system.move_hollow_home_plan` previews it, `system.rollback_move_home` undoes it
-  ([DIRECTORIES.md](DIRECTORIES.md#move-hollow-home-2026-11-12)).
+  `system.move_burrow_home_plan` previews it, `system.rollback_move_home` undoes it
+  ([DIRECTORIES.md](DIRECTORIES.md#move-burrow-home-2026-11-12)).
   Since O2 (F8) the half runs on its own thread beside the lexical scan (`retrieval_broker::retrieve_by`);
   a run's automatic retrieval waits for it until the preparation deadline at most, then ranks lexical
   only (`deadline`, below). The lexical half always completes.
@@ -1024,11 +1024,11 @@ reference names (a workflow: its prompt after substitution).
   reads the rest", the sent lines only, "present: no passage matched this request (300
   lines, 12000 bytes)", "… matched this request closely enough to send …" when only chunks below the
   floor matched) and `excerpts` `[{from, to, text}]`.
-- **The reader:** where `hollow_vault` attaches (Claude and Codex chats with Ask your vault on,
+- **The reader:** where `burrow_vault` attaches (Claude and Codex chats with Ask your vault on,
   `mcp_attach::chat_has_vault_reader`), `read_source {path, from_line?, to_line?}` returns numbered
   lines, at most 600 lines or 24,000 bytes per call, with a pointer to the next range. It reads the
-  run's workspace folder (`HOLLOW_VAULT_WORKSPACE`; relative paths try it first), vault notes
-  retrieval may cite (`vault_eligible`) and connected project files in `HOLLOW_VAULT_SCOPE` (any
+  run's workspace folder (`BURROW_VAULT_WORKSPACE`; relative paths try it first), vault notes
+  retrieval may cite (`vault_eligible`) and connected project files in `BURROW_VAULT_SCOPE` (any
   connected project's when it is empty; the tool description says which); a PDF or Office file
   there reads as its extracted text (R14a), attached `sources/` ones included. It refuses
   hidden and secret-looking names, `me/`, `sessions/`, `workflows/`, other workspaces' files outside
@@ -1046,12 +1046,12 @@ reference names (a workflow: its prompt after substitution).
   line: x, y` for searched terms no line holds, `Not searched (only the first 16 words count): …`, and a
   `[More: …]` pointer, all within the range reader's 24,000-byte cap (matches are cut first, and say
   so). A file that fits the budget comes back whole. The reader also reads **this run's scratch
-  folder**: `server_entry` always writes `HOLLOW_SCRATCH_DIR` and `HOLLOW_RUN_ID` (empty when the run
+  folder**: `server_entry` always writes `BURROW_SCRATCH_DIR` and `BURROW_RUN_ID` (empty when the run
   has none; explicit because Codex forwards only a server's own environment), and the server reads it
   only when `scratch::inherited` validates it against its marker and run id. An absolute path that
-  resolves inside the canonical folder, or `$HOLLOW_SCRATCH_DIR/…` as written, is readable and shown as
-  `$HOLLOW_SCRATCH_DIR/…`; every component, as written and as resolved, must pass `forbidden_component`
-  (so the `.hollow-scratch` marker, hidden files and links out stay refused), a file with a second hard
+  resolves inside the canonical folder, or `$BURROW_SCRATCH_DIR/…` as written, is readable and shown as
+  `$BURROW_SCRATCH_DIR/…`; every component, as written and as resolved, must pass `forbidden_component`
+  (so the `.burrow-scratch` marker, hidden files and links out stay refused), a file with a second hard
   link is refused, saying so (one into `me/` would otherwise read as scratch), a missing file is "No such
   file" however the folder is written (`/tmp/…` too), and the read is capped at 20 MB as it happens, so a
   log still being written can't grow past it. Every reader file is opened once (`O_NOFOLLOW`,
@@ -1062,7 +1062,7 @@ reference names (a workflow: its prompt after substitution).
   password, API key, secret or `*_TOKEN` (the key at a line's start, after whitespace, `--` or a quote,
   then `=` or a single `:`, so `secret_store::tests::reads_key` and other Rust paths survive). The tool
   description gains the sentence "Also reads this run's scratch
-  folder: save long output there (cmd > $HOLLOW_SCRATCH_DIR/o.log 2>&1) and query it." only when the
+  folder: save long output there (cmd > $BURROW_SCRATCH_DIR/o.log 2>&1) and query it." only when the
   folder validated; `SCRATCH_GUIDANCE` is unchanged. The schema grew by 138 bytes (the `query`
   property) or 252 with the scratch sentence, under a 260-byte cap
   (`vault_mcp::read_source_schema_stays_within_its_growth_cap`), since Codex gets every MCP schema on
@@ -1076,7 +1076,7 @@ file is `excerpt`. Each `read_source` call shows in the chat as "Read a source" 
 
 `search_vault` returns the keyword note list (every word must match) and the pool cut to its `limit`
 (default 20), with a `ranking` field (`lexical only: …` or `lexical and semantic`); a lexical-only answer
-in a run that also has `hollow_app` (`HOLLOW_VAULT_APP=1`), the empty "No vault notes matched" one included,
+in a run that also has `burrow_app` (`BURROW_VAULT_APP=1`), the empty "No vault notes matched" one included,
 says "This search is lexical only" and names `run_action vault.retrieve {"query": …}` "for ranking by meaning
 when the app's semantic search is on" (S03; hedged, since the app ranks lexically too when semantic search is
 off or not ready, without search terms, or for connected-project passages alone). `vault.retrieve`
@@ -1136,7 +1136,7 @@ person's own words (`asked`, the request `TurnRequest` admitted):
    least 3 to be listed; ties by root then name. No model and no Jev; the request never leaves the Mac.
 4. **The block.** Selected first, then the best matches, ≤ 5 in all (`leftOut` counts the rest); the
    selected skills' text inline while it fits 8,192 bytes together. Each line names how this run reads a
-   skill whole: `hollow_vault` `read_skill {name, source?}` (≤ 64 KB), else `hollow_app` `run_action
+   skill whole: `burrow_vault` `read_skill {name, source?}` (≤ 64 KB), else `burrow_app` `run_action
    skills.read_skill` with its path (which since V2 also reads a vault skill), else the agent's own file
    tools at its path. In the turn's message, never the appended prompt, so a different index never
    restarts a native session or rewrites Claude's cached prefix. Workflows and the heartbeat get none.
@@ -1179,7 +1179,7 @@ output are not reported for such a turn. The run manifest's `spawn` step spans t
 ### Jev's role and its bounds
 
 Jev (`jev.rs`, TypeSafe `jev-1.13.0`) is optional: a key and two switches (ranking, duplicate check) in the Keychain, both off by
-default. Off, missing or failing, Hollow behaves as it does without it.
+default. Off, missing or failing, Burrow behaves as it does without it.
 
 | Use | Where | Decision |
 |---|---|---|
@@ -1193,7 +1193,7 @@ query of at most 2,000 characters, candidate titles of 200 characters and excerp
 candidates (`score_with` errors past that rather than truncating). Jev never picks a model, delegates,
 writes tool arguments, grants permissions or sizes context. Its cost is unknown and recorded as `null`.
 
-Whether each use stays is the Jev study's call (E3, decision Q3). `hollow jev-study` runs the judged
+Whether each use stays is the Jev study's call (E3, decision Q3). `burrow jev-study` runs the judged
 fixtures (`scripts/agent-eval/jev-fixtures/`) through these same paths with Jev off and on, against a
 loopback fake or, only when the orchestrator says `--typesafe`, TypeSafe, and
 `scripts/agent-eval/jev-study.mjs` compares the two with intervals ([JEV.md](JEV.md)). The runner is built
@@ -1215,7 +1215,7 @@ decides on it.
 - Settings → Context's "Last request" line shows the newest run's and names the run.
 - `layers`: bytes and hash per layer. Compare a turn's layers across runs to see what grew. A chat's
   `environmentBrief` holds whichever brief the surface got.
-- `agentReads` (wave 2 follow-ups): the agent's own `hollow_vault` calls, counted from the run's tool
+- `agentReads` (wave 2 follow-ups): the agent's own `burrow_vault` calls, counted from the run's tool
   calls: `readSource`, `readSourceFailed`, `readSourceQueried` (R3: reads with a non-empty `query`;
   0 on older manifests), `searchVault`. Present when the server was attached (zero
   included) or called. `notesOpened` (S26): up to 32 vault-relative `.md` paths the agent opened outside
@@ -1244,7 +1244,7 @@ decides on it.
   `own-tools`), the request's term count, bytes searched, chunk counts, whether the 128 KB envelope trim
   dropped the excerpts, each file's coverage, lines, sizes and included bytes (hashed), and each kept or
   matching chunk's path, line range, score, `kept`, bytes and reason (at most 96; the rest counted).
-- `lifecycle` (S3): `history` and the `cue` that made the request historical (one of Hollow's own words
+- `lifecycle` (S3): `history` and the `cue` that made the request historical (one of Burrow's own words
   or `a past date`, never the request's text), and per decision the `route` (`recall` or `retrieval`),
   `path`, `status` (`superseded`, `current`, `duplicate`, `unapproved`), `action` (`excluded`,
   `historical`, `promoted`, `current`, `collapsed`, `labelled`), the `current` version and the reason;
@@ -1268,14 +1268,14 @@ decides on it.
   `budgetUsd`, `deadlineSeconds`, `at`, since D2 a child task's `childQueueId`, and since OF04 a
   finished consultation's optional `outcome`, `durationMs`, `returnedBytes` and `incomplete`, absent on
   older rows: no migration), from the session store (outside the vault; written by the GUI
-  for a child task and by `hollow team-mcp` for a consultation; at most 32 per run, kept 90 days). A
+  for a child task and by `burrow team-mcp` for a consultation; at most 32 per run, kept 90 days). A
   child's own manifest measures its packet as the `taskPacket` layer.
 - The view (D2, F10) adds `costRollup` `{ownUsd, descendantsUsd, totalUsd, knownUsd, unknown,
   descendants}`, read when the view is read: each descendant's `kind` (`consultation`, `childTask`,
   `helper`), `agent`, `status`, `costUsd` (`null` when unknown or still running), and a child's
   `childSession`, `childQueueId`, `childRunId` and the `stop` its parent's stop gave it (from the receipt,
   which seals the same roll-up as `descendants`). A layer `childFinished` measures the
-  `<hollow-child-finished>` note.
+  `<burrow-child-finished>` note.
 - The view (O3) adds `afterRun`, the run's duplicate checks that ran after its receipt (a chat turn's
   learning proposals; from memory, so lost on restart), and `jevCalls` `{sent, notSent, latencyMs,
   outcomes, costUsd: null}` over `jev` and `afterRun`: a run's Jev use in one place, which the bed row
@@ -1305,7 +1305,7 @@ decides on it.
   `items`, `sent`, `bytes`, `merged`: folded every turn, sent on a fresh session, and `reground`
   `compacted`/`refresh` when a resumed one got it again, repo features R1, layer 11) and
   `profileDelta` (`baseline` `fresh`/`stored`/`adopted`/`off`, `sent`, `added`, `removed`, `files`,
-  `bytes`) and `visualGuide` (G1: `delivery` `prompt`/`turn`/`given`/`onDemand`/`off`, the `cue` in Hollow's
+  `bytes`) and `visualGuide` (G1: `delivery` `prompt`/`turn`/`given`/`onDemand`/`off`, the `cue` in Burrow's
   own words, whether the scratch `file` was written, the guide's `bytes` and `sha256`), `budget` (G2:
   `provider`, `total`, `configuredChannel` `systemPrompt`/`prompt`, `used`, `over`, and per layer `name`,
   `tier`, `wanted`, `granted`) and `stableLayers` (G2: `configured` `systemPrompt`/`full`/`held`,
@@ -1317,7 +1317,7 @@ decides on it.
   `taskState`, `operatorUpdate` and `visualGuide` are measured like the other composed blocks, and the
   appended prompt's `capabilityIndex` like its other layers.
 - `nativeMemory` (S13, chat turns and workflow runs on Claude; absent for other agents and older
-  manifests): what Claude Code loads by itself, outside Hollow's envelope and so in no layer. Hollow passes
+  manifests): what Claude Code loads by itself, outside Burrow's envelope and so in no layer. Burrow passes
   no `--setting-sources` and never overrides `HOME` or `CLAUDE_CONFIG_DIR` (`agent::isolate_claude`;
   accounts share the config folder), so all of it loads into every main session and subagent.
   `configDir` (`CLAUDE_CONFIG_DIR`, else `~/.claude`); `instructions`, each `{scope, path, bytes}` in load
@@ -1336,7 +1336,7 @@ decides on it.
   personal context root set, a local Claude turn carries `--settings {"autoMemoryDirectory":"<personal clone>/memory/<slug>"}`
   (CX4b, `context_layers::auto_memory_dir`, merged into the self-hosted settings, never a second flag), and
   `dir` names that folder; a runner turn, a turn with no usable root and a per-run scratch working folder (cwd under
-  `$TMPDIR`, `/tmp` or `/private/tmp`, so no `hollow-run-*` memory folders) keep the default. **Decision: no copy.** Once
+  `$TMPDIR`, `/tmp` or `/private/tmp`, so no `burrow-run-*` memory folders) keep the default. **Decision: no copy.** Once
   the key is set the CLI no longer loads the old `~/.claude/projects/<slug>/memory` notes of that project; nothing is
   copied (the 32 flat `memory/*.md` files stay in `personal-context`), a seed is a follow-up. Two paths differing
   only in punctuation share one slug, as they do for the CLI. Not modelled: a
@@ -1361,7 +1361,7 @@ teammate's consultation is listed on its parent's view since D1, its own context
 and permission paragraph is not a layer. A chat's layers are in reading order. A workflow's are in
 preparation order (`request`, `retrievalEvidence`, `operatorProfile`, `recall`, `workspace`,
 `connectorsNote`, `policy`), although `RunManifest.layers` says reading order. A workflow's `policy` is its
-boundary and tool blocks. `chatMode` appears only for a legacy `<hollow-chat-mode>` block.
+boundary and tool blocks. `chatMode` appears only for a legacy `<burrow-chat-mode>` block.
 A chat turn's learning check lives in this process's memory only (the view's `afterRun`), not in the
 sealed manifest.
 
@@ -1393,20 +1393,20 @@ the mode and the agent's capability. Behaviour is decided elsewhere, and tests p
 `app_actions::asks_in_mode`, `computer_mcp::server_entry`, `connector_preapproved`,
 `connectors::eligible`.
 
-| Mode | Policy paragraph (`policy`) | Hollow app cards (`app_cards`) | Library connectors (`connector_sentence`) | Computer tier 2 |
+| Mode | Policy paragraph (`policy`) | Burrow app cards (`app_cards`) | Library connectors (`connector_sentence`) | Computer tier 2 |
 |---|---|---|---|---|
 | plan | read and plan only | none (read-only tools) | none attach | asks |
 | default, acceptEdits | the run is headless, so what the CLI must approve is refused, not asked; ask only for a shared connector's external effects; then the forms that pass (`HEADLESS_FORMS`: one command per call, `git -C` instead of `cd X &&`, no `$VARS`, no pipes into interpreters, suggest changes outside the workspace) (OB02) | every confirm and external action | the auto-approve ones run; the rest are refused | asks |
-| auto | approval is Hollow's or the CLI's job; ask only for a shared connector's external effects (unchanged by OB02) | only the sensitive list: external actions, `AUTO_ASK_CLASSES`, sensitive settings, a session in a stronger mode | none preapproved; each call goes to the agent's own check | asks |
+| auto | approval is Burrow's or the CLI's job; ask only for a shared connector's external effects (unchanged by OB02) | only the sensitive list: external actions, `AUTO_ASK_CLASSES`, sensitive settings, a session in a stronger mode | none preapproved; each call goes to the agent's own check | asks |
 | bypass | approved up front, don't stop to ask | no approval or confirm cards (question cards and task suggestions still show), except `app_actions::ALWAYS_ASK` (`gardener.apply`, `records.records_supersede_decision`, `records.records_set_decision_status`, `friction.draft_fix`, since P0-27 `build.install_built_app`, since the 11-10 sweep `settings.cfo_approve_extra_usage`, since G1 `workspaces.edit_standing_orders`, since U8 `build.publish_main`, since SK1 `skills.approve_repo_skill` and `skills.set_repo_owner`, and since OC15 `build.approve_setup_hook`) | all run | runs at once |
 
 Every chat mode keeps `EXTERNAL_CONFIRM` in the connectors note: before a shared connector sends,
 publishes, deletes or spends anything outside this Mac, ask the person and wait (Q1, 2026-10-06). An
 automation says it does that only when its own prompt asks for exactly that. Agents without owned MCP get
-the "Hollow can't attach its app tools, approval cards or shared connectors…" form (their chats still post
-question cards through a fenced `hollow-questions` block). The generated text per mode is checked in at
+the "Burrow can't attach its app tools, approval cards or shared connectors…" form (their chats still post
+question cards through a fenced `burrow-questions` block). The generated text per mode is checked in at
 `tests/fixtures/prompts/mode-wording.json`. Outside plan a chat reads its mode wording only in the
-turn's `<hollow-mode>` line (HB01), so changing it (as OB02 did) restarts no chat session; it does change
+turn's `<burrow-mode>` line (HB01), so changing it (as OB02 did) restarts no chat session; it does change
 `agent::workspace_policy`, which other runs (automations, teammates, the heartbeat) carry.
 
 Creating a task or project in Notion (`notion.create_notion_task`,
@@ -1418,35 +1418,35 @@ the tracker ([Tracker sync](TRACKER_SYNC.md)).
 
 The per-provider capability contract (F9, wave 4 · V1). The table below is generated from one table in
 code, `capability_contract.rs`, which is the source of truth: a test fails when this block differs
-(`the_doc_holds_the_contract_table`; regenerate with `HOLLOW_REGENERATE_CONTRACT=1 cargo test --lib
+(`the_doc_holds_the_contract_table`; regenerate with `BURROW_REGENERATE_CONTRACT=1 cargo test --lib
 capability_contract` from `src-tauri/`), and another checks the cells that restate a runtime decision
 against the code that makes it (owned MCP, connectors, tool restrictions, modes, the verified Codex
 versions). Each chat's capability index ends with its agent's line from the same table: what this agent
-doesn't have in Hollow and the fallback (`capability_contract::guidance_line`), for example Antigravity
-and Grok are told that Hollow can't attach its tools or connectors to them, to use their own file tools
+doesn't have in Burrow and the fallback (`capability_contract::guidance_line`), for example Antigravity
+and Grok are told that Burrow can't attach its tools or connectors to them, to use their own file tools
 in the folders the brief names, and to ask the person for the rest.
 
 <!-- capability-contract:begin (generated from src-tauri/src/capability_contract.rs; edit the table there) -->
 | | Claude | Codex | Antigravity | Grok |
 |---|---|---|---|---|
-| Owned MCP (`hollow_questions`, `hollow_tasks`, `hollow_app`, `hollow_vault`, `hollow_code_context`, `hollow_computer`, `hollow_team`, `hollow_services`), per surface as above | yes: private `--mcp-config` file, `--strict-mcp-config` | yes: each stdio server through `hollow mcp-launch`, `-c mcp_servers` overrides | yes in a chat, over `agy acp` (`session/new` `mcpServers`, per chat, never agy's own config); a one-shot runs `agy -p` and gets none | no (no per-run MCP flag, 1.0.46) |
-| Preapproval of owned tools | `--allowed-tools mcp__<server>` (`hollow_computer`, `hollow_services` only in auto and bypass) | `default_tools_approval_mode="approve"`, same rule; `hollow_app` gets a longer tool timeout | none needed: each call asks (an approval card in a chat); bypass starts agy with `--dangerously-skip-permissions` | n/a |
-| Hollow app tools (`hollow_app`: workspaces, sessions, automations, `list_actions` / `run_action`) | yes, while Settings → Connectors → Built into Hollow → Hollow app is on (read-only in plan) | same | yes in a chat, as Claude | no: ask the person, or use its own file tools |
-| On-demand reader for attached and retrieved files | `hollow_vault` `read_source` (while Ask your vault is on): by range or by `query`, and the run's scratch folder too | same | same, in a chat | no: the envelope names the workspace folder for its own file tools |
+| Owned MCP (`burrow_questions`, `burrow_tasks`, `burrow_app`, `burrow_vault`, `burrow_code_context`, `burrow_computer`, `burrow_team`, `burrow_services`), per surface as above | yes: private `--mcp-config` file, `--strict-mcp-config` | yes: each stdio server through `burrow mcp-launch`, `-c mcp_servers` overrides | yes in a chat, over `agy acp` (`session/new` `mcpServers`, per chat, never agy's own config); a one-shot runs `agy -p` and gets none | no (no per-run MCP flag, 1.0.46) |
+| Preapproval of owned tools | `--allowed-tools mcp__<server>` (`burrow_computer`, `burrow_services` only in auto and bypass) | `default_tools_approval_mode="approve"`, same rule; `burrow_app` gets a longer tool timeout | none needed: each call asks (an approval card in a chat); bypass starts agy with `--dangerously-skip-permissions` | n/a |
+| Burrow app tools (`burrow_app`: workspaces, sessions, automations, `list_actions` / `run_action`) | yes, while Settings → Connectors → Built into Burrow → Burrow app is on (read-only in plan) | same | yes in a chat, as Claude | no: ask the person, or use its own file tools |
+| On-demand reader for attached and retrieved files | `burrow_vault` `read_source` (while Ask your vault is on): by range or by `query`, and the run's scratch folder too | same | same, in a chat | no: the envelope names the workspace folder for its own file tools |
 | Library connectors | yes, claude.ai ones included | yes, not claude.ai | yes in a chat, not claude.ai; the person shares each connector with Antigravity | no |
-| The CLI's own MCP servers, apps and plugins | its MCP servers excluded (strict config); its own skills and plugins are Claude Code's, not managed or verified by Hollow | each configured MCP server disabled (named by `codex mcp list`, cached per binary, config and folder); `apps`, `plugins`, `remote_plugin` disabled | its own global configuration still loads, not managed by Hollow; Hollow's servers are per chat and never written there | `~/.grok` servers still load |
-| Question cards | `hollow_questions` in chats | `hollow_questions` in chats | `hollow_questions` in chats | a fenced `hollow-questions` block at the end of a reply |
-| Hollow confirm cards (app, computer) | per mode | per mode | per mode, and an approval card for each request agy itself asks | none |
-| Skills | a turn's `<hollow-skills>` block lists up to 5 skills from the vault's `.agents/skills` and `~/.agents/skills` that fit its request (a skill chosen with "Use in workspace" first, its text inline up to 8 KB; `skill_index.rs`), and `hollow_vault` `read_skill` reads one whole (else `hollow_app` `skills.read_skill`). Claude Code may also load its own `~/.claude/skills` and plugin skills (not verified per run) | as Claude; Codex may also load its own `~/.codex/skills` (not verified per run); plugin skills don't load (plugins off) | the same block, so a selected skill's text arrives inline when small; any other it opens at the listed path with its own file tools, which its mode may refuse outside the working folder (then the person pastes it) | same as Antigravity |
-| Visual guide on demand (G1) | `$HOLLOW_SCRATCH_DIR/hollow-visual-guide.md`, an `--add-dir` folder | the same path (`HOLLOW_SCRATCH_DIR`), read with its own tools | `--add-dir` folder, as Claude | the same path, as Codex |
+| The CLI's own MCP servers, apps and plugins | its MCP servers excluded (strict config); its own skills and plugins are Claude Code's, not managed or verified by Burrow | each configured MCP server disabled (named by `codex mcp list`, cached per binary, config and folder); `apps`, `plugins`, `remote_plugin` disabled | its own global configuration still loads, not managed by Burrow; Burrow's servers are per chat and never written there | `~/.grok` servers still load |
+| Question cards | `burrow_questions` in chats | `burrow_questions` in chats | `burrow_questions` in chats | a fenced `burrow-questions` block at the end of a reply |
+| Burrow confirm cards (app, computer) | per mode | per mode | per mode, and an approval card for each request agy itself asks | none |
+| Skills | a turn's `<burrow-skills>` block lists up to 5 skills from the vault's `.agents/skills` and `~/.agents/skills` that fit its request (a skill chosen with "Use in workspace" first, its text inline up to 8 KB; `skill_index.rs`), and `burrow_vault` `read_skill` reads one whole (else `burrow_app` `skills.read_skill`). Claude Code may also load its own `~/.claude/skills` and plugin skills (not verified per run) | as Claude; Codex may also load its own `~/.codex/skills` (not verified per run); plugin skills don't load (plugins off) | the same block, so a selected skill's text arrives inline when small; any other it opens at the listed path with its own file tools, which its mode may refuse outside the working folder (then the person pastes it) | same as Antigravity |
+| Visual guide on demand (G1) | `$BURROW_SCRATCH_DIR/burrow-visual-guide.md`, an `--add-dir` folder | the same path (`BURROW_SCRATCH_DIR`), read with its own tools | `--add-dir` folder, as Claude | the same path, as Codex |
 | Workflow tool restrictions | yes | refused | refused | refused (only the `osascript`/`open` pair, as `--deny`) |
 | Tool-free mode (one-shot helpers) | `--tools "" --disable-slash-commands` (`claude_runner::NO_TOOLS`) | `codex_transform.rs` on a verified codex-cli (0.146.0, 0.153.4, 0.162.1), its version read once per binary (`codex_probe`); any other version doesn't run and says why (Settings → Models, the usage row's note) | none verified | none verified |
 | Heartbeat | tool pass | tool-free snapshot | refused | refused |
 | Permission modes | all | all | all; its own reviewer in auto | all; its sandbox is the limit |
-| Reads outside its folders in default and accept edits (OB02) | refused, not asked (headless `-p`): only the cwd and its `--add-dir` folders (scratch, a build workspace's vault folder), which the turn's `<hollow-mode>` line names | yes: its sandbox limits writes, not reads | not verified; its mode may refuse outside the working folder | not verified; its sandbox is the limit |
-| Delegates through `hollow_team` (bounded consultation) | yes (not in plan) | yes (not in plan); the tool waits 240 s (D1; was Codex's 60 s default) | yes in a chat (not in plan) | no |
-| Starts durable child tasks (`hollow_app` `start_session`) | yes (writable app tools, depth < 2) | yes (same) | yes in a chat (same) | no |
-| Waits for a child task (`hollow_app` `wait_for_session`, D2) | yes (≤ 300 s; no shorter client timeout) | yes (≤ 300 s; the server waits 315 s, inside its 480 s tool timeout) | yes in a chat (same) | no |
+| Reads outside its folders in default and accept edits (OB02) | refused, not asked (headless `-p`): only the cwd and its `--add-dir` folders (scratch, a build workspace's vault folder), which the turn's `<burrow-mode>` line names | yes: its sandbox limits writes, not reads | not verified; its mode may refuse outside the working folder | not verified; its sandbox is the limit |
+| Delegates through `burrow_team` (bounded consultation) | yes (not in plan) | yes (not in plan); the tool waits 240 s (D1; was Codex's 60 s default) | yes in a chat (not in plan) | no |
+| Starts durable child tasks (`burrow_app` `start_session`) | yes (writable app tools, depth < 2) | yes (same) | yes in a chat (same) | no |
+| Waits for a child task (`burrow_app` `wait_for_session`, D2) | yes (≤ 300 s; no shorter client timeout) | yes (≤ 300 s; the server waits 315 s, inside its 480 s tool timeout) | yes in a chat (same) | no |
 | Budget metering mid-run | yes | no | no | no |
 <!-- capability-contract:end -->
 
@@ -1482,15 +1482,15 @@ whole object and a hand-edited file would otherwise block every agent setting; `
 only an offered size, and a run ignores any other. When set, chat turns, automations, delegates and the heartbeat's
 tool pass get it through `RunExtras::env` (`agent_settings::compaction_env`): Claude as
 `CLAUDE_CODE_AUTO_COMPACT_WINDOW=<n>`, Codex as `-c model_auto_compact_token_limit=<n>` before `exec` (codex-cli
-0.163.0), carried by the Hollow-only `HOLLOW_CODEX_AUTO_COMPACT_LIMIT` entry that `build_codex` reads and keeps off
+0.163.0), carried by the Burrow-only `BURROW_CODEX_AUTO_COMPACT_LIMIT` entry that `build_codex` reads and keeps off
 the child's env. Antigravity and Grok get nothing. Env and argv only, so it resets no native session. Two caveats
 before J07 turns it on: the Claude variable's name comes from the item spec (Claude Code 2.1.301) and has not been
 probed, so confirm it with the $0 request-capture probe first; and Codex's key is a token-count trigger, not a
-window, sent as is (Hollow knows no Codex model's context size, `context_gauge::context_window`), and it replaces the
+window, sent as is (Burrow knows no Codex model's context size, `context_gauge::context_window`), and it replaces the
 model's default limit, so an oversized value may turn off Codex's proactive compaction (unverified against codex-cli
 0.163). The manifest records the window as `capabilities.compactWindow`. The run's `compact_boundary` events
 (`ParseState::compactions`, carried across a quota failover) are the receipt's `compactions` and
-`capabilities.compactions`, absent when none. They are counted only where Hollow parses a Claude-format stream
+`capabilities.compactions`, absent when none. They are counted only where Burrow parses a Claude-format stream
 (Claude, and Grok, which shares the parser) in a chat turn or an automation run; heartbeat and delegate runs
 (`run_collect`) and Codex record no count. A context drop after a boundary is not read as a reset: `context_tokens`
 is the post-compaction message's. The receipt shows the count as a "Compacted · N time(s)" row (repo features R1;
@@ -1501,22 +1501,22 @@ No Settings control yet (S30); turning it on is Alex's call (J07).
 **Context gauge and growth steps (OB11, repo features R2a).** `context_gauge` keeps each running chat turn's own
 context reading by history run id: `chat::drive_turn_attempts` registers it (`register`) and publishes the ledger's
 `context_tokens` (the main thread's last call; a subagent's never moves it) and call stats at every `MessageUsage`;
-the guard removes the entry on every return. `hollow_app` `run_action sessions.context` (read, not first-class, 0
+the guard removes the entry on every return. `burrow_app` `run_action sessions.context` (read, not first-class, 0
 schema bytes) answers the calling turn's `contextTokens`, `contextWindow` (Claude only: 1M for a `[1m]` model or a
 turn past 200K, else 200K; Codex the window its rollout reported; other agents `null`), `advisoryTokens` (350000,
 the hand-over point, on a 1M window only), `pastAdvisory` and `calls`, or `live: false` outside a running chat turn.
 Antigravity's stream gives no figure; Codex's figure comes from its rollout file (below). On top of that read, the
 gauge tells a turn once per **growth step** (300K, 350K, 400K, then every 100K, `step_of`; on a window under 1M
 that the agent reported itself, Codex's, 70% and 85% of it instead, `step_for`; Claude's window is inferred from
-the model id, so Claude keeps `step_of`): when a chat caller's `hollow_app` call ran, the broker (`app_broker::answered`) adds a `note`
+the model id, so Claude keeps `step_of`): when a chat caller's `burrow_app` call ran, the broker (`app_broker::answered`) adds a `note`
 from `take_note` to its answer, and `app_mcp` sends it as a second `{type:"text"}` block after the tool's own result
 (`parse_app_answer`; the `SocketClient` holds it until the next result that finishes, since calls run on their own
-threads). The note is up to two lines, each at most 200 B (both together can be longer): `note_line` ("[Hollow:
+threads). The note is up to two lines, each at most 200 B (both together can be longer): `note_line` ("[Burrow:
 this conversation's context is at 412K of 1M. Main thread on a long job: finish the step and hand over
 (sessions.handover). A subagent: just mention it in your result.]", the window clause only when known) and, once
 per compaction the stream reported (`GaugeGuard::set_compactions`, `ParseState::compactions`), R1's pointer
 `COMPACTED_NOTE` at `sessions.task_state`. The step line addresses the conversation's main thread because a Claude
-Code subagent shares the parent's MCP connection, so a subagent's `hollow_app` result may be the one that carries
+Code subagent shares the parent's MCP connection, so a subagent's `burrow_app` result may be the one that carries
 it, and a subagent must not hand the parent's work over. The step told is stored on the conversation as the
 `derived_state` row of kind `contextSteps` (`{announced}`; `store_told` writes the live reading's value under one
 lock, so a slower parallel call never writes an older step), and the next turn's `register` is seeded with it
@@ -1548,15 +1548,15 @@ the composer's ring shows "231k/258.4k"); compactions written during the turn ad
 set `compacted` (`chat::apply_codex_rollout`), so the receipt counts them, the in-turn `COMPACTED_NOTE` fires and R1
 re-grounds the next resumed turn. What the file held when `thread.started` arrived sets the figure but not the
 compaction count; a new thread's file that appears later is all this turn's. The stored row keeps `reported: true`
-for a Codex figure, so the next turn's `<hollow-context>` line uses the same window-relative steps. The next resumed turn reads it at its
-start (`<hollow-context>`, layer 7b; `start_note` stores the step before the gauge registers, which is what keeps the
-two channels to one announcement per step); that is the only channel for Grok, which has no `hollow_app`. A fresh
+for a Codex figure, so the next turn's `<burrow-context>` line uses the same window-relative steps. The next resumed turn reads it at its
+start (`<burrow-context>`, layer 7b; `start_note` stores the step before the gauge registers, which is what keeps the
+two channels to one announcement per step); that is the only channel for Grok, which has no `burrow_app`. A fresh
 native session (a new or reset plan in `turn_context_note`, or a failed resume's fresh retry in
 `drive_turn_attempts`, which also drops the first prompt's `contextNote` layer from the manifest) clears the row to
 `{announced: 0}` (`reset_steps`). Best effort: a step is marked told when the prompt is composed, so a turn stopped
 before its spawn loses that line (the next step still fires).
 
-**Codex helpers.** The tool-free transform runs only on a codex-cli version whose boundary Hollow's
+**Codex helpers.** The tool-free transform runs only on a codex-cli version whose boundary Burrow's
 local check proved: the ignored `installed_codex_advertises_zero_tools_to_local_responses_fixture` test
 runs the installed CLI against a loopback Responses fixture and checks that its request advertises no
 tools, for the default, an explicit and a custom model, before any inference (no provider call).
@@ -1566,31 +1566,31 @@ through the helper, `installed_codex_json_output_parses_from_a_local_fixture_ans
 CLI's version once per binary (canonical path, size, modification and change times, inode, and the npm
 `package.json` beside a node wrapper; a failed read is never kept). Any other version, a missing CLI or
 an unreadable version stops the helper before a model turn with one sentence naming the version, the
-verified ones and the fallback: nothing ran, and Hollow doesn't switch agents by itself (choose Claude
+verified ones and the fallback: nothing ran, and Burrow doesn't switch agents by itself (choose Claude
 Code as the default agent, or install a verified Codex). The usage row keeps it as its note, and
 Settings → Models shows the same sentence (IPC and app action `codex_helper_status`). A newer
 CLI is verified by running that test against it and adding its line to `VERIFIED`.
 
 ### Owned MCP for Grok and Antigravity: not built
 
-Neither CLI takes Hollow's servers today, and building that transport is a separate decision (the plan's
+Neither CLI takes Burrow's servers today, and building that transport is a separate decision (the plan's
 out-of-scope list). What it would take, per CLI:
 
 - **Antigravity (agy 1.2.15).** No per-run MCP flag: `agy mcp add` writes its one global configuration.
-  Injection would mean writing Hollow's servers into that file for the run and removing them after, or
+  Injection would mean writing Burrow's servers into that file for the run and removing them after, or
   a per-run config home if a later agy gets one. Permissions: agy has no tool allowlist, so the owned
   servers' preapprovals (`--allowed-tools` / `default_tools_approval_mode`) have no equivalent; its
   modes would decide each call, and headless agy denies whatever its mode would ask, so in Edits only
-  every Hollow tool that asks would fail. Risks: a global file shared with the person's own agy
-  sessions (a crash leaves Hollow's servers, with their run grants, in it; two Hollow runs race on it),
+  every Burrow tool that asks would fail. Risks: a global file shared with the person's own agy
+  sessions (a crash leaves Burrow's servers, with their run grants, in it; two Burrow runs race on it),
   the run's broker proofs would sit in a file other processes read, and its file tools already ignore
   the working-folder boundary (why it has no `auto`).
 - **Grok (Grok Build 1.0.46).** No per-run MCP flag either; it loads `~/.grok` servers. Injection would
   mean a temporary `GROK_HOME`-style config root (not verified to exist) or editing `~/.grok`, with the
   same shared-file and crash risks. Its permission modes take Claude's names, but there is no verified
-  per-tool preapproval in Hollow's tool names, so each owned tool's approval would rest on the mode and
+  per-tool preapproval in Burrow's tool names, so each owned tool's approval would rest on the mode and
   the OS sandbox (`read-only` / `workspace` / `off`). Risk: `~/.grok` servers keep loading beside
-  Hollow's, so the run would not be isolated the way Claude's `--strict-mcp-config` and Codex's disabled
+  Burrow's, so the run would not be isolated the way Claude's `--strict-mcp-config` and Codex's disabled
   inventory make it.
 
 Either would need a live probe matrix (as the 2026-10-02 permission probes) before anything ships, and
@@ -1633,11 +1633,11 @@ F9's per-provider contract, corrected the skill copy and probes the Codex helper
   total (128,000 bytes per turn, by priority), keeps Decisions and Guardrails on profile overflow, and sends
   the envelope and (Codex, Antigravity, Grok) the configured half as deltas on exactly resumed turns. Left:
   bytes, not provider tokens or cache hits (the pilot measures those); the same total for every provider
-  until real token counts justify a difference; Hollow can't see a provider's own compaction, so a delta
+  until real token counts justify a difference; Burrow can't see a provider's own compaction, so a delta
   within the 8-turn refresh assumes the session still holds what it was given; a changed document goes as
   whole-line `+`/`-` lines without positions; retrieved evidence is resent every turn (it follows the
   request; recall only when it changed, S02), and a new topic's excerpts are new; automations and the heartbeat have no total
-  budget (they get the digest order). The visual cue is lexical (Hollow's word list, numbers, data-file
+  budget (they get the digest order). The visual cue is lexical (Burrow's word list, numbers, data-file
   names): a visual request without one gets the guide only if the agent reads the file, and a false cue
   costs one guide per session. (A guide block compiled for a turn that never reached its agent was
   recorded as given until V1; it is now recorded only after the spawn.) Whether agents read the file when
@@ -1668,22 +1668,22 @@ F9's per-provider contract, corrected the skill copy and probes the Codex helper
   skill copy and probes the Codex helper's version once per binary (0.153.4 verified). V2 gave
   `list_actions` a query, tier filter and paging with one-line summaries, listing only what the run may
   use, and every chat turn a relevant skill index with the selected skill's text inline and
-  `hollow_vault` `read_skill` (the pilot's selected-skill task failed because an accept-edits agent
+  `burrow_vault` `read_skill` (the pilot's selected-skill task failed because an accept-edits agent
   couldn't read a `SKILL.md` outside its workspace; the bed row `ae-skill-index` checks the fix with
   the fake agent, and the paid pilot hasn't rerun). Still open: the skill match is lexical (a request
   that paraphrases a skill without sharing a word misses it, and a common word can list an unrelated
   one, at most 5); the Skills page lists neither the vault's `.agents/skills` nor offers Use in
   workspace for those (the pilot writes the composer text itself); the `list_actions` query is
-  lexical too; whether Claude Code and Codex load their own skills in a Hollow run is unverified;
+  lexical too; whether Claude Code and Codex load their own skills in a Burrow run is unverified;
   Antigravity and Grok get no owned MCP or connectors (what it would take is above; building it is a
   separate decision), so only a selected skill's inline text reaches them for sure; Codex keeps native
-  apps and plugins off; the native-default comparison (what Hollow adds and removes against each CLI's
+  apps and plugins off; the native-default comparison (what Burrow adds and removes against each CLI's
   own default) is unmeasured. A Codex version past 0.162.1 needs both local checks rerun before helpers
   run on it.
 - **F10 · wave 4, lane D, what remains after D1 and D2.** D1 named the two contracts everywhere an agent
   reads about them, gave each child a bounded task packet (the parent's constraints, sources, expected
   shape and budget, plus the asking chat's settled constraints and changed files), let a packet lower a
-  consultation's deadline, gave Codex a 240 s `hollow_team` tool timeout, and lists delegations on the
+  consultation's deadline, gave Codex a 240 s `burrow_team` tool timeout, and lists delegations on the
   parent's manifest view. D2 reports a child turn's end once (`wait_for_session` or the next turn's
   note), keeps every wait 15 s inside its caller's tool timeout and times a consultation from its send
   (the team and app servers now run calls at once), stops a stopped chat turn's child turns, and rolls descendant cost up to
@@ -1695,8 +1695,8 @@ F9's per-provider contract, corrected the skill copy and probes the Codex helper
   next turn hears of a child's end only by waiting or reading; the MCP `notifications/cancelled` a client
   may send when it gives up on a call is ignored (the call then runs to its own deadline); concurrent
   consultations in one folder may each list the other's new files; a child beyond the 32 delegations
-  recorded per run is neither stopped nor rolled up; the roll-up reads usage rows, which Hollow keeps 90
-  days; Claude's `MCP_TOOL_TIMEOUT` is not set by Hollow, so its bound is Claude Code's default; the
+  recorded per run is neither stopped nor rolled up; the roll-up reads usage rows, which Burrow keeps 90
+  days; Claude's `MCP_TOOL_TIMEOUT` is not set by Burrow, so its bound is Claude Code's default; the
   host's constraints come from the task-state record's cue words (F4's limit); a child task's packet
   comes after the backend's wrapper (the workspace envelope can precede it); the bed's packet row can't
   read the parent's view (the driver's own caller has no receipt; D2's cancel row starts its child from a
@@ -1706,7 +1706,7 @@ F9's per-provider contract, corrected the skill copy and probes the Codex helper
   calls in its manifest view (`jevCalls`, cost `null`) and gives the heartbeat a manifest. Still open:
   Jev stays out of the usage ledger (one row per agent invocation; its calls are in the manifest view
   instead); a chat turn's after-run learning check is in memory only, so a restart loses it; there are no
-  manifests for ingest, teammates or one-shots (`hollow team-mcp` is its own process with no evidence
+  manifests for ingest, teammates or one-shots (`burrow team-mcp` is its own process with no evidence
   collector); the workflow layer order differs, and the adapters'
   policy isn't measured.
 ### Profile promotion and skill lessons (2026-11-08)

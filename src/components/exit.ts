@@ -5,7 +5,7 @@ export type ExitPhase = 'open' | 'closing' | 'closed';
 
 /// Graceful departures — mirror a boolean `open` source into a render
 /// phase that holds the DOM for `ms` after close so a CSS exit
-/// animation can play. Everything in Hollow enters with a spring;
+/// animation can play. Everything in Burrow enters with a spring;
 /// without this, everything leaves by teleport.
 ///
 /// Usage: render on `phase() !== 'closed'`, style the exit under an

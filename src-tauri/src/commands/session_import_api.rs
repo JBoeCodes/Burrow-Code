@@ -3,7 +3,7 @@
 //! the default folders (the only place that reads `$HOME` and `CODEX_HOME`)
 //! and the staging root, and runs the inspect pass on its own thread.
 //!
-//! Reading a person's agent folders and writing what they hold into Hollow
+//! Reading a person's agent folders and writing what they hold into Burrow
 //! is the person's click (`inspect_session_import`, `commit_session_import`,
 //! `continue_imported_session`, `set_session_import_search` are user-only in
 //! the command map); the agent's read is `sessions.session_import_status`.
@@ -21,7 +21,7 @@ use tauri::State;
 fn staging() -> Result<Staging, String> {
     import::staging::default_root()
         .map(Staging::new)
-        .ok_or_else(|| "Hollow has no app support folder for staging an import.".to_string())
+        .ok_or_else(|| "Burrow has no app support folder for staging an import.".to_string())
 }
 
 fn source(value: &str) -> Result<Source, String> {
@@ -30,7 +30,7 @@ fn source(value: &str) -> Result<Source, String> {
 
 /// `source`'s default folder on this Mac.
 fn default_root(source: Source) -> Result<Option<PathBuf>, String> {
-    let home = dirs::home_dir().ok_or("Hollow can't find your home folder.")?;
+    let home = dirs::home_dir().ok_or("Burrow can't find your home folder.")?;
     let codex_home = std::env::var_os("CODEX_HOME")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from);
@@ -43,7 +43,7 @@ fn default_root(source: Source) -> Result<Option<PathBuf>, String> {
 pub struct ImportSource {
     pub source: Source,
     pub label: &'static str,
-    /// The folder Hollow would read, shown before it reads anything.
+    /// The folder Burrow would read, shown before it reads anything.
     pub default_root: Option<String>,
     /// An export file (ChatGPT): the person picks the zip or its folder;
     /// there is no default folder to look in.
@@ -227,7 +227,7 @@ pub async fn cancel_session_import(import_id: String) -> Result<bool, String> {
         .map_err(|e| e.to_string())?
 }
 
-/// Continue in Hollow (N26): a new conversation linked to imported one
+/// Continue in Burrow (N26): a new conversation linked to imported one
 /// `key`, with the agent, model, workspace and mode the person picked. The
 /// person's click; the imported record stays read-only.
 #[tauri::command]
@@ -259,7 +259,7 @@ pub async fn native_resume_offer(
         .map_err(|e| e.to_string())?
 }
 
-/// H8: Continue in Hollow by native fork-resume: a new chat in the source
+/// H8: Continue in Burrow by native fork-resume: a new chat in the source
 /// folder whose first turn runs `claude --resume <id> --fork-session`. The
 /// person's click; refuses with the reason when `native_resume_offer` says
 /// no, and the caller then uses `continue_imported_session` (the handoff).

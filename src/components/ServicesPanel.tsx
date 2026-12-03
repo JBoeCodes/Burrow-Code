@@ -45,7 +45,7 @@ export function ServicesPanel(props: { workspace?: WorkWorkspace; /** A folder i
     <section class="bc-services" aria-label="Services">
       <Show when={!props.compact}><h3>Services</h3></Show>
       <Show when={error()}>{msg => <ErrorText class="bc-error" as="div" text={msg()}/>}</Show>
-      <For each={services()} fallback={<p class="bc-muted">Nothing running. Ask the agent to start a dev server here. It keeps running after the turn ends, until you stop it here or quit Hollow; archiving the chat that started it stops it too, unless that chat runs in Bypass all.</p>}>{s =>
+      <For each={services()} fallback={<p class="bc-muted">Nothing running. Ask the agent to start a dev server here. It keeps running after the turn ends, until you stop it here or quit Burrow; archiving the chat that started it stops it too, unless that chat runs in Bypass all.</p>}>{s =>
         <div class="bc-service" data-status={s.status}>
           <div class="bc-service-row">
             <span class="bc-service-dot" aria-label={s.status} title={s.status === 'exited' ? `Exited${s.exitCode != null ? ` (${s.exitCode})` : ''}` : 'Running'} />

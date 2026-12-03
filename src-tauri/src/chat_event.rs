@@ -20,7 +20,7 @@
 //! card) stay `Value` here and are named for TS with `#[ts(type = ..)]`.
 //! ts-rs drops `nullable` when a field has a `type` override, so a nullable
 //! override spells `| null` itself.
-//! Hollow's own design; no AG-UI schema or generator was copied.
+//! Burrow's own design; no AG-UI schema or generator was copied.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -288,7 +288,7 @@ event_struct!(
 
 event_struct!(
     /// AG6: one generic panel channel. `panel` names the panel
-    /// (`hollow:context`, `hollow:gate`); `snapshot` is its whole current
+    /// (`burrow:context`, `burrow:gate`); `snapshot` is its whole current
     /// state and replaces the last one for that conversation and panel. It
     /// never goes back to the agent and never marks a turn's lifecycle: use a
     /// typed variant for that. Panel snapshots are replace-only; a patch form

@@ -79,7 +79,7 @@ function write(key: string, level: string | null): { seq: number; save: Promise<
 export const chatEffortWriteInFlight = (key: string): boolean => pending.has(key);
 
 /** The levels the window stored itself before Rust kept them
- *  (localStorage `hollow.effort.<key>`), as `[key, level]`. */
+ *  (localStorage `burrow.effort.<key>`), as `[key, level]`. */
 function legacyEfforts(): [string, string][] {
   const prefix = chatEffortStorageKey('');
   const found: [string, string][] = [];

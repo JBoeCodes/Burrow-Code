@@ -17,7 +17,7 @@
 //!   instead ([`route`], called by `chat_queue::accept_turn_with_effort`,
 //!   which every sender passes through, and by `commands::chat_send` first,
 //!   so the person's send is held behind a running turn rather than
-//!   refused). The agent sees a `<hollow-forwarded>` block naming where it was
+//!   refused). The agent sees a `<burrow-forwarded>` block naming where it was
 //!   typed; both conversations show the note ([`forwards_for`]).
 //! - **A project lead's chain** (L8, 2026-11-10): the same for every
 //!   project's lead. Its fixed conversation (`project_agents::key`) and the
@@ -47,7 +47,7 @@ const PREVIEW_CHARS: usize = 160;
 pub(crate) const EARLIER_MAX: usize = 200;
 /// The block a forwarded message carries for the agent
 /// (`sessions::leading_blocks` strips it from the person's own text).
-pub(crate) const FORWARD_TAG: &str = "hollow-forwarded";
+pub(crate) const FORWARD_TAG: &str = "burrow-forwarded";
 
 static REGISTRY: Mutex<()> = Mutex::new(());
 
@@ -333,7 +333,7 @@ pub(crate) fn route_send(
 /// only lower (review of #1220: an old tab in bypass must not run a thread
 /// in plan in bypass). A send that names no mode keeps the current
 /// conversation's own (2026-11-12: before, it fell to `acceptEdits`); a
-/// conversation with no recorded mode yet takes the send's, else Hollow's
+/// conversation with no recorded mode yet takes the send's, else Burrow's
 /// default.
 pub(crate) fn routed_settings(
     vault: &Path,
@@ -363,15 +363,15 @@ pub(crate) enum Sender {
     Person,
     /// Another agent (`send_to_session`).
     Agent,
-    /// Hollow itself (a wake, a check-in, a continuation).
-    Hollow,
+    /// Burrow itself (a wake, a check-in, a continuation).
+    Burrow,
 }
 
 pub(crate) fn forward_block(routed: &Routed, sender: Sender) -> String {
     let who = match sender {
         Sender::Person => "The person sent this",
         Sender::Agent => "Another agent sent this",
-        Sender::Hollow => "Hollow queued this",
+        Sender::Burrow => "Burrow queued this",
     };
     let what = match &routed.from {
         Some(from) => format!("{who} for conversation {from} after it had continued here"),
@@ -381,7 +381,7 @@ pub(crate) fn forward_block(routed: &Routed, sender: Sender) -> String {
         Sender::Person => " Treat it as their next message in this conversation.",
         _ => "",
     };
-    format!("<{FORWARD_TAG}>{what}; Hollow moved it to you.{treat}</{FORWARD_TAG}>\n\n")
+    format!("<{FORWARD_TAG}>{what}; Burrow moved it to you.{treat}</{FORWARD_TAG}>\n\n")
 }
 
 /// `prompt` with [`forward_block`] in front (once).
@@ -409,7 +409,7 @@ fn forwards_path(vault: &Path) -> Option<PathBuf> {
     let stem = session_store::vault_file_stem(vault);
     #[cfg(test)]
     {
-        Some(crate::test_temp::process_dir("hollow-test-forwards-").join(format!("{stem}.json")))
+        Some(crate::test_temp::process_dir("burrow-test-forwards-").join(format!("{stem}.json")))
     }
     #[cfg(not(test))]
     {
@@ -605,7 +605,7 @@ pub async fn conversation_chain(
 
 /// The block a lead's next turn leads with when chats moved into its project
 /// (`sessions::leading_blocks` strips it from the person's own text).
-pub(crate) const ARRIVED_TAG: &str = "hollow-arrived";
+pub(crate) const ARRIVED_TAG: &str = "burrow-arrived";
 /// Arrival notes kept per lead (newest).
 const ARRIVALS_KEPT: usize = 10;
 
@@ -629,7 +629,7 @@ fn arrivals_path(vault: &Path) -> Option<PathBuf> {
     let stem = session_store::vault_file_stem(vault);
     #[cfg(test)]
     {
-        Some(crate::test_temp::process_dir("hollow-test-arrivals-").join(format!("{stem}.json")))
+        Some(crate::test_temp::process_dir("burrow-test-arrivals-").join(format!("{stem}.json")))
     }
     #[cfg(not(test))]
     {
@@ -668,7 +668,7 @@ pub(crate) fn record_arrival(
     to: &str,
     from: Option<&str>,
 ) {
-    // A project Move Hollow home re-keyed keeps its lead's old key.
+    // A project Move Burrow home re-keyed keeps its lead's old key.
     let Some(lead) = crate::project_agents::lead_key(vault, to) else {
         return;
     };
@@ -763,7 +763,7 @@ mod tests {
         record_arrival(v, &lead, None, "proj-qc", None);
         assert_eq!(take_arrivals(v, "s-20261114-qc-other", 1), "", "not a lead");
         let block = take_arrivals(v, &lead, 4);
-        assert!(block.starts_with("<hollow-arrived>\n"), "{block}");
+        assert!(block.starts_with("<burrow-arrived>\n"), "{block}");
         assert!(
             block.contains(
                 "\"Pricing idea\" (s-20261114-qc-a) moved into this project from Quick chats"
@@ -812,7 +812,7 @@ mod tests {
     /// 2026-11-12: a routed send keeps the current conversation's own mode
     /// (bypass and auto kept; a send naming none no longer falls to
     /// acceptEdits), and the send's own mode only lowers it. With no mode
-    /// recorded there yet, the send's mode, else Hollow's default.
+    /// recorded there yet, the send's mode, else Burrow's default.
     #[test]
     fn a_routed_send_keeps_the_current_conversations_own_mode() {
         use crate::app_mcp::{perm_rank, PERMISSION_MODES};
@@ -862,14 +862,14 @@ mod tests {
             agent: "claude".into(),
         };
         let once = with_forward_block("Install", &routed, Sender::Person);
-        assert!(once.starts_with("<hollow-forwarded>The person sent this"));
+        assert!(once.starts_with("<burrow-forwarded>The person sent this"));
         assert_eq!(
             with_forward_block(&once, &routed, Sender::Person),
             once,
             "never twice"
         );
-        let wake = with_forward_block("check-in", &routed, Sender::Hollow);
-        assert!(wake.starts_with("<hollow-forwarded>Hollow queued this"));
+        let wake = with_forward_block("check-in", &routed, Sender::Burrow);
+        assert!(wake.starts_with("<burrow-forwarded>Burrow queued this"));
         assert!(
             !wake.contains("their next message"),
             "never the person's words"

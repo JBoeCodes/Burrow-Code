@@ -102,7 +102,7 @@ describe('runOutcome (plan completion L2, V03)', () => {
     expect(o.changedAnything).toBe('some');
     expect(o.effects.map(e => [e.outcome, e.guarded])).toEqual([['done', true], ['done', false]]);
     expect(o.retry).toMatchObject({ kind: 'guarded', label: 'Run again without repeating', retryOf: 'run-1' });
-    expect(o.retry.detail).toContain('Hollow refuses the identical call for the one it runs itself');
+    expect(o.retry.detail).toContain('Burrow refuses the identical call for the one it runs itself');
     expect(o.retry.detail).toContain('check the other one');
   });
 
@@ -198,7 +198,7 @@ describe('runOutputs', () => {
     { path: 'briefs/2026-07-07.html', changeType: 'create', attribution: 'confirmed', tool: 'Write' },
     { path: 'notes/scratch.md', changeType: 'modify', attribution: 'observed', tool: null },
     { path: 'workflows/brief.md', changeType: 'modify', attribution: 'observed', tool: null },
-    { path: '.hollow/state.json', changeType: 'modify', attribution: 'observed', tool: null },
+    { path: '.burrow/state.json', changeType: 'modify', attribution: 'observed', tool: null },
     { path: 'old.md', changeType: 'delete', attribution: 'observed', tool: null },
   ] });
 

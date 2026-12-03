@@ -9,8 +9,8 @@
  *
  * One Ask (2026-11-03): every question is a chat, so the two scopes that
  * opened their own overlay are gone: "Answer from my notes" (Ask your vault)
- * and "Plan it in Hollow" (Ask Hollow). A saved `notes` choice reads as a
- * quick chat and `hollow` as the Main agent (`store/ask.ts`). Quick chat's
+ * and "Plan it in Burrow" (Ask Burrow). A saved `notes` choice reads as a
+ * quick chat and `burrow` as the Main agent (`store/ask.ts`). Quick chat's
  * Add to project starts the conversation in a workspace instead.
  *
  * L8 (11-10, Q1) sent New chat to the COO; since 2026-11-14 it starts a

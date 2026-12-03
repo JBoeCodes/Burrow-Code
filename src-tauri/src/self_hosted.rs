@@ -1,4 +1,4 @@
-//! Self-hosted models (2026-11-03, brief `hollow-qwen-agent-brief.md`): a
+//! Self-hosted models (2026-11-03, brief `burrow-qwen-agent-brief.md`): a
 //! model Alex runs on his own GPU, driven through the Claude harness
 //! (an `anthropic` entry) or, since Q9, the Codex harness (an `openai`
 //! entry). Qwen3.8 27B on Cloud Run is the first entry; nothing here is
@@ -7,7 +7,7 @@
 //! Q1, credential isolation: a run on a self-hosted model never gets an
 //! Anthropic credential. [`apply_env`] strips every `ANTHROPIC_*` variable
 //! and Claude's OAuth token from the command and points Claude Code at
-//! Hollow's loopback forwarder with a per-run key, so the agent never sees
+//! Burrow's loopback forwarder with a per-run key, so the agent never sees
 //! the endpoint's own token (a Google identity token for Qwen) and the
 //! person's Claude login never reaches a third-party endpoint. The account
 //! routing in `agent::build_with_codex_servers` is skipped for such a run.
@@ -22,12 +22,12 @@
 //! Q7, Runs on: such a turn runs on this Mac whatever Runs on says
 //! (`remote_session::turn_place`), and its first line says why
 //! ([`runner_note`]).
-//! Q10, background jobs: `self_hosted_jobs` routes Hollow's own model calls
+//! Q10, background jobs: `self_hosted_jobs` routes Burrow's own model calls
 //! (extraction, titles, learning, meeting recaps and prep packs, the
 //! About-you scan, the heartbeat) to an entry per job kind, with a key
 //! minted per job ([`run_for`]).
 //!
-//! Q9, Codex: an `openai` entry's turn runs Codex with a Hollow-owned
+//! Q9, Codex: an `openai` entry's turn runs Codex with a Burrow-owned
 //! `CODEX_HOME` per entry ([`codex_home_for`], no `auth.json`, never the
 //! person's `~/.codex`), a custom provider pointed at the same forwarder
 //! ([`codex_overrides`]) and the run key in [`CODEX_KEY_ENV`]
@@ -64,7 +64,7 @@ pub const API_TIMEOUT_MS: u32 = 900_000;
 /// Tool search off (Q0, 2026-11-03): with it on, Claude Code defers MCP
 /// tools and answers `ToolSearch` with `tool_reference` blocks, which vLLM
 /// refuses ("Unexpected item type in content"). Off, every tool goes in
-/// full on the first call (about 52K tokens of a 131K window for a Hollow
+/// full on the first call (about 52K tokens of a 131K window for a Burrow
 /// chat turn), and no call fails.
 pub const TOOL_SEARCH_ENV: &str = "ENABLE_TOOL_SEARCH";
 /// Q3: the endpoint's real context window, which Claude Code reads for a
@@ -84,22 +84,22 @@ pub const ANSWER_BUDGET: u32 = 32_000;
 pub const MIN_ANSWER: u32 = 8_192;
 /// Q3: tokens of a first call that are Claude Code's own (its system
 /// prompt, the tool schemas, the CLAUDE.md files and memory it adds), not
-/// Hollow's: about 42K in Q0's Hollow turn, with room.
+/// Burrow's: about 42K in Q0's Burrow turn, with room.
 pub const HARNESS_RESERVE: u32 = 45_000;
 /// Q3: characters per token used to size a context pack: low, so the
-/// estimate errs towards cutting (Q0: about 3.8 for a Hollow turn).
+/// estimate errs towards cutting (Q0: about 3.8 for a Burrow turn).
 pub const CHARS_PER_TOKEN: usize = 3;
 
 /// Claude's OAuth token for an added account (`claude_accounts::TOKEN_ENV`).
 pub const OAUTH_TOKEN_ENV: &str = crate::claude_accounts::TOKEN_ENV;
-/// Claude Code's token-descriptor variable: Hollow never sets it, but a
+/// Claude Code's token-descriptor variable: Burrow never sets it, but a
 /// self-hosted run must not inherit or be pointed at one.
 pub const OAUTH_TOKEN_FD_ENV: &str = "CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR";
 
 /// Q5 review: marks a self-hosted run's process tree with its entry id, so
-/// what it starts (a teammate through `hollow team-mcp`) knows it runs
+/// what it starts (a teammate through `burrow team-mcp`) knows it runs
 /// inside one ([`inherited_from`]).
-pub const MARKER_ENV: &str = "HOLLOW_SELF_HOSTED";
+pub const MARKER_ENV: &str = "BURROW_SELF_HOSTED";
 
 /// Prefixes of variables removed from a self-hosted run's command, inherited
 /// or set: Anthropic's own and Claude Code's provider switches
@@ -126,10 +126,10 @@ pub const NO_PROXY_HOSTS: &str = "127.0.0.1,localhost,::1,[::1]";
 /// besides ([`codex_overrides`]; checked with Codex 0.166.0). Like Claude's
 /// run key, it is readable by the person's own processes while the run lives
 /// (macOS `ps -E`), and the forwarder revokes it when the turn ends.
-pub const CODEX_KEY_ENV: &str = "HOLLOW_SELF_HOSTED_KEY";
-/// Q9: the Codex provider id Hollow sets for a self-hosted run.
-pub const CODEX_PROVIDER_ID: &str = "hollow-self-hosted";
-/// Q9: the folder in Hollow's app data that holds one `CODEX_HOME` per
+pub const CODEX_KEY_ENV: &str = "BURROW_SELF_HOSTED_KEY";
+/// Q9: the Codex provider id Burrow sets for a self-hosted run.
+pub const CODEX_PROVIDER_ID: &str = "burrow-self-hosted";
+/// Q9: the folder in Burrow's app data that holds one `CODEX_HOME` per
 /// `openai` entry ([`codex_home_for`]).
 pub const CODEX_HOMES_DIR: &str = "self-hosted-codex";
 /// Q9: how long Codex waits on a quiet stream, the same 15 minutes Claude
@@ -185,7 +185,7 @@ pub struct RunTarget {
     /// The entry's API style (`self_hosted_registry::API_ANTHROPIC` or
     /// `API_OPENAI`), which decides the harness ([`harness`], Q9).
     pub api_style: String,
-    /// Q9: the Hollow-owned `CODEX_HOME` of an `openai` entry
+    /// Q9: the Burrow-owned `CODEX_HOME` of an `openai` entry
     /// ([`codex_home_for`]); `None` for an `anthropic` one.
     pub codex_home: Option<PathBuf>,
 }
@@ -264,7 +264,7 @@ impl RunTarget {
         crate::effort::nearest(level, &levels).map(str::to_string)
     }
 
-    /// Q3: the most characters Hollow's own prompt (the message plus the
+    /// Q3: the most characters Burrow's own prompt (the message plus the
     /// appended system prompt) may hold: the compact window less Claude
     /// Code's share ([`HARNESS_RESERVE`]), in characters.
     pub fn pack_cap_chars(&self) -> usize {
@@ -318,7 +318,7 @@ pub fn fit_pack(prompt: &str, append_chars: usize, target: &RunTarget) -> (Strin
     }
     let note_for = |cut: usize| {
         format!(
-            "[Hollow: {cut} characters of this turn's context were left out here so the turn fits {}'s {}-token window.]",
+            "[Burrow: {cut} characters of this turn's context were left out here so the turn fits {}'s {}-token window.]",
             target.name, target.context_window
         )
     };
@@ -362,9 +362,9 @@ fn ceil_char(s: &str, mut i: usize) -> usize {
     i
 }
 
-// ── What Hollow knows about each endpoint (Q3) ───────────────────────────
+// ── What Burrow knows about each endpoint (Q3) ───────────────────────────
 
-/// What Hollow knows about a served id: its window.
+/// What Burrow knows about a served id: its window.
 #[derive(Debug, Clone, Copy, Default)]
 struct Known {
     window: u64,
@@ -457,7 +457,7 @@ pub fn remember_entries(entries: &[SelfHostedEntry]) {
     }
 }
 
-/// Q3: the window of a self-hosted model id Hollow knows, if any.
+/// Q3: the window of a self-hosted model id Burrow knows, if any.
 pub fn known_window(model: &str) -> Option<u64> {
     let id = model.trim().to_ascii_lowercase();
     known().lock().ok()?.get(&id).map(|k| k.window)
@@ -553,12 +553,12 @@ pub fn invalid(target: &RunTarget) -> Option<String> {
             target.name
         ));
     }
-    // Q9: a Codex run needs Hollow's own Codex home for the entry.
+    // Q9: a Codex run needs Burrow's own Codex home for the entry.
     if target.agent() == Some(crate::agent::AgentKind::Codex)
         && !target.codex_home.as_deref().is_some_and(Path::is_absolute)
     {
         return Some(format!(
-            "The self-hosted model {} has no Codex home in Hollow's app data, so the run didn't start.",
+            "The self-hosted model {} has no Codex home in Burrow's app data, so the run didn't start.",
             target.name
         ));
     }
@@ -577,7 +577,7 @@ pub fn wrong_harness(target: &RunTarget, kind: crate::agent::AgentKind) -> Optio
             agent.label()
         )),
         None => Some(format!(
-            "{} uses the {} API style, which Hollow can't run, so the run didn't start.",
+            "{} uses the {} API style, which Burrow can't run, so the run didn't start.",
             target.name, target.api_style
         )),
     }
@@ -673,7 +673,7 @@ fn no_proxy_for(cmd: &Command) -> String {
 
 // ── Codex on a self-hosted model (Q9) ─────────────────────────────────────
 
-/// Q9: the `CODEX_HOME` Hollow owns for `openai` entry `entry`: a stable
+/// Q9: the `CODEX_HOME` Burrow owns for `openai` entry `entry`: a stable
 /// folder in app data (`self-hosted-codex/<id>`), so its rollouts persist
 /// and a chat's Codex session resumes there. `None` when app data can't be
 /// found (the run then fails closed, [`invalid`]).
@@ -682,7 +682,7 @@ pub fn codex_home_for(entry: &str) -> Option<PathBuf> {
     Some(root.join(CODEX_HOMES_DIR).join(entry))
 }
 
-/// Q9: whether `path` is one of Hollow's self-hosted Codex homes (its
+/// Q9: whether `path` is one of Burrow's self-hosted Codex homes (its
 /// parent folder is [`CODEX_HOMES_DIR`]).
 pub fn is_self_hosted_codex_home(path: &Path) -> bool {
     path.parent()
@@ -690,7 +690,7 @@ pub fn is_self_hosted_codex_home(path: &Path) -> bool {
         .is_some_and(|name| name == CODEX_HOMES_DIR)
 }
 
-/// Q9 review: the files in a Codex home Hollow never writes and Codex
+/// Q9 review: the files in a Codex home Burrow never writes and Codex
 /// doesn't write in a run (probed with 0.166.0, `exec` and `app-server`):
 /// a sign-in, and config that could change where the run goes (a user
 /// config's provider, a managed config that outranks `-c`, requirements).
@@ -702,7 +702,7 @@ pub const CODEX_HOME_REFUSED: [&str; 4] = [
 ];
 
 /// Q9 review: files outside the home that Codex reads and that can outrank
-/// what Hollow sets on the command line: a system config (whose legacy
+/// what Burrow sets on the command line: a system config (whose legacy
 /// `profile` an older Codex would follow over `-c`), a managed config and
 /// the managed preferences an organisation's MDM installs. None of them is
 /// on a personal Mac (none here, 2026-11-03).
@@ -735,10 +735,10 @@ fn checked_outranking_files() -> Vec<PathBuf> {
 }
 
 /// Q9 review: why a self-hosted Codex run can't use `home`, given the
-/// outranking files to check (`system`), or `None`. A file Hollow never
+/// outranking files to check (`system`), or `None`. A file Burrow never
 /// writes in the home ([`CODEX_HOME_REFUSED`]: a turn with full access
 /// could have written one to send later turns elsewhere) or one of
-/// `system` refuses the run, naming the path; Hollow never deletes either.
+/// `system` refuses the run, naming the path; Burrow never deletes either.
 pub fn codex_home_problem(home: &Path, system: &[PathBuf]) -> Option<String> {
     for name in CODEX_HOME_REFUSED {
         let file = home.join(name);
@@ -746,17 +746,17 @@ pub fn codex_home_problem(home: &Path, system: &[PathBuf]) -> Option<String> {
             let what = if name == "auth.json" {
                 "a sign-in, which a self-hosted run never uses"
             } else {
-                "settings Hollow never writes there, which could send this model's conversation elsewhere"
+                "settings Burrow never writes there, which could send this model's conversation elsewhere"
             };
             return Some(format!(
-                "Hollow's Codex home for this self-hosted model holds {what} ({}), so the run didn't start. Remove that file and send it again.",
+                "Burrow's Codex home for this self-hosted model holds {what} ({}), so the run didn't start. Remove that file and send it again.",
                 file.display()
             ));
         }
     }
     system.iter().find(|file| file.exists()).map(|file| {
         format!(
-            "Codex on this Mac reads settings from {} that can outrank what Hollow sets for a self-hosted model, so the run didn't start. Set this model's API style to Anthropic's Messages API to run it on Claude, or remove that file (an organisation's managed settings can only be removed by its admin).",
+            "Codex on this Mac reads settings from {} that can outrank what Burrow sets for a self-hosted model, so the run didn't start. Set this model's API style to Anthropic's Messages API to run it on Claude, or remove that file (an organisation's managed settings can only be removed by its admin).",
             file.display()
         )
     })
@@ -767,7 +767,7 @@ pub fn codex_home_problem(home: &Path, system: &[PathBuf]) -> Option<String> {
 pub fn ensure_codex_home(home: &Path) -> Result<(), String> {
     std::fs::create_dir_all(home).map_err(|e| {
         format!(
-            "Hollow couldn't make the Codex home for a self-hosted model ({}): {e}",
+            "Burrow couldn't make the Codex home for a self-hosted model ({}): {e}",
             home.display()
         )
     })?;
@@ -783,7 +783,7 @@ pub fn ensure_codex_home(home: &Path) -> Result<(), String> {
 }
 
 /// Q9: the `-c` overrides that put a Codex run on the self-hosted endpoint:
-/// Hollow's provider ([`CODEX_PROVIDER_ID`]) at the forwarder's `/v1` with
+/// Burrow's provider ([`CODEX_PROVIDER_ID`]) at the forwarder's `/v1` with
 /// the Responses wire API, the run key read from [`CODEX_KEY_ENV`] (only
 /// the variable's name is here: argv holds no secret), no OpenAI login, a
 /// 15-minute quiet-stream limit for a cold start; the served model; the
@@ -793,7 +793,7 @@ pub fn ensure_codex_home(home: &Path) -> Result<(), String> {
 /// key out of the commands it runs. Effort and the compaction limit come
 /// from the run's own steps (`agent::run_effort`, `agent::compact_window`).
 /// A `-c` value outranks the user and system config and Codex 0.166.0
-/// ignores a project's provider keys, so no file Hollow allows can move the
+/// ignores a project's provider keys, so no file Burrow allows can move the
 /// run ([`codex_home_problem`] refuses the ones that could).
 pub fn codex_overrides(target: &RunTarget) -> Vec<String> {
     let quote = |v: &str| serde_json::to_string(v).expect("a string serializes");
@@ -961,13 +961,13 @@ pub fn not_for_this(model: &str) -> String {
 
 /// Q5 review: whether `model` is a model id a Claude run must not send
 /// without its self-hosted target: a `self-hosted:` id, or the served id
-/// of an endpoint Hollow knows ([`known_window`]).
+/// of an endpoint Burrow knows ([`known_window`]).
 pub fn needs_target(model: &str) -> bool {
     entry_id(model).is_some() || known_window(model).is_some()
 }
 
 /// Q9: [`needs_target`] for a run of `kind`, on purpose not symmetric.
-/// Claude refuses every served id Hollow knows, of either style (as Q5 did):
+/// Claude refuses every served id Burrow knows, of either style (as Q5 did):
 /// it would go to Anthropic with the person's login, and no served id may be
 /// one of Claude's own (`self_hosted_registry::normalize`), so no ordinary
 /// Claude run is refused. Codex refuses an `openai` entry's served id only:
@@ -1040,8 +1040,8 @@ pub fn inherited_from(env: &dyn Fn(&str) -> Option<String>) -> bool {
 }
 
 /// Q5 review: `mcp_config` with [`MARKER_ENV`] set to `entry` in the `env`
-/// of each Hollow-owned server (`hollow_*`), the way
-/// `process_group::with_run_tag` adds the run tag, so `hollow team-mcp`
+/// of each Burrow-owned server (`burrow_*`), the way
+/// `process_group::with_run_tag` adds the run tag, so `burrow team-mcp`
 /// knows it serves a self-hosted run even when the CLI passes its servers
 /// no inherited environment. Library connectors get nothing. Invalid input
 /// is returned unchanged; the adapter's own validation reports it.
@@ -1056,7 +1056,7 @@ pub fn with_marker(mcp_config: &str, entry: &str) -> String {
         return mcp_config.to_string();
     };
     for (name, server) in servers.iter_mut() {
-        if !name.starts_with("hollow_") {
+        if !name.starts_with("burrow_") {
             continue;
         }
         let Some(object) = server.as_object_mut() else {
@@ -1080,7 +1080,7 @@ pub const NO_CLAUDE_TEAMMATE: &str = "This chat runs on a self-hosted model, so 
 
 /// Q5 review: remove the self-hosted run's variables ([`INHERITED_ENVS`])
 /// from `cmd` when this process runs inside one (a delegate started by
-/// `hollow team-mcp` under a self-hosted chat), so its run key never
+/// `burrow team-mcp` under a self-hosted chat), so its run key never
 /// reaches another process. A no-op anywhere else (the app itself).
 pub fn strip_inherited(cmd: &mut Command) -> bool {
     strip_inherited_from(cmd, &|name: &str| std::env::var(name).ok())
@@ -1121,7 +1121,7 @@ pub fn claude_login_servers(spec: &crate::agent::RunSpec) -> bool {
                 .values()
                 .any(|server| server["type"].as_str() == Some(CLAUDEAI_PROXY))
         }),
-        // A config Hollow can't read is refused rather than trusted.
+        // A config Burrow can't read is refused rather than trusted.
         Err(_) => config.contains(CLAUDEAI_PROXY),
     }
 }
@@ -1145,7 +1145,7 @@ pub enum Route {
 /// Q5: the route of a turn of `agent` on `model`. `entries` reads the
 /// registry (`self_hosted_registry::entries`), and only for a self-hosted
 /// model, so an ordinary turn never touches the file. A missing,
-/// switched-off or unreadable entry, an API style Hollow can't run, an
+/// switched-off or unreadable entry, an API style Burrow can't run, an
 /// agent other than Claude or Codex, or (Q9) an entry whose API style runs
 /// on the other one is refused with a reason naming [`SETTINGS_PLACE`] or
 /// the model menu.
@@ -1181,7 +1181,7 @@ enum Found {
     Unreadable(String),
     Missing,
     Off(SelfHostedEntry),
-    /// Saved with a style Hollow can't run.
+    /// Saved with a style Burrow can't run.
     OtherStyle(SelfHostedEntry),
     /// Q9: saved with a style that runs on the other harness (an
     /// `anthropic` entry on Codex, an `openai` one on Claude): the agent
@@ -1217,7 +1217,7 @@ impl Found {
                 entry.name
             ),
             Found::OtherStyle(entry) => format!(
-                "{} uses the {} API style, which Hollow can't run yet, so the turn didn't start. Choose another model.",
+                "{} uses the {} API style, which Burrow can't run yet, so the turn didn't start. Choose another model.",
                 entry.name, entry.api_style
             ),
             Found::Mismatch(entry, asked) => {
@@ -1338,7 +1338,7 @@ pub fn run_for(entry: &SelfHostedEntry, forwarder: Arc<Forwarder>, ttl: Duration
 
 // ── Runs on (Q7) ─────────────────────────────────────────────────────────
 
-/// Q7: how Hollow signs in to an entry's endpoint, as the note of a turn
+/// Q7: how Burrow signs in to an entry's endpoint, as the note of a turn
 /// kept on this Mac names it: `gcloud` (a token command running `gcloud`,
 /// as the Cloud Run preset's does), `command` (another token command) or
 /// `none` (an open endpoint).
@@ -1360,7 +1360,7 @@ pub fn sign_in_kind(auth: &crate::self_hosted_registry::SelfHostedAuth) -> &'sta
 /// Q7: the first line of a self-hosted turn whose Runs on is the runner
 /// (`host`; empty when the runner is chosen but none is set up, which the
 /// chat words as its own sentence). The turn runs on this Mac, because
-/// Hollow serves the model through this Mac's loopback forwarder, which the
+/// Burrow serves the model through this Mac's loopback forwarder, which the
 /// runner can't reach, and signs in to its endpoint here (Q7 review: not
 /// "no Google Cloud login", which a Google Cloud runner's own service
 /// account could make false). A `remoteRun` notice of phase `stayed`, as
@@ -1427,7 +1427,7 @@ pub(crate) async fn turn_route_with(
         .await
         .map_err(|e| {
             format!(
-                "Hollow's local forwarder for {} didn't start, so the turn didn't start: {e}",
+                "Burrow's local forwarder for {} didn't start, so the turn didn't start: {e}",
                 entry.name
             )
         })?;

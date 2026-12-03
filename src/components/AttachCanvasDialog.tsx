@@ -1,7 +1,7 @@
 // A saved canvas's "Attach to issue…" (A19). The person finds an issue of
-// the tracker's team in the local mirror, picks it, and confirms on Hollow's
-// card; Hollow then uploads the canvas's HTML and attaches it to the issue
-// (`attach_canvas_to_issue`). The canvas stays in Hollow; the issue gets a
+// the tracker's team in the local mirror, picks it, and confirms on Burrow's
+// card; Burrow then uploads the canvas's HTML and attaches it to the issue
+// (`attach_canvas_to_issue`). The canvas stays in Burrow; the issue gets a
 // copy. Attaching the same version to the same issue again adds nothing.
 import { For, Show, createEffect, createResource, createSignal, on, onCleanup, onMount } from 'solid-js';
 import { holdFocus } from '../focusHold';
@@ -54,10 +54,10 @@ export function AttachCanvasDialog() {
   async function attach() {
     const t = attachCanvasTarget(), i = issue();
     if (!t || !i || sending()) return;
-    // Hollow's confirm card: the outward write, named in full.
+    // Burrow's confirm card: the outward write, named in full.
     const ok = await showConfirm({
       title: `Attach “${t.title || 'Canvas'}” to ${i.key}?`,
-      body: `This uploads a copy of the canvas (v${t.revision}, its HTML) to ${name()} and attaches it to ${i.key}: ${i.title}. Everyone on the team can open it there. The canvas stays in Hollow.`,
+      body: `This uploads a copy of the canvas (v${t.revision}, its HTML) to ${name()} and attaches it to ${i.key}: ${i.title}. Everyone on the team can open it there. The canvas stays in Burrow.`,
       confirmLabel: `Attach to ${i.key}`,
       focusCancel: true,
     });
@@ -94,7 +94,7 @@ export function AttachCanvasDialog() {
                 )}
               </For>
             </ul>
-            <p class="rbk-note">The issue gets a copy of this version’s HTML; the canvas stays in Hollow. Nothing is sent until you confirm.</p>
+            <p class="rbk-note">The issue gets a copy of this version’s HTML; the canvas stays in Burrow. Nothing is sent until you confirm.</p>
           </div>
           <div class="aci-foot">
             <span class="aci-said" role="status" classList={{ 'is-error': !!error() }}>{error() ? <PlainErrorText text={`Couldn’t attach it: ${error()}`} /> : said()}</span>

@@ -1,7 +1,7 @@
 //! Workspace-shape helpers the gardener reads (overnight B2, overnight
 //! 10-11 B1): the real-open-plan-row count ([`open_plan_rows`], the two seed
 //! rows every new plan starts with ([`SEED_ROWS`]) don't count), and the
-//! **never used** test ([`never_used`]: still Hollow's blank template, no
+//! **never used** test ([`never_used`]: still Burrow's blank template, no
 //! conversations, no files, no plan rows of its own; overnight 10-11 B1: the
 //! 09-24 import left ~60 of them), proposed at any age from
 //! [`NEVER_USED_MIN_DAYS`] on with [`never_used_reason`].
@@ -82,7 +82,7 @@ fn read_bounded(path: &Path) -> Option<String> {
     Some(text)
 }
 
-/// A brief still reading as Hollow's template: a `# title` line, then only
+/// A brief still reading as Burrow's template: a `# title` line, then only
 /// the template's sections, each but Outcome (the goal it was made with)
 /// holding exactly its template text.
 pub(crate) fn brief_is_template(text: &str) -> bool {
@@ -211,7 +211,7 @@ pub(crate) fn never_used(vault: &Path, id: &str) -> bool {
 /// Why a never-used workspace is proposed (the gardener says the same).
 pub(crate) fn never_used_reason(idle: u32) -> String {
     format!(
-        "Never used: still Hollow's blank template (no conversations, files or plan rows of its own), {idle} day{} since it was last touched.",
+        "Never used: still Burrow's blank template (no conversations, files or plan rows of its own), {idle} day{} since it was last touched.",
         if idle == 1 { "" } else { "s" }
     )
 }

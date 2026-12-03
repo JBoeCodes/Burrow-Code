@@ -134,7 +134,7 @@
     },
     {
       "id": "gate-record",
-      "about": "Hollow's `npm run gate`: scripts/gate-record.mjs prints this line only after every gate step passed.",
+      "about": "Burrow's `npm run gate`: scripts/gate-record.mjs prints this line only after every gate step passed.",
       "kinds": ["gate"],
       "fail": [],
       "pass": ["\\[gate-record\\] Gate: .* passed on"]

@@ -39,7 +39,7 @@ impl Selection {
             .is_some_and(|m| !routes::WINDOW_MODES.contains(&m))
         {
             return Err(ApiError::bad_request(
-                "Choose a permission mode offered by Hollow.",
+                "Choose a permission mode offered by Burrow.",
             ));
         }
         Ok(())
@@ -50,7 +50,7 @@ impl Selection {
             .as_deref()
             .map(|id| {
                 AgentKind::from_opt(id)
-                    .ok_or_else(|| ApiError::bad_request("That agent isn't supported by Hollow."))
+                    .ok_or_else(|| ApiError::bad_request("That agent isn't supported by Burrow."))
             })
             .transpose()
     }

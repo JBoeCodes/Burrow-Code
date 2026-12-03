@@ -1,6 +1,6 @@
 //! J3a (2026-11-15): a chat turn's recall as a prefetch. Admission
 //! (`chat_queue::admit_checked_turn`) starts the turn's inputs, recall
-//! included, on a `hollow-recall-prefetch` thread before it takes the lease
+//! included, on a `burrow-recall-prefetch` thread before it takes the lease
 //! (whose vault snapshot is about 126 ms at p50, run 15's speed baseline), so
 //! the query embedding runs beside admission instead of after it. The turn
 //! then takes the answer if it is ready within a short cutoff
@@ -73,7 +73,7 @@ pub(crate) struct Pickup {
 }
 
 /// Who a turn was for: the person's own message, or an agent's or
-/// Hollow's (a subagent, a wake, a check-in). Reported apart (N34).
+/// Burrow's (a subagent, a wake, a check-in). Reported apart (N34).
 pub(crate) fn who(person_sent: bool) -> &'static str {
     if person_sent {
         "own"
@@ -88,7 +88,7 @@ impl<T: Send + 'static> Prefetch<T> {
         let (tx, rx) = mpsc::channel();
         let started = Instant::now();
         let spawned = std::thread::Builder::new()
-            .name("hollow-recall-prefetch".into())
+            .name("burrow-recall-prefetch".into())
             .spawn(move || {
                 // A turn that went on without it has dropped the receiver.
                 let _ = tx.send(work());

@@ -38,7 +38,7 @@ async function openAnnotation(page: Page) {
   return region;
 }
 
-const drafts = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('hollow.annotateDrafts') ?? '[]'));
+const drafts = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('burrow.annotateDrafts') ?? '[]'));
 
 test('keyboard cursor remains inside the scroll viewport from centre to capture edges', async ({ page }) => {
   const region = await openAnnotation(page);
@@ -128,10 +128,10 @@ test('restored captures use original image pixels and map inspection to the view
   await page.keyboard.press('Enter');
   await region.getByRole('button', { name: 'Close', exact: true }).click();
   await page.evaluate(() => {
-    const list = JSON.parse(localStorage.getItem('hollow.annotateDrafts')!);
+    const list = JSON.parse(localStorage.getItem('burrow.annotateDrafts')!);
     list[0].imageSize = { width: 400, height: 300 };
     list[0].view = { width: 200, height: 150 };
-    localStorage.setItem('hollow.annotateDrafts', JSON.stringify(list));
+    localStorage.setItem('burrow.annotateDrafts', JSON.stringify(list));
   });
   const pane = preview(page);
   // Close the pane and click the link again, so the persisted draft is read afresh.

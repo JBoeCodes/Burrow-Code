@@ -720,7 +720,7 @@
    "name": "portable product path",
    "layer": "org",
    "parts": [
-    "Clone to ~/Hollow/Context/org."
+    "Clone to ~/Workspace/Context/org."
    ],
    "expect": []
   },
@@ -802,13 +802,13 @@
    ]
   },
   {
-   "name": "hollow-slot",
+   "name": "burrow-slot",
    "layer": "org",
    "parts": [
-    "run it through hollow-slot"
+    "run it through burrow-slot"
    ],
    "expect": [
-    "machine.hollow_slot"
+    "machine.burrow_slot"
    ]
   },
   {

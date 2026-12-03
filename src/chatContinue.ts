@@ -74,7 +74,7 @@ const FAILED_RUN = new Set(['error', 'failed', 'failure']);
  *  A stall is Continue's; a refusal isn't a failure to retry (live it ends
  *  with its own notice). The message is the user turn the reply answered,
  *  if the person wrote it (`hostWritten`: a Main agent wake or check-in is
- *  Hollow's) and it has words (an image-only message's path isn't kept). */
+ *  Burrow's) and it has words (an image-only message's path isn't kept). */
 export function retryIndex<T extends RetryTurn>(turns: readonly T[], state: { busy: boolean; queued: boolean }, hostWritten: (turn: T) => boolean = () => false): number {
   if (state.busy || state.queued) return -1;
   let i = turns.length - 1;
@@ -122,15 +122,15 @@ export type SessionResetReason = 'configChanged' | 'resumeFailed' | 'moved' | 'i
  *  had no figures). */
 export function restedNotice(agentLabel: string, away?: string | null): string {
   const why = away && away.trim() ? `Started fresh: ${away.trim()}.` : 'Started fresh after more than an hour away.';
-  return `${why} Hollow gave a new ${agentLabel} session the recent conversation and its task state instead of re-reading it all.`;
+  return `${why} Burrow gave a new ${agentLabel} session the recent conversation and its task state instead of re-reading it all.`;
 }
 
 /** What the fingerprint parts a config-changed reset names
  *  (`chat_resume::PARTS`, OB03) are called in the notice, in plain words, in
  *  the order the notice lists them; a phrase is said once whichever of its
- *  parts changed. `contract` (Hollow's prompt contract) reads as an update,
+ *  parts changed. `contract` (Burrow's prompt contract) reads as an update,
  *  not a change, so it is said on its own. `mcp` hashes only the names of
- *  Hollow's own attached tool servers (not the person's connectors) and
+ *  Burrow's own attached tool servers (not the person's connectors) and
  *  `caps` one bit per attached server plus contract and read-only bits, so
  *  the two nearly always change together and share one phrase. `mode` is
  *  the mode class (plan or acting); `workspace` is the prompt kind (bare,
@@ -142,11 +142,11 @@ const RESET_PART_NAMES: ReadonlyArray<readonly [readonly string[], string]> = [
   [['mode'], 'the permission mode'],
   [['cwd'], 'the working folder'],
   [['workspace'], 'the kind of conversation'],
-  [['mcp', 'caps'], "Hollow's tools for the agent"],
+  [['mcp', 'caps'], "Burrow's tools for the agent"],
   [['canvases'], 'the Canvases setting'],
   [['skills'], 'the skills'],
 ];
-const GUIDANCE_UPDATED = "Hollow's guidance for the agent was updated";
+const GUIDANCE_UPDATED = "Burrow's guidance for the agent was updated";
 
 /** "a", "a and b", "a, b and c". */
 function joinPlain(items: readonly string[]): string {
@@ -187,15 +187,15 @@ export function sessionResetNotice(
 ): string {
   if (reason === 'rested') return restedNotice(agentLabel, away);
   if (reason === 'moved') {
-    return `This conversation moved to another workspace, so Hollow started a fresh ${agentLabel} session there with the recent conversation.`;
+    return `This conversation moved to another workspace, so Burrow started a fresh ${agentLabel} session there with the recent conversation.`;
   }
   if (reason === 'invalidId') {
-    return `Hollow couldn’t safely pick up the saved ${agentLabel} conversation, so it started a fresh one with the recent conversation.`;
+    return `Burrow couldn’t safely pick up the saved ${agentLabel} conversation, so it started a fresh one with the recent conversation.`;
   }
   if (reason === 'resumeFailed') {
-    return `The previous ${agentLabel} session could not be resumed, so Hollow started a fresh one with the recent conversation.`;
+    return `The previous ${agentLabel} session could not be resumed, so Burrow started a fresh one with the recent conversation.`;
   }
   const clause = configResetClause(reason, changed);
-  if (clause) return `${clause}, so Hollow started a fresh ${agentLabel} session with the recent conversation.`;
-  return `This conversation's agent settings changed, so Hollow started a fresh ${agentLabel} session with the recent conversation.`;
+  if (clause) return `${clause}, so Burrow started a fresh ${agentLabel} session with the recent conversation.`;
+  return `This conversation's agent settings changed, so Burrow started a fresh ${agentLabel} session with the recent conversation.`;
 }

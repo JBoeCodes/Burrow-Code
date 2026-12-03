@@ -245,7 +245,7 @@ fn the_workers_manifest_parses() {
     assert_eq!(m.build_id.as_deref(), Some("nightly-20261115-120000"));
     assert_eq!(
         m.url.as_str(),
-        "https://updates.example.com/builds/0.6.1234/Hollow.app.tar.gz"
+        "https://updates.example.com/builds/0.6.1234/Burrow.app.tar.gz"
     );
     let r = m.release(false);
     assert_eq!((r.version.as_str(), r.downgrade), ("0.6.1234", false));
@@ -271,28 +271,28 @@ fn a_manifest_for_another_channel_host_or_build_is_refused() {
     };
     // The token travels with the download: never to another host.
     assert!(mutate(&url(
-        "https://evil.example/builds/0.6.1234/Hollow.app.tar.gz"
+        "https://evil.example/builds/0.6.1234/Burrow.app.tar.gz"
     ))
     .is_err());
     assert!(mutate(&url(
-        "http://updates.example.com/builds/0.6.1234/Hollow.app.tar.gz"
+        "http://updates.example.com/builds/0.6.1234/Burrow.app.tar.gz"
     ))
     .is_err());
     assert!(mutate(&url(
-        "https://updates.example.com:8443/builds/0.6.1234/Hollow.app.tar.gz"
+        "https://updates.example.com:8443/builds/0.6.1234/Burrow.app.tar.gz"
     ))
     .is_err());
     // Another version's build, a query, another file.
     assert!(mutate(&url(
-        "https://updates.example.com/builds/0.6.1/Hollow.app.tar.gz"
+        "https://updates.example.com/builds/0.6.1/Burrow.app.tar.gz"
     ))
     .is_err());
     assert!(mutate(&url(
-        "https://updates.example.com/builds/0.6.1234/Hollow.app.tar.gz?x=1"
+        "https://updates.example.com/builds/0.6.1234/Burrow.app.tar.gz?x=1"
     ))
     .is_err());
     assert!(mutate(&url(
-        "https://updates.example.com/builds/0.6.1234/Hollow.dmg"
+        "https://updates.example.com/builds/0.6.1234/Burrow.dmg"
     ))
     .is_err());
     assert!(mutate(&|m| m["platforms"]["darwin-aarch64"]["signature"] = " ".into()).is_err());
@@ -345,7 +345,7 @@ fn the_host_defaults_to_the_worker_and_takes_only_an_origin_override() {
     assert!(config::host_from(Some("https://user@updates.example.com".into()), true).is_err());
     let host = config::host_from(None, true).unwrap();
     let with_user =
-        Url::parse("https://user:pw@updates.example.com/builds/0.6.1/Hollow.app.tar.gz").unwrap();
+        Url::parse("https://user:pw@updates.example.com/builds/0.6.1/Burrow.app.tar.gz").unwrap();
     assert!(!config::same_origin(&with_user, &host));
     // The overrides are read in tests and debug builds only; the source
     // gates them on `cfg(any(test, debug_assertions))`.

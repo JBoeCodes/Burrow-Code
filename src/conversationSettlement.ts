@@ -10,7 +10,7 @@ export async function chooseSettlement(key: string) {
   if (!await refreshConversationOrganization()) { lifecycleFailed('Could not read the current policy. Try again.'); return; }
   const policy = conversationOrganization()[key]?.autoSettle;
   const current = policy?.pr ? `PR #${policy.pr.number} merges (${policy.pr.url})` : policy ? 'Seven idle days' : 'Off';
-  await showConfirm({ title: 'Automatic settlement', summary: `Current policy: ${current}. Applies once to this conversation’s current activity.`, body: 'New activity or a manual organization action turns this policy off. Running, queued, pinned, paused and attention-needed chats stay visible. Checks run while Hollow is open.', hideConfirm: true, aside: {
+  await showConfirm({ title: 'Automatic settlement', summary: `Current policy: ${current}. Applies once to this conversation’s current activity.`, body: 'New activity or a manual organization action turns this policy off. Running, queued, pinned, paused and attention-needed chats stay visible. Checks run while Burrow is open.', hideConfirm: true, aside: {
     heading: 'Choose a policy', actionLabel: 'Choose', rows: [
       { id: 'idle', label: 'After seven idle days', detail: 'Only after the last turn finished successfully.' },
       { id: 'merged', label: 'When this branch’s PR merges', detail: 'Verify and bind the open PR for this conversation’s build worktree.' },

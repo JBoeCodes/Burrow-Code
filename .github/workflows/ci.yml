@@ -1,4 +1,4 @@
-# Hollow CI, frontend part: Hollow 5.0 control-file integrity, typecheck,
+# Burrow CI, frontend part: Burrow 5.0 control-file integrity, typecheck,
 # vitest, the script tests, the production build and the bundle budget.
 #
 # Kept small on purpose (2026-10-03, owner): merges are gated on the local
@@ -24,7 +24,7 @@ on:
       - 'docs/agents/**'
       - 'docs/WHATS_NEW.md'
       - 'docs/FRONTEND_MODULES.md'
-      - 'docs/HOLLOW_APP_COMMAND_MAP.tsv'
+      - 'docs/BURROW_APP_COMMAND_MAP.tsv'
       - 'rust-toolchain.toml'
 
 concurrency:

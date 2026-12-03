@@ -1,19 +1,19 @@
-//! Hollow-owned MCP delegation to any installed teammate, excluding the primary.
+//! Burrow-owned MCP delegation to any installed teammate, excluding the primary.
 //! Child agents do not receive this server, so delegation cannot recurse.
 //!
 //! **Usage (Paperclip PR 6).** Every delegation writes one usage-ledger row
 //! from this subprocess. The row goes to the configured vault's session store,
-//! named by `HOLLOW_VAULT_ROOT`, never by `HOLLOW_VAULT` (the run's cwd, which
+//! named by `BURROW_VAULT_ROOT`, never by `BURROW_VAULT` (the run's cwd, which
 //! for a workspace chat or a workflow with its own `cwd` is not the vault). It
-//! is credited to the parent run through `HOLLOW_RUN_SURFACE`,
-//! `HOLLOW_RUN_SCOPE` and `HOLLOW_RUN_ID` ([`delegate_env`]). Without
-//! `HOLLOW_VAULT_ROOT` nothing is recorded. The server ends its in-flight
+//! is credited to the parent run through `BURROW_RUN_SURFACE`,
+//! `BURROW_RUN_SCOPE` and `BURROW_RUN_ID` ([`delegate_env`]). Without
+//! `BURROW_VAULT_ROOT` nothing is recorded. The server ends its in-flight
 //! delegation on SIGTERM (the GUI's stop and finish sweep sends one), so that
 //! row records `cancelled` with whatever it accumulated; a SIGKILL leaves it
 //! `running` for the parent's finish to close as `interrupted`.
 //!
 //! These writes land only in the Sessions DB outside the vault and in the
-//! unwatched `.hollow-health.jsonl`, so they can never raise a `run_guard`
+//! unwatched `.burrow-health.jsonl`, so they can never raise a `run_guard`
 //! flag against the parent run.
 //!
 //! **Usage budgets (Paperclip PR 8b).** Before it resolves the teammate, a
@@ -59,7 +59,7 @@ const TEAMMATE_PERMIT_WAIT: Duration = Duration::from_secs(crate::delegation::PE
 /// for the result (F10, D1). Claude's MCP client has no shorter one.
 pub const CODEX_TOOL_TIMEOUT_SECS: u64 = 240;
 /// This server's name in an mcpServers map.
-pub const SERVER_NAME: &str = "hollow_team";
+pub const SERVER_NAME: &str = "burrow_team";
 
 /// Whether Claude may delegate to teammates. Synced from the frontend
 /// `teamworkEnabled` setting via the `set_teamwork_enabled` command. Defaults
@@ -117,7 +117,7 @@ pub fn set_role(agent: &str, role: String, brief: String) {
 fn role_for(kind: AgentKind) -> Option<RolePreset> {
     let key = role_key(kind)?;
     let from_env =
-        |suffix: &str| request_env(&format!("HOLLOW_{suffix}_{key}")).unwrap_or_default();
+        |suffix: &str| request_env(&format!("BURROW_{suffix}_{key}")).unwrap_or_default();
     let role = from_env("ROLE");
     let brief = from_env("BRIEF");
     if !role.is_empty() || !brief.is_empty() {
@@ -132,17 +132,17 @@ fn role_for(kind: AgentKind) -> Option<RolePreset> {
 /// MCP allowlist token covering both team tools (whole-server form). Appended
 /// to a workflow's `allowed_tools` when that list is restrictive, so a
 /// tool-gated workflow can still reach teammates. Must match the server key
-/// [`server_entry_for`] returns (`hollow_team`).
-pub const TEAM_TOOL_ALLOW: &str = "mcp__hollow_team";
+/// [`server_entry_for`] returns (`burrow_team`).
+pub const TEAM_TOOL_ALLOW: &str = "mcp__burrow_team";
 
 /// The parent run's canonical permission mode. A teammate runs in that mode
 /// too, never a stronger one ([`delegate_grant`]).
-pub const ENV_PARENT_PERM: &str = "HOLLOW_TEAM_PARENT_PERM";
+pub const ENV_PARENT_PERM: &str = "BURROW_TEAM_PARENT_PERM";
 /// The parent run's allowed and denied tools, as JSON string arrays. A
 /// teammate keeps every restriction its parent runs under
 /// ([`delegate_grant`]).
-pub const ENV_PARENT_ALLOWED: &str = "HOLLOW_TEAM_PARENT_ALLOWED";
-pub const ENV_PARENT_DENIED: &str = "HOLLOW_TEAM_PARENT_DENIED";
+pub const ENV_PARENT_ALLOWED: &str = "BURROW_TEAM_PARENT_ALLOWED";
+pub const ENV_PARENT_DENIED: &str = "BURROW_TEAM_PARENT_DENIED";
 
 /// The tool restrictions a run spawns with, carried to its teammates. An
 /// empty `allowed` list means unrestricted, as on [`RunSpec`].
@@ -167,7 +167,7 @@ pub(crate) struct DelegateGrant {
     pub perm: &'static str,
     pub allowed: Vec<String>,
     pub denied: Vec<String>,
-    /// Told to the primary with the result when Hollow ran the teammate
+    /// Told to the primary with the result when Burrow ran the teammate
     /// narrower than the parent, so the limit is visible in the transcript.
     pub note: Option<String>,
 }
@@ -230,7 +230,7 @@ fn mode_rank(perm: &str) -> u8 {
 ///
 /// - **Mode:** the parent's, carried to the teammate's agent by
 ///   `agent::inherited_mode` from the parent's agent (`parent_agent`, the
-///   server's `HOLLOW_PRIMARY_AGENT`; unknown reads the most restrictive
+///   server's `BURROW_PRIMARY_AGENT`; unknown reads the most restrictive
 ///   way), the same mapping a started chat gets (Q-R3 round 2), so it never
 ///   does more than the parent's mode on either axis: a Codex auto parent's
 ///   Grok runs acceptEdits (its auto has the sandbox off), a Claude
@@ -247,7 +247,7 @@ fn mode_rank(perm: &str) -> u8 {
 ///   provider enforces it as a flag (Grok's `--deny` for the computer-control
 ///   pair, `agent::holds_deny`), or it is that `osascript`/`open` deny and the
 ///   teammate's sandbox holds it at this mode ([`sandbox_blocks_desktop`]);
-///   otherwise Hollow runs the teammate at the strongest mode whose sandbox
+///   otherwise Burrow runs the teammate at the strongest mode whose sandbox
 ///   does ([`desktop_safe_mode`]) and says so, or refuses.
 ///
 /// Errors are the tool error the primary sees, so a refusal is visible in
@@ -269,14 +269,14 @@ pub(crate) fn delegate_grant(
         }
         _ => {
             return Err(format!(
-                "Hollow didn't start {label}: this run's permission mode is unknown, so a teammate's limits can't be set."
+                "Burrow didn't start {label}: this run's permission mode is unknown, so a teammate's limits can't be set."
             ))
         }
     };
     // Merged plan slice 2: a mode the teammate can't run (Antigravity's
     // auto) refuses with its reason; never a wider or quietly narrower mode.
     if let Some(reason) = agent::unavailable_mode(kind, perm) {
-        return Err(format!("Hollow didn't start {label}. {reason}"));
+        return Err(format!("Burrow didn't start {label}. {reason}"));
     }
     let mut notes: Vec<String> = Vec::new();
     let carried = agent::inherited_mode(parent_agent, kind, perm);
@@ -303,7 +303,7 @@ pub(crate) fn delegate_grant(
     allowed.retain(|tool| !denied.contains(tool));
     if !parent.allowed.is_empty() && allowed.is_empty() {
         return Err(format!(
-            "Hollow didn't start {label}: none of the tools this run allows is left once its denied tools are removed."
+            "Burrow didn't start {label}: none of the tools this run allows is left once its denied tools are removed."
         ));
     }
 
@@ -317,7 +317,7 @@ pub(crate) fn delegate_grant(
     }
     if !allowed.is_empty() {
         return Err(format!(
-            "Hollow didn't start {label}: this run is limited to {}, and {label} can't be held to a tool list. Ask Claude instead, or remove the restriction.",
+            "Burrow didn't start {label}: this run is limited to {}, and {label} can't be held to a tool list. Ask Claude instead, or remove the restriction.",
             allowed.join(", ")
         ));
     }
@@ -329,7 +329,7 @@ pub(crate) fn delegate_grant(
         }
         if !crate::computer_mcp::BASH_DENY.contains(&tool.as_str()) {
             return Err(format!(
-                "Hollow didn't start {label}: this run denies {tool}, and {label} can't be held to that. Ask Claude instead."
+                "Burrow didn't start {label}: this run denies {tool}, and {label} can't be held to that. Ask Claude instead."
             ));
         }
         if sandbox_blocks_desktop(kind, perm) {
@@ -345,7 +345,7 @@ pub(crate) fn delegate_grant(
             }
             None => {
                 return Err(format!(
-                    "Hollow didn't start {label}: this run blocks osascript and open while computer control is on, and {label} can't be held to that. Ask Claude or Codex instead, or turn computer control off."
+                    "Burrow didn't start {label}: this run blocks osascript and open while computer control is on, and {label} can't be held to that. Ask Claude or Codex instead, or turn computer control off."
                 ))
             }
         }
@@ -363,11 +363,11 @@ pub(crate) fn delegate_grant(
     })
 }
 
-/// What a teammate of `kind` ran without when it can't take Hollow's per-run
+/// What a teammate of `kind` ran without when it can't take Burrow's per-run
 /// MCP config (`agent::capabilities(..).owned_mcp` false: Antigravity, Grok),
 /// told with its result so the primary and the transcript see it (merged
 /// plan slice 2 item 4). `None` for a provider that takes one. Teammates never
-/// get Hollow's servers (`mcp_config: None`); Claude and Codex then run with
+/// get Burrow's servers (`mcp_config: None`); Claude and Codex then run with
 /// no MCP at all, while these two load whatever their own config names.
 fn no_cards_note(kind: AgentKind) -> Option<&'static str> {
     // A teammate runs `agy -p`, which takes no servers whatever the chat can.
@@ -376,10 +376,10 @@ fn no_cards_note(kind: AgentKind) -> Option<&'static str> {
     }
     match kind {
         AgentKind::Grok => Some(
-            "Grok can't take Hollow's per-run tool setup, so it ran without Hollow's confirm or question cards and app tools. MCP servers set up in ~/.grok still load.",
+            "Grok can't take Burrow's per-run tool setup, so it ran without Burrow's confirm or question cards and app tools. MCP servers set up in ~/.grok still load.",
         ),
         AgentKind::Antigravity => Some(
-            "Antigravity can't take Hollow's per-run tool setup, so it ran without Hollow's confirm or question cards and app tools.",
+            "Antigravity can't take Burrow's per-run tool setup, so it ran without Burrow's confirm or question cards and app tools.",
         ),
         AgentKind::Claude | AgentKind::Codex => None,
     }
@@ -397,7 +397,7 @@ fn parent_limits(env: &dyn Fn(&str) -> Option<String>) -> Result<ToolLimits, Str
         match env(key).filter(|raw| !raw.trim().is_empty()) {
             None => Ok(Vec::new()),
             Some(raw) => serde_json::from_str::<Vec<String>>(&raw).map_err(|_| {
-                "Hollow didn't start the teammate: this run's tool limits couldn't be read."
+                "Burrow didn't start the teammate: this run's tool limits couldn't be read."
                     .to_string()
             }),
         }
@@ -409,12 +409,12 @@ fn parent_limits(env: &dyn Fn(&str) -> Option<String>) -> Result<ToolLimits, Str
 }
 
 /// The environment the `team-mcp` server is spawned with. Pure apart from the
-/// role presets it copies. `HOLLOW_VAULT` stays the run's cwd (delegations
-/// default to it); `HOLLOW_VAULT_ROOT` is the configured vault, where the
-/// server records its delegations' usage; `HOLLOW_RUN_*` name the parent run
+/// role presets it copies. `BURROW_VAULT` stays the run's cwd (delegations
+/// default to it); `BURROW_VAULT_ROOT` is the configured vault, where the
+/// server records its delegations' usage; `BURROW_RUN_*` name the parent run
 /// (the surface, the bare chat session key or workflow slug, and the history
 /// run id). None of these names contain KEY, SECRET or TOKEN, so Codex's MCP
-/// environment filter passes them through. `HOLLOW_TEAM_PARENT_*` carry the
+/// environment filter passes them through. `BURROW_TEAM_PARENT_*` carry the
 /// parent's mode and tool limits ([`delegate_grant`]).
 fn delegate_env(
     cwd: &Path,
@@ -435,12 +435,12 @@ fn delegate_env(
         ENV_PARENT_DENIED.into(),
         json!(serde_json::to_string(&parent.tool_limits.denied).unwrap_or_default()),
     );
-    env.insert("HOLLOW_VAULT".into(), json!(cwd.to_string_lossy()));
+    env.insert("BURROW_VAULT".into(), json!(cwd.to_string_lossy()));
     env.insert(
         usage_ledger::ENV_VAULT_ROOT.into(),
         json!(vault_root.to_string_lossy()),
     );
-    env.insert("HOLLOW_PRIMARY_AGENT".into(), json!(primary.as_str()));
+    env.insert("BURROW_PRIMARY_AGENT".into(), json!(primary.as_str()));
     env.insert(
         usage_ledger::ENV_RUN_SURFACE.into(),
         json!(parent.surface.as_str()),
@@ -460,22 +460,22 @@ fn delegate_env(
     if let Ok(roles) = ROLES.lock() {
         for (key, preset) in roles.iter() {
             if !preset.role.trim().is_empty() {
-                env.insert(format!("HOLLOW_ROLE_{key}"), json!(preset.role.trim()));
+                env.insert(format!("BURROW_ROLE_{key}"), json!(preset.role.trim()));
             }
             if !preset.brief.trim().is_empty() {
-                env.insert(format!("HOLLOW_BRIEF_{key}"), json!(preset.brief.trim()));
+                env.insert(format!("BURROW_BRIEF_{key}"), json!(preset.brief.trim()));
             }
         }
     }
     env
 }
 
-/// The `hollow_team` entry for an `--mcp-config` mcpServers map, or `None`
+/// The `burrow_team` entry for an `--mcp-config` mcpServers map, or `None`
 /// when teamwork is off or no teammate CLI is installed. The server is this
 /// same binary re-invoked as `team-mcp`, with the run's cwd passed through
-/// `HOLLOW_VAULT` so delegations default to it, and the vault root passed
+/// `BURROW_VAULT` so delegations default to it, and the vault root passed
 /// separately (see [`delegate_env`]). Chat and workflow spawns merge this
-/// with the other Hollow servers' entries in `mcp_attach::server_map_for`
+/// with the other Burrow servers' entries in `mcp_attach::server_map_for`
 /// (Paperclip PR 12 removed the team-only `mcp_config_json_for` workflows
 /// used before).
 pub fn server_entry_for(
@@ -652,7 +652,7 @@ async fn handle(req: &Value) -> Option<Value> {
                 json!({
                     "protocolVersion": pv,
                     "capabilities": { "tools": {} },
-                    "serverInfo": { "name": "hollow-team", "version": env!("CARGO_PKG_VERSION") },
+                    "serverInfo": { "name": "burrow-team", "version": env!("CARGO_PKG_VERSION") },
                 }),
             ))
         }
@@ -705,7 +705,7 @@ pub(crate) async fn handle_in(req: &Value, ctx: Context) -> Option<Value> {
 /// machine. The descriptions are load-bearing: they're how Claude decides
 /// when to delegate, so they spell out each teammate's sweet spot.
 fn primary_agent() -> Option<AgentKind> {
-    request_env("HOLLOW_PRIMARY_AGENT").and_then(|s| AgentKind::from_opt(&s))
+    request_env("BURROW_PRIMARY_AGENT").and_then(|s| AgentKind::from_opt(&s))
 }
 
 fn tool_specs() -> Vec<Value> {
@@ -752,7 +752,7 @@ fn tool_specs() -> Vec<Value> {
 /// when to use the durable child task instead, and the teammates.
 fn ask_agent_description(roles: &str) -> String {
     format!(
-        "A {} with another installed agent: one self-contained question or small task, answered in this tool call (you wait; Hollow ends it after {}s, sooner if packet.budget.seconds says so; cut off, it returns what it wrote so far, marked Incomplete). Nothing durable: no conversation in History, and the teammate gets none of Hollow's tools, profile or conversation, only its packet, your task and the working folder. For longer work, work that needs Hollow's tools, or work to keep, start a {} with hollow_app start_session instead, when you have it. Available teammates: {roles}. Include relevant context and an absolute output path when needed. Returns its text and created file paths. Teammates do not delegate further.",
+        "A {} with another installed agent: one self-contained question or small task, answered in this tool call (you wait; Burrow ends it after {}s, sooner if packet.budget.seconds says so; cut off, it returns what it wrote so far, marked Incomplete). Nothing durable: no conversation in History, and the teammate gets none of Burrow's tools, profile or conversation, only its packet, your task and the working folder. For longer work, work that needs Burrow's tools, or work to keep, start a {} with burrow_app start_session instead, when you have it. Available teammates: {roles}. Include relevant context and an absolute output path when needed. Returns its text and created file paths. Teammates do not delegate further.",
         crate::delegation::CONSULTATION_NAME,
         TEAMMATE_TIMEOUT.as_secs(),
         crate::delegation::CHILD_TASK_NAME,
@@ -868,7 +868,7 @@ async fn call_tool_with(
     let grant = match parent_limits(env).and_then(|limits| {
         // The parent's agent, as the server was spawned for it
         // (`delegate_env`), read through `env` like the other limits.
-        let parent_agent = env("HOLLOW_PRIMARY_AGENT").and_then(|s| AgentKind::from_opt(&s));
+        let parent_agent = env("BURROW_PRIMARY_AGENT").and_then(|s| AgentKind::from_opt(&s));
         delegate_grant(kind, parent_agent, env(ENV_PARENT_PERM).as_deref(), &limits)
     }) {
         Ok(grant) => grant,
@@ -940,7 +940,7 @@ async fn call_tool_with(
     // Paperclip PR 19: never run a teammate in a system or shared root (`/`,
     // `/tmp`, bare `~`, …); the configured vault itself always passes. Before
     // the run permit, so a refused delegation never holds a slot.
-    let vault_root = env("HOLLOW_VAULT_ROOT")
+    let vault_root = env("BURROW_VAULT_ROOT")
         .filter(|root| !root.is_empty())
         .map(PathBuf::from);
     if let Some(reason) = agent::unsafe_working_dir(&cwd, vault_root.as_deref()) {
@@ -1038,10 +1038,10 @@ the result to the absolute path above if needed.]",
         // Teammates never get the team server themselves — no recursion.
         mcp_config: None,
         append_system_prompt: None,
-        // This runs inside `hollow team-mcp`, so it must never create a
+        // This runs inside `burrow team-mcp`, so it must never create a
         // process group: the delegate shares this server's group (the CLI's
         // under Claude, the server's own under Codex) and inherits
-        // HOLLOW_RUN_TAG, which is how the GUI's stop walk reaches it.
+        // BURROW_RUN_TAG, which is how the GUI's stop walk reaches it.
         process_scope: if REQUEST.try_with(|_| ()).is_ok() {
             agent::ProcessScope::GuiOwned
         } else {
@@ -1089,7 +1089,7 @@ the result to the absolute path above if needed.]",
         return tool_error(id, "This attempt ended while waiting; nothing ran.");
     }
     // The row goes to the vault root the GUI passed, credited to the parent
-    // run; never to `HOLLOW_VAULT` (the cwd).
+    // run; never to `BURROW_VAULT` (the cwd).
     let meter = Meter::delegate_from_env(env).with_budget(budget);
     // The run's manifest view lists the consultation (F10, D1), and its
     // record says how it ended (OF04); a call dropped mid-run (SIGTERM)
@@ -1111,7 +1111,7 @@ the result to the absolute path above if needed.]",
     // budget) join the preflight's warnings in front of the result.
     let mut budget_warnings = budget_warnings;
     budget_warnings.extend(collected.budget_warnings);
-    // The grant's note, then what a provider without Hollow's per-run MCP
+    // The grant's note, then what a provider without Burrow's per-run MCP
     // config ran without (merged plan slice 2 item 4).
     let notes: Vec<String> = grant
         .note
@@ -1322,9 +1322,9 @@ fn with_budget_warnings(warnings: &[budgets::BudgetNotice], body: String) -> Str
 }
 
 /// Default working directory for a delegation: the vault (passed in by the
-/// spawner via `HOLLOW_VAULT`), falling back to the process cwd.
+/// spawner via `BURROW_VAULT`), falling back to the process cwd.
 fn default_cwd() -> PathBuf {
-    request_env("HOLLOW_VAULT")
+    request_env("BURROW_VAULT")
         .filter(|s| !s.is_empty())
         .map(PathBuf::from)
         .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")))
@@ -1510,7 +1510,7 @@ mod tests {
         let resp = block_on(handle(&req)).unwrap();
         assert_eq!(resp["id"], json!(1));
         assert_eq!(resp["result"]["protocolVersion"], json!("2025-06-18"));
-        assert_eq!(resp["result"]["serverInfo"]["name"], json!("hollow-team"));
+        assert_eq!(resp["result"]["serverInfo"]["name"], json!("burrow-team"));
         assert!(resp["result"]["capabilities"]["tools"].is_object());
     }
 
@@ -1547,13 +1547,13 @@ mod tests {
     fn ask_agent_names_its_contract_and_the_other_one() {
         let about = ask_agent_description("codex: Engineer");
         assert!(about.starts_with("A bounded consultation with another installed agent"));
-        assert!(about.contains("Hollow ends it after 180s"), "{about}");
+        assert!(about.contains("Burrow ends it after 180s"), "{about}");
         assert!(
             about.contains("what it wrote so far, marked Incomplete"),
             "{about}"
         );
-        assert!(about.contains("durable child task with hollow_app start_session"));
-        assert!(about.contains("none of Hollow's tools, profile or conversation"));
+        assert!(about.contains("durable child task with burrow_app start_session"));
+        assert!(about.contains("none of Burrow's tools, profile or conversation"));
         assert!(about.contains("Available teammates: codex: Engineer."));
         let schema = crate::delegation::packet_schema();
         for field in ["constraints", "sources", "expected", "budget"] {
@@ -1617,12 +1617,12 @@ mod tests {
             !env.contains_key(crate::scratch::SCRATCH_ENV),
             "no scratch, no key"
         );
-        assert_eq!(env["HOLLOW_VAULT"], json!("/tmp/x"));
-        assert_eq!(env["HOLLOW_VAULT_ROOT"], json!("/v"));
-        assert_eq!(env["HOLLOW_RUN_SURFACE"], json!("chat"));
-        assert_eq!(env["HOLLOW_RUN_SCOPE"], json!("s-1"));
-        assert_eq!(env["HOLLOW_RUN_ID"], json!("R9"));
-        assert_eq!(env["HOLLOW_PRIMARY_AGENT"], json!("codex"));
+        assert_eq!(env["BURROW_VAULT"], json!("/tmp/x"));
+        assert_eq!(env["BURROW_VAULT_ROOT"], json!("/v"));
+        assert_eq!(env["BURROW_RUN_SURFACE"], json!("chat"));
+        assert_eq!(env["BURROW_RUN_SCOPE"], json!("s-1"));
+        assert_eq!(env["BURROW_RUN_ID"], json!("R9"));
+        assert_eq!(env["BURROW_PRIMARY_AGENT"], json!("codex"));
         for key in env.keys() {
             for word in ["KEY", "SECRET", "TOKEN"] {
                 assert!(!key.contains(word), "Codex would strip {key}");
@@ -1661,7 +1661,7 @@ mod tests {
         write_in_cwd: bool,
         /// Write a file outside its working folder.
         write_outside: bool,
-        /// Drive the desktop with `osascript`/`open`, around Hollow's verbs.
+        /// Drive the desktop with `osascript`/`open`, around Burrow's verbs.
         desktop: bool,
         /// Use a tool the parent's allowed list leaves out.
         unlisted_tool: bool,
@@ -1825,7 +1825,7 @@ mod tests {
     /// back out of the private config file the parent's argv names (merged
     /// plan slice 6), which is removed once read. Claude names it with
     /// `--mcp-config`; Codex hands it to each server it starts through
-    /// `hollow mcp-launch <file> …` (`agent::CodexLaunch`).
+    /// `burrow mcp-launch <file> …` (`agent::CodexLaunch`).
     fn team_env_from_argv(kind: AgentKind, args: &[String]) -> serde_json::Map<String, Value> {
         let file = match kind {
             AgentKind::Claude => after(args, "--mcp-config").expect("an MCP config"),
@@ -1838,11 +1838,11 @@ mod tests {
                 let start = arg.find(&marker).unwrap() + marker.len();
                 &arg[start..start + arg[start..].find('"').unwrap()]
             }
-            other => panic!("{other:?} takes no Hollow MCP config"),
+            other => panic!("{other:?} takes no Burrow MCP config"),
         };
         let config = crate::run_auth::config_from_arg(file).expect("a readable MCP config");
         let _ = std::fs::remove_file(file);
-        config["mcpServers"]["hollow_team"]["env"]
+        config["mcpServers"]["burrow_team"]["env"]
             .as_object()
             .unwrap()
             .clone()
@@ -1971,7 +1971,7 @@ mod tests {
                         &parent_info,
                         perm,
                     );
-                    let mcp = json!({ "mcpServers": { "hollow_team": { "command": "/x/hollow", "args": ["team-mcp"], "env": team } } }).to_string();
+                    let mcp = json!({ "mcpServers": { "burrow_team": { "command": "/x/burrow", "args": ["team-mcp"], "env": team } } }).to_string();
                     let parent_spec =
                         run_spec(perm, resume, &limits.allowed, &limits.denied, Some(mcp));
                     agent::validate_run_spec(parent, &parent_spec)
@@ -2384,16 +2384,16 @@ mod tests {
                 is_error && seen.is_empty(),
                 "{agent_name} {perm:?} {denied}: {text}"
             );
-            assert!(text.starts_with("Hollow didn't start"), "{text}");
+            assert!(text.starts_with("Burrow didn't start"), "{text}");
         }
     }
 
     /// Merged plan slice 2 item 4: a Grok or Antigravity teammate's result
-    /// says it ran without Hollow's cards and app tools (Grok's also that its
+    /// says it ran without Burrow's cards and app tools (Grok's also that its
     /// own `~/.grok` MCP servers still load), after any grant note; a Claude
     /// or Codex teammate's result carries no such note.
     #[test]
-    fn a_teammate_without_owned_mcp_says_hollow_cards_are_absent() {
+    fn a_teammate_without_owned_mcp_says_burrow_cards_are_absent() {
         let dir = budget_vault();
         let v = dir.path();
         let call = |agent_name: &str, perm: &str| {
@@ -2422,7 +2422,7 @@ mod tests {
         let (is_error, text) = call("grok", "bypassPermissions");
         assert!(!is_error, "{text}");
         assert!(
-            text.starts_with("[Grok can't take Hollow's per-run tool setup"),
+            text.starts_with("[Grok can't take Burrow's per-run tool setup"),
             "{text}"
         );
         assert!(
@@ -2437,7 +2437,7 @@ mod tests {
             "the grant note leads: {text}"
         );
         assert!(
-            text.contains("Antigravity can't take Hollow's per-run tool setup"),
+            text.contains("Antigravity can't take Burrow's per-run tool setup"),
             "{text}"
         );
         assert!(!text.contains("~/.grok"), "{text}");
@@ -2465,10 +2465,10 @@ mod tests {
     }
 
     /// Wave-1 review: a Grok or Antigravity teammate that times out still
-    /// says it ran without Hollow's cards, as its success and failure results
+    /// says it ran without Burrow's cards, as its success and failure results
     /// do; a Claude teammate's timeout carries no such note.
     #[test]
-    fn a_timed_out_teammate_without_owned_mcp_says_hollow_cards_are_absent() {
+    fn a_timed_out_teammate_without_owned_mcp_says_burrow_cards_are_absent() {
         let dir = budget_vault();
         let v = dir.path();
         let call = |agent_name: &str, perm: &str| {
@@ -2501,7 +2501,7 @@ mod tests {
         assert!(is_error, "{text}");
         assert!(text.starts_with("Grok timed out after"), "{text}");
         assert!(
-            text.contains("Grok can't take Hollow's per-run tool setup")
+            text.contains("Grok can't take Burrow's per-run tool setup")
                 && text.contains("confirm or question cards"),
             "{text}"
         );
@@ -2509,7 +2509,7 @@ mod tests {
         let (is_error, text) = call("antigravity", "acceptEdits");
         assert!(is_error, "{text}");
         assert!(
-            text.contains("Antigravity can't take Hollow's per-run tool setup"),
+            text.contains("Antigravity can't take Burrow's per-run tool setup"),
             "{text}"
         );
 
@@ -2527,7 +2527,7 @@ mod tests {
             surface: usage_ledger::Surface::Workflow,
             scope: "brief".into(),
             run_id: "R9".into(),
-            scratch: Some(PathBuf::from("/private/tmp/hollow-run/R9")),
+            scratch: Some(PathBuf::from("/private/tmp/burrow-run/R9")),
             tool_limits: Default::default(),
         };
         let env = delegate_env(
@@ -2539,14 +2539,14 @@ mod tests {
         );
         assert_eq!(
             env[crate::scratch::SCRATCH_ENV],
-            json!("/private/tmp/hollow-run/R9")
+            json!("/private/tmp/burrow-run/R9")
         );
         assert_eq!(
-            env["HOLLOW_RUN_ID"],
+            env["BURROW_RUN_ID"],
             json!("R9"),
             "the marker's run id is checked against it"
         );
-        assert_eq!(env["HOLLOW_VAULT"], json!("/tmp/x"));
+        assert_eq!(env["BURROW_VAULT"], json!("/tmp/x"));
         for key in env.keys() {
             for word in ["KEY", "SECRET", "TOKEN"] {
                 assert!(!key.contains(word), "Codex would strip {key}");
@@ -2575,7 +2575,7 @@ mod tests {
 
     /// Paperclip PR 15a, through `call_tool_with` with the injected
     /// environment (never the process's): a parent scratch folder that
-    /// validates (its marker names HOLLOW_RUN_ID) reaches the teammate's spec
+    /// validates (its marker names BURROW_RUN_ID) reaches the teammate's spec
     /// as `ScratchSpec::Dir` with the guidance appended to its prompt; a
     /// run-id mismatch, or no folder, leaves `scratch: None` and no guidance.
     /// The delegate never creates or removes the folder.
@@ -2590,7 +2590,7 @@ mod tests {
             .unwrap();
         let base = std::fs::canonicalize(tmp.path())
             .unwrap()
-            .join("hollow-run");
+            .join("burrow-run");
         let folder = crate::scratch::create_in(
             &base,
             "parent-folder",
@@ -2601,7 +2601,7 @@ mod tests {
         let folder_text = folder.path().to_string_lossy().into_owned();
         let delegate = |run_id: &str, scratch: Option<&str>| {
             let mut env_map = parent_env(v, "workflow");
-            env_map.insert("HOLLOW_RUN_ID".into(), run_id.into());
+            env_map.insert("BURROW_RUN_ID".into(), run_id.into());
             // The real team-mcp situation: TMPDIR already is the folder.
             env_map.insert("TMPDIR".into(), format!("{folder_text}/"));
             if let Some(scratch) = scratch {
@@ -2793,12 +2793,12 @@ mod tests {
     fn parent_env(v: &Path, surface: &str) -> HashMap<String, String> {
         HashMap::from([
             (
-                "HOLLOW_VAULT_ROOT".to_string(),
+                "BURROW_VAULT_ROOT".to_string(),
                 v.to_string_lossy().into_owned(),
             ),
-            ("HOLLOW_RUN_SURFACE".to_string(), surface.to_string()),
-            ("HOLLOW_RUN_SCOPE".to_string(), "brief".to_string()),
-            ("HOLLOW_RUN_ID".to_string(), "R-parent".to_string()),
+            ("BURROW_RUN_SURFACE".to_string(), surface.to_string()),
+            ("BURROW_RUN_SCOPE".to_string(), "brief".to_string()),
+            ("BURROW_RUN_ID".to_string(), "R-parent".to_string()),
             (ENV_PARENT_PERM.to_string(), "acceptEdits".to_string()),
         ])
     }
@@ -3269,7 +3269,7 @@ mod tests {
         let key = "s-20261007-d1parent";
         seed_parent_task_state(v, key);
         let mut env_map = parent_env(v, "chat");
-        env_map.insert("HOLLOW_RUN_SCOPE".into(), key.into());
+        env_map.insert("BURROW_RUN_SCOPE".into(), key.into());
         env_map.insert(ENV_PARENT_DENIED.into(), "[]".into());
         let env = |key: &str| env_map.get(key).cloned();
         CAPTURED_PROMPTS.lock().unwrap().clear();
@@ -3305,7 +3305,7 @@ mod tests {
             "{prompt}"
         );
         assert!(
-            prompt.starts_with("<hollow-task-packet>"),
+            prompt.starts_with("<burrow-task-packet>"),
             "the packet comes first: {prompt}"
         );
         assert!(prompt.contains("outputs/launch-note.md"), "{prompt}");
@@ -3337,7 +3337,7 @@ mod tests {
         let v = dir.path();
         let mut env_map = parent_env(v, "workflow");
         env_map.insert(ENV_PARENT_DENIED.into(), "[]".into());
-        env_map.insert("HOLLOW_RUN_ID".into(), "R-d1-consult".into());
+        env_map.insert("BURROW_RUN_ID".into(), "R-d1-consult".into());
         let env = |key: &str| env_map.get(key).cloned();
         let call = |packet: Value, teammate: Teammate| {
             block_on(async {
@@ -3473,7 +3473,7 @@ mod tests {
         let mut env_map = parent_env(v, "chat");
         env_map.insert(ENV_PARENT_PERM.into(), "auto".into());
         env_map.insert(ENV_PARENT_DENIED.into(), "[]".into());
-        env_map.insert("HOLLOW_RUN_ID".into(), run_id.into());
+        env_map.insert("BURROW_RUN_ID".into(), run_id.into());
         let env = |key: &str| env_map.get(key).cloned();
         let args = json!({
             "agent": "claude",

@@ -12,7 +12,7 @@ import {
 } from './workflowSchedule';
 
 describe('parseScheduleModel / renderScheduleModel', () => {
-  it('round-trips every cron shape Hollow writes', () => {
+  it('round-trips every cron shape Burrow writes', () => {
     // Exact strings written by the app (templates, presets, routine seeds).
     for (const s of [
       'manual',

@@ -1,5 +1,5 @@
 /**
- * Settings, Keyboard shortcuts: one switch that turns every Hollow shortcut
+ * Settings, Keyboard shortcuts: one switch that turns every Burrow shortcut
  * off, and a row per command (shortcuts.ts COMMANDS) to record a new key,
  * clear it or put back its default. Saved by the backend (shortcuts.rs),
  * which also sets the menu bar and the system-wide quick capture / ingest
@@ -120,7 +120,7 @@ export function ShortcutsPanel() {
     const n = Object.keys(shortcutSettings().keys).length + Object.keys(shortcutSettings().leader ?? {}).length;
     const ok = await showConfirm({
       title: 'Reset every shortcut to its default?',
-      body: `Your ${n === 1 ? 'one custom key goes' : `${n} custom keys go`} back to Hollow's defaults. To get ${n === 1 ? 'it' : 'them'} back you record ${n === 1 ? 'it' : 'each one'} again.`,
+      body: `Your ${n === 1 ? 'one custom key goes' : `${n} custom keys go`} back to Burrow's defaults. To get ${n === 1 ? 'it' : 'them'} back you record ${n === 1 ? 'it' : 'each one'} again.`,
       confirmLabel: 'Reset all', danger: true, focusCancel: true,
     });
     if (ok) await save({ ...shortcutSettings(), keys: {}, leader: {} });
@@ -144,7 +144,7 @@ export function ShortcutsPanel() {
         <div class="settings-row-label">
           <div class="settings-row-k">Use keyboard shortcuts</div>
           <div class="settings-row-v">
-            Off: no Hollow shortcut works. Arrows, Enter and the chat’s send keys still do.
+            Off: no Burrow shortcut works. Arrows, Enter and the chat’s send keys still do.
           </div>
         </div>
         <Switch checked={shortcutsEnabled()} label="Use keyboard shortcuts" disabled={saving()}

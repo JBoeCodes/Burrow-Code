@@ -1,4 +1,4 @@
-//! The chat event stream grammar (AG1): Hollow's own rules for what one
+//! The chat event stream grammar (AG1): Burrow's own rules for what one
 //! turn's `chat-event` stream may look like, as a pure checker.
 //!
 //! The rules are written as MUST statements in
@@ -9,7 +9,7 @@
 //! holds a stream per adapter (Claude, Codex, Antigravity, Grok) plus planted
 //! bad ones, each with its expected verdict in `manifest.json`.
 //!
-//! Hollow has no message end event, so an "open" text segment runs from a
+//! Burrow has no message end event, so an "open" text segment runs from a
 //! `turnBoundary` (or the turn's start) to the next one; an "open" tool is a
 //! `toolUse` with an id and no `toolResult` yet. The ordering rules are the
 //! author's reading of `chat.rs` and the adapters, not a recording of a live

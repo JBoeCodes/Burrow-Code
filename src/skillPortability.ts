@@ -21,7 +21,7 @@ export function effectLabel(effect: PortabilityEffect): string {
 /** One rule's evidence, as a short tag. */
 export function statusTag(status: PortabilityVersionStatus, verifiedOn: string | null): string {
   switch (status) {
-    case 'hollow': return 'Hollow’s own rule';
+    case 'burrow': return 'Burrow’s own rule';
     case 'verified': return `Checked on ${verifiedOn ?? 'this version'}`;
     case 'notVerifiedOnThisVersion': return `Checked on ${verifiedOn ?? 'another version'}: not verified on this version`;
     case 'installedUnknown': return `Checked on ${verifiedOn ?? 'a version'}: could not be confirmed on this machine`;
@@ -39,13 +39,13 @@ export function versionLine(row: Pick<PortabilityAgentRow, 'installed' | 'rules'
 }
 
 /** The findings of one channel, in the backend's order. */
-export function findingsOf(row: Pick<PortabilityAgentRow, 'findings'>, channel: 'hollow' | 'native'): PortabilityFinding[] {
+export function findingsOf(row: Pick<PortabilityAgentRow, 'findings'>, channel: 'burrow' | 'native'): PortabilityFinding[] {
   return row.findings.filter(f => f.channel === channel);
 }
 
-/** The rules of a profile, Hollow's delivery first, each channel in the backend's order. */
+/** The rules of a profile, Burrow's delivery first, each channel in the backend's order. */
 export function rulesInOrder(row: Pick<PortabilityAgentRow, 'rules'>): PortabilityRule[] {
-  return [...row.rules.filter(r => r.channel === 'hollow'), ...row.rules.filter(r => r.channel === 'native')];
+  return [...row.rules.filter(r => r.channel === 'burrow'), ...row.rules.filter(r => r.channel === 'native')];
 }
 
 /** The table's one-line summary of an assessed skill: how many agents load it whole. */

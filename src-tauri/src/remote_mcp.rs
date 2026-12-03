@@ -1,5 +1,5 @@
-//! `hollow remote-mcp --id <id> --url <url> [--auth-dir <dir>]`: a remote MCP
-//! server on Hollow's own sign-in, as a stdio server any agent can start
+//! `burrow remote-mcp --id <id> --url <url> [--auth-dir <dir>]`: a remote MCP
+//! server on Burrow's own sign-in, as a stdio server any agent can start
 //! (five asks B2, 2026-10-10; sign-in in `remote_auth.rs`).
 //!
 //! Each JSON-RPC line from the agent is POSTed to the server (MCP Streamable
@@ -16,7 +16,7 @@
 //! **Mail asks first (10-11 B4).** For an approved mail connector
 //! (`remote_auth::approved_mail`, decided by the URL, so no library edit can
 //! turn it off) every `tools/call` that isn't a read ([`is_read_tool`]) waits
-//! for the person on Hollow's approval card (`approvals::confirm_tool`: the
+//! for the person on Burrow's approval card (`approvals::confirm_tool`: the
 //! chat's card, or the native dialog when the app channel is down; a deny or
 //! a timeout is no). A refused call never reaches the server; the agent gets
 //! an error result saying nothing was sent.
@@ -29,7 +29,7 @@ use tokio::io::{AsyncBufRead, AsyncBufReadExt, AsyncWrite, AsyncWriteExt};
 pub struct Cfg {
     pub id: String,
     pub url: String,
-    /// Ask on Hollow's card before any tool call that isn't a read (an
+    /// Ask on Burrow's card before any tool call that isn't a read (an
     /// approved mail connector; set from the URL by [`serve`]).
     pub confirm_writes: bool,
     pub app: PathBuf,
@@ -69,7 +69,7 @@ fn arg(args: &[String], name: &str) -> Option<String> {
 pub fn serve() {
     let args: Vec<String> = std::env::args().collect();
     let (Some(id), Some(url)) = (arg(&args, "--id"), arg(&args, "--url")) else {
-        eprintln!("usage: hollow remote-mcp --id <id> --url <url> [--auth-dir <dir>]");
+        eprintln!("usage: burrow remote-mcp --id <id> --url <url> [--auth-dir <dir>]");
         std::process::exit(2);
     };
     let app = match arg(&args, "--auth-dir").map(PathBuf::from) {
@@ -89,14 +89,14 @@ pub fn serve() {
         .build()
         .expect("http client");
     let auth_http = crate::remote_auth::http().expect("http client");
-    // A mail bridge trusts the approval socket only when the Hollow app that
+    // A mail bridge trusts the approval socket only when the Burrow app that
     // started this run answers on it; anything else (an agent's own listener
     // that would say yes) is dropped, and the native dialog asks instead.
     // Before the runtime starts, while this process has one thread.
     if crate::remote_auth::approved_mail(&url) {
         if let Ok(sock) = std::env::var(crate::approvals::ENV_SOCK) {
             if !crate::approvals::broker_is_ancestor(&sock) {
-                eprintln!("[remote-mcp {id}] the approval socket isn't Hollow's own; mail writes ask on the native dialog");
+                eprintln!("[remote-mcp {id}] the approval socket isn't Burrow's own; mail writes ask on the native dialog");
                 std::env::remove_var(crate::approvals::ENV_SOCK);
             }
         }
@@ -244,7 +244,7 @@ pub fn is_read_tool(name: &str) -> bool {
 
 /// For a mail connector, the card before a write: `None` lets the call go
 /// on; `Some` is the error answer for a call the person didn't allow (or a
-/// call Hollow couldn't ask about), which never reaches the server.
+/// call Burrow couldn't ask about), which never reaches the server.
 pub async fn gate(cfg: &Cfg, msg: &Value) -> Option<Value> {
     gate_with(cfg, msg, |title, action| async move {
         let tool = msg.pointer("/params/name").and_then(Value::as_str);
@@ -292,7 +292,7 @@ where
     Some(
         json!({"jsonrpc": "2.0", "id": msg.get("id").cloned().unwrap_or(Value::Null), "result": {
             "isError": true,
-            "content": [{"type": "text", "text": format!("The person didn't allow `{name}` in Hollow ({why}). Nothing was sent to the mail server. Don't retry on your own: tell the user, and ask before trying again.")}],
+            "content": [{"type": "text", "text": format!("The person didn't allow `{name}` in Burrow ({why}). Nothing was sent to the mail server. Don't retry on your own: tell the user, and ask before trying again.")}],
         }}),
     )
 }
@@ -395,7 +395,7 @@ async fn forward_checked<W: AsyncWrite + Unpin>(
                 rejected = Some(token);
                 continue;
             }
-            return fail(ctx, id.as_ref(), "The server refused Hollow's sign-in: sign in again in Hollow → Settings → Connectors.".into()).await;
+            return fail(ctx, id.as_ref(), "The server refused Burrow's sign-in: sign in again in Burrow → Settings → Connectors.".into()).await;
         }
         if status.as_u16() == 404 && session.is_some() {
             // The server ended the session: start a new one with the
@@ -1152,7 +1152,7 @@ mod tests {
     #[test]
     fn arguments_are_read_by_name() {
         let args: Vec<String> = [
-            "hollow",
+            "burrow",
             "remote-mcp",
             "--id",
             "zoom",

@@ -3,7 +3,7 @@
  * `project_scripts.rs` share, and the chord guard a script's chord passes.
  * A script's chord is always ⌘⇧ and one letter or digit (no ⌥, so it never types
  * a character or collides with a window manager), is never a macOS chord
- * (`macReserved.ts`), never one a Hollow command holds (`activeChord`), and never
+ * (`macReserved.ts`), never one a Burrow command holds (`activeChord`), and never
  * another script's. The rules are code here and test in `projectScripts.test.ts`.
  */
 import { COMMANDS, activeChord, chordFromEvent, displayChord, type ChordEvent } from './shortcuts';
@@ -32,14 +32,14 @@ export function scriptChordProblem(chord: string, others: readonly Pick<ProjectS
   const reserved = reservedReason(chord);
   if (reserved) return `${shown} is ${reserved} on a Mac.`;
   const command = COMMANDS.find(c => activeChord(c.id) === chord);
-  if (command) return `${shown} is Hollow's ${command.label}.`;
+  if (command) return `${shown} is Burrow's ${command.label}.`;
   const script = others.find(s => s.chord === chord);
   if (script) return `${shown} runs ${script.name}.`;
   return null;
 }
 
 /** The script a keystroke runs, or null: a ⌘⇧ chord some script holds and the guard still allows
- *  (a Hollow command may have taken the chord since it was saved). */
+ *  (a Burrow command may have taken the chord since it was saved). */
 export function scriptForChord(e: ChordEvent, scripts: readonly ProjectScript[]): ProjectScript | null {
   if (!e.shiftKey || e.altKey) return null;
   const chord = chordFromEvent(e);

@@ -1,6 +1,6 @@
 //! Saved chat canvases (Canvas C3 · S2, 2026-10-04).
 //!
-//! A `hollow-canvas` fence names its canvas with a stable `id`
+//! A `burrow-canvas` fence names its canvas with a stable `id`
 //! ([`crate::canvas_fence::valid_canvas_id`]). This store keeps every canvas
 //! the chat shows, so it survives a restart, travels with the vault and keeps
 //! its history: files the workspace owns, compare-and-swap saves, at most
@@ -9,11 +9,11 @@
 //! **Where.** In a workspace (Quick chats included), `outputs/canvases/`:
 //! - `<id>.canvas.html`: the current revision's fence body exactly as the
 //!   agent wrote it (`<hc-canvas …>…</hc-canvas>`), not the served document.
-//!   It is a copy for people, Results and agents to read; Hollow renders from
+//!   It is a copy for people, Results and agents to read; Burrow renders from
 //!   the revision store below and rewrites this copy on each new revision.
-//! - `<id>.canvas.json`, the sidecar and the commit point (`hollowCanvas` 1),
+//! - `<id>.canvas.json`, the sidecar and the commit point (`burrowCanvas` 1),
 //!   pretty-printed with the title near the top:
-//!   `{ hollowCanvas, id, title, kit, session, fenceSha256, createdAt,
+//!   `{ burrowCanvas, id, title, kit, session, fenceSha256, createdAt,
 //!      updatedAt, revision, state, stateSavedAt, revisions, retired? }`.
 //! - `.revisions/<id>/<fenceSha256>.canvas.html`: every kept revision's body,
 //!   the current one included, content-addressed. The folder is dot-prefixed,
@@ -56,8 +56,8 @@
 //! published with an exclusive hard link, so it never replaces a file. The
 //! order is revision HTML, then the visible copy, then the sidecar, so a
 //! crash leaves the previous sidecar in charge. If the visible copy was
-//! edited outside Hollow, the edited file is moved to
-//! `.revisions/<id>/outside-<sha256>.canvas.html` before Hollow rewrites it,
+//! edited outside Burrow, the edited file is moved to
+//! `.revisions/<id>/outside-<sha256>.canvas.html` before Burrow rewrites it,
 //! so nothing is lost; it is not listed as a revision.
 //!
 //! **Paths.** Ids are `[a-z0-9-]{1,64}`, so a file name can't leave its
@@ -77,7 +77,7 @@
 //! older sidecar's `curated` field is kept as unknown data.
 //!
 //! `LOCK` makes each read-compare-write atomic in-process. Writers that take
-//! no Hollow lock (an agent's file tools, Obsidian) are caught by the
+//! no Burrow lock (an agent's file tools, Obsidian) are caught by the
 //! compare-and-swap.
 
 use crate::canvas_fence;
@@ -161,7 +161,7 @@ struct RetiredRevision {
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 struct CanvasFile {
-    hollow_canvas: u64,
+    burrow_canvas: u64,
     id: String,
     title: String,
     #[serde(default)]
@@ -321,7 +321,7 @@ fn check_session(key: &str) -> Result<(), String> {
     if crate::agent_sessions::is_safe_session_key(key) {
         Ok(())
     } else {
-        Err(invalid("the session key is not a Hollow conversation key"))
+        Err(invalid("the session key is not a Burrow conversation key"))
     }
 }
 
@@ -558,12 +558,14 @@ fn read_plain(path: &Path, limit: usize) -> Result<Option<Vec<u8>>, String> {
 }
 
 fn parse(bytes: &[u8], id: &str) -> Result<CanvasFile, String> {
-    let value: Value = serde_json::from_slice(bytes)
+    let mut value: Value = serde_json::from_slice(bytes)
         .map_err(|e| invalid(format!("the canvas file is not JSON ({e})")))?;
-    match value.get("hollowCanvas").map(Value::as_u64) {
-        None => return Err(invalid("the file is not a Hollow canvas")),
+    // A sidecar saved before the rename carries the old format key.
+    crate::legacy_names::current_keys(&mut value);
+    match value.get("burrowCanvas").map(Value::as_u64) {
+        None => return Err(invalid("the file is not a Burrow canvas")),
         Some(Some(FORMAT)) => {}
-        Some(_) => return Err(invalid("this canvas was written by a newer Hollow")),
+        Some(_) => return Err(invalid("this canvas was written by a newer Burrow")),
     }
     let file: CanvasFile = serde_json::from_value(value)
         .map_err(|e| invalid(format!("the canvas file is unreadable ({e})")))?;
@@ -761,7 +763,7 @@ fn put_revision(store: &Store, rev_dir: &Path, fence: &str, body: &[u8]) -> Resu
 }
 
 /// Rewrite the visible copy. If it holds anything but a kept revision (an
-/// edit made outside Hollow), move it into the revision folder first.
+/// edit made outside Burrow), move it into the revision folder first.
 fn put_visible(
     store: &Store,
     id: &str,
@@ -1119,7 +1121,7 @@ static ASK_CACHE: std::sync::LazyLock<Mutex<AskCache>> =
     std::sync::LazyLock::new(|| Mutex::new(AskCache::default()));
 
 /// The ask head of the sidecar at `path` (canvas `id`), read and parsed:
-/// `None` when it is a link, too large, damaged, from a newer Hollow, or
+/// `None` when it is a link, too large, damaged, from a newer Burrow, or
 /// its current revision isn't an ask. A sidecar with no `"ask": true`
 /// anywhere is skipped before parsing.
 fn read_ask_head(path: &Path, id: &str) -> Option<AskHead> {
@@ -1152,7 +1154,7 @@ fn newest_heads_first(heads: &mut [AskHead]) {
 /// ask-canvas, read without writing, the newest [`MAX_LIST`] (sorted before
 /// the cut, newest first). `Ok(empty)` when the folder is missing; `Err`
 /// when it is a symbolic link or can't be listed. A sidecar that is
-/// damaged, a link or from a newer Hollow is skipped, as the chat renders
+/// damaged, a link or from a newer Burrow is skipped, as the chat renders
 /// that canvas unsaved. Unchanged sidecars come from `cache`.
 fn ask_heads_cached(dir: &Path, cache: &mut AskCache) -> Result<Vec<AskHead>, String> {
     let entries = match std::fs::read_dir(dir) {
@@ -1237,7 +1239,7 @@ pub(crate) fn app_data_ask_heads(app_data: &Path) -> Result<Vec<(String, Vec<Ask
 /// The title and current revision of the canvas `id` in a workspace's
 /// `outputs/canvases/` folder (`canvases`), read from its sidecar without
 /// writing anything. `None` when the sidecar is missing, a symbolic link,
-/// damaged or from a newer Hollow.
+/// damaged or from a newer Burrow.
 pub(crate) fn sidecar_title_and_revision(canvases: &Path, id: &str) -> Option<(String, u64)> {
     let bytes = read_plain(
         &canvases.join(format!("{id}.canvas.json")),
@@ -1353,7 +1355,7 @@ pub fn record(
         Some((_, file)) => (file, "revised"),
         None => (
             CanvasFile {
-                hollow_canvas: FORMAT,
+                burrow_canvas: FORMAT,
                 id: id.into(),
                 title: String::new(),
                 kit: None,
@@ -1423,7 +1425,7 @@ pub fn record(
 /// Save a finished turn's canvases (question cards, 2026-10-14). Until then
 /// only a window watching the reply stream saved its fences, so a canvas
 /// from a turn nobody watched (an unattended check-in, a background chat)
-/// was never saved: its ask-canvas could never be answered ("Hollow didn't
+/// was never saved: its ask-canvas could never be answered ("Burrow didn't
 /// take the answers"; `canvas-bridge-refusals.jsonl` showed `not-current`
 /// on every such check-in). `bodies` are [`canvas_fence::reply_canvas_bodies`].
 ///
@@ -1637,7 +1639,7 @@ mod tests {
         let (v, a) = (e.vault.path(), e.app.path());
         let ask = "<hc-canvas id=\"checkin\" title=\"Check-in\" ask>\n<hc-ask>\n<hc-choice name=\"a\" label=\"Install?\">\n* Do it\nNot now\n</hc-choice>\n</hc-ask>\n</hc-canvas>";
         let reply = format!(
-            "Two choices.\n\n```hollow-canvas\n{ask}\n```\n\nMore.\n```hollow-canvas\n<hc-canvas id=\"cut\" title=\"Cut\">\n"
+            "Two choices.\n\n```burrow-canvas\n{ask}\n```\n\nMore.\n```burrow-canvas\n<hc-canvas id=\"cut\" title=\"Cut\">\n"
         );
         let bodies = crate::canvas_fence::reply_canvas_bodies(&reply);
         assert_eq!(
@@ -1750,7 +1752,7 @@ mod tests {
         let sidecar = std::fs::read(dir.join("release-status.canvas.json")).unwrap();
         assert_eq!(c.sha256, sha(&sidecar));
         let json: Value = serde_json::from_slice(&sidecar).unwrap();
-        assert_eq!(json["hollowCanvas"], 1);
+        assert_eq!(json["burrowCanvas"], 1);
         assert_eq!(json["id"], "release-status");
         assert_eq!(json["revisions"][0]["turnId"], "turn-1");
         let text = String::from_utf8(sidecar).unwrap();
@@ -2384,11 +2386,21 @@ mod tests {
         assert_eq!(after["revisions"][0]["futureRev"], 7);
         assert_eq!(r.revisions[0].extra["futureRev"], 7);
         assert_ne!(c.sha256, r.sha256);
-        value["hollowCanvas"] = json!(2);
+        // A sidecar saved before the 2026-12-02 rename carries the old key.
+        let mut aged = value.clone();
+        let format = aged
+            .as_object_mut()
+            .unwrap()
+            .remove("burrowCanvas")
+            .unwrap();
+        aged[crate::legacy_names::old_json_key("burrowCanvas")] = format;
+        std::fs::write(&path, serde_json::to_vec(&aged).unwrap()).unwrap();
+        assert!(read(e.vault.path(), e.app.path(), e.ws(), "f").is_ok());
+        value["burrowCanvas"] = json!(2);
         std::fs::write(&path, serde_json::to_vec(&value).unwrap()).unwrap();
         assert!(read(e.vault.path(), e.app.path(), e.ws(), "f")
             .unwrap_err()
-            .contains("newer Hollow"));
+            .contains("newer Burrow"));
         // A damaged sidecar is refused, never overwritten.
         std::fs::write(&path, b"{not json").unwrap();
         assert!(e
@@ -2516,7 +2528,7 @@ mod tests {
     fn write_ask_sidecar(dir: &Path, id: &str, saved_at: &str, ask: bool) {
         let fence = format!("{:064x}", 7);
         let file = json!({
-            "hollowCanvas": 1, "id": id, "title": format!("Ask {id}"), "session": S1,
+            "burrowCanvas": 1, "id": id, "title": format!("Ask {id}"), "session": S1,
             "fenceSha256": fence, "createdAt": saved_at, "updatedAt": saved_at, "revision": 1,
             "revisions": [{
                 "revision": 1, "fenceSha256": fence, "title": format!("Ask {id}"),

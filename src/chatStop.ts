@@ -12,7 +12,7 @@ export type ChatStopOutcome = 'verified' | 'unconfirmed' | null | undefined;
 
 export function cancelledNotice(stop: ChatStopOutcome): string {
   return stop === 'unconfirmed'
-    ? 'Stopped. Hollow could not confirm that every process from this turn exited.'
+    ? 'Stopped. Burrow could not confirm that every process from this turn exited.'
     : 'Stopped.';
 }
 

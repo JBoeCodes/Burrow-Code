@@ -11,7 +11,7 @@ const entry = (id: string, status: ImportEntry['status'], over: Partial<ImportEn
   truncated: false, shortenedTurns: 0, contentHash: id, ...over,
 });
 
-const counts = { new: 0, alreadyImported: 0, updated: 0, newVersion: 0, hollowOwn: 0, subagent: 0, unsupported: 0 };
+const counts = { new: 0, alreadyImported: 0, updated: 0, newVersion: 0, burrowOwn: 0, subagent: 0, unsupported: 0 };
 
 describe('Import conversations (H6 with H5a)', () => {
   it('shows incomplete scan coverage separately from the useful results', () => {
@@ -33,11 +33,11 @@ describe('Import conversations (H6 with H5a)', () => {
     expect(sourceLine(shown[1])).toMatch(/^Choose the ChatGPT export file/);
   });
 
-  it('selects everything not imported by default, and Select all adds the already imported, never Hollow’s own', () => {
-    const manifest = { conversations: [entry('a', 'new'), entry('b', 'updated'), entry('c', 'alreadyImported'), entry('d', 'hollowOwn'), entry('e', 'newVersion'), entry('f', 'subagent')] };
+  it('selects everything not imported by default, and Select all adds the already imported, never Burrow’s own', () => {
+    const manifest = { conversations: [entry('a', 'new'), entry('b', 'updated'), entry('c', 'alreadyImported'), entry('d', 'burrowOwn'), entry('e', 'newVersion'), entry('f', 'subagent')] };
     expect([...defaultSelection(manifest)]).toEqual(['a', 'b', 'e']);
     expect([...selectAll(manifest)]).toEqual(['a', 'b', 'c', 'e']);
-    expect(pickable(entry('d', 'hollowOwn'))).toBe(false);
+    expect(pickable(entry('d', 'burrowOwn'))).toBe(false);
   });
 
   it('tells an inspect pass apart while it reads and once it ends', () => {

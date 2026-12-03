@@ -11,7 +11,7 @@ export const SOURCE_COLLECTIONS = [
   { id: 'calendar', label: 'Meetings', description: `Retained local meeting notes. ${CALENDAR_SOURCE}` },
   { id: 'recordings', label: 'Kept transcripts', description: `${KEPT_COPIES} Audio is not included in agent context.`, tab: 'recordings', tabLabel: 'Recordings' },
   { id: 'outputs', label: 'Result files', description: 'Result files from workspaces and previous automations (saved in outputs/), as plain files.', tab: 'results', tabLabel: 'Results' },
-  { id: 'all', label: 'All files', description: 'Retained local files, including older Hollow folders.' },
+  { id: 'all', label: 'All files', description: 'Retained local files, including older Burrow folders.' },
 ] as const;
 /** A workspace's project record: `workspaces/<id>/PROJECT.md`. Library opens it as the project detail. */
 export const isProjectRecord = (path: string) => /^workspaces\/[^/]+\/PROJECT\.md$/.test(path);
@@ -34,9 +34,9 @@ export const SOURCE_FRESHNESS: Record<string, string> = {
 };
 
 /** What a workspace's sources can and can't do, in one sentence set for the
- *  Sources section and its list (P1-04). Hollow extracts PDF, Word,
+ *  Sources section and its list (P1-04). Burrow extracts PDF, Word,
  *  PowerPoint and Excel text itself (`src-tauri/src/doc_text.rs`). */
-export const SOURCE_LIMITS = 'Snapshots never refresh on their own. The size and date check doesn’t compare content, and the checksum is the one recorded when the file was captured; Check for changes compares the content, shows what changed, and replaces the snapshot only when you choose to. Connected project files are read live, and tracked tasks and projects follow their tracker. Hollow reads the text of PDF, Word, PowerPoint and Excel files itself; images and other formats need a runtime with a file reader, or a text export.';
+export const SOURCE_LIMITS = 'Snapshots never refresh on their own. The size and date check doesn’t compare content, and the checksum is the one recorded when the file was captured; Check for changes compares the content, shows what changed, and replaces the snapshot only when you choose to. Connected project files are read live, and tracked tasks and projects follow their tracker. Burrow reads the text of PDF, Word, PowerPoint and Excel files itself; images and other formats need a runtime with a file reader, or a text export.';
 
 /** How many Library files the source picker lists at once. One limit for the
  *  list and its message (review F04, 2026-10-13). */

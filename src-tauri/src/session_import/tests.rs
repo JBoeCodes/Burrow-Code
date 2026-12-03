@@ -1,7 +1,7 @@
 //! H5a tests: both readers on sanitized fixtures (`src-tauri/fixtures/
 //! session_import/`, hand-written, no real history), the walker's link and
 //! budget rules, staging, commit, dedupe, exclusions, destination, cancel,
-//! the 8 MB cap, Continue in Hollow and agent search. Every folder is a temp
+//! the 8 MB cap, Continue in Burrow and agent search. Every folder is a temp
 //! dir; nothing here reads `$HOME`.
 
 use super::*;
@@ -445,9 +445,9 @@ fn a_source_that_does_not_extend_becomes_version_2() {
 }
 
 #[test]
-fn hollow_own_sessions_are_never_imported() {
+fn burrow_own_sessions_are_never_imported() {
     let rig = Rig::new();
-    // A Hollow chat whose Claude session is the fixture's, and one on Codex.
+    // A Burrow chat whose Claude session is the fixture's, and one on Codex.
     let cwd = rig.vault.to_string_lossy().into_owned();
     store::start_turn(
         &rig.vault,
@@ -466,9 +466,9 @@ fn hollow_own_sessions_are_never_imported() {
         (Source::Codex, rig.codex_root()),
     ] {
         let m = rig.inspect(source, &root);
-        assert_eq!(m.conversations[0].status, Status::HollowOwn, "{source:?}");
+        assert_eq!(m.conversations[0].status, Status::BurrowOwn, "{source:?}");
         assert!(!m.conversations[0].selected);
-        assert_eq!(m.counts.hollow_own, 1);
+        assert_eq!(m.counts.burrow_own, 1);
         // Even picked by hand, it is skipped.
         let r = rig.commit(
             &m,
@@ -812,10 +812,10 @@ fn default_roots_come_from_the_home_folder_and_codex_home() {
     assert_eq!(default_root(Source::ChatGpt, home, None), None);
 }
 
-// ── read-only record, Continue in Hollow, search ──────────────────────
+// ── read-only record, Continue in Burrow, search ──────────────────────
 
 #[test]
-fn continue_in_hollow_hands_the_imported_turns_over_as_quoted_history() {
+fn continue_in_burrow_hands_the_imported_turns_over_as_quoted_history() {
     let rig = Rig::new();
     let root = rig.claude_root(&[(CLAUDE_ID, CLAUDE)]);
     let m = rig.inspect(Source::ClaudeCode, &root);

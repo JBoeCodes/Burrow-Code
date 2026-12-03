@@ -27,7 +27,7 @@ async function open(page: Page, theme: 'light' | 'dark', content = sample): Prom
   const aliases = [...read('src/components/htmlSandbox.ts').matchAll(/\['(--app-[\w-]+)', '(--[\w-]+)'/g)].map(m => `${m[1]}:var(${m[2]})`).join(';');
   const kit = read('src/canvas/kit/generated/kit.min.js'), css = read('src/canvas/kit/generated/kit.min.css');
   const html = `<html data-theme="${theme}"><head><base href="http://127.0.0.1:1420/"><style>${styles}\n:root{${aliases}}body{margin:0;padding:24px;font:15px/1.55 system-ui;background:var(--surface-card);color:var(--ink)}h1{font-size:26px;margin:0 0 16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.grid>*{min-width:0}</style><style>${css}</style>
-  <script>window.__allowed=true;window.__level='full';window.hollowCanvas=Object.freeze({init:{},get textureAllowed(){return window.__allowed},get textureLevel(){return window.__level},get(){},set(){return true}});</script>
+  <script>window.__allowed=true;window.__level='full';window.burrowCanvas=Object.freeze({init:{},get textureAllowed(){return window.__allowed},get textureLevel(){return window.__level},get(){},set(){return true}});</script>
   <script>${kit}</script></head><body>${content}</body></html>`;
   await page.setContent(html);
   await expect(page.locator('hc-chart').first()).toHaveAttribute('data-hc-ready', '');
@@ -51,10 +51,10 @@ for (const theme of ['light', 'dark'] as const) {
       const shoot = async (suffix: string, ids: string[]) => { for (const id of ids) await page.locator(shots[id]).screenshot({ path: resolve(folder, `${process.env.DITHER_PHASE || 'after'}-${id}-${theme}${suffix}.png`) }); };
       await shoot('', Object.keys(shots));
       // Quiet captures of the same surfaces.
-      await page.evaluate(() => { (window as unknown as { __level: string }).__level = 'quiet'; dispatchEvent(new Event('hollow-texture')); });
+      await page.evaluate(() => { (window as unknown as { __level: string }).__level = 'quiet'; dispatchEvent(new Event('burrow-texture')); });
       await page.waitForFunction(() => new Promise<boolean>(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
       await shoot('-quiet', ['donut', 'bars', 'spark', 'legend', 'donut-legend']);
-      await page.evaluate(() => { (window as unknown as { __level: string }).__level = 'full'; dispatchEvent(new Event('hollow-texture')); });
+      await page.evaluate(() => { (window as unknown as { __level: string }).__level = 'full'; dispatchEvent(new Event('burrow-texture')); });
       await page.waitForFunction(() => new Promise<boolean>(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
     }
     if (process.env.DITHER_PHASE === 'before') return;
@@ -130,22 +130,22 @@ for (const theme of ['light', 'dark'] as const) {
 
     // Texture off: the same chart repaints with the plain solid fill.
     const dither = await tone('bar');
-    await page.evaluate(() => { (window as unknown as { __allowed: boolean }).__allowed = false; dispatchEvent(new Event('hollow-texture')); });
+    await page.evaluate(() => { (window as unknown as { __allowed: boolean }).__allowed = false; dispatchEvent(new Event('burrow-texture')); });
     await expect(page.locator('#bar')).toHaveAttribute('data-hc-ready', '');
     await page.waitForFunction(() => new Promise<boolean>(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
     const plain = await tone('bar');
     expect(plain.solid, 'plain bars are solid fills').toBeGreaterThan(dither.solid);
     expect(await page.locator('#spark .hc-fade-area').evaluate(el => getComputedStyle(el).display)).toBe('none');
-    await page.evaluate(() => { (window as unknown as { __allowed: boolean }).__allowed = true; dispatchEvent(new Event('hollow-texture')); });
+    await page.evaluate(() => { (window as unknown as { __allowed: boolean }).__allowed = true; dispatchEvent(new Event('burrow-texture')); });
     await page.waitForFunction(() => new Promise<boolean>(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 
     // Quiet lowers every chart's alpha; full restores it.
     const full = await tone('area');
-    await page.evaluate(() => { (window as unknown as { __level: string }).__level = 'quiet'; dispatchEvent(new Event('hollow-texture')); });
+    await page.evaluate(() => { (window as unknown as { __level: string }).__level = 'quiet'; dispatchEvent(new Event('burrow-texture')); });
     await page.waitForFunction(() => new Promise<boolean>(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
     const quiet = await tone('area');
     expect(quiet.alpha).toBeLessThan(full.alpha);
-    await page.evaluate(() => { (window as unknown as { __level: string }).__level = 'full'; dispatchEvent(new Event('hollow-texture')); });
+    await page.evaluate(() => { (window as unknown as { __level: string }).__level = 'full'; dispatchEvent(new Event('burrow-texture')); });
 
     // Sparkline and bars fade by opacity: a gradient fill on the sparkline,
     // gradient background (no surface-coloured holes) on the bars.
@@ -198,7 +198,7 @@ test('hover redraw stays cheap on the worst plausible chart', async ({ page }) =
 
 const settle = (page: Page) => page.waitForFunction(() => new Promise<boolean>(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 const setLevel = async (page: Page, level: 'full' | 'quiet') => {
-  await page.evaluate(l => { (window as unknown as { __level: string }).__level = l; dispatchEvent(new Event('hollow-texture')); }, level);
+  await page.evaluate(l => { (window as unknown as { __level: string }).__level = l; dispatchEvent(new Event('burrow-texture')); }, level);
   await settle(page);
 };
 

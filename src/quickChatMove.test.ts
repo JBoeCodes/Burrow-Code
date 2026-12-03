@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { namesFolder, quickChatMoveTarget, titleMentions } from './quickChatMove';
 
 const atlas = { id: 'atlas20-1a2b', title: 'Atlas 2.0', cwd: '/vault/workspaces/atlas20-1a2b', path: 'workspaces/atlas20-1a2b' };
-const herald = { id: 'morning-paper', title: 'Morning paper', cwd: '/Users/me/Hollow/Projects/morning-paper' };
+const herald = { id: 'morning-paper', title: 'Morning paper', cwd: '/Users/me/Burrow/Projects/morning-paper' };
 const work = { id: 'work', title: 'Work' };
 
 describe('quickChatMoveTarget (quick chats, 2026-11-14)', () => {
@@ -11,7 +11,7 @@ describe('quickChatMoveTarget (quick chats, 2026-11-14)', () => {
   });
 
   it('offers a project whose folder is named, even once', () => {
-    expect(quickChatMoveTarget('look at this', 'The draft is in /Users/me/Hollow/Projects/morning-paper/press.py now.', [atlas, herald])).toBe(herald);
+    expect(quickChatMoveTarget('look at this', 'The draft is in /Users/me/Burrow/Projects/morning-paper/press.py now.', [atlas, herald])).toBe(herald);
     expect(namesFolder('see workspaces/atlas20-1a2b/PLAN.md', atlas)).toBe(true);
     expect(namesFolder('in /Users/me/notes.md', { id: 'x', title: 'Broad', cwd: '/Users/me' })).toBe(false);
   });

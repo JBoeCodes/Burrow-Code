@@ -1,7 +1,7 @@
 /**
  * Browser-mock connected-project inventory (next-level P07). The default
  * fixture is one project, Launch, with 2,804 listed files: a 2,800-file
- * archive, a PDF (read by Hollow: it opens to its text, R14a), a 3.4 MB CSV
+ * archive, a PDF (read by Burrow: it opens to its text, R14a), a 3.4 MB CSV
  * export (too large to read)
  * and `Launch/leases/garage-14-lease-renewal-terms.md`, which sits after item
  * 2,500 in path order: the programme's acceptance fixture (before P07 the
@@ -10,7 +10,7 @@
  */
 import type { ConnectedFile, ConnectedFilePage, ConnectedFileState, ConnectedIndexStatus } from './types';
 
-const ROOT = '/Hollow/Projects';
+const ROOT = '/Burrow/Projects';
 export const LEASE_PATH = `${ROOT}/Launch/leases/garage-14-lease-renewal-terms.md`;
 export const DECK_PATH = `${ROOT}/Launch/decks/q3-review.pdf`;
 const DAY = 86_400_000;
@@ -44,7 +44,7 @@ export function mockDirectoryState(now: string): any {
   const stored = JSON.parse(localStorage.getItem('mockDirectories') ?? 'null');
   const base = stored ?? (new URLSearchParams(location.search).get('setup') === '1'
     ? { version: 0, pendingRestart: false, homePath: '', projectsPath: '', vaultPath: '', refreshedAt: '', projects: [], files: [], warnings: [] }
-    : { version: 1, pendingRestart: false, homePath: '/Hollow', projectsPath: ROOT, vaultPath: '/Hollow/Vault', refreshedAt: now, projects: [{ id: 'local-demo', title: 'Launch', path: `${ROOT}/Launch` }], warnings: [], coverage: defaultCoverage(now) });
+    : { version: 1, pendingRestart: false, homePath: '/Burrow', projectsPath: ROOT, vaultPath: '/Burrow/Vault', refreshedAt: now, projects: [{ id: 'local-demo', title: 'Launch', path: `${ROOT}/Launch` }], warnings: [], coverage: defaultCoverage(now) });
   const excluded: string[] = base.coverage?.excluded ?? [];
   const files = ((base.files ?? defaultFiles()) as ConnectedFile[]).map(normalize).filter(f => !excluded.some(r => f.relative.startsWith(`${r}/`)));
   return { ...base, files };

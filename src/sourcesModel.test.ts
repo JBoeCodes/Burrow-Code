@@ -45,11 +45,11 @@ describe('SOURCES.md model (Canvas C5b), on the real workspace file', () => {
   it('reads the title, the preamble and the one entry with its fields', () => {
     expect(m.title).toBe('Sources');
     expect(m.titleLine).toBe(1);
-    expect(m.preamble.map(p => p.markdown)).toEqual(['Sources attached through Hollow are local snapshots. Originals stay untouched. Each entry records its origin and checksum.']);
+    expect(m.preamble.map(p => p.markdown)).toEqual(['Sources attached through Burrow are local snapshots. Originals stay untouched. Each entry records its origin and checksum.']);
     expect(m.entries).toHaveLength(1);
     const e = m.entries[0];
-    expect(e).toMatchObject({ name: 'notion-hollow-next-steps-2026-10-02.md', style: 'heading', line: 5, endLine: 10, sha256: SHA, snapshot: null, original: null, captured: null });
-    expect(e.origin).toBe('Notion page "Hollow next steps" (`3edb2372-5296-8124-9488-f3a8061ff913`), fetched through Hollow\'s built-in Notion connector on 2026-10-02.');
+    expect(e).toMatchObject({ name: 'notion-burrow-next-steps-2026-10-02.md', style: 'heading', line: 5, endLine: 10, sha256: SHA, snapshot: null, original: null, captured: null });
+    expect(e.origin).toBe('Notion page "Burrow next steps" (`3edb2372-5296-8124-9488-f3a8061ff913`), fetched through Burrow\'s built-in Notion connector on 2026-10-02.');
     expect(e.contents).toMatch(/^review A \(six-lane review, S\/D\/R findings\) and review B .*The user's chat paste has the full text\.$/);
     expect(e.fields.map(f => [f.key, f.label, f.line])).toEqual([['origin', 'Origin', 7], ['contents', 'Contents', 8], ['sha256', 'SHA-256', 10]]);
   });
@@ -60,12 +60,12 @@ describe('SOURCES.md model (Canvas C5b), on the real workspace file', () => {
   });
 
   it('joins with the listing: one card, origin a connector in plain text, excerpt coverage, untracked freshness, the recorded checksum', () => {
-    const v = sourceCardsModel(m, [src('sources/notion-hollow-next-steps-2026-10-02.md', { coverage: 'excerpt', includedBytes: 8000, totalBytes: 60229 })]);
+    const v = sourceCardsModel(m, [src('sources/notion-burrow-next-steps-2026-10-02.md', { coverage: 'excerpt', includedBytes: 8000, totalBytes: 60229 })]);
     expect(v.unmatched).toEqual([]);
     const c = v.cards[0];
-    expect(c).toMatchObject({ name: 'notion-hollow-next-steps-2026-10-02.md', folder: null, sizeBytes: 60229, coverage: 'excerpt', coverageLabel: 'Sent when relevant', freshness: 'unknown', freshnessLabel: 'Origin not tracked', freshnessTone: 'unknown', sha256: SHA, captured: null, originalPath: null, earlier: [] });
+    expect(c).toMatchObject({ name: 'notion-burrow-next-steps-2026-10-02.md', folder: null, sizeBytes: 60229, coverage: 'excerpt', coverageLabel: 'Sent when relevant', freshness: 'unknown', freshnessLabel: 'Origin not tracked', freshnessTone: 'unknown', sha256: SHA, captured: null, originalPath: null, earlier: [] });
     expect(c.coverageDetail).toBe('The passages that best match each request are sent (24 KB of source text per turn); agents can read the rest');
-    expect(c.origin).toEqual({ kind: 'connector', text: 'Notion page "Hollow next steps" (3edb2372-5296-8124-9488-f3a8061ff913), fetched through Hollow\'s built-in Notion connector on 2026-10-02.' });
+    expect(c.origin).toEqual({ kind: 'connector', text: 'Notion page "Burrow next steps" (3edb2372-5296-8124-9488-f3a8061ff913), fetched through Burrow\'s built-in Notion connector on 2026-10-02.' });
     expect(c.entry).toBe(m.entries[0]);
     expect(v.counts).toEqual({ all: 1, inContext: 1, excerpt: 1, notRead: 0, changed: 0, untracked: 1 });
   });
@@ -78,10 +78,10 @@ describe('SOURCES.md model (Canvas C5b), on the real workspace file', () => {
   });
 });
 
-describe('SOURCES.md model: what Hollow\'s attach writes', () => {
+describe('SOURCES.md model: what Burrow\'s attach writes', () => {
   // workspaces.rs attach_source's record, twice (a re-attach after the first file was removed appends a second).
   const record = (name: string, enc: string, original: string, at: string, sha: string) => `\n## ${name}\n\n- Snapshot: [${name}](sources/${enc})\n- Original: ${JSON.stringify(original)}\n- Captured: ${at}\n- SHA-256: \`${sha}\`\n`;
-  const text = '# Sources\n\nSources attached through Hollow are local snapshots. Originals stay untouched. Each entry records its origin and checksum.\n'
+  const text = '# Sources\n\nSources attached through Burrow are local snapshots. Originals stay untouched. Each entry records its origin and checksum.\n'
     + record('Q3 plan  v2 .xlsx', 'Q3%20plan%20%5Bv2%5D.xlsx', '/Users/x/Q3 plan [v2].xlsx', '2026-10-01T09:00:00+00:00', 'a'.repeat(64))
     + record('notes.md', 'notes.md', '/Users/x/old/notes.md', '2026-09-01T09:00:00+00:00', 'b'.repeat(64))
     + record('notes.md', 'notes.md', '/Users/x/notes.md', '2026-10-02T09:00:00+00:00', 'C'.repeat(64));

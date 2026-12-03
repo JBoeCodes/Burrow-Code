@@ -1,5 +1,5 @@
 //! "Uncertain" as a state, and one use per approval (ND9, 2026-11-20;
-//! Hollow's own design).
+//! Burrow's own design).
 //!
 //! An outward action (tier External: it leaves this Mac) is written to a
 //! journal in app data before it runs and closed when it returns:
@@ -46,8 +46,8 @@ pub(crate) struct Use {
     pub run_id: String,
     /// The process that began it (start time and pid in hex).
     pub launch: String,
-    /// That process's pid, to tell a call running in another Hollow process
-    /// (`hollow serve`) from one whose process died.
+    /// That process's pid, to tell a call running in another Burrow process
+    /// (`burrow serve`) from one whose process died.
     #[serde(default)]
     pub pid: u32,
     /// An earlier attempt of this call was uncertain when this one began, so
@@ -171,7 +171,7 @@ pub(crate) fn check_in(root: &Path, fingerprint: &str, run_id: &str, launch: &st
         )),
         State::Started if prior.pid != 0 && prior.pid != std::process::id() && pid_alive(prior.pid) => {
             Prior::Refuse(format!(
-                "{} is already running in another Hollow process (since {}); it was not started twice.",
+                "{} is already running in another Burrow process (since {}); it was not started twice.",
                 prior.action, prior.at
             ))
         }
@@ -429,7 +429,7 @@ mod tests {
     fn a_started_record_of_a_live_other_process_is_running_not_uncertain() {
         let dir = root();
         let r = dir.path();
-        // This test process stands in for `hollow serve`: another launch id, a live pid.
+        // This test process stands in for `burrow serve`: another launch id, a live pid.
         std::mem::forget(begin_in(r, FP, "x.send", "run-1", "SERVE", None).unwrap());
         let mut record = match read_in(r, FP) {
             Read::Found(u) => u,
@@ -449,7 +449,7 @@ mod tests {
             record.pid = std::os::unix::process::parent_id();
             write_in(r, &record).unwrap();
             assert!(
-                matches!(check_in(r, FP, "run-2", "APP"), Prior::Refuse(w) if w.contains("another Hollow process"))
+                matches!(check_in(r, FP, "run-2", "APP"), Prior::Refuse(w) if w.contains("another Burrow process"))
             );
         }
     }

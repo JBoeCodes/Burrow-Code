@@ -1,10 +1,10 @@
-//! What the `hollow` binary does with its command line, and with a second
+//! What the `burrow` binary does with its command line, and with a second
 //! launch (2026-11-11).
 //!
 //! Three crashes on 2026-11-11 were child processes of the installed app
 //! whose command lines an agent had typed:
 //!
-//! 1. `Hollow.app/Contents/MacOS/hollow --version` was not a command, so it
+//! 1. `Burrow.app/Contents/MacOS/burrow --version` was not a command, so it
 //!    started a second full app. Its `shell-path` thread then wrote a log line
 //!    with `eprintln!` after the agent's shell had gone: stderr was a pipe
 //!    with no reader, `eprintln!` panics on that error, and the release
@@ -17,7 +17,7 @@
 //! So now: `--version` and `--help` answer; any other command or option
 //! prints one message to stderr and exits 2 without starting anything; and a
 //! plain launch takes a per-instance lock first (`gui.lock` in the app data
-//! folder, so a candidate or `HOLLOW_APP_DATA_DIR` build has its own). A
+//! folder, so a candidate or `BURROW_APP_DATA_DIR` build has its own). A
 //! launch that finds the lock held, after a short grace for an app that is
 //! quitting for a relaunch, hands off to the running app (`open -b <id>` from
 //! inside a bundle) and exits 0. Nothing in this module can abort.
@@ -35,7 +35,7 @@ use std::time::{Duration, Instant};
 pub(crate) const COMMANDS: &[(&str, &str)] = &[
     (
         "app-mcp",
-        "MCP server: Hollow's own app tools, for agent runs",
+        "MCP server: Burrow's own app tools, for agent runs",
     ),
     (
         "claude-defer-hook",
@@ -43,7 +43,7 @@ pub(crate) const COMMANDS: &[(&str, &str)] = &[
     ),
     (
         "code-context",
-        "the code-context tools on the command line (hollow code-context --help)",
+        "the code-context tools on the command line (burrow code-context --help)",
     ),
     (
         "code-context-mcp",
@@ -60,7 +60,7 @@ pub(crate) const COMMANDS: &[(&str, &str)] = &[
     ),
     (
         "computer",
-        "the desktop tools on the command line (hollow computer --help)",
+        "the desktop tools on the command line (burrow computer --help)",
     ),
     (
         "computer-mcp",
@@ -73,7 +73,7 @@ pub(crate) const COMMANDS: &[(&str, &str)] = &[
     ),
     (
         "install-update",
-        "install a staged Hollow update, or go back to the previous one (run detached)",
+        "install a staged Burrow update, or go back to the previous one (run detached)",
     ),
     ("jev-study", "the agent-effectiveness study runner"),
     (
@@ -86,7 +86,7 @@ pub(crate) const COMMANDS: &[(&str, &str)] = &[
     ),
     (
         "move-home",
-        "Move Hollow home: the dry run (default), or the helper that runs or rolls back a staged move",
+        "Move Burrow home: the dry run (default), or the helper that runs or rolls back a staged move",
     ),
     (
         "questions-mcp",
@@ -94,15 +94,15 @@ pub(crate) const COMMANDS: &[(&str, &str)] = &[
     ),
     (
         "reaper",
-        "ends a run's leftovers when Hollow exits (started by the app)",
+        "ends a run's leftovers when Burrow exits (started by the app)",
     ),
     (
         "remote-mcp",
-        "MCP server: a remote connector on Hollow's own sign-in",
+        "MCP server: a remote connector on Burrow's own sign-in",
     ),
     (
         "serve",
-        "Hollow's core with no window: queue, automations, COO, phone API (hollow serve --help)",
+        "Burrow's core with no window: queue, automations, COO, phone API (burrow serve --help)",
     ),
     ("services-mcp", "MCP server: services, for agent runs"),
     ("tasks-mcp", "MCP server: tasks, for agent runs"),
@@ -143,7 +143,7 @@ pub(crate) fn classify(args: &[String]) -> Launch {
             return Launch::Command;
         }
     }
-    // `--help` and `--version` win anywhere, so `hollow --hidden --version`
+    // `--help` and `--version` win anywhere, so `burrow --hidden --version`
     // answers instead of starting the app.
     if args.iter().any(|a| a == "--help" || a == "-h") || args.first().is_some_and(|a| a == "help")
     {
@@ -167,29 +167,29 @@ pub(crate) fn classify(args: &[String]) -> Launch {
             continue;
         }
         return Launch::Reject(format!(
-            "hollow: unknown command or option `{arg}`.\n\
-             Run `hollow --help` to list the commands. Nothing was started."
+            "burrow: unknown command or option `{arg}`.\n\
+             Run `burrow --help` to list the commands. Nothing was started."
         ));
     }
     Launch::Gui
 }
 
-/// The text of `hollow --version`: one line, the same identity the About
+/// The text of `burrow --version`: one line, the same identity the About
 /// panel and the tray show.
 pub(crate) fn version_text() -> String {
     crate::app_menu::build_identity().text
 }
 
-/// The text of `hollow --help`.
+/// The text of `burrow --help`.
 pub(crate) fn help_text() -> String {
     let mut text = String::from(
-        "Hollow: a local workspace for projects, tasks, notes, recordings and Calendar.\n\n\
+        "Burrow: a local workspace for projects, tasks, notes, recordings and Calendar.\n\n\
          Usage:\n  \
-         hollow                 start the app (one at a time: a second launch brings the running one forward)\n  \
-         hollow --version       print the build and exit\n  \
-         hollow --help          print this and exit\n  \
-         hollow <command> ...   run one command below without starting the app\n\n\
-         The commands are Hollow's own processes and tools, started by the app and its\n\
+         burrow                 start the app (one at a time: a second launch brings the running one forward)\n  \
+         burrow --version       print the build and exit\n  \
+         burrow --help          print this and exit\n  \
+         burrow <command> ...   run one command below without starting the app\n\n\
+         The commands are Burrow's own processes and tools, started by the app and its\n\
          agents; most are not meant to be typed. Any other command or option is an error:\n\
          one message on stderr, exit status 2, and the app is not started.\n\n\
          Commands:\n",
@@ -208,7 +208,7 @@ pub(crate) fn elog(message: &str) {
     let _ = writeln!(std::io::stderr().lock(), "{message}");
 }
 
-/// A line on stdout; a closed pipe (`hollow --version | head -0`) is not an
+/// A line on stdout; a closed pipe (`burrow --version | head -0`) is not an
 /// error.
 fn say(text: &str) {
     let _ = writeln!(std::io::stdout().lock(), "{}", text.trim_end());
@@ -238,7 +238,7 @@ pub(crate) fn gate(args: &[String]) -> Option<i32> {
         // listed but not wired, so refuse rather than start the app.
         Launch::Command => {
             elog(
-                "hollow: that command is listed but not wired in this build. Nothing was started.",
+                "burrow: that command is listed but not wired in this build. Nothing was started.",
             );
             Some(2)
         }
@@ -248,7 +248,7 @@ pub(crate) fn gate(args: &[String]) -> Option<i32> {
 
 /// `Some(0)` when another app already holds this instance's lock.
 fn single_instance() -> Option<i32> {
-    if std::env::var_os("HOLLOW_ALLOW_SECOND_INSTANCE").is_some_and(|v| v == "1") {
+    if std::env::var_os("BURROW_ALLOW_SECOND_INSTANCE").is_some_and(|v| v == "1") {
         return None;
     }
     let dir = match crate::agent_settings::app_data_dir() {
@@ -270,11 +270,11 @@ fn single_instance() -> Option<i32> {
             None
         }
         Acquire::Running => {
-            // `hollow serve` holds the same lock (M1 PR 2) but has no window
+            // `burrow serve` holds the same lock (M1 PR 2) but has no window
             // to bring forward, and `open -b` would only start this app again.
             if let Some(pid) = crate::serve::running_in(&dir) {
                 elog(&format!(
-                    "hollow: `hollow serve` (pid {pid}) is running Hollow's core on this data folder ({}), so the app was not started. Stop it first.",
+                    "burrow: `burrow serve` (pid {pid}) is running Burrow's core on this data folder ({}), so the app was not started. Stop it first.",
                     dir.display()
                 ));
                 return Some(2);
@@ -331,14 +331,14 @@ pub(crate) fn acquire(path: &Path, grace: Duration) -> Acquire {
 /// in a bundle (`open -b` asks LaunchServices, which activates the one that
 /// is running instead of starting another).
 fn hand_off() {
-    elog("hollow: Hollow is already running, so a second copy was not started.");
+    elog("burrow: Burrow is already running, so a second copy was not started.");
     #[cfg(target_os = "macos")]
     {
         // A custom data folder (a review run) is not the everyday app, whose
         // bundle id `open -b` would bring forward, or start.
         let identifier = std::env::current_exe()
             .ok()
-            .filter(|_| std::env::var_os("HOLLOW_APP_DATA_DIR").is_none())
+            .filter(|_| std::env::var_os("BURROW_APP_DATA_DIR").is_none())
             .and_then(|exe| crate::instance::bundle_identifier(&exe));
         if let Some(identifier) = identifier {
             let _ = std::process::Command::new("/usr/bin/open")

@@ -58,7 +58,7 @@ export function SourceActions(props: { workspaceId: string; path: string; name: 
       <Show when={missing()}>{why => <small class="source-action-why">{why()}</small>}</Show>
     </div>
     <Show when={error()}><p class="work-muted" role="alert"><PlainErrorText text={error()}/></p></Show>
-    <Show when={revealed()}><p class="work-muted" role="status">Shown in Finder: opening this original would run it, so Hollow only shows where it is.</p></Show>
+    <Show when={revealed()}><p class="work-muted" role="status">Shown in Finder: opening this original would run it, so Burrow only shows where it is.</p></Show>
     <Show when={replaced()[key()] && !checking()}><p class="source-replaced" role="status">Snapshot replaced. SOURCES.md records the refresh; the earlier snapshot is kept in sources/.previous/.</p></Show>
     <Show when={checking()}><Suspense fallback={<p class="work-muted" role="status">Comparing the snapshot with its original…</p>}><SourceRefresh workspaceId={props.workspaceId} path={props.path} name={props.name} onReplaced={d => void done(d)} onClose={() => setChecking(false)}/></Suspense></Show>
   </div>;

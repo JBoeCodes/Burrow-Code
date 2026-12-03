@@ -3,7 +3,7 @@
 //! the ID a run uses (`agent_settings` stays provider-neutral free text).
 //!
 //! Every list comes from the agent itself, so a new model shows up without
-//! a Hollow release:
+//! a Burrow release:
 //! - **Claude**: Claude Code's own `initialize` answer over stream-json
 //!   (the handshake the Agent SDK's `supportedModels()` reads). No prompt is
 //!   sent, so it costs nothing; hooks and MCP servers are off for it. Each
@@ -115,7 +115,7 @@ fn builtin_claude_models() -> Vec<ModelOption> {
     ]
 }
 
-/// The newest Haiku when this Hollow was written: the one fallback for every
+/// The newest Haiku when this Burrow was written: the one fallback for every
 /// default that follows the newest Haiku once Claude Code says which that is
 /// ([`builtin_newest`], `main_agent::SWARM_MODEL`,
 /// `extract::DEFAULT_CLAUDE_MODEL`), and the id app-action prose names. A
@@ -272,7 +272,7 @@ async fn ask_claude(binary: &Path) -> Result<ClaudeList, String> {
     ])
     .env("PATH", crate::agent::cli_path())
     .current_dir(std::env::temp_dir());
-    let request = b"{\"type\":\"control_request\",\"request_id\":\"hollow-models\",\"request\":{\"subtype\":\"initialize\"}}\n";
+    let request = b"{\"type\":\"control_request\",\"request_id\":\"burrow-models\",\"request\":{\"subtype\":\"initialize\"}}\n";
     let out = crate::process_group::run_to_completion_capped(
         &mut cmd,
         Some(request),
@@ -337,7 +337,7 @@ fn remember_newest(newest: &BTreeMap<String, String>) {
 /// The newest model ID of a Claude family (`haiku` → `claude-haiku-5-5`)
 /// as Claude Code last resolved its alias; the built-in table before it
 /// ever answered. Model defaults that name a family use this, so they move
-/// to a new model with Claude Code instead of with a Hollow release.
+/// to a new model with Claude Code instead of with a Burrow release.
 pub fn newest_claude(family: &str) -> Option<String> {
     let mut guard = NEWEST.lock().unwrap_or_else(|e| e.into_inner());
     if guard.is_none() {
@@ -398,9 +398,9 @@ async fn claude_catalog() -> ModelCatalog {
     }
     ModelCatalog {
         models: builtin_claude_models(),
-        source: "Hollow's built-in Claude list".into(),
+        source: "Burrow's built-in Claude list".into(),
         warning: Some(format!(
-            "{failure}; showing Hollow's built-in list, which may miss newer models."
+            "{failure}; showing Burrow's built-in list, which may miss newer models."
         )),
         checked_at: None,
         newest_by_family: builtin_newest(),
@@ -604,7 +604,7 @@ async fn antigravity_models() -> Result<Vec<ModelOption>, String> {
         return Err("Antigravity returned no models.".into());
     }
     // Effort is a model variant on Antigravity (`…-low` / `…-high`): the run
-    // maps Hollow's one Effort control to the variant, so the variants are
+    // maps Burrow's one Effort control to the variant, so the variants are
     // remembered from the raw list and the picker gets one row per base.
     crate::effort::remember_agy_catalog(models.iter().map(|m| m.id.as_str()));
     Ok(group_agy(models))
@@ -616,7 +616,7 @@ const AGY_LABEL_LEVELS: [&str; 6] = ["Minimal", "Low", "Medium", "High", "XHigh"
 
 /// One row per base model instead of one per `…-low`/`…-high` variant: the
 /// id is the base (`gemini-4-neon`), the label drops its level suffix and
-/// `levels` lists what its variants take. Hollow's single Effort control
+/// `levels` lists what its variants take. Burrow's single Effort control
 /// picks the variant at run time ([`crate::effort::resolve`]), so the model
 /// picker no longer sets effort a second time. A model with no level
 /// variants (`gemini-pro-orchestrator`) stays as listed.
@@ -727,7 +727,7 @@ async fn learn_grok_levels(binary: &Path, model: &str) {
         "--model",
         model,
         "--reasoning-effort",
-        "hollow-probe",
+        "burrow-probe",
     ])
     .env("PATH", crate::agent::cli_path())
     .current_dir(std::env::temp_dir());
@@ -932,7 +932,7 @@ mod tests {
 
     /// Claude Code 2.1.296's `initialize` answer, trimmed (2026-10-13).
     const CLAUDE_INIT: &str = r#"{"type":"system","subtype":"hook_started"}
-{"type":"control_response","response":{"subtype":"success","request_id":"hollow-models","response":{"claude_code_version":"2.1.296","models":[
+{"type":"control_response","response":{"subtype":"success","request_id":"burrow-models","response":{"claude_code_version":"2.1.296","models":[
 {"value":"default","resolvedModel":"claude-opus-5-5","displayName":"Default (recommended)"},
 {"value":"opus","resolvedModel":"claude-opus-5-5","displayName":"Opus 5.5"},
 {"value":"fable","resolvedModel":"claude-fable-5-1","displayName":"Fable 5.1"},

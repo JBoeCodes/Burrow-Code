@@ -184,7 +184,7 @@ export default function ReplyMarkdown(props: { text: string; class?: string; scr
     chatCwd(); chatConversationVersion();
     const template = document.createElement('template');
     template.innerHTML = html;
-    // Defense in depth: strip any smuggled data-* attributes or Hollow-internal
+    // Defense in depth: strip any smuggled data-* attributes or Burrow-internal
     // UI classes before attaching legitimate local-image buttons and tables.
     for (const node of template.content.querySelectorAll('*')) {
       for (const attr of [...node.attributes]) {
@@ -431,12 +431,12 @@ export default function ReplyMarkdown(props: { text: string; class?: string; scr
       const current = () => threadOpens.isLatest(request) && version === chatConversationVersion();
       void import('../store/workspaces').then(({ openSessionByKey }) => {
         if (alive && current()) return openSessionByKey(key, current);
-      }).catch(() => { if (current()) flashFooter('Hollow could not open this conversation.'); });
+      }).catch(() => { if (current()) flashFooter('Burrow could not open this conversation.'); });
       return;
     }
     // `README.md:12` is a file and its line, not a `README.md:` scheme.
     const scheme = isFileWithLine(ref) ? null : /^([a-z][a-z0-9+.-]*):/i.exec(ref)?.[1];
-    if (scheme && scheme.toLowerCase() !== 'file') { flashFooter(`Hollow can't open '${scheme}:' links`); return; }
+    if (scheme && scheme.toLowerCase() !== 'file') { flashFooter(`Burrow can't open '${scheme}:' links`); return; }
     // The click's conversation and its ask of the pane, taken now.
     const click = fileClick();
     void (async () => {
@@ -446,7 +446,7 @@ export default function ReplyMarkdown(props: { text: string; class?: string; scr
       // `path:12` / `path:12-20` / `path#L12` opens at those lines.
       const { openNamedFile } = await import('../store/fileOpen');
       await openNamedFile(ref, homePath, { owner: click });
-    })().catch(() => flashFooter('Hollow could not open this file.'));
+    })().catch(() => flashFooter('Burrow could not open this file.'));
   }
 
   return <>

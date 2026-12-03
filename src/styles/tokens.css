@@ -1,4 +1,4 @@
-/* Hollow design tokens — the one place a design value is defined.
+/* Burrow design tokens — the one place a design value is defined.
 
    Every colour, type step, radius, shadow, easing and duration the app uses
    lives here. Component stylesheets read these names; they never write raw
@@ -32,7 +32,7 @@
      windowLayout.ts reads the same tokens for navigation and pane policy.
      Local unnamed pane queries remain independent. Sub-720 media rules
      carry an explicit narrow-window host comment at each block. */
-  container: hollow-window / inline-size;
+  container: burrow-window / inline-size;
   font-size: calc(16px * var(--text-scale));
   --window-compact-em: 53.75;
   --window-medium-em: 68.75;
@@ -238,7 +238,7 @@
   --syn-attr:     #2f6f8f;
   --syn-meta:     #805320;
 }
-@container hollow-window (max-width: 53.75em) { body { --page-gutter: var(--sp-4); } }
+@container burrow-window (max-width: 53.75em) { body { --page-gutter: var(--sp-4); } }
 :root[data-density="compact"] { --row-h: 26px; --row-pad-y: 4px; --list-gap: 0px; --control-h: 28px; --section-gap: var(--sp-5); }
 :root[data-text-scale="90"]  { --text-scale: 0.92; }
 :root[data-text-scale="112"] { --text-scale: 1.12; }
@@ -307,7 +307,7 @@
    motion and stillness vocabulary the 11-20 look lanes read. Additive: nothing
    above is renamed, and no existing rule reads these yet. Values follow the
    MIT-licensed t3code design system (see THIRD_PARTY_NOTICES.md), wearing
-   Hollow's own colours: no colour is defined here, only derived mixes of
+   Burrow's own colours: no colour is defined here, only derived mixes of
    existing tokens, so the four-place colour registration above does not apply.
    Use docs/reference/styling.md "Base layer" for which token a surface takes. */
 :root {

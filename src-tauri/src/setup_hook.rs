@@ -1,13 +1,13 @@
 //! OC15 (overnight 11-17): a repo's setup hook, approved by content hash.
 //!
-//! **The hook** is `.hollow/setup.sh` at a build workspace's worktree root:
-//! the one script a repo can have Hollow run when a workspace is made
+//! **The hook** is `.burrow/setup.sh` at a build workspace's worktree root:
+//! the one script a repo can have Burrow run when a workspace is made
 //! (`build_workspaces::create_with`). It runs arbitrary code as the person,
 //! so it applies to every repo, the person's own included: SK1's trust half
 //! for scripts (`repo_trust`).
 //!
 //! **The approval** is the SHA-256 of the file's exact bytes (plain, so
-//! `shasum -a 256 .hollow/setup.sh` shows the same value), scoped to the
+//! `shasum -a 256 .burrow/setup.sh` shows the same value), scoped to the
 //! repo's main working copy (`run_manifest::claude_memory_root`, so every
 //! worktree of a repo answers alike), kept in `repo-trust.json`'s
 //! `setupHooks` map (`repo_trust::approve_setup_hook_in`). Approving a new
@@ -17,7 +17,7 @@
 //! hash the card showed: a file changed since the card is refused.
 //!
 //! **Only a regular file** of at most [`MAX_BYTES`] can be approved or run:
-//! a symbolic link (the file or the `.hollow` folder), anything else that
+//! a symbolic link (the file or the `.burrow` folder), anything else that
 //! isn't a regular file, or a bigger file never runs, and the create warning
 //! says why.
 //!
@@ -53,7 +53,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 /// The hook's path inside a worktree.
-pub(crate) const HOOK_PATH: &str = ".hollow/setup.sh";
+pub(crate) const HOOK_PATH: &str = ".burrow/setup.sh";
 /// The biggest hook that can be approved or run.
 pub(crate) const MAX_BYTES: u64 = 256 * 1024;
 /// How long one run may take.
@@ -98,20 +98,33 @@ pub(crate) fn repo_of(worktree: &Path) -> String {
         .into_owned()
 }
 
-/// Reads `worktree`'s hook once, without following a link.
+/// Reads `worktree`'s hook once, without following a link. A repository
+/// that committed its hook before the rename keeps it at the old path
+/// (`legacy_names::OLD_SETUP_HOOK`), read when the new one is absent.
 pub(crate) fn read(worktree: &Path) -> Found {
-    let dir = worktree.join(".hollow");
+    match read_at(worktree, Path::new(HOOK_PATH)) {
+        Found::None => read_at(worktree, Path::new(crate::legacy_names::OLD_SETUP_HOOK)),
+        found => found,
+    }
+}
+
+fn read_at(worktree: &Path, hook: &Path) -> Found {
+    let (Some(folder), Some(file)) = (hook.parent(), hook.file_name()) else {
+        return Found::None;
+    };
+    let dir = worktree.join(folder);
     match fs::symlink_metadata(&dir) {
         Err(_) => return Found::None,
         Ok(meta) if meta.file_type().is_symlink() => {
-            return Found::Unusable(
-                "the .hollow folder is a symbolic link, so the script could come from outside the checkout".into(),
-            )
+            return Found::Unusable(format!(
+            "the {} folder is a symbolic link, so the script could come from outside the checkout",
+            folder.display()
+        ))
         }
         Ok(meta) if !meta.is_dir() => return Found::None,
         Ok(_) => {}
     }
-    let path = dir.join("setup.sh");
+    let path = dir.join(file);
     let meta = match fs::symlink_metadata(&path) {
         Err(_) => return Found::None,
         Ok(meta) => meta,
@@ -172,7 +185,7 @@ pub(crate) fn require(worktree: &Path) -> Result<Hook, String> {
             worktree.display()
         )),
         Found::Unusable(why) => Err(format!(
-            "Hollow never approves or runs {}: {why}.",
+            "Burrow never approves or runs {}: {why}.",
             worktree.join(HOOK_PATH).display()
         )),
     }
@@ -220,7 +233,7 @@ pub(crate) fn approve_shown(
 
 /// The refusal for a script its card can't show in full.
 pub(crate) fn unshowable(why: String) -> String {
-    format!("Hollow approves only a setup hook its card can show in full, and {why}. Nothing was approved; keep setup.sh shorter.")
+    format!("Burrow approves only a setup hook its card can show in full, and {why}. Nothing was approved; keep setup.sh shorter.")
 }
 
 /// One run's result.
@@ -272,7 +285,7 @@ pub(crate) async fn run_with(
         let hook = require(&wt)?;
         if !approved_in(&record, &hook) {
             return Err(format!(
-                "{} (sha256 {}) is not approved in this version, so Hollow did not run it. Ask the person with build.approve_setup_hook.",
+                "{} (sha256 {}) is not approved in this version, so Burrow did not run it. Ask the person with build.approve_setup_hook.",
                 hook.path.display(),
                 hook.short()
             ));
@@ -292,7 +305,7 @@ async fn run_bytes(
     stop: Option<&crate::process_group::StopSignal>,
 ) -> Result<RunResult, String> {
     let temp = tempfile::Builder::new()
-        .prefix("hollow-setup-hook-")
+        .prefix("burrow-setup-hook-")
         .tempdir()
         .map_err(|e| format!("temp folder: {e}"))?;
     let script = temp.path().join("setup.sh");
@@ -315,7 +328,7 @@ async fn run_bytes(
     // stdout joins stderr, whose newest 64 KB `run_to_completion` keeps.
     cmd.arg("-c")
         .arg("exec 1>&2; exec /bin/bash \"$1\"")
-        .arg("hollow-setup-hook")
+        .arg("burrow-setup-hook")
         .arg(&script)
         .current_dir(worktree);
     for (key, _) in std::env::vars_os() {
@@ -323,7 +336,7 @@ async fn run_bytes(
             cmd.env_remove(&key);
         }
     }
-    // The PATH every agent CLI gets: a Finder- or Dock-launched Hollow
+    // The PATH every agent CLI gets: a Finder- or Dock-launched Burrow
     // inherits the bare system PATH, where npm, pnpm, cargo and brew are
     // missing (exit 127).
     cmd.env("PATH", crate::agent::cli_path());
@@ -441,7 +454,7 @@ fn write_result(vault: &Path, id: &str, text: &str) {
 /// The result file's text.
 fn render(worktree: &Path, started: &str, status: &str, detail: Option<&RunResult>) -> String {
     let mut out = format!(
-        "# Setup hook result\n\nHollow ran this build workspace's {HOOK_PATH} (OC15) in the background.\n\n- Worktree: {}\n- Started: {started}\n- Status: {status}\n",
+        "# Setup hook result\n\nBurrow ran this build workspace's {HOOK_PATH} (OC15) in the background.\n\n- Worktree: {}\n- Started: {started}\n- Status: {status}\n",
         worktree.display()
     );
     if let Some(result) = detail {
@@ -513,7 +526,7 @@ pub(crate) fn start(
     Ok(result)
 }
 
-/// [`start`] for build workspace `id` on Hollow's own record (the two
+/// [`start`] for build workspace `id` on Burrow's own record (the two
 /// actions), off the async threads; returns the result file's path.
 pub(crate) async fn start_for(vault: &Path, id: &str, worktree: PathBuf) -> Result<String, String> {
     let (vault, id) = (vault.to_path_buf(), id.to_string());
@@ -561,10 +574,10 @@ pub(crate) async fn on_create_with(
     match checked {
         (Found::None, _) => None,
         (Found::Unusable(why), _) => Some(format!(
-            "This repo has a setup hook, {HOOK_PATH}, that Hollow never approves or runs: {why}."
+            "This repo has a setup hook, {HOOK_PATH}, that Burrow never approves or runs: {why}."
         )),
         (Found::Hook(hook), false) => Some(format!(
-            "This repo has a setup hook, {HOOK_PATH} (sha256 {}), that Hollow did not run: this version isn't approved. To run it, ask in a chat in this workspace; the agent asks you with build.approve_setup_hook, which shows the script.",
+            "This repo has a setup hook, {HOOK_PATH} (sha256 {}), that Burrow did not run: this version isn't approved. To run it, ask in a chat in this workspace; the agent asks you with build.approve_setup_hook, which shows the script.",
             hook.short()
         )),
         (Found::Hook(hook), true) => {
@@ -678,7 +691,7 @@ mod tests {
     /// A main working copy (a `.git` folder) with `body` as its hook.
     fn checkout(root: &Path, body: &str) -> PathBuf {
         fs::create_dir_all(root.join(".git")).unwrap();
-        fs::create_dir_all(root.join(".hollow")).unwrap();
+        fs::create_dir_all(root.join(".burrow")).unwrap();
         fs::write(root.join(HOOK_PATH), body).unwrap();
         root.to_path_buf()
     }
@@ -688,6 +701,21 @@ mod tests {
             Found::Hook(hook) => hook,
             other => panic!("{other:?}"),
         }
+    }
+
+    /// A repository that committed its hook before the 2026-12-02 rename
+    /// keeps it at the old path: still found, and today's path wins.
+    #[test]
+    fn a_hook_at_the_old_path_is_still_found() {
+        let temp = tempfile::tempdir().unwrap();
+        let wt = temp.path().join("tool");
+        let old = wt.join(crate::legacy_names::OLD_SETUP_HOOK);
+        fs::create_dir_all(old.parent().unwrap()).unwrap();
+        fs::write(&old, "echo old\n").unwrap();
+        assert_eq!(hook(&wt).bytes, b"echo old\n");
+        fs::create_dir_all(wt.join(".burrow")).unwrap();
+        fs::write(wt.join(HOOK_PATH), "echo new\n").unwrap();
+        assert_eq!(hook(&wt).bytes, b"echo new\n");
     }
 
     #[test]
@@ -734,7 +762,7 @@ mod tests {
         fs::create_dir_all(wt.join(".git")).unwrap();
         assert_eq!(read(&wt), Found::None);
         // The file is a link.
-        fs::create_dir_all(wt.join(".hollow")).unwrap();
+        fs::create_dir_all(wt.join(".burrow")).unwrap();
         fs::write(temp.path().join("elsewhere.sh"), "echo hi\n").unwrap();
         std::os::unix::fs::symlink(temp.path().join("elsewhere.sh"), wt.join(HOOK_PATH)).unwrap();
         assert!(matches!(read(&wt), Found::Unusable(why) if why.contains("symbolic link")));
@@ -749,13 +777,13 @@ mod tests {
         assert!(matches!(read(&wt), Found::Unusable(why) if why.contains("over 256 KB")));
         fs::write(wt.join(HOOK_PATH), vec![b'#'; MAX_BYTES as usize]).unwrap();
         assert!(matches!(read(&wt), Found::Hook(_)));
-        // The .hollow folder is a link.
-        fs::remove_dir_all(wt.join(".hollow")).unwrap();
-        let real = temp.path().join("real-hollow");
+        // The .burrow folder is a link.
+        fs::remove_dir_all(wt.join(".burrow")).unwrap();
+        let real = temp.path().join("real-burrow");
         fs::create_dir_all(&real).unwrap();
         fs::write(real.join("setup.sh"), "echo hi\n").unwrap();
-        std::os::unix::fs::symlink(&real, wt.join(".hollow")).unwrap();
-        assert!(matches!(read(&wt), Found::Unusable(why) if why.contains(".hollow folder")));
+        std::os::unix::fs::symlink(&real, wt.join(".burrow")).unwrap();
+        assert!(matches!(read(&wt), Found::Unusable(why) if why.contains(".burrow folder")));
     }
 
     #[test]
@@ -791,7 +819,7 @@ mod tests {
         assert!(ran.output_tail.contains("done-out") && ran.output_tail.contains("done-err"));
         let seen = fs::read_to_string(&marker).unwrap();
         let real = fs::canonicalize(&wt).unwrap();
-        // cwd the worktree, no GIT_*, and the agents' PATH (not Hollow's own,
+        // cwd the worktree, no GIT_*, and the agents' PATH (not Burrow's own,
         // which from Finder or the Dock lacks npm, cargo and brew).
         assert_eq!(
             seen,

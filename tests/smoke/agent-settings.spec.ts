@@ -75,7 +75,7 @@ test('Settings says when the installed Codex is not verified for tool-free helpe
 {
   const baseCodexMock = mockInvoke;
   mockInvoke = async (command, args) => {
-    if (command === 'codex_helper_status') return { status: 'unverified', version: 'codex-cli 0.160.0', verifiedVersions: ['codex-cli 0.146.0', 'codex-cli 0.153.4'], served: 'probed', message: "Codex helpers don't run on codex-cli 0.160.0: Hollow hasn't verified its tool-free mode on this version (verified: 0.146.0, 0.153.4). Nothing ran, and Hollow doesn't switch agents by itself: choose Claude Code as the default agent for helpers, or install a verified Codex." };
+    if (command === 'codex_helper_status') return { status: 'unverified', version: 'codex-cli 0.160.0', verifiedVersions: ['codex-cli 0.146.0', 'codex-cli 0.153.4'], served: 'probed', message: "Codex helpers don't run on codex-cli 0.160.0: Burrow hasn't verified its tool-free mode on this version (verified: 0.146.0, 0.153.4). Nothing ran, and Burrow doesn't switch agents by itself: choose Claude Code as the default agent for helpers, or install a verified Codex." };
     return baseCodexMock(command, args);
   };
 }
@@ -236,7 +236,7 @@ test('capability doctor accepts a Codex-only computer without requiring Claude',
   await openSettings(page, 'advanced');
   const runtimeCheck = page.locator('.capability-doctor-row').filter({ hasText: 'Agent runtime' });
   await expect(runtimeCheck).toHaveAttribute('data-state', 'live');
-  await expect(runtimeCheck).toContainText('Available to Hollow: codex');
+  await expect(runtimeCheck).toContainText('Available to Burrow: codex');
   // The chip says it in words, not the state's id (night ST10 follow-up).
   await expect(runtimeCheck.locator('.settings-state-chip')).toHaveText('working');
   await expect(runtimeCheck).not.toContainText('Claude');
@@ -268,7 +268,7 @@ test('safer permissions start a new native session while preserving conversation
     runtime.setChatAgent('codex');
     runtime.setChatPermissionMode('bypassPermissions');
     runtime.setChatSessionIdPersistent('codex-bypass-session');
-    runtime.setChatAgentSessionKeyPersistent('hollow-permission-history');
+    runtime.setChatAgentSessionKeyPersistent('burrow-permission-history');
     runtime.pushChatTurn({ role: 'user', text: 'Keep the launch context available.', tools: [] });
     runtime.pushChatTurn({ role: 'assistant', agent: 'codex', text: 'The launch decision is recorded.', tools: [] });
   }, '/src/store/runtime.ts');
@@ -289,8 +289,8 @@ test('safer permissions start a new native session while preserving conversation
   await expect(modelButton).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Model: Codex · .* · Permissions: Read only$/ })).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('chatSessionId'))).toBeNull();
-  await expect.poll(() => page.evaluate(() => new Map(JSON.parse(localStorage.getItem('hollow.chat.modes.v1') ?? '[]')).get('hollow-permission-history'))).toBe('plan');
-  expect(await page.evaluate(() => localStorage.getItem('chatAgentSessionKey'))).toBe('hollow-permission-history');
+  await expect.poll(() => page.evaluate(() => new Map(JSON.parse(localStorage.getItem('burrow.chat.modes.v1') ?? '[]')).get('burrow-permission-history'))).toBe('plan');
+  expect(await page.evaluate(() => localStorage.getItem('chatAgentSessionKey'))).toBe('burrow-permission-history');
   await expect(page.locator('.chat-main .turn.assistant')).toContainText('The launch decision is recorded.');
   await page.keyboard.press('Escape');
   await page.getByRole('textbox', { name: 'Chat message' }).fill('Explain the launch decision.');
@@ -303,7 +303,7 @@ test('safer permissions start a new native session while preserving conversation
   expect(sent).not.toContain('<conversation-context>');
   expect(sent).not.toContain('The launch decision is recorded.');
   const args = await page.evaluate(() => JSON.parse(localStorage.getItem('mockLastChatArgs') ?? '{}'));
-  expect(args.sessionKey).toBe('hollow-permission-history');
+  expect(args.sessionKey).toBe('burrow-permission-history');
   expect(args.sessionId ?? null).toBeNull();
   expect(args.permissionMode).toBe('plan');
 });

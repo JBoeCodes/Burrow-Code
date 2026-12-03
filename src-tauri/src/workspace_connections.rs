@@ -166,7 +166,7 @@ const STOPWORDS: &[&str] = &[
     "www",
     "com",
     "md",
-    "hollow_workspace",
+    "burrow_workspace",
     "status",
     "active",
     "created",

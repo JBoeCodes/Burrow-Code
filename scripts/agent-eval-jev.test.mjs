@@ -166,7 +166,7 @@ test('#386 review: a result whose Jev call timed out, failed or was off carries 
 });
 
 // ── E3: the runner's study folders, scored ──────────────────────────────
-// scripts/agent-eval/fixtures/jev-study/<mode>/ is what `hollow jev-study`
+// scripts/agent-eval/fixtures/jev-study/<mode>/ is what `burrow jev-study`
 // writes against the loopback fake (score, timeout and malformed mode);
 // jev_study::tests::the_recorded_study_folders_are_what_the_runner_writes
 // keeps them in step with the Rust runner.

@@ -51,7 +51,7 @@ test('recall lives in the side panel card and feedback drafts a correction', asy
   await expect(card.getByRole('button', { name: 'Outdated', exact: true })).toBeVisible();
   await card.getByRole('button', { name: 'Not relevant', exact: true }).click();
   await expect(card).toBeVisible();
-  await expect(composer).toHaveValue(/Teach Hollow: the accepted learning/);
+  await expect(composer).toHaveValue(/Teach Burrow: the accepted learning/);
   const conversation = page.locator('.chat-main');
   await expect(conversation.locator('.execution-receipt').getByText('Recall used', { exact: true })).toHaveCount(0);
   await expect(conversation.getByText('Recall used', { exact: true })).toHaveCount(0);

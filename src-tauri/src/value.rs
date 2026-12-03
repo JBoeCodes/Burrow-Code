@@ -1,4 +1,4 @@
-//! AI value ledger v1 (master plan #6, decision 4, 2026-10-08): what Hollow's
+//! AI value ledger v1 (master plan #6, decision 4, 2026-10-08): what Burrow's
 //! runs cost against the hours they saved, by department and work kind.
 //!
 //! **Hours saved are estimates, and count only accepted work.** A run saves
@@ -450,7 +450,7 @@ pub fn report_markdown(summary: &Value, generated: DateTime<Local>) -> String {
     let saved = |t: &Value| saved_cell(t);
     let mut out = format!(
         "# AI value report, {month}\n\n\
-         > Draft for review, generated {} from Hollow's run ledger. Hours saved are **estimates** from your \
+         > Draft for review, generated {} from Burrow's run ledger. Hours saved are **estimates** from your \
          baselines and count only accepted runs (a Result you accepted, or the run's tracker issue reached Done after it \
          started). Runs with no cost (Codex with no price entered, unpriced models, Jev) are \
          listed as unknown, not $0. This report has not left this Mac.\n\n\
@@ -777,7 +777,7 @@ mod tests {
         std::fs::create_dir_all(vault.join("workspaces/main")).unwrap();
         std::fs::write(
             vault.join("workspaces/main/WORKSPACE.md"),
-            "---\nhollow_workspace: 1\ntitle: Main agent\n---\n",
+            "---\nburrow_workspace: 1\ntitle: Main agent\n---\n",
         )
         .unwrap();
         let drafted = monthly_report_with(vault, "main", &out, Local::now()).unwrap();

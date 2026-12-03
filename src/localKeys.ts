@@ -20,7 +20,7 @@ export interface LocalCommand {
   label: string;
   chord: Chord;
   /** The app command whose key this shares because inside the surface it
-   *  means the same thing there (the browser panel's Back is Hollow's Back
+   *  means the same thing there (the browser panel's Back is Burrow's Back
    *  for the page, P1-47). Only such a command may share an app key. */
   sameAs?: string;
 }

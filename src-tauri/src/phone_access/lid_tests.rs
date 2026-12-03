@@ -1,4 +1,4 @@
-//! Keep Hollow running with the lid closed: the helper's pass and the
+//! Keep Burrow running with the lid closed: the helper's pass and the
 //! restore check's against fake `pmset`, `ioreg`, `lsof` and `ps`, the
 //! install and uninstall commands against fake `stat`, `chown`, `chmod`,
 //! `launchctl` and `pmset` in a temp folder, and the lid against fake power
@@ -9,7 +9,7 @@
 use super::*;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-const EXE: &str = "/Applications/Hollow.app/Contents/MacOS/hollow";
+const EXE: &str = "/Applications/Burrow.app/Contents/MacOS/burrow";
 const ON_POWER: &str = "Now drawing from 'AC Power'\n -InternalBattery-0 (id=23461987)\t100%; charged; 0:00 remaining present: true\n";
 const ON_BATTERY: &str = "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=23461987)\t87%; discharging; 9:12 remaining present: true\n";
 
@@ -87,7 +87,7 @@ struct Pass {
 }
 
 impl Default for Pass {
-    /// On power, sleep on, nothing armed; the pid 4242 is this Hollow.
+    /// On power, sleep on, nothing armed; the pid 4242 is this Burrow.
     fn default() -> Self {
         Self {
             armed: Vec::new(),
@@ -254,14 +254,14 @@ impl PassRig {
         command.arg("-c").arg(fake);
         match script {
             Script::Helper => command
-                .arg("hollow-lid-closed")
+                .arg("burrow-lid-closed")
                 .arg(&self.armed_dir)
                 .arg(EXE)
                 .arg(battery)
                 .arg(&self.mark)
                 .arg(&self.beat),
             Script::Restore => command
-                .arg("hollow-lid-closed-restore")
+                .arg("burrow-lid-closed-restore")
                 .arg(battery)
                 .arg(&self.mark)
                 .arg(&self.restore_beat),
@@ -326,7 +326,7 @@ impl Drop for Running {
 }
 
 #[test]
-fn helper_disables_sleep_on_power_while_this_hollow_has_armed_it() {
+fn helper_disables_sleep_on_power_while_this_burrow_has_armed_it() {
     let after = pass(Pass {
         armed: armed(&["armed.4242"]),
         ..Pass::default()
@@ -341,7 +341,7 @@ fn helper_disables_sleep_on_power_while_this_hollow_has_armed_it() {
 
 #[test]
 fn helper_trusts_the_kernels_executable_path_not_the_name_a_process_shows() {
-    // 4243 runs /bin/sleep but shows Hollow's path as its name (`exec -a`),
+    // 4243 runs /bin/sleep but shows Burrow's path as its name (`exec -a`),
     // and 4244 has gone: neither keeps the Mac awake.
     let after = pass(Pass {
         armed: armed(&["armed.4243", "armed.4244"]),
@@ -361,7 +361,7 @@ fn helper_trusts_the_kernels_executable_path_not_the_name_a_process_shows() {
 
 #[test]
 fn helper_unplugged_without_on_battery_too_restores_without_reading_the_folder() {
-    // Lid closed on battery, with Hollow's file and 300 others there.
+    // Lid closed on battery, with Burrow's file and 300 others there.
     let mut names: Vec<String> = (1000..1300).map(|p| format!("armed.{p}")).collect();
     names.push("armed.4242".into());
     let after = pass(Pass {
@@ -384,7 +384,7 @@ fn helper_unplugged_without_on_battery_too_restores_without_reading_the_folder()
 
 #[test]
 fn helper_looks_at_no_more_than_four_armed_names() {
-    // A flood sorted before Hollow's own name: the pass stops after four
+    // A flood sorted before Burrow's own name: the pass stops after four
     // and counts the folder as not armed, so sleep comes back.
     let mut names: Vec<String> = (1000..1050).map(|p| format!("armed.{p}")).collect();
     names.push("armed.4242".into());
@@ -398,7 +398,7 @@ fn helper_looks_at_no_more_than_four_armed_names() {
     assert_eq!(after.log, "disablesleep 0\n");
     assert!(!after.disabled && !after.marker);
     // Names that aren't pids count toward the four too (these sort before
-    // Hollow's).
+    // Burrow's).
     let after = pass(Pass {
         armed: armed(&["armed.", "armed.1a", "armed.2b", "armed.3c", "armed.4242"]),
         ..Pass::default()
@@ -408,7 +408,7 @@ fn helper_looks_at_no_more_than_four_armed_names() {
 
 #[test]
 fn helper_acts_on_the_power_source_after_its_lookups_not_before() {
-    // Unplugged while the pass looks Hollow up: no sleep off on battery.
+    // Unplugged while the pass looks Burrow up: no sleep off on battery.
     let after = pass(Pass {
         armed: armed(&["armed.4242"]),
         lid_closed: true,
@@ -418,7 +418,7 @@ fn helper_acts_on_the_power_source_after_its_lookups_not_before() {
     assert_eq!(after.looked, vec!["lsof 4242"]);
     assert_eq!(after.log, "", "no disablesleep 1 after the unplug");
     assert!(!after.disabled && !after.marker && after.ok);
-    // With sleep off on Hollow's marker, the same unplug turns it back on
+    // With sleep off on Burrow's marker, the same unplug turns it back on
     // and sleeps the closed Mac.
     let after = pass(Pass {
         armed: armed(&["armed.4242"]),
@@ -442,7 +442,7 @@ fn helper_acts_on_the_power_source_after_its_lookups_not_before() {
 
 #[test]
 fn helper_reads_sleep_disabled_after_its_lookups_not_before() {
-    // Someone else turns system sleep off while the pass looks Hollow up:
+    // Someone else turns system sleep off while the pass looks Burrow up:
     // the pass leaves it theirs.
     let after = pass(Pass {
         armed: armed(&["armed.4242"]),
@@ -532,8 +532,8 @@ fn helper_with_on_battery_too_stops_keeping_sleep_off_at_ten_percent() {
 }
 
 #[test]
-fn helper_turns_sleep_back_on_when_hollow_is_gone_and_leaves_a_mac_on_power_awake() {
-    // armed.999 is no Hollow (quit, or another program's pid).
+fn helper_turns_sleep_back_on_when_burrow_is_gone_and_leaves_a_mac_on_power_awake() {
+    // armed.999 is no Burrow (quit, or another program's pid).
     let after = pass(Pass {
         armed: armed(&["armed.999", "armed.12ab", "armed."]),
         disabled: true,
@@ -599,7 +599,7 @@ fn helper_that_cant_read_sleep_disabled_never_turns_it_off_but_restores_with_its
         });
         assert_eq!(after.log, "disablesleep 0\n", "{root:?}");
         assert!(!after.disabled && !after.marker && after.ok, "{root:?}");
-        // Its marker on power with Hollow gone: the same.
+        // Its marker on power with Burrow gone: the same.
         let after = pass(Pass {
             disabled: true,
             lid_closed: true,
@@ -609,7 +609,7 @@ fn helper_that_cant_read_sleep_disabled_never_turns_it_off_but_restores_with_its
         });
         assert_eq!(after.log, "disablesleep 0\n", "{root:?}");
         assert!(!after.marker, "{root:?}");
-        // Its marker while Hollow still asks: sleep stays off.
+        // Its marker while Burrow still asks: sleep stays off.
         let after = pass(Pass {
             armed: armed(&["armed.4242"]),
             disabled: true,
@@ -651,7 +651,7 @@ fn helper_reads_no_folder_through_a_link_and_writes_through_none() {
         std::fs::write(&target, "keep").unwrap();
         target
     };
-    // The armed folder is a link to a folder holding Hollow's armed file:
+    // The armed folder is a link to a folder holding Burrow's armed file:
     // no lookup through it, so with the marker sleep comes back; nothing
     // is written.
     let rig = PassRig::new(&Pass {
@@ -734,7 +734,7 @@ fn helper_reads_no_folder_through_a_link_and_writes_through_none() {
 
 #[test]
 fn restore_turns_sleep_back_on_unplugged_with_the_marker_and_sleeps_a_closed_mac() {
-    // Hollow's armed file is there and the Mac is closed on battery: the
+    // Burrow's armed file is there and the Mac is closed on battery: the
     // restore check doesn't ask who armed it.
     let after = restore(Pass {
         armed: armed(&["armed.4242"]),
@@ -771,7 +771,7 @@ fn restore_turns_sleep_back_on_unplugged_with_the_marker_and_sleeps_a_closed_mac
 #[test]
 fn restore_changes_nothing_on_power_with_on_battery_too_or_without_the_marker() {
     let cases = [
-        // On power, sleep off on Hollow's marker: the helper's to decide.
+        // On power, sleep off on Burrow's marker: the helper's to decide.
         Pass {
             disabled: true,
             lid_closed: true,
@@ -853,9 +853,9 @@ fn only_the_pass_that_removes_the_marker_sleeps_the_mac() {
 
 #[test]
 fn restore_turns_sleep_back_on_unplugged_while_a_helper_pass_waits_on_a_lookup() {
-    // The review's case: on power, lid shut, sleep off on Hollow's marker.
+    // The review's case: on power, lid shut, sleep off on Burrow's marker.
     // A process of the person's runs a program from a share it serves,
-    // names its pid before Hollow's, and the share stops answering.
+    // names its pid before Burrow's, and the share stops answering.
     let rig = PassRig::new(&Pass {
         armed: armed(&["armed.1000", "armed.4242"]),
         disabled: true,
@@ -888,7 +888,7 @@ fn restore_turns_sleep_back_on_unplugged_while_a_helper_pass_waits_on_a_lookup()
         matches!(helper.0.try_wait(), Ok(None)),
         "the helper pass still waits"
     );
-    // The share answers at last: the helper pass finds Hollow, reads the
+    // The share answers at last: the helper pass finds Burrow, reads the
     // power source again and leaves sleep on.
     rig.release();
     let ok = helper.0.wait().unwrap().success();
@@ -942,7 +942,7 @@ fn plist_round_trips_its_arguments_and_runs_every_ten_seconds() {
     let paths = rig_paths(dir.path());
     let xml = helper_plist(&paths, EXE, true).unwrap();
     let text = String::from_utf8(xml.clone()).unwrap();
-    assert!(text.contains("<string>com.hollow.app.lid-closed</string>"));
+    assert!(text.contains("<string>com.burrow.app.lid-closed</string>"));
     assert!(text.contains("&amp; &lt;Support&gt;"), "XML-escaped");
     std::fs::create_dir_all(paths.plist.parent().unwrap()).unwrap();
     std::fs::write(&paths.plist, &xml).unwrap();
@@ -984,13 +984,13 @@ fn plist_round_trips_its_arguments_and_runs_every_ten_seconds() {
         &paths.plist,
         &helper_plist(&paths, EXE, false).unwrap()
     ));
-    // Not Hollow's label: not Hollow's helper.
+    // Not Burrow's label: not Burrow's helper.
     std::fs::write(&paths.plist, text.replace(LABEL, "com.example.other")).unwrap();
     assert_eq!(read_installed(&paths.plist), None);
 }
 
 #[test]
-fn the_restore_checks_plist_names_no_folder_and_no_hollow_and_runs_at_load_and_every_ten_seconds() {
+fn the_restore_checks_plist_names_no_folder_and_no_burrow_and_runs_at_load_and_every_ten_seconds() {
     let dir = temp("restore-plist");
     let paths = rig_paths(dir.path());
     for on_battery in [false, true] {
@@ -1009,7 +1009,7 @@ fn the_restore_checks_plist_names_no_folder_and_no_hollow_and_runs_at_load_and_e
                 "/bin/sh",
                 "-c",
                 RESTORE,
-                "hollow-lid-closed-restore",
+                "burrow-lid-closed-restore",
                 if on_battery { "1" } else { "0" },
                 marker.as_str(),
                 beat.as_str(),
@@ -1027,7 +1027,7 @@ fn the_restore_checks_plist_names_no_folder_and_no_hollow_and_runs_at_load_and_e
         assert!(dict.get("WatchPaths").is_none(), "it watches no path");
         assert_eq!(
             strings(dict.get("AssociatedBundleIdentifiers").unwrap()),
-            vec!["com.hollow.app"]
+            vec!["com.burrow.app"]
         );
     }
     assert!(
@@ -1040,7 +1040,7 @@ fn the_restore_checks_plist_names_no_folder_and_no_hollow_and_runs_at_load_and_e
 fn the_system_paths_keep_the_armed_folder_in_roots_folder() {
     let paths = Paths::system();
     let root = paths.root_dir();
-    assert_eq!(root, Path::new("/var/db/hollow"));
+    assert_eq!(root, Path::new("/var/db/burrow"));
     assert_eq!(paths.marker.parent(), Some(root));
     assert_eq!(paths.armed.parent(), Some(root));
     assert_eq!(paths.beat.parent(), Some(root));
@@ -1095,7 +1095,7 @@ impl RootTools {
         }
     }
 
-    /// The owner `stat` gives Hollow's folder.
+    /// The owner `stat` gives Burrow's folder.
     fn owner(&self, uid: u32) {
         std::fs::write(self.state.join("owner"), format!("{uid}\n")).unwrap();
     }
@@ -1143,7 +1143,7 @@ fn carried_plists(command: &str) -> Vec<Vec<u8>> {
         .collect()
 }
 
-/// This Hollow's install for `paths`: Hollow at [`EXE`], On battery too off.
+/// This Burrow's install for `paths`: Burrow at [`EXE`], On battery too off.
 fn install(paths: &Paths) -> String {
     install_command(
         paths,
@@ -1185,7 +1185,7 @@ fn install_command_carries_both_plists_and_keeps_every_path_quoted() {
 }
 
 #[test]
-fn install_makes_hollows_folder_roots_then_loads_the_restore_check_and_the_helper() {
+fn install_makes_burrows_folder_roots_then_loads_the_restore_check_and_the_helper() {
     let (_dir, paths, tools) = root_rig();
     let (ok, said) = tools.run(&install(&paths));
     assert!(ok, "{said}");
@@ -1223,8 +1223,8 @@ fn install_makes_hollows_folder_roots_then_loads_the_restore_check_and_the_helpe
             ),
             format!("chown root:wheel {target}.new {restore_target}.new"),
             format!("chmod 644 {target}.new {restore_target}.new"),
-            "launchctl bootout system/com.hollow.app.lid-closed".to_string(),
-            "launchctl bootout system/com.hollow.app.lid-closed-restore".to_string(),
+            "launchctl bootout system/com.burrow.app.lid-closed".to_string(),
+            "launchctl bootout system/com.burrow.app.lid-closed-restore".to_string(),
             format!("launchctl bootstrap system {restore_target}"),
             format!("launchctl bootstrap system {target}"),
         ],
@@ -1236,7 +1236,7 @@ fn install_makes_hollows_folder_roots_then_loads_the_restore_check_and_the_helpe
 }
 
 #[test]
-fn install_goes_ahead_only_when_hollows_folder_is_absent_or_a_real_folder_of_roots() {
+fn install_goes_ahead_only_when_burrows_folder_is_absent_or_a_real_folder_of_roots() {
     let refused = |paths: &Paths, tools: &RootTools| {
         let (ok, said) = tools.run(&install(paths));
         assert!(!ok, "refused");
@@ -1317,8 +1317,8 @@ fn uninstall_unloads_both_before_anything_goes_and_turns_sleep_on_only_with_the_
             .find(text)
             .unwrap_or_else(|| panic!("{text} in {command}"))
     };
-    let helper_out = at("/bin/launchctl bootout system/com.hollow.app.lid-closed 2>");
-    let restore_out = at("/bin/launchctl bootout system/com.hollow.app.lid-closed-restore 2>");
+    let helper_out = at("/bin/launchctl bootout system/com.burrow.app.lid-closed 2>");
+    let restore_out = at("/bin/launchctl bootout system/com.burrow.app.lid-closed-restore 2>");
     let plists = at(&format!(
         "/bin/rm -f {} {} {} {}",
         sh_quote(&paths.plist),
@@ -1353,8 +1353,8 @@ fn uninstall_unloads_both_before_anything_goes_and_turns_sleep_on_only_with_the_
     assert_eq!(
         tools.log()[before..].to_vec(),
         vec![
-            "launchctl bootout system/com.hollow.app.lid-closed".to_string(),
-            "launchctl bootout system/com.hollow.app.lid-closed-restore".to_string(),
+            "launchctl bootout system/com.burrow.app.lid-closed".to_string(),
+            "launchctl bootout system/com.burrow.app.lid-closed-restore".to_string(),
             "pmset -a disablesleep 0".to_string(),
         ]
     );
@@ -1368,7 +1368,7 @@ fn uninstall_unloads_both_before_anything_goes_and_turns_sleep_on_only_with_the_
     ] {
         assert!(!gone.exists(), "{} is gone", gone.display());
     }
-    assert!(!paths.root_dir().exists(), "and Hollow's folder with them");
+    assert!(!paths.root_dir().exists(), "and Burrow's folder with them");
     // Without the marker, sleep is left as it is.
     assert!(tools.run(&install(&paths)).0);
     let before = tools.log().len();
@@ -1561,7 +1561,7 @@ struct Rig {
 fn rig() -> Rig {
     let dir = temp("rig");
     let paths = rig_paths(dir.path());
-    // /Library/LaunchDaemons is there; Hollow's folder isn't.
+    // /Library/LaunchDaemons is there; Burrow's folder isn't.
     std::fs::create_dir_all(paths.plist.parent().unwrap()).unwrap();
     let power = Arc::new(FakePower::default());
     power.set(
@@ -1632,7 +1632,7 @@ impl Rig {
             .unwrap();
     }
 
-    /// Both plists are the two this Hollow writes for Hollow at [`EXE`].
+    /// Both plists are the two this Burrow writes for Burrow at [`EXE`].
     fn current(&self, on_battery: bool) -> bool {
         same_plist(
             &self.paths.plist,
@@ -1658,7 +1658,7 @@ fn off_by_default_nothing_is_armed_or_held() {
     assert_eq!(status.last_restore_secs, None);
     assert!(
         !r.paths.armed.exists(),
-        "Hollow never makes the armed folder"
+        "Burrow never makes the armed folder"
     );
     assert!(r.prompts().is_empty(), "reading never prompts");
 }
@@ -1782,14 +1782,14 @@ fn off_removes_both_with_one_prompt_turns_sleep_back_on_and_disarms() {
     assert_eq!(
         r.admin.tools.log()[before..].to_vec(),
         vec![
-            "launchctl bootout system/com.hollow.app.lid-closed".to_string(),
-            "launchctl bootout system/com.hollow.app.lid-closed-restore".to_string(),
+            "launchctl bootout system/com.burrow.app.lid-closed".to_string(),
+            "launchctl bootout system/com.burrow.app.lid-closed-restore".to_string(),
             "pmset -a disablesleep 0".to_string(),
         ]
     );
     let status = r.lid.status();
     assert!(!status.enabled && !status.armed && !status.holding);
-    assert!(!status.disabled_by_hollow);
+    assert!(!status.disabled_by_burrow);
     assert_eq!(status.last_pass_secs, None);
     assert_eq!(status.last_restore_secs, None);
     assert!(!r.paths.plist.exists() && !r.paths.restore_plist.exists());
@@ -1813,7 +1813,7 @@ fn a_cancelled_prompt_changes_nothing() {
 #[test]
 fn an_install_refused_as_root_says_why_and_changes_nothing() {
     let r = rig();
-    // Hollow's folder is someone else's.
+    // Burrow's folder is someone else's.
     std::fs::create_dir_all(r.paths.root_dir()).unwrap();
     r.admin.tools.owner(501);
     let error = r.lid.set(true, false).unwrap_err();
@@ -1859,7 +1859,7 @@ fn stale_armed_files_from_an_earlier_launch_go() {
 #[test]
 fn says_whose_sleep_setting_it_is() {
     let r = rig();
-    // Someone else turned system sleep off: Hollow didn't.
+    // Someone else turned system sleep off: Burrow didn't.
     r.power.set(
         Some("\"SleepDisabled\" = Yes\n\"AppleClamshellState\" = Yes\n"),
         Some(ON_POWER),
@@ -1867,11 +1867,11 @@ fn says_whose_sleep_setting_it_is() {
     let status = r.lid.status();
     assert_eq!(status.sleep_disabled, Some(true));
     assert_eq!(status.lid_closed, Some(true));
-    assert!(!status.disabled_by_hollow);
-    // The helper's marker: Hollow did.
+    assert!(!status.disabled_by_burrow);
+    // The helper's marker: Burrow did.
     std::fs::create_dir_all(r.paths.marker.parent().unwrap()).unwrap();
     std::fs::write(&r.paths.marker, b"").unwrap();
-    assert!(r.lid.status().disabled_by_hollow);
+    assert!(r.lid.status().disabled_by_burrow);
     // Unreadable readings stay unknown, never "on".
     r.power.set(None, None);
     let status = r.lid.status();
@@ -1885,7 +1885,7 @@ fn a_helper_set_up_for_another_copy_says_so_and_a_click_rearms_it_here() {
     std::fs::create_dir_all(&r.paths.armed).unwrap();
     std::fs::write(
         &r.paths.plist,
-        helper_plist(&r.paths, "/Users/dev/dev/target/debug/hollow", false).unwrap(),
+        helper_plist(&r.paths, "/Users/dev/dev/target/debug/burrow", false).unwrap(),
     )
     .unwrap();
     std::fs::write(
@@ -1899,7 +1899,7 @@ fn a_helper_set_up_for_another_copy_says_so_and_a_click_rearms_it_here() {
     assert!(status.enabled && !status.outdated);
     assert_eq!(
         status.other_copy.as_deref(),
-        Some("/Users/dev/dev/target/debug/hollow")
+        Some("/Users/dev/dev/target/debug/burrow")
     );
     assert!(!status.armed, "the helper wouldn't follow this copy");
     assert_eq!(
@@ -1919,7 +1919,7 @@ fn a_helper_set_up_for_another_copy_says_so_and_a_click_rearms_it_here() {
 fn an_out_of_date_helper_says_so_and_the_next_change_updates_both_with_one_prompt() {
     let r = rig();
     r.lid.set(true, false).unwrap();
-    // An older Hollow's helper: the same Hollow and choices, another script.
+    // An older Burrow's helper: the same Burrow and choices, another script.
     let mut older = plist::Value::from_file(&r.paths.plist).unwrap();
     older
         .as_dictionary_mut()
@@ -1930,7 +1930,7 @@ fn an_out_of_date_helper_says_so_and_the_next_change_updates_both_with_one_promp
     let status = r.lid.status();
     assert!(status.enabled && status.outdated);
     assert_eq!(status.other_copy, None);
-    assert!(status.armed, "it still serves this Hollow meanwhile");
+    assert!(status.armed, "it still serves this Burrow meanwhile");
     // The next change (Update the helper sends the same choice) replaces it.
     r.lid.set(true, false).unwrap();
     assert_eq!(
@@ -2023,7 +2023,7 @@ fn status_says_how_long_ago_each_daemon_last_passed() {
 }
 
 #[test]
-fn status_says_how_long_ago_hollow_stopped_asking() {
+fn status_says_how_long_ago_burrow_stopped_asking() {
     let r = rig();
     r.lid.set(true, false).unwrap();
     assert_eq!(r.lid.status().stopped_asking_secs, None, "asking on power");

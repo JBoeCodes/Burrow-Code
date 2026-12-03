@@ -73,7 +73,7 @@ export function releaseConfirm(name: string | null, chat: string): { title: stri
 /** Forget this Mac's confirm: the base sentence, then the chats it releases
  *  and the ones that stay there. `title` names a chat by its key. */
 export function forgetBody(name: string, machineId: string, homes: readonly HomeRow[], title: (key: string) => string): string {
-  const base = `This Mac stops opening ${name}’s chats and deletes its key. Hollow unpairs there too when it answers. Nothing on ${name} is deleted.`;
+  const base = `This Mac stops opening ${name}’s chats and deletes its key. Burrow unpairs there too when it answers. Nothing on ${name} is deleted.`;
   const moving = homes.filter(h => h.peer === machineId && h.state === 'leaving').map(h => `“${title(h.key)}”`);
   const moved = homes.filter(h => h.peer === machineId && h.state === 'away').length;
   const parts = [base];

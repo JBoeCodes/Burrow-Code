@@ -4,7 +4,7 @@ import type { DiskReport, InstallTargetsPlan, InstallTargetsPruned, StaleIndexes
 
 const GB = 1024 ** 3;
 
-/** `74 GB free · Hollow warns under 50 GB`, or the low warning naming
+/** `74 GB free · Burrow warns under 50 GB`, or the low warning naming
  *  which drive is low; with the vault's volume when it is another one
  *  (morning N6). */
 export function diskSummary(r: DiskReport): string {
@@ -14,9 +14,9 @@ export function diskSummary(r: DiskReport): string {
   const home = r.freeBytes == null ? "Free space couldn't be read" : `${Math.round(r.freeBytes / GB)} GB free`;
   const vaultPart = v ? `; the vault's volume ${v.freeBytes == null ? "couldn't be read" : `has ${Math.round(v.freeBytes / GB)} GB free`}` : '';
   const which = homeLow && vaultLow ? 'both drives are' : vaultLow ? "the vault's volume is" : homeLow ? (v ? 'your home drive is' : '') : '';
-  if (homeLow && !v) return `${home}: under the ${r.thresholdGb} GB Hollow warns at`;
-  if (which) return `${home}${vaultPart}: ${which} under the ${r.thresholdGb} GB Hollow warns at`;
-  return `${home}${vaultPart} · Hollow warns under ${r.thresholdGb} GB`;
+  if (homeLow && !v) return `${home}: under the ${r.thresholdGb} GB Burrow warns at`;
+  if (which) return `${home}${vaultPart}: ${which} under the ${r.thresholdGb} GB Burrow warns at`;
+  return `${home}${vaultPart} · Burrow warns under ${r.thresholdGb} GB`;
 }
 
 /** The report after a threshold change, without measuring again. */
@@ -80,7 +80,7 @@ export const NOTHING_TO_CLEAN = 'Nothing to remove: no worktree is merged, uncha
 /** `lsof` failed: the backend keeps every worktree and "~" folder
  *  (`inUseUnknown`; the agent's card says "Couldn't read which processes
  *  are running"). */
-export const CANT_READ_RUNNING = "Hollow couldn't read which programs are running, so no worktree is removed.";
+export const CANT_READ_RUNNING = "Burrow couldn't read which programs are running, so no worktree is removed.";
 /** In a confirm dialog opened before Check disk space measured anything. */
 export const SIZES_UNKNOWN = 'Sizes unknown: press Check disk space first.';
 
@@ -124,7 +124,7 @@ export function cleanConfirmTitle(r: WorktreeHygieneReport): string {
 export function pruneConfirmBody(plan: InstallTargetsPlan, report: DiskReport | null): string {
   const lines = [
     `Deletes ${plural(plan.remove.length, 'install build folder')} in ~/Library/Caches${measuredTotal(report, plan.remove)}. ` +
-      'They hold build output Hollow can make again: the next app build from that workspace takes longer. The apps in /Applications are not touched.',
+      'They hold build output Burrow can make again: the next app build from that workspace takes longer. The apps in /Applications are not touched.',
     ...(report ? [] : [SIZES_UNKNOWN]),
     '', 'These go:',
   ];
@@ -192,7 +192,7 @@ const gbText = (bytes: number) => `${(bytes / 1024 ** 3).toFixed(1)} GB`;
 
 // ── Remove old indexes… (repo features R7b) ──────────────────────────────
 // Other vaults' search and meaning-search indexes (`stale_indexes`), in the
-// words of the agents' card (Rust `hollow_databases::describe`): when either
+// words of the agents' card (Rust `burrow_databases::describe`): when either
 // side's wording of what goes and what stays changes, change the other.
 
 /** What Remove old indexes… says when there is nothing to remove. */
@@ -214,7 +214,7 @@ export function staleConfirmBody(plan: StaleIndexesPlan): string {
   const n = plan.files.length;
   const lines = [
     `Removes ${plural(n, 'index', 'indexes')} of other vaults from ${plan.folder}, ${sizeWords(plan.bytes)} in all. ` +
-      'Hollow rebuilds an index if it opens that vault again (meaning search embeds every note again).',
+      'Burrow rebuilds an index if it opens that vault again (meaning search embeds every note again).',
     '', 'These go, each with its -wal and -shm:',
     ...plan.files.map(f => `• ${name(f.path)} (${f.ownerName}, ${KIND_WORDS[f.kind]}${f.why ? `, ${f.why}` : f.modified ? `, last changed ${f.modified.slice(0, 10)}` : ''}) · ${sizeWords(f.bytes)}`),
   ];

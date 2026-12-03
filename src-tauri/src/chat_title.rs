@@ -1,10 +1,10 @@
 //! Short chat titles (overnight F1). A conversation is titled once, from its
 //! first request, and never retitled, so a person's rename sticks
 //! (`session_store::rename_session`). That first request is often a task
-//! packet or one of Hollow's own messages, so [`short_title`] makes a title
+//! packet or one of Burrow's own messages, so [`short_title`] makes a title
 //! of at most [`MAX`] characters, locally:
 //!
-//! - **Hollow's messages** (`⟲ Hollow: …`) get a fixed label: "Started chat
+//! - **Burrow's messages** (`⟲ Burrow: …`) get a fixed label: "Started chat
 //!   finished", "Check-in 10:00", "Wake-up: <reason>", "Swarm “<name>”
 //!   finished", "Friction fix draft", "Retry from step N".
 //! - **Everything else** loses paths (`/Users/…`, `~/…`, code spans naming
@@ -21,8 +21,8 @@
 //! conversation's own agent, with its extraction model (Haiku 5.5 on Claude
 //! by default; tool-free, in a temp folder), for a few-word title of its
 //! first request, checks it ([`clean_model_title`]) and sets it with a
-//! compare-and-swap on the title Hollow gave (`session_store::retitle_if`):
-//! a person's rename, before or during the call, always wins. Hollow's own
+//! compare-and-swap on the title Burrow gave (`session_store::retitle_if`):
+//! a person's rename, before or during the call, always wins. Burrow's own
 //! messages and empty requests keep their titles.
 
 use crate::main_agent::WAKE_PREFIX;
@@ -53,7 +53,7 @@ pub fn short_title(asked: &str) -> String {
     let Some(first) = lines.first().copied() else {
         return String::new();
     };
-    if let Some(rest) = first.strip_prefix("⟲ Hollow (night queue):") {
+    if let Some(rest) = first.strip_prefix("⟲ Burrow (night queue):") {
         let item = rest
             .trim()
             .strip_prefix("item ")
@@ -61,11 +61,11 @@ pub fn short_title(asked: &str) -> String {
             .unwrap_or("");
         return format!("Night item {item}").trim().to_string();
     }
-    if let Some(rest) = first.strip_prefix("⟲ Hollow (runbook):") {
+    if let Some(rest) = first.strip_prefix("⟲ Burrow (runbook):") {
         return runbook_title(rest.trim());
     }
     if let Some(rest) = first.strip_prefix(WAKE_PREFIX) {
-        return hollow_title(rest.trim());
+        return burrow_title(rest.trim());
     }
     // The first line that isn't only noise (a fence, a rule, a bare path).
     let Some(cleaned) = lines
@@ -117,8 +117,8 @@ fn runbook_title(rest: &str) -> String {
     }
 }
 
-/// A label for one of Hollow's own messages (after `⟲ Hollow:`).
-fn hollow_title(rest: &str) -> String {
+/// A label for one of Burrow's own messages (after `⟲ Burrow:`).
+fn burrow_title(rest: &str) -> String {
     let lower = rest.to_lowercase();
     if lower.starts_with("a chat you started has finished") {
         return "Started chat finished".into();
@@ -163,7 +163,7 @@ fn hollow_title(rest: &str) -> String {
         return format!("Morning review {night}").trim().to_string();
     }
     let inner = short_title(rest);
-    cut(&format!("Hollow: {inner}"))
+    cut(&format!("Burrow: {inner}"))
 }
 
 /// Paths, code spans naming a path, Markdown markers and wrapping quotes out.
@@ -266,9 +266,9 @@ pub fn clean_model_title(raw: &str) -> Option<String> {
     (!out.is_empty()).then(|| format!("{out}…"))
 }
 
-/// Whether a first request is one of Hollow's own messages (fixed labels).
-fn from_hollow(asked: &str) -> bool {
-    asked.trim_start().starts_with("⟲ Hollow")
+/// Whether a first request is one of Burrow's own messages (fixed labels).
+fn from_burrow(asked: &str) -> bool {
+    asked.trim_start().starts_with("⟲ Burrow")
 }
 
 /// A one-shot title model on a given agent (the conversation's own, so its
@@ -284,7 +284,7 @@ pub trait TitleModel {
 /// Self-hosted models Q10: whether a retitle that waited for its
 /// self-hosted model would still change anything: Settings still asks for
 /// it, and [`retitle`]'s own conditions hold (that turn was the first, the
-/// person's, and the title is still the one Hollow gave).
+/// person's, and the title is still the one Burrow gave).
 pub(crate) fn still_wanted(vault: &std::path::Path, key: &str, turn_ord: i64) -> bool {
     if !crate::extract::extraction_settings().retitle_chats {
         return false;
@@ -294,13 +294,13 @@ pub(crate) fn still_wanted(vault: &std::path::Path, key: &str, turn_ord: i64) ->
     };
     first.ord == turn_ord
         && !first.asked.trim().is_empty()
-        && !from_hollow(&first.asked)
+        && !from_burrow(&first.asked)
         && first.title == short_title(&first.asked)
 }
 
 /// Retitle conversation `key` after its turn `turn_ord` with `model`, only
 /// when that was its first turn, the request is the person's (not empty,
-/// not one of Hollow's messages) and the title is still the one Hollow gave.
+/// not one of Burrow's messages) and the title is still the one Burrow gave.
 /// The new title, or `None` when nothing changed (a rename won, nothing
 /// usable came back).
 pub async fn retitle<M: TitleModel>(
@@ -314,7 +314,7 @@ pub async fn retitle<M: TitleModel>(
     };
     if first.ord != turn_ord
         || first.asked.trim().is_empty()
-        || from_hollow(&first.asked)
+        || from_burrow(&first.asked)
         || first.title != short_title(&first.asked)
     {
         return Ok(None);
@@ -333,7 +333,7 @@ pub async fn retitle<M: TitleModel>(
 
 /// A person's Regenerate title: a fresh model title from the conversation's
 /// first request, whatever the retitle setting says and even over a rename,
-/// because the person asks for it now. Hollow's own messages keep their
+/// because the person asks for it now. Burrow's own messages keep their
 /// labels. The new title, saved.
 pub async fn regenerate<M: TitleModel>(
     vault: &std::path::Path,
@@ -343,9 +343,9 @@ pub async fn regenerate<M: TitleModel>(
     let Some(first) = crate::session_store::first_request(vault, key)? else {
         return Err("This conversation has nothing to title yet.".into());
     };
-    if first.asked.trim().is_empty() || from_hollow(&first.asked) {
+    if first.asked.trim().is_empty() || from_burrow(&first.asked) {
         return Err(
-            "This conversation starts with one of Hollow's own messages, so its label stays."
+            "This conversation starts with one of Burrow's own messages, so its label stays."
                 .into(),
         );
     }
@@ -521,32 +521,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn hollows_own_messages_get_short_labels() {
+    fn burrows_own_messages_get_short_labels() {
         assert_eq!(
             short_title(crate::main_agent::WAKE_MESSAGE),
             "Started chat finished"
         );
         // The real check-in line has more on the same line.
         assert_eq!(
-            short_title("⟲ Hollow: check-in at 10:00. Nothing new came up since the last one."),
+            short_title("⟲ Burrow: check-in at 10:00. Nothing new came up since the last one."),
             "Check-in 10:00"
         );
         assert_eq!(
-            short_title("⟲ Hollow: the wake-up you asked for (check CI (build 3). then merge). Continue where you left off; if nothing is left to do, say so."),
+            short_title("⟲ Burrow: the wake-up you asked for (check CI (build 3). then merge). Continue where you left off; if nothing is left to do, say so."),
             "Wake-up: check CI (build 3). then merge"
         );
         assert_eq!(
-            short_title("⟲ Hollow: the swarm “vendor scan” has finished (4 parts).\n…"),
+            short_title("⟲ Burrow: the swarm “vendor scan” has finished (4 parts).\n…"),
             "Swarm “vendor scan” finished"
         );
         assert_eq!(
             short_title(
-                "⟲ Hollow: draft a fix for a friction pattern the person chose (master plan #13)."
+                "⟲ Burrow: draft a fix for a friction pattern the person chose (master plan #13)."
             ),
             "Friction fix draft"
         );
         assert_eq!(
-            short_title("⟲ Hollow: this is a retry from step 3 of conversation abc, turn 2"),
+            short_title("⟲ Burrow: this is a retry from step 3 of conversation abc, turn 2"),
             "Retry from step 3"
         );
         assert_eq!(
@@ -557,17 +557,17 @@ mod tests {
             "Weekly update 2026-W41"
         );
         assert_eq!(
-            short_title("⟲ Hollow: the morning review of last night's queue (night of 2026-10-09) is in workspaces/main/outputs/night/2026-10-09.md. Present it"),
+            short_title("⟲ Burrow: the morning review of last night's queue (night of 2026-10-09) is in workspaces/main/outputs/night/2026-10-09.md. Present it"),
             "Morning review 2026-10-09"
         );
-        assert_eq!(short_title("⟲ Hollow (night queue): item 7 added by the person at 15:02. Nobody is watching this run"), "Night item 7");
+        assert_eq!(short_title("⟲ Burrow (night queue): item 7 added by the person at 15:02. Nobody is watching this run"), "Night item 7");
         assert_eq!(
-            short_title("⟲ Hollow (runbook): step 2 of 3 of \"Monthly close\" (runbooks/close.md), run 7. Do only this step"),
+            short_title("⟲ Burrow (runbook): step 2 of 3 of \"Monthly close\" (runbooks/close.md), run 7. Do only this step"),
             "Runbook “Monthly close” step 2/3"
         );
         assert_eq!(
-            short_title("⟲ Hollow: something new. More."),
-            "Hollow: something new"
+            short_title("⟲ Burrow: something new. More."),
+            "Burrow: something new"
         );
     }
 
@@ -599,7 +599,7 @@ mod tests {
     #[test]
     fn task_packets_lose_paths_and_keep_their_label() {
         assert_eq!(
-            short_title("Overnight lane A, successor 1: read `/Users/dev/Documents/projects/hollow-vault/workspaces/main/outputs/overnight-2026-10-10/backlog.md` and continue."),
+            short_title("Overnight lane A, successor 1: read `/Users/dev/Documents/projects/burrow-vault/workspaces/main/outputs/overnight-2026-10-10/backlog.md` and continue."),
             "Overnight lane A, successor 1"
         );
         assert_eq!(
@@ -673,7 +673,7 @@ mod tests {
     }
 
     #[test]
-    fn the_retitle_never_overrides_a_rename_or_hollows_labels() {
+    fn the_retitle_never_overrides_a_rename_or_burrows_labels() {
         let dir = tempfile::Builder::new().prefix("vault-").tempdir().unwrap();
         let v = dir.path();
         let rt = tokio::runtime::Builder::new_current_thread()
@@ -702,7 +702,7 @@ mod tests {
                 .title,
             "TipFlow tip run"
         );
-        // Already retitled (no longer Hollow's title): nothing more.
+        // Already retitled (no longer Burrow's title): nothing more.
         assert_eq!(rt.block_on(retitle(v, "s-k1", ord, &model)).unwrap(), None);
         // A person's rename sticks, whatever the model says.
         let ord2 =
@@ -719,18 +719,18 @@ mod tests {
         // A rename during the call: the compare-and-swap refuses.
         let ord3 =
             crate::session_store::start_turn(v, "s-k3", "claude", "/tmp", "r3", asked).unwrap();
-        let hollows = short_title(asked);
+        let burrows = short_title(asked);
         crate::session_store::rename_session(v, "s-k3", "Renamed meanwhile").unwrap();
-        assert!(!crate::session_store::retitle_if(v, "s-k3", &hollows, "Model title").unwrap());
+        assert!(!crate::session_store::retitle_if(v, "s-k3", &burrows, "Model title").unwrap());
         let _ = ord3;
-        // Hollow's own messages keep their labels; a later turn never retitles.
+        // Burrow's own messages keep their labels; a later turn never retitles.
         let ord4 = crate::session_store::start_turn(
             v,
             "s-k4",
             "claude",
             "/tmp",
             "r4",
-            "⟲ Hollow: check-in at 10:00.",
+            "⟲ Burrow: check-in at 10:00.",
         )
         .unwrap();
         assert_eq!(rt.block_on(retitle(v, "s-k4", ord4, &model)).unwrap(), None);
@@ -771,7 +771,7 @@ mod tests {
     }
 
     #[test]
-    fn regenerate_replaces_a_rename_on_the_persons_ask_but_never_hollows_labels() {
+    fn regenerate_replaces_a_rename_on_the_persons_ask_but_never_burrows_labels() {
         let dir = tempfile::Builder::new().prefix("vault-").tempdir().unwrap();
         let v = dir.path();
         let rt = tokio::runtime::Builder::new_current_thread()
@@ -803,14 +803,14 @@ mod tests {
             "Weekly tip totals"
         );
         assert_eq!(model.2.lock().unwrap().as_slice(), ["codex"]);
-        // Hollow's own first message keeps its label.
+        // Burrow's own first message keeps its label.
         crate::session_store::start_turn(
             v,
             "s-r2",
             "claude",
             "/tmp",
             "r2",
-            "⟲ Hollow: check-in at 10:00.",
+            "⟲ Burrow: check-in at 10:00.",
         )
         .unwrap();
         assert!(rt.block_on(regenerate(v, "s-r2", &model)).is_err());

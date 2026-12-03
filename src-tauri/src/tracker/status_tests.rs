@@ -196,7 +196,7 @@ fn reply(req: &StubRequest, remote: &mut Remote) -> StubReply {
         "FileUpload" => StubReply::data(json!({"fileUpload":{"success":true,"uploadFile":{
             "uploadUrl": format!("http://{host}/upload/canvas"),
             "assetUrl": format!("http://{host}/assets/canvas"),
-            "headers": [{"key":"x-upload-meta","value":"hollow"}]
+            "headers": [{"key":"x-upload-meta","value":"burrow"}]
         }}})),
         "IssueTarget" => {
             let id = vars
@@ -582,7 +582,7 @@ async fn a_canvas_copy_uploads_then_attaches_once() {
         .unwrap();
     assert_eq!(out.id.as_deref(), Some("att-1"));
     assert_eq!(out.key.as_deref(), Some("ENG-3"));
-    assert!(out.note.contains("stays in Hollow"), "{}", out.note);
+    assert!(out.note.contains("stays in Burrow"), "{}", out.note);
     assert_eq!(
         f.ops(),
         [
@@ -605,7 +605,7 @@ async fn a_canvas_copy_uploads_then_attaches_once() {
         !put.headers.contains_key("authorization"),
         "the signed address gets no key"
     );
-    assert_eq!(put.headers["x-upload-meta"], "hollow");
+    assert_eq!(put.headers["x-upload-meta"], "burrow");
     assert!(put.headers["content-type"].starts_with("text/html"));
     let attach = &requests[4];
     assert_eq!(attach.variables()["input"]["issueId"], "i3");

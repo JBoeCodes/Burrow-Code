@@ -160,7 +160,7 @@ test('a Started a subagent line opens the tab on that subagent', async ({ page }
   await composer.press('Meta+Enter');
   await expect.poll(() => calls(page, 'chat_send')).toBeGreaterThan(sent);
   await emit({ type: 'runStarted', asked: 'Check the labour figures with a helper', runId: 'run-start-sub', recall: [] });
-  await emit({ type: 'toolUse', id: 'start-1', name: 'mcp__hollow_app__start_session', input: { workspace: 'local-q3-review', prompt: 'Check the labour figures in section 3 against the September close.', agent: 'claude' } });
+  await emit({ type: 'toolUse', id: 'start-1', name: 'mcp__burrow_app__start_session', input: { workspace: 'local-q3-review', prompt: 'Check the labour figures in section 3 against the September close.', agent: 'claude' } });
   await emit({ type: 'toolResult', id: 'start-1', content: JSON.stringify({ sessionKey: RUNNING, queuePosition: 0 }), isError: false });
   // The call is one line, named by the subagent's title, with its state.
   const line = page.getByRole('button', { name: /^Started a subagent: Check the labour figures/ });

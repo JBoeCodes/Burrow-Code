@@ -1,8 +1,8 @@
 //! Ticking one PLAN.md row from the panel's Plan view (Canvas C5a, plan §6).
 //!
 //! The only write the panel sections make, and only on a person's click
-//! (`toggle_plan_row` is user-only in `docs/HOLLOW_APP_COMMAND_MAP.tsv`, so
-//! it is never a `hollow_app` action). Markdown stays the source of truth:
+//! (`toggle_plan_row` is user-only in `docs/BURROW_APP_COMMAND_MAP.tsv`, so
+//! it is never a `burrow_app` action). Markdown stays the source of truth:
 //! the command flips exactly one `[ ]`/`[x]` box and leaves every other byte
 //! of the file as it was, line endings included.
 //!
@@ -71,7 +71,7 @@ pub fn toggle(
     match fs::symlink_metadata(dir.join("PLAN.md")) {
         Ok(meta) if meta.file_type().is_symlink() => {
             return Err(
-                "PLAN.md is a symbolic link; Hollow ticks rows only in the file itself".into(),
+                "PLAN.md is a symbolic link; Burrow ticks rows only in the file itself".into(),
             )
         }
         Ok(meta) if meta.is_file() => {}
@@ -124,7 +124,7 @@ pub fn toggle(
         Expected::Revision(expected_revision),
     )? {
         CasOutcome::Written(note) => note,
-        // Something outside Hollow's lock (Obsidian, an agent's own file
+        // Something outside Burrow's lock (Obsidian, an agent's own file
         // tools) wrote between the read above and the write.
         CasOutcome::Conflict(_) => {
             return Err(format!(

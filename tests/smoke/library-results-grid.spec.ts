@@ -147,7 +147,7 @@ test('canvas first paint reserves detail reads, scrolls without writes and expos
   await expect(list.getByRole('button')).toHaveCount(36);
   await expect(page.locator('.library-results-detail iframe')).toHaveCount(1);
   // Notes is All's view (overnight 11-12 L4), so All is what was remembered.
-  expect(await page.evaluate(() => localStorage.getItem('hollow.library.mode'))).toBe('all');
+  expect(await page.evaluate(() => localStorage.getItem('burrow.library.mode'))).toBe('all');
   await expect(list.locator('.res-thumb-canvas').first()).toBeVisible();
   expect(await list.locator('.res-thumb-canvas').count()).toBeLessThan(22);
   await expect(list.getByRole('button', { name: 'Gallery 35', exact: true })).toHaveAttribute('aria-description', /Q3 regional operations review/);

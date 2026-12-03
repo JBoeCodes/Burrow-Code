@@ -39,7 +39,7 @@ test('whatsNewEntries takes each ### heading with its What line', () => {
 });
 
 test('notes between two commits list only the PRs, commits and What\'s new entries added since', (t) => {
-  const root = mkdtempSync(join(realpathSync(tmpdir()), 'hollow-notes-'));
+  const root = mkdtempSync(join(realpathSync(tmpdir()), 'burrow-notes-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   g(root, 'init', '-q', '-b', 'main');
   put(root, 'docs/WHATS_NEW.md', '# What\'s new\n\n### Old feature\n\n- **What:** old.\n');

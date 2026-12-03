@@ -69,7 +69,7 @@ export default function ProjectDestination() {
   return <div class="rbk-backdrop" onClick={e => { if (e.target === e.currentTarget) close(); }}>
     <div ref={card} class="rbk-card project-destination-card" role="dialog" aria-modal="true" aria-labelledby="project-destination-title" tabIndex={-1}>
       <h2 id="project-destination-title">{target.key ? 'Move to project' : 'Add to project'}</h2>
-      <p>{target.key ? 'Move this conversation into a project. Its history and Hollow identity stay intact. Future turns use the project context and a fresh provider session.' : 'Choose the project for your next conversation. Nothing is sent until you ask.'}</p>
+      <p>{target.key ? 'Move this conversation into a project. Its history and Burrow identity stay intact. Future turns use the project context and a fresh provider session.' : 'Choose the project for your next conversation. Nothing is sent until you ask.'}</p>
       <Show when={loading()}><p role="status">Loading projects…</p></Show>
       <Show when={!loading() && !error() && choices().length}>
         <Select label="Project" value={selected()} onChange={setSelected} disabled={pending()} placeholder="Choose a project…" options={choices().map(c => ({value:c.project.id,label:c.project.title,detail:distinguishing(c.project,projectWorkspaces()) ?? (c.activity ? 'Recently worked on' : undefined)}))}/>

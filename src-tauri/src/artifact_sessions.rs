@@ -1,4 +1,4 @@
-//! Read-only joins between retained file history and Hollow-owned sessions.
+//! Read-only joins between retained file history and Burrow-owned sessions.
 //! A filename in a prompt is not evidence of an edit. Only finalized history
 //! changes establish the file/run edge; the turn's run id establishes identity.
 

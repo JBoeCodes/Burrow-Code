@@ -1,4 +1,4 @@
-//! The `hollow_tasks` MCP stdio server (Paperclip PR 12): Hollow's task list
+//! The `burrow_tasks` MCP stdio server (Paperclip PR 12): Burrow's task list
 //! as tools for Claude and Codex chats and automations, modeled on
 //! Paperclip's native-runner semantic action catalog.
 //!
@@ -13,34 +13,34 @@
 //! racing claims one wins and the other is `TASK_CONFLICT`. `release_task`
 //! (owner only) hands it back. Tracker-owned statuses can't be claimed.
 //!
-//! **This process never writes the vault** (contract rule 12: a Hollow MCP
+//! **This process never writes the vault** (contract rule 12: a Burrow MCP
 //! subprocess cannot share the GUI's in-process locks, so a write from here
 //! would race the Tasks page, meeting and heartbeat accepts and tracker sync).
-//! Reads go straight to the vault root named by `HOLLOW_VAULT_ROOT` (never
-//! `HOLLOW_VAULT`, which other servers use for the run's cwd). Every write is
+//! Reads go straight to the vault root named by `BURROW_VAULT_ROOT` (never
+//! `BURROW_VAULT`, which other servers use for the run's cwd). Every write is
 //! forwarded as `{op, args}` over the per-pid Unix socket named by
-//! `HOLLOW_TASKS_SOCK` to the GUI's task broker (`task_broker.rs`), which
+//! `BURROW_TASKS_SOCK` to the GUI's task broker (`task_broker.rs`), which
 //! re-validates it and runs it through the same in-process writers the Tauri
 //! commands use, inside the requesting run's live lease. The request carries
 //! the run identity the GUI put in this server's environment
-//! (`HOLLOW_RUN_ID` / `_SURFACE` / `_SCOPE`, `HOLLOW_TASKS_ACCESS`) and the
-//! GUI-minted `HOLLOW_TASKS_PROOF` over them; nothing validated here is
+//! (`BURROW_RUN_ID` / `_SURFACE` / `_SCOPE`, `BURROW_TASKS_ACCESS`) and the
+//! GUI-minted `BURROW_TASKS_PROOF` over them; nothing validated here is
 //! trusted there. None of these names contain KEY, SECRET or TOKEN, which
 //! Codex strips from an MCP server's environment.
 //!
 //! Access: a read-only server (chat in plan mode, or an automation whose
 //! `allowed_tools` grant no write-capable built-in and name neither
-//! `mcp__hollow_tasks` nor one of its write tools per tool) lists only
+//! `mcp__burrow_tasks` nor one of its write tools per tool) lists only
 //! `list_tasks` and `get_task`, and its proof
 //! cannot authorize a write.
 //!
-//! Launched as the hidden `hollow tasks-mcp` subcommand (see `main.rs`).
+//! Launched as the hidden `burrow tasks-mcp` subcommand (see `main.rs`).
 //! Attached by `mcp_attach` to Claude and Codex chats and automations while
 //! Settings, Agent tools, Task tools is on (persisted in
 //! `agent-tools.json`, loaded before the run-queue pump starts). Its tools
 //! are preapproved (`agent::owned_preapprovals`; Codex gets
 //! `default_tools_approval_mode="approve"`) because a headless CLI never
-//! prompts. JSON-RPC shapes follow the other Hollow servers.
+//! prompts. JSON-RPC shapes follow the other Burrow servers.
 
 use crate::types::Task;
 use crate::usage_ledger::{self, DelegateParent};
@@ -48,18 +48,18 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
-/// The server key in an mcpServers map (and Codex's `hollow_` prefix rule).
-pub const SERVER_NAME: &str = "hollow_tasks";
+/// The server key in an mcpServers map (and Codex's `burrow_` prefix rule).
+pub const SERVER_NAME: &str = "burrow_tasks";
 /// The whole-server allowlist token, pushed into a tool-restricted
 /// automation's `allowed_tools` beside `team_mcp::TEAM_TOOL_ALLOW`, and the
 /// explicit opt-in that gives such an automation write access.
-pub const TASKS_TOOL_ALLOW: &str = "mcp__hollow_tasks";
+pub const TASKS_TOOL_ALLOW: &str = "mcp__burrow_tasks";
 /// The broker socket the GUI bound.
-pub const ENV_SOCK: &str = "HOLLOW_TASKS_SOCK";
+pub const ENV_SOCK: &str = "BURROW_TASKS_SOCK";
 /// The GUI-minted proof over the run identity and access.
-pub const ENV_PROOF: &str = "HOLLOW_TASKS_PROOF";
+pub const ENV_PROOF: &str = "BURROW_TASKS_PROOF";
 /// `read` or `write`.
-pub const ENV_ACCESS: &str = "HOLLOW_TASKS_ACCESS";
+pub const ENV_ACCESS: &str = "BURROW_TASKS_ACCESS";
 
 /// Default MCP protocol version echoed when a client doesn't send one.
 const DEFAULT_PROTOCOL: &str = "2024-11-05";
@@ -73,12 +73,12 @@ const BROKER_TIMEOUT_SECS: u64 = 30;
 
 /// Prompt guidance for a run with write access: byte-stable and path-free
 /// (Claude caches the appended prompt), shared by the chat
-/// append prompt and the workflow `<hollow-tasks>` block.
-pub const PROMPT_GUIDANCE: &str = "Task tools (hollow_tasks): use these instead of editing tasks/ files. list_tasks/get_task return ref and contentHash; check duplicates before creating. create_task needs idempotencyKey, reused on retry. update_task requires expectedHash; on TASK_CONFLICT reread and reapply. set_status finishes/reopens (recurring tasks roll forward); pass expectedHash. add_comment records local progress. claim_task takes an open task; next_claimable checks blockers; release_task hands it back. Never coordinate with marker files. propose_tasks queues unrequested suggestions. Project tools manage records; sidebar projects use hollow_app list_workspaces/create_workspace. For tracker mirrors read tracker.issue, including writableFields, comments and conflicts; preserve provider identity and read-only fields. New tracked work uses tracker.create_task or tracker.create_project (no card; team AI, HOL for Hollow-only work; stable idempotencyKey). TASK_INVALID lists values. Anything for the person also appears in Hollow.";
+/// append prompt and the workflow `<burrow-tasks>` block.
+pub const PROMPT_GUIDANCE: &str = "Task tools (burrow_tasks): use these instead of editing tasks/ files. list_tasks/get_task return ref and contentHash; check duplicates before creating. create_task needs idempotencyKey, reused on retry. update_task requires expectedHash; on TASK_CONFLICT reread and reapply. set_status finishes/reopens (recurring tasks roll forward); pass expectedHash. add_comment records local progress. claim_task takes an open task; next_claimable checks blockers; release_task hands it back. Never coordinate with marker files. propose_tasks queues unrequested suggestions. Project tools manage records; sidebar projects use burrow_app list_workspaces/create_workspace. For tracker mirrors read tracker.issue, including writableFields, comments and conflicts; preserve provider identity and read-only fields. New tracked work uses tracker.create_task or tracker.create_project (no card; team AI, HOL for Burrow-only work; stable idempotencyKey). TASK_INVALID lists values. Anything for the person also appears in Burrow.";
 
 /// Prompt guidance for a read-only run (plan mode, or a tool-restricted
 /// automation). Byte-stable like [`PROMPT_GUIDANCE`].
-pub const PROMPT_GUIDANCE_READ_ONLY: &str = "Task tools (hollow_tasks, read-only in this run): list_tasks, get_task, next_claimable, list_projects and get_project read task-project records. For Hollow sidebar projects use hollow_app list_workspaces. This run can't create, change or propose tasks; describe the change you would make in your reply instead.";
+pub const PROMPT_GUIDANCE_READ_ONLY: &str = "Task tools (burrow_tasks, read-only in this run): list_tasks, get_task, next_claimable, list_projects and get_project read task-project records. For Burrow sidebar projects use burrow_app list_workspaces. This run can't create, change or propose tasks; describe the change you would make in your reply instead.";
 
 /// What a run's server may do.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -100,10 +100,10 @@ impl TasksAccess {
     /// An automation: plan mode reads only. A non-empty `allowed_tools`
     /// (a PR 5-stamped field) reads only unless it grants a write-capable
     /// built-in (`Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `Bash`,
-    /// `Bash(…)`), lists the whole server (`mcp__hollow_tasks`) or names one
-    /// of its write tools (`mcp__hollow_tasks__create_task`, …), so an author
+    /// `Bash(…)`), lists the whole server (`mcp__burrow_tasks`) or names one
+    /// of its write tools (`mcp__burrow_tasks__create_task`, …), so an author
     /// who restricted a workflow to reading never silently hands it task
-    /// writes. A per-tool read entry (`mcp__hollow_tasks__list_tasks`,
+    /// writes. A per-tool read entry (`mcp__burrow_tasks__list_tasks`,
     /// `__get_task`) stays read-only.
     pub fn for_workflow(permission_mode: &str, allowed_tools: &[String]) -> Self {
         if permission_mode.trim() == "plan" {
@@ -119,7 +119,7 @@ impl TasksAccess {
             ) || tool.starts_with("Bash(")
                 || tool == TASKS_TOOL_ALLOW
                 || tool
-                    .strip_prefix(concat!("mcp__hollow_tasks", "__"))
+                    .strip_prefix(concat!("mcp__burrow_tasks", "__"))
                     .is_some_and(|name| WRITE_TOOLS.contains(&name))
         });
         if grants_write {
@@ -163,7 +163,7 @@ pub fn enabled() -> bool {
     TASKS_MCP_ENABLED.load(Ordering::Relaxed)
 }
 
-/// The `hollow_tasks` entry for a run's mcpServers map, or `None` when the
+/// The `burrow_tasks` entry for a run's mcpServers map, or `None` when the
 /// switch is off, the GUI's broker isn't listening, or the executable path is
 /// unknown. `vault_root` is the configured vault (never the run's cwd).
 pub fn server_entry(
@@ -306,7 +306,7 @@ impl BrokerClient for SocketClient {
         use std::time::Duration;
 
         let mut stream = UnixStream::connect(&self.path).map_err(|e| {
-            format!("Hollow's task broker is unavailable ({e}); nothing was written. Hollow may have quit.")
+            format!("Burrow's task broker is unavailable ({e}); nothing was written. Burrow may have quit.")
         })?;
         let _ = stream.set_read_timeout(Some(Duration::from_secs(BROKER_TIMEOUT_SECS)));
         let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
@@ -316,17 +316,17 @@ impl BrokerClient for SocketClient {
             .write_all(line.as_bytes())
             .and_then(|_| stream.flush())
             .map_err(|e| {
-                format!("Could not reach Hollow's task broker ({e}); nothing was written.")
+                format!("Could not reach Burrow's task broker ({e}); nothing was written.")
             })?;
         let mut reader = BufReader::new(stream);
         let mut answer = String::new();
         match reader.read_line(&mut answer) {
-            Ok(0) => Err("Hollow closed the connection before answering; the write may have completed. Retry with the same idempotencyKey, or read the task again, before writing again.".into()),
+            Ok(0) => Err("Burrow closed the connection before answering; the write may have completed. Retry with the same idempotencyKey, or read the task again, before writing again.".into()),
             Ok(_) => parse_broker_answer(&answer),
             Err(e) if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => Err(format!(
-                "Hollow did not answer within {BROKER_TIMEOUT_SECS} seconds; the write may have completed. Retry with the same idempotencyKey, or read the task again, before writing again."
+                "Burrow did not answer within {BROKER_TIMEOUT_SECS} seconds; the write may have completed. Retry with the same idempotencyKey, or read the task again, before writing again."
             )),
-            Err(e) => Err(format!("Reading Hollow's answer failed ({e}); the write may have completed. Read the task again before retrying.")),
+            Err(e) => Err(format!("Reading Burrow's answer failed ({e}); the write may have completed. Read the task again before retrying.")),
         }
     }
 }
@@ -334,14 +334,14 @@ impl BrokerClient for SocketClient {
 /// `{ok: true, result}` → the result; `{ok: false, error}` → the error.
 pub(crate) fn parse_broker_answer(line: &str) -> Result<Value, String> {
     let value: Value = serde_json::from_str(line.trim())
-        .map_err(|e| format!("Hollow's task broker sent an unreadable answer ({e})."))?;
+        .map_err(|e| format!("Burrow's task broker sent an unreadable answer ({e})."))?;
     if value.get("ok").and_then(Value::as_bool) == Some(true) {
         Ok(value.get("result").cloned().unwrap_or(Value::Null))
     } else {
         Err(value
             .get("error")
             .and_then(Value::as_str)
-            .unwrap_or("Hollow's task broker refused the request.")
+            .unwrap_or("Burrow's task broker refused the request.")
             .to_string())
     }
 }
@@ -448,7 +448,7 @@ pub(crate) fn handle(req: &Value, ctx: &Ctx) -> Option<Value> {
                 json!({
                     "protocolVersion": pv,
                     "capabilities": { "tools": {} },
-                    "serverInfo": { "name": "hollow-tasks", "version": env!("CARGO_PKG_VERSION") },
+                    "serverInfo": { "name": "burrow-tasks", "version": env!("CARGO_PKG_VERSION") },
                 }),
             ))
         }
@@ -549,7 +549,7 @@ fn call_tool(name: &str, args: &Value, ctx: &Ctx) -> Result<Value, String> {
                 );
             }
             let Some(client) = ctx.client else {
-                return Err("Task writes are unavailable in this run: Hollow's task broker isn't connected. Nothing was written.".into());
+                return Err("Task writes are unavailable in this run: Burrow's task broker isn't connected. Nothing was written.".into());
             };
             if !args.is_object() {
                 return Err(format!("{write}: arguments must be an object."));
@@ -619,7 +619,7 @@ fn root_of<'a>(ctx: &'a Ctx) -> Result<&'a Path, String> {
         .as_deref()
         .filter(|p| p.is_dir())
         .ok_or_else(|| {
-            "Hollow's vault is unavailable to this server (HOLLOW_VAULT_ROOT is missing).".into()
+            "Burrow's vault is unavailable to this server (BURROW_VAULT_ROOT is missing).".into()
         })
 }
 
@@ -905,7 +905,7 @@ pub(crate) fn tool_specs(access: TasksAccess) -> Vec<Value> {
     let mut tools = vec![
         json!({
             "name": "list_tasks",
-            "description": "List Hollow's tasks with their ref, status, due date, readiness and contentHash. Filters combine.",
+            "description": "List Burrow's tasks with their ref, status, due date, readiness and contentHash. Filters combine.",
             "annotations": { "readOnlyHint": true },
             "inputSchema": {
                 "type": "object",
@@ -926,7 +926,7 @@ pub(crate) fn tool_specs(access: TasksAccess) -> Vec<Value> {
         }),
         json!({
             "name": "list_projects",
-            "description": "List task-project records with ref, status and contentHash. These are not Hollow's sidebar projects: use hollow_app list_workspaces for those. Filters combine.",
+            "description": "List task-project records with ref, status and contentHash. These are not Burrow's sidebar projects: use burrow_app list_workspaces for those. Filters combine.",
             "annotations": { "readOnlyHint": true },
             "inputSchema": {
                 "type": "object",
@@ -1109,7 +1109,7 @@ pub(crate) fn tool_specs(access: TasksAccess) -> Vec<Value> {
     tools.extend([
         json!({
             "name": "create_project",
-            "description": "Create a legacy task-project note in an existing projects/ folder. For a local Hollow sidebar project use hollow_app create_workspace {title, goal}. This tool does not create sidebar projects. The same idempotencyKey again returns the note.",
+            "description": "Create a legacy task-project note in an existing projects/ folder. For a local Burrow sidebar project use burrow_app create_workspace {title, goal}. This tool does not create sidebar projects. The same idempotencyKey again returns the note.",
             "inputSchema": { "type": "object", "properties": create_project_props, "required": ["idempotencyKey", "title"] }
         }),
         json!({
@@ -1134,7 +1134,7 @@ pub(crate) fn tool_specs(access: TasksAccess) -> Vec<Value> {
     tools
 }
 
-// ── JSON-RPC helpers (same shapes as the other Hollow servers) ───────────
+// ── JSON-RPC helpers (same shapes as the other Burrow servers) ───────────
 
 fn result(id: Option<Value>, result: Value) -> Value {
     json!({ "jsonrpc": "2.0", "id": id.unwrap_or(Value::Null), "result": result })
@@ -1295,7 +1295,7 @@ mod tests {
             &ctx,
         )
         .unwrap();
-        assert_eq!(init["result"]["serverInfo"]["name"], json!("hollow-tasks"));
+        assert_eq!(init["result"]["serverInfo"]["name"], json!("burrow-tasks"));
         assert!(handle(
             &json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }),
             &ctx
@@ -1333,27 +1333,27 @@ mod tests {
             ReadWrite
         );
         assert_eq!(
-            TasksAccess::for_workflow("acceptEdits", &list(&["Read", "mcp__hollow_tasks"])),
+            TasksAccess::for_workflow("acceptEdits", &list(&["Read", "mcp__burrow_tasks"])),
             ReadWrite
         );
         assert_eq!(
-            TasksAccess::for_workflow("acceptEdits", &list(&["Read", "mcp__hollow_team"])),
+            TasksAccess::for_workflow("acceptEdits", &list(&["Read", "mcp__burrow_team"])),
             ReadOnly
         );
         // Per tool: a read tool alone stays read-only; a write tool opts in.
         assert_eq!(
             TasksAccess::for_workflow(
                 "acceptEdits",
-                &list(&["Read", "mcp__hollow_tasks__list_tasks"])
+                &list(&["Read", "mcp__burrow_tasks__list_tasks"])
             ),
             ReadOnly
         );
         assert_eq!(
-            TasksAccess::for_workflow("acceptEdits", &list(&["mcp__hollow_tasks__get_task"])),
+            TasksAccess::for_workflow("acceptEdits", &list(&["mcp__burrow_tasks__get_task"])),
             ReadOnly
         );
         assert_eq!(
-            TasksAccess::for_workflow("acceptEdits", &list(&["mcp__hollow_tasks__nonsense"])),
+            TasksAccess::for_workflow("acceptEdits", &list(&["mcp__burrow_tasks__nonsense"])),
             ReadOnly
         );
         // WRITE_TOOLS is exactly what a read-write server adds.
@@ -1371,7 +1371,7 @@ mod tests {
             .collect();
         assert_eq!(added, WRITE_TOOLS);
         for tool in WRITE_TOOLS {
-            let entry = format!("mcp__hollow_tasks__{tool}");
+            let entry = format!("mcp__burrow_tasks__{tool}");
             assert_eq!(
                 TasksAccess::for_workflow("acceptEdits", &list(&["Read", entry.as_str()])),
                 ReadWrite,
@@ -1652,7 +1652,7 @@ mod tests {
             access: TasksAccess::ReadOnly,
             client: None,
         };
-        assert!(text_of(&call("list_tasks", json!({}), &rootless)).contains("HOLLOW_VAULT_ROOT"));
+        assert!(text_of(&call("list_tasks", json!({}), &rootless)).contains("BURROW_VAULT_ROOT"));
     }
 
     #[test]
@@ -1665,27 +1665,27 @@ mod tests {
             tool_limits: Default::default(),
         };
         let (name, entry) = entry_for(
-            Path::new("/Applications/Hollow.app/Contents/MacOS/hollow"),
-            Path::new("/tmp/hollow/tasks-7.sock"),
+            Path::new("/Applications/Burrow.app/Contents/MacOS/burrow"),
+            Path::new("/tmp/burrow/tasks-7.sock"),
             Path::new("/vault"),
             &parent,
             TasksAccess::ReadWrite,
             "abc123",
         );
-        assert_eq!(name, "hollow_tasks");
+        assert_eq!(name, "burrow_tasks");
         assert_eq!(entry["args"], json!(["tasks-mcp"]));
         let env = entry["env"].as_object().unwrap();
-        assert_eq!(env["HOLLOW_VAULT_ROOT"], json!("/vault"));
+        assert_eq!(env["BURROW_VAULT_ROOT"], json!("/vault"));
         assert!(
-            !env.contains_key("HOLLOW_VAULT"),
+            !env.contains_key("BURROW_VAULT"),
             "the vault root, never the run's cwd"
         );
-        assert_eq!(env["HOLLOW_TASKS_SOCK"], json!("/tmp/hollow/tasks-7.sock"));
-        assert_eq!(env["HOLLOW_RUN_ID"], json!("R1"));
-        assert_eq!(env["HOLLOW_RUN_SURFACE"], json!("workflow"));
-        assert_eq!(env["HOLLOW_RUN_SCOPE"], json!("brief"));
-        assert_eq!(env["HOLLOW_TASKS_ACCESS"], json!("write"));
-        assert_eq!(env["HOLLOW_TASKS_PROOF"], json!("abc123"));
+        assert_eq!(env["BURROW_TASKS_SOCK"], json!("/tmp/burrow/tasks-7.sock"));
+        assert_eq!(env["BURROW_RUN_ID"], json!("R1"));
+        assert_eq!(env["BURROW_RUN_SURFACE"], json!("workflow"));
+        assert_eq!(env["BURROW_RUN_SCOPE"], json!("brief"));
+        assert_eq!(env["BURROW_TASKS_ACCESS"], json!("write"));
+        assert_eq!(env["BURROW_TASKS_PROOF"], json!("abc123"));
         for key in env.keys() {
             for filtered in ["KEY", "SECRET", "TOKEN"] {
                 assert!(!key.contains(filtered), "Codex strips {key}");
@@ -1726,7 +1726,7 @@ mod tests {
     #[test]
     fn prompt_guidance_is_path_free_and_names_the_rules() {
         for guidance in [PROMPT_GUIDANCE, PROMPT_GUIDANCE_READ_ONLY] {
-            assert!(guidance.starts_with("Task tools (hollow_tasks"));
+            assert!(guidance.starts_with("Task tools (burrow_tasks"));
             assert!(
                 !guidance.contains('/') || guidance.contains("tasks/"),
                 "no paths: {guidance}"

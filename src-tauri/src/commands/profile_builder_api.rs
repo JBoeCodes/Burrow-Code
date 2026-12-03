@@ -38,7 +38,7 @@ pub async fn profile_builder_scan(
     state: State<'_, AppState>,
 ) -> Result<ProfileBuilderView, String> {
     if !state.configured {
-        return Err("Set up your Hollow folder first.".into());
+        return Err("Set up your Burrow folder first.".into());
     }
     let vault = state.config.vault_path.clone();
     let _ = app.emit(EVENT, ());

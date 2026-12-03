@@ -1,8 +1,8 @@
 // Custom theme files (kitty-style `key = "#hex"` palette files).
 //
-// Theme files live in `dirs::config_dir() / Hollow / themes / *.theme`
-// — that resolves to `~/Library/Application Support/Hollow/themes/`
-// on macOS and `~/.config/Hollow/themes/` on Linux, matching the same
+// Theme files live in `dirs::config_dir() / Burrow / themes / *.theme`
+// — that resolves to `~/Library/Application Support/Burrow/themes/`
+// on macOS and `~/.config/Burrow/themes/` on Linux, matching the same
 // convention the main config uses.
 //
 // The parser is permissive on purpose: kitty themes pasted as-is

@@ -1,5 +1,5 @@
 /* Themed Select / MultiSelect (components/Select.tsx, audit R01). One compact
-   control in Hollow's own tokens instead of system-styled native lists:
+   control in Burrow's own tokens instead of system-styled native lists:
    32px rows, surface-raised popover, accent active row, no blue stripe.
    Rows grow with text size (rem-free: they follow --fs-body), never shrink
    below the 32px hit target. */

@@ -19,10 +19,10 @@ use std::sync::Mutex;
 /// governs every surface.
 ///
 /// **The backend's persisted value is the source of truth.** It lives in
-/// `operator-context.json` in Hollow's app-data folder (beside
+/// `operator-context.json` in Burrow's app-data folder (beside
 /// `agent-settings.json`) and is read the first time it is asked, so a turn
 /// that runs before the window has loaded (an automation, a child an agent
-/// started through `hollow_app`, a queued turn resumed at launch) gets the
+/// started through `burrow_app`, a queued turn resumed at launch) gets the
 /// person's choice (K1 follow-up, 2026-10-07). The window adopts it at
 /// launch (`operator_context_switch`; `src/operatorSwitch.ts`) and pushes
 /// only an explicit change (`set_operator_context_enabled`); its
@@ -449,7 +449,7 @@ fn freshness_from_raw(
     let title = field("title").unwrap_or_else(|| profile.title.to_string());
     // The effective content-write time is the newer of declared metadata and
     // filesystem mtime. That keeps legacy files useful, while a scaffold's
-    // initial `last_updated` cannot freeze the field forever as Obsidian/Hollow
+    // initial `last_updated` cannot freeze the field forever as Obsidian/Burrow
     // edits naturally advance mtime. Review-only writes preserve mtime below.
     let last_updated = effective_last_updated(field("last_updated"), fallback_last_updated);
     let last_reviewed = field("last_reviewed");
@@ -591,7 +591,7 @@ fn mark_reviewed_at(
         profile_for_path(path).ok_or_else(|| format!("not an operator-profile file: {path}"))?;
     vault::mutate_note_preserve_mtime(vault_root, path, |content| {
         let next = upsert_frontmatter_scalar(content, "last_reviewed", reviewed_at);
-        // Hollow's own write of a protected file: a Settings "mark reviewed"
+        // Burrow's own write of a protected file: a Settings "mark reviewed"
         // during an automated run is not flagged, while an agent edit made
         // earlier in that run still is (see `run_guard`).
         crate::run_guard::note_host_vault_write(
@@ -718,7 +718,7 @@ mod tests {
     use std::fs;
 
     /// A fresh folder unique to this call, removed when dropped (a failed
-    /// test too). A fixed `$TMPDIR/hollow-operator-<tag>` let two worktrees
+    /// test too). A fixed `$TMPDIR/burrow-operator-<tag>` let two worktrees
     /// running `cargo test` with one `TMPDIR` delete each other's fixtures.
     struct Scratch(tempfile::TempDir);
 
@@ -738,7 +738,7 @@ mod tests {
     fn scratch(tag: &str) -> Scratch {
         Scratch(
             tempfile::Builder::new()
-                .prefix(&format!("hollow-operator-{tag}-"))
+                .prefix(&format!("burrow-operator-{tag}-"))
                 .tempdir()
                 .expect("operator test scratch"),
         )
@@ -1031,7 +1031,7 @@ mod tests {
         };
         assert_eq!(read(), "2023-11-14T22:13:20Z");
 
-        // A later Hollow/Obsidian content edit advances mtime even though its
+        // A later Burrow/Obsidian content edit advances mtime even though its
         // submitted frontmatter still carries the scaffold's original date.
         set_mtime(&path, 1_700_086_400);
         assert_eq!(read(), "2023-11-15T22:13:20Z");

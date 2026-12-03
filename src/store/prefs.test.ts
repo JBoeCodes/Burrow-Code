@@ -57,9 +57,9 @@ describe('sidebar width', () => {
     const p = await load();
     p.setRailWidth(300);
     expect(p.railWidth()).toBe(300);
-    expect(saved.has('hollow.railWidth')).toBe(false);
+    expect(saved.has('burrow.railWidth')).toBe(false);
     p.persistRailWidth();
-    expect(saved.get('hollow.railWidth')).toBe('300');
+    expect(saved.get('burrow.railWidth')).toBe('300');
   });
 
   it('forgets the key when the width is the default or reset to null', async () => {
@@ -68,23 +68,23 @@ describe('sidebar width', () => {
     p.persistRailWidth();
     p.setRailWidth(p.RAIL_WIDTH_DEFAULT);
     p.persistRailWidth();
-    expect(saved.has('hollow.railWidth')).toBe(false);
+    expect(saved.has('burrow.railWidth')).toBe(false);
     p.setRailWidth(300);
     p.persistRailWidth();
     p.setRailWidth(null);
     expect(p.railWidth()).toBeNull();
     p.persistRailWidth();
-    expect(saved.has('hollow.railWidth')).toBe(false);
+    expect(saved.has('burrow.railWidth')).toBe(false);
   });
 
   it('clamps an out-of-range saved width and ignores junk or non-positive ones', async () => {
-    saved.set('hollow.railWidth', '9999');
+    saved.set('burrow.railWidth', '9999');
     expect((await load()).railWidth()).toBe(420);
-    saved.set('hollow.railWidth', '12');
+    saved.set('burrow.railWidth', '12');
     expect((await load()).railWidth()).toBe(200);
-    saved.set('hollow.railWidth', 'wide');
+    saved.set('burrow.railWidth', 'wide');
     expect((await load()).railWidth()).toBeNull();
-    saved.set('hollow.railWidth', '-5');
+    saved.set('burrow.railWidth', '-5');
     expect((await load()).railWidth()).toBeNull();
   });
 });
@@ -94,10 +94,10 @@ describe('folded sidebar sections', () => {
     const p = await load();
     p.toggleRailSection('projects');
     expect(p.railFoldedSections()).toEqual(['projects']);
-    expect(saved.get('hollow.railSections.v1')).toBe('["projects"]');
+    expect(saved.get('burrow.railSections.v1')).toBe('["projects"]');
     p.toggleRailSection('projects');
     expect(p.railFoldedSections()).toEqual([]);
-    expect(saved.has('hollow.railSections.v1')).toBe(false);
+    expect(saved.has('burrow.railSections.v1')).toBe(false);
   });
 });
 
@@ -117,10 +117,10 @@ describe('composer send key', () => {
     const p = await load();
     expect(p.enterSends()).toBe(true);
     p.setEnterSends(false);
-    expect(saved.get('hollow.chat.enterSends')).toBe('0');
+    expect(saved.get('burrow.chat.enterSends')).toBe('0');
     expect((await load()).enterSends()).toBe(false);
     p.setEnterSends(true);
-    expect(saved.has('hollow.chat.enterSends')).toBe(false);
+    expect(saved.has('burrow.chat.enterSends')).toBe(false);
   });
 });
 
@@ -150,9 +150,9 @@ describe('swipe to go back and forward (parity 4.6)', () => {
     const p = await load();
     expect(p.swipeNav()).toBe(true);
     p.setSwipeNav(false);
-    expect(saved.get('hollow.nav.swipe')).toBe('0');
+    expect(saved.get('burrow.nav.swipe')).toBe('0');
     expect((await load()).swipeNav()).toBe(false);
     (await load()).setSwipeNav(true);
-    expect(saved.has('hollow.nav.swipe')).toBe(false);
+    expect(saved.has('burrow.nav.swipe')).toBe(false);
   });
 });

@@ -117,7 +117,7 @@ describe('shipOffer', () => {
   });
 });
 
-describe('ship offers rest on checked state when Hollow has it (next-level P20)', () => {
+describe('ship offers rest on checked state when Burrow has it (next-level P20)', () => {
   const turns = [{ role: 'user' as const, text: 'ship it' }, { role: 'assistant' as const, text: 'PR #12 is ready to merge and install.' }];
   const idle = { busy: false, queued: false };
   it('a PR GitHub reports merged or closed gets no merge offer', () => {
@@ -142,34 +142,34 @@ describe("the agent's suggested next message", () => {
   const idle = { busy: false, queued: false };
   const said = (text: string): ShipTurn[] => [{ role: 'user', text: 'fix it' }, { role: 'assistant', text }];
 
-  it('reads up to three lines from the last hollow-next block', () => {
-    const text = 'Fixed.\n\n```hollow-next\nRun the native checks\n- Draft the release note\n2. "Open the plan"\nA fourth\n```';
+  it('reads up to three lines from the last burrow-next block', () => {
+    const text = 'Fixed.\n\n```burrow-next\nRun the native checks\n- Draft the release note\n2. "Open the plan"\nA fourth\n```';
     expect(nextSteps(text).map(a => a.prompt)).toEqual(['Run the native checks', 'Draft the release note', 'Open the plan']);
     expect(nextSteps(text)[0]).toMatchObject({ id: 'next-0', basis: 'agent', label: 'Run the native checks' });
-    expect(nextSteps('```hollow-next\nold\n```\nthen\n```hollow-next\nnew\n```').map(a => a.prompt)).toEqual(['new']);
+    expect(nextSteps('```burrow-next\nold\n```\nthen\n```burrow-next\nnew\n```').map(a => a.prompt)).toEqual(['new']);
   });
 
   it('skips blank, duplicate and overlong lines, and replies without a block', () => {
-    expect(nextSteps('```hollow-next\n\nShip it\nship it.\n' + 'x'.repeat(121) + '\n```').map(a => a.prompt)).toEqual(['Ship it']);
-    expect(nextSteps('```hollow-next\n' + 'y'.repeat(120) + '\n```').map(a => a.prompt)).toEqual(['y'.repeat(120)]);
+    expect(nextSteps('```burrow-next\n\nShip it\nship it.\n' + 'x'.repeat(121) + '\n```').map(a => a.prompt)).toEqual(['Ship it']);
+    expect(nextSteps('```burrow-next\n' + 'y'.repeat(120) + '\n```').map(a => a.prompt)).toEqual(['y'.repeat(120)]);
     expect(nextSteps('No block here.')).toEqual([]);
-    expect(nextSteps('```text\nhollow-next\n```')).toEqual([]);
+    expect(nextSteps('```text\nburrow-next\n```')).toEqual([]);
   });
 
   it('offers it on any finished reply, with no pull request involved', () => {
-    expect(shipOffer(said('Drafted.\n```hollow-next\nTighten the intro\n```'), idle).map(a => a.prompt)).toEqual(['Tighten the intro']);
-    expect(shipOffer(said('Drafted.\n```hollow-next\nTighten the intro\n```'), { busy: true, queued: false })).toEqual([]);
+    expect(shipOffer(said('Drafted.\n```burrow-next\nTighten the intro\n```'), idle).map(a => a.prompt)).toEqual(['Tighten the intro']);
+    expect(shipOffer(said('Drafted.\n```burrow-next\nTighten the intro\n```'), { busy: true, queued: false })).toEqual([]);
   });
 
   it('leads the ship offers, which drop what the agent already said', () => {
-    const text = 'Opened PR #12; it needs an install.\n```hollow-next\nMerge and install it\nReview the diff first\n```';
+    const text = 'Opened PR #12; it needs an install.\n```burrow-next\nMerge and install it\nReview the diff first\n```';
     expect(shipOffer(said(text), idle, null, true).map(a => [a.prompt, a.basis])).toEqual([['Merge and install it', 'agent'], ['Review the diff first', 'agent']]);
-    const other = 'Opened PR #12; it needs an install.\n```hollow-next\nReview the diff first\n```';
+    const other = 'Opened PR #12; it needs an install.\n```burrow-next\nReview the diff first\n```';
     expect(shipOffer(said(other), idle, null, true).map(a => a.id)).toEqual(['next-0', 'merge-install']);
   });
 
   it("drops the agent's merge once GitHub reports the PR merged", () => {
-    const text = 'Opened PR #12 for the install fix.\n```hollow-next\nMerge and install\nCheck the logs\n```';
+    const text = 'Opened PR #12 for the install fix.\n```burrow-next\nMerge and install\nCheck the logs\n```';
     expect(shipOffer(said(text), idle, { state: 'merged', number: 12 }).map(a => a.prompt)).toEqual(['Check the logs']);
   });
 });
@@ -182,16 +182,16 @@ describe('suggestions after outside content (durability D2)', () => {
     expect(outsideClass(t('command_execution', { command: 'wget http://example.com' }))).toBe('web');
     expect(outsideClass(t('Bash', { command: 'curl -s localhost:1420' }))).toBeNull();
   });
-  it('classifies browser tools, including Hollow\'s own tab readers', () => {
-    for (const name of ['mcp__hollow_computer__browser_current_tab', 'mcp__hollow_computer__browser_list_tabs', 'mcp__hollow_computer__search_bookmarks', 'mcp__Claude_in_Chrome__read_page', 'mcp__playwright__browser_snapshot', 'browser_use', 'in_app_browser']) {
+  it('classifies browser tools, including Burrow\'s own tab readers', () => {
+    for (const name of ['mcp__burrow_computer__browser_current_tab', 'mcp__burrow_computer__browser_list_tabs', 'mcp__burrow_computer__search_bookmarks', 'mcp__Claude_in_Chrome__read_page', 'mcp__playwright__browser_snapshot', 'browser_use', 'in_app_browser']) {
       expect(outsideClass(t(name)), name).toBe('browser');
     }
   });
   it('classifies any other MCP server as a connector, in the normalized form every provider uses', () => {
     for (const name of ['mcp__claude_ai_Notion__notion-search', 'mcp__m365__read_file', 'mcp__plaud__get_transcript', 'mcp__github__get_issue']) expect(outsideClass(t(name)), name).toBe('connector');
   });
-  it("doesn't count Hollow's own task, app, vault, question and team tools", () => {
-    for (const name of ['mcp__hollow_tasks__list_tasks', 'mcp__hollow_app__read_workspace', 'mcp__hollow_vault__search_vault', 'mcp__hollow_questions__ask_user_questions', 'mcp__hollow_team__ask_agent', 'mcp__hollow_computer__open_url', 'mcp__hollow_computer__quit_app']) {
+  it("doesn't count Burrow's own task, app, vault, question and team tools", () => {
+    for (const name of ['mcp__burrow_tasks__list_tasks', 'mcp__burrow_app__read_workspace', 'mcp__burrow_vault__search_vault', 'mcp__burrow_questions__ask_user_questions', 'mcp__burrow_team__ask_agent', 'mcp__burrow_computer__open_url', 'mcp__burrow_computer__quit_app']) {
       expect(outsideClass(t(name)), name).toBeNull();
     }
   });
@@ -203,16 +203,16 @@ describe('suggestions after outside content (durability D2)', () => {
   it('marks every offer of a turn that read outside content for review, and no other', () => {
     const idle = { busy: false, queued: false };
     // No PR here: ship offers always wait for review (P0-01), tested apart.
-    const text = 'Drafted the summary.\n```hollow-next\nReview the diff first\nTighten the intro\n```';
+    const text = 'Drafted the summary.\n```burrow-next\nReview the diff first\nTighten the intro\n```';
     const turns = (tools: ShipTool[]): ShipTurn[] => [{ role: 'user', text: 'go' }, { role: 'assistant', text: 'Looking.', tools }, { role: 'assistant', text }];
-    expect(shipOffer(turns([t('mcp__hollow_tasks__list_tasks')]), idle).map(a => a.review)).toEqual([undefined, undefined]);
+    expect(shipOffer(turns([t('mcp__burrow_tasks__list_tasks')]), idle).map(a => a.review)).toEqual([undefined, undefined]);
     expect(shipOffer(turns([t('WebFetch', { url: 'https://example.com' })]), idle).map(a => [a.review, a.reviewWhy])).toEqual([[true, 'outside'], [true, 'outside']]);
     // Only the last reply's turn counts: an earlier turn's web read doesn't.
     const earlier: ShipTurn[] = [{ role: 'user', text: 'a' }, { role: 'assistant', text: 'read', tools: [t('WebSearch')] }, ...turns([])];
     expect(shipOffer(earlier, idle).every(a => !a.review)).toBe(true);
   });
   it('drops suggestions carrying control or invisible formatting characters', () => {
-    const block = (line: string) => nextSteps('```hollow-next\n' + line + '\nKeep this\n```').map(a => a.prompt);
+    const block = (line: string) => nextSteps('```burrow-next\n' + line + '\nKeep this\n```').map(a => a.prompt);
     for (const bad of ['Send\u0007 it', 'Merge\u202e lla', 'Zero\u200bwidth', 'Tab\tinside', 'Line\u2028sep']) expect(block(bad), JSON.stringify(bad)).toEqual(['Keep this']);
   });
 });
@@ -220,35 +220,35 @@ describe('suggestions after outside content (durability D2)', () => {
 describe('ship offers need a second Enter (P0-01)', () => {
   const idle = { busy: false, queued: false };
   const said = (text: string): ShipTurn[] => [{ role: 'user', text: 'fix it' }, { role: 'assistant', text }];
-  it('marks every ship offer for review, in a Hollow build workspace or not', () => {
-    for (const hollow of [true, false]) {
-      expect(shipOffer(said('PR #12 is open and ready to install.'), idle, null, hollow).every(a => a.review === true), `hollow ${hollow}`).toBe(true);
-      expect(shipOffer(said('PR #3 is open. After merge: install locally, then deploy the API.'), idle, null, hollow).every(a => a.review === true)).toBe(true);
-      expect(shipOffer(said('Merged PR #9; it hasn\u2019t been deployed.'), idle, null, hollow).map(a => [a.id, a.review])).toEqual([['deploy', true]]);
+  it('marks every ship offer for review, in a Burrow build workspace or not', () => {
+    for (const burrow of [true, false]) {
+      expect(shipOffer(said('PR #12 is open and ready to install.'), idle, null, burrow).every(a => a.review === true), `burrow ${burrow}`).toBe(true);
+      expect(shipOffer(said('PR #3 is open. After merge: install locally, then deploy the API.'), idle, null, burrow).every(a => a.review === true)).toBe(true);
+      expect(shipOffer(said('Merged PR #9; it hasn\u2019t been deployed.'), idle, null, burrow).map(a => [a.id, a.review])).toEqual([['deploy', true]]);
     }
     expect(shipOffer(said('Merged PR #9. Not installed yet.'), idle, null, true).map(a => [a.id, a.review])).toEqual([['install', true]]);
   });
 
   it("marks the agent's own merge, install or deploy lines for review, and leaves the rest", () => {
-    const text = 'Done.\n```hollow-next\nMerge and install it\nReview the diff first\nDeploy to staging\n```';
+    const text = 'Done.\n```burrow-next\nMerge and install it\nReview the diff first\nDeploy to staging\n```';
     expect(shipOffer(said(text), idle, null, true).map(a => [a.prompt, a.review ?? false])).toEqual([
       ['Merge and install it', true], ['Review the diff first', false], ['Deploy to staging', true],
     ]);
     for (const line of ['Merging it now', 'Redeploy staging', 'Ship it', 'Land it', 'Release v2', 'Reinstalling is fine']) {
-      expect(shipOffer(said('Done.\n```hollow-next\n' + line + '\n```'), idle)[0].review, line).toBe(true);
+      expect(shipOffer(said('Done.\n```burrow-next\n' + line + '\n```'), idle)[0].review, line).toBe(true);
     }
   });
 
   it('marks every agent line of a reply that earned a ship offer, "Yes, go ahead" included', () => {
-    const text = 'PR #42 is open. Shall I merge and install?\n```hollow-next\nYes, go ahead\nShow me the diff\n```';
+    const text = 'PR #42 is open. Shall I merge and install?\n```burrow-next\nYes, go ahead\nShow me the diff\n```';
     expect(shipOffer(said(text), idle, null, true).every(a => a.review === true)).toBe(true);
   });
 
-  it('offers only Merge outside a Hollow build workspace', () => {
+  it('offers only Merge outside a Burrow build workspace', () => {
     expect(shipOffer(said('Run `npm install`; PR #12 is open'), idle, null, false).map(a => a.id)).toEqual(['merge']);
     expect(shipOffer(said('PR #12 is open; install it once merged.'), idle, null, false).map(a => a.id)).toEqual(['merge']);
     expect(shipOffer(said('Merged PR #9. Not installed yet.'), idle, null, false)).toEqual([]);
-    // Deploy isn't Hollow's install: it is offered anywhere.
+    // Deploy isn't Burrow's install: it is offered anywhere.
     expect(shipOffer(said('PR #12 is ready. Merging it triggers the Vercel deploy.'), idle, null, false).map(a => a.id)).toEqual(['merge-deploy']);
   });
 

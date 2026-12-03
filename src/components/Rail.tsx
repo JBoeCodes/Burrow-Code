@@ -17,7 +17,7 @@ import type { AgentSessionSummary } from '../types';
 import { sessionMenuItems, workspaceMenuItems } from '../workspaceMenu';
 import { Icon, type IconName } from '../icons';
 import { ProjectIcon } from './ProjectIcon';
-import { HollowMark } from './HollowMark';
+import { BurrowMark } from './BurrowMark';
 import { SessionRollupBadge } from './SessionIndicator';
 import { sessionState, workspaceRollup, workspaceRunningSince } from '../store/sessionStates';
 import { RunTimer } from './RunTimer';
@@ -130,7 +130,7 @@ export function Rail() {
     {/* One top row (2026-09-29, Conductor-density): the mark and name. */}
     {/* Also the window's drag handle: with the overlay title bar the traffic
         lights sit at this row's left edge (workbench.css leaves them room under data-chrome="overlay"). */}
-    <div class="work-brand" data-tauri-drag-region><strong data-tauri-drag-region><span class="work-brand-mark" aria-hidden="true"><HollowMark/></span><span class="studio-brand-name" data-tauri-drag-region>Hollow</span></strong>
+    <div class="work-brand" data-tauri-drag-region><strong data-tauri-drag-region><span class="work-brand-mark" aria-hidden="true"><BurrowMark/></span><span class="studio-brand-name" data-tauri-drag-region>Burrow</span></strong>
       {/* consolidation lane B, 2026-10-13: below 860px the shown sidebar lies
           over the page and over the top bar's own toggle, so it closed only by
           Esc, ⌘B or choosing a destination; this is its visible close. */}
@@ -245,7 +245,7 @@ const sessionLabel = (s: AgentSessionSummary) => s.title?.trim() || 'Conversatio
 
 /** The pinned workspace being dragged to a new place in Pinned. */
 const [pinDragging, setPinDragging] = createSignal<string | null>(null);
-const PIN_DRAG_MIME = 'application/x-hollow-pin';
+const PIN_DRAG_MIME = 'application/x-burrow-pin';
 const isPinDrag = (e: DragEvent) => !!pinDragging() && !!e.dataTransfer?.types.includes(PIN_DRAG_MIME);
 const PIN_DROP_CLASSES = ['pin-drop-before', 'pin-drop-after'];
 /** Below the middle of the header: the dragged pin goes after it. */

@@ -77,8 +77,8 @@ const SETTINGS_FILE: &str = "context-leak-checks.json";
 /// agent can't plant or erase a line).
 pub(crate) const FLAGS_FILE: &str = "context-leak-flags.jsonl";
 const SCANNER_DIR: &str = "ctx-scan";
-/// The first line after the shebang of every hook Hollow writes.
-pub(crate) const HOOK_MARKER: &str = "# hollow-context-check v1";
+/// The first line after the shebang of every hook Burrow writes.
+pub(crate) const HOOK_MARKER: &str = "# burrow-context-check v1";
 const PYTHON: &str = "/usr/bin/python3";
 const SCANNER_SRC: &str = include_str!("../../vendor/ctx-scan/ctx-scan");
 const LAYERS: [&str; 5] = ["home", "personal", "org", "project", "vault"];
@@ -163,7 +163,7 @@ fn write_atomic(path: &Path, bytes: &[u8], mode: u32) -> Result<(), String> {
     let dir = path.parent().ok_or("no folder")?;
     std::fs::create_dir_all(dir).map_err(|e| format!("create {}: {e}", dir.display()))?;
     let tmp = dir.join(format!(
-        ".{}.hollow-tmp-{}",
+        ".{}.burrow-tmp-{}",
         path.file_name().and_then(|n| n.to_str()).unwrap_or("file"),
         unique_suffix()
     ));
@@ -558,7 +558,7 @@ pub(crate) fn hook_script(scanner: &Path, layer: &str) -> String {
     format!(
         r#"#!/bin/sh
 {HOOK_MARKER}
-# Installed by Hollow (Settings, Sources, Context: Install context check).
+# Installed by Burrow (Settings, Sources, Context: Install context check).
 # A local hook, never committed. Remove it there, or delete this file.
 # Runs ctx-scan over what this repo would commit and stops the push on
 # a blocking finding (a secret, an SSN shape; data files in org and
@@ -567,7 +567,7 @@ pub(crate) fn hook_script(scanner: &Path, layer: &str) -> String {
 scanner={scanner}
 layer={layer}
 if [ ! -f "$scanner" ]; then
-  echo "Hollow context check: the scanner is missing ($scanner); this push was not checked. Install the check again in Hollow." >&2
+  echo "Burrow context check: the scanner is missing ($scanner); this push was not checked. Install the check again in Burrow." >&2
   exit 0
 fi
 top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
@@ -575,15 +575,15 @@ cd "$top" || exit 0
 {PYTHON} -I "$scanner" --layer "$layer" --fail-on block --quiet .
 status=$?
 if [ "$status" -eq 1 ]; then
-  echo "Hollow context check: blocking findings above, so the push stopped. Fix them, or add 'context-scan: allow <rule> <reason>' on a false alarm, then push again." >&2
+  echo "Burrow context check: blocking findings above, so the push stopped. Fix them, or add 'context-scan: allow <rule> <reason>' on a false alarm, then push again." >&2
   exit 1
 fi
 if [ "$status" -eq 2 ]; then
-  echo "Hollow context check: invalid .context-scan.yml or scanner configuration (exit 2), so the push stopped. Fix the configuration, then push again." >&2
+  echo "Burrow context check: invalid .context-scan.yml or scanner configuration (exit 2), so the push stopped. Fix the configuration, then push again." >&2
   exit 2
 fi
 if [ "$status" -ne 0 ]; then
-  echo "Hollow context check: the scanner could not run (exit $status); this push was not checked." >&2
+  echo "Burrow context check: the scanner could not run (exit $status); this push was not checked." >&2
 fi
 exit 0
 "#
@@ -668,7 +668,7 @@ pub(crate) fn hook_path(repo: &Path) -> Result<PathBuf, String> {
     };
     if !real_dir.starts_with(&common) {
         return Err(format!(
-            "This repo's hooks folder is {}, outside its git folder (core.hooksPath or a link). Hollow writes only into the repo's own git folder, so it leaves that alone.",
+            "This repo's hooks folder is {}, outside its git folder (core.hooksPath or a link). Burrow writes only into the repo's own git folder, so it leaves that alone.",
             clip(&real_dir.to_string_lossy())
         ));
     }
@@ -679,7 +679,7 @@ pub(crate) fn hook_path(repo: &Path) -> Result<PathBuf, String> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum HookNow {
     None,
-    Hollow,
+    Burrow,
     Other,
 }
 
@@ -695,7 +695,7 @@ pub(crate) fn hook_now(hook: &Path) -> HookNow {
                     .lines()
                     .any(|l| l.trim() == HOOK_MARKER)
             {
-                HookNow::Hollow
+                HookNow::Burrow
             } else {
                 HookNow::Other
             }
@@ -734,7 +734,7 @@ pub(crate) fn install_at(
     let now = hook_now(&hook);
     if now == HookNow::Other {
         return Err(format!(
-            "This repo already has a pre-push hook of its own ({}). Hollow leaves it as it is; to add the check, call {PYTHON} -I <scanner> --layer {layer} --fail-on block from it.",
+            "This repo already has a pre-push hook of its own ({}). Burrow leaves it as it is; to add the check, call {PYTHON} -I <scanner> --layer {layer} --fail-on block from it.",
             clip(&hook.to_string_lossy())
         ));
     }
@@ -754,14 +754,14 @@ pub(crate) fn install_at(
         outcome.text = format!(
             "Would write {} (a local pre-push hook, not committed) checking at the {layer} layer{}. Nothing changed.",
             outcome.hook,
-            if now == HookNow::Hollow { ", replacing Hollow's earlier one (kept as a backup)" } else { "" }
+            if now == HookNow::Burrow { ", replacing Burrow's earlier one (kept as a backup)" } else { "" }
         );
         return Ok(outcome);
     }
     ensure_scanner_in(scanner_dir)?;
-    if now == HookNow::Hollow {
+    if now == HookNow::Burrow {
         let backup = hook.with_file_name(format!(
-            "pre-push.hollow-backup-{}-{}",
+            "pre-push.burrow-backup-{}-{}",
             Utc::now().format("%Y%m%d%H%M%S"),
             unique_suffix()
         ));
@@ -787,7 +787,7 @@ pub(crate) struct RemoveOutcome {
     pub text: String,
 }
 
-/// Remove Hollow's hook from `repo`; a hook without [`HOOK_MARKER`] is
+/// Remove Burrow's hook from `repo`; a hook without [`HOOK_MARKER`] is
 /// never touched.
 pub(crate) fn remove_at(repo: &Path, apply: bool) -> Result<RemoveOutcome, String> {
     let hook = hook_path(repo)?;
@@ -804,14 +804,14 @@ pub(crate) fn remove_at(repo: &Path, apply: bool) -> Result<RemoveOutcome, Strin
             Ok(outcome)
         }
         HookNow::Other => Err(format!(
-            "The pre-push hook here ({}) isn't Hollow's; Hollow leaves it as it is.",
+            "The pre-push hook here ({}) isn't Burrow's; Burrow leaves it as it is.",
             clip(&outcome.hook)
         )),
-        HookNow::Hollow if !apply => {
+        HookNow::Burrow if !apply => {
             outcome.text = format!("Would remove {}. Nothing changed.", outcome.hook);
             Ok(outcome)
         }
-        HookNow::Hollow => {
+        HookNow::Burrow => {
             std::fs::remove_file(&hook).map_err(|e| format!("remove the hook: {e}"))?;
             outcome.removed = true;
             outcome.text = "Removed: pushes from this repo are no longer checked.".into();
@@ -866,7 +866,7 @@ pub(crate) fn candidates(vault: &Path) -> Vec<(String, PathBuf, &'static str)> {
     out
 }
 
-/// The layer a repo is checked at, from its role; `None` for a folder Hollow
+/// The layer a repo is checked at, from its role; `None` for a folder Burrow
 /// doesn't know as a context or project repo.
 pub(crate) fn role_of(vault: &Path, repo: &Path) -> Option<(String, &'static str)> {
     let want = std::fs::canonicalize(repo).ok()?;
@@ -883,11 +883,11 @@ pub(crate) fn targets(vault: &Path) -> Vec<CheckTarget> {
         .map(|(title, path, layer)| {
             let (state, problem) = match hook_path(&path) {
                 Ok(hook) => match hook_now(&hook) {
-                    HookNow::Hollow => ("installed", None),
+                    HookNow::Burrow => ("installed", None),
                     HookNow::None => ("not_installed", None),
                     HookNow::Other => (
                         "other_hook",
-                        Some("Has a pre-push hook of its own; Hollow leaves it.".to_string()),
+                        Some("Has a pre-push hook of its own; Burrow leaves it.".to_string()),
                     ),
                 },
                 Err(e) => ("unavailable", Some(e)),
@@ -1238,12 +1238,12 @@ pub(crate) fn install_check(
 ) -> Result<InstallOutcome, String> {
     let path = PathBuf::from(repo.trim());
     let Some((_, layer)) = role_of(vault, &path) else {
-        return Err("That folder isn't one of Hollow's context or project repos (Settings, Context lists them). Nothing changed.".into());
+        return Err("That folder isn't one of Burrow's context or project repos (Settings, Context lists them). Nothing changed.".into());
     };
     install_at(&path, layer, &app_data()?.join(SCANNER_DIR), apply)
 }
 
-/// Remove Hollow's check from a repo.
+/// Remove Burrow's check from a repo.
 pub(crate) fn remove_check(repo: &str, apply: bool) -> Result<RemoveOutcome, String> {
     remove_at(Path::new(repo.trim()), apply)
 }
@@ -1521,13 +1521,13 @@ mod tests {
         assert_eq!(run_hook(&hook, r.path()), 1);
         std::fs::remove_file(r.path().join("setup.md")).unwrap();
         assert_eq!(run_hook(&hook, r.path()), 0);
-        // Installing again replaces Hollow's own hook and keeps a backup.
+        // Installing again replaces Burrow's own hook and keeps a backup.
         let again = install_at(r.path(), "project", scanner_dir.path(), true).unwrap();
         assert!(again
             .backup
             .as_deref()
             .is_some_and(|b| Path::new(b).exists()));
-        // Remove takes only Hollow's hook.
+        // Remove takes only Burrow's hook.
         assert!(remove_at(r.path(), false)
             .unwrap()
             .text
@@ -1667,7 +1667,7 @@ mod tests {
     }
 
     #[test]
-    fn a_hook_that_is_not_hollows_is_never_replaced_or_removed() {
+    fn a_hook_that_is_not_burrows_is_never_replaced_or_removed() {
         let scanner_dir = tempfile::tempdir().unwrap();
         let r = repo();
         let hook = hook_path(r.path()).unwrap();

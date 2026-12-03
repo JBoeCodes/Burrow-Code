@@ -221,11 +221,11 @@ pub(crate) fn mark_written(text: &str) -> Result<String, String> {
         .strip_prefix("---\n")
         .ok_or("Generated note has no frontmatter; the saved note was not replaced.")?;
     let hash = crate::vault::revision(text.as_bytes());
-    Ok(format!("---\nhollow-written-sha256: {hash}\n{body}"))
+    Ok(format!("---\nburrow-written-sha256: {hash}\n{body}"))
 }
 
 pub(crate) fn note_edited(text: &str) -> bool {
-    let Some(rest) = text.strip_prefix("---\nhollow-written-sha256: ") else {
+    let Some(rest) = text.strip_prefix("---\nburrow-written-sha256: ") else {
         return true;
     };
     let Some((hash, rest)) = rest.split_once('\n') else {
@@ -601,7 +601,7 @@ pub(crate) fn prompt(meeting: &Meeting, d: &Dossier) -> String {
         .map(|s| format!("[{}] {} ({}): {}", s.n, s.label, s.path, s.fact))
         .collect();
     format!(
-        "You prepare the person for a meeting in Hollow, their local workspace app. Reply with ONE JSON object and nothing else:\n\
+        "You prepare the person for a meeting in Burrow, their local workspace app. Reply with ONE JSON object and nothing else:\n\
          {{\"openQuestions\":[\"<a question the person should get answered in the meeting>\"],\"talkingPoints\":[{{\"point\":\"<one thing to raise, plain and specific>\",\"cites\":[<source numbers>]}}]}}\n\
          At most {MAX_QUESTIONS} questions and {MAX_POINTS} talking points. Every talking point cites at least one source number below; use only what the sources say, never invent names, numbers or history. Never suggest sending anything outside the meeting.\n\n\
          Meeting and numbered sources:\n{dossier}",

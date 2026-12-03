@@ -90,7 +90,7 @@ const iconFailed = new Set<string>();
 
 /**
  * The app's own icon art — connector favicons, GitHub owner avatars — which
- * loads without a click because Hollow chose the URL, not the content. It
+ * loads without a click because Burrow chose the URL, not the content. It
  * still comes through the backend, since the CSP allows no remote images.
  * Returns null while loading or after a failure, so callers show their
  * fallback.

@@ -173,7 +173,7 @@ enum Lose {
     HangCommit,
     /// The commit is answered with this refusal (409) and never reaches it.
     RefuseCommit(&'static str),
-    /// A Hollow from before PR3: a version-2 commit is answered 400.
+    /// A Burrow from before PR3: a version-2 commit is answered 400.
     OldReceiver,
     /// `GET` of a move gets no answer; everything else goes through.
     StatusLost,
@@ -251,7 +251,7 @@ impl MoveLink for Lossy {
                         Lose::OldReceiver => {
                             return Ok(chat_move_send::answer(
                                 400,
-                                json!({"error": {"code": "bad_request", "message": "That move comes from another Hollow version; update both Macs."}}),
+                                json!({"error": {"code": "bad_request", "message": "That move comes from another Burrow version; update both Macs."}}),
                             ))
                         }
                         Lose::CommitRequest => return Err(Self::gone()),
@@ -617,7 +617,7 @@ async fn a_chat_that_cant_move_keeps_its_turn_running() {
     assert!(chat_move::home_of(&src.vault, key).unwrap().is_none());
 }
 
-/// A send cut off mid-move (the sleep's budget ran out, Hollow quit) still
+/// A send cut off mid-move (the sleep's budget ran out, Burrow quit) still
 /// owes the chat its continuation: the next contact lands the move and
 /// sends it, once.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -1007,7 +1007,7 @@ async fn a_cut_off_offline_sync_finishes_on_the_next_contact_once() {
     assert_eq!(run_ids(&rig.vault, key), there);
 }
 
-/// Review fixes: a version-2 sync to a Hollow from before PR3 (400, no
+/// Review fixes: a version-2 sync to a Burrow from before PR3 (400, no
 /// proof) is asked about, called off and comes home, still to sync; a
 /// `cancelled` refusal keeps nothing; a `conflict` keeps the chat here.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

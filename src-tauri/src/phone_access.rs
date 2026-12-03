@@ -1,4 +1,4 @@
-//! The phone chat API (2026-11-04): the Mac side of the Hollow iPhone app.
+//! The phone chat API (2026-11-04): the Mac side of the Burrow iPhone app.
 //! The contract is `docs/PHONE_CHAT_API.md`, with fixtures in
 //! `docs/phone-api-fixtures/`.
 //!
@@ -6,7 +6,7 @@
 //!   Connections → Companion devices → iPhone app is on ([`server`]).
 //!   `tailscale serve --bg --https=8443 http://127.0.0.1:47680` publishes it
 //!   to the tailnet (Settings' Publish on Tailscale); never Funnel. Off by
-//!   default; once on, it starts with Hollow.
+//!   default; once on, it starts with Burrow.
 //! - **Who may call.** The Host check, the `Tailscale-User-Login` check
 //!   against this Mac's own login ([`tailscale::Identity`]; never Funnel,
 //!   and no tailnet request without a user), and a device token for
@@ -23,7 +23,7 @@
 //!   follows a running turn word for word, also across a stream swap or a
 //!   while in the background; otherwise the tap copies nothing.
 //! - **v1.1** (2026-11-05): the Waiting on you list, answering a question
-//!   card as the window's card Send does, Runs on through Hollow's own
+//!   card as the window's card Send does, Runs on through Burrow's own
 //!   machinery ([`routes`]), and push notifications ([`push`]) from what the
 //!   live worker folds ([`on_chat_event`]), signed with a key Settings
 //!   imports into the Keychain.
@@ -31,27 +31,27 @@
 //!   `docs/phone-api/canvases.md`): the canvas kit a phone document is built
 //!   from, a chat's and a workspace's saved canvases, and an ask-canvas's
 //!   answer sent as the window's Send under it.
-//! - **The lid** ([`lid`], 2026-11-05): Keep Hollow running with the lid
+//! - **The lid** ([`lid`], 2026-11-05): Keep Burrow running with the lid
 //!   closed, a root helper installed and removed with macOS's password
-//!   prompt, which turns system sleep off only while this Hollow runs with
+//!   prompt, which turns system sleep off only while this Burrow runs with
 //!   the iPhone app on and a phone paired (on power, unless On battery too).
 //!
 //! - **Another Mac** (M2, 2026-11-15, `docs/phone-api/machines.md`): a Mac
-//!   pairs through its own window (`hollow serve pair --machine`, or Settings'
+//!   pairs through its own window (`burrow serve pair --machine`, or Settings'
 //!   [`phone_access_machine_pairing_start`]) and `POST /v1/machines/pair`; its
 //!   token reaches only the peer routes ([`routes::ROUTES`]: list and read
 //!   chats, send, stop, answer a card, the event stream). The server also
 //!   listens, and live views are copied, while a Mac is paired with the
 //!   iPhone switch off (a phone's token then gets 503).
 //!
-//! The Settings commands here are the person's own clicks, in Hollow's main
+//! The Settings commands here are the person's own clicks, in Burrow's main
 //! window only. Since L13 (2026-11-10) the COO reaches most of them through
 //! the `companion.phone_*` actions, which call the same inner functions
 //! without the window check, behind the person's card for every change, and
 //! get the status with the pairing code and its QR link left out
 //! ([`for_agent`]). The permission modes the window reports for new chats
 //! and each chat stay the window's alone (`user-only` in
-//! `docs/HOLLOW_APP_COMMAND_MAP.tsv`).
+//! `docs/BURROW_APP_COMMAND_MAP.tsv`).
 
 mod app_attest;
 mod approvals_api;
@@ -120,7 +120,7 @@ const IDENTITY_EVERY: Duration = Duration::from_secs(60);
 /// Settings reads Tailscale again when its copy is older than this.
 const SETTINGS_FRESH: Duration = Duration::from_secs(10);
 /// The scheme the iPhone app opens from the Camera.
-const PAIR_LINK: &str = "hollow-companion://pair";
+const PAIR_LINK: &str = "burrow-companion://pair";
 /// v1.1: `GET /v1/me` asks for a new runner check when the last one is
 /// older than this (Settings' own rule).
 const RUNNER_FRESH: chrono::Duration = chrono::Duration::minutes(5);
@@ -142,7 +142,7 @@ struct App {
     approval_decisions: Arc<approvals_api::Decisions>,
     /// M2: the iPhone switch is off (the server may still listen for a Mac).
     phones_off: Arc<AtomicBool>,
-    /// `hollow serve`: no window.
+    /// `burrow serve`: no window.
     windowless: bool,
     live: Arc<live::Live>,
     identity: Arc<Identity>,
@@ -162,7 +162,7 @@ struct Listening {
 
 static APP: OnceLock<Arc<App>> = OnceLock::new();
 
-/// Hollow's side effects for a route: the composer's own paths.
+/// Burrow's side effects for a route: the composer's own paths.
 struct AppHost {
     app: Core,
     config: Arc<crate::config::Config>,
@@ -404,7 +404,7 @@ pub(crate) fn start(app: impl Into<Core>, vault: PathBuf) {
         live,
         identity: Arc::new(Identity::default()),
         mac_name: mac_name(),
-        // No window in `hollow serve`: the record's modes, never an ask.
+        // No window in `burrow serve`: the record's modes, never an ask.
         modes: Arc::new(if windowless {
             WindowModes::without_window()
         } else {
@@ -459,8 +459,8 @@ pub(crate) fn start(app: impl Into<Core>, vault: PathBuf) {
     });
 }
 
-/// The loopback port `hollow serve --phone-port` asked for (M1 PR 2), so a
-/// serve beside this Mac's own Hollow can listen; the app never sets it.
+/// The loopback port `burrow serve --phone-port` asked for (M1 PR 2), so a
+/// serve beside this Mac's own Burrow can listen; the app never sets it.
 static PORT_OVERRIDE: OnceLock<u16> = OnceLock::new();
 
 pub(crate) fn set_port(port: u16) {
@@ -471,14 +471,14 @@ fn listen_port() -> u16 {
     PORT_OVERRIDE.get().copied().unwrap_or(server::PORT)
 }
 
-/// One of Hollow's permission modes (`app_mcp::PERMISSION_MODES`).
+/// One of Burrow's permission modes (`app_mcp::PERMISSION_MODES`).
 fn known_mode(mode: &str) -> bool {
     crate::app_mcp::PERMISSION_MODES.contains(&mode)
 }
 
 fn app() -> Result<Arc<App>, String> {
     APP.get().cloned().ok_or_else(|| {
-        "The iPhone app isn't available in this copy of Hollow (only the Hollow that runs this vault's chats serves it).".to_string()
+        "The iPhone app isn't available in this copy of Burrow (only the Burrow that runs this vault's chats serves it).".to_string()
     })
 }
 
@@ -649,13 +649,13 @@ pub struct PhoneTailscale {
     pub login: Option<String>,
     /// `tailscale serve` publishes the phone API on 8443.
     pub published: bool,
-    /// 8443 is funnelled to the internet (Hollow never does that).
+    /// 8443 is funnelled to the internet (Burrow never does that).
     pub funnel: bool,
     /// 8443 serves something else (its target).
     pub other: Option<String>,
     /// Tailnet ports `tailscale serve --tcp` forwards straight to the phone
     /// API's port in the saved serve config, which passes on nothing of the
-    /// caller, so Hollow can't tell its requests from this Mac's own. A
+    /// caller, so Burrow can't tell its requests from this Mac's own. A
     /// problem; Stop publishing removes them.
     pub tcp_forwards: Vec<u16>,
     /// The same from a `tailscale serve` still running in a terminal: a
@@ -686,7 +686,7 @@ pub struct PhoneServiceForward {
 #[derive(Clone, Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PhoneAccessStatus {
-    /// This Hollow serves the iPhone app (the one running this vault's chats).
+    /// This Burrow serves the iPhone app (the one running this vault's chats).
     pub available: bool,
     pub unavailable_reason: Option<String>,
     pub enabled: bool,
@@ -702,7 +702,7 @@ pub struct PhoneAccessStatus {
     pub mac_name: String,
     pub devices: Vec<PhoneDevice>,
     pub pairing: Option<PhonePairing>,
-    /// v1.1: push notifications (`None` when this Hollow doesn't serve the
+    /// v1.1: push notifications (`None` when this Burrow doesn't serve the
     /// iPhone app).
     pub push: Option<push::PhonePush>,
     /// M2: the other Macs paired with this one (the server side).
@@ -712,13 +712,13 @@ pub struct PhoneAccessStatus {
     /// B4: seconds a card waits while a phone has approvals on.
     pub approval_wait_secs: u64,
     /// B4: phones whose approval keys were dropped for bad signatures since
-    /// Hollow started (device id, RFC 3339).
+    /// Burrow started (device id, RFC 3339).
     pub approvals_dropped: Vec<(String, String)>,
     /// M2: the open machine pairing window (never for an agent).
     pub machine_pairing: Option<MachinePairing>,
 }
 
-/// The pairing link: `hollow-companion://pair?url=…&code=…&mac=…`.
+/// The pairing link: `burrow-companion://pair?url=…&code=…&mac=…`.
 fn pairing_link(base_url: &str, code: &str, mac: &str) -> String {
     format!(
         "{PAIR_LINK}?url={}&code={}&mac={}",
@@ -765,7 +765,7 @@ async fn read_tailscale(state: &Arc<App>, fresh: bool) -> PhoneTailscale {
         None => (tailscale::ServeInfo::default(), None),
     };
     // How the person's terminal runs Tailscale, for a service forward's
-    // command: their login shell's PATH once read, else Hollow's own.
+    // command: their login shell's PATH once read, else Burrow's own.
     let path: Vec<PathBuf> = match crate::shell_path::folders() {
         Some(dirs) => dirs.iter().map(PathBuf::from).collect(),
         None => std::env::var_os("PATH")
@@ -911,10 +911,10 @@ async fn status_of(state: &Arc<App>, fresh_tailscale: bool, view: View) -> Phone
     }
 }
 
-/// Refuses a call from any window but Hollow's main one.
+/// Refuses a call from any window but Burrow's main one.
 fn main_window(webview: &tauri::Webview) -> Result<(), String> {
     if webview.label() != "main" {
-        return Err("Change the iPhone app in Hollow's main window.".into());
+        return Err("Change the iPhone app in Burrow's main window.".into());
     }
     Ok(())
 }
@@ -1161,7 +1161,7 @@ async fn machine_pairing_open(state: &Arc<App>) -> Result<(String, String), Stri
         let listening = state.server.lock().await;
         if listening.server.is_none() {
             return Err(listening.error.clone().unwrap_or_else(|| {
-                "Hollow's link for other Macs could not listen on this Mac.".to_string()
+                "Burrow's link for other Macs could not listen on this Mac.".to_string()
             }));
         }
     }
@@ -1236,7 +1236,7 @@ pub(crate) async fn publish(view: View) -> Result<PhoneAccessStatus, String> {
 
 /// Stop publishing (the person's click): `--tcp=<port> off` for each raw
 /// TCP forward to the phone API in the saved serve config, then `tailscale
-/// serve --https=8443 --set-path=/ off` when 8443's `/` serves Hollow, as
+/// serve --https=8443 --set-path=/ off` when 8443's `/` serves Burrow, as
 /// `tailscale serve status` reads now, each tried even when an earlier one
 /// was refused, and none after one times out (`tailscale::unpublish`).
 /// Another app's 8443, or another mount on it, stays, and so does
@@ -1295,11 +1295,11 @@ pub async fn phone_access_new_chat_mode(
 }
 
 /// Each chat's permission mode as the person chose it in the window
-/// (`hollow.chat.modes.v1`, `[key, mode]` pairs, oldest first): a phone's
+/// (`burrow.chat.modes.v1`, `[key, mode]` pairs, oldest first): a phone's
 /// send runs in the mode the window shows for that chat. The window says a
 /// choice when the person makes one (a new chat's first send included), and
 /// its whole record (`replace`) when the one it keeps on disk changed
-/// wholesale, when Companion devices opens and when Hollow asks
+/// wholesale, when Companion devices opens and when Burrow asks
 /// (`routes::MODES_WANTED`, after a launch once a phone request relies on
 /// the copy: at once and every 250 ms for 30 seconds, until the window
 /// answers, `routes::WindowModes::settle`); `plan` is the window's
@@ -1332,7 +1332,7 @@ pub async fn phone_access_chat_modes(
     Ok(())
 }
 
-/// The window's choices Hollow keeps: a Hollow chat key and a mode its
+/// The window's choices Burrow keeps: a Burrow chat key and a mode its
 /// picker offers; anything else is left out.
 fn chat_mode_rows(choices: Vec<(String, String)>) -> Vec<(String, String)> {
     choices
@@ -1349,7 +1349,7 @@ fn chat_mode_rows(choices: Vec<(String, String)>) -> Vec<(String, String)> {
 /// Import the APNs key (the person's click, Settings, Devices, Companion devices,
 /// iPhone app → Import push key): the `.p8` file the person picked, its Key
 /// ID (else the one in Apple's file name, `AuthKey_<Key ID>.p8`) and the
-/// team id (default `TEAM000000`). Checked, then kept only in Hollow's
+/// team id (default `TEAM000000`). Checked, then kept only in Burrow's
 /// Keychain item; the file stays where it is, and its text is never logged
 /// or returned.
 #[tauri::command]
@@ -1373,13 +1373,13 @@ pub(crate) fn read_key_file(
 ) -> Result<(String, String, String), String> {
     let path = PathBuf::from(path.trim());
     let size = std::fs::metadata(&path)
-        .map_err(|_| "Hollow couldn't open that file.".to_string())?
+        .map_err(|_| "Burrow couldn't open that file.".to_string())?
         .len();
     if size > KEY_FILE_MAX {
         return Err("That file is too large to be an APNs key (.p8).".to_string());
     }
     let pem = std::fs::read_to_string(&path)
-        .map_err(|_| "Hollow couldn't read that file.".to_string())?;
+        .map_err(|_| "Burrow couldn't read that file.".to_string())?;
     let key_id = key_id
         .map(|k| k.trim().to_string())
         .filter(|k| !k.is_empty())
@@ -1397,7 +1397,7 @@ pub(crate) fn read_key_file(
     Ok((pem, key_id, team_id))
 }
 
-/// Import the key from `path` into Hollow's Keychain item; the file stays
+/// Import the key from `path` into Burrow's Keychain item; the file stays
 /// where it is, and its text goes nowhere else.
 pub(crate) async fn push_import_key(
     path: String,
@@ -1465,23 +1465,23 @@ pub(crate) async fn push_test() -> Result<String, String> {
 // text reaches nobody).
 
 /// Where the person reads an open pairing code.
-const WHERE_THE_CODE_SHOWS: &str = "Hollow's Settings (Devices, Companion devices, iPhone app)";
+const WHERE_THE_CODE_SHOWS: &str = "Burrow's Settings (Devices, Companion devices, iPhone app)";
 
 /// What an agent reads instead of the record's own error: a damaged
 /// `phone.json`'s serde text can quote a phone's push token.
-pub(crate) const AGENT_RECORD_ERROR: &str = "The record of paired phones couldn't be read (phone-record). Opening Hollow's Settings (Devices, Companion devices, iPhone app) moves a damaged one aside and says why.";
+pub(crate) const AGENT_RECORD_ERROR: &str = "The record of paired phones couldn't be read (phone-record). Opening Burrow's Settings (Devices, Companion devices, iPhone app) moves a damaged one aside and says why.";
 
 /// What an agent reads instead of a push error: Apple's answer can name a
 /// phone's device token.
-pub(crate) const AGENT_PUSH_ERROR: &str = "The last push failed, or the saved key couldn't be read (phone-push). Hollow's Settings (Devices, Companion devices, iPhone app) shows why.";
+pub(crate) const AGENT_PUSH_ERROR: &str = "The last push failed, or the saved key couldn't be read (phone-push). Burrow's Settings (Devices, Companion devices, iPhone app) shows why.";
 
 /// Host-written refusals that quote nothing a phone, Apple, Tailscale or a
 /// file wrote; an agent may read these as they are.
 const AGENT_SAFE_ERRORS: [&str; 5] = [
     "Turn on the iPhone app first, so the iPhone can reach this Mac.",
-    "The iPhone app isn't available in this copy of Hollow (only the Hollow that runs this vault's chats serves it).",
+    "The iPhone app isn't available in this copy of Burrow (only the Burrow that runs this vault's chats serves it).",
     "Import the push key first.",
-    "No paired iPhone has turned on notifications yet. Open the Hollow app on the iPhone and allow them.",
+    "No paired iPhone has turned on notifications yet. Open the Burrow app on the iPhone and allow them.",
     "No notification went.",
 ];
 
@@ -1492,7 +1492,7 @@ pub(crate) fn agent_error(what: &str, error: String) -> String {
     if AGENT_SAFE_ERRORS.contains(&error.as_str()) {
         return error;
     }
-    format!("Hollow couldn't {what} (phone-error). Doing it from Hollow's Settings (Devices, Companion devices, iPhone app) shows the reason.")
+    format!("Burrow couldn't {what} (phone-error). Doing it from Burrow's Settings (Devices, Companion devices, iPhone app) shows the reason.")
 }
 
 /// The status as the COO sees it: `pairing` (the code, its link and its QR
@@ -1617,7 +1617,7 @@ pub(crate) async fn agent_push_import_key(
         let (path, key_id, team_id) = (path.clone(), key_id.clone(), team_id.clone());
         tauri::async_runtime::spawn_blocking(move || read_key_file(&path, key_id, team_id))
             .await
-            .map_err(|_| "Hollow couldn't read that file.".to_string())??;
+            .map_err(|_| "Burrow couldn't read that file.".to_string())??;
     }
     push_import_key(path, key_id, team_id, View::Agent)
         .await
@@ -1639,13 +1639,13 @@ pub(crate) async fn agent_push_test() -> Result<serde_json::Value, String> {
     Ok(serde_json::json!({ "sent": sent }))
 }
 
-// ── `hollow serve`'s commands (M1 PR 3, `serve_control.rs`) ──────────────
+// ── `burrow serve`'s commands (M1 PR 3, `serve_control.rs`) ──────────────
 //
 // The person at the serving Mac's terminal: the Settings clicks a headless
-// Hollow has no window for. A running serve takes them over its control
+// Burrow has no window for. A running serve takes them over its control
 // socket; with serve stopped the record is changed on disk.
 
-/// A mode and agent for `set-default-mode`, checked: one of Hollow's modes
+/// A mode and agent for `set-default-mode`, checked: one of Burrow's modes
 /// and, when named, one of its agents (stored by its own name).
 pub(crate) fn checked_default_mode(
     mode: &str,
@@ -1662,7 +1662,7 @@ pub(crate) fn checked_default_mode(
         None => None,
         Some(name) => Some(
             crate::agent::AgentKind::from_opt(name)
-                .ok_or_else(|| format!("`{}` is not an agent Hollow runs.", name.trim()))?
+                .ok_or_else(|| format!("`{}` is not an agent Burrow runs.", name.trim()))?
                 .as_str()
                 .to_string(),
         ),
@@ -1670,14 +1670,14 @@ pub(crate) fn checked_default_mode(
     Ok((mode.to_string(), agent))
 }
 
-/// `hollow serve pair`: open a pairing window in this process. The code
+/// `burrow serve pair`: open a pairing window in this process. The code
 /// (`XXXX-XXXX`) and when it closes go back to the command only: never a
 /// log, an event or an agent.
 pub(crate) async fn serve_pairing_start() -> Result<(String, String), String> {
     let state = app()?;
     if state.server.lock().await.server.is_none() || state.phones_off.load(Ordering::SeqCst) {
         return Err(
-            "The phone API is off or could not listen. Run `hollow serve enable-phone` first."
+            "The phone API is off or could not listen. Run `burrow serve enable-phone` first."
                 .into(),
         );
     }
@@ -1690,7 +1690,7 @@ pub(crate) async fn serve_pairing_start() -> Result<(String, String), String> {
     ))
 }
 
-/// M2: `hollow serve pair --machine`: open the machine window in this
+/// M2: `burrow serve pair --machine`: open the machine window in this
 /// process (listening first if the iPhone switch is off). The code goes
 /// back to the command only, with which Mac this is, so the other Mac can
 /// check it reached the right one.
@@ -1718,7 +1718,7 @@ pub(crate) async fn serve_machine_pairing_start() -> Result<ServeMachineWindow, 
     })
 }
 
-/// What `hollow serve pair --machine` gets back.
+/// What `burrow serve pair --machine` gets back.
 pub(crate) struct ServeMachineWindow {
     pub code: String,
     pub expires_at: String,
@@ -1727,14 +1727,14 @@ pub(crate) struct ServeMachineWindow {
     pub name: String,
 }
 
-/// `hollow serve enable-phone`/`disable-phone` in a running serve: whether
+/// `burrow serve enable-phone`/`disable-phone` in a running serve: whether
 /// the phone API listens afterwards, and its bind error if it could not.
 pub(crate) async fn serve_set_enabled(enabled: bool) -> Result<(bool, Option<String>), String> {
     let status = set_enabled(enabled, View::Agent).await?;
     Ok((status.listening, status.bind_error))
 }
 
-/// `hollow serve set-default-mode` in a running serve.
+/// `burrow serve set-default-mode` in a running serve.
 pub(crate) async fn serve_set_default_mode(
     mode: String,
     agent: Option<String>,
@@ -1749,17 +1749,17 @@ pub(crate) async fn serve_set_default_mode(
 /// The same changes with serve stopped: the record on disk.
 pub(crate) fn offline_set_enabled(enabled: bool) -> Result<(), String> {
     Store::for_app()
-        .ok_or("no support folder for Hollow's phone record")?
+        .ok_or("no support folder for Burrow's phone record")?
         .set_enabled(enabled)
 }
 
 pub(crate) fn offline_set_default_mode(mode: &str, agent: Option<&str>) -> Result<(), String> {
     Store::for_app()
-        .ok_or("no support folder for Hollow's phone record")?
+        .ok_or("no support folder for Burrow's phone record")?
         .set_default_mode(mode, agent)
 }
 
-/// The mode stored with `hollow serve set-default-mode` (the record's
+/// The mode stored with `burrow serve set-default-mode` (the record's
 /// `newChatMode`), for the turns serve starts itself
 /// (`app_mcp::unrecorded_mode`). `None` before the phone API's state exists.
 pub(crate) fn stored_default_mode() -> Option<String> {

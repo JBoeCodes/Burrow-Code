@@ -1,8 +1,8 @@
 //! A wake-up an agent asks for (overnight C3): `sessions.wake_me {minutes,
 //! reason}` queues a continue turn for the calling chat later, so an agent
 //! can come back to slow work without a turn that waits. It replaces the
-//! CLIs' own ScheduleWakeup/CronCreate inside Hollow, which never resume a
-//! Hollow chat (A3's receipt flags those).
+//! CLIs' own ScheduleWakeup/CronCreate inside Burrow, which never resume a
+//! Burrow chat (A3's receipt flags those).
 //!
 //! **Bounded.** 1 to [`MAX_MINUTES`] minutes ahead; one pending wake per
 //! conversation (asking again replaces it); at most [`MAX_PER_DAY`] in a
@@ -11,7 +11,7 @@
 //! doesn't list it, so a woken turn can't wake itself again), and only where
 //! the timer runs (refused in a candidate build). The woken turn resumes the
 //! same conversation **unattended** (`ChatSendInput::unattended`: the Main
-//! agent's unattended limits apply, so only the safe Hollow actions, no
+//! agent's unattended limits apply, so only the safe Burrow actions, no
 //! teammates, computer control, services or shared connectors) at the
 //! asking turn's depth, in the conversation's current mode and never above
 //! the asking turn's ([`woken_mode`]; until 2026-11-12 also capped at
@@ -92,7 +92,7 @@ pub struct Wake {
     /// A wake on children's ends instead of at a time (overnight OB10b).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub on_sessions_end: Option<SessionsEnd>,
-    /// A project lead's batch report (L8, [`join_batch`]): Hollow asked for
+    /// A project lead's batch report (L8, [`join_batch`]): Burrow asked for
     /// it, not the agent. The person's next message and a handover leave it
     /// (it reports to the lead's current conversation), and a budget stop
     /// drops it.
@@ -158,7 +158,7 @@ fn path(vault: &Path) -> Option<PathBuf> {
     let stem = crate::session_store::vault_file_stem(vault);
     #[cfg(test)]
     {
-        Some(crate::test_temp::process_dir("hollow-test-wakes-").join(format!("{stem}.json")))
+        Some(crate::test_temp::process_dir("burrow-test-wakes-").join(format!("{stem}.json")))
     }
     #[cfg(not(test))]
     {
@@ -202,7 +202,7 @@ fn remember_member(vault: &Path, key: &str) -> Result<(), String> {
 }
 
 /// Wakes this process is sending now (claimed, not yet settled). Any other
-/// `queueing` entry is left from a send that never settled: Hollow quit or
+/// `queueing` entry is left from a send that never settled: Burrow quit or
 /// crashed mid-send ([`recover`], morning M2).
 static SENDING: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
@@ -293,7 +293,7 @@ fn chat_only(caller: &crate::app_actions::Caller) -> Result<(), String> {
         return Err("Only a chat can ask to be woken (an automation runs on its own schedule). Nothing scheduled.".into());
     }
     if !crate::instance::background_agents_allowed() {
-        return Err("This Hollow doesn't run background work (a candidate build), so a wake-up would never come. Nothing scheduled.".into());
+        return Err("This Burrow doesn't run background work (a candidate build), so a wake-up would never come. Nothing scheduled.".into());
     }
     Ok(())
 }
@@ -321,7 +321,7 @@ fn reason_within_cap(
         .count();
     if used >= MAX_PER_DAY {
         return Err(format!(
-            "This conversation asked for {MAX_PER_DAY} wake-ups in the last day, the most Hollow allows; tell the person where things stand instead. Nothing scheduled."
+            "This conversation asked for {MAX_PER_DAY} wake-ups in the last day, the most Burrow allows; tell the person where things stand instead. Nothing scheduled."
         ));
     }
     Ok(reason)
@@ -398,7 +398,7 @@ pub fn schedule(
         "id": wake.id,
         "at": wake.at,
         "replaced": replaced,
-        "note": format!("Hollow wakes this conversation at {local} with a continue turn. It runs unattended: in this conversation's own mode, only the safe Hollow actions, and it can't schedule another wake. End your turn now; cancel it with sessions.cancel_wake if you finish first."),
+        "note": format!("Burrow wakes this conversation at {local} with a continue turn. It runs unattended: in this conversation's own mode, only the safe Burrow actions, and it can't schedule another wake. End your turn now; cancel it with sessions.cancel_wake if you finish first."),
     }))
 }
 
@@ -580,7 +580,7 @@ pub fn schedule_on_end(
         "onSessionsEnd": wake.on_sessions_end,
         "until": wake.at,
         "replaced": replaced,
-        "note": format!("Hollow wakes this conversation {when} (waiting until {until} at most) with a continue turn carrying their answers. It runs unattended: in this conversation's own mode, only the safe Hollow actions, and it can't schedule another wake. End your turn now; don't wait for them. Cancel it with sessions.cancel_wake if you no longer need it."),
+        "note": format!("Burrow wakes this conversation {when} (waiting until {until} at most) with a continue turn carrying their answers. It runs unattended: in this conversation's own mode, only the safe Burrow actions, and it can't schedule another wake. End your turn now; don't wait for them. Cancel it with sessions.cancel_wake if you no longer need it."),
     }))
 }
 
@@ -605,7 +605,7 @@ fn save_replacing(
     let wake = build(&all)?;
     let mut replaced = None;
     for w in all.iter_mut() {
-        // A lead's batch report (L8) is Hollow's, not the agent's: an
+        // A lead's batch report (L8) is Burrow's, not the agent's: an
         // agent's own wake never replaces it. Another Mac's pending wake
         // for the same conversation is replaced too (M3b): replacing only
         // cancels, it never fires one, and that Mac never fires it here.
@@ -737,7 +737,7 @@ fn wake_chain(vault: &Path, w: &Wake) -> Vec<String> {
 
 /// L8 (2026-11-10): a project lead started subagent `child` (its turn
 /// `queue_id`, on `agent`): add it to the lead's batch report, a wake on
-/// its children's ends Hollow keeps for it. The batch is keyed by the lead's
+/// its children's ends Burrow keeps for it. The batch is keyed by the lead's
 /// fixed conversation (`chat_chain::lead_root`), so one batch spans a
 /// handover and reports once, to the chain's current conversation. One
 /// batch is open at a time: a start while one waits joins it, so it fires
@@ -1035,16 +1035,16 @@ pub fn receipt_line(vault: &Path, run_id: &str) -> Option<String> {
         .to_string();
     Some(match &w.on_sessions_end {
         Some(end) if end.fired_at.is_none() => format!(
-            "Hollow wakes this chat {} (until {local}): {}",
+            "Burrow wakes this chat {} (until {local}): {}",
             end.when(),
             w.reason
         ),
-        _ => format!("Hollow wakes this chat at {local}: {}", w.reason),
+        _ => format!("Burrow wakes this chat at {local}: {}", w.reason),
     })
 }
 
 /// How a woken turn's message ends.
-const WAKE_TAIL: &str = "Continue where you left off; if nothing is left to do, say so and end the turn. This turn runs unattended (in this conversation's own mode, only the safe Hollow actions) and can't schedule another wake: if work remains, write down where it stands.";
+const WAKE_TAIL: &str = "Continue where you left off; if nothing is left to do, say so and end the turn. This turn runs unattended (in this conversation's own mode, only the safe Burrow actions) and can't schedule another wake: if work remains, write down where it stands.";
 
 /// The first message of a woken turn.
 pub fn wake_prompt(w: &Wake) -> String {
@@ -1110,7 +1110,7 @@ pub(crate) fn prompt_for(vault: &Path, w: &Wake) -> (String, Reported) {
     );
     if !running.is_empty() {
         text.push_str(&format!(
-            "Still running: {}. Hollow reports each in a later turn's note when it ends.\n",
+            "Still running: {}. Burrow reports each in a later turn's note when it ends.\n",
             running.join(", ")
         ));
     }
@@ -1166,7 +1166,7 @@ fn woken_mode(vault: &Path, w: &Wake) -> String {
 /// durable child task (`start_session`, `send_to_session`, a handover), the
 /// woken one joins the same delegation: a record of tool `wake` for the
 /// delegating run, so the parent hears when it ends (its next turn's
-/// `<hollow-child-finished>` note, the Main agent's report wake, every
+/// `<burrow-child-finished>` note, the Main agent's report wake, every
 /// conversation up the chain) and its cost rolls up there (morning M1,
 /// from S5's review). Best effort: a failure leaves the turn unlinked.
 pub(crate) fn link_to_delegator(vault: &Path, w: &Wake, queue_id: i64, now: DateTime<Utc>) {
@@ -1320,7 +1320,7 @@ pub(crate) async fn run_due(app: &crate::core_host::Core, config: &crate::config
                     continued_from: Vec::new(),
                     unattended: true,
                     typed: false,
-                    // Hollow's turn, not the person's or an agent's (OB20).
+                    // Burrow's turn, not the person's or an agent's (OB20).
                     host_asker: Some(crate::main_agent::ASKED_BY_WAKE_ME),
                     canned: None,
                     worker: false,
@@ -1487,11 +1487,11 @@ fn recover(vault: &Path, w: &mut Wake) -> Option<i64> {
             Some(row.id)
         }
         None => {
-            // Hollow's own turns since (a check-in, a report) aren't the
+            // Burrow's own turns since (a check-in, a report) aren't the
             // person writing; a row whose text is gone counts as one
             // (unknown: never sent twice).
             let person = rows.iter().any(|row| {
-                text_of(vault, row).is_none_or(|t| !t.trim_start().starts_with("⟲ Hollow:"))
+                text_of(vault, row).is_none_or(|t| !t.trim_start().starts_with("⟲ Burrow:"))
             });
             // A batch report outlives the person's messages (L8).
             w.status = if person && !w.batch {
@@ -1530,13 +1530,13 @@ fn text_of(vault: &Path, row: &crate::run_queue::QueueRow) -> Option<String> {
 
 /// Whether `text` is wake `w`'s woken turn ([`wake_prompt`]).
 fn is_wake_text(text: &str, w: &Wake) -> bool {
-    // A routed send leads with its `<hollow-forwarded>` note.
+    // A routed send leads with its `<burrow-forwarded>` note.
     let text = crate::sessions::strip_injected_context(text);
     text.trim_start().starts_with(WAKE_OPEN) && text.contains(&w.reason)
 }
 
 /// How a woken turn's message opens.
-pub(crate) const WAKE_OPEN: &str = "⟲ Hollow: the wake-up you asked for";
+pub(crate) const WAKE_OPEN: &str = "⟲ Burrow: the wake-up you asked for";
 
 /// Record what sending claimed wake `w` came to: its queued turn (then
 /// linked to the asking turn's delegation, outside the lock), cancelled
@@ -1630,7 +1630,7 @@ mod tests {
         let mut many: Vec<Wake> = (0..MAX_PER_DAY).map(|_| w.clone()).collect();
         assert!(plan(&many, &me, 5, "x", now)
             .unwrap_err()
-            .contains("the most Hollow allows"));
+            .contains("the most Burrow allows"));
         many[0].status = "cancelled".into();
         assert!(plan(&many, &me, 5, "x", now).is_ok());
         let other = caller("s-20261010-other", "run-o");
@@ -2127,7 +2127,7 @@ mod tests {
         let asked = child_turn(v, "s-m1-child", "R-m1-child", RowStatus::Done);
         record_child(v, "R-m1-parent", "s-m1-child", asked);
         assert_eq!(notes_for_turn(v, parent, ord + 1).children, 1);
-        // The child's turn asked to be woken; Hollow queued the woken turn.
+        // The child's turn asked to be woken; Burrow queued the woken turn.
         let now = Utc::now();
         let w = plan(&[], &caller("s-m1-child", "R-m1-child"), 30, "check", now).unwrap();
         let woken = child_turn(v, "s-m1-child", "R-m1-woken", RowStatus::Running);
@@ -2414,13 +2414,13 @@ mod tests {
             &wake_prompt(&ran),
         )
         .unwrap();
-        // Hollow's own turn since isn't the person writing.
-        let hollow = stuck("wake-m2-hollow", "s-m2-hollow");
-        row("s-m2-hollow", "⟲ Hollow: check-in 10:00");
+        // Burrow's own turn since isn't the person writing.
+        let burrow = stuck("wake-m2-burrow", "s-m2-burrow");
+        row("s-m2-burrow", "⟲ Burrow: check-in 10:00");
         let lost = stuck("wake-m2-lost", "s-m2-lost");
         let flying = stuck("wake-m2-flying", "s-m2-flying");
         SENDING.lock().unwrap().push("wake-m2-flying".to_string());
-        save(v, &[sent, wrote, ran, hollow, lost, flying]).unwrap();
+        save(v, &[sent, wrote, ran, burrow, lost, flying]).unwrap();
         let claimed = claim_due(v, now, Some(false));
         let by_id = |id: &str| load(v).into_iter().find(|w| w.id == id).unwrap();
         assert_eq!(by_id("wake-m2-sent").status, "queued");
@@ -2436,9 +2436,9 @@ mod tests {
             "nothing was queued: sent again"
         );
         assert_eq!(
-            by_id("wake-m2-hollow").status,
+            by_id("wake-m2-burrow").status,
             "pending",
-            "Hollow's own turn isn't the person's: it waits while that turn is live"
+            "Burrow's own turn isn't the person's: it waits while that turn is live"
         );
         assert_eq!(by_id("wake-m2-ran").status, "queued");
         assert_eq!(by_id("wake-m2-ran").queue_id, Some(ran_row));
@@ -2701,7 +2701,7 @@ mod tests {
         let text = crate::chat_chain::with_forward_block(
             &prompt,
             &routed,
-            crate::chat_chain::Sender::Hollow,
+            crate::chat_chain::Sender::Burrow,
         );
         let row =
             crate::run_queue::NewRow::new(crate::run_queue::RunSource::Chat, Some(b), "chat", "t")

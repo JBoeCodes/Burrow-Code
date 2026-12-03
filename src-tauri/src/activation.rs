@@ -1,4 +1,4 @@
-//! Explicit Hollow 3.x activation inventory and proposal scan.
+//! Explicit Burrow 3.x activation inventory and proposal scan.
 //!
 //! Inventory is deterministic and read-only. The scan is user-started, runs
 //! bounded model passes from a throwaway directory with every tool denied, and
@@ -28,7 +28,7 @@ const MAX_SOURCE_FILE_CHARS: usize = 2_500;
 const MAX_MODEL_OUTPUT_BYTES: usize = 64 * 1024;
 const MAX_TEXT_CHARS: usize = 1_200;
 const MODEL_TIMEOUT: Duration = Duration::from_secs(75);
-const NO_REAL_TOOLS: &[&str] = &["__hollow_activation_no_tools__"];
+const NO_REAL_TOOLS: &[&str] = &["__burrow_activation_no_tools__"];
 
 static TEMP_CWD_SEQ: AtomicU64 = AtomicU64::new(0);
 
@@ -193,7 +193,7 @@ impl TemporaryCwd {
         for _ in 0..16 {
             let seq = TEMP_CWD_SEQ.fetch_add(1, Ordering::Relaxed);
             let path = std::env::temp_dir().join(format!(
-                "hollow-activation-{}-{nanos}-{seq}",
+                "burrow-activation-{}-{nanos}-{seq}",
                 std::process::id()
             ));
             match fs::create_dir(&path) {

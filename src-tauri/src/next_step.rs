@@ -1,5 +1,5 @@
 //! The suggested next message (2026-10-01): every chat turn's appended prompt
-//! asks the agent to end its reply with one fenced `hollow-next` block, one
+//! asks the agent to end its reply with one fenced `burrow-next` block, one
 //! to three lines, each a message the user is likely to send next. The
 //! frontend hides the block and offers its first line as the empty
 //! composer's placeholder (`src/shipActions.ts`); sending it is still the
@@ -18,20 +18,20 @@
 //! [`strip`] removes it here too.
 
 /// The fence language of the suggestion block.
-pub const FENCE_LANG: &str = "hollow-next";
+pub const FENCE_LANG: &str = "burrow-next";
 
 /// The fence language of an ask-canvas's answers in a user message
 /// (`ANSWER_FENCE` in `src/canvas/askAnswer.ts`).
-pub const CANVAS_ANSWER_LANG: &str = "hollow-canvas-answer";
+pub const CANVAS_ANSWER_LANG: &str = "burrow-canvas-answer";
 
-/// Every fence Hollow hides from text that leaves the chat.
+/// Every fence Burrow hides from text that leaves the chat.
 const HIDDEN_LANGS: [&str; 2] = [FENCE_LANG, CANVAS_ANSWER_LANG];
 
 /// Appended (byte-stable, path-free) to every chat turn's prompt.
 pub const GUIDANCE: &str = "\
-# Suggested next message (Hollow composer)
+# Suggested next message (Burrow composer)
 
-End every reply with one fenced code block whose language is hollow-next, \
+End every reply with one fenced code block whose language is burrow-next, \
 holding one to three lines: the messages the user is most likely to send you \
 next, most likely first, written the way they would type them (for example \
 \"Merge and install\", \"Run the native checks on the installed build\", \
@@ -39,12 +39,12 @@ next, most likely first, written the way they would type them (for example \
 the workspace brief and plan, what you just did, and what is still open or \
 waiting on the user. Keep each line under 80 characters and specific to this \
 work; never a generic \"Anything else?\" and never a question to the user. \
-Hollow hides the block and shows the first line as a suggestion in the \
+Burrow hides the block and shows the first line as a suggestion in the \
 empty composer; nothing is sent until the user sends it. Leave the block out \
 when you posted a question card or an ask-canvas (the user's answer is \
 the next message), or there is no sensible next step.";
 
-/// `text` without its `hollow-next` and `hollow-canvas-answer` blocks,
+/// `text` without its `burrow-next` and `burrow-canvas-answer` blocks,
 /// closed or left open at the end.
 pub fn strip(text: &str) -> String {
     split(text, &HIDDEN_LANGS).0
@@ -129,18 +129,18 @@ mod tests {
     #[test]
     fn strips_a_closed_block_and_the_blank_line_before_it() {
         let text =
-            "Merged PR #12.\n\n```hollow-next\nBuild and install it\nRun the smoke suite\n```\n";
+            "Merged PR #12.\n\n```burrow-next\nBuild and install it\nRun the smoke suite\n```\n";
         assert_eq!(strip(text), "Merged PR #12.");
     }
 
     #[test]
     fn strips_an_unclosed_block_at_the_end() {
-        assert_eq!(strip("Done.\n```hollow-next\nShip it"), "Done.");
+        assert_eq!(strip("Done.\n```burrow-next\nShip it"), "Done.");
     }
 
     #[test]
     fn keeps_other_fences_and_text_after_the_block() {
-        let text = "a\n```rust\nlet x = 1;\n```\n~~~hollow-next\nNext\n~~~\nb";
+        let text = "a\n```rust\nlet x = 1;\n```\n~~~burrow-next\nNext\n~~~\nb";
         assert_eq!(strip(text), "a\n```rust\nlet x = 1;\n```\nb");
     }
 
@@ -148,8 +148,8 @@ mod tests {
     fn leaves_text_without_a_block_alone() {
         assert_eq!(strip("Plain reply\n"), "Plain reply\n");
         assert_eq!(
-            strip("mentions hollow-next inline"),
-            "mentions hollow-next inline"
+            strip("mentions burrow-next inline"),
+            "mentions burrow-next inline"
         );
     }
 
@@ -157,20 +157,20 @@ mod tests {
     fn strips_an_ask_canvas_answer_block_from_a_user_message_too() {
         // Canvas C4 A2: the composer text an ask-canvas drafts. The agent's
         // prompt keeps the JSON; the vault session record shows the lines.
-        let text = "Answered canvas \"release-choices\":\n- Ship day: Friday\n\n```hollow-canvas-answer\n{\"canvasId\":\"release-choices\",\"revision\":2,\"answers\":{\"ship-day\":\"Friday\"}}\n```";
+        let text = "Answered canvas \"release-choices\":\n- Ship day: Friday\n\n```burrow-canvas-answer\n{\"canvasId\":\"release-choices\",\"revision\":2,\"answers\":{\"ship-day\":\"Friday\"}}\n```";
         assert_eq!(
             strip(text),
             "Answered canvas \"release-choices\":\n- Ship day: Friday"
         );
-        assert_eq!(strip("Hi\n```hollow-canvas-answer\n{\"canvasId\""), "Hi");
+        assert_eq!(strip("Hi\n```burrow-canvas-answer\n{\"canvasId\""), "Hi");
         // Both hidden blocks in one text, and a quoted one in another fence stays.
         assert_eq!(
-            strip("a\n```hollow-next\nNext\n```\n```hollow-canvas-answer\n{}\n```\nb"),
+            strip("a\n```burrow-next\nNext\n```\n```burrow-canvas-answer\n{}\n```\nb"),
             "a\nb"
         );
-        let quoted = "See:\n````md\n```hollow-canvas-answer\n{}\n```\n````";
+        let quoted = "See:\n````md\n```burrow-canvas-answer\n{}\n```\n````";
         assert_eq!(strip(quoted), quoted);
-        assert_eq!(CANVAS_ANSWER_LANG, "hollow-canvas-answer");
+        assert_eq!(CANVAS_ANSWER_LANG, "burrow-canvas-answer");
     }
 
     /// The same golden cases `splitHiddenFence` passes (Canvas C6 P1, the

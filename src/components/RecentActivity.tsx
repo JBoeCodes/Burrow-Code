@@ -18,7 +18,7 @@ import { formatRelative } from '../formatTime';
 /// How many notifications the list receives at most (notifications.rs READ_CAP).
 const LIST_CAP = 200;
 
-/// The sources Hollow's own background loops write. Anything else that
+/// The sources Burrow's own background loops write. Anything else that
 /// carries a source is a routine slug — which is what the Routines filter
 /// collects, so a new routine needs no change here.
 const LOOP_SOURCES = new Set(['nudge', 'heartbeat', 'plaud', 'disk-guard']);

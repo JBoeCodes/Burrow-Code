@@ -60,7 +60,7 @@
 
 /* Conversation-first shell. The inspector is supporting context; the composer
    remains mounted when a narrow window switches between the two surfaces. */
-.hollow-shell { background:var(--canvas); }
+.burrow-shell { background:var(--canvas); }
 /* Paint content immediately: native WebKit can retain the transparent first
    frame of entrance animations until the window is resized. */
 /* Transparent over the canvas (same colour), so the ambient layer behind the
@@ -87,7 +87,7 @@
 .work-desk { display:grid; grid-template-columns:minmax(0,1fr); flex:1; min-height:0; overflow:hidden; }
 /* Side chat (7.6): the pane takes a column beside the conversation; a narrow window gives it the whole desk (styles/side-chat.css). */
 .work-desk.has-side-chat { grid-template-columns:minmax(0,1fr) var(--side-chat-w,24rem); position:relative; }
-@container hollow-window (max-width: 53.75em) { .work-desk.has-side-chat { grid-template-columns:minmax(0,1fr); } }
+@container burrow-window (max-width: 53.75em) { .work-desk.has-side-chat { grid-template-columns:minmax(0,1fr); } }
 .work-conversation.chat-main { display:flex; flex-direction:column; min-width:0; min-height:0; background:var(--canvas); container-type:inline-size; }
 .work-conversation .chat-scroll-wrap { flex:1; min-height:0; display:flex; flex-direction:column; }
 /* Chat fills its pane (2026-10-07, restored 2026-11-01): the side gutter only. */
@@ -134,7 +134,7 @@
 .library-page:not(.library-has-file) .library-item { background:transparent; border:0; padding:6px var(--sp-3); min-height:40px; position:relative; transition:border-color var(--t-fast) var(--ease); flex-direction:column; border-bottom:1px solid var(--hairline-soft); border-radius:var(--r-sm); transform:none; display:grid; grid-template-columns:auto minmax(0, 1fr) auto; column-gap:var(--sp-2); align-items:center; }
 .library-page:not(.library-has-file) .library-reader { display:none; }
 /* Detail surfaces earn space only after there is something to inspect. */
-@container hollow-window (max-width: 68.75em) {
+@container burrow-window (max-width: 68.75em) {
   .work-status-words { display:none; }
   .work-overview { padding:24px; }
 }
@@ -145,7 +145,7 @@
 .workflow-permission-reviews { flex:0 0 auto; display:grid; gap:var(--sp-2); }
 .workflow-permission-reviews > .waiting-link { margin:var(--sp-3) var(--sp-6) 0; width:auto; }
 .workflow-browse-back { display:none; }
-@container hollow-window (max-width: 68.75em) {
+@container burrow-window (max-width: 68.75em) {
   .workflow-browse-back { display:inline-flex; margin:16px; }
   .workflow-permission-reviews > .waiting-link { margin:var(--sp-2) var(--sp-4) 0; }
 }
@@ -273,7 +273,7 @@ button.work-branch:disabled { cursor:default; }
 /* Folded from styles/shell.css (P2, 2026-09-30): these rules used to override
    this file from the shell layer. They keep their old order, so a later rule
    still wins a tie; the declarations they overrode were deleted. */
-.hollow-mark { display: block; width: 100%; height: 100%; object-fit: contain; }
+.burrow-mark { display: block; width: 100%; height: 100%; object-fit: contain; }
 .studio-brand-name { display: grid; gap: var(--sp-1); font-size: var(--fs-body); font-weight: 600; letter-spacing: var(--ls-tight); }
 .studio-brand-name small { font-size: var(--fs-caption); letter-spacing: 0; color: var(--muted); font-weight: 400; display: none; }
 /* Home: a deliberate brand moment, then compact, useful work. */
@@ -299,7 +299,7 @@ button.work-branch:disabled { cursor:default; }
 /* The overlay sidebar's own close (consolidation lane B): only where it
    covers the top bar's toggle. */
 .work-rail-close { display: none; }
-@container hollow-window (max-width: 53.75em) {
+@container burrow-window (max-width: 53.75em) {
   .work-rail:not(.collapsed) { position: absolute; inset: 0 auto 0 0; z-index: 100; box-shadow: var(--elev-3); }
   .work-rail:not(.collapsed) .work-rail-close { display: inline-grid; place-items: center; }
 }
@@ -320,7 +320,7 @@ button.work-branch:disabled { cursor:default; }
 .work-starters button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); color: var(--ink); }
 .work-create label > .work-muted { display: inline; font-weight: 400; }
 .work-create .work-kind { margin: 0; justify-self: start; }
-@container hollow-window (max-width: 68.75em) {
+@container burrow-window (max-width: 68.75em) {
   .work-create { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4); }
   .work-create > label:has(textarea[aria-label="Desired result"]), .work-create > label:has(input[aria-label="Workspace name"]), .work-create > .work-kind { grid-column: 1; grid-row: auto; }
 }
@@ -458,7 +458,7 @@ html[data-chrome="overlay"] .work-rail.collapsed .work-brand { padding-top: var(
   .work-primary-row.selected::before { background:Highlight; }
 }
 
-@container hollow-window (max-width: 53.75em) {
+@container burrow-window (max-width: 53.75em) {
   /* The branch name stays in the chip's tooltip and the Workspace view's
      Changes section. The group never wraps under the bar: the title
      truncates instead (run 15 P1). */
@@ -555,7 +555,7 @@ html[data-chrome="overlay"] .work-rail.collapsed .work-brand { padding-top: var(
 .rbk-note { margin: var(--sp-1) 0; font-size: var(--fs-meta); color: var(--muted); list-style: none; }
 .rbk-note.is-error { color: var(--error); }
 .rbk-body[hidden] { display: none; }
-@container hollow-window (max-width: 53.75em) {
+@container burrow-window (max-width: 53.75em) {
   .rbk-body { grid-template-columns: 1fr; }
   .rbk-list { border-right: 0; border-bottom: 1px solid var(--hairline-soft); max-height: 30vh; }
 }
@@ -598,5 +598,5 @@ html[data-chrome="overlay"] .work-rail.collapsed .work-brand { padding-top: var(
 .work-rail-search-hint { margin:var(--sp-1) var(--sp-2) var(--sp-2); color:var(--muted); font-size:var(--fs-meta); }
 .work-rail > .resize-handle { right:0; width:6px; }
 .work-rail > .resize-handle:focus-visible { outline:none; background:var(--primary); }
-@container hollow-window (max-width: 53.75em) { .work-rail > .resize-handle { display:none; } }
+@container burrow-window (max-width: 53.75em) { .work-rail > .resize-handle { display:none; } }
 }

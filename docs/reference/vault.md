@@ -39,16 +39,16 @@ is what the next save writes (review A, slice 4 item 1d). A conflict merge
 
 ### Verified writes (2026-11-14)
 
-Hollow never writes over an edit it didn't read. `vault::replace_if_unchanged`
+Burrow never writes over an edit it didn't read. `vault::replace_if_unchanged`
 is the one compare-and-replace: the new bytes go to a synced sibling temp file,
 the file is re-read just before the publish, and the publish is an exclusive
 hard link (no file expected) or a `RENAME_SWAP` whose displaced bytes must equal
 what the caller read (a writer that landed in the window is swapped back; off
 macOS a rename, guarded only by the re-read). `vault::write_merging` builds on
 it for text: when the file changed, it tries the line three-way merge
-(`shared_docs::merge3`) of what was read, the file now and Hollow's text, and
+(`shared_docs::merge3`) of what was read, the file now and Burrow's text, and
 writes the merge (up to four tries). Overlapping edits leave the file as it is,
-keep Hollow's text beside it as `<stem> (conflicted copy <stamp> <id>)<ext>`
+keep Burrow's text beside it as `<stem> (conflicted copy <stamp> <id>)<ext>`
 (offered in Waiting on you) and return `MergeWrite::Conflict`, whose message
 the caller shows. Callers: `mutate_note` and `mutate_note_preserve_mtime`
 (companion notes), SOURCES.md appends (attach and refresh), the canvas sidecar
@@ -93,17 +93,17 @@ vault archive.
 | Learned context | `learnings/{slug}.md` | `type(=learned-context) title target_kind target_path subject trust(=approved) proposal_id source_run_id learned_at supersedes superseded_by`; only review acceptance creates one (its proposal's payload records it as `learnedPath`; a bulk review also stamps `batchId`, and a bulk Reject an optional `rejectReason`, stored but not yet read); `superseded_by` (or `status: superseded`) means replaced in recall and retrieval alike (`note_lifecycle`) |
 | Operator profile | `me/{Identity,Communication,Anti-patterns,Guardrails,Decisions}.md` | optional `title last_updated last_reviewed review_cadence` |
 | Workflows | `workflows/{slug}.md` | `title description schedule agent model cwd output_glob routine permission_mode allowed_tools disallowed_tools triggers in_chat runs_on misfire_grace_min skip_if_quiet watch precheck notify ends after_runs runs_counted ended_note created last_started_at last_run_at last_status last_error last_duration_sec next_run_at`, plus any unmodelled key; body is the prompt template, then `## Run log` |
-| Workspaces | `workspaces/<id>/` | `WORKSPACE.md` (brief), `PLAN.md`, `outputs/` (Results), `sessions/<key>.md`, `.hollow/results.json` (review state), `.hollow/focus-blocks.json`; see [Workspaces](../WORKSPACES.md) |
+| Workspaces | `workspaces/<id>/` | `WORKSPACE.md` (brief), `PLAN.md`, `outputs/` (Results), `sessions/<key>.md`, `.burrow/results.json` (review state), `.burrow/focus-blocks.json`; see [Workspaces](../WORKSPACES.md) |
 | Imported | `imported/{name}.md` | plain copies saved from the Markdown preview window |
 
-**Never re-render an existing task or workflow file.** Every Hollow write to
+**Never re-render an existing task or workflow file.** Every Burrow write to
 an existing file is a verified line patch (`frontmatter::patch`), so unknown
 keys, lists, comments, quoting, CRLF and the body survive; see the quirks.
 
 **Hidden operational state in the vault** (dot-prefixed, so excluded from
 the watcher, Library, search, the semantic index and History's own scan):
 
-- `.hollow-history/objects/{sha256}` + `.hollow-history/runs/{run-id}.json`:
+- `.burrow-history/objects/{sha256}` + `.burrow-history/runs/{run-id}.json`:
   content-addressed History of automated writes (decision 5: files up to
   2 MiB, newest 200 runs, 90 days, 512 MiB). Each change records
   `beforeCoverage`/`afterCoverage` (`absent`, `captured`, `uncaptured` with a
@@ -113,7 +113,7 @@ the watcher, Library, search, the semantic index and History's own scan):
   Clear) holds the vault's object store lock (`Leases/{vault}.objects.lock`)
   exclusively, and every write that stores objects before its record names
   them (run start and finish, a live write's before and after, step pins,
-  as-of snapshots) holds it shared, so a second Hollow process (the headless
+  as-of snapshots) holds it shared, so a second Burrow process (the headless
   MCP host) can't lose a run's versions in that gap; a busy lock skips that
   cleanup round (Clear says to try again). A write never stores or reuses an
   object without the lock: a run's admission waits 250 ms, then reports
@@ -135,7 +135,7 @@ the watcher, Library, search, the semantic index and History's own scan):
   snapshot after a launch reads everything), disposable (corrupt, foreign
   or another version: rebuilt; a failed save never fails the snapshot;
   never saved over 64 MiB), and outside retention's accounting. A second
-  Hollow process on the same vault can't open the first one's cache, so
+  Burrow process on the same vault can't open the first one's cache, so
   each discards and rewrites it: slower, never wrong. Used only on the
   vault root's own device and only on APFS, HFS+, ext2/3/4, XFS or Btrfs;
   on anything else (FAT, exFAT, SMB, NFS, AFP, WebDAV, FUSE, unknown)
@@ -198,7 +198,7 @@ the watcher, Library, search, the semantic index and History's own scan):
   A "write" here is an `Edit`/`Write`/`MultiEdit`/`NotebookEdit`/
   `apply_patch` tool call or a Codex `file_change` item; shell writes
   (`sed -i`, a redirect) are not counted, a conservative miss. A subagent,
-  Workflow run or Hollow consultation/child task that ended after the write
+  Workflow run or Burrow consultation/child task that ended after the write
   (or that check) leaves the flag false: its checks are unknown. A
   subagent started in the background (`run_in_background`) never ends in
   the stream, so it leaves both flags false wherever it ran. Antigravity
@@ -236,29 +236,29 @@ the watcher, Library, search, the semantic index and History's own scan):
   (cap 1,000 terminal items; unresolved items are never dropped).
 - `.notifications.jsonl`, `.notion-imports.json` and `.notion-sync.json` (history:
   nothing writes them since 2026-11-10), `.workflow-triggers.json`, `.task-filters.json`, `.app-actions.jsonl`
-  (the `hollow_app` audit log).
+  (the `burrow_app` audit log).
 
 **Watched dot-state.** The files in `run_guard::WATCHED_STATE_FILES`
 (`.review-queue.json`, `.evidence-receipts.json`, `.heartbeat-state.json`
 (a tripwire: never written since Paperclip PR 8a), `.workflow-triggers.json`,
 `.tracker-sync.json`; the two Notion ledgers left it on 2026-11-10) are hash-watched during automated
-runs but never enter History. Every Hollow writer of them goes through
+runs but never enter History. Every Burrow writer of them goes through
 `run_guard::write_host_state`; a new host writer must too, and a new in-vault
 host-written state file must join the list.
 
 **Outside the vault** (agent-writable folders must not decide what a run may
 do), mostly in `agent_settings::app_data_dir()`
-(`~/Library/Application Support/com.hollow.app/`) or
-`~/Library/Application Support/Hollow/`:
+(`~/Library/Application Support/com.burrow.app/`) or
+`~/Library/Application Support/Burrow/`:
 
 | State | Where |
 |---|---|
 | `agent-settings.json`, `agent-tools.json`, `claude-accounts.json`, `budgets.json`, `connectors.json`, `shortcuts.json`, `build-workspaces.json`, `services.json`, `run-ledger.json`, `self-install/`, `canvas-bridge-refusals.jsonl` (+ `.1`, ≤64 KB each) | app data dir |
-| Workflow permission stamps, leases, run permits, heartbeat state, connected-project index | `Hollow/WorkflowPermissions/`, `Hollow/Leases/`, `Hollow/RunPermits/`, `Hollow/Heartbeat/`, `Hollow/Directories/` |
+| Workflow permission stamps, leases, run permits, heartbeat state, connected-project index | `Burrow/WorkflowPermissions/`, `Burrow/Leases/`, `Burrow/RunPermits/`, `Burrow/Heartbeat/`, `Burrow/Directories/` |
 | Sessions DB (conversations, usage ledger, run queue, question cards, feedback) | SQLite opened by `session_store.rs` |
 | Left by the session importers (removed in run 15 P4), unread, nothing dropped: `session-imports.json` and the sessions DB's `external_*` tables | app data dir; the sessions DB |
-| Run MCP configs, broker sockets | `~/Library/Caches/hollow/run-mcp/`, `~/Library/Caches/hollow/*.sock` |
-| Per-run scratch | `/private/tmp/hollow-run-<uid>/<16 hex>` on macOS |
+| Run MCP configs, broker sockets | `~/Library/Caches/burrow/run-mcp/`, `~/Library/Caches/burrow/*.sock` |
+| Per-run scratch | `/private/tmp/burrow-run-<uid>/<16 hex>` on macOS |
 | Secrets | one Keychain item (`secret_store.rs`) |
 
 A damaged state file is never read as defaults: `state_file.rs` renames an
@@ -269,7 +269,7 @@ caller fails closed (see the quirks).
 
 Tasks and projects read local files; tracked ones mirror the task tracker.
 Calendar comes from the source connected in Settings → Connectors; Plaud has two
-accesses, Recordings in Hollow (Hollow's own sign-in, copies only a transcript you
+accesses, Recordings in Burrow (Burrow's own sign-in, copies only a transcript you
 choose to keep) and Plaud tools for agents (the connector). Email, Teams and
 Slack ingestion are retired. Plaud is never synced into the vault (sign-in and
 on-demand reads).
@@ -310,7 +310,7 @@ link index and invalidates the walk cache before emitting. Tracker network
 access is never triggered by reads or watcher events.
 
 The open note is never reloaded while it has unsaved edits, and paths with a
-dot- or underscore-prefixed component (`.git`, `.obsidian`, Hollow's state
+dot- or underscore-prefixed component (`.git`, `.obsidian`, Burrow's state
 files) and `~` backups never fire a refetch. A view of one workspace file
 (`WorkFileEditor`) watches `store/vaultChanges.ts`
 (the latest event as a signal) and re-reads when its path is named, or when
@@ -322,14 +322,14 @@ the 200-path list was cut and its folder changed
 The vault is not one of the four context layers
 ([CONTEXT_LAYERS.md](../CONTEXT_LAYERS.md)). It holds workspaces, outputs,
 the library and conversations, and stays its own private repository: the plan
-names `example-user/hollow-vault` (decision D11), but on main the vault root
+names `example-user/burrow-vault` (decision D11), but on main the vault root
 (`sync_vault.rs`, CX6b) commits only in app data, off until the person turns
 it on, and a remote waits for V6. The personal folders that sit in the vault
 (`me/`, `memory/`, `learnings/`, `home/`) belong to the personal root
 (`sync_engine.rs`) and are never tracked by the vault root.
 
 - **Shared docs are not a layer.** A workspace's `WORKSPACE.md`, `PLAN.md`,
-  `SOURCES.md` and `AGENTS.md` are Hollow's record of that work. A fact the
+  `SOURCES.md` and `AGENTS.md` are Burrow's record of that work. A fact the
   extractor finds true for everyone on one project goes there (`targetKind`
   `workspace`), never to the org layer; a project repo's own `CLAUDE.md` and
   `AGENTS.md` are the project layer, scanned for machine and person facts.
@@ -381,7 +381,7 @@ archived, only stale. Opening Learnings (`memory_maintenance`, which runs
 `refresh`) records a line's first sighting and, for an intact line that is
 expired or stale, files one learning proposal per lapse with
 `payload.retires = { proposal, path, line, cycle }` and review source
-`memory`. Only Hollow sets `retires`; a chat's or an agent's value is
+`memory`. Only Burrow sets `retires`; a chat's or an agent's value is
 cleared. Saving it as proposed takes the line out; saving it reworded
 replaces the line in place, and the proposal becomes that line's owner. Any
 change of words is a rewording, case included ("redis" to "Redis"); only
@@ -475,13 +475,13 @@ A bulk Save or Reject, and a row's Save (edited words or not, sent as a
 one-item batch), shows a 10 s Undo snackbar and "Undo last batch (N …)"
 until nothing in that batch is left to undo.
 
-The alignment/trust wave and Hollow 3.1 activation share one trust boundary:
+The alignment/trust wave and Burrow 3.1 activation share one trust boundary:
 
 - **Suggestions are not records.** Learning, activation, commitment and
   heartbeat generators write only `.review-queue.json`, and only a person
   accepts (decision 3), through the same validated writer the UI uses.
-  `hollow_tasks` `propose_tasks` is review-only too. **The one exception:**
-  inside a lease-holding chat or workflow run, `hollow_tasks` creates and
+  `burrow_tasks` `propose_tasks` is review-only too. **The one exception:**
+  inside a lease-holding chat or workflow run, `burrow_tasks` creates and
   updates tasks directly through the GUI broker, inside that run's History
   (`automated_history::with_live_run`).
 - **Recall is approved reference data.** Only accepted learning notes enter
@@ -556,12 +556,12 @@ The alignment/trust wave and Hollow 3.1 activation share one trust boundary:
   project scan), `important` (default: the extractor returns `impact`, only
   the first `high` is queued, at most one per exchange;
   `vault_learning::HIGH_IMPACT` defines the bar) or `all` (the old
-  up-to-three). A turn that already proposed one (e.g. Teach Hollow) skips
+  up-to-three). A turn that already proposed one (e.g. Teach Burrow) skips
   extraction. An agent's `learning.submit_learning_proposal` goes through
   `vault_learning::submit_agent_proposal`: from the person's own typed turn
   whose words ask to teach (`mark_person_run`/`person_run`/`Asker::of`,
   depth 0; `asks_to_learn`, see below) the
-  mode doesn't apply, so Teach Hollow always works; otherwise (their other
+  mode doesn't apply, so Teach Burrow always works; otherwise (their other
   typed turns too) refused when off, and under important from a chat
   another agent started or unless `impact: high`.
   Always one new proposal per run (the caller's run id, overriding
@@ -579,8 +579,8 @@ The alignment/trust wave and Hollow 3.1 activation share one trust boundary:
   paraphrase is dropped (an agent is told whether it repeats a saved,
   pending or rejected one), except when the person asked
   (`Asker::asked`): then it is queued with the near match as
-  `possibleDuplicate` on its card (Teach Hollow's correction of a saved
-  learning). `asks_to_learn` is narrow ("teach hollow", "remember that",
+  `possibleDuplicate` on its card (Teach Burrow's correction of a saved
+  learning). `asks_to_learn` is narrow ("teach burrow", "remember that",
   "remember:", "from now on") and carries once to the person's next typed
   turn in the same conversation. Exact rejected fingerprints were already
   sticky (`review_queue`).
@@ -588,7 +588,7 @@ The alignment/trust wave and Hollow 3.1 activation share one trust boundary:
   secrets, one computer's facts, one person's facts, employee data, data files
   and the size limit lives in `example-org/org-context` at
   `tools/ctx-scan/scan-rules.json`, beside the standalone `ctx-scan` (Python
-  standard library, runs without Hollow) and a fixture corpus. Hollow vendors
+  standard library, runs without Burrow) and a fixture corpus. Burrow vendors
   that whole folder at `vendor/ctx-scan/` (copy with a check):
   `node scripts/vendor-ctx-scan.mjs <org-context checkout>` copies it and
   writes `VENDORED.md` with the source commit and each file's SHA-256, and
@@ -637,7 +637,7 @@ The alignment/trust wave and Hollow 3.1 activation share one trust boundary:
   `memory_guard::check_layer(layer, machine, path, fields)` runs the safety scan
   and then the layer's rules (plan section 4): **Home** only `home/<own slug>.md`
   and `home/<own slug>/<topic>.md` (another machine's file, a path outside
-  `home/`, an unset machine slug and a copy of the `<!-- hollow:generated`
+  `home/`, an unset machine slug and a copy of the `<!-- burrow:generated`
   header are refused); **Personal** writes `memory/**` and `learnings/**`, holds
   any other `me/` file for Save (`Verdict::Card(WaitsForSave)`) and always cards
   `me/Guardrails.md`, `me/Decisions.md` and `STANDING_ORDERS.md`
@@ -691,7 +691,7 @@ The alignment/trust wave and Hollow 3.1 activation share one trust boundary:
   read as text. Known gaps: no confusable or fullwidth-letter normalisation,
   and a send-out command split across two lines. A refusal's entry has the
   classes and no text. `LearningProposalPayload.edits_path` and `edits_hash`
-  make a proposal an edit of a saved learning: Hollow pins the note's SHA-256
+  make a proposal an edit of a saved learning: Burrow pins the note's SHA-256
   at submit (an agent's value is cleared), accept rewrites that note in place
   through `memory_guard::edit_pinned` (refused, note untouched, proposal back
   to pending, refusal logged, when the note changed meanwhile), and Undo puts
@@ -712,7 +712,7 @@ The alignment/trust wave and Hollow 3.1 activation share one trust boundary:
   through `review_queue::claim_at` at the version it read, so a change between
   its read and its claim is not overwritten either. Each extractor run that
   reached the model with at least one candidate (`kind` `capture` or `exchange`) appends one JSON line to
-  `.hollow/memory-reports/<UTC day>.jsonl` (`memory_report.rs`, kept 30 days):
+  `.burrow/memory-reports/<UTC day>.jsonl` (`memory_report.rs`, kept 30 days):
   `added`, `updated`, `removed` and `skipped`, each `{id?, targetKind,
   targetPath, text?, status?, reason?, similarTo?, detail?}`; text is capped at
   300 characters and withheld when the memory scan flags it. Reason codes:
@@ -751,7 +751,7 @@ The alignment/trust wave and Hollow 3.1 activation share one trust boundary:
   card is made), source `memory`, fingerprint including the note, so a card
   rejected or still waiting is not filed again; at most 5 new cards per offer. **Accept retires:** any You
   proposal whose words a current learning note says carries that note in
-  `retiresNote` (Hollow sets it at submit; a caller's value is cleared), and its
+  `retiresNote` (Burrow sets it at submit; a caller's value is cleared), and its
   card says "Save also retires ...". Save writes the `me/` line (or settles on
   the one there, `alreadyIn`) and then, in the same accept, rewrites the note in
   place through `memory_guard::edit_pinned`: frontmatter kept plus `status:
@@ -775,7 +775,7 @@ The alignment/trust wave and Hollow 3.1 activation share one trust boundary:
   `project`, `goal` is **Know-how**, the `learnings/` note accept always wrote;
   the new `workspace` is **Project**, one bullet under the `## Decisions…`
   section of `workspaces/<id>/WORKSPACE.md` (written through
-  `shared_docs::update_doc`, the compare-and-swap Hollow's other brief writes
+  `shared_docs::update_doc`, the compare-and-swap Burrow's other brief writes
   use) or under `## Learned in chats` in `workspaces/<id>/AGENTS.md`. The
   target must be one of those two files and exist. A chat's task state is the
   fourth place and is derived, never written, so no kind aims at it. A You or
@@ -853,7 +853,7 @@ The alignment/trust wave and Hollow 3.1 activation share one trust boundary:
 
 At startup `reconcile_automated_history` converts abandoned `running`
 manifests to `interrupted` diffs and clears orphaned run leases. Retention also
-runs during finalization. Do not manually edit `.hollow-history` or treat
+runs during finalization. Do not manually edit `.burrow-history` or treat
 `.evidence-receipts.json` as a complete shell audit: checks are deliberately
 labeled observed, not exhaustive.
 

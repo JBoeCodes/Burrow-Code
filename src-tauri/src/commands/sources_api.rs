@@ -29,7 +29,7 @@ fn config_path(state: &AppState) -> Result<PathBuf, String> {
 /// The switch's paths for this app (also the `sources.` actions').
 pub(crate) fn env_for(state: &AppState) -> Result<Env, String> {
     if state.config.vault_path.as_os_str().is_empty() {
-        return Err("Choose a Hollow folder first.".into());
+        return Err("Choose a Burrow folder first.".into());
     }
     let config_path = config_path(state)?;
     Ok(Env {
@@ -93,7 +93,7 @@ fn facts_of(task: &Task) -> ItemFacts {
 /// `/v1/tasks` say the same words.
 ///
 /// A task the tracker doesn't hold (the Tasks page's Local tasks) lives in
-/// the vault whatever the role says, so it reads "Stored in Hollow".
+/// the vault whatever the role says, so it reads "Stored in Burrow".
 pub(crate) fn label_tasks(ctx: &Context, items: &mut [Task]) {
     let binding = sources::global_tasks(ctx);
     let mut local = binding.clone();
@@ -256,7 +256,7 @@ mod tests {
     }
 
     #[test]
-    fn a_local_task_is_stored_in_hollow_and_a_mirror_is_tracked() {
+    fn a_local_task_is_stored_in_burrow_and_a_mirror_is_tracked() {
         let tracked = ctx(
             json!({"tracker": {"provider": "linear", "linear": {"teamId": crate::tracker::linear::TEAM_ID, "teamKey": "ENG"}}}),
             KeyState::Saved,
@@ -276,14 +276,14 @@ mod tests {
         assert!(issue.open_label.is_some());
         // A task the tracker doesn't hold lives in the vault.
         assert_eq!(local.kind, LabelKind::Stored);
-        assert_eq!(local.text, "Stored in Hollow");
+        assert_eq!(local.text, "Stored in Burrow");
 
         let vault = ctx(json!({}), KeyState::Missing);
         let mut items = vec![Task::default()];
         label_tasks(&vault, &mut items);
         let label = items[0].source_label.as_ref().unwrap();
         assert_eq!(label.kind, LabelKind::Stored);
-        assert_eq!(label.text, "Stored in Hollow");
+        assert_eq!(label.text, "Stored in Burrow");
     }
 
     #[test]
@@ -342,7 +342,7 @@ mod tests {
         label_tasks(&no_key, &mut items);
         let label = items[0].source_label.as_ref().unwrap();
         assert_eq!(label.kind, LabelKind::Unreachable);
-        assert_ne!(label.text, "Stored in Hollow");
+        assert_ne!(label.text, "Stored in Burrow");
     }
 
     #[test]

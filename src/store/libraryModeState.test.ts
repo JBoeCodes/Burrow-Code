@@ -20,7 +20,7 @@ beforeEach(() => saved.clear());
 // Overnight 11-12 L3: All, one searchable list, is the default (it was Results).
 it('opens new and invalid saved views on All', async () => {
   expect((await load()).libraryMode()).toBe('all');
-  saved.set('hollow.library.mode', 'unknown');
+  saved.set('burrow.library.mode', 'unknown');
   expect((await load()).libraryMode()).toBe('all');
 });
 
@@ -36,8 +36,8 @@ it.each(['notes', 'results', 'recordings'] as const)('remembers All for its %s v
   const m = await load();
   m.setLibraryMode(view, true);
   expect(m.libraryMode()).toBe(view);
-  expect(saved.get('hollow.library.mode')).toBe('all');
-  saved.set('hollow.library.mode', view);
+  expect(saved.get('burrow.library.mode')).toBe('all');
+  saved.set('burrow.library.mode', view);
   expect((await load()).libraryMode()).toBe('all');
 });
 
@@ -70,11 +70,11 @@ it('never remembers Conversations as the Library view for the next launch', asyn
   let m = await load();
   m.setLibraryMode('skills', true);
   m.setLibraryMode('conversations', true);
-  expect(saved.get('hollow.library.mode')).toBe('skills');
+  expect(saved.get('burrow.library.mode')).toBe('skills');
   m = await load();
   expect(m.libraryMode()).toBe('skills');
   // An unsupported saved view uses the All landing view.
-  saved.set('hollow.library.mode', 'conversations');
+  saved.set('burrow.library.mode', 'conversations');
   m = await load();
   expect(m.libraryMode()).toBe('all');
 });
@@ -102,17 +102,17 @@ it('a Back step into Library shows the tab it kept, after Conversations too', as
 // others; a Back step that kept either tab reopens it.
 it('reads saved Skills and History back, and still refuses Connected projects and Conversations', async () => {
   for (const view of ['skills', 'history'] as const) {
-    saved.set('hollow.library.mode', view);
+    saved.set('burrow.library.mode', view);
     expect((await load()).savedMode()).toBe(view);
   }
   for (const view of ['connected', 'conversations']) {
-    saved.set('hollow.library.mode', view);
+    saved.set('burrow.library.mode', view);
     expect((await load()).savedMode()).toBe('all');
   }
   const m = await load();
   m.setLibraryMode('skills', true);
   m.setLibraryMode('connected', true);
-  expect(saved.get('hollow.library.mode')).toBe('skills');
+  expect(saved.get('burrow.library.mode')).toBe('skills');
   m.placeLibraryView('vault', 'history');
   expect(m.libraryMode()).toBe('history');
 });

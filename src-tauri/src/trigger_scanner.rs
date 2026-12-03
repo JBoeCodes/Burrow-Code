@@ -12,7 +12,7 @@
 //! (Paperclip PR 7; delivery is at least once), and a re-fire while that row
 //! is still queued coalesces into it. The row records the fire's facts, and
 //! the pump's claim re-checks them, so a task
-//! that is no longer overdue never runs late. Port of hollow-mac's
+//! that is no longer overdue never runs late. Port of burrow-mac's
 //! `TriggerScanner`.
 //!
 //! [`changed_since_in`] (Paperclip PR 9b) is the quiet-skip walk: every file
@@ -21,7 +21,7 @@
 //! `max(mtime, ctime)` (content copied in with a preserved mtime still
 //! counts), fails with `Err` instead of skipping on any walk error, and caps
 //! the entries it visits. Every failure leans toward running the workflow.
-//! The walk reports every change, Hollow's own included: the quiet gate that
+//! The walk reports every change, Burrow's own included: the quiet gate that
 //! calls it ignores a previous run's write only when that run's manifest
 //! holds the file's current hash AND a completed structured write tool event
 //! confirmed it (user decision, 2026-09-25), so a Codex `file_change` or a
@@ -67,7 +67,7 @@ fn ignored_rel(rel: &str) -> bool {
 
 /// Trigger facts: vault files modified within the last 7 days (by mtime).
 /// Walks through [`walk_pruned`] with [`ScanIgnore::Vault`], so it no longer
-/// descends into `.git`, `.hollow-history` or the message folders. Pruning a
+/// descends into `.git`, `.burrow-history` or the message folders. Pruning a
 /// directory is equivalent to skipping each file below it, because
 /// [`ignored_rel`] holds for every descendant of an ignored directory, so the
 /// set is exactly what the old walk-everything loop returned (pinned by
@@ -128,7 +128,7 @@ pub const EXTERNAL_PRUNED_DIRS: [&str; 12] = [
     ".turbo",
     "__pycache__",
     ".venv",
-    ".hollow-attachments",
+    crate::chat::ATTACHMENTS_DIR,
 ];
 
 /// Files an [`ScanIgnore::External`] walk never reports.
@@ -695,7 +695,7 @@ mod tests {
         let v = vd.path();
         for rel in [
             ".git/HEAD",
-            ".hollow-history/runs/r.json",
+            ".burrow-history/runs/r.json",
             "_calendar/week.json",
             "emails/inbox/a.md",
             "notes/_draft.md",
@@ -777,7 +777,7 @@ mod tests {
             "a/.c/d.md",
             "_calendar/week.json",
             ".git/objects/x",
-            ".hollow-history/objects/y",
+            ".burrow-history/objects/y",
             ".workflow-triggers.json",
             "emails/inbox/e.md",
             "teams/dms/t.md",

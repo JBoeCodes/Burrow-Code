@@ -39,9 +39,9 @@ recalls exactly as before.
   (`supersedes` set) is refused ("Retract is for a decision that replaced
   nothing"), so no older record is left superseded by a withdrawn one.
   **Trust:** `constraint` and `retracted` are person-set by convention, at the
-  same trust as every other frontmatter field: nothing in Hollow stops a
-  vault write (an agent's file edit) from adding them. What Hollow guarantees is
-  that no Hollow action sets them for an agent and that an agent's proposal
+  same trust as every other frontmatter field: nothing in Burrow stops a
+  vault write (an agent's file edit) from adding them. What Burrow guarantees is
+  that no Burrow action sets them for an agent and that an agent's proposal
   never carries `constraint`.
 - **Review card.** A record card shows the proposal's `rejected` text
   ("Rejected: option (reason); ...", plain text, read only) before the person
@@ -95,7 +95,7 @@ it again, because a transcript can be re-synced or a turn change between the
 extraction and the click (`quote_check.rs`). An agent's
 `records.propose_decision` carries one free-text string as both quote and
 anchor, so it is not covered. For an anchor
-Hollow can read, `<session>#turn<N>` (with or without `chat:`) or
+Burrow can read, `<session>#turn<N>` (with or without `chat:`) or
 `<note>.md@<MM:SS>`, the quote must appear in the text there (spaces and case
 folded), else the accept is refused before anything is claimed or written: "The
 quote isn't at <anchor>. The nearest line there is “…”. Nothing was saved. Reject
@@ -130,7 +130,7 @@ item to pending). Edits: `text`, `owner` (decided by), `scope`, `person`.
 ## People notes
 
 `people/<Name>.md` gets one block between
-`<!-- hollow:generated:start · … -->` and `<!-- hollow:generated:end -->`:
+`<!-- burrow:generated:start · … -->` and `<!-- burrow:generated:end -->`:
 "From your records" → Owes you, You owe (open commitments), Their decisions,
 Facts you accepted. Everything outside the block stays byte-for-byte
 (`splice_generated`; appended after a blank line the first time). It is
@@ -152,7 +152,7 @@ never cut by them (DR1, above).
 ## Review fixes (2026-10-09)
 
 - A hand-broken fence (a start marker with no end after it, or two blocks) is
-  refused, never spliced: the person fixes the note and Hollow writes again.
+  refused, never spliced: the person fixes the note and Burrow writes again.
   An end marker the person quoted above the block stays theirs.
 - Dates are local days; an imported brief bullet keeps its own date (if not
   ahead).
@@ -185,7 +185,7 @@ never cut by them (DR1, above).
 - **`me/Decisions.md`.** When the file exists, its generated block lists the
   global settled decisions (newest 40) with links; the person's text above
   stays byte-for-byte. Refreshed on accept, supersede and status changes. The
-  file is never created by Hollow.
+  file is never created by Burrow.
 - **Library, Records.** Library → Notes → Library folder → Records lists
   every decision that isn't superseded (revisit first, with its workspace or
   Everywhere) with Revisit / Settle again (`records_set_decision_status`;

@@ -35,7 +35,7 @@ export function Updates() {
     switch (phase.phase) {
       case 'idle': return 'Ready to check for updates.';
       case 'checking': return 'Checking for updates.';
-      case 'upToDate': return 'Hollow is up to date.';
+      case 'upToDate': return 'Burrow is up to date.';
       case 'available': return `Update ${phase.release.version} is available.`;
       case 'downloading': return `Downloading ${phase.release.version}.`;
       case 'ready': return `Update ${phase.release.version} is ready.`;
@@ -57,7 +57,7 @@ export function Updates() {
     const token = tokenInput.value;
     tokenInput.value = '';
     void act(() => api.updateConnect(token), true, error => {
-      const generic = 'Could not connect Hollow. Try again.';
+      const generic = 'Could not connect Burrow. Try again.';
       const message = errMsg(error);
       if (message.includes(token) || message.includes(token.trim())) return generic;
       const firstLine = message.split(/\r?\n/, 1)[0].trim();
@@ -67,7 +67,7 @@ export function Updates() {
   // A teammate's picker offers only what their updates access allows (U9).
   const channelOptions = () => [{ value: 'main', label: 'Main' }, { value: 'nightly', label: 'Nightly' }].filter(o => (updateState()?.allowedChannels ?? ['main', 'nightly']).includes(o.value as 'main' | 'nightly'));
   return <>
-    <p class="settings-row-k">Hollow {updateState()?.runningVersion ?? '...'} · {updateState()?.channel === 'nightly' ? 'Nightly' : 'Main'}</p>
+    <p class="settings-row-k">Burrow {updateState()?.runningVersion ?? '...'} · {updateState()?.channel === 'nightly' ? 'Nightly' : 'Main'}</p>
     <p class="settings-note" role="status">{reason()}</p>
     <p class="settings-note">{lastCheckedText(updateState()?.lastCheckedAt, now())}</p>
     <Show when={updateState() && !updateState()!.configured}><p class="settings-note">Updates are not set up on this build.</p></Show>
@@ -90,19 +90,19 @@ export function Updates() {
     </div>
     <p><button type="button" class="btn" disabled={disabled() || updateState()?.phase.phase === 'checking'} onClick={() => void act(checkForUpdatesNow)}>Check now</button></p>
     <Show when={updateWaiting()}>
-      <p class="settings-note">Hollow will restart to update when chats finish.</p>
+      <p class="settings-note">Burrow will restart to update when chats finish.</p>
       <p><button type="button" class="btn" disabled={busy()} onClick={() => void act(cancelUpdateWait, false)}>Cancel update wait</button></p>
     </Show>
     <Show when={updateState()?.connected} fallback={
       <div class="settings-row">
         <label class="settings-row-label"><span class="settings-row-k">Update token</span><input ref={tokenInput} type="password" autocomplete="off" disabled={disabled()} /></label>
-        <button type="button" class="btn" disabled={disabled()} onClick={connect}>Connect Hollow</button>
+        <button type="button" class="btn" disabled={disabled()} onClick={connect}>Connect Burrow</button>
       </div>
     }>
       <div class="settings-row"><p>Connected to the update server</p><button type="button" class="btn" disabled={disabled()} onClick={() => void act(api.updateDisconnect)}>Disconnect</button></div>
     </Show>
     <Show when={pending()}>
-      <p>A link asked to connect Hollow with a different update token. Replace the token you have?</p>
+      <p>A link asked to connect Burrow with a different update token. Replace the token you have?</p>
       <p><button type="button" class="btn" disabled={disabled()} onClick={() => void act(() => api.updateConfirmConnect())}>Replace token</button>{' '}
         <button type="button" class="btn" disabled={disabled()} onClick={() => void act(() => api.updateDiscardConnect())}>Keep current token</button></p>
     </Show>

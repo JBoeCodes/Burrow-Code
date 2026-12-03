@@ -15,15 +15,15 @@ test('Fold preserves the selected hand-drawn small icons across bundle and favic
   for (const [size, hash] of Object.entries(authored)) {
     assert.equal(createHash('sha256').update(fold(size)).digest('hex'), hash);
     assert.deepEqual(file(`src-tauri/icons/${size}x${size}.png`), fold(size));
-    assert.deepEqual(file(`public/hollow-${size}.png`), fold(size));
+    assert.deepEqual(file(`public/burrow-${size}.png`), fold(size));
   }
   for (const [size, name] of [[64,'64x64.png'],[128,'128x128.png'],[256,'128x128@2x.png'],[512,'icon.png'],[1024,'source.png']]) {
     assert.deepEqual(file('src-tauri/icons/' + name), fold(size));
     assert.deepEqual(pngSize(fold(size)), [size, size]);
   }
-  assert.deepEqual(file('public/hollow.svg'), file('public/app-icons/fold/source.svg'));
-  assert.deepEqual(pngSize(file('src/assets/brand/hollow-mark-96.png')), [96,96]);
-  assert.deepEqual(file('src/assets/brand/hollow-mark-96.png'),fold(96));
+  assert.deepEqual(file('public/burrow.svg'), file('public/app-icons/fold/source.svg'));
+  assert.deepEqual(pngSize(file('src/assets/brand/burrow-mark-96.png')), [96,96]);
+  assert.deepEqual(file('src/assets/brand/burrow-mark-96.png'),fold(96));
   assert.equal(createHash('sha256').update(fold(96)).digest('hex'),
     '4a766c1bb829ddd04c757121fe267bac9b66ef04c131c3cb80088a8295ae666b');
   assert.equal(createHash('sha256').update(file('src/assets/brand/main-agent-fold-512.png')).digest('hex'),

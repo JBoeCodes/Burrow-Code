@@ -34,7 +34,7 @@ pub const ITEMS: &[(&str, &str, Option<&str>)] = &[
     ("main-drawer", "COO", Some("CmdOrCtrl+Shift+M")),
     ("stop-run", "Stop Running Turn", None),
     // t3code parity 4.6: no chord (every browser's Reopen closed tab is the
-    // macOS-reserved-by-habit Cmd+Shift+T, which Hollow keeps off).
+    // macOS-reserved-by-habit Cmd+Shift+T, which Burrow keeps off).
     ("reopen-closed-view", "Reopen Closed View", None),
     // Edit → Undo Chat Action (3.1): no accelerator, so ⌘Z stays the text
     // field's own; greyed out unless a Settle, Snooze, Pin or Wake can undo.
@@ -77,19 +77,19 @@ fn item<R: Runtime>(app: &AppHandle<R>, id: &str) -> tauri::Result<MenuItem<R>> 
 pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let identity = build_identity();
     let about = AboutMetadata {
-        name: Some("Hollow".into()),
+        name: Some("Burrow".into()),
         version: Some(identity.version.clone()),
         short_version: Some(identity.short_commit.clone()),
         comments: Some(identity.text.clone()),
         ..Default::default()
     };
     let sep = || PredefinedMenuItem::separator(app);
-    let hollow = Submenu::with_items(
+    let burrow = Submenu::with_items(
         app,
-        "Hollow",
+        "Burrow",
         true,
         &[
-            &PredefinedMenuItem::about(app, Some("About Hollow"), Some(about))?,
+            &PredefinedMenuItem::about(app, Some("About Burrow"), Some(about))?,
             &sep()?,
             &item(app, "settings")?,
             &sep()?,
@@ -101,7 +101,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             &sep()?,
             // Cocoa's predefined Quit bypasses ExitRequested. Keep the
             // standard Quit binding but route it through our run guard.
-            &MenuItem::with_id(app, "app-quit", "Quit Hollow", true, Some("CmdOrCtrl+Q"))?,
+            &MenuItem::with_id(app, "app-quit", "Quit Burrow", true, Some("CmdOrCtrl+Q"))?,
         ],
     )?;
     let file = Submenu::with_items(
@@ -190,7 +190,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             &item(app, "copy-build")?,
         ],
     )?;
-    Menu::with_items(app, &[&hollow, &file, &edit, &view, &go, &window, &help])
+    Menu::with_items(app, &[&burrow, &file, &edit, &view, &go, &window, &help])
 }
 
 /// Forward a custom item to the webview, bringing the main window forward
@@ -255,7 +255,7 @@ impl BuildIdentity {
     /// Native window/tray label; full copyable provenance remains `text`.
     pub fn short_text(&self) -> String {
         format!(
-            "Hollow {} · {}{}",
+            "Burrow {} · {}{}",
             self.version,
             self.short_commit,
             if self.dirty {
@@ -294,7 +294,7 @@ pub fn parse_identity(json: &str, fallback_version: &str) -> BuildIdentity {
     };
     let fp: String = raw.source_fingerprint.chars().take(12).collect();
     let text = format!(
-        "Hollow {version} · commit {short_commit}{} · built {} · source {}",
+        "Burrow {version} · commit {short_commit}{} · built {} · source {}",
         if raw.dirty {
             " (uncommitted changes)"
         } else {
@@ -373,23 +373,23 @@ mod tests {
             "0.0.0",
         );
         assert_eq!(id.short_commit, "c0c9fc5");
-        assert_eq!(id.short_text(), "Hollow 0.5.3 · c0c9fc5");
+        assert_eq!(id.short_text(), "Burrow 0.5.3 · c0c9fc5");
         assert_eq!(
             id.text,
-            "Hollow 0.5.3 · commit c0c9fc5 · built 2026-09-27T22:00:00Z · source 6975a31ae336…"
+            "Burrow 0.5.3 · commit c0c9fc5 · built 2026-09-27T22:00:00Z · source 6975a31ae336…"
         );
         let dirty = parse_identity(r#"{"commit":"abc","dirty":true}"#, "9.9.9");
         assert!(dirty
             .text
-            .starts_with("Hollow 9.9.9 · commit abc (uncommitted changes)"));
+            .starts_with("Burrow 9.9.9 · commit abc (uncommitted changes)"));
         assert_eq!(
             dirty.short_text(),
-            "Hollow 9.9.9 · abc (uncommitted changes)"
+            "Burrow 9.9.9 · abc (uncommitted changes)"
         );
         assert_eq!(parse_identity("not json", "1.0.0").short_commit, "unknown");
         assert_eq!(
             parse_identity("not json", "1.0.0").short_text(),
-            "Hollow 1.0.0 · unknown"
+            "Burrow 1.0.0 · unknown"
         );
     }
 

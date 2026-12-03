@@ -41,11 +41,11 @@ describe('canvasAnswerText: what a draft puts in the composer', () => {
       '- Kit budget: 24 KB',
       '- Rate each option: Speed: High; Cost: Low',
       '',
-      '```hollow-canvas-answer',
+      '```burrow-canvas-answer',
       '{"canvasId":"release-choices","revision":2,"answers":{"ship-day":"Friday, after the bed passes","checks":["Bed rows","Bundle budget"],"budget":24,"fit":{"Speed":"High","Cost":"Low"},"notes":null}}',
       '```',
     ].join('\n'));
-    expect(ANSWER_FENCE).toBe('hollow-canvas-answer');
+    expect(ANSWER_FENCE).toBe('burrow-canvas-answer');
   });
 
   it('a summary line with no "label: value" stays one line; blank lines are dropped', () => {
@@ -56,7 +56,7 @@ describe('canvasAnswerText: what a draft puts in the composer', () => {
   it('keeps the JSON on one line whatever the answers hold, so it can never close its own fence', () => {
     const tricky: CanvasAnswer = { ...ANSWER, answers: { notes: 'line one\n```\nline two' } };
     const text = canvasAnswerText(tricky, 'Notes: line one ``` line two');
-    expect(text.split('\n').filter(l => l.startsWith('```'))).toEqual(['```hollow-canvas-answer', '```']);
+    expect(text.split('\n').filter(l => l.startsWith('```'))).toEqual(['```burrow-canvas-answer', '```']);
     expect(readCanvasAnswers(text)).toEqual([tricky]);
   });
 });
@@ -69,16 +69,16 @@ describe('reading answers back from a sent message', () => {
   it('the visible text leaves the hidden block out (closed, or left open at the end)', () => {
     const text = canvasAnswerText(ANSWER, SUMMARY);
     expect(visibleUserText(text)).toBe(text.slice(0, text.indexOf('\n\n```')));
-    expect(visibleUserText('Hi\n```hollow-canvas-answer\n{"canvasId":"a"')).toBe('Hi');
+    expect(visibleUserText('Hi\n```burrow-canvas-answer\n{"canvasId":"a"')).toBe('Hi');
     expect(visibleUserText('plain words')).toBe('plain words');
     // Any other fence stays, so one quoting the block is shown.
-    const quoted = 'See:\n````md\n```hollow-canvas-answer\n{}\n```\n````';
+    const quoted = 'See:\n````md\n```burrow-canvas-answer\n{}\n```\n````';
     expect(visibleUserText(quoted)).toBe(quoted);
     expect(readCanvasAnswers(quoted)).toEqual([]);
   });
 
   it('a block that is not exactly {canvasId, revision, answers} of the draft shape is no answer', () => {
-    const block = (json: string) => `Answered\n\n\`\`\`hollow-canvas-answer\n${json}\n\`\`\``;
+    const block = (json: string) => `Answered\n\n\`\`\`burrow-canvas-answer\n${json}\n\`\`\``;
     for (const json of [
       '', 'not json', '[]', 'null',
       '{"canvasId":"a","revision":1}',
@@ -112,7 +112,7 @@ describe('answeredCanvases: the lock, read from the transcript', () => {
     expect(answeredCanvases([{ ...pending, status: 'success' }]).size).toBe(1);
     expect(answeredCanvases([{ role: 'user', text: pending.text }]).size).toBe(1);
   });
-  const canvasReply = { role: 'assistant', text: 'Pick one.\n\n```hollow-canvas\n<hc-canvas id="release-choices" title="Release" ask>…</hc-canvas>\n```' };
+  const canvasReply = { role: 'assistant', text: 'Pick one.\n\n```burrow-canvas\n<hc-canvas id="release-choices" title="Release" ask>…</hc-canvas>\n```' };
 
   it('a sent answer locks that canvas revision and keeps what the person sent', () => {
     const sent = canvasAnswerText(ANSWER, SUMMARY);
@@ -151,7 +151,7 @@ describe('answeredCanvases: the lock, read from the transcript', () => {
     expect(lock.summary.length).toBeLessThanOrEqual(LIMITS.answeredChars);
   });
 
-  // Phone API v1.2 (docs/phone-api/canvases.md): Hollow writes an iPhone's
+  // Phone API v1.2 (docs/phone-api/canvases.md): Burrow writes an iPhone's
   // ask-canvas answer in Rust (`phone_access::canvases::answer_text`), held
   // to the same fixture message as this window's Send.
   it('the phone answer fixture is the message this window sends', () => {

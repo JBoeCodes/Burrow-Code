@@ -12,7 +12,7 @@ type Capabilities = AgentDescriptor['capabilities'] | undefined;
 // Default, Codex's Ask for approval.
 type PermissionMode = 'acceptEdits' | 'auto' | 'default' | 'plan' | 'bypassPermissions';
 const knownMode = (value: unknown): value is PermissionMode => typeof value === 'string' && ['acceptEdits', 'auto', 'default', 'plan', 'bypassPermissions'].includes(value);
-const CHOICES_KEY = 'hollow.chat.modes.v1';
+const CHOICES_KEY = 'burrow.chat.modes.v1';
 const CHOICE_LIMIT = 500;
 const choices = new Map<string, PermissionMode>();
 let loaded = false;
@@ -77,11 +77,11 @@ function savedChoice(key: string): PermissionMode | undefined {
   if (conservativeFallback) return 'plan';
   // The retired drawer had its own choices. Consume them only for this chat.
   try {
-    const legacy = localStorage.getItem(`hollow.mainDrawer.mode.${key}`);
+    const legacy = localStorage.getItem(`burrow.mainDrawer.mode.${key}`);
     if (knownMode(legacy)) {
       rememberConversationMode(key, legacy);
       // Delete only after the bounded replacement was durably written.
-      if (localStorage.getItem(CHOICES_KEY) === serializedChoices()) localStorage.removeItem(`hollow.mainDrawer.mode.${key}`);
+      if (localStorage.getItem(CHOICES_KEY) === serializedChoices()) localStorage.removeItem(`burrow.mainDrawer.mode.${key}`);
       return legacy;
     }
   } catch { /* no legacy choice */ }
@@ -102,7 +102,7 @@ export function conversationModeChoices(): { choices: [string, string][]; plan: 
   const all: [string, string][] = [];
   if (!conservativeFallback) {
     try {
-      const prefix = 'hollow.mainDrawer.mode.';
+      const prefix = 'burrow.mainDrawer.mode.';
       for (let i = 0; i < localStorage.length; i++) {
         const name = localStorage.key(i);
         const key = name?.startsWith(prefix) ? name.slice(prefix.length) : null;
@@ -119,7 +119,7 @@ export function conversationModeChoices(): { choices: [string, string][]; plan: 
 export interface ModeReport { choices: [string, string][]; replace: boolean; plan: boolean }
 
 /** The whole record, replacing the phone chat API's copy (Companion devices
- * opening, or Hollow asking until this window answers after a launch). */
+ * opening, or Burrow asking until this window answers after a launch). */
 export function conversationModeRecord(): ModeReport {
   wholesale = false;
   return { ...conversationModeChoices(), replace: true };
@@ -143,9 +143,9 @@ export function preserveCurrentModeOnUpgrade(key: string | null, mode: unknown) 
   if (migrated) return;
   migrated = true;
   try {
-    if (localStorage.getItem('hollow.chat.mode.migrated') === '1') return;
+    if (localStorage.getItem('burrow.chat.mode.migrated') === '1') return;
     if (key && knownMode(mode) && !rememberConversationMode(key, savedChoice(key) ?? mode)) return;
-    localStorage.setItem('hollow.chat.mode.migrated', '1');
+    localStorage.setItem('burrow.chat.mode.migrated', '1');
   } catch { /* memory retains this launch's migration */ }
 }
 
@@ -231,7 +231,7 @@ export function permModeNote(label: string, description: string, caps: Capabilit
 
 /** Where a mode's general description would overclaim for one agent (plan
  *  L0/X21 provider copy, PROVIDER_MATRIX "Copy that overclaims" 3). Every
- *  Hollow run of Antigravity is headless, and headless `agy` can't ask, so
+ *  Burrow run of Antigravity is headless, and headless `agy` can't ask, so
  *  `--mode accept-edits` denies every file write and command it would prompt
  *  for (`agent.rs` `antigravity_args`, agy 1.2.14 probe 2026-10-02). */
 export const AGENT_PERM_MODE_DESC: Record<string, Record<string, string> | undefined> = {

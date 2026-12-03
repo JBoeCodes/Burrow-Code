@@ -29,7 +29,7 @@ runtime button. The route ledger’s walks ([ROUTE_LEDGER.md](ROUTE_LEDGER.md)) 
 | `components/AppBuildPanel.tsx` | capability | `workspace.changes` | 6 → 7 | 0 → 0 | Changes: build, inspect receipt comparison, and show the finished build in the Update button |
 | `components/AppMessages.tsx` | capability | `review.app-messages` | 0 → 2 | 0 → 0 | Session-local notice history and Copy |
 | `components/ArtifactSessions.tsx` | capability | `library.notes` | 6 → 6 | 0 → 0 | Conversations that touched a file |
-| `components/AttachCanvasDialog.tsx` | capability | `canvas.attach-to-issue` | 0 → 5 | 0 → 0 | Find an issue in the mirror, confirm on a card, attach a copy; the canvas stays in Hollow |
+| `components/AttachCanvasDialog.tsx` | capability | `canvas.attach-to-issue` | 0 → 5 | 0 → 0 | Find an issue in the mirror, confirm on a card, attach a copy; the canvas stays in Burrow |
 | `components/BackgroundClock.tsx` | capability | `automations.windows` | 0 → 6 | 0 → 0 |  |
 | `components/BackgroundWorkExplainer.tsx` | capability | `automations.background`, `settings.automation` | 0 → 3 | 0 → 0 |  |
 | `components/BlockedByPicker.tsx` | capability | `tasks.new` | 3 → 3 | 0 → 0 | A task’s Add a blocker |
@@ -64,7 +64,7 @@ runtime button. The route ledger’s walks ([ROUTE_LEDGER.md](ROUTE_LEDGER.md)) 
 | `components/ConfirmDialog.tsx` | primitive | — | 6 → 8 | 0 → 0 | Confirmations every destructive or outside action asks first |
 | `components/ConfirmFallback.tsx` | primitive | — | 3 → 3 | 0 → 0 | The confirm dialog’s slow-load recovery |
 | `components/ConflictCopiesDialog.tsx` | capability | `review.conflict-copies` | 8 → 8 | 0 → 0 |  |
-| `components/ConflictResolver.tsx` | capability | `library.notes` | 6 → 6 | 0 → 0 | A file changed outside Hollow while you edited it |
+| `components/ConflictResolver.tsx` | capability | `library.notes` | 6 → 6 | 0 → 0 | A file changed outside Burrow while you edited it |
 | `components/ConnectedProjects.tsx` | capability | `library.connected` | 9 → 10 | 0 → 0 |  |
 | `components/ContextMenu.tsx` | primitive | — | 2 → 2 | 0 → 0 | The right-click and ⋯ menu host (RIGHT_CLICK in routeLedger.ts) |
 | `components/ContextReviewCard.tsx` | capability | `library.learnings`, `settings.first-run` | 0 → 7 | 0 → 0 | CX20: Scan this Mac, then Accept, Change layer and Skip per found item; the setup sheet mounts it after its scan |
@@ -75,7 +75,7 @@ runtime button. The route ledger’s walks ([ROUTE_LEDGER.md](ROUTE_LEDGER.md)) 
 | `components/DeliveryRecord.tsx` | capability | `workspace.changes` | 0 → 1 | 0 → 0 | Changes: the delivery record; Retry reads an unreadable install receipt again (P1-46) |
 | `components/DictateButton.tsx` | capability | `ask.dictate` | 1 → 1 | 0 → 0 |  |
 | `components/DiffPanel.tsx` | capability | `preview.pane` | 0 → 10 | 0 → 0 | The Diff tab in the Preview pane (parity 5.3), opened from the card's Changes row: a folder's uncommitted changes or one turn's, a file tree, Find, Viewed and Ask about this per hunk |
-| `components/DirectorySetup.tsx` | capability | `settings.folder` | 12 → 13 | 0 → 0 | First-run folder setup and Settings → Sources → Hollow folder |
+| `components/DirectorySetup.tsx` | capability | `settings.folder` | 12 → 13 | 0 → 0 | First-run folder setup and Settings → Sources → Burrow folder |
 | `components/EmptyArtDrawing.tsx` | primitive | — | 1 → 1 | 0 → 0 | Empty-state artwork (decorative, reduced-motion aware) |
 | `components/ExecutionReceipt.tsx` | capability | `automations.run-review`, `conversation.switch` | 9 → 12 | 0 → 0 | A run’s receipt, in its conversation and its automation |
 | `components/ExpandedCanvas.tsx` | capability | `library.canvases` | 3 → 3 | 0 → 0 |  |
@@ -195,7 +195,7 @@ runtime button. The route ledger’s walks ([ROUTE_LEDGER.md](ROUTE_LEDGER.md)) 
 | `components/ToolCall.tsx` | capability | `conversation.switch` | 3 → 5 | 0 → 0 | A tool step, expanded |
 | `components/ToolLedger.tsx` | capability | `conversation.switch` | 11 → 11 | 0 → 0 | A run’s tool steps |
 | `components/TopBar.tsx` | capability | `nav.back-forward`, `nav.sidebar`, `ask.main-agent`, `workspace.menu` | 6 → 4 | 1 → 0 |  |
-| `components/TurnFooter.tsx` | capability | `conversation.menu`, `conversation.save-note`, `conversation.branch-here` | 7 → 10 | 6 → 11 | A reply’s row (overnight 11-12 C2): Copy, Useful and Not useful (back, with no list; removed 11-08 S5), Read aloud (out of More), Retry on the latest finished reply, More actions (Save as note, Branch from here (CH1), Teach Hollow, Retry with another agent and Retry with another model among them) and the finish time |
+| `components/TurnFooter.tsx` | capability | `conversation.menu`, `conversation.save-note`, `conversation.branch-here` | 7 → 10 | 6 → 11 | A reply’s row (overnight 11-12 C2): Copy, Useful and Not useful (back, with no list; removed 11-08 S5), Read aloud (out of More), Retry on the latest finished reply, More actions (Save as note, Branch from here (CH1), Teach Burrow, Retry with another agent and Retry with another model among them) and the finish time |
 | `components/UpdateButton.tsx` | capability | `settings.page` | 0 → 4 | 0 → 0 | The top bar Update pill and its popover (Restart to update, Update when chats finish, Cancel, Not now); shown only for a verified update, Settings → Updates is its home |
 | `components/UsageInstruments.tsx` | capability | `settings.usage` | 4 → 4 | 0 → 0 |  |
 | `components/WaitingLink.tsx` | capability | `review.waiting` | 1 → 1 | 0 → 0 | A page’s “N waiting · Open them in Needs you” link |
@@ -255,7 +255,7 @@ runtime button. The route ledger’s walks ([ROUTE_LEDGER.md](ROUTE_LEDGER.md)) 
 | `settings/ConnectorsLibrary.tsx` | capability | `settings.connectors` | 48 → 54 | 0 → 0 |  |
 | `settings/ContextLayersPanel.tsx` | capability | `settings.context-layers`, `review.sync-clashes` | 0 → 26 | 0 → 0 |  |
 | `settings/ContextPrioritizer.tsx` | capability | `settings.prioritizer` | 3 → 7 | 0 → 0 |  |
-| `settings/ContextSetupCard.tsx` | capability | `settings.context-layers` | 0 → 4 | 0 → 0 | Sources → Context → Personal → Set it up for me (CX18): the repo name, Copy command and Close; a card only, Hollow creates nothing |
+| `settings/ContextSetupCard.tsx` | capability | `settings.context-layers` | 0 → 4 | 0 → 0 | Sources → Context → Personal → Set it up for me (CX18): the repo name, Copy command and Close; a card only, Burrow creates nothing |
 | `settings/CooDispatcherRow.tsx` | capability | `settings.companions` | 0 → 2 | 0 → 0 | Devices → COO on this Mac, once a paired Mac runs a runner COO or while saved off: the dispatcher (default) or Always the full COO, with what it does now (M3a PR2, 2026-11-15); Start its COO while the runner’s COO has no conversation yet (M3a follow-up) |
 | `settings/CustomIconRows.tsx` | capability | `settings.app-icon`, `settings.main-agent-icon` | 0 → 5 | 0 → 0 |  |
 | `settings/DatabasesPanel.tsx` | capability | `settings.system`, `settings.databases` | 0 → 2 | 0 → 0 |  |
@@ -269,21 +269,21 @@ runtime button. The route ledger’s walks ([ROUTE_LEDGER.md](ROUTE_LEDGER.md)) 
 | `settings/OnePasswordPanel.tsx` | capability | `settings.accounts` | 0 → 5 | 0 → 0 | Accounts → 1Password: an optional second secret path, op:// references per secret, off by default (parity row 7.5, 2026-11-20) |
 | `settings/PageLinkRow.tsx` | capability | `settings.skills`, `settings.recovery`, `settings.automation` | 0 → 1 | 0 → 0 | Settings PR 4: the link row where a control moved to Library or Automations |
 | `settings/PhoneApprovalsRow.tsx` | capability | `settings.companions` | 0 → 5 | 0 → 0 | Companion devices → a phone's Approvals row: Turn on approvals (shows the 10 minute code), Cancel, the wait choice, Turn off approvals, and the note after five bad answers |
-| `settings/PhoneLidClosed.tsx` | capability | `settings.companions` | 0 → 4 | 0 → 0 | iPhone app → Keep Hollow running with the lid closed: the switch, On battery too, Turn sleep back on, Update the helper and the lid status in words |
+| `settings/PhoneLidClosed.tsx` | capability | `settings.companions` | 0 → 4 | 0 → 0 | iPhone app → Keep Burrow running with the lid closed: the switch, On battery too, Turn sleep back on, Update the helper and the lid status in words |
 | `settings/PricesPanel.tsx` | capability | `settings.usage.prices` | 0 → 11 | 0 → 0 |  |
 | `settings/ProviderAccountsPanel.tsx` | capability | `settings.accounts` | 7 → 7 | 0 → 0 |  |
 | `settings/ProviderQuotaCard.tsx` | capability | `settings.usage` | 0 → 1 | 0 → 0 |  |
 | `settings/RemoteRunnerRow.tsx` | capability | `settings.agents` | 0 → 13 | 0 → 0 | Devices → Remote runner: Off until set up; Set up (SSH host, Check, Use this runner) and Turn off (remote runners 2, 2026-11-03) |
 | `settings/RunnerGithubRow.tsx` | capability | `settings.agents` | 0 → 5 | 0 → 0 | Devices → Runner GitHub access: a runner token in the Keychain (default) or this Mac's gh login (remote runners, 2026-11-03) |
 | `settings/RunnerSetupWizard.tsx` | capability | `settings.agents` | 0 → 9 | 0 → 0 | Devices → Remote runner → Set up: a runner from scratch on a Mac or a Google Cloud machine; Check, each step's Apply (asking first) and Create with its estimate (remote runners 3, 2026-11-03) |
-| `settings/RunnerStatusBlock.tsx` | capability | `settings.agents` | 0 → 5 | 0 → 0 | Devices → Remote runner: its state (answering, preflight, last gate), its owner and Check now (overnight N1, 2026-11-02; remote runners 2); Builds and tests: hollow-slot's latest routing decisions and the runner's tools (smart routing 3, 2026-11-03) |
+| `settings/RunnerStatusBlock.tsx` | capability | `settings.agents` | 0 → 5 | 0 → 0 | Devices → Remote runner: its state (answering, preflight, last gate), its owner and Check now (overnight N1, 2026-11-02; remote runners 2); Builds and tests: burrow-slot's latest routing decisions and the runner's tools (smart routing 3, 2026-11-03) |
 | `settings/SelfHostedModelsPanel.tsx` | capability | `settings.self-hosted` | 0 → 32 | 0 → 0 | Self-hosted models Q4: list, Add (with the Qwen preset), Test, Edit, Remove and the on/off switch; Q9: the API style field (Claude or Codex); Q10: Background jobs, a model per job kind, Run them now, and a held job’s Run as now, Try again and Discard |
 | `settings/SettingsSheet.tsx` | capability | `settings.scope` | 0 → 2 | 0 → 0 | The modal sheet Settings' large tools open in (theme editor, runner setup, connector form and catalog, self-hosted form, Add Claude account, teammate roles); focus returns to the row's button (Settings PR 5) |
 | `settings/ShortcutsPanel.tsx` | capability | `settings.shortcuts` | 8 → 12 | 0 → 0 |  |
 | `settings/SourcesPanel.tsx` | capability | `settings.sources` | 0 → 11 | 0 → 0 |  |
 | `settings/SystemRows.tsx` | capability | `settings.system`, `settings.automation`, `settings.keys`, `settings.build-identity` | 0 → 2 | 0 → 0 |  |
 | `settings/TaskTrackerPanel.tsx` | capability | `settings.connectors` | 0 → 15 | 0 → 0 |  |
-| `settings/Updates.tsx` | capability | `settings.page` | 0 → 11 | 0 → 0 | Settings → Updates: Channel, Install updates overnight, Check now, Update token and Connect Hollow or Disconnect, the pending-token choice, Cancel update wait and the last result’s OK |
+| `settings/Updates.tsx` | capability | `settings.page` | 0 → 11 | 0 → 0 | Settings → Updates: Channel, Install updates overnight, Check now, Update token and Connect Burrow or Disconnect, the pending-token choice, Cancel update wait and the last result’s OK |
 | `settings/UpdatesGoBack.tsx` | capability | `settings.page` | 0 → 5 | 0 → 0 | Settings → Updates, Go back to the previous version (U6): the plan and its reasons, Go back or Go back and restore data from before the update (confirmed), Go back when chats finish or Stop these and go back, Cancel going back, Skipping 0.6.n with Undo |
 | `settings/UpdatesPeople.tsx` | capability | `settings.page` | 0 → 11 | 0 → 0 | Settings → Updates, People (U9): Connected as, This Mac publishes updates, and on the publisher Mac the People list with Main and Nightly per person, Revoke (confirmed), Add person (confirmed) with the install link shown once and Copy link, Refresh |
 | `settings/UpdatesPublish.tsx` | capability | `settings.page` | 0 → 4 | 0 → 0 | Settings → Updates, Publish to Main (U8, publisher Mac only): Main and Nightly, the Build picker, what is new since Main, Refresh, Publish and Withdraw (both confirmed) and their outcome |
@@ -305,11 +305,11 @@ runtime button. The route ledger’s walks ([ROUTE_LEDGER.md](ROUTE_LEDGER.md)) 
 
 | File | Why |
 |---|---|
-| `QuickCapture.tsx` | S5 (2026-11-03): the separate quick capture window is removed; ⌘⌥⇧T and the tray’s Quick Capture Task… bring Hollow forward on the Add sheet set to a task, its preview showing the parsed due, time, duration, repeat, priority, project and labels |
-| `QuickIngest.tsx` | S5 (2026-11-03): the separate Import window is removed; ⌘⌥⇧I and the tray’s Import a source… bring Hollow forward on the Add sheet set to a Library source |
-| `components/AddToNotionDialog.tsx` | Notion removal (2026-11-10): canvas to a Notion page went with Notion writes; canvases stay in Hollow (Results, outputs/canvases/), and a saved canvas’s ⋯ → Attach to issue… attaches a copy to a tracker issue |
+| `QuickCapture.tsx` | S5 (2026-11-03): the separate quick capture window is removed; ⌘⌥⇧T and the tray’s Quick Capture Task… bring Burrow forward on the Add sheet set to a task, its preview showing the parsed due, time, duration, repeat, priority, project and labels |
+| `QuickIngest.tsx` | S5 (2026-11-03): the separate Import window is removed; ⌘⌥⇧I and the tray’s Import a source… bring Burrow forward on the Add sheet set to a Library source |
+| `components/AddToNotionDialog.tsx` | Notion removal (2026-11-10): canvas to a Notion page went with Notion writes; canvases stay in Burrow (Results, outputs/canvases/), and a saved canvas’s ⋯ → Attach to issue… attaches a copy to a tracker issue |
 | `components/Agenda.tsx` | Overnight 11-08 S3: Tasks Agenda is removed. Tasks is a list or a board. The calendar connection stays under Settings → Connectors |
-| `components/AskHollowDialog.tsx` | One Ask (2026-11-03): every question is a chat. Work’s Ask field (Across all my work, New chat) is the one Ask; the command bar’s sentence row sends there. Ask Hollow’s past runs stay in History & recovery (source Ask Hollow) |
+| `components/AskBurrowDialog.tsx` | One Ask (2026-11-03): every question is a chat. Work’s Ask field (Across all my work, New chat) is the one Ask; the command bar’s sentence row sends there. Ask Burrow’s past runs stay in History & recovery (source Ask Burrow) |
 | `components/AskVaultView.tsx` | One Ask (2026-11-03): every question is a chat; a reply’s More actions → Save as note saves it (a workspace’s outputs/answers/, else library/), and the files a reply cites (a path, or path:line) open in the Preview pane. g v and Ask anything… focus Work’s Ask field |
 | `components/CappedFor.tsx` | 11-10 sweep: nothing imported it any more, so it went with its styles |
 | `components/ChatSettingsMenu.tsx` | 2026-11-01: the composer’s separate permissions button is folded into the model menu (ChatModelMenu’s Permissions row); the model button shows the mode and is named “Model: … · Permissions: …” |
@@ -358,12 +358,12 @@ runtime button. The route ledger’s walks ([ROUTE_LEDGER.md](ROUTE_LEDGER.md)) 
 | `components/sections/sectionParts.tsx` | COO rebuild L4 (2026-11-10): the workspace panel and its sections are gone; the section toolbar went with the sections |
 | `mockWorkspaces.ts` | Still the demo fixtures, but no longer scanned: its only action-shaped objects were the mock workspace_activity timeline rows, removed in the 11-10 sweep with that unused api wrapper |
 | `modals/QuickIngestModal.tsx` | S5 (2026-11-03): the Import source sheet is folded into Add; Library actions → Import a source and the palette row open Add set to a Library source, with the same Domain and Purpose |
-| `pages/Chat.tsx` | S4 (2026-11-03): the hidden Conversation history page is Library → Conversations (components/ConversationHistory.tsx, its body unchanged, Show archived now a Hollow · Archived switch); page id chat, Library → History → Conversation history, a sidebar project’s ⋯ (Open in Conversation history) and g p open it there |
+| `pages/Chat.tsx` | S4 (2026-11-03): the hidden Conversation history page is Library → Conversations (components/ConversationHistory.tsx, its body unchanged, Show archived now a Burrow · Archived switch); page id chat, Library → History → Conversation history, a sidebar project’s ⋯ (Open in Conversation history) and g p open it there |
 | `pages/Imports.tsx` | Run 15 P4: From other apps is removed (0 of 1,104 found conversations were ever added); an old link opens Library, and its index and rules stay on disk, unread |
 | `settings/FeedbackPanel.tsx` | Overnight 11-08 S5: the Votes list is removed. Budgets stays on Usage. An old feedback link opens Usage on Budgets. The vote table and its commands stay; since overnight 11-12 C2 a reply row’s Useful and Not useful write to it again, with no list |
 | `settings/FrictionPanel.tsx` | G2 (2026-11-08): the Friction page is cut. It listed 1,194 patterns and nothing was ever acted on; the table, the nightly recount, friction.list and friction.draft_fix stay as agent actions, and the weekly review’s Do it card is the draft’s visible path. Dismiss and Draft a fix buttons went with it |
 | `settings/ImportsPanel.tsx` | Run 15 P4: Settings → Other apps’ conversations went with From other apps; its old deep link opens Connectors |
-| `settings/PersonalizationMap.tsx` | Settings PR 6 (11-12, plan 5.1 C11): How Hollow adapts to you is removed from Personalization. Each row keeps its own one-line hint |
+| `settings/PersonalizationMap.tsx` | Settings PR 6 (11-12, plan 5.1 C11): How Burrow adapts to you is removed from Personalization. Each row keeps its own one-line hint |
 | `settings/RoutingPanel.tsx` | Overnight 11-08 S5: the Routing results page is removed. Budgets stays. The bake-off runner stays until the next cut |
 | `settings/RunQueuePanel.tsx` | Settings PR 4 (11-12): moved with the automation windows editor to pages/workflows/RunQueuePanel.tsx, in Automations’ “Automation windows and the run queue” fold |
 | `settings/ServiceHealth.tsx` | Settings PR 6 (11-12, plan 5.1 C12): the Service health table is removed. Each connector row keeps its state chip and Repair |
@@ -389,7 +389,7 @@ runtime button. The route ledger’s walks ([ROUTE_LEDGER.md](ROUTE_LEDGER.md)) 
 | Lists | j/k, x, ., Enter, Escape | Rows are buttons; x is the row’s Select box; . is its ⋯ or right-click menu | `tasks.list` |
 | Running | j/k, Enter, s, n, v | Rows, Open, Stop, Note and the view switch | `work.activity` |
 | Canvases | j/k | The canvas list’s rows | `library.canvases` |
-| Tray | Open Hollow, New Chat, Quick capture, Import a source, COO, Quit | The same actions inside the window: New → New chat, New → Add… (Quick capture opens it set to a task), Library actions → Import a source (the Add sheet), Top bar → COO (the orb) | `create.quick-chat` |
+| Tray | Open Burrow, New Chat, Quick capture, Import a source, COO, Quit | The same actions inside the window: New → New chat, New → Add… (Quick capture opens it set to a task), Library actions → Import a source (the Add sheet), Top bar → COO (the orb) | `create.quick-chat` |
 
 ## The review’s 215 action objects
 
@@ -415,13 +415,13 @@ runtime button. The route ledger’s walks ([ROUTE_LEDGER.md](ROUTE_LEDGER.md)) 
 | ACT-0018 | `components/CommandPalette.tsx:288` | Welcome tour | reconciled | Overnight 11-08 S4: the welcome tour is removed. First-run setup does not arm it |
 | ACT-0019 | `components/CommandPalette.tsx:291` | Weekly review | reconciled | Overnight 11-08 S3: Weekly review is removed. Ask in chat for a plan row or a task |
 | ACT-0020 | `components/CommandPalette.tsx:294` | Ask your vault… | shared action | actionDefs.ts `ask-vault` “Ask anything…” → ask.scoped |
-| ACT-0021 | `components/CommandPalette.tsx:297` | Ask Hollow… | reconciled | Palette Ask Hollow…, removed with the Ask Hollow dialog (One Ask, 2026-11-03): its one action is Ask anything… (act:ask-vault → ask.scoped), which opens Work’s Ask field; the sentence row (ACT-0076) asks there |
+| ACT-0021 | `components/CommandPalette.tsx:297` | Ask Burrow… | reconciled | Palette Ask Burrow…, removed with the Ask Burrow dialog (One Ask, 2026-11-03): its one action is Ask anything… (act:ask-vault → ask.scoped), which opens Work’s Ask field; the sentence row (ACT-0076) asks there |
 | ACT-0022 | `components/CommandPalette.tsx:300` | Open workspace map | reconciled | Overnight 11-08 S4: Open workspace map is removed. Work is Home and Running (go-work, g h) |
 | ACT-0023 | `components/CommandPalette.tsx:302` | Open Mission Control | shared action | actionDefs.ts `activity` “Open Running (Projects)” → work.activity |
 | ACT-0024 | `components/CommandPalette.tsx:304` | Open canvas gallery | shared action | actionDefs.ts `canvases` “Open Canvases (Library)” → library.canvases |
 | ACT-0025 | `components/CommandPalette.tsx:307` | Open runbooks | reconciled | Overnight 11-08 S4: Open runbooks is removed. Automations is the list (g a) |
 | ACT-0026 | `components/CommandPalette.tsx:309` | Resolve conflict copies… | shared action | actionDefs.ts `conflict-copies` “Resolve conflict copies…” → review.conflict-copies |
-| ACT-0027 | `components/CommandPalette.tsx:311` | `Add canvas “${lastCanvas()!.title.replace(/\s+/g, ' ').slice(0, 60)}” to a Notion page…` | reconciled | Removed with Notion writes (2026-11-10): a saved canvas’s ⋯ → Attach to issue… attaches a copy to a tracker issue; the canvas stays in Hollow |
+| ACT-0027 | `components/CommandPalette.tsx:311` | `Add canvas “${lastCanvas()!.title.replace(/\s+/g, ' ').slice(0, 60)}” to a Notion page…` | reconciled | Removed with Notion writes (2026-11-10): a saved canvas’s ⋯ → Attach to issue… attaches a copy to a tracker issue; the canvas stays in Burrow |
 | ACT-0028 | `components/CommandPalette.tsx:313` | Dry-run tonight’s queue | reconciled | Overnight 11-08 S4: Dry-run tonight is removed. Ask in chat for one-off and overnight work |
 | ACT-0029 | `components/CommandPalette.tsx:315` | Suggest workspaces to archive… | reconciled | Overnight 11-08 S4: Suggest workspaces to archive is removed. The COO suggests archiving in chat. Archive one workspace stays on its menu |
 | ACT-0030 | `components/CommandPalette.tsx:317` | Pressure-test a draft… | reconciled | Overnight 11-08 S4: Pressure-test a draft is removed. Ask in chat to pressure-test a draft. Personas files stay |
@@ -470,11 +470,11 @@ runtime button. The route ledger’s walks ([ROUTE_LEDGER.md](ROUTE_LEDGER.md)) 
 | ACT-0073 | `components/CommandPalette.tsx:649` | More conversations… | kept | components/CommandPalette.tsx |
 | ACT-0074 | `components/CommandPalette.tsx:662` | r.name.replace(/\.md$/, '') | kept | components/CommandPalette.tsx |
 | ACT-0075 | `components/CommandPalette.tsx:682` | row.label | kept | components/CommandPalette.tsx |
-| ACT-0076 | `components/CommandPalette.tsx:698` | `Ask Hollow: “${q.length > 80 ? `${q.slice(0, 79)}…` : q}”` | reconciled | Palette sentence row, kept; now “Ask: “…””, sent where Work’s Ask field is set to send (One Ask, 2026-11-03; it was “Plan it in Hollow: “…”” from P1-11) |
+| ACT-0076 | `components/CommandPalette.tsx:698` | `Ask Burrow: “${q.length > 80 ? `${q.slice(0, 79)}…` : q}”` | reconciled | Palette sentence row, kept; now “Ask: “…””, sent where Work’s Ask field is set to send (One Ask, 2026-11-03; it was “Plan it in Burrow: “…”” from P1-11) |
 | ACT-0077 | `components/CommandPalette.tsx:705` | `Ask your vault: “${q.length > 80 ? `${q.slice(0, 79)}…` : q}”` | reconciled | Palette notes-question row, removed with Ask your vault (One Ask, 2026-11-03): the one Ask row (ACT-0076) sends the question to a chat |
 | ACT-0078 | `components/HtmlArtifact.tsx:226` | view() === 'preview' ? 'View source' : `Show ${label()}` | reconciled | HtmlArtifact ⋯ → View source / Show canvas (⌥⌘U), kept; reworded as `view() === 'code' ? Show … : View source` when plan L3 X9 added the Read as text view (2026-10-14) |
 | ACT-0079 | `components/HtmlArtifact.tsx:227` | Copy source | kept | components/HtmlArtifact.tsx |
-| ACT-0080 | `components/HtmlArtifact.tsx:229` | Add to Notion page… | reconciled | Removed with Notion writes (2026-11-10): a saved canvas’s ⋯ → Attach to issue… attaches a copy to a tracker issue; the canvas stays in Hollow |
+| ACT-0080 | `components/HtmlArtifact.tsx:229` | Add to Notion page… | reconciled | Removed with Notion writes (2026-11-10): a saved canvas’s ⋯ → Attach to issue… attaches a copy to a tracker issue; the canvas stays in Burrow |
 | ACT-0081 | `components/HtmlArtifact.tsx:230` | Run scripts in this HTML | kept | components/HtmlArtifact.tsx |
 | ACT-0082 | `components/HtmlArtifact.tsx:232` | `Turn internet off for this ${label()}` | kept | components/HtmlArtifact.tsx |
 | ACT-0083 | `components/HtmlArtifact.tsx:233` | `Allow internet for this ${label()}` | kept | components/HtmlArtifact.tsx |
@@ -493,7 +493,7 @@ runtime button. The route ledger’s walks ([ROUTE_LEDGER.md](ROUTE_LEDGER.md)) 
 | ACT-0096 | `components/TopBar.tsx:113` | Add a task, note, link, file or recording… | shared action | actionDefs.ts `add` “Add a task, note, link, file or recording…” → tasks.add |
 | ACT-0097 | `components/TurnFooter.tsx:92` | Show change in history | moved | components/ReplyFileChips.tsx |
 | ACT-0098 | `components/TurnFooter.tsx:97` | Explain visually | kept | components/TurnFooter.tsx |
-| ACT-0099 | `components/TurnFooter.tsx:98` | Teach Hollow… | kept | components/TurnFooter.tsx |
+| ACT-0099 | `components/TurnFooter.tsx:98` | Teach Burrow… | kept | components/TurnFooter.tsx |
 | ACT-0100 | `components/TurnFooter.tsx:99` | props.bookmarked ? 'Remove bookmark' : 'Bookmark this reply' | reconciled | Conversation bookmarks are removed (overhaul E8, 2026-11-08). A reply has no Bookmark this reply. Outline stays in Actions for this conversation |
 | ACT-0101 | `components/TurnFooter.tsx:100` | Continue from here in a new conversation | kept | components/TurnFooter.tsx |
 | ACT-0102 | `components/TurnFooter.tsx:103` | props.detailsOpen ? 'Hide run details' : 'Show run details' | reconciled | Reply More actions keeps its disclosure toggle in TurnFooter.tsx, renamed Show/Hide run record for the shared record vocabulary (P1-29) |
@@ -534,7 +534,7 @@ runtime button. The route ledger’s walks ([ROUTE_LEDGER.md](ROUTE_LEDGER.md)) 
 | ACT-0137 | `missionControl.ts:155` | where?.title \|\| entry.asked \|\| 'Conversation' | kept | missionControl.ts |
 | ACT-0138 | `mockWorkspaces.ts:148` | firstLine(asked)\|\|`Turn ${n}` | reconciled | Mock fixture only, removed with the mock workspace_activity timeline (11-10 sweep); the History view it fed went in COO rebuild L4 (Subagents tab, Work → Running, History & recovery) |
 | ACT-0139 | `mockWorkspaces.ts:172` | `Older turn ${i+1}` | reconciled | Mock fixture only, removed with the mock workspace_activity timeline (11-10 sweep); the History view it fed went in COO rebuild L4 (Subagents tab, Work → Running, History & recovery) |
-| ACT-0140 | `pages/Chat.tsx:220` | Open conversation | reconciled | Run 15 P4: Claude history’s Open conversation went with the Claude history tab; Hollow rows open by click and their menu’s Open (historyMenuItems) |
+| ACT-0140 | `pages/Chat.tsx:220` | Open conversation | reconciled | Run 15 P4: Claude history’s Open conversation went with the Claude history tab; Burrow rows open by click and their menu’s Open (historyMenuItems) |
 | ACT-0141 | `pages/Chat.tsx:220` | removeLabel(s) | reconciled | Conversation history’s Archive/Restore, kept in ConversationHistory.tsx (Library → Conversations; pages/Chat.tsx until S4): rows take the one conversation menu (historyMenuItems, P1-39); Delete Claude history went with the Claude history tab (run 15 P4) |
 | ACT-0142 | `pages/Library.tsx:102` | Import a source | kept | pages/Library.tsx |
 | ACT-0143 | `pages/Library.tsx:102` | Manage connections | kept | pages/Library.tsx |

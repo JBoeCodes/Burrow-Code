@@ -1,4 +1,4 @@
-//! Explicitly opened provider scratch memories, scoped to one Hollow folder.
+//! Explicitly opened provider scratch memories, scoped to one Burrow folder.
 //! These files are never prompt context and are never written by this module.
 
 use serde::Serialize;
@@ -114,7 +114,7 @@ fn list_in(home: &Path, folders: &[PathBuf]) -> Vec<Entry> {
         }
     }
     // Codex's registry mixes folders. Return only complete task groups whose
-    // every named cwd is one of this Hollow project's folders: a group that
+    // every named cwd is one of this Burrow project's folders: a group that
     // also names another folder holds that folder's notes too.
     let mut codex = Vec::new();
     let path = home.join(".codex/memories/MEMORY.md");
@@ -138,7 +138,7 @@ fn folders(vault: &Path, workspace_id: &str) -> Result<Vec<PathBuf>, String> {
     let workspace = crate::workspaces::list(vault)?
         .into_iter()
         .find(|w| w.id == workspace_id)
-        .ok_or_else(|| "Choose a Hollow project to read its private memories.".to_string())?;
+        .ok_or_else(|| "Choose a Burrow project to read its private memories.".to_string())?;
     let vault_folder = crate::vault::safe_join(vault, &workspace.path)?;
     let named = std::iter::once(workspace.cwd).chain(workspace.build.map(|build| build.repo));
     Ok(roots(vault_folder, named))
@@ -227,7 +227,7 @@ pub(crate) fn promote_for_agent(
         .any(|p| p.payload.source_run_id.as_deref() == Some(run_id));
     if proposed {
         return Err(
-            "This run already proposed a learning; Hollow takes one per run. Nothing queued."
+            "This run already proposed a learning; Burrow takes one per run. Nothing queued."
                 .into(),
         );
     }
@@ -315,13 +315,13 @@ mod tests {
         let roots = folders(vault.path(), &w.id).unwrap();
         assert!(roots.iter().all(|p| p.is_absolute()));
         let home = tempfile::tempdir().unwrap();
-        let matching = home.path().join(".claude/projects/-work-hollow/memory");
+        let matching = home.path().join(".claude/projects/-work-burrow/memory");
         let other = home.path().join(".claude/projects/-work-other/memory");
         std::fs::create_dir_all(&matching).unwrap();
         std::fs::create_dir_all(&other).unwrap();
         std::fs::write(matching.join("lesson.md"), "Keep CSV headers verbatim.").unwrap();
         std::fs::write(other.join("lesson.md"), "Unrelated private source.").unwrap();
-        let entries = list_in(home.path(), &["/work/hollow".into()]);
+        let entries = list_in(home.path(), &["/work/burrow".into()]);
         assert_eq!(entries.len(), 1);
         assert!(!entries[0].text.contains("Unrelated"));
     }
@@ -422,9 +422,9 @@ mod tests {
         let home = tempfile::tempdir().unwrap();
         let path = home.path().join(".codex/memories/MEMORY.md");
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        let raw = "# Task Group: Other\napplies_to: cwd=/work/other; rule=x\nprivate other\n\n# Task Group: Hollow\napplies_to: cwd=/work/hollow; rule=x\nUse exact sources.\n\n# Task Group: Similar\napplies_to: cwd=/work/hollow-extra; rule=x\nprivate similar";
+        let raw = "# Task Group: Other\napplies_to: cwd=/work/other; rule=x\nprivate other\n\n# Task Group: Burrow\napplies_to: cwd=/work/burrow; rule=x\nUse exact sources.\n\n# Task Group: Similar\napplies_to: cwd=/work/burrow-extra; rule=x\nprivate similar";
         std::fs::write(&path, raw).unwrap();
-        let entries = list_in(home.path(), &["/work/hollow".into()]);
+        let entries = list_in(home.path(), &["/work/burrow".into()]);
         assert_eq!(entries.len(), 1);
         assert!(entries[0].text.contains("Use exact sources"));
         assert!(!entries[0].text.contains("private other"));
@@ -438,9 +438,9 @@ mod tests {
         let home = tempfile::tempdir().unwrap();
         let path = home.path().join(".codex/memories/MEMORY.md");
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        let raw = "# Task Group: Mixed\napplies_to: cwd=/work/other; cwd=/work/hollow\nprivate other text\n\n# Task Group: Rollouts\n(rollout=1, cwd=/work/hollow, at=x)\n(rollout=2, cwd=/work/elsewhere)\nprivate elsewhere text\n\n# Task Group: Both mine\napplies_to: cwd=/work/hollow; cwd=/work/hollow-repo\nUse exact sources.\n\n# Task Group: Unnamed\nNo folder named here.";
+        let raw = "# Task Group: Mixed\napplies_to: cwd=/work/other; cwd=/work/burrow\nprivate other text\n\n# Task Group: Rollouts\n(rollout=1, cwd=/work/burrow, at=x)\n(rollout=2, cwd=/work/elsewhere)\nprivate elsewhere text\n\n# Task Group: Both mine\napplies_to: cwd=/work/burrow; cwd=/work/burrow-repo\nUse exact sources.\n\n# Task Group: Unnamed\nNo folder named here.";
         std::fs::write(&path, raw).unwrap();
-        let mine = ["/work/hollow".into(), "/work/hollow-repo".into()];
+        let mine = ["/work/burrow".into(), "/work/burrow-repo".into()];
         let entries = list_in(home.path(), &mine);
         assert_eq!(entries.len(), 1);
         assert!(entries[0].text.contains("Use exact sources"));
@@ -455,14 +455,14 @@ mod tests {
     fn empty_or_relative_cwds_are_skipped_and_each_provider_has_its_own_cap() {
         let roots = roots(
             "/vault/workspaces/w".into(),
-            ["".into(), "relative/dir".into(), "/work/hollow".into()],
+            ["".into(), "relative/dir".into(), "/work/burrow".into()],
         );
         assert_eq!(
             roots,
-            [PathBuf::from("/vault/workspaces/w"), "/work/hollow".into()]
+            [PathBuf::from("/vault/workspaces/w"), "/work/burrow".into()]
         );
         let home = tempfile::tempdir().unwrap();
-        let claude = home.path().join(".claude/projects/-work-hollow/memory");
+        let claude = home.path().join(".claude/projects/-work-burrow/memory");
         std::fs::create_dir_all(&claude).unwrap();
         for n in 0..MAX_ITEMS + 5 {
             std::fs::write(claude.join(format!("note-{n:03}.md")), format!("Note {n}")).unwrap();
@@ -471,10 +471,10 @@ mod tests {
         std::fs::create_dir_all(codex.parent().unwrap()).unwrap();
         std::fs::write(
             &codex,
-            "# Task Group: A\napplies_to: cwd=/work/hollow\nFirst.\n\n# Task Group: B\napplies_to: cwd=/work/hollow\nSecond.",
+            "# Task Group: A\napplies_to: cwd=/work/burrow\nFirst.\n\n# Task Group: B\napplies_to: cwd=/work/burrow\nSecond.",
         )
         .unwrap();
-        let entries = list_in(home.path(), &["/work/hollow".into()]);
+        let entries = list_in(home.path(), &["/work/burrow".into()]);
         let count = |provider: &str| entries.iter().filter(|e| e.provider == provider).count();
         assert_eq!(count("Claude"), MAX_ITEMS);
         assert_eq!(count("Codex"), 2);
@@ -504,6 +504,6 @@ mod tests {
         std::fs::write(outside.path().join("MEMORY.md"), "other project").unwrap();
         std::fs::create_dir_all(home.path().join(".codex")).unwrap();
         std::os::unix::fs::symlink(outside.path(), home.path().join(".codex/memories")).unwrap();
-        assert!(list_in(home.path(), &["/work/hollow".into()]).is_empty());
+        assert!(list_in(home.path(), &["/work/burrow".into()]).is_empty());
     }
 }

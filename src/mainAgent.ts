@@ -54,10 +54,10 @@ export function reopenableMainSessions(
 export interface MainAgentReturn { page: string; workspaceId: string | null; key: string | null }
 
 /** How a wake turn's message starts (Rust `main_agent::WAKE_PREFIX`, M2):
- *  Hollow queued it because a chat the Main agent started finished. */
-export const WAKE_PREFIX = '⟲ Hollow:';
+ *  Burrow queued it because a chat the Main agent started finished. */
+export const WAKE_PREFIX = '⟲ Burrow:';
 export const isWakeMessage = (text: string | null | undefined) => !!text && text.startsWith(WAKE_PREFIX);
-/** A wake message without its prefix, for the "from Hollow" note. */
+/** A wake message without its prefix, for the "from Burrow" note. */
 export const wakeText = (text: string) => text.slice(WAKE_PREFIX.length).trim();
 
 /** One chat the Main agent started (Rust `main_agent::MainAgentChild`, M2). */
@@ -78,9 +78,9 @@ export interface MainAgentChild {
   /** The Main agent has been told it ended. */
   reported: boolean;
   costUsd: number | null;
-  /** Hollow's own wake or check-in started it, not the person (overnight
+  /** Burrow's own wake or check-in started it, not the person (overnight
    *  10-11 A1): only these count toward the daily cap. */
-  byHollow: boolean;
+  byBurrow: boolean;
   /** Successors it handed over to, oldest first; `status`, `live`,
    *  `finishedAt` and `error` are the last one's. */
   successors: string[];
@@ -153,7 +153,7 @@ export interface MainAgentStatus {
   actOnOwn: boolean;
   /** M3b: the COO's role here (`single` in the app; absent from an older backend). */
   role?: 'single' | 'runner' | 'off';
-  /** M3b: the runner COO's chat, only in a `hollow serve` that is the runner. */
+  /** M3b: the runner COO's chat, only in a `burrow serve` that is the runner. */
   runnerChatKey?: string | null;
   /** M3a PR2: whether it is the dispatcher (absent from an older backend). */
   dispatcher?: DispatcherStatus;

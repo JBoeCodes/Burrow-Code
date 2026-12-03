@@ -27,7 +27,7 @@
 //! `stalled` result kind with `result_kind::stalled_message`. It is never
 //! continued or retried.
 //!
-//! Waiting on the user is not silence: while a Hollow approval or question
+//! Waiting on the user is not silence: while a Burrow approval or question
 //! card is pending for the run, a [`CardHold`] pauses the watchdog
 //! ([`RunActivity::quiet_since_mono_ms`]), and releasing it restarts the
 //! quiet clock, so the time a card waits never counts.
@@ -105,14 +105,14 @@ pub(crate) fn tool_family(name: &str) -> String {
 }
 
 /// The progress phase a tool call puts a run in. Reads only the name.
-/// Hollow's teamwork server, `Task` and `Agent` coordinate; reading,
-/// searching and fetching (Hollow's vault search included) research; file
+/// Burrow's teamwork server, `Task` and `Agent` coordinate; reading,
+/// searching and fetching (Burrow's vault search included) research; file
 /// writes and edits (Codex's `file_change`, `apply_patch`) work with files;
 /// everything else (shell commands, other MCP servers) uses tools.
 pub(crate) fn progress_for_tool(name: &str) -> ProgressPhase {
     match tool_family(name).as_str() {
-        "mcp:hollow_team" | "task" | "agent" => ProgressPhase::Coordinating,
-        "mcp:hollow_vault" | "read" | "glob" | "grep" | "ls" | "websearch" | "web_search"
+        "mcp:burrow_team" | "task" | "agent" => ProgressPhase::Coordinating,
+        "mcp:burrow_vault" | "read" | "glob" | "grep" | "ls" | "websearch" | "web_search"
         | "webfetch" | "web_fetch" | "notebookread" | "search_vault" => ProgressPhase::Researching,
         "write" | "edit" | "multiedit" | "notebookedit" | "apply_patch" | "applypatch"
         | "file_change" => ProgressPhase::WorkingWithFiles,
@@ -141,7 +141,7 @@ pub(crate) struct RunActivity {
     last_activity_mono: AtomicI64,
     last_output_wall_ms: AtomicI64,
     progress: AtomicU8,
-    /// Pending Hollow cards ([`CardHold`]s alive) for this run.
+    /// Pending Burrow cards ([`CardHold`]s alive) for this run.
     card_holds: AtomicU32,
 }
 
@@ -339,7 +339,7 @@ impl RunActivity {
     }
 }
 
-/// Pauses a run's watchdog while a Hollow approval card waits on the user
+/// Pauses a run's watchdog while a Burrow approval card waits on the user
 /// (merged plan slice 3, A·R2). Held by the approval broker for as long as
 /// it waits; dropping it restarts the quiet clock, so the wait is excluded
 /// rather than counted. Several can be held at once. A question card never
@@ -514,17 +514,17 @@ mod tests {
             ("WebSearch", Researching),
             ("WebFetch", Researching),
             ("NotebookRead", Researching),
-            ("mcp__hollow_vault__search_vault", Researching),
+            ("mcp__burrow_vault__search_vault", Researching),
             ("Write", WorkingWithFiles),
             ("Edit", WorkingWithFiles),
             ("MultiEdit", WorkingWithFiles),
             ("NotebookEdit", WorkingWithFiles),
             ("Task", Coordinating),
             ("Agent", Coordinating),
-            ("mcp__hollow_team__ask_agent", Coordinating),
+            ("mcp__burrow_team__ask_agent", Coordinating),
             ("Bash", UsingTools),
-            ("mcp__hollow_tasks__create_task", UsingTools),
-            ("mcp__hollow_computer__open_url", UsingTools),
+            ("mcp__burrow_tasks__create_task", UsingTools),
+            ("mcp__burrow_computer__open_url", UsingTools),
             ("", UsingTools),
             // SYNTHETIC: no recorded Codex fixture has these item types;
             // `parse_codex` surfaces them under their item type.
@@ -537,8 +537,8 @@ mod tests {
             assert_eq!(progress_for_tool(name), want, "{name}");
         }
         assert_eq!(
-            tool_family("mcp__hollow_team__ask_agent"),
-            "mcp:hollow_team"
+            tool_family("mcp__burrow_team__ask_agent"),
+            "mcp:burrow_team"
         );
         assert_eq!(tool_family("Read"), "read");
         for phase in [Researching, UsingTools, WorkingWithFiles, Coordinating] {

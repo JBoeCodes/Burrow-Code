@@ -26,7 +26,7 @@ it('discloses a standalone host error without swallowing an answer or tool call'
   expect(transcriptWarning([row('Answer\n(error: MCP server failed)', 'assistant')], 0)).toBeNull();
   expect(transcriptWarning([{ ...row('(error: Tool failed)', 'assistant'), tools: [{ name: 'Read' }] }], 0)).toBeNull();
 });
-it('keeps a stop notice neutral even when it says Hollow could not confirm', () => {
+it('keeps a stop notice neutral even when it says Burrow could not confirm', () => {
   expect(transcriptWarning([row(cancelledNotice('unconfirmed'))], 0)).toBeNull();
   expect(transcriptWarning([row(cancelledNotice('verified'))], 0)).toBeNull();
 });

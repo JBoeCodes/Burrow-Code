@@ -1,7 +1,7 @@
 //! Open external markdown files in a lightweight preview window, with a
 //! "save a copy into the vault" action.
 //!
-//! Hollow registers itself as a handler for `.md`/`.markdown` files
+//! Burrow registers itself as a handler for `.md`/`.markdown` files
 //! (`bundle.fileAssociations` in `tauri.conf.json` → `CFBundleDocumentTypes`
 //! on macOS). When the OS hands us a file to open, `lib.rs` forwards the
 //! `RunEvent::Opened` urls here and we spawn one decorated preview window per

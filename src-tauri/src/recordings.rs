@@ -1,11 +1,11 @@
 //! Recordings (next-level P11, 2026-10-01): a reader over the user's Plaud
-//! recordings, on demand, through the Plaud sign-in Hollow already holds
+//! recordings, on demand, through the Plaud sign-in Burrow already holds
 //! (`plaud.rs`, the `plaud` CLI). Recordings stay in Plaud: listing and
 //! reading copy nothing into the vault. This replaces nothing removed on
 //! 2026-09-26: there is still no background sync and no meeting archive.
 //!
-//! What Hollow keeps locally is small and explicit:
-//! - links: `{vault}/.hollow/recording-links.json` (recording id → workspace
+//! What Burrow keeps locally is small and explicit:
+//! - links: `{vault}/.burrow/recording-links.json` (recording id → workspace
 //!   and/or calendar event, chosen by the user, never guessed);
 //! - an opt-in transcript copy, written only when the user asks, into one
 //!   workspace's `sources/` with its source id and retrieval time.
@@ -148,7 +148,7 @@ struct LinkStore {
 }
 
 fn links_path(vault: &Path) -> PathBuf {
-    vault.join(".hollow").join("recording-links.json")
+    vault.join(".burrow").join("recording-links.json")
 }
 /// The recording links. Only a missing file is empty: an unreadable store is
 /// an error and stays put, and a damaged one is moved aside

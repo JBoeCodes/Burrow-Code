@@ -21,16 +21,16 @@ canvas, shader, timer, network fetch or new dependency. See
 
 ## Artwork provenance
 
-The current field is original code from the 2026-10-26 Hollow dither study,
+The current field is original code from the 2026-10-26 Burrow dither study,
 implemented in `thresholdField.ts`; no third-party renderer or artwork is used.
 The previous supplied landscape remains unchanged in source, with provenance
 retained below. It is no longer imported by DoorwayLandscape.
 
-- Source: the owner's first image attached to the Hollow dithering discussion,
+- Source: the owner's first image attached to the Burrow dithering discussion,
   2026-10-07 (`paste-18916-1791413771495755000-0.png`), selected in the proposal
   accepted by “let's build it”.
-- Master kept unchanged at `src/assets/brand/hollow-doorway-landscape.png` (not bundled since
-  five asks B4, 2026-10-10). The former bundled `hollow-doorway-landscape.jpg` has the same 2172 × 724
+- Master kept unchanged at `src/assets/brand/burrow-doorway-landscape.png` (not bundled since
+  five asks B4, 2026-10-10). The former bundled `burrow-doorway-landscape.jpg` has the same 2172 × 724
   pixels re-encoded by `sips -s format jpeg -s formatOptions 90` (810,169 bytes, −75%). At 3×
   zoom the dither is indistinguishable from the master. AVIF/WebP were ruled out: the app
   supports macOS 11, and WebKit only decodes AVIF from macOS 13. `check-bundle-budget.mjs`

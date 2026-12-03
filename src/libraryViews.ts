@@ -1,6 +1,6 @@
 /**
  * Library saved views and note templates (next-level P06/P08). Pure,
- * unit-tested; the views persist in localStorage `hollow.library.views`.
+ * unit-tested; the views persist in localStorage `burrow.library.views`.
  * A view is a named collection + query: a pinned collection is a view with
  * no query. Templates are plain Markdown; nothing renames existing notes.
  * A view also keeps whether it searched by meaning (P1-19); views saved

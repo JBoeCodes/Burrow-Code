@@ -1,36 +1,36 @@
-# The Hollow folder (Projects and Vault)
+# The Burrow folder (Projects and Vault)
 
-Merged in [PR #107](https://github.com/example-org/hollow-code/pull/107) and installed
+Merged in [PR #107](https://github.com/example-org/burrow-code/pull/107) and installed
 as 0.5.3 from the clean Pretoria merge `1d18c13` on 2026-09-24. Native Settings
 and the Projects picker were verified. The existing vault remains selected;
-the user can choose the Projects directory in Settings → Sources → Hollow folder (the
+the user can choose the Projects directory in Settings → Sources → Burrow folder (the
 section once called Files & storage; Library → Connected projects' empty state
 links to it).
 
 ## Setup and ownership
 
-First-run onboarding and Settings → Sources → Hollow folder use the same storeless
-`DirectorySetup` component. The user chooses ONE **Hollow folder** (default
-`~/Hollow`; created if missing, its parent must exist). Inside it Hollow keeps
+First-run onboarding and Settings → Sources → Burrow folder use the same storeless
+`DirectorySetup` component. The user chooses ONE **Burrow folder** (default
+`~/Burrow`; created if missing, its parent must exist). Inside it Burrow keeps
 two folders: **`Projects/`** for repositories and project folders, and
 **`Vault/`** for workspaces, plans, notes and outputs (Obsidian-compatible).
 `directory_connections::connect_home` plans both slots before creating anything:
 an empty slot becomes a new folder; an existing folder chosen under **Bring
 existing folders** is linked in as a symlink (`Projects → /old/projects`),
 never moved or copied. A different folder already at `home/Projects` or
-`home/Vault` is refused, as is a Hollow folder inside a folder being brought in
+`home/Vault` is refused, as is a Burrow folder inside a folder being brought in
 or overlapping Projects/Vault. Config stores the canonical real paths
-(`projectsPath`, `vaultPath`) plus `hollowHome`, so every other subsystem sees
-real folders and never the links. `connect_hollow_home(homePath,
+(`projectsPath`, `vaultPath`) plus `burrowHome`, so every other subsystem sees
+real folders and never the links. `connect_burrow_home(homePath,
 existingProjects, existingVault)` replaced the two-folder `connect_directories`
 command (2026-09-26); the internal `connect(projects, vault)` remains for tests
-and clears `hollowHome`. An install from before the change keeps working; its
+and clears `burrowHome`. An install from before the change keeps working; its
 Settings pre-fills **Bring existing folders** with the two current folders, so
-one click links them into `~/Hollow` without a restart (the vault path is
+one click links them into `~/Burrow` without a restart (the vault path is
 unchanged).
 
 **Prepare and connect** creates only missing `workspaces/` and `library/` folders
-and new Hollow workspaces. Original project files, repositories, vault notes,
+and new Burrow workspaces. Original project files, repositories, vault notes,
 Obsidian configuration and existing workspace documents are never overwritten,
 moved or imported. A conflicting file/symlink at either scaffold path fails
 with an actionable error. Invalid existing config or connection metadata is
@@ -48,10 +48,10 @@ within the active vault is live and needs no restart. Pending vault selection
 survives reopening Settings; Change folders allows correcting it before restart. Setup itself performs
 no remote authentication, sync or account mutation.
 
-### Move Hollow home (2026-11-12)
+### Move Burrow home (2026-11-12)
 
-Linking keeps the old folders where they are. **Move Hollow home** makes the
-Hollow folder real: the vault moves to `home/Vault`, the Projects folder to
+Linking keeps the old folders where they are. **Move Burrow home** makes the
+Burrow folder real: the vault moves to `home/Vault`, the Projects folder to
 `home/Projects` (a child named `personal` becomes `Projects/Personal`), and,
 when asked, the folders beside the vault join Projects. A second vault (a folder
 with `workspaces/` and `AGENTS.md`) and the losing copy of a name found in two
@@ -59,8 +59,8 @@ roots (older content) go to `home/Archive`, never into Projects. Every old path
 keeps a compat symlink to where it went. Code: `move_home*.rs`; module map in
 `docs/reference/backend-module-map.md`.
 
-- **Dry run** (`system.move_hollow_home_plan`, Settings → Sources → Hollow
-  folder → Move Hollow home → Check the move, or `Hollow move-home --dry-run` from a built
+- **Dry run** (`system.move_burrow_home_plan`, Settings → Sources → Burrow
+  folder → Move Burrow home → Check the move, or `Burrow move-home --dry-run` from a built
   checkout with no install) changes nothing and reads no file content under a
   moved root before checking its `SF_DATALESS` flag, so iCloud-evicted files
   are counted (with their size), never downloaded by the check. It reports every move with size and file
@@ -70,13 +70,13 @@ keeps a compat symlink to where it went. Code: `move_home*.rs`; module map in
   take, running chats and processes that block,
   `git worktree` repairs, agent stores (Claude, Codex, Gemini, Claude desktop,
   Obsidian), LaunchAgents and scripts that name a moved path, and whether a
-  Time Machine backup covers the Hollow folder.
-- **Run** (`system.move_hollow_home`, a card bound to the plan's hash) is
+  Time Machine backup covers the Burrow folder.
+- **Run** (`system.move_burrow_home`, a card bound to the plan's hash) is
   two-process: the app writes `home/Backups/move-home-<time>/plan.json`, starts
   the same binary detached as a helper (`move-home --run`), and quits 1.5 s
   later the way a restart does, which ends the calling turn. The helper waits
-  for Hollow to exit and for the Sessions DB to have no other connection, runs
-  exactly that plan, verifies, and opens Hollow again. Moves stay on one volume
+  for Burrow to exit and for the Sessions DB to have no other connection, runs
+  exactly that plan, verifies, and opens Burrow again. Moves stay on one volume
   (a cross-volume plan is refused). A folder outside iCloud is `rename(2)`d
   after a one-file rename probe; a folder in iCloud is copied (next bullet).
 - **Folders in iCloud (Desktop & Documents, a File Provider domain) move by
@@ -99,10 +99,10 @@ keeps a compat symlink to where it went. Code: `move_home*.rs`; module map in
   renaming one file.
 - **iCloud-only (evicted) files in a copy folder must be downloaded first.**
   Cloning or renaming one out of iCloud blocks while that one file downloads
-  (3 MB took 41 to 53 s), so a copy would take days. `Hollow move-home
+  (3 MB took 41 to 53 s), so a copy would take days. `Burrow move-home
   --download [--with-vault-siblings]` (`move_home_icloud.rs`) reads every
   evicted file of the copy folders with 128 threads (about 12 small files a
-  second, 14 to 26 MB/s per large file), can run while Hollow is open, resumes
+  second, 14 to 26 MB/s per large file), can run while Burrow is open, resumes
   on a rerun, and prints progress. Until none are left the plan has a blocking
   `dataless` blocker with the count, size, estimated time and the command, and
   the probe refuses too (a file evicted again by macOS between check and run).
@@ -161,17 +161,17 @@ keeps a compat symlink to where it went. Code: `move_home*.rs`; module map in
 
 ### Context roots (CX3, 2026-11-13)
 
-The context layers (vault workspace `hollow`, `outputs/context-layers-2026-11-13/plan.md`)
+The context layers (vault workspace `burrow`, `outputs/context-layers-2026-11-13/plan.md`)
 keep personal and organization context in two git clones outside the vault.
 `context_roots.rs` says where they are and which machine this is. Its
 callers are the home and org layers (`context_layers.rs`, CX4, CX5, CX5b),
 the sync engine (CX6a), the memory guard and the Settings actions; while both roots are
-unset, Hollow behaves as it did before them.
+unset, Burrow behaves as it did before them.
 
 | What | Where | Shape |
 |---|---|---|
-| Clone roots | `context-roots.json` in the app data folder | `{"personal": "<absolute path>" or null, "org": "<absolute path>" or null}`; absent or null is unset. Settings will offer `~/Hollow/Context/personal` and `~/Hollow/Context/org` (`default_root`), never read as saved roots. |
-| This machine | `~/.config/hollow/machine.json` (`$XDG_CONFIG_HOME/hollow/` when set), local, never synced | `{"version": 1, "slug": "<slug>"}`; unknown fields kept on write; a file that isn't valid JSON is refused, never overwritten. The slug names `home/<slug>.md` in the personal clone. |
+| Clone roots | `context-roots.json` in the app data folder | `{"personal": "<absolute path>" or null, "org": "<absolute path>" or null}`; absent or null is unset. Settings will offer `~/Burrow/Context/personal` and `~/Burrow/Context/org` (`default_root`), never read as saved roots. |
+| This machine | `~/.config/burrow/machine.json` (`$XDG_CONFIG_HOME/burrow/` when set), local, never synced | `{"version": 1, "slug": "<slug>"}`; unknown fields kept on write; a file that isn't valid JSON is refused, never overwritten. The slug names `home/<slug>.md` in the personal clone. |
 
 - **Slug:** 1 to 40 lowercase ASCII letters, digits and single dashes, starting
   and ending with a letter or digit. The person sets it; `suggest_slug` offers
@@ -271,7 +271,7 @@ followed); a file that doesn't read is skipped, never a failed turn.
   (the CLI splits its list at spaces and commas). The Bash rules match a
   prefix, so they also over-refuse: a custom root refuses commands naming a
   sibling that starts with its path (root `~/org` also refuses
-  `~/organizer`); the default `~/Hollow/Context/org` has no such sibling.
+  `~/organizer`); the default `~/Burrow/Context/org` has no such sibling.
   Boundary forms (`<root>/*`) were not used, since a quoted spelling would
   slip past them. The Bash rules are tested as generated text, not against a
   live Claude CLI. The real fix is an OS
@@ -307,7 +307,7 @@ its work tree is the vault, so the five `me/` files keep their path.
   commit the rest; scan every staged blob with the shared rules
   (`scan_rules::scan_bytes`, layer `home` for `home/`, else `personal`, allow
   lines ignored); commit with plumbing (`write-tree`, `commit-tree`,
-  `update-ref`; no hook runs; trailers `Hollow-Actor` and `Hollow-Machine`);
+  `update-ref`; no hook runs; trailers `Burrow-Actor` and `Burrow-Machine`);
   `fetch`; merge the remote branch with `merge-tree --write-tree` (a merge,
   never a rebase); write the result into the vault ourselves; push, never
   forced. A refusal or scan hit puts the index back to `HEAD` and commits
@@ -328,7 +328,7 @@ its work tree is the vault, so the five `me/` files keep their path.
   `fetch.fsckObjects` and `transfer.fsckObjects`.
 - **Clash.** The local version keeps the name; the remote's is written beside
   it as `Name (from <machine>).md` (`Name (from <machine> 2).md` when taken),
-  the machine read from the remote commit's `Hollow-Machine` trailer. No
+  the machine read from the remote commit's `Burrow-Machine` trailer. No
   conflict marker is ever written (a blob the merge made, not one either Mac
   saved, is checked for markers). A
   file where the other Mac has a folder is kept beside it the same way. Each
@@ -391,7 +391,7 @@ old alias of Advanced) is a closed group holding one row per layer, drawn by
 
 - **Create is guided steps, decided 11-15.** The person makes an empty private
   repo on GitHub themselves (Open GitHub opens `github.com/new`), then pastes
-  its URL into Connect. No account name is in code. Hollow making the repo
+  its URL into Connect. No account name is in code. Burrow making the repo
   through `gh` is CX18, behind an External card showing the name and
   visibility, so a Settings click never creates anything on GitHub.
 - **Connect** checks the URL in the window first (`remoteProblem` in
@@ -436,7 +436,7 @@ layer still missing, the same rows sit in a closed fold there.
   here gets one in-app notification (Open goes to the card) and `offeredAt`.
 - **Connect** (`mac_context_connect`, user-only). The request holds layers and
   addresses, never a path: each clone goes to the layer's saved root, else
-  `~/Hollow/Context/<layer>`, checked by the context-roots path rules. A
+  `~/Burrow/Context/<layer>`, checked by the context-roots path rules. A
   folder that is already a git clone is kept (saved as the root if it
   wasn't); one holding other files is refused. git clones into a hidden
   staging folder beside the root (no prompt, ssh in batch mode, hooks off),
@@ -513,9 +513,9 @@ names file, line and rule id, never the matched text or a value.
   `git rev-parse --git-path hooks/pre-push` says (worktree-aware). It is never
   committed: a hooks folder outside the repo's git folder (`core.hooksPath`
   in the work tree or a shared folder) is refused, a pre-push hook that isn't
-  Hollow's is refused and left alone, and Hollow's own earlier hook is kept as
-  `pre-push.hollow-backup-<time>` before it is replaced. The hook carries the
-  marker `# hollow-context-check v1`, runs `/usr/bin/python3 -I <app
+  Burrow's is refused and left alone, and Burrow's own earlier hook is kept as
+  `pre-push.burrow-backup-<time>` before it is replaced. The hook carries the
+  marker `# burrow-context-check v1`, runs `/usr/bin/python3 -I <app
   data>/ctx-scan/ctx-scan --layer <layer> --fail-on block` over what the repo
   would commit, and fails the push only on a blocking finding. It scans the
   whole work tree as `ctx-scan` lists it (tracked files and untracked ones
@@ -524,7 +524,7 @@ names file, line and rule id, never the matched text or a value.
   clone's hook blocks machine facts even in the flag week. It fails open: a
   missing scanner or a scanner error (exit 2) lets the push through and says
   so. Its git calls and the scanner run with the repo's fsmonitor off and no
-  prompt; Hollow's own git calls also set `core.hooksPath=/dev/null`, except
+  prompt; Burrow's own git calls also set `core.hooksPath=/dev/null`, except
   the one asking where the hooks folder is.
   `context_remove_check` (`context.remove_check`) deletes only a hook with
   the marker.
@@ -567,7 +567,7 @@ short core (CX4) and retrieval (CX5b).
   so an unchanged tree makes none, and a changed file refreshes each folder
   above it once while the abstract it hands up changes. Bumping
   `PROMPT_VERSION` rewrites every entry.
-- **The index** is derived: `FolderAbstracts/<vault stem>.json` in Hollow's
+- **The index** is derived: `FolderAbstracts/<vault stem>.json` in Burrow's
   support folder (beside `EmbedIndex/`), never in a layer's own files. Delete
   it and the next refresh rebuilds it.
 - **The model** is the app's agent with its extraction model, tool-free, one
@@ -599,7 +599,7 @@ and missing-folder guards). No timer runs it yet.
   this Mac, no remote yet"; pending commits read 0).
 - **What stays out.** The personal root's `me/`, `memory/`, `learnings/`,
   `home/` (never tracked twice), `tasks/`, every top-level dot file or folder
-  (`.hollow-history/`, `.trash/`, `.archive/`, notification, health and
+  (`.burrow-history/`, `.trash/`, `.archive/`, notification, health and
   tracker state), `node_modules/`, `.git/`, `.hollow-attachments/`,
   `screenshots/`, `captures/`, `recordings/`, `video/` and other build or
   cache folders at any depth, `*.jsonl`, binary extensions, CX1's
@@ -646,7 +646,7 @@ timer and nothing is sent from this Mac.
   returns `alreadyHere` without asking the other Mac, and the copy links in
   without clobbering, so a file that appears meanwhile wins. Size and
   SHA-256 are checked, the other Mac's mtime is kept, and an interrupted
-  fetch resumes from its `.<name>.hollow-part` next try. One fetch at a time.
+  fetch resumes from its `.<name>.burrow-part` next try. One fetch at a time.
   Both only read on the other Mac. Both are `experimental` until they run
   against a real second Mac.
 - **What can come over.** A file the vault root leaves out because it is
@@ -659,11 +659,11 @@ timer and nothing is sent from this Mac.
   `node_modules/`, `target/`, `venv/`, `__pycache__/`, `test-results/`,
   `playwright-report/`, CX1 `secret.key_file` names, symlinks (a symlinked
   file or folder on the other Mac reads as not there).
-- **The peer.** The runner in `~/.config/hollow/slot-remote`, reached with
+- **The peer.** The runner in `~/.config/burrow/slot-remote`, reached with
   `ssh -T -o BatchMode=yes -o ConnectTimeout=10` (no password or keyboard
   auth, no agent or port forwarding, the host's own key from `~/.ssh/config`).
   Its vault is `remoteVault` (home-relative or absolute; default: this
-  vault's path below the home folder, `Hollow/Vault`), set by the person with
+  vault's path below the home folder, `Burrow/Vault`), set by the person with
   `configure_file_copy` (user-only). Every step runs one Perl program there
   (`perl -e`; the fetch uses modes list, stat, hash and send) with each
   argument single-quoted; it refuses absolute paths, empty or dot components
@@ -677,7 +677,7 @@ timer and nothing is sent from this Mac.
   the rework no timer starts, `configure_file_copy` refuses `enabled: true`
   and saves the switch off, and its planner and cycle stay in the code,
   unused and tested, until Alex confirms or drops it. Nothing was
-  migrated or deleted: `file-copy.json` and `.hollow-files.json` in app data
+  migrated or deleted: `file-copy.json` and `.burrow-files.json` in app data
   stay as they were (the status reads the record).
 
 ### Clash cards (CX6c, 2026-11-15)
@@ -727,37 +727,37 @@ the build log.
 
 | Path | Written by | Why it is in the vault |
 |---|---|---|
-| `workspaces/<id>/` | Hollow + you | `WORKSPACE.md`, `PLAN.md`, `SOURCES.md`, `AGENTS.md`, `NOTION.md` (legacy, still read), `outputs/`, `sessions/`. The unit of work. |
-| `tasks/` | Hollow, tracker sync | One note per task. A tracked project's mirror is its workspace's `PROJECT.md`; there is no top-level `projects/` (2026-09-26). |
+| `workspaces/<id>/` | Burrow + you | `WORKSPACE.md`, `PLAN.md`, `SOURCES.md`, `AGENTS.md`, `NOTION.md` (legacy, still read), `outputs/`, `sessions/`. The unit of work. |
+| `tasks/` | Burrow, tracker sync | One note per task. A tracked project's mirror is its workspace's `PROJECT.md`; there is no top-level `projects/` (2026-09-26). |
 | `me/` | you | The five About-you notes; Settings → Personalization creates any that are missing. |
-| `learnings/` | Hollow (on approval) | Approved memory only. |
+| `learnings/` | Burrow (on approval) | Approved memory only. |
 | `library/` | you, ingest | Reference you keep: `work/` (the approved work wiki), `atlas/` (Atlas knowledge base), `notes/`; ingest writes to `library/imports/`. |
 | `workflows/`, `drafts/heartbeat/`, `briefings/` | you, automations | Created on first use only. |
 | `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/BUILD_LOG.md` | you | The vault's own orientation and history. |
 | `goals/`, `commitments/`, `people/` | backend only | Still read by retrieval and alignment; no page creates them. |
-| `.hollow-history/`, `.evidence-receipts.json` | runs | Restorable before/after history of vault files and each run's receipt. |
-| `.review-queue.json`, `.notifications.jsonl`, `.heartbeat-log.jsonl`, `.hollow-health.jsonl` | Hollow | Suggestions awaiting review, notification center, audit trails. |
+| `.burrow-history/`, `.evidence-receipts.json` | runs | Restorable before/after history of vault files and each run's receipt. |
+| `.review-queue.json`, `.notifications.jsonl`, `.heartbeat-log.jsonl`, `.burrow-health.jsonl` | Burrow | Suggestions awaiting review, notification center, audit trails. |
 | `.notion-sync.json`, `.notion-sync-backups/`, `.notion-imports.json`, `.notion-imports.lock` | Notion sync (removed 2026-11-10) | History: the removed sync's baselines and page mapping. Nothing writes them; the importer copies `.notion-sync.json` read-only and its apply moves them to `.archive/`. |
-| `.workflow-triggers.json`, `.nudges-state.json`, `.task-filters.json` | Hollow | Per-vault automation watermarks and saved filters. |
+| `.workflow-triggers.json`, `.nudges-state.json`, `.task-filters.json` | Burrow | Per-vault automation watermarks and saved filters. |
 
 Not in the vault at all: calendar (the source connected in Settings → Connectors;
-Outlook was removed on 2026-09-26), recordings (Plaud: Recordings in Hollow reads
-them on demand with Hollow's own sign-in, and agents use the Plaud connector; a
+Outlook was removed on 2026-09-26), recordings (Plaud: Recordings in Burrow reads
+them on demand with Burrow's own sign-in, and agents use the Plaud connector; a
 kept transcript copy goes into a workspace's sources) and projects (Linear; each
 is a workspace). Outside the
-vault: the project index (`Hollow/Directories/`), sessions, usage, run queue and
-feedback (`Hollow/Sessions/`), search and meaning indexes, heartbeat counters,
+vault: the project index (`Burrow/Directories/`), sessions, usage, run queue and
+feedback (`Burrow/Sessions/`), search and meaning indexes, heartbeat counters,
 workflow permission stamps, lease locks, run permits, budgets, agent settings
-and connectors. Hollow removes its own retired vault files at startup
-(`vault_hygiene::RETIRED_STATE_FILES`). Hollow never creates empty top-level
+and connectors. Burrow removes its own retired vault files at startup
+(`vault_hygiene::RETIRED_STATE_FILES`). Burrow never creates empty top-level
 folders ahead of use; the old scaffold wizard that did is gone.
 
 ## Discovery, storage and refresh
 
 `src-tauri/src/directory_connections.rs` owns discovery and retrieval. The project
 index (version 1, camelCase; `directory_connections::manifest_path`, at
-`~/Library/Application Support/Hollow/Directories/{vault stem}.json` since
-2026-09-26, outside the vault; a legacy `.hollow-directories.json` in the vault is
+`~/Library/Application Support/Burrow/Directories/{vault stem}.json` since
+2026-09-26, outside the vault; a legacy `.burrow-directories.json` in the vault is
 adopted and removed on first use) stores canonical roots,
 `refreshedAt` (the last successful refresh), project IDs/paths/titles, coverage
 and warnings. Since next-level P07 (2026-10-01) the supported-file inventory
@@ -780,29 +780,29 @@ under the selected root. Nested repository boundaries are retained. IDs are
 Repeated setup, refresh and reconnecting the same path reuse those IDs. Renaming
 or relocating a project creates a new identity; prior workspaces/conversations
 remain available and are never deleted. A removed/ignored project leaves its
-Hollow workspace intact but contributes no live evidence.
+Burrow workspace intact but contributes no live evidence.
 
 The scan respects `.gitignore`, `.git/info/exclude`, global Git ignores, `.ignore`
-and `.hollowignore`, including nested rules. Hard exclusions still win over
+and `.burrowignore`, including nested rules. Hard exclusions still win over
 negation: hidden paths, symlinks, Git internals, linked Git worktrees, common
 credential filenames/extensions, dependency folders and build outputs. Linked
 worktrees are omitted rather than duplicated; choose the main repository instead.
 These filename exclusions are not a content-based secret detector: put additional
-private material in `.hollowignore`. Hollow never changes Git configuration. Projects is read-only to this feature, so readable source
+private material in `.burrowignore`. Burrow never changes Git configuration. Projects is read-only to this feature, so readable source
 folders do not need write permission.
 
 The inventory is complete (P07; before it, 2,500 files per project and 20,000
 in total). Every supported file is listed up to a per-project share of 50,000
 (`MAX_PROJECT_FILES`, so one huge folder early in path order can't hide every
 project after it; before 2026-09-26 a 56-project folder never reached
-`personal/hollow`) and a 200,000-file safety bound (`MAX_FILES`). Past either,
+`personal/burrow`) and a 200,000-file safety bound (`MAX_FILES`). Past either,
 files are still walked and counted (`omitted`, per project and in total, with a
 warning naming the project), never dropped silently, and stay findable by
 name (below). The walk itself stops only at 1,000,000 visited entries
 (`scanLimited`; counts become lower bounds). Each listed file carries a state:
 `text` (UTF-8 text/code through 1 MB), `tooLarge` (a text format over 1 MB:
 listed as "not read", never indexed as empty), `extracted` (PDF, Word,
-PowerPoint and Excel: Hollow reads the text itself, repo features R14a) or
+PowerPoint and Excel: Burrow reads the text itself, repo features R14a) or
 `needsReader` (images, `requires_reader` coverage: they need a runtime with
 appropriate file tools or a text export). `extracted` exists in memory and on
 the wire only: the inventory store keeps writing state `2` for documents and
@@ -821,7 +821,7 @@ stated on the first line (`[truncated: …]`). A PDF with no text on any page is
 `password-protected PDF`. Extracted text is cached in memory per process by
 (path, size, mtime), 64 MB and 512 files in all, oldest out first, failures
 included; no extracted text is written to disk (the content index, below,
-keeps a word index of it, outside the vault, while it is on). Unknown formats are not catalogued. Hollow reads only
+keeps a word index of it, outside the vault, while it is on). Unknown formats are not catalogued. Burrow reads only
 `.git/config`'s `origin` URL, for workspace icons (below).
 
 The native background worker reconciles at startup and every 60 seconds; Settings
@@ -848,8 +848,8 @@ again after an external edit to reload.
 
 Library → **Connected projects** browses originals 100 at a time from
 `connected_files` (debounced, latest request only), filters by project, name/path
-words and file state (**Read by Hollow (PDF, Office)** among them), reads
-supported text and a document's extracted text (tagged "read by Hollow · PDF",
+words and file state (**Read by Burrow (PDF, Office)** among them), reads
+supported text and a document's extracted text (tagged "read by Burrow · PDF",
 Word, PowerPoint or Excel) without edit controls, reveals the
 original in Finder for a native reader, and opens the associated workspace. A
 name search also lists files **found directly** outside the listed inventory
@@ -862,9 +862,9 @@ Workspaces), and opens one in Library scrolled to its best-matching line.
 A linked workspace's Sources pane has **Browse connected project**. Explicit
 snapshot attachment remains separate and retains its existing provenance contract.
 Briefs, plans, source snapshots, outputs and bounded session summaries remain
-under `vault/workspaces/<id>/`; full conversation history stays in Hollow SQLite.
+under `vault/workspaces/<id>/`; full conversation history stays in Burrow SQLite.
 
-Before each chat or automation request, Hollow retrieves query-selected evidence
+Before each chat or automation request, Burrow retrieves query-selected evidence
 on a blocking worker (for chat, inside the vault lease since Paperclip PR 7b,
 after the turn has been admitted from the run queue). Chat retrieves on the user's own words: the composer's
 conversation, operator, page and intent blocks are stripped first, by
@@ -885,7 +885,7 @@ never was. Existing supported local vault notes
 (including legacy Notion records, Calendar and Plaud material) are scanned by the same
 term matcher as keyword search: newest first, only the FTS index's candidates
 when there is one (OB12: the best 200 by BM25, name matches and the 20
-newest; the app's index, which the `hollow_vault` subprocess reads
+newest; the app's index, which the `burrow_vault` subprocess reads
 read-only), else (or with a kinds filter) every eligible note, skipping
 (and reporting) notes over 1 MB; with only vault passages a note's BM25
 band ranks before its line coverage, and once project passages compete
@@ -982,9 +982,9 @@ committed as `parsing` before it is parsed and replaced after. A row still
 mid-parse) is tried once more as `parsing (retry)`; one still `parsing (retry)`
 after that is marked `crashed while parsing` and never parsed again until the
 file changes. Retrieval reads a file in none of these states (a name match gets a
-line-0 passage: "Hollow stopped twice while reading this file", or that an
+line-0 passage: "Burrow stopped twice while reading this file", or that an
 interrupted read is being retried). Retrieval opens the file read-only
-per request (the app and the `hollow_vault` subprocess alike) and uses it only
+per request (the app and the `burrow_vault` subprocess alike) and uses it only
 when every term is one word and the index holds at least 95% of the in-scope
 `text`/`extracted` files it is for, as listed now. Then the candidates are the
 BM25 top 200 (`bm25(words, 0, 2.0, 1.0)`, terms ORed as prefix queries like
@@ -997,7 +997,7 @@ being among the newest is no reason), within the same 40-file and 16 MB cap.
 Otherwise everything runs as above. The budget warning names the
 path: "…candidate connected text files (… name matches, then ranked by contents
 in the local index, then the newest)" against "…connected text files (… name
-matches and the most recently changed first)". Settings → Sources → Hollow folder →
+matches and the most recently changed first)". Settings → Sources → Burrow folder →
 **Search inside project files (local index)** turns it on or off
 (`connected_index_status`, `set_connected_index_enabled`); it is off until the
 user turns it on (since 2026-10-19). On writes `<vault stem>.content-index-on`
@@ -1016,16 +1016,16 @@ kept for when it is back. Moving or renaming the **vault** folder changes its st
 so Off and those deletions no longer find the old vault's index; Remove old
 indexes… then offers it as another vault's once it has gone unused an hour. Its
 progress line reads "12,340 of 15,002 files · 41 image-only PDFs" and is polled
-only while the Hollow folder section is open and the index is still filling in.
+only while the Burrow folder section is open and the index is still filling in.
 Library's coverage line adds "Contents indexed: N of M". Settings → Advanced →
-Hollow's databases lists it as its own kind, `projectIndex`, whose by the vault
+Burrow's databases lists it as its own kind, `projectIndex`, whose by the vault
 stem in its name; another vault's, unused for an hour, is offered by Disk space →
 Remove old indexes… like that vault's search index, this vault's never.
 
 Its companion, `read_source` (agent effectiveness F3 part 2, 2026-10-06), reads
 the rest of a connected project file retrieval cited: numbered lines, at most
 600 lines or 24,000 bytes per call, by the file's absolute path, only inside the
-run's `HOLLOW_VAULT_SCOPE` project (every connected project when unscoped) and
+run's `BURROW_VAULT_SCOPE` project (every connected project when unscoped) and
 only after the same live membership check `read` uses, so ignored, excluded and
 secret-looking files stay unreadable. A PDF or Office file reads as its
 extracted text, numbered as the passages that cite it (R14a); so does one in a
@@ -1034,9 +1034,9 @@ workspace's `sources/` (see SOURCE_CONTEXT.md).
 The owned `search_vault` MCP tool also returns connected evidence for targeted
 follow-up queries: the same broker's ranked passages, cut to its `limit`
 instead of the eight-passage budget. It always searches the configured vault root
-(`HOLLOW_VAULT_ROOT`), wherever the chat runs: the vault, a workspace folder or
+(`BURROW_VAULT_ROOT`), wherever the chat runs: the vault, a workspace folder or
 a build worktree outside the vault. Its connected evidence is scoped by a
-separate field (`HOLLOW_VAULT_SCOPE`, from `retrieval_broker::resolve_scope`,
+separate field (`BURROW_VAULT_SCOPE`, from `retrieval_broker::resolve_scope`,
 the rule automatic retrieval uses), so a project's workspace or worktree chat
 sees only its project there too, and the same note carries the same paths in both. Until
 2026-10-06 the server was rooted at the chat's cwd, so a workspace chat
@@ -1118,7 +1118,7 @@ running out of time after status keeps every row without patches and sets
 `truncated`, never `unavailable`.
 
 **Sidecar, receipt, attribution.** The run's
-`.hollow-history/runs/{runId}.repo.json` holds `{schemaVersion: 1, runId,
+`.burrow-history/runs/{runId}.repo.json` holds `{schemaVersion: 1, runId,
 capturedAt, repos}` with patches, written only while the lease names the run.
 It is display-only (restore never reads it), pruned with its run, swept when
 orphaned, counted toward history's 512 MiB ceiling and removed by Clear
@@ -1152,10 +1152,10 @@ hashed into a patch or stored. Other dotfiles (`.gitignore`, `.github/**`,
 through `claude_runner::redact`, which is a best-effort pattern list, not a
 security boundary: a secret in a file with an ordinary name and no recognised
 shape (an AWS or Stripe key, say) is stored as written. Ordinary source is still copied into the
-vault's `.hollow-history`, so a git-backed vault should ignore that folder.
+vault's `.burrow-history`, so a git-backed vault should ignore that folder.
 
 **Hardening.** Git runs read-only and never executes anything the repository
-planted: see the [quirks archive](history/CLAUDE-archive-2026-10-quirks-and-reference.md#quirks-to-know-about) → "Hollow's repository capture never runs a
+planted: see the [quirks archive](history/CLAUDE-archive-2026-10-quirks-and-reference.md#quirks-to-know-about) → "Burrow's repository capture never runs a
 program the repo planted". Nothing is ever staged; untracked files are read
 directly (regular files inside the root only, never following a symlink,
 never blocking on a FIFO). Restore stays vault-only.
@@ -1181,7 +1181,7 @@ never blocking on a FIFO). Restore stays vault-only.
   runs on the blocking pool. It never accepts arbitrary external paths.
 - `read_history_repo_changes(runId)` → `RepoSidecar | null` (Paperclip PR 16):
   the run's repository rows with their bounded, redacted patches, read from
-  `.hollow-history/runs/{runId}.repo.json` (symlinks and files over 4 MiB are
+  `.burrow-history/runs/{runId}.repo.json` (symlinks and files over 4 MiB are
   refused). Display-only.
 
 Rust temporary-filesystem tests exercise empty/populated setup, invalid paths,

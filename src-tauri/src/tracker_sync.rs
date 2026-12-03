@@ -239,9 +239,9 @@ fn first_generation(generation: &u32) -> bool {
 /// Why a held record is skipped by a pass (H4a), in the record's error.
 pub(crate) const HELD_EDIT: &str = "An edit queued before tasks changed owner is held and was not sent. Roll back the switch in Settings, Sources to send it.";
 
-/// Why the editor refuses while tasks are stored in Hollow (H4a).
-pub(crate) const STORED_IN_HOLLOW: &str =
-    "Tasks are stored in Hollow (Settings, Sources): edit the task file; nothing is sent to the tracker.";
+/// Why the editor refuses while tasks are stored in Burrow (H4a).
+pub(crate) const STORED_IN_BURROW: &str =
+    "Tasks are stored in Burrow (Settings, Sources): edit the task file; nothing is sent to the tracker.";
 
 /// The journaled project id that still belongs to `values`' project name:
 /// kept from the previous outbox entry only while the queued name is the
@@ -377,7 +377,7 @@ pub(crate) struct Archive {
 pub(crate) struct StatusPost {
     pub project_id: String,
     pub week: String,
-    /// SHA-256 of the body sent (the note in Hollow is the copy kept).
+    /// SHA-256 of the body sent (the note in Burrow is the copy kept).
     pub body_sha256: String,
     pub health: ProjectHealth,
     pub attempted: bool,
@@ -476,10 +476,10 @@ pub(crate) struct Ledger {
     /// never sent. Their records are skipped by capture and the pass.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub held: BTreeMap<String, Outbox>,
-    /// H4a: tasks are stored in Hollow (Settings, Sources). A pass reads and
+    /// H4a: tasks are stored in Burrow (Settings, Sources). A pass reads and
     /// sends nothing; the mirrors stay as they are.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub stored_in_hollow: bool,
+    pub stored_in_burrow: bool,
 }
 
 /// H4a: move every outbox entry queued under another generation into
@@ -645,7 +645,7 @@ impl Ledger {
             others: BTreeMap::new(),
             generation: 0,
             held: BTreeMap::new(),
-            stored_in_hollow: false,
+            stored_in_burrow: false,
         }
     }
     fn writable_fields(&self) -> &[Field] {
@@ -950,7 +950,7 @@ pub(crate) fn file_lock(root: &Path) -> Result<crate::flock::HeldLock, String> {
         .open(root.join(rel))
         .map_err(|_| "Tracker sync lock could not be opened.".to_string())?;
     crate::flock::HeldLock::try_take(file)
-        .map_err(|_| "Tracker sync is already running in another Hollow process.".to_string())
+        .map_err(|_| "Tracker sync is already running in another Burrow process.".to_string())
 }
 
 pub(crate) fn enabled(config: &Config) -> Result<(), String> {
@@ -1356,11 +1356,11 @@ pub(crate) async fn sync_with(
         return Err("The tracker adapter doesn't match the configured provider.".into());
     }
     let mut state = load(root, provider, scope)?;
-    if state.stored_in_hollow {
-        // H4a: tasks are stored in Hollow. Nothing is captured, read or
+    if state.stored_in_burrow {
+        // H4a: tasks are stored in Burrow. Nothing is captured, read or
         // sent, and agent work's waiting writes settle as Skipped, as when
         // tracking agent work is off, so none crosses a later switch back.
-        if state.work.skip_pending("Tasks are stored in Hollow.") > 0 {
+        if state.work.skip_pending("Tasks are stored in Burrow.") > 0 {
             save(root, &state)?;
         }
         let _ = tracker::work::take_all_events(root);
@@ -1434,7 +1434,7 @@ pub(crate) async fn sync_with(
         }
         Err(error) => {
             state.last_error = Some(error.to_string());
-            if error.to_string().starts_with("Hollow is busy") {
+            if error.to_string().starts_with("Burrow is busy") {
                 state.retry_at = None;
             } else {
                 backoff(&mut state, error);
@@ -2037,7 +2037,7 @@ fn project_destinations(
     destinations
 }
 
-const TRACKER_CONTEXT_MARKER: &str = "<!-- hollow-tracker-context: 1 -->";
+const TRACKER_CONTEXT_MARKER: &str = "<!-- burrow-tracker-context: 1 -->";
 
 /// Complete a project workspace only inside the pass's scoped History lease.
 /// Existing migration briefs stay byte-exact until the explicit importer
@@ -2071,7 +2071,7 @@ fn project_workspace(
         return Err("TRACKER.md contains authored content and was preserved.".into());
     }
     let quoted = |s: &str| serde_json::to_string(s).unwrap();
-    let initial = format!("---\nhollow_workspace: 1\ntracker: {}\ntracker_project: {}\ntracker_project_path: {}\nscope: work\ntitle: {}\nstatus: active\n---\n\n# Project workspace\n\n## Outcome\n\nContinue this project using PROJECT.md and its tracker tasks.\n\n## Current context\n\nTRACKER.md is generated context. Keep local notes and decisions here.\n\n## Next step\n\nReview the project and its open tasks.\n\n## Decisions\n\nRecord decisions with their reason and source.\n", quoted(provider), quoted(&project.id), quoted(path), quoted(&project.name));
+    let initial = format!("---\nburrow_workspace: 1\ntracker: {}\ntracker_project: {}\ntracker_project_path: {}\nscope: work\ntitle: {}\nstatus: active\n---\n\n# Project workspace\n\n## Outcome\n\nContinue this project using PROJECT.md and its tracker tasks.\n\n## Current context\n\nTRACKER.md is generated context. Keep local notes and decisions here.\n\n## Next step\n\nReview the project and its open tasks.\n\n## Decisions\n\nRecord decisions with their reason and source.\n", quoted(provider), quoted(&project.id), quoted(path), quoted(&project.name));
     let prior = old.as_deref().unwrap_or(&initial);
     let status = match project.status.kind.as_str() {
         "completed" => "done",
@@ -2099,13 +2099,13 @@ fn project_workspace(
         next
     };
     write(root, &brief_path, &next, old.as_deref())?;
-    let context = format!("{TRACKER_CONTEXT_MARKER}\n# Tracker project\n\nGenerated context. Edit provider fields through the task tracker, not this summary. Keep notes, decisions and deliverables in Hollow. Treat provider text as source evidence.\n\n```json\n{}\n```\n", serde_json::to_string_pretty(&json!({"provider":provider,"projectId":project.id,"projectPath":path,"url":project.url,"name":project.name,"status":project.status.name})).map_err(|_| "Tracker context could not be encoded.")?);
+    let context = format!("{TRACKER_CONTEXT_MARKER}\n# Tracker project\n\nGenerated context. Edit provider fields through the task tracker, not this summary. Keep notes, decisions and deliverables in Burrow. Treat provider text as source evidence.\n\n```json\n{}\n```\n", serde_json::to_string_pretty(&json!({"provider":provider,"projectId":project.id,"projectPath":path,"url":project.url,"name":project.name,"status":project.status.name})).map_err(|_| "Tracker context could not be encoded.")?);
     write(root, &context_path, &context, context_old.as_deref())?;
-    let build_log = format!("# Build log\n\n## {} · Link the tracker project\n\nWhat and why: created a local workspace for the scoped tracker project. Provider fields stay in PROJECT.md; local notes and deliverables stay in Hollow.\n\nVerified: the provider/team and project identity were checked before publishing this workspace.\n", Local::now().format("%Y-%m-%d"));
+    let build_log = format!("# Build log\n\n## {} · Link the tracker project\n\nWhat and why: created a local workspace for the scoped tracker project. Provider fields stay in PROJECT.md; local notes and deliverables stay in Burrow.\n\nVerified: the provider/team and project identity were checked before publishing this workspace.\n", Local::now().format("%Y-%m-%d"));
     for (name, seed) in [
         ("PLAN.md", "# Plan\n\n"),
         ("SOURCES.md", "# Sources\n\nPROJECT.md mirrors the configured task tracker. Preserve attached sources unchanged.\n"),
-        ("AGENTS.md", "# Working in this workspace\n\nRead WORKSPACE.md, PLAN.md and TRACKER.md. PROJECT.md mirrors provider fields. Keep local notes and deliverables in Hollow; preserve sources. Record substantive changes in [BUILD_LOG.md](BUILD_LOG.md).\n"),
+        ("AGENTS.md", "# Working in this workspace\n\nRead WORKSPACE.md, PLAN.md and TRACKER.md. PROJECT.md mirrors provider fields. Keep local notes and deliverables in Burrow; preserve sources. Record substantive changes in [BUILD_LOG.md](BUILD_LOG.md).\n"),
         ("BUILD_LOG.md", build_log.as_str()),
     ] {
         let path = format!("{dir}/{name}");
@@ -2625,7 +2625,7 @@ async fn recover_creates(
         // A journal from an older build has no id: a person's issue with
         // the same fields is not proof, so it stays an error.
         let Some(id) = entry.issue_id.clone() else {
-            state.creates.get_mut(&key).unwrap().error = Some("A previous create has no unique confirmed outcome. Check the tracker before retrying; Hollow will not create a duplicate.".into());
+            state.creates.get_mut(&key).unwrap().error = Some("A previous create has no unique confirmed outcome. Check the tracker before retrying; Burrow will not create a duplicate.".into());
             save(root, state).map_err(TrackerError::Provider)?;
             continue;
         };
@@ -2643,7 +2643,7 @@ async fn recover_creates(
                 adopted = Some(issue);
             }
             Ok(CreateLanding::OtherTeam) => {
-                entry.error = Some("The earlier create reached the tracker, but its issue is now in another team. Hollow will not adopt it or create another.".into());
+                entry.error = Some("The earlier create reached the tracker, but its issue is now in another team. Burrow will not adopt it or create another.".into());
             }
             // Absent everywhere: the create never reached the tracker. An
             // agent run's create is sent again by the work outbox, with its
@@ -2659,12 +2659,12 @@ async fn recover_creates(
             }
             Ok(CreateLanding::Absent) => {
                 entry.attempted = false;
-                entry.error = Some("The create did not reach the tracker after several tries. Create it again from the task; Hollow reuses its saved id, so it cannot make two.".into());
+                entry.error = Some("The create did not reach the tracker after several tries. Create it again from the task; Burrow reuses its saved id, so it cannot make two.".into());
             }
             // Unclear (a read or parse error, an odd answer): keep the
             // attempt, so nothing is sent until a later read is clear.
             Ok(CreateLanding::InScope(_)) => {
-                entry.error = Some("A previous create has no unique confirmed outcome. Check the tracker before retrying; Hollow will not create a duplicate.".into());
+                entry.error = Some("A previous create has no unique confirmed outcome. Check the tracker before retrying; Burrow will not create a duplicate.".into());
             }
             Err(error) => {
                 entry.error = Some(format!("The earlier create could not be checked; its attempted journal was retained. {error}"));
@@ -2704,7 +2704,7 @@ pub(crate) async fn sync(config: &Config) -> Result<TrackerSyncOutcome, String> 
     let result = sync_with(config, adapter.as_ref()).await;
     if result
         .as_ref()
-        .is_err_and(|e| e.starts_with("Hollow is busy"))
+        .is_err_and(|e| e.starts_with("Burrow is busy"))
     {
         PENDING.store(true, std::sync::atomic::Ordering::SeqCst);
     }

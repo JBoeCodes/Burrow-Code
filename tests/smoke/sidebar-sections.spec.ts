@@ -14,7 +14,7 @@ async function seed(page: Page, projects = 2) {
   await page.addInitScript((count: number) => {
     if (sessionStorage.getItem('sidebarSeeded')) return;
     sessionStorage.setItem('sidebarSeeded', '1');
-    for (const key of ['hollow.workspace', 'hollow.railCollapsed', 'hollow.railExpanded.v1', 'hollow.railSections.v1', 'hollow.railWidth', 'hollow.chatPins.v1']) localStorage.removeItem(key);
+    for (const key of ['burrow.workspace', 'burrow.railCollapsed', 'burrow.railExpanded.v1', 'burrow.railSections.v1', 'burrow.railWidth', 'burrow.chatPins.v1']) localStorage.removeItem(key);
     const now = Date.now(), DAY = 86_400_000;
     const cwd = (id: string) => `/Users/fixture/vault/workspaces/${id}`;
     const ws = (id: string, title: string, extra: Record<string, unknown> = {}) =>
@@ -36,7 +36,7 @@ async function seed(page: Page, projects = 2) {
       { id: `${s.key}-u`, role: 'user', text: `Asked about ${s.title}`, tools: [], agent: 'claude', runId: `run-${s.key}`, startedAt: s.createdAt, transcriptIncomplete: false },
       { id: `${s.key}-a`, role: 'assistant', text: `Answer for ${s.title}`, tools: [], agent: 'claude', runId: `run-${s.key}`, startedAt: s.createdAt, status: 'success', transcriptIncomplete: false },
     ] };
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(ids));
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(ids));
     localStorage.setItem('mockWorkspaces', JSON.stringify(workspaces));
     localStorage.setItem('mockWorkspaceSessions', JSON.stringify(sessions));
     localStorage.setItem('mockWorkspaceConversations', JSON.stringify(conversations));

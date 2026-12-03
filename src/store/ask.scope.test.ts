@@ -80,10 +80,10 @@ const tick = () => new Promise(r => setTimeout(r, 0));
 
 describe('Ask remembers its scope and asks the COO on its page (P1-11, run 15 P3)', () => {
   it('a quick submit is remembered, and a reload starts on it', async () => {
-    state.store.set('hollow.ask.lastScope', 'hollow');
+    state.store.set('burrow.ask.lastScope', 'burrow');
     const { rememberAskScope } = await import('./ask');
     rememberAskScope('quick');
-    expect(state.store.get('hollow.ask.lastScope')).toBe('quick');
+    expect(state.store.get('burrow.ask.lastScope')).toBe('quick');
     vi.resetModules();
     const { lastAskScope } = await import('./ask');
     const { defaultAskScope } = await import('../askScopes');
@@ -98,7 +98,7 @@ describe('Ask remembers its scope and asks the COO on its page (P1-11, run 15 P3
     // Sent as typed words (the page's own draft stays), only in the Main
     // agent conversation that opened (its folder and its key).
     expect(state.sends[0]).toMatchObject({ text: 'What is due today?', cwd: '/vault/workspaces/main', preset: true, sessionKey: 'main-key' });
-    expect(state.store.get('hollow.ask.lastScope')).toBe('main');
+    expect(state.store.get('burrow.ask.lastScope')).toBe('main');
     // The composer takes it and its send queues a turn: Ask says it went
     // (Home's field may clear).
     state.sig.setPending(null);
@@ -159,9 +159,9 @@ describe('Ask remembers its scope and asks the COO on its page (P1-11, run 15 P3
     expect(state.calls).toEqual(['open-page']);
   });
 
-  it('a saved Answer from my notes starts on a quick chat, and Plan it in Hollow on the COO (One Ask)', async () => {
-    for (const [saved, scope] of [['notes', 'quick'], ['hollow', 'main'], ['main', 'main'], ['quick', 'quick'], ['elsewhere', 'quick']] as const) {
-      state.store.set('hollow.ask.lastScope', saved);
+  it('a saved Answer from my notes starts on a quick chat, and Plan it in Burrow on the COO (One Ask)', async () => {
+    for (const [saved, scope] of [['notes', 'quick'], ['burrow', 'main'], ['main', 'main'], ['quick', 'quick'], ['elsewhere', 'quick']] as const) {
+      state.store.set('burrow.ask.lastScope', saved);
       vi.resetModules();
       const { currentAskScope } = await import('./ask');
       expect(currentAskScope(), saved).toBe(scope);
@@ -169,7 +169,7 @@ describe('Ask remembers its scope and asks the COO on its page (P1-11, run 15 P3
   });
 
   it('the command bar’s row asks where Home’s field is set to: a quick chat, or the COO', async () => {
-    state.store.set('hollow.ask.lastScope', 'quick');
+    state.store.set('burrow.ask.lastScope', 'quick');
     vi.resetModules();
     const { askHere, setHomeAskScope } = await import('./ask');
     expect(await askHere('What is due today?')).toBe(true);
@@ -182,7 +182,7 @@ describe('Ask remembers its scope and asks the COO on its page (P1-11, run 15 P3
     state.sig.setPending(null);
     state.sends[0].done?.(true);
     expect(await done).toBe(true);
-    expect(state.store.get('hollow.ask.lastScope')).toBe('main');
+    expect(state.store.get('burrow.ask.lastScope')).toBe('main');
   });
 
   it('asks nothing while a message is still being sent, and says why', async () => {
@@ -223,7 +223,7 @@ describe('Ask remembers its scope and asks the COO on its page (P1-11, run 15 P3
   });
 
   it('the palette row names where it sends, as Home shows it', async () => {
-    state.store.set('hollow.ask.lastScope', 'quick');
+    state.store.set('burrow.ask.lastScope', 'quick');
     vi.resetModules();
     const { askPlaceLabel, setHomeAskScope } = await import('./ask');
     expect(askPlaceLabel()).toBe('New chat');

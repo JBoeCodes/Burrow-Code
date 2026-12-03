@@ -8,10 +8,10 @@
  *  `:root[data-hc-scheme=dark]`); an author can override any slot. Which
  *  column applies follows the host theme: the kit reads the live
  *  `--app-surface` token (`schemeOf`) and sets `data-hc-scheme`, again on
- *  every `hollow-theme` message. Chart chrome (text, axes, grid, the surface
+ *  every `burrow-theme` message. Chart chrome (text, axes, grid, the surface
  *  gap) reads the `--app-*` tokens directly.
  *
- *  Validated with the skill's `validate_palette.js` against Hollow's own
+ *  Validated with the skill's `validate_palette.js` against Burrow's own
  *  surfaces (light `--surface-card` #ffffff, dark #232120): every hard gate
  *  passes in both modes; three light slots sit under 3:1 contrast, so every
  *  chart ships the relief channels (legend, direct labels, a table view).

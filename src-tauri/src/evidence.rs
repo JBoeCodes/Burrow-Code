@@ -29,7 +29,7 @@ use std::time::Instant;
 
 /// The receipt store at the vault root. Trusted input since Paperclip PR 9b
 /// (the quiet check reads a previous run's `confirmed` and, since
-/// 2026-11-13, `hollowWrite` writes from it), so it
+/// 2026-11-13, `burrowWrite` writes from it), so it
 /// is a watched state file (`run_guard::WATCHED_STATE_FILES`) and every write
 /// goes through `run_guard::write_host_state`.
 pub(crate) const FILE_NAME: &str = ".evidence-receipts.json";
@@ -89,15 +89,15 @@ pub struct ReceiptFile {
     /// when none, and on older receipts.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub also_changed_by: Vec<String>,
-    /// A Hollow app or task write made on the run's behalf (the task
+    /// A Burrow app or task write made on the run's behalf (the task
     /// broker) left this file as the run ended
-    /// (`HistoryChange::hollow_write`, 2026-11-13). Its `attribution` stays
+    /// (`HistoryChange::burrow_write`, 2026-11-13). Its `attribution` stays
     /// as the tool events say; the quiet check credits it as the run's own
     /// write. Read from the receipt store, which run_guard watches, so a
     /// later run can't forge it unflagged. Absent when not, and on older
     /// receipts.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub hollow_write: bool,
+    pub burrow_write: bool,
 }
 
 impl ReceiptFile {
@@ -148,14 +148,14 @@ pub struct EvidenceReceipt {
     pub checks: Vec<ReceiptCheck>,
     pub failures: Vec<ReceiptFailure>,
     pub history_run_id: String,
-    /// Hollow-owned session key (`agent_sessions`). Always present for a
+    /// Burrow-owned session key (`agent_sessions`). Always present for a
     /// chat turn recorded after this field shipped, which is what stops a
     /// receipt being orphaned: `source_id` is the HARNESS session id and is
     /// still null when a first turn dies before its stream announces one.
     #[serde(default)]
     pub session_key: Option<String>,
     /// `"verified"` | `"unconfirmed"`: whether ending the run's processes
-    /// (on stop, timeout or normal finish) left nothing Hollow could find.
+    /// (on stop, timeout or normal finish) left nothing Burrow could find.
     /// Absent when the run had no owned process group.
     #[serde(default)]
     pub process_stop: Option<String>,
@@ -188,7 +188,7 @@ pub struct EvidenceReceipt {
     /// runs the CFO doesn't decide for and on receipts written before it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cfo: Option<crate::cfo::Decision>,
-    /// Services this turn started through `hollow_services` (merged plan
+    /// Services this turn started through `burrow_services` (merged plan
     /// decision 1): the command and folder of each, and whether it ends with
     /// the chat (bounded) or only on a stop (bypass). Absent when it started
     /// none, and on receipts written before it.
@@ -216,7 +216,7 @@ pub struct EvidenceReceipt {
     /// coverage is not known, and on older receipts.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub history_recoverable: Option<bool>,
-    /// The `hollow-canvas` fences in the turn's reply (Canvas C3 wave 2
+    /// The `burrow-canvas` fences in the turn's reply (Canvas C3 wave 2
     /// C4): how many and their body bytes, so a reply's canvas cost shows
     /// on its receipt. Absent when the reply had none, on surfaces with no
     /// reply, and on receipts written before it.
@@ -259,9 +259,9 @@ pub struct EvidenceReceipt {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub api_usage: Option<crate::usage::CallStats>,
     /// What the run did beyond its files (plan completion L2,
-    /// `run_effects`): recorded outside effects (connector writes, Hollow
+    /// `run_effects`): recorded outside effects (connector writes, Burrow
     /// changes, `git push`, `gh`, sending `curl`, …) each done / failed /
-    /// uncertain, and the calls whose effects Hollow can't see. `{}` when it
+    /// uncertain, and the calls whose effects Burrow can't see. `{}` when it
     /// had neither; absent on receipts written before it (unknown, not
     /// none) and on receipts no observing run wrote.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -321,7 +321,7 @@ pub struct ReceiptCanvases {
 /// that ended `stopped` or `killed`, rather than `completed` or `failed`
 /// (it ran out): `(id, summary)`, the summary else the id. `None` for every
 /// other line. On its own it doesn't mean the task was cut off: the agent
-/// may have stopped it itself, and Hollow's own stop ends tasks too, so only
+/// may have stopped it itself, and Burrow's own stop ends tasks too, so only
 /// [`CutTasks`] decides. Overnight A3.
 pub fn stopped_background_task(line: &str) -> Option<(String, String)> {
     if !line.contains("\"task_notification\"") {
@@ -366,7 +366,7 @@ fn is_result_line(line: &str) -> bool {
 /// `claude -p` probe, 2026-10-10). So only a stopped notice AFTER the
 /// attempt's `result` counts (an agent stopping its own task does it
 /// mid-turn), and only once the attempt is known to have exited on its own
-/// ([`Self::commit`]): Hollow's own stop ends tasks too.
+/// ([`Self::commit`]): Burrow's own stop ends tasks too.
 #[derive(Debug, Default)]
 pub struct CutTasks {
     after_result: bool,
@@ -398,14 +398,14 @@ impl CutTasks {
 }
 
 /// Tools that schedule a later wakeup of the CLI's own session. None of them
-/// resumes a Hollow run, which ends when the agent's process does.
+/// resumes a Burrow run, which ends when the agent's process does.
 pub const WAKEUP_TOOLS: [&str; 2] = ["ScheduleWakeup", "CronCreate"];
 
 /// The receipt rows for a run that ended mid-work (overnight A3), as
 /// `(label, excerpt)`: `background` when the CLI reported a background task
 /// `stopped` at its exit, or (for a CLI that reports none) when it started
 /// `run_in_background` work and `leftovers` of its processes were still
-/// alive after the agent exited on its own, which Hollow then ended; and
+/// alive after the agent exited on its own, which Burrow then ended; and
 /// `wakeup` when a call to one of [`WAKEUP_TOOLS`] succeeded.
 fn ended_mid_work(
     observations: &[ToolObservation],
@@ -428,7 +428,7 @@ fn ended_mid_work(
         rows.push((
             "background",
             format!(
-                "Ended with background work still running ({}{more}); it was stopped when the run ended. Background work never outlives a Hollow run.",
+                "Ended with background work still running ({}{more}); it was stopped when the run ended. Background work never outlives a Burrow run.",
                 cap(first, 120)
             ),
         ));
@@ -441,7 +441,7 @@ fn ended_mid_work(
         rows.push((
             "background",
             format!(
-                "Ended with background work still running ({processes}); Hollow stopped it when the run ended. Background work never outlives a Hollow run."
+                "Ended with background work still running ({processes}); Burrow stopped it when the run ended. Background work never outlives a Burrow run."
             ),
         ));
     }
@@ -459,7 +459,7 @@ fn ended_mid_work(
         rows.push((
             "wakeup",
             format!(
-                "Scheduled a later wakeup ({}); it doesn't resume this Hollow run.",
+                "Scheduled a later wakeup ({}); it doesn't resume this Burrow run.",
                 wakeups.join(", ")
             ),
         ));
@@ -485,7 +485,7 @@ pub const SWITCH_RESTED: &str = "rested";
 
 /// The login override's receipt row: `connectors` (names) kept this run on
 /// Claude Code's own login while added accounts could run, and `remedy`,
-/// the Hollow connector that would avoid it (`connectors::login_remedy`).
+/// the Burrow connector that would avoid it (`connectors::login_remedy`).
 pub fn login_override(connectors: &[String], remedy: Option<&str>) -> ReceiptSwitch {
     let mut reason = format!("claude.ai connector: {}", connectors.join(", "));
     if let Some(remedy) = remedy {
@@ -693,7 +693,7 @@ pub(crate) struct FirstOutputs {
 
 impl FirstOutputs {
     /// What `kind`'s stream can tell (OB08a): Antigravity's carries no
-    /// thinking or tool calls Hollow parses, so its first model event would
+    /// thinking or tool calls Burrow parses, so its first model event would
     /// only repeat its first text and its count is unknown, never 0. Both
     /// stay absent.
     pub(crate) fn for_agent(mut self, kind: crate::agent::AgentKind) -> Self {
@@ -821,8 +821,8 @@ pub struct ObservedChange {
     pub shared: bool,
     /// `HistoryChange::also_changed_by`.
     pub also_changed_by: Vec<String>,
-    /// `HistoryChange::hollow_write`.
-    pub hollow_write: bool,
+    /// `HistoryChange::burrow_write`.
+    pub burrow_write: bool,
 }
 
 impl ObservedChange {
@@ -837,7 +837,7 @@ impl ObservedChange {
             recoverable,
             shared: change.unattributed,
             also_changed_by: change.also_changed_by,
-            hollow_write: change.hollow_write,
+            burrow_write: change.burrow_write,
         }
     }
 }
@@ -1201,7 +1201,7 @@ impl EvidenceCollector {
         });
     }
 
-    /// Stamped once, before the spawn, from the key Hollow minted. Unlike
+    /// Stamped once, before the spawn, from the key Burrow minted. Unlike
     /// `set_source_id` this never has to wait for the agent's stream.
     pub fn set_session_key(&mut self, session_key: &str) {
         self.session_key = Some(session_key.to_string());
@@ -1378,7 +1378,7 @@ impl EvidenceCollector {
                 receipt.failures.sort_by_key(|failure| failure.sequence);
             }
         }
-        // Only what Hollow checked is claimed: "verified" means no process it
+        // Only what Burrow checked is claimed: "verified" means no process it
         // could identify from the run remains, never that none can exist.
         match receipt.process_stop.as_deref() {
             Some("unconfirmed") => {
@@ -1396,19 +1396,19 @@ impl EvidenceCollector {
             }
             Some("verified") if run_status == "cancelled" => {
                 if let Some(run) = receipt.failures.iter_mut().find(|f| f.label == "run") {
-                    run.excerpt = "Run stopped by request. Stopped (verified): no process Hollow could find from this run remains.".into();
+                    run.excerpt = "Run stopped by request. Stopped (verified): no process Burrow could find from this run remains.".into();
                 }
             }
             _ => {}
         }
-        // Overnight C3: the Hollow wake-up this turn asked for; a stopped
+        // Overnight C3: the Burrow wake-up this turn asked for; a stopped
         // turn's is cancelled (nobody wants a stopped run continued later).
         if run_status == "cancelled" {
             crate::wake_me::cancel_run(vault, &receipt.run_id);
         }
         receipt.scheduled_wake = crate::wake_me::receipt_line(vault, &receipt.run_id);
         // Overnight A3: a turn that ended with its background work still
-        // running, or that scheduled a wakeup no Hollow chat answers.
+        // running, or that scheduled a wakeup no Burrow chat answers.
         for (label, excerpt) in
             ended_mid_work(&self.observations, self.leftovers, &self.stopped_background)
         {
@@ -1422,7 +1422,7 @@ impl EvidenceCollector {
         let mut timings = self.timings.clone();
         timings.evidence_ms = Some(ms_since(classify_started));
         receipt.phase_timings = (!timings.is_empty()).then_some(timings);
-        // Agent rereads (F3): the run's own `hollow_vault` reads, counted
+        // Agent rereads (F3): the run's own `burrow_vault` reads, counted
         // from its tool calls, when the server was attached or called.
         if let Some(manifest) = self.context.as_mut() {
             // The preparation timeline (F8), from the marks the run took and
@@ -1453,7 +1453,7 @@ impl EvidenceCollector {
                 .capabilities
                 .owned_servers
                 .iter()
-                .any(|server| server == "hollow_vault");
+                .any(|server| server == "burrow_vault");
             if attached || reads != crate::run_manifest::AgentReads::default() {
                 manifest.agent_reads = Some(reads);
             }
@@ -1758,7 +1758,7 @@ fn classify(
                 deletions,
                 not_recoverable,
                 also_changed_by: change.also_changed_by,
-                hollow_write: change.hollow_write,
+                burrow_write: change.burrow_write,
             });
         } else if change.shared {
             // Another run's change in the shared folder (F1): listed, never
@@ -1772,7 +1772,7 @@ fn classify(
                 deletions,
                 not_recoverable,
                 also_changed_by: change.also_changed_by,
-                hollow_write: change.hollow_write,
+                burrow_write: change.burrow_write,
             });
         } else {
             any_observed_only = true;
@@ -1786,7 +1786,7 @@ fn classify(
                 deletions,
                 not_recoverable,
                 also_changed_by: change.also_changed_by,
-                hollow_write: change.hollow_write,
+                burrow_write: change.burrow_write,
             });
         }
     }
@@ -2200,7 +2200,7 @@ fn reply_claim_kind(reply: &str) -> ReplyClaim {
 }
 
 /// A call that hands work to another agent: a Claude Code subagent (`Task`,
-/// `Agent`), a Workflow-tool run, or Hollow's consultations and child tasks.
+/// `Agent`), a Workflow-tool run, or Burrow's consultations and child tasks.
 fn is_delegation(name: &str) -> bool {
     let tool = normalize_tool(name);
     matches!(tool.as_str(), "task" | "agent" | "workflow")
@@ -2241,7 +2241,7 @@ fn runs_in_background(o: &ToolObservation) -> bool {
 /// thread's: a foreground subagent's land before its delegation call's
 /// result, a background one's (`run_in_background`) after it, interleaved
 /// with the main thread's or past the turn's end. Other delegations (a
-/// Workflow run, Hollow's consultations and child tasks) report nothing
+/// Workflow run, Burrow's consultations and child tasks) report nothing
 /// here. So a delegation that ended after the last write clears
 /// `claimWithoutCheck`, one that ended after the last recognised check
 /// clears `claimAfterFail`, and one that never ends here (no result, or
@@ -2675,7 +2675,7 @@ struct OwnWrite {
 /// vault-relative path (chat concurrency F1, 2026-10-20). A relative path is
 /// read from the run's folder `cwd` (the vault without one). The path is
 /// resolved by the filesystem before anything is compared ([`real_path`]):
-/// a symlink to the vault (`~/Hollow/Vault`) or to a folder inside it, `..`
+/// a symlink to the vault (`~/Burrow/Vault`) or to a folder inside it, `..`
 /// after a symlink, and another letter case or Unicode spelling of an
 /// existing file all land on the name History records. A path outside the
 /// vault is left out.
@@ -3152,7 +3152,7 @@ fn script_kind(script: &str) -> Option<&'static str> {
         ("lint", "lint"),
         ("build", "build"),
         ("check", "check"),
-        // Hollow's own `npm run gate` (and its `gate:frontend` / `gate:rust`
+        // Burrow's own `npm run gate` (and its `gate:frontend` / `gate:rust`
         // halves): a check of its own kind, passed only by its
         // `[gate-record] Gate: … passed` line when its exit can't say.
         ("gate", "gate"),
@@ -3198,7 +3198,7 @@ enum ExitSays {
 /// Whose summary lines judge a check's output ([`ShellCheck`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Reader {
-    /// A runner invoked directly, or Hollow's gate (its
+    /// A runner invoked directly, or Burrow's gate (its
     /// `runner-summaries.json` id, [`runner_of`]): only that runner's pass
     /// lines pass it (`cargo`'s `Finished` never passes a `tauri build`),
     /// and, but for the gate, which runs them all, only its failure lines
@@ -3822,7 +3822,7 @@ static RUNNERS: Lazy<Vec<Runner>> =
     Lazy::new(|| parse_runners(RUNNER_SUMMARIES).unwrap_or_default());
 
 /// What cut or timed-out output holds (`truncated`: Claude Code's `Command
-/// timed out` and `[N lines truncated]`, Hollow's own `… (truncated)`).
+/// timed out` and `[N lines truncated]`, Burrow's own `… (truncated)`).
 /// Unlike [`RUNNERS`], a file that doesn't parse leaves one pattern that
 /// matches everything, so no text passes rather than every text.
 static TRUNCATED: Lazy<Vec<regex::Regex>> = Lazy::new(|| {
@@ -4163,7 +4163,8 @@ fn read_store(vault: &Path) -> Result<ReceiptFileStore, String> {
     }
     let raw = fs::read(&path).map_err(|e| format!("read evidence receipts: {e}"))?;
     let store: ReceiptFileStore =
-        serde_json::from_slice(&raw).map_err(|e| format!("parse evidence receipts: {e}"))?;
+        serde_json::from_slice(&crate::legacy_names::current_key_bytes(&raw))
+            .map_err(|e| format!("parse evidence receipts: {e}"))?;
     if store.schema_version != SCHEMA_VERSION {
         return Err(format!(
             "unsupported evidence receipt schema {}",
@@ -4326,7 +4327,7 @@ mod tests {
 
     /// F1: the paths a run's own writes named, vault-relative, however the
     /// tool call spelled them: relative to the run's folder, through a
-    /// symlink to the vault (`~/Hollow/Vault`), a deleted file, apply_patch
+    /// symlink to the vault (`~/Burrow/Vault`), a deleted file, apply_patch
     /// and Codex's file_change. A failed write and one outside the vault
     /// are left out.
     #[test]
@@ -4578,7 +4579,7 @@ mod tests {
         let dir = tempdir().unwrap();
         let body = r#"<hc-canvas id="a" title="Café">é</hc-canvas>"#;
         let reply = format!(
-            "Done.\n```hollow-canvas\n{body}\n```\n```html\n<p>x</p>\n```\n```hollow-canvas\nxy\n```"
+            "Done.\n```burrow-canvas\n{body}\n```\n```html\n<p>x</p>\n```\n```burrow-canvas\nxy\n```"
         );
         let mut c = EvidenceCollector::new("chat", None, "run-canvases");
         c.set_reply_canvases(&reply);
@@ -4626,7 +4627,7 @@ mod tests {
             ("git diff --check", "check"),
             ("cd src-tauri && cargo test --lib", "test"),
             ("cd 'a path' && cd src-tauri && cargo check", "check"),
-            // OF16: Hollow's gate, node's test runner and Playwright.
+            // OF16: Burrow's gate, node's test runner and Playwright.
             ("npm run gate", "gate"),
             ("node --test scripts/a.test.mjs", "test"),
             ("npx playwright test --workers=2", "test"),
@@ -4779,7 +4780,7 @@ mod tests {
         let recorded = "[gate-record] Gate: `npm run gate` passed on clean `0123abcd`.";
         let red = "test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured";
         let green = "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured";
-        let broken = "error: could not compile `hollow` (lib test)";
+        let broken = "error: could not compile `burrow` (lib test)";
         // The summary is read from the whole output, not the stored excerpt.
         let long = format!("{}{red}", "running 1 test\n".repeat(80));
         assert!(long.chars().count() > EXCERPT_CHARS);
@@ -4917,8 +4918,8 @@ mod tests {
         let tee = "cargo test 2>&1 | tee /tmp/t.log";
         let lib_ok = "test result: ok. 1890 passed; 0 failed; 0 ignored";
         let next_binary = format!("{lib_ok}\n\n     Running tests/smoke.rs\n\nrunning 12 tests");
-        let doc_tests = format!("{lib_ok}\n\n   Doc-tests hollow\n\nrunning 4 tests");
-        let whole = format!("{lib_ok}\n\n   Doc-tests hollow\n\nrunning 0 tests\n\n{green}");
+        let doc_tests = format!("{lib_ok}\n\n   Doc-tests burrow\n\nrunning 4 tests");
+        let whole = format!("{lib_ok}\n\n   Doc-tests burrow\n\nrunning 0 tests\n\n{green}");
         let timed_out = format!("{green}\nCommand timed out after 2m 0.0s");
         let cut = format!("running 3 tests\n... [1200 lines truncated] ...\n{green}");
         let doctest_failed = format!("{green}\nerror: doctest failed, to rerun pass `--doc`");
@@ -5629,11 +5630,11 @@ mod tests {
     fn a_merge_without_repo_in_a_later_turn_is_linked_from_its_checkout() {
         let dir = tempdir().unwrap();
         // A main checkout and a linked worktree of it (the build workspace).
-        let main = dir.path().join("Hollow");
+        let main = dir.path().join("Burrow");
         std::fs::create_dir_all(main.join(".git/worktrees/lane")).unwrap();
         std::fs::write(
             main.join(".git/config"),
-            "[core]\n\tbare = false\n[remote \"origin\"]\n\turl = git@github.com:example-org/hollow-code.git\n",
+            "[core]\n\tbare = false\n[remote \"origin\"]\n\turl = git@github.com:example-org/burrow-code.git\n",
         )
         .unwrap();
         std::fs::write(main.join(".git/worktrees/lane/commondir"), "../..\n").unwrap();
@@ -5683,8 +5684,8 @@ mod tests {
             [
                 (
                     489,
-                    Some("example-org/hollow-code"),
-                    Some("https://github.com/example-org/hollow-code/pull/489")
+                    Some("example-org/burrow-code"),
+                    Some("https://github.com/example-org/burrow-code/pull/489")
                 ),
                 (490, None, None),
                 (7, Some("ghe.corp/o/r"), None),
@@ -5699,7 +5700,7 @@ mod tests {
         let r = c.finish(dir.path(), "success", vec![]).unwrap();
         assert_eq!(
             r.pull_requests[0].repo.as_deref(),
-            Some("example-org/hollow-code")
+            Some("example-org/burrow-code")
         );
         let mut c = EvidenceCollector::new("chat", None, "run-roots");
         c.repo_roots = vec![lane.clone(), main.clone()];
@@ -5788,7 +5789,7 @@ mod tests {
         );
         c.record_tool_result(
             "t1",
-            "https://github.com/example-org/hollow-code/pull/453\n",
+            "https://github.com/example-org/burrow-code/pull/453\n",
             false,
         );
         c.record_tool_use(
@@ -5832,7 +5833,7 @@ mod tests {
                 (
                     453,
                     "merged",
-                    Some("https://github.com/example-org/hollow-code/pull/453")
+                    Some("https://github.com/example-org/burrow-code/pull/453")
                 ),
                 (12, "opened", Some("https://github.com/o/r/pull/12")),
                 (14, "opened", Some("https://github.com/o/r/pull/14")),
@@ -5897,7 +5898,7 @@ mod tests {
             None
         );
         // Only after the attempt's result, and only once it exited on its
-        // own: a task the agent stopped mid-turn, or Hollow's own stop, is
+        // own: a task the agent stopped mid-turn, or Burrow's own stop, is
         // not a cut-off.
         let result = r#"{"type":"result","subtype":"success","result":"started"}"#;
         let cut = |lines: &[&str], exited: bool| {
@@ -5932,7 +5933,7 @@ mod tests {
         );
         assert!(
             cut(&[result, line], false).failures.is_empty(),
-            "Hollow's own stop"
+            "Burrow's own stop"
         );
 
         let mut plain = EvidenceCollector::new("chat", None, "run-plain");
@@ -6715,7 +6716,7 @@ mod tests {
 
     /// S2 follow-up (red first): F3's "agent rereads are measured". The
     /// manifest counts the run's on-demand reader and vault search calls
-    /// (`hollow_vault`'s `read_source` and `search_vault`, as Claude names
+    /// (`burrow_vault`'s `read_source` and `search_vault`, as Claude names
     /// them and as Codex's are normalised), zero included when the run had
     /// the server; a run without it and without calls records nothing.
     #[test]
@@ -6723,15 +6724,15 @@ mod tests {
         let dir = tempdir().unwrap();
         let v = dir.path();
         let mut c = EvidenceCollector::new("chat", None, "run-reads");
-        c.context_mut().capabilities.owned_servers = vec!["hollow_vault".into()];
-        let read = "mcp__hollow_vault__read_source";
+        c.context_mut().capabilities.owned_servers = vec!["burrow_vault".into()];
+        let read = "mcp__burrow_vault__read_source";
         c.record_tool_use("t1", read, &json!({ "path": "sources/a.md" }));
         c.record_tool_result("t1", "a.md · lines 1–40 of 400", false);
         c.record_tool_use("t2", read, &json!({ "path": "me/Identity.md" }));
         c.record_tool_result("t2", "Refused: …", true);
         c.record_tool_use(
             "t3",
-            "mcp__hollow_vault__search_vault",
+            "mcp__burrow_vault__search_vault",
             &json!({ "query": "x" }),
         );
         c.record_tool_use("t4", "Read", &json!({ "file_path": "/x" }));
@@ -6740,7 +6741,7 @@ mod tests {
         c.record_tool_use(
             "t5",
             read,
-            &json!({ "path": "/private/tmp/hollow-run/a/t.log", "query": "E0308" }),
+            &json!({ "path": "/private/tmp/burrow-run/a/t.log", "query": "E0308" }),
         );
         c.record_tool_result("t5", "t.log · 900 lines · best matches", false);
         c.record_tool_use("t6", read, &json!({ "path": "sources/a.md", "query": " " }));
@@ -6757,7 +6758,7 @@ mod tests {
         );
         // The server attached and never called: measured as zero.
         let mut quiet = EvidenceCollector::new("chat", None, "run-quiet");
-        quiet.context_mut().capabilities.owned_servers = vec!["hollow_vault".into()];
+        quiet.context_mut().capabilities.owned_servers = vec!["burrow_vault".into()];
         quiet.finish(v, "success", vec![]).unwrap();
         let view = context_manifest(v, Some("run-quiet"), None)
             .unwrap()
@@ -7251,7 +7252,7 @@ mod tests {
         let mut a = EvidenceCollector::new("chat", None, "run-a");
         a.set_session_key("s-a");
         a.context_mut().layer("request", "alpha words");
-        a.context_mut().capabilities.owned_servers = vec!["hollow_vault".into()];
+        a.context_mut().capabilities.owned_servers = vec!["burrow_vault".into()];
         let ra = a.finish(v, "success", vec![]).unwrap();
         let reference = ra.context_manifest.clone().expect("a reference");
         assert_eq!(
@@ -7277,7 +7278,7 @@ mod tests {
         assert_eq!(by_run.run_id, "run-a");
         assert_eq!(by_run.session_key.as_deref(), Some("s-a"));
         assert_eq!(by_run.manifest.run_id, "run-a");
-        assert_eq!(by_run.manifest.capabilities.owned_servers, ["hollow_vault"]);
+        assert_eq!(by_run.manifest.capabilities.owned_servers, ["burrow_vault"]);
         let by_session = context_manifest(v, None, Some("s-a")).unwrap().unwrap();
         assert_eq!(by_session.run_id, "run-a");
         let newest = context_manifest(v, None, None).unwrap().unwrap();
@@ -7293,7 +7294,7 @@ mod tests {
         let side = v.join(crate::run_manifest::DIR_NAME).join("run-a.json");
         let text = fs::read_to_string(&side)
             .unwrap()
-            .replace("hollow_vault", "hollow_vaulx");
+            .replace("burrow_vault", "burrow_vaulx");
         fs::write(&side, text).unwrap();
         let err = context_manifest(v, Some("run-a"), None).unwrap_err();
         assert!(err.contains("does not match"), "{err}");

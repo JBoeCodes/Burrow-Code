@@ -98,7 +98,7 @@ fn lifecycle(id: &str, state: &str) -> String {
 }
 
 #[test]
-fn claude_and_codex_have_a_true_steer_on_hollows_transport() {
+fn claude_and_codex_have_a_true_steer_on_burrows_transport() {
     // Steering PR 3: Codex chat turns run `codex app-server` (`turn/steer`).
     for agent in [AgentKind::Claude, AgentKind::Codex] {
         assert_eq!(
@@ -549,7 +549,7 @@ fn a_taken_held_send_survives_a_quit_before_it_is_queued() {
     let before = saved_ids(key);
     let taken = take_held(key).unwrap();
     assert_eq!(taken.id, "c-1");
-    // Hollow quits here: what it would load is what it had.
+    // Burrow quits here: what it would load is what it had.
     assert_eq!(saved_ids(key), before);
     assert_eq!(before, vec!["c-1", "c-2"]);
     // A later save (another hold) writes it too, still first.

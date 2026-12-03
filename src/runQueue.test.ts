@@ -101,7 +101,7 @@ describe('run queue helpers', () => {
   it('adds the restart hint only behind a stale lease', () => {
     const stale = waitingText(row({ waitingHolder: STALE_HOLDER }));
     expect(stale).toContain(STALE_HOLDER);
-    expect(stale).toContain('restart Hollow');
+    expect(stale).toContain('restart Burrow');
     expect(waitingText(row({ waitingHolder: 'Notion sync' }))).not.toContain('restart');
   });
 

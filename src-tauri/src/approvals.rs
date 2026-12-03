@@ -1,5 +1,5 @@
 //! Inline chat approvals — the bridge that lets the MCP subprocesses
-//! (`hollow m365-mcp`, `hollow computer-mcp`) ask the user for permission
+//! (`burrow m365-mcp`, `burrow computer-mcp`) ask the user for permission
 //! **inside the chat transcript** instead of popping a native osascript
 //! dialog (Claude-desktop style).
 //!
@@ -15,7 +15,7 @@
 //!
 //! - **Client (MCP subprocess).** [`confirm_tool`] is the gate the MCP tools
 //!   call before an irreversible action. It connects to the broker socket
-//!   named by the `HOLLOW_APPROVAL_SOCK` env (which the `server_entry`
+//!   named by the `BURROW_APPROVAL_SOCK` env (which the `server_entry`
 //!   builders inject into the spawn), sends the request, and blocks until the
 //!   user answers or the timeout lapses. When the app channel is unavailable —
 //!   env unset, socket gone, non-unix — it falls back to the old native
@@ -26,7 +26,7 @@
 //!
 //! **Binding a request to its tool call (Paperclip PR 21).** The MCP
 //! subprocess never sees the agent's `tool_use` id, so the broker binds each
-//! request to the in-flight `mcp__hollow_computer__<tool>` call chat.rs saw
+//! request to the in-flight `mcp__burrow_computer__<tool>` call chat.rs saw
 //! start ([`note_tool_use`], after it emitted that `toolUse` event). The
 //! client sends the tool name and its `tools/call` arguments; a request binds
 //! to the OLDEST unbound noted call with the same tool and the same arguments
@@ -51,7 +51,7 @@ use std::time::Duration;
 use crate::core_host::Core;
 
 /// Env var carrying the broker socket path into the MCP subprocesses.
-pub const ENV_SOCK: &str = "HOLLOW_APPROVAL_SOCK";
+pub const ENV_SOCK: &str = "BURROW_APPROVAL_SOCK";
 
 /// How long the client waits for the user's answer before giving up —
 /// matches the old native dialog's `giving up after 120`.
@@ -67,13 +67,13 @@ const BIND_POLL: Duration = Duration::from_millis(50);
 const TIMED_OUT_LINE: &str = "timed_out";
 
 /// Tool-name prefix of the confirm-gated computer server.
-const GATED_PREFIX: &str = "mcp__hollow_computer__";
-/// Tool-name prefix of the Hollow app server (PR A3): any of its tools can
+const GATED_PREFIX: &str = "mcp__burrow_computer__";
+/// Tool-name prefix of the Burrow app server (PR A3): any of its tools can
 /// carry a confirm action (`run_action` included), so every call is noted,
 /// tagged so its names never collide with the computer tools'.
-const APP_PREFIX: &str = "mcp__hollow_app__";
-/// The tag an app tool's name is noted under (`hollow_app:<tool>`).
-pub(crate) const APP_TOOL_TAG: &str = "hollow_app:";
+const APP_PREFIX: &str = "mcp__burrow_app__";
+/// The tag an app tool's name is noted under (`burrow_app:<tool>`).
+pub(crate) const APP_TOOL_TAG: &str = "burrow_app:";
 /// At most this many noted calls are kept; the oldest is dropped first.
 const REGISTRY_CAP: usize = 64;
 
@@ -307,7 +307,7 @@ fn mail_tool(name: &str) -> Option<&str> {
 }
 
 /// Whether the process answering on `sock` is an ancestor of this one: the
-/// Hollow app that started the run this MCP subprocess belongs to (10-11 B4).
+/// Burrow app that started the run this MCP subprocess belongs to (10-11 B4).
 /// A listener an agent started itself can't be. The mail bridge trusts the
 /// app channel only then, and otherwise asks on the native dialog.
 #[cfg(unix)]
@@ -340,13 +340,13 @@ pub fn socket_path() -> Option<PathBuf> {
     SOCKET_PATH.get().cloned()
 }
 
-/// The `env` map for a confirm-gated MCP `server_entry`: `HOLLOW_VAULT` (the
+/// The `env` map for a confirm-gated MCP `server_entry`: `BURROW_VAULT` (the
 /// audit-log root, per the computer_mcp convention) plus the approval socket
 /// when the broker is up — so the subprocess can route its Allow/Deny
 /// requests into the chat instead of a native dialog.
 pub fn mcp_env(vault: &std::path::Path) -> Value {
     let mut env = serde_json::Map::new();
-    env.insert("HOLLOW_VAULT".into(), json!(vault.to_string_lossy()));
+    env.insert("BURROW_VAULT".into(), json!(vault.to_string_lossy()));
     if let Some(sock) = socket_path() {
         env.insert(ENV_SOCK.into(), json!(sock.to_string_lossy()));
     }
@@ -604,7 +604,7 @@ impl ApprovalRegistry {
     }
 
     /// Record a started tool call. Only the confirm-gated computer tools
-    /// (`mcp__hollow_computer__` + a [`crate::computer_mcp::CONFIRM_TOOLS`]
+    /// (`mcp__burrow_computer__` + a [`crate::computer_mcp::CONFIRM_TOOLS`]
     /// name) with a non-empty id are kept.
     #[cfg(test)]
     pub(crate) fn note_tool_use(&self, session_key: &str, id: &str, name: &str, input: &Value) {
@@ -905,7 +905,7 @@ impl ApprovalSink for Core {
 
 /// Bind the approval socket and start accepting requests. Called once at
 /// core startup (`core_boot`). Non-fatal on failure: the MCP clients just
-/// fall back to the native dialog. With no window (`hollow serve`) every
+/// fall back to the native dialog. With no window (`burrow serve`) every
 /// request is refused at once ([`HEADLESS_REFUSAL`]).
 #[cfg(unix)]
 pub(crate) fn start(app: impl Into<Core>) {
@@ -915,7 +915,7 @@ pub(crate) fn start(app: impl Into<Core>) {
         eprintln!("approvals: cannot create {}: {e}", dir.display());
         return;
     }
-    // Per-pid path: two Hollow instances never fight over one socket, and a
+    // Per-pid path: two Burrow instances never fight over one socket, and a
     // stale file from a crashed run never shadows a live broker.
     let path = dir.join(format!("approvals-{}.sock", std::process::id()));
     let _ = std::fs::remove_file(&path);
@@ -963,10 +963,10 @@ pub(crate) fn start(app: impl Into<Core>) {
 #[cfg(not(unix))]
 pub(crate) fn start(_app: impl Into<Core>) {}
 
-/// What a confirm-gated tool hears from a Hollow with no window to show its
-/// card (`hollow serve`, M1 PR 2): a refusal at once, never a two-minute
+/// What a confirm-gated tool hears from a Burrow with no window to show its
+/// card (`burrow serve`, M1 PR 2): a refusal at once, never a two-minute
 /// wait. TODO(M1 PR3/M2): route the card to a paired phone or a peer Mac.
-pub(crate) const HEADLESS_REFUSAL: &str = "Hollow is running without a window (hollow serve), so nobody can see an approval card; nothing ran. Ask the person to do this in Hollow on their Mac, or put it in your reply for them.";
+pub(crate) const HEADLESS_REFUSAL: &str = "Burrow is running without a window (burrow serve), so nobody can see an approval card; nothing ran. Ask the person to do this in Burrow on their Mac, or put it in your reply for them.";
 
 /// Serve one approval request through the core host and the global
 /// registry, once the peer check admits it; refused at once with no window.
@@ -991,7 +991,7 @@ pub(crate) async fn refuse(mut stream: tokio::net::UnixStream, refused: &str) {
 
 /// Merged plan slice 6 (review A: "the approval socket has no
 /// authentication"): a card is only ever posted for a process inside a run
-/// Hollow started and registered (`run_auth::check_peer`). Anything else,
+/// Burrow started and registered (`run_auth::check_peer`). Anything else,
 /// another app running as this user included, gets a refusal line and no
 /// card.
 #[cfg(unix)]
@@ -1220,10 +1220,10 @@ impl Verdict {
     }
 }
 
-/// The GUI process's own gate (the Hollow app broker, PR A3): the same card
+/// The GUI process's own gate (the Burrow app broker, PR A3): the same card
 /// a socket request gets, asked from inside this process so the agent's
 /// server never holds the verdict. Bound to the agent's tool call exactly
-/// like a socket request (`tool` is the noted name, `hollow_app:<tool>`,
+/// like a socket request (`tool` is the noted name, `burrow_app:<tool>`,
 /// with its `tools/call` arguments). Blocks this thread, which must not be
 /// a runtime worker, until the user answers, `timeout` lapses, or `gone()`
 /// says the asking call is over (its connection closed, its run ended).
@@ -1384,7 +1384,7 @@ pub(crate) struct InProcessCard<'a> {
     pub action: &'a str,
     /// `app` (a change) or `app-external` (it leaves this Mac).
     pub kind: &'a str,
-    /// The noted tool name (`hollow_app:<tool>`), when the call came from a
+    /// The noted tool name (`burrow_app:<tool>`), when the call came from a
     /// chat's tool.
     pub tool: Option<&'a str>,
     pub args: &'a Value,
@@ -1502,7 +1502,7 @@ pub async fn confirm_tool(
     if let Some(res) = request_via_app(title, action, kind, tool, args).await {
         return res;
     }
-    crate::computer_mcp::native_confirm(&format!("Hollow — {title}"), action).await
+    crate::computer_mcp::native_confirm(&format!("Burrow — {title}"), action).await
 }
 
 /// Ask the GUI process for approval over the broker socket. `None` = channel
@@ -1633,7 +1633,7 @@ mod tests {
     fn shared_binding_matches_conversation_and_attempt() {
         let registry = ApprovalRegistry::new();
         let args = json!({"name":"Notes"});
-        let tool = "mcp__hollow_computer__quit_app";
+        let tool = "mcp__burrow_computer__quit_app";
         registry.note_tool_use_at("a", Some("old"), "old-call", tool, &args);
         registry.note_tool_use_at("b", Some("other"), "other-call", tool, &args);
         registry.note_tool_use_at("a", Some("new"), "new-call", tool, &args);
@@ -1763,10 +1763,10 @@ mod tests {
         let sink = std::sync::Arc::new(Recorded::default());
         let args = json!({ "id": "x.send", "args": { "to": "a@x.com", "n": 1 } });
         let card = InProcessCard {
-            title: "Hollow",
+            title: "Burrow",
             action: "Send to a@x.com",
             kind: "app-external",
-            tool: Some("hollow_app:run_action"),
+            tool: Some("burrow_app:run_action"),
             args: &args,
         };
         let answer = |nth: usize, approved: bool| {
@@ -1798,13 +1798,13 @@ mod tests {
         t.join().unwrap();
         let grant = take_grant().expect("an Allow is a grant");
         assert!(take_grant().is_none(), "spent by taking it");
-        assert!(verify(&grant, "hollow_app:run_action", &args).is_ok());
+        assert!(verify(&grant, "burrow_app:run_action", &args).is_ok());
         let changed = json!({ "id": "x.send", "args": { "to": "b@x.com", "n": 1 } });
-        assert!(verify(&grant, "hollow_app:run_action", &changed).is_err());
+        assert!(verify(&grant, "burrow_app:run_action", &changed).is_err());
         let request = sink.requests.lock().unwrap()[0].clone();
         assert_eq!(
             request["argsHash"],
-            json!(fingerprint("hollow_app:run_action", &args))
+            json!(fingerprint("burrow_app:run_action", &args))
         );
         let lines = request["notCovered"].as_array().unwrap();
         assert_eq!(
@@ -1838,7 +1838,7 @@ mod tests {
         assert!(take_grant().is_none());
     }
 
-    /// PR A3: the broker's own card is bound to the Hollow app tool call, and
+    /// PR A3: the broker's own card is bound to the Burrow app tool call, and
     /// only the user's Allow allows it; a Deny, a timeout and a gone call
     /// never do, and each resolves the card.
     #[cfg(unix)]
@@ -1846,24 +1846,24 @@ mod tests {
     fn an_in_process_ask_binds_the_app_call_and_only_allow_allows() {
         let registry = ApprovalRegistry::new();
         let args = json!({ "id": "goals.trash_goal", "args": { "url": "vault:goals/a.md" } });
-        registry.note_tool_use("s-1", "tu-app-1", "mcp__hollow_app__run_action", &args);
+        registry.note_tool_use("s-1", "tu-app-1", "mcp__burrow_app__run_action", &args);
         registry.note_tool_use(
             "s-1",
             "tu-read",
-            "mcp__hollow_tasks__list_tasks",
+            "mcp__burrow_tasks__list_tasks",
             &json!({}),
         );
         assert_eq!(
             registry.len(),
             1,
-            "only Hollow app calls and confirm-gated computer calls are noted"
+            "only Burrow app calls and confirm-gated computer calls are noted"
         );
         let sink = std::sync::Arc::new(Recorded::default());
         let card = InProcessCard {
-            title: "Hollow",
+            title: "Burrow",
             action: "Trash goal a",
             kind: "app",
-            tool: Some("hollow_app:run_action"),
+            tool: Some("burrow_app:run_action"),
             args: &args,
         };
 
@@ -1966,7 +1966,7 @@ mod tests {
         let sink = std::sync::Arc::new(Recorded::default());
         let args = json!({});
         let card = InProcessCard {
-            title: "Hollow",
+            title: "Burrow",
             action: "Listed card for the needs-you query",
             kind: "app",
             tool: None,
@@ -2020,7 +2020,7 @@ mod tests {
         let sink = Recorded::default();
         let args = json!({});
         let card = InProcessCard {
-            title: "Hollow",
+            title: "Burrow",
             action: "Card whose wait panics",
             kind: "app",
             tool: None,
@@ -2077,7 +2077,7 @@ mod tests {
         assert!(respond("apr-test-1", false).is_err());
     }
 
-    /// One test for everything touching the `HOLLOW_APPROVAL_SOCK` env —
+    /// One test for everything touching the `BURROW_APPROVAL_SOCK` env —
     /// cargo runs tests in parallel threads and env vars are process-global,
     /// so splitting these would race.
     #[cfg(unix)]
@@ -2099,7 +2099,7 @@ mod tests {
             // Wire protocol end to end without an AppHandle: a tiny in-test
             // broker that approves anything named "yes" and denies the rest.
             let dir = std::env::temp_dir();
-            let path = dir.join(format!("hollow-apr-test-{}.sock", std::process::id()));
+            let path = dir.join(format!("burrow-apr-test-{}.sock", std::process::id()));
             let _ = std::fs::remove_file(&path);
             let listener = tokio::net::UnixListener::bind(&path).unwrap();
             let server = tokio::spawn(async move {
@@ -2136,20 +2136,20 @@ mod tests {
     #[test]
     fn binding_matches_tool_and_arguments_and_never_guesses() {
         let reg = ApprovalRegistry::new();
-        let quit = "mcp__hollow_computer__quit_app";
+        let quit = "mcp__burrow_computer__quit_app";
         reg.note_tool_use("s-1", "toolu_a", quit, &json!({ "name": "Safari" }));
         reg.note_tool_use("s-1", "toolu_b", quit, &json!({ "name": "Notes" }));
         // Tier 1 never asks, so it is never kept; nor is another server.
         reg.note_tool_use(
             "s-1",
             "toolu_c",
-            "mcp__hollow_computer__open_url",
+            "mcp__burrow_computer__open_url",
             &json!({ "url": "https://x.test" }),
         );
         reg.note_tool_use(
             "s-1",
             "toolu_d",
-            "mcp__hollow_vault__search_vault",
+            "mcp__burrow_vault__search_vault",
             &json!({ "query": "quit_app" }),
         );
         // An id-less call can never be badged.
@@ -2203,7 +2203,7 @@ mod tests {
         reg.note_tool_use(
             "s-2",
             "toolu_g",
-            "mcp__hollow_computer__browser_current_tab",
+            "mcp__burrow_computer__browser_current_tab",
             &json!({}),
         );
         assert_eq!(
@@ -2299,7 +2299,7 @@ mod tests {
         tokio::task::JoinHandle<()>,
     ) {
         let path =
-            std::env::temp_dir().join(format!("hollow-apr-{tag}-{}.sock", std::process::id()));
+            std::env::temp_dir().join(format!("burrow-apr-{tag}-{}.sock", std::process::id()));
         let _ = std::fs::remove_file(&path);
         let listener = tokio::net::UnixListener::bind(&path).unwrap();
         let recorder = std::sync::Arc::new(Recorder::default());
@@ -2330,7 +2330,7 @@ mod tests {
     }
 
     /// Merged plan slice 6 (review A: "the approval socket has no
-    /// authentication"): a process outside every run Hollow started gets a
+    /// authentication"): a process outside every run Burrow started gets a
     /// refusal and no card; the same request from inside a registered run
     /// (here this process leads it) gets its card and the user's verdict.
     #[cfg(unix)]
@@ -2364,7 +2364,7 @@ mod tests {
             let answer: Value = serde_json::from_str(&answer).unwrap();
             assert_eq!(answer["approved"], json!(false));
             let refused = answer["refused"].as_str().unwrap();
-            assert!(refused.contains("Hollow refused"), "{refused}");
+            assert!(refused.contains("Burrow refused"), "{refused}");
             assert!(rec.nth("request", 0).is_none(), "no card for an outsider");
 
             let inside = crate::run_auth::Peers::leaked();
@@ -2525,7 +2525,7 @@ mod tests {
             reg.note_tool_use(
                 "s-1",
                 "toolu_1",
-                "mcp__hollow_computer__quit_app",
+                "mcp__burrow_computer__quit_app",
                 &json!({ "name": "X" }),
             );
             let (sock, rec, server) = test_broker("bind", 2, reg.clone());
@@ -2679,7 +2679,7 @@ mod tests {
         });
     }
 
-    /// SA1: the in-process gate (Hollow app cards) hands the typed reason to
+    /// SA1: the in-process gate (Burrow app cards) hands the typed reason to
     /// its caller after a Deny, and a later plain Deny carries none.
     #[cfg(unix)]
     #[test]
@@ -2688,7 +2688,7 @@ mod tests {
         let sink = std::sync::Arc::new(Recorded::default());
         let args = json!({});
         let card = InProcessCard {
-            title: "Hollow",
+            title: "Burrow",
             action: "Trash goal a",
             kind: "app",
             tool: None,
@@ -2780,7 +2780,7 @@ mod tests {
         let registry = ApprovalRegistry::new();
         let args = json!({});
         let card = InProcessCard {
-            title: "Hollow",
+            title: "Burrow",
             action: "Trash goal a",
             kind: "app",
             tool: None,
@@ -2833,7 +2833,7 @@ mod tests {
         };
         let (coo, lead, sub, grandsub) = (
             "s-20261120-c0000001",
-            "s-project-hollow",
+            "s-project-burrow",
             "s-20261120-c0000002",
             "s-20261120-c0000003",
         );
@@ -2885,7 +2885,7 @@ mod tests {
         let registry = ApprovalRegistry::new();
         let args = json!({});
         let card = InProcessCard {
-            title: "Hollow",
+            title: "Burrow",
             action: "Start a session",
             kind: "app",
             tool: None,
@@ -3102,7 +3102,7 @@ mod tests {
     async fn scripted_broker(tag: &str, lines: Vec<(Duration, Value)>) -> String {
         use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
         let path =
-            std::env::temp_dir().join(format!("hollow-apr-{tag}-{}.sock", std::process::id()));
+            std::env::temp_dir().join(format!("burrow-apr-{tag}-{}.sock", std::process::id()));
         let _ = std::fs::remove_file(&path);
         let listener = tokio::net::UnixListener::bind(&path).unwrap();
         tokio::spawn(async move {

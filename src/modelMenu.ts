@@ -13,7 +13,7 @@ export interface MenuModel {
 
 /** The catalog row a saved model id means: itself, else (Antigravity) the
  *  base model a saved level variant (`gemini-4-neon-high`) belongs to, since
- *  the picker lists bases and Hollow's one Effort control sets the level. */
+ *  the picker lists bases and Burrow's one Effort control sets the level. */
 export function catalogModel(models: readonly MenuModel[] | undefined, id: string): MenuModel | undefined {
   if (!id) return undefined;
   const exact = models?.find(m => m.id === id);
@@ -115,7 +115,7 @@ function retryFamily(id: string, newest: Record<string, string>): string {
  *  first in catalog order, then self-hosted models, then the rest (a mixed
  *  mode such as Opus plans, an older pinned model), so the four rows are the
  *  four families. The agent's default (an empty model) excludes nothing:
- *  Hollow doesn't know which model the CLI's own default is. */
+ *  Burrow doesn't know which model the CLI's own default is. */
 export function retryModelChoices(models: readonly MenuModel[] | undefined, current: string, options: { limit?: number; newestByFamily?: Record<string, string> } = {}): MenuModel[] {
   const newest = options.newestByFamily ?? {};
   const families = new Set(Object.keys(newest));

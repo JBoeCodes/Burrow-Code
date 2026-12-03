@@ -4,7 +4,7 @@
 //! providers show.
 //!
 //! Per window and per account, the person's reserve comes first; unattended
-//! work (subagents, automations, night items, Hollow's own check-ins and
+//! work (subagents, automations, night items, Burrow's own check-ins and
 //! wakes) may start on an account only while it is under the pool ceiling
 //! (`100 - reserve`) in both windows, or while the person has approved extra
 //! usage. An account never measured, whose window has reset since it was
@@ -19,9 +19,9 @@
 //! crossing is on, only while failover is on). An account in another
 //! organisation with room never lifts a hold it couldn't take.
 //!
-//! Readings are the in-memory ones Hollow already keeps (Claude accounts'
+//! Readings are the in-memory ones Burrow already keeps (Claude accounts'
 //! stream and refresh readings, Codex's passive rate-limit events); nothing
-//! here makes a provider request. Any agent whose readings Hollow keeps is
+//! here makes a provider request. Any agent whose readings Burrow keeps is
 //! counted the same way.
 
 use super::settings::CfoSettings;
@@ -82,7 +82,7 @@ fn parse(t: &str) -> Option<DateTime<Utc>> {
         .map(|t| t.with_timezone(&Utc))
 }
 
-/// The live readings Hollow holds now (no request is made): enabled Claude
+/// The live readings Burrow holds now (no request is made): enabled Claude
 /// accounts only, and Claude Code's login when no added account is enabled
 /// (the router then runs there); Codex's login.
 pub(crate) fn readings() -> Vec<Reading> {

@@ -403,7 +403,7 @@ pub(crate) fn resolve_roots(
                 .unwrap_or(false);
             if real.starts_with(&vault_real) || vault_real.starts_with(&real) {
                 return Err(
-                    "The vault is Hollow's own folder; scan folders that don't contain it and aren't inside it."
+                    "The vault is Burrow's own folder; scan folders that don't contain it and aren't inside it."
                         .into(),
                 );
             }

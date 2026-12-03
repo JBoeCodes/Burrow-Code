@@ -27,7 +27,7 @@ pub(crate) enum CheckError {
 
 /// A build the endpoint offered, not yet downloaded.
 pub(crate) trait Pending: Send {
-    /// The manifest exactly as served (for Hollow's own checks).
+    /// The manifest exactly as served (for Burrow's own checks).
     fn manifest(&self) -> &serde_json::Value;
     /// Where the download goes (the plugin's own reading of the manifest).
     fn download_url(&self) -> Url;
@@ -159,7 +159,7 @@ fn plain_download_error(error: &tauri_plugin_updater::Error) -> String {
         | E::SignatureUtf8(_)
         | E::SignedVersionMismatch { .. }
         | E::MissingSignedVersion => {
-            "The downloaded update's signature doesn't match Hollow's update key, so it was thrown away.".into()
+            "The downloaded update's signature doesn't match Burrow's update key, so it was thrown away.".into()
         }
         other => format!("The update didn't download: {other}"),
     }
@@ -178,7 +178,7 @@ impl<R: tauri::Runtime> Fetcher for PluginFetcher<R> {
             .updater_builder()
             .pubkey(self.pubkey.clone())
             .target(PLATFORM)
-            // Hollow decides what is offered (`state::decide`): the plugin
+            // Burrow decides what is offered (`state::decide`): the plugin
             // reports every published build.
             .version_comparator(|_, _| true)
             .configure_client({

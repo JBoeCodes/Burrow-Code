@@ -1,11 +1,11 @@
 // Each agent's own permission modes (per-agent permission menus, 2026-11-12).
-// Hollow keeps five canonical modes (plan, default, acceptEdits, auto,
+// Burrow keeps five canonical modes (plan, default, acceptEdits, auto,
 // bypassPermissions: `app_mcp::PERMISSION_MODES`), and the backend passes
 // each one straight to the chat's CLI (`agent.rs`: Claude and Grok
 // `--permission-mode`, Codex's sandbox and approval policy, Antigravity's
 // `--mode`/`--sandbox` or `--dangerously-skip-permissions`). This table is
 // how a chat names them: the agent's own mode names and order, a short chip
-// name, one honest line on what a Hollow run of that agent really does, and
+// name, one honest line on what a Burrow run of that agent really does, and
 // which mode skips every check (danger). Pure data and helpers, no store, so
 // vitest drives it and the shell chunk only gains this small module.
 
@@ -15,13 +15,13 @@ export type PermAgent = 'claude' | 'codex' | 'grok' | 'antigravity';
 export const PERM_AGENTS: readonly PermAgent[] = ['claude', 'codex', 'grok', 'antigravity'];
 
 export interface AgentPermMode {
-  /** The canonical mode Hollow stores and sends. */
+  /** The canonical mode Burrow stores and sends. */
   value: CanonicalMode;
   /** The agent's own name for it. */
   label: string;
   /** The composer's access chip. */
   chip: string;
-  /** One line: what a Hollow run of this agent does in this mode. */
+  /** One line: what a Burrow run of this agent does in this mode. */
   description: string;
   /** Skips every check: the pickers ask first and the chip warns. */
   danger: boolean;
@@ -30,7 +30,7 @@ export interface AgentPermMode {
 const mode = (value: CanonicalMode, label: string, description: string, chip = label, danger = false): AgentPermMode =>
   ({ value, label, chip, description, danger });
 
-/** Every agent's options in its own order. Hollow runs every agent without a
+/** Every agent's options in its own order. Burrow runs every agent without a
  *  terminal, so a mode that would stop to ask can't: each line says what
  *  happens instead (`agent.rs` `build_claude`, `codex_app_server_policy`,
  *  `grok_sandbox`, `build_antigravity`; docs/reference/agent-tools.md
@@ -38,27 +38,27 @@ const mode = (value: CanonicalMode, label: string, description: string, chip = l
 export const AGENT_PERM_MODES: Record<PermAgent, readonly AgentPermMode[]> = {
   // Claude Code's own cycle (Default, Accept edits, Plan), then Auto and Bypass.
   claude: [
-    mode('default', 'Default', 'Claude Code’s standard mode: it asks before edits and commands. Hollow runs it with no terminal to ask in, so those are declined and it reads and answers.'),
+    mode('default', 'Default', 'Claude Code’s standard mode: it asks before edits and commands. Burrow runs it with no terminal to ask in, so those are declined and it reads and answers.'),
     mode('acceptEdits', 'Accept edits', 'File edits in its folders go ahead without asking. Commands it would ask about are declined.'),
     mode('plan', 'Plan', 'Claude reads and plans, and changes nothing.'),
     mode('auto', 'Auto', 'Claude’s own classifier approves each action and blocks risky ones.'),
     mode('bypassPermissions', 'Bypass permissions', 'Every tool runs with no prompt and no check.', 'Bypass', true),
   ],
-  // Codex's approval presets, safest first. Hollow runs `codex exec` (or its
+  // Codex's approval presets, safest first. Burrow runs `codex exec` (or its
   // app server) with approvals off except in Approve for me, which also gets
   // the chat's folders and linked worktree git dirs as writable roots and the
   // network (`agent.rs` `codex_auto_writable_roots`).
   codex: [
     mode('plan', 'Read only', 'Codex reads files and answers in a read-only sandbox. It can’t edit or run anything that writes.'),
-    mode('default', 'Ask for approval', 'Codex edits and runs commands inside the working folder’s sandbox. Hollow runs it with no terminal, so it never stops to ask: anything beyond the sandbox, like other folders or the network, fails instead.'),
+    mode('default', 'Ask for approval', 'Codex edits and runs commands inside the working folder’s sandbox. Burrow runs it with no terminal, so it never stops to ask: anything beyond the sandbox, like other folders or the network, fails instead.'),
     mode('auto', 'Approve for me', 'Codex edits and runs commands in the working folder and the chat’s worktree, can commit and use the network, and its automatic reviewer decides each request beyond that.'),
     mode('bypassPermissions', 'Full access', 'No sandbox and no approvals: Codex can run anything on this Mac.', 'Full access', true),
   ],
   // Grok's `--permission-mode` names. Its headless runs act without asking
   // in every mode, so the sandbox profile (`grok_sandbox`) is the real limit.
-  // `dontAsk` exists in grok's CLI too; Hollow has no canonical mode for it.
+  // `dontAsk` exists in grok's CLI too; Burrow has no canonical mode for it.
   grok: [
-    mode('default', 'Default', 'Grok can’t ask while Hollow runs it, so it runs in the read-only sandbox: it reads and answers, and changes nothing outside its own folders.'),
+    mode('default', 'Default', 'Grok can’t ask while Burrow runs it, so it runs in the read-only sandbox: it reads and answers, and changes nothing outside its own folders.'),
     mode('acceptEdits', 'Accept edits', 'Edits and commands run in the workspace sandbox: only the working folder and temporary folders can change.'),
     mode('plan', 'Plan', 'Grok plans in the read-only sandbox and changes nothing.'),
     mode('auto', 'Auto', 'Grok approves its own actions with the sandbox off, so it can change anything on this Mac.', 'Auto', true),
@@ -94,7 +94,7 @@ const NARROWER: Record<CanonicalMode, readonly CanonicalMode[]> = {
   plan: [],
 };
 
-/** The agent's table; an unknown agent reads as Claude's (Hollow's default agent). */
+/** The agent's table; an unknown agent reads as Claude's (Burrow's default agent). */
 export function agentPermModes(agent: string | null | undefined): readonly AgentPermMode[] {
   return AGENT_PERM_MODES[(agent ?? '') as PermAgent] ?? AGENT_PERM_MODES.claude;
 }
@@ -183,15 +183,15 @@ export function agentSwitchMode(from: string, to: string, m: string, unavailable
   return { mode: next, note };
 }
 
-/** The menus' shared last line: Hollow's own cards for its actions sit on top
- *  of whatever mode the agent runs in, for the agents that take Hollow's
+/** The menus' shared last line: Burrow's own cards for its actions sit on top
+ *  of whatever mode the agent runs in, for the agents that take Burrow's
  *  tools (`app_actions::asks_in_mode`; Grok and Antigravity can't). */
-export function hollowCardsLine(agent: string | null | undefined, ownedMcp?: boolean): string {
+export function burrowCardsLine(agent: string | null | undefined, ownedMcp?: boolean): string {
   const a = agent ?? 'claude';
   const owned = ownedMcp ?? (a === 'claude' || a === 'codex');
-  if (!owned) return `Hollow’s own cards can’t reach ${agentName(a)}, so these modes are its only limit.`;
+  if (!owned) return `Burrow’s own cards can’t reach ${agentName(a)}, so these modes are its only limit.`;
   const bypass = agentPermModes(a).find(o => o.value === 'bypassPermissions')?.label ?? 'Bypass';
-  return `Hollow still asks on a card before its own deletes, sends, secrets and installs in every mode; ${bypass} skips all but the few that always ask.`;
+  return `Burrow still asks on a card before its own deletes, sends, secrets and installs in every mode; ${bypass} skips all but the few that always ask.`;
 }
 
 /** The mode a new chat with `agent` starts in when nothing was saved: Auto

@@ -32,7 +32,7 @@ pub(crate) fn hold_running_edit_lock(root: &Path, wait: Duration) -> Result<Edit
         .get(root)
         .cloned()
         .ok_or(
-            "The running task tracker configuration is unavailable. Restart Hollow before editing.",
+            "The running task tracker configuration is unavailable. Restart Burrow before editing.",
         )??;
     let guard = hold_edit_lock(root, wait)?;
     let state = cached_at(root)?;
@@ -215,8 +215,8 @@ fn edit_project(
     if record.project.is_none() || record.remote_missing || record.state != "active" {
         return Err("TASK_LINKED: Only an available tracker project can be edited.".into());
     }
-    if state.stored_in_hollow {
-        return Err(format!("TASK_LINKED: {STORED_IN_HOLLOW}"));
+    if state.stored_in_burrow {
+        return Err(format!("TASK_LINKED: {STORED_IN_BURROW}"));
     }
     let old = read_mirror(root, &state.provider, &record.id, "project", &record.path)?
         .ok_or("TASK_LINKED: Restore the tracker project before editing.")?;

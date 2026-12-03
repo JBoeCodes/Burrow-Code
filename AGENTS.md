@@ -4,7 +4,7 @@ The agent manual for this repository. `CLAUDE.md` only includes this file (`@AGE
 
 ## What this app is
 
-**Hollow Code** (Hollow) is a native desktop workspace for substantial work with agents: a Rust (Tauri 2) shell embedding a SolidJS + TypeScript WebView, macOS-first, also built for Linux. The sidebar's pages are Projects (formerly Work), Tasks, Library, and Automations, with Settings at the bottom; Needs you has no sidebar row and opens from the bell's See all or ⌘5 (`src/navigation.ts`). Each workspace owns a Markdown brief, plan, sources, outputs, and session records; local files stay canonical. Tasks and projects can sync with a configured Linear team (shared plus optional personal team); Notion is a connector or one-time importer. Agents: Claude Code, Codex, Antigravity, and Grok, through one app-wide agent/model preference. The COO (formerly Main agent) is one page and runs on any installed agent.
+**Burrow Code** (Burrow) is a native desktop workspace for substantial work with agents: a Rust (Tauri 2) shell embedding a SolidJS + TypeScript WebView, macOS-first, also built for Linux. The sidebar's pages are Projects (formerly Work), Tasks, Library, and Automations, with Settings at the bottom; Needs you has no sidebar row and opens from the bell's See all or ⌘5 (`src/navigation.ts`). Each workspace owns a Markdown brief, plan, sources, outputs, and session records; local files stay canonical. Tasks and projects can sync with a configured Linear team (shared plus optional personal team); Notion is a connector or one-time importer. Agents: Claude Code, Codex, Antigravity, and Grok, through one app-wide agent/model preference. The COO (formerly Main agent) is one page and runs on any installed agent.
 
 Current direction: outcome workspaces, a simple Library, and local plain-file context; standalone Email, Slack, Teams, and Calendar pages stay retired. The [source contract](docs/SOURCE_CONTEXT.md) and [product](docs/reference/product.md#what-this-app-is) describe the current shape.
 
@@ -12,7 +12,7 @@ Current direction: outcome workspaces, a simple Library, and local plain-file co
 
 Enforced in code. Full wording: [product](docs/reference/product.md#what-this-app-is).
 
-- **Bypass asks nothing:** no Hollow approval or confirm card appears in `bypassPermissions` (question cards and task suggestions still show). Exception: `app_actions::ALWAYS_ASK` (standing-orders edits, the gardener's tidy-up, settling a decision record, `friction.draft_fix`, `build.install_built_app`, `build.publish_main`, `settings.cfo_approve_extra_usage`, `personas.accept`) asks on a card in every mode and never runs from an automation or a COO check-in. A destructive or access-granting `tracker.graphql` mutation asks in every mode.
+- **Bypass asks nothing:** no Burrow approval or confirm card appears in `bypassPermissions` (question cards and task suggestions still show). Exception: `app_actions::ALWAYS_ASK` (standing-orders edits, the gardener's tidy-up, settling a decision record, `friction.draft_fix`, `build.install_built_app`, `build.publish_main`, `settings.cfo_approve_extra_usage`, `personas.accept`) asks on a card in every mode and never runs from an automation or a COO check-in. A destructive or access-granting `tracker.graphql` mutation asks in every mode.
 - **Configured tracker writes ask no card** (`app_actions::TRACKER_WRITES`, Write tier, automations included); teams outside the configured allowlist are refused. Keep `mode_contract`'s bypass wording and its fixture in step.
 - **Agent work tracking** (`tracker.trackAgentWork`: off, dryRun by default, on): waiting items and commitments can mirror to configured tracker issues.
 - **Auto asks only** before leaving this Mac, deleting, touching secrets or accounts, or giving agents more power.
@@ -20,7 +20,7 @@ Enforced in code. Full wording: [product](docs/reference/product.md#what-this-ap
 - **Human review:** only a person accepts a Result or resolves review items, commitment and learning proposals, and the profile builder; agents only propose or mark ready.
 - **History bounds:** History keeps at most 200 runs, 90 days, and 512 MiB and captures files up to 2 MiB; a run with an uncapturable file never claims to be fully recoverable.
 - **Quota failover:** a hard budget ceiling never stops work silently; work may continue on another account or agent with room, and the switch shows in the chat and on the receipt.
-- **Messaging:** Hollow has no built-in email, Slack, or Teams; an agent uses a messaging service only through a connector the user shared. Microsoft 365 is read-only (calendar, files) when configured via `HOLLOW_M365_CLIENT_ID` and `HOLLOW_M365_TENANT`.
+- **Messaging:** Burrow has no built-in email, Slack, or Teams; an agent uses a messaging service only through a connector the user shared. Microsoft 365 is read-only (calendar, files) when configured via `BURROW_M365_CLIENT_ID` and `BURROW_M365_TENANT`.
 
 ## Running the app
 
@@ -37,7 +37,7 @@ Rust 1.89+ (pinned to 1.96.0 in `rust-toolchain.toml`; bump it on purpose, in it
 | `npm run typecheck` / `npm test` / `npm run test:scripts` | The frontend halves one at a time |
 | `cargo fmt` / `cargo clippy --lib --tests -- -D warnings` / `cargo test --lib` | The Rust half, in `src-tauri/` |
 | `npm run test:smoke` / `npm run smoke:critical` | Playwright over `?mock=1`, only with no other dev server up |
-| `CARGO_TARGET_DIR="$HOME/Library/Caches/hollow-release-target" npm run tauri:rebuild` | Build, install, verify, and clean up the production app |
+| `CARGO_TARGET_DIR="$HOME/Library/Caches/burrow-release-target" npm run tauri:rebuild` | Build, install, verify, and clean up the production app |
 
 Every other command (agent-eval, workbook recalc, perf, kit): [running-and-ci](docs/reference/running-and-ci.md).
 
@@ -56,9 +56,10 @@ Full text with code pointers: [Quirks to know about](docs/reference/quirks.md#qu
 - Never write tasks or `.review-queue.json` from an MCP subprocess; proxy writes to the GUI broker.
 - State stores fail closed: never read a damaged store as defaults or overwrite it.
 - Workflow vault writers hold `workflow_permissions::write_guard()`; seed test workflows with `vault_workflows::seed_workflow(_with)`.
-- Found context is accepted one item at a time. Never prune `refs/hollow/checkpoints/` or `refs/hollow/branches/` by hand. Hollow never writes `~/.claude`.
+- Found context is accepted one item at a time. Never prune `refs/burrow/checkpoints/` or `refs/burrow/branches/` by hand. Burrow never writes `~/.claude`.
 - Never drop inert legacy schema tables in existing databases. New readers of audit, usage, or history rows by workspace id resolve through `workspace_aliases.rs` ([data](docs/agents/vault-and-data.md)).
-- Dev runs are not sandboxed (a temp `vaultPath` does not isolate one): use the mock harness or isolated tests. Native quit checks never terminate a running Hollow instance.
+- The app was renamed Burrow on 2026-12-02 (JBOE-240); its former name is retired. Only `legacy_names.rs` and `src/legacyNames.ts` (and their tests, plus one documented line in `sandbox-doc.js`) spell the old name, to move an old install's data once: never add it elsewhere ([the move](docs/agents/vault-and-data.md#the-move-from-the-former-name-jboe-240)).
+- Dev runs are not sandboxed (a temp `vaultPath` does not isolate one): use the mock harness or isolated tests. Native quit checks never terminate a running Burrow instance.
 
 ## Code rules
 
@@ -68,7 +69,7 @@ Full text with code pointers: [Quirks to know about](docs/reference/quirks.md#qu
 - A user-facing feature gets its [What's new](docs/WHATS_NEW.md) entry and a `COVERAGE` row in `src/paletteCoverage.test.ts` in the same change.
 - A new or removed top-level `src-tauri/src` module changes the [backend module map](docs/reference/backend-module-map.md); a new top-level `src/` module changes [docs/FRONTEND_MODULES.md](docs/FRONTEND_MODULES.md) (`scripts/check-module-map.mjs`).
 - Keep every chat provider-neutral and preserve the recorded identity of existing conversations.
-- Brief-wording and visual-guide edits regenerate both prompt fixtures (`HOLLOW_REGENERATE_PROMPTS=1` with `cargo test --lib context_budget` and `cargo test --lib probe_prompts`, from `src-tauri`).
+- Brief-wording and visual-guide edits regenerate both prompt fixtures (`BURROW_REGENERATE_PROMPTS=1` with `cargo test --lib context_budget` and `cargo test --lib probe_prompts`, from `src-tauri`).
 - Rust tests use unique temp folders, hold at any hour or time zone (`test_clock::clear_of_midnight`), share no `static`, hold a `flock` as `flock::HeldLock`, use `#[ignore = "why"]`, and add no sleep, clock read, or tight wall-clock bound (`scripts/check-test-sleeps.mjs`, `scripts/check-timing-asserts.mjs`).
 
 Update `AGENTS.md`, the area's reference doc, and a newest-first [docs/BUILD_LOG.md](docs/BUILD_LOG.md) entry with each substantive change.

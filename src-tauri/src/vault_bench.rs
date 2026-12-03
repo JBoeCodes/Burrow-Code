@@ -1,6 +1,6 @@
 //! Vault-wide call benchmark (overnight A14): a synthetic vault of
-//! `HOLLOW_VAULT_BENCH_WORKSPACES` workspaces (default 500) and
-//! `HOLLOW_VAULT_BENCH_NOTES` notes (default 30,000), and how long the
+//! `BURROW_VAULT_BENCH_WORKSPACES` workspaces (default 500) and
+//! `BURROW_VAULT_BENCH_NOTES` notes (default 30,000), and how long the
 //! vault-wide list and scan calls take on it. Run on purpose:
 //!
 //! ```sh
@@ -8,7 +8,7 @@
 //! cargo test --lib vault_bench::wide_calls -- --ignored --nocapture
 //! ```
 //!
-//! It prints one line per call (median and worst of `HOLLOW_VAULT_BENCH_RUNS`,
+//! It prints one line per call (median and worst of `BURROW_VAULT_BENCH_RUNS`,
 //! default 5) and writes nothing outside its temp folder. The link-index
 //! build stands in for cold start (the launch reads every note once).
 
@@ -33,7 +33,7 @@ pub(crate) fn brief(i: usize) -> String {
         ));
     }
     format!(
-        "---\nhollow_workspace: 1\ntitle: \"Workspace {i} report\"\nstatus: active\ncreated: 2026-09-01T00:00:00Z\n---\n\n# Workspace {i}\n\n{body}"
+        "---\nburrow_workspace: 1\ntitle: \"Workspace {i} report\"\nstatus: active\ncreated: 2026-09-01T00:00:00Z\n---\n\n# Workspace {i}\n\n{body}"
     )
 }
 
@@ -94,9 +94,9 @@ pub(crate) fn time(runs: usize, mut f: impl FnMut()) -> (Duration, Duration) {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "the vault-wide benchmark: run on purpose (see the module doc)"]
 async fn wide_calls() {
-    let workspaces = env_or("HOLLOW_VAULT_BENCH_WORKSPACES", 500);
-    let notes = env_or("HOLLOW_VAULT_BENCH_NOTES", 30_000);
-    let runs = env_or("HOLLOW_VAULT_BENCH_RUNS", 5);
+    let workspaces = env_or("BURROW_VAULT_BENCH_WORKSPACES", 500);
+    let notes = env_or("BURROW_VAULT_BENCH_NOTES", 30_000);
+    let runs = env_or("BURROW_VAULT_BENCH_RUNS", 5);
     // Not `.tmp…`: the vault walk skips hidden folders, its root too.
     let dir = tempfile::Builder::new()
         .prefix("vault-bench-")
@@ -162,7 +162,7 @@ async fn wide_calls() {
 #[test]
 #[ignore = "the vault-wide benchmark: run on purpose (see the module doc)"]
 fn index_phases() {
-    let notes = env_or("HOLLOW_VAULT_BENCH_NOTES", 30_000);
+    let notes = env_or("BURROW_VAULT_BENCH_NOTES", 30_000);
     let dir = tempfile::Builder::new()
         .prefix("vault-bench-")
         .tempdir()
@@ -218,8 +218,8 @@ fn needs_you_kinds() {
     let v: PathBuf = dir.path().to_path_buf();
     synthetic_vault(
         &v,
-        env_or("HOLLOW_VAULT_BENCH_WORKSPACES", 500),
-        env_or("HOLLOW_VAULT_BENCH_NOTES", 30_000),
+        env_or("BURROW_VAULT_BENCH_WORKSPACES", 500),
+        env_or("BURROW_VAULT_BENCH_NOTES", 30_000),
     );
     for kind in [
         "approval",

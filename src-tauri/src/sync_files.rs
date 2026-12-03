@@ -17,7 +17,7 @@
 //! `learnings/`, `home/`), `tasks/`, any dot file or folder at any depth,
 //! dependency and build folders, CX1's secret key file names, symlinks.
 //!
-//! **The peer.** The runner this Mac names in `~/.config/hollow/slot-remote`
+//! **The peer.** The runner this Mac names in `~/.config/burrow/slot-remote`
 //! (`remote_session::configured_runner`), reached with its own ssh key and
 //! config: `BatchMode`, a 10 s connect timeout, no passwords, no agent or
 //! port forwarding. Its vault is `remoteVault` (home-relative or absolute;
@@ -33,13 +33,13 @@
 //! deletes); newest wins only over the version both held at the last copy;
 //! otherwise both are kept as `Name (from <machine>).ext`.
 //!
-//! **Resumable.** A transfer writes `.<name>.hollow-part` beside the target
+//! **Resumable.** A transfer writes `.<name>.burrow-part` beside the target
 //! (a dot name, so never listed or copied), checks size and SHA-256, sets the
 //! mtime and only then links it in under its name (no clobber).
 //!
 //! **State.** App data only, never the vault: `file-copy.json` (the peer's
 //! vault path; the retired switch, always saved off) and the timed copy's
-//! old record `.hollow-files.json` (read for the status, never deleted).
+//! old record `.burrow-files.json` (read for the status, never deleted).
 //! `configure_file_copy` is user-only; agents read `settings.file_copy_status`.
 
 use crate::context_roots as roots;
@@ -59,11 +59,11 @@ use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// The record of what each Mac has, in app data.
-pub(crate) const RECORD_FILE: &str = ".hollow-files.json";
+pub(crate) const RECORD_FILE: &str = ".burrow-files.json";
 /// The person's switch and the peer's vault path, in app data.
 const SETTINGS_FILE: &str = "file-copy.json";
 /// A transfer in progress: `.<name>` plus this, beside the target.
-pub(crate) const PART_SUFFIX: &str = ".hollow-part";
+pub(crate) const PART_SUFFIX: &str = ".burrow-part";
 /// Folders never walked or copied at any depth (dependencies, builds,
 /// caches, test output). The media folders of the vault manifest are copied.
 pub(crate) const NEVER_DIRS: &[&str] = &[
@@ -89,7 +89,7 @@ pub(crate) const NEVER_EXTS: &[&str] = &[
     "sqlite-shm",
     "db-wal",
     "db-shm",
-    "hollow-part",
+    "burrow-part",
     "yaml",
     "yml",
     "toml",
@@ -368,7 +368,7 @@ sub dirs { my ($r, $make) = @_; my @p = split m{/}, $r; pop @p; my $d = $root;
   for my $c (@p) { $d .= "/$c";
     if (!lstat $d) { die "missing folder\n" unless $make; mkdir $d or die "mkdir: $!\n"; lstat $d or die "lstat: $!\n"; }
     die "not a folder: $c\n" if -l _ || !-d _; } $d }
-sub part { my @p = split m{/}, shift; my $n = pop @p; join('/', $root, @p, ".$n.hollow-part") }
+sub part { my @p = split m{/}, shift; my $n = pop @p; join('/', $root, @p, ".$n.burrow-part") }
 sub sha { my $p = shift; sysopen(my $h, $p, O_RDONLY|O_NOFOLLOW) or return undef; binmode $h; Digest::SHA->new(256)->addfile($h)->hexdigest }
 my $ok = eval {
   $root = "$ENV{HOME}/$root" unless $root =~ m{^/};
@@ -1060,7 +1060,7 @@ pub(crate) fn peer_missing(
 
 // ── The record and one cycle ────────────────────────────────────────────
 
-/// `.hollow-files.json`: what each Mac has and what was last copied.
+/// `.burrow-files.json`: what each Mac has and what was last copied.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub(crate) struct Record {
@@ -1522,7 +1522,7 @@ pub(crate) fn status_from(
     let (state, text) = if runner.is_none() {
         (
             "noPeer",
-            "No other Mac: name the runner in ~/.config/hollow/slot-remote.",
+            "No other Mac: name the runner in ~/.config/burrow/slot-remote.",
         )
     } else if remote_vault.is_none() {
         ("noPeer", "No vault path for the other Mac.")
@@ -1571,7 +1571,7 @@ fn status_now(vault: &Path) -> Result<FileCopyStatus, String> {
 fn peer_now(vault: &Path) -> Result<ShellPeer, String> {
     let settings = load_json::<Settings>(&app_dir()?.join(SETTINGS_FILE));
     let host = crate::remote_session::configured_runner()
-        .ok_or("No other Mac: name the runner in ~/.config/hollow/slot-remote.")?;
+        .ok_or("No other Mac: name the runner in ~/.config/burrow/slot-remote.")?;
     let root = remote_vault_for(vault, &settings).ok_or("No vault path for the other Mac.")?;
     Ok(ShellPeer::ssh(&host, &root))
 }

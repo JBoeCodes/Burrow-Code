@@ -1,4 +1,4 @@
-//! `hollow serve`'s commands and control socket.
+//! `burrow serve`'s commands and control socket.
 
 use super::*;
 use std::sync::Mutex;
@@ -334,7 +334,7 @@ fn phone_commands_without_a_running_serve() {
         };
     let busy = phone(dir.path(), &Request::EnablePhone, false, &mut Vec::new());
     assert!(
-        matches!(busy, Err(Failure::Busy(ref m)) if m.contains("another Hollow process holds"))
+        matches!(busy, Err(Failure::Busy(ref m)) if m.contains("another Burrow process holds"))
     );
     drop(held);
 }

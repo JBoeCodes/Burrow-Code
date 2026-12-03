@@ -12,4 +12,4 @@ export function savedDiagnosticsText(saved: DiagnosticsSaved): string {
 export const DIAGNOSTICS_HINT =
   'A zip of versions, health lines, run records (status and timings only) and install-log tails, '
   + 'with secrets, email addresses and your paths masked. Debug logs are listed by name only, and note text '
-  + 'is never included. Saved on this Mac to a folder you choose; Hollow never sends it.';
+  + 'is never included. Saved on this Mac to a folder you choose; Burrow never sends it.';

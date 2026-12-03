@@ -1,18 +1,18 @@
-//! Hollow's own sign-in for remote MCP connectors (five asks B2, 2026-10-10).
+//! Burrow's own sign-in for remote MCP connectors (five asks B2, 2026-10-10).
 //!
 //! **Why.** A claude.ai connector (Zoom, Wispr Flow, …) is signed in per
 //! claude.ai account and organization, so a run that uses one is pinned to
 //! Claude Code's login and Codex never gets it (`connectors.rs`). A remote
-//! connector in Hollow's library (`Transport::Http`) with `oauth` on is signed
-//! in by Hollow instead, once, and then serves every Claude account and Codex
-//! through `hollow remote-mcp` (`remote_mcp.rs`), which bridges stdio to the
+//! connector in Burrow's library (`Transport::Http`) with `oauth` on is signed
+//! in by Burrow instead, once, and then serves every Claude account and Codex
+//! through `burrow remote-mcp` (`remote_mcp.rs`), which bridges stdio to the
 //! server and adds the token.
 //!
 //! **The flow** follows the MCP authorization spec (OAuth 2.1): the server's
 //! protected-resource metadata (RFC 9728: from its 401's `WWW-Authenticate`
 //! `resource_metadata`, else the well-known paths) names its authorization
 //! server; that server's metadata (RFC 8414, then OpenID discovery) gives the
-//! endpoints; Hollow registers itself (RFC 7591 dynamic client registration)
+//! endpoints; Burrow registers itself (RFC 7591 dynamic client registration)
 //! unless the connector names a client id; then authorization code + PKCE
 //! (S256) with a loopback redirect, and `resource` (RFC 8707) on every
 //! request so the token is only good for this server. A server with no
@@ -32,13 +32,13 @@
 //! edit that points the connector elsewhere reads as signed out instead of
 //! sending the token to another server.
 //!
-//! **Never for messaging** (guardrail: Hollow has no mail, Slack or Teams):
+//! **Never for messaging** (guardrail: Burrow has no mail, Slack or Teams):
 //! [`messaging_host`] refuses such servers, and Anthropic-hosted connector
 //! addresses ([`anthropic_hosted`]) only work through Anthropic's proxy.
 //! The one exception is a mail connector the person approved
 //! ([`approved_mail`]: Superhuman Mail's MCP server, 10-11 B4). It is a
 //! connector, not an inbox: no mail sync, no inbox UI, and every tool that
-//! sends, drafts or changes mail asks on Hollow's card (`remote_mcp`).
+//! sends, drafts or changes mail asks on Burrow's card (`remote_mcp`).
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use rand::Rng;
 use serde::{Deserialize, Serialize};
@@ -119,12 +119,12 @@ fn host_of(url: &str) -> Option<String> {
         .and_then(|u| u.host_str().map(str::to_ascii_lowercase))
 }
 
-/// Mail servers Alex approved as Hollow connectors (10-11 B4: "I want
-/// superhuman to be a hollow connector"), by exact host.
+/// Mail servers Alex approved as Burrow connectors (10-11 B4: "I want
+/// superhuman to be a burrow connector"), by exact host.
 pub const APPROVED_MAIL_HOSTS: [&str; 1] = ["mcp.mail.superhuman.com"];
 
-/// An approved mail connector: Hollow signs in to it, and its bridge asks on
-/// Hollow's card before any tool that isn't a read (`remote_mcp`).
+/// An approved mail connector: Burrow signs in to it, and its bridge asks on
+/// Burrow's card before any tool that isn't a read (`remote_mcp`).
 pub fn approved_mail(url: &str) -> bool {
     url.trim_start()
         .to_ascii_lowercase()
@@ -132,7 +132,7 @@ pub fn approved_mail(url: &str) -> bool {
         && host_of(url).is_some_and(|h| APPROVED_MAIL_HOSTS.contains(&h.as_str()))
 }
 
-/// A mail, Slack or Teams server: Hollow never signs in to one (guardrail),
+/// A mail, Slack or Teams server: Burrow never signs in to one (guardrail),
 /// except an [`approved_mail`] connector.
 pub fn messaging_host(url: &str) -> bool {
     const WORDS: [&str; 6] = ["mail", "gmail", "outlook", "slack", "teams", "superhuman"];
@@ -456,17 +456,17 @@ pub async fn access_token(
     // refreshed or sent here (review B2 #1).
     let read = || -> Result<Tokens, String> {
         let t = load(app, id).ok_or_else(|| {
-            "Not signed in: sign in once in Hollow → Settings → Connectors.".to_string()
+            "Not signed in: sign in once in Burrow → Settings → Connectors.".to_string()
         })?;
         if !same_resource(&t.resource, url) {
             return Err(
-                "This sign-in is for another address: sign in again in Hollow → Settings → Connectors."
+                "This sign-in is for another address: sign in again in Burrow → Settings → Connectors."
                     .into(),
             );
         }
         if let Some(p) = &t.problem {
             return Err(format!(
-                "The sign-in stopped working ({p}): sign in again in Hollow → Settings → Connectors."
+                "The sign-in stopped working ({p}): sign in again in Burrow → Settings → Connectors."
             ));
         }
         Ok(t)
@@ -494,7 +494,7 @@ pub async fn access_token(
                     ..t
                 },
             );
-            Err(format!("The sign-in stopped working ({why}): sign in again in Hollow → Settings → Connectors."))
+            Err(format!("The sign-in stopped working ({why}): sign in again in Burrow → Settings → Connectors."))
         }
         Err(RefreshError::Unreachable(why)) => Err(format!("Couldn't refresh the sign-in: {why}")),
     }
@@ -555,7 +555,7 @@ async fn protected_resource(http: &reqwest::Client, url: &reqwest::Url) -> Optio
         .json(
             &json!({"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {
             "protocolVersion": "2025-06-18", "capabilities": {},
-            "clientInfo": {"name": "Hollow", "version": env!("CARGO_PKG_VERSION")}}}),
+            "clientInfo": {"name": "Burrow", "version": env!("CARGO_PKG_VERSION")}}}),
         )
         .send()
         .await
@@ -636,7 +636,7 @@ async fn authorization_server(http: &reqwest::Client, issuer: &str) -> Option<Va
 pub async fn discover(http: &reqwest::Client, url: &str) -> Result<ServerAuth, String> {
     let u = reqwest::Url::parse(url).map_err(|_| "Not a URL".to_string())?;
     if !endpoint_ok(url) {
-        return Err("Hollow signs in only over https".into());
+        return Err("Burrow signs in only over https".into());
     }
     let prm = protected_resource(http, &u).await;
     // RFC 9728 §3.3: the metadata must describe this server. Its `resource`
@@ -728,7 +728,7 @@ async fn register(
     let res = http
         .post(endpoint)
         .json(&json!({
-            "client_name": "Hollow",
+            "client_name": "Burrow",
             "redirect_uris": [redirect],
             "grant_types": ["authorization_code", "refresh_token"],
             "response_types": ["code"],
@@ -736,12 +736,12 @@ async fn register(
         }))
         .send()
         .await
-        .map_err(|e| format!("couldn't register Hollow with the server: {e}"))?;
+        .map_err(|e| format!("couldn't register Burrow with the server: {e}"))?;
     let status = res.status();
     let body = res.text().await.unwrap_or_default();
     if !status.is_success() {
         return Err(format!(
-            "the server refused to register Hollow ({})",
+            "the server refused to register Burrow ({})",
             token_error(&body)
         ));
     }
@@ -750,7 +750,7 @@ async fn register(
         .get("client_id")
         .and_then(Value::as_str)
         .filter(|s| !s.is_empty())
-        .ok_or("the server registered Hollow without a client id")?
+        .ok_or("the server registered Burrow without a client id")?
         .to_string();
     let secret = v
         .get("client_secret")
@@ -850,7 +850,7 @@ async fn await_code(
             reply(&mut stream, "400 Bad Request", "No code").await;
             return Err(format!("{name} sent no sign-in code"));
         };
-        let body = format!("<!doctype html><meta charset=utf-8><title>Signed in</title><body style=\"font-family:system-ui;padding:40px\"><h1 style=\"font-weight:500\">{} is connected to Hollow</h1><p>You can close this tab.</p>", escape(name));
+        let body = format!("<!doctype html><meta charset=utf-8><title>Signed in</title><body style=\"font-family:system-ui;padding:40px\"><h1 style=\"font-weight:500\">{} is connected to Burrow</h1><p>You can close this tab.</p>", escape(name));
         reply(&mut stream, "200 OK", &body).await;
         return Ok(code);
     }
@@ -858,7 +858,7 @@ async fn await_code(
 
 /// One sign-in: which connector, its name for messages, the server URL and
 /// the client id of an app the person registered, if the server doesn't let
-/// Hollow register itself, and that app's secret when it is a confidential
+/// Burrow register itself, and that app's secret when it is a confidential
 /// client (Zoom Marketplace apps are; overnight 10-11 Y6).
 pub struct SignIn<'a> {
     pub app: &'a Path,
@@ -899,11 +899,11 @@ where
 {
     safe_id(req.id)?;
     if messaging_host(req.url) {
-        return Err("Hollow doesn't connect to mail, Slack or Teams.".into());
+        return Err("Burrow doesn't connect to mail, Slack or Teams.".into());
     }
     if anthropic_hosted(req.url) {
         return Err(
-            "This address only works through claude.ai; Hollow can't sign in to it.".into(),
+            "This address only works through claude.ai; Burrow can't sign in to it.".into(),
         );
     }
     let client_id = req.client_id.map(str::trim).filter(|s| !s.is_empty());
@@ -912,7 +912,7 @@ where
     let port = if client_id.is_some() { fixed } else { 0 };
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port))
         .await
-        .map_err(|e| format!("Port {port} is busy, so the sign-in can't return to Hollow ({e}); try again in a moment"))?;
+        .map_err(|e| format!("Port {port} is busy, so the sign-in can't return to Burrow ({e}); try again in a moment"))?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
     let redirect = format!("http://127.0.0.1:{port}/callback");
     let auth = discover(http, req.url).await?;

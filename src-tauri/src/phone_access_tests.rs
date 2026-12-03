@@ -204,7 +204,7 @@ fn health_me_pair_stop_and_accepted_bodies_match_their_fixtures() {
 }
 
 #[test]
-fn request_fixtures_parse_into_the_requests_hollow_reads() {
+fn request_fixtures_parse_into_the_requests_burrow_reads() {
     let pair: wire::PairRequest = serde_json::from_value(fixture("pair-request.json")).unwrap();
     assert_eq!(pair.code.as_deref(), Some("k7pm-4qxd"));
     assert_eq!(
@@ -301,7 +301,7 @@ fn error_bodies_match_their_fixtures() {
 
 #[test]
 fn every_error_message_is_one_line_ending_in_a_full_stop() {
-    // The causes Hollow passes on come from its own internals (a refused
+    // The causes Burrow passes on come from its own internals (a refused
     // send, an unreadable file, the agent resolver), shaped any old way.
     let causes = [
         "disk full",
@@ -330,17 +330,17 @@ fn every_error_message_is_one_line_ending_in_a_full_stop() {
     }
     assert_eq!(
         ApiError::internal("disk full").message,
-        "Hollow couldn't do that: disk full."
+        "Burrow couldn't do that: disk full."
     );
     assert_eq!(
         ApiError::internal("is the disk mounted?").message,
-        "Hollow couldn't do that: is the disk mounted."
+        "Burrow couldn't do that: is the disk mounted."
     );
-    assert_eq!(ApiError::internal("  ").message, "Hollow couldn't do that.");
+    assert_eq!(ApiError::internal("  ").message, "Burrow couldn't do that.");
     let long = ApiError::internal("x".repeat(1_000)).message;
     assert_eq!(long.chars().count(), 400);
     assert!(long.ends_with("x."));
-    // Hollow's own sentences pass through unchanged.
+    // Burrow's own sentences pass through unchanged.
     assert_eq!(
         ApiError::busy(routes::BUSY_MESSAGE).message,
         routes::BUSY_MESSAGE
@@ -348,7 +348,7 @@ fn every_error_message_is_one_line_ending_in_a_full_stop() {
 }
 
 #[test]
-fn the_sessions_and_workspaces_fixtures_are_what_hollow_serializes() {
+fn the_sessions_and_workspaces_fixtures_are_what_burrow_serializes() {
     let page = fixture("sessions.json");
     let sessions = page["sessions"]
         .as_array()
@@ -379,7 +379,7 @@ fn the_sessions_and_workspaces_fixtures_are_what_hollow_serializes() {
     assert_eq!(value(&wire::Workspaces { workspaces }), rows);
 }
 
-/// The fixture's question card as Hollow stores it.
+/// The fixture's question card as Burrow stores it.
 fn audience_card(status: &str) -> crate::types::ChatInteraction {
     crate::types::ChatInteraction {
         id: "qi-5d1f0c2a9b7e4f13".into(),
@@ -416,7 +416,7 @@ fn audience_card(status: &str) -> crate::types::ChatInteraction {
 }
 
 #[test]
-fn the_session_detail_fixture_is_what_hollow_shapes() {
+fn the_session_detail_fixture_is_what_burrow_shapes() {
     let detail = fixture("session-detail.json");
     let turns: Vec<wire::Turn> = detail["turns"]
         .as_array()
@@ -433,7 +433,7 @@ fn the_session_detail_fixture_is_what_hollow_shapes() {
             error: opt_str(&t["error"]),
             truncated: t["truncated"].as_bool().unwrap(),
             tools: tools_of(&t["tools"]),
-            // The card comes from Hollow's own record, shaped here.
+            // The card comes from Burrow's own record, shaped here.
             questions: (!t["questions"].is_null())
                 .then(|| routes::questions_of(&audience_card("superseded")).unwrap()),
             attachments: Vec::new(),
@@ -456,7 +456,7 @@ fn the_session_detail_fixture_is_what_hollow_shapes() {
         }),
     };
     assert_eq!(value(&shaped), detail);
-    // The tools' details come from their inputs, as Hollow derives them.
+    // The tools' details come from their inputs, as Burrow derives them.
     assert_eq!(
         live::tool_detail(
             &json!({"description": "List merged PRs since 5.1", "command": "gh pr list"})
@@ -474,7 +474,7 @@ fn the_session_detail_fixture_is_what_hollow_shapes() {
 }
 
 #[test]
-fn the_event_stream_fixture_is_hollows_framing() {
+fn the_event_stream_fixture_is_burrows_framing() {
     let key = "s-20261104-6e772c5f";
     let live_at = |text: &str, status: &str| wire::Live {
         key: key.into(),
@@ -565,7 +565,7 @@ fn the_event_stream_fixture_is_hollows_framing() {
 
 fn store_dir() -> tempfile::TempDir {
     tempfile::Builder::new()
-        .prefix("hollow-test-phone-store-")
+        .prefix("burrow-test-phone-store-")
         .tempdir()
         .unwrap()
 }
@@ -797,7 +797,7 @@ fn each_chats_mode_choice_is_kept_across_restarts_and_never_over_a_damaged_recor
 
 /// Second review, finding 3 (2026-11-04): a mode report built its list from
 /// a `read()` snapshot and wrote it in a separate `change()`, and the
-/// window's reports reach Hollow on threads of their own, so two in flight
+/// window's reports reach Burrow on threads of their own, so two in flight
 /// could lose one. Each is now read, built and written under the store's
 /// lock.
 #[test]
@@ -1030,7 +1030,7 @@ fn serve_status_names_every_raw_tcp_forward_to_the_phone_api() {
             "session-2": {"TCP": {"10000": {"TCPForward": "127.0.0.1:47680"}, "6000": {"TCPForward": "localhost:47680"}}}
         },
         "Services": {
-            "svc:hollow": {"TCP": {"7000": {"TCPForward": "tcp://127.0.0.1:47680"}, "7001": {"TCPForward": "127.0.0.1:5432"}}},
+            "svc:burrow": {"TCP": {"7000": {"TCPForward": "tcp://127.0.0.1:47680"}, "7001": {"TCPForward": "127.0.0.1:5432"}}},
             "svc:another": {"TCP": {"7100": {"TCPForward": "localhost:47680"}}}
         }
     });
@@ -1051,14 +1051,14 @@ fn serve_status_names_every_raw_tcp_forward_to_the_phone_api() {
                 Some("tailscale serve --service=svc:another --tcp=7100 off".to_string())
             ),
             (
-                "svc:hollow",
+                "svc:burrow",
                 7000,
-                Some("tailscale serve --service=svc:hollow --tcp=7000 off".to_string())
+                Some("tailscale serve --service=svc:burrow --tcp=7000 off".to_string())
             ),
         ]
     );
     assert!(!info.published && !info.funnel && info.other.is_none());
-    // Published as Hollow does it: no raw forward.
+    // Published as Burrow does it: no raw forward.
     let ours = json!({
         "TCP": {"8443": {"HTTPS": true}},
         "Web": {"mac.example-tailnet.ts.net:8443": {"Handlers": {"/": {"Proxy": "http://127.0.0.1:47680"}}}}
@@ -1077,7 +1077,7 @@ fn serve_status_names_every_raw_tcp_forward_to_the_phone_api() {
 /// status unquoted in it, for the person to paste into a terminal, and as
 /// plain `tailscale`, which a shell finds only when a PATH folder holds it.
 /// The command shows now only for a plain name (`svc:` and lower-case
-/// letters, digits and hyphens), and runs the CLI Hollow found otherwise.
+/// letters, digits and hyphens), and runs the CLI Burrow found otherwise.
 #[test]
 fn a_service_stop_command_shows_only_for_a_plain_name_and_a_tool_the_shell_finds() {
     let forward = |service: &str| tailscale::ServiceForward {
@@ -1085,13 +1085,13 @@ fn a_service_stop_command_shows_only_for_a_plain_name_and_a_tool_the_shell_finds
         port: 7000,
     };
     assert_eq!(
-        forward("svc:hollow-2").stop("tailscale").as_deref(),
-        Some("tailscale serve --service=svc:hollow-2 --tcp=7000 off")
+        forward("svc:burrow-2").stop("tailscale").as_deref(),
+        Some("tailscale serve --service=svc:burrow-2 --tcp=7000 off")
     );
     for name in [
         "svc:",
-        "hollow",
-        "svc:Hollow",
+        "burrow",
+        "svc:Burrow",
         "svc:hol low",
         "svc:x;open -a Calculator",
         "svc:$(id)",
@@ -1122,10 +1122,10 @@ fn a_service_stop_command_shows_only_for_a_plain_name_and_a_tool_the_shell_finds
         "/Applications/Tailscale.app/Contents/MacOS/Tailscale"
     );
     assert_eq!(
-        forward("svc:hollow")
+        forward("svc:burrow")
             .stop(&tool(Some(app), &[&without]))
             .as_deref(),
-        Some("/Applications/Tailscale.app/Contents/MacOS/Tailscale serve --service=svc:hollow --tcp=7000 off")
+        Some("/Applications/Tailscale.app/Contents/MacOS/Tailscale serve --service=svc:burrow --tcp=7000 off")
     );
     assert_eq!(tool(None, &[&without]), "tailscale");
     assert_eq!(
@@ -1148,7 +1148,7 @@ async fn stop_publishing_removes_every_saved_forward_first_and_carries_on_past_a
         tcp_forwards: vec![9000, 10000],
         foreground_forwards: vec![11000],
         service_forwards: vec![tailscale::ServiceForward {
-            service: "svc:hollow".into(),
+            service: "svc:burrow".into(),
             port: 7000,
         }],
         ..Default::default()
@@ -1235,7 +1235,7 @@ async fn stop_publishing_stops_at_a_timeout_and_carries_on_past_a_refusal() {
         error,
         "Couldn't remove the --tcp forward on tailnet port 9000 (Tailscale said: error: serve config does not exist). \
          Couldn't remove the --tcp forward on tailnet port 10000 (Tailscale didn't answer within 15 seconds). \
-         Hollow stopped there, since Tailscale isn't answering: choose Stop publishing again once it is."
+         Burrow stopped there, since Tailscale isn't answering: choose Stop publishing again once it is."
     );
     // A timeout at the last step leaves nothing untried to mention.
     let last = tailscale::ServeInfo {
@@ -1283,7 +1283,7 @@ async fn stop_publishing_stops_at_a_timeout_and_carries_on_past_a_refusal() {
 /// ran `tailscale serve --https=8443 off` whenever it found no saved
 /// forward, so a button left from an older status removed another app's
 /// 8443, and with Funnel on for that app Settings even said to click it.
-/// Now 8443 is turned off only when it serves Hollow's own address.
+/// Now 8443 is turned off only when it serves Burrow's own address.
 #[tokio::test(flavor = "current_thread")]
 async fn stop_publishing_never_turns_off_another_apps_8443() {
     let other = tailscale::parse_serve(
@@ -1306,7 +1306,7 @@ async fn stop_publishing_never_turns_off_another_apps_8443() {
         calls.into_inner().unwrap()
     };
     assert_eq!(run(other.clone()).await, Vec::<String>::new());
-    // Beside a saved forward to Hollow: the forward goes, 8443 stays.
+    // Beside a saved forward to Burrow: the forward goes, 8443 stays.
     let beside = tailscale::ServeInfo {
         tcp_forwards: vec![9000],
         ..other.clone()
@@ -1316,7 +1316,7 @@ async fn stop_publishing_never_turns_off_another_apps_8443() {
     let elsewhere = tailscale::ServeInfo {
         foreground_forwards: vec![10000],
         service_forwards: vec![tailscale::ServiceForward {
-            service: "svc:hollow".into(),
+            service: "svc:burrow".into(),
             port: 7000,
         }],
         ..Default::default()
@@ -1326,23 +1326,23 @@ async fn stop_publishing_never_turns_off_another_apps_8443() {
         run(tailscale::ServeInfo::default()).await,
         Vec::<String>::new()
     );
-    // Hollow's own 8443, Funnel or not: turned off.
+    // Burrow's own 8443, Funnel or not: turned off.
     let ours = tailscale::ServeInfo {
         published: true,
         funnel: true,
         ..Default::default()
     };
-    // Only Hollow's `/` mount: a bare `--https=8443 off` would remove every
+    // Only Burrow's `/` mount: a bare `--https=8443 off` would remove every
     // mount on the port, another app's `--set-path` ones included.
     assert_eq!(run(ours).await, ["serve --https=8443 --set-path=/ off"]);
-    // A status Hollow couldn't read says whose 8443 it is no more than an
+    // A status Burrow couldn't read says whose 8443 it is no more than an
     // older one did: nothing runs (before, `--https=8443 off` did), and
     // the error says so.
     assert_eq!(
         tailscale::unpublish(Err("Tailscale didn't answer within 15 seconds.".into()))
             .await
             .unwrap_err(),
-        "Couldn't read what Tailscale serves, so Hollow changed nothing (Tailscale didn't answer within 15 seconds)."
+        "Couldn't read what Tailscale serves, so Burrow changed nothing (Tailscale didn't answer within 15 seconds)."
     );
 }
 
@@ -2371,12 +2371,12 @@ async fn a_fifth_stream_closes_the_devices_oldest_and_revoking_closes_the_rest()
 // ── Shaping ──────────────────────────────────────────────────────────────
 
 #[test]
-fn a_preview_drops_hollows_fences_and_collapses_whitespace() {
+fn a_preview_drops_burrows_fences_and_collapses_whitespace() {
     assert_eq!(
-        routes::preview("Three things:\n\n- one\n\n```hollow-canvas\n<hc-canvas id=\"a\" title=\"b\"></hc-canvas>\n```\n\n```hollow-next\nDo it\n```"),
+        routes::preview("Three things:\n\n- one\n\n```burrow-canvas\n<hc-canvas id=\"a\" title=\"b\"></hc-canvas>\n```\n\n```burrow-next\nDo it\n```"),
         Some("Three things: - one".into())
     );
-    assert_eq!(routes::preview("```hollow-questions\n{}\n```"), None);
+    assert_eq!(routes::preview("```burrow-questions\n{}\n```"), None);
     assert_eq!(routes::preview("   "), None);
     let long = routes::preview(&"word ".repeat(100)).unwrap();
     assert_eq!(long.chars().count(), routes::PREVIEW_MAX);
@@ -2537,7 +2537,7 @@ fn every_chat_event_reaches_the_live_buffer_through_one_function() {
 
 // ── The server, end to end ───────────────────────────────────────────────
 
-/// A stand-in for the running Hollow: sends go into the temporary vault's
+/// A stand-in for the running Burrow: sends go into the temporary vault's
 /// own run queue (`chat::accept_turn`, as `send_chat` does after resolving
 /// the agent), and what each route asked is recorded.
 struct TestHost {
@@ -2547,7 +2547,7 @@ struct TestHost {
     stopped: Mutex<Vec<String>>,
     announced: Mutex<Vec<(String, Option<String>)>>,
     changed: AtomicUsize,
-    /// How often Hollow asked the window for its mode record.
+    /// How often Burrow asked the window for its mode record.
     modes_wanted: AtomicUsize,
     /// What the window does when asked (the rig's: sends its record as the
     /// store holds it).
@@ -2822,7 +2822,7 @@ async fn rig() -> Rig {
 }
 
 /// A rig whose modes are `modes`: a window that answers each ask, unless
-/// `modes` has none (`hollow serve`).
+/// `modes` has none (`burrow serve`).
 async fn rig_with(modes: Arc<WindowModes>) -> Rig {
     rig_as(modes, false).await
 }
@@ -3122,7 +3122,7 @@ impl Rig {
     }
 
     /// POST `body` to `path` and hang up once the host has taken `sends`
-    /// sends in all, while Hollow is still answering (it waits up to 400 ms
+    /// sends in all, while Burrow is still answering (it waits up to 400 ms
     /// to see the queued turn start).
     async fn hang_up_during(&self, path: &str, token: &str, body: &Value, sends: usize) {
         let host = format!("127.0.0.1:{}", self.port);
@@ -3572,7 +3572,7 @@ async fn a_task_that_panics_answers_the_generic_internal_error() {
     let generic = ApiError::internal("");
     assert_eq!(
         (generic.status, generic.code, generic.message.as_str()),
-        (500, "internal", "Hollow couldn't do that.")
+        (500, "internal", "Burrow couldn't do that.")
     );
     match routes::to_the_end(async { send_blew_up() }).await {
         Err(error) => assert_eq!(error, generic),
@@ -3583,7 +3583,7 @@ async fn a_task_that_panics_answers_the_generic_internal_error() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn the_list_and_a_chat_read_as_hollows_lists_show_them() {
+async fn the_list_and_a_chat_read_as_burrows_lists_show_them() {
     let rig = rig().await;
     let token = rig.token();
     let quick = crate::workspaces::ensure_quick_chats(&rig.vault).unwrap();
@@ -3597,7 +3597,7 @@ async fn the_list_and_a_chat_read_as_hollows_lists_show_them() {
         &[
             (
                 "What changed?",
-                "Three things changed.\n\n```hollow-next\nDraft it\n```",
+                "Three things changed.\n\n```burrow-next\nDraft it\n```",
             ),
             ("Draft them", "Done."),
         ],
@@ -3650,7 +3650,7 @@ async fn the_list_and_a_chat_read_as_hollows_lists_show_them() {
         .find(|s| s["key"] == "s-20261104-aaaaaaaa")
         .unwrap();
     assert_eq!(release["title"], "Release notes");
-    // The title Hollow's own lists show (Chats since #1172).
+    // The title Burrow's own lists show (Chats since #1172).
     assert_eq!(
         release["workspace"],
         json!({"id": "quick-chats", "title": crate::workspaces::QUICK_CHATS_TITLE, "kind": "quick"})
@@ -3702,7 +3702,7 @@ async fn the_list_and_a_chat_read_as_hollows_lists_show_them() {
         turns[1]["text"]
             .as_str()
             .unwrap()
-            .contains("```hollow-next"),
+            .contains("```burrow-next"),
         "fences stay in"
     );
     assert_eq!(
@@ -4187,7 +4187,7 @@ async fn a_send_to_a_chat_the_window_holds_a_message_for_is_busy() {
     assert_eq!(live_rows_of(&rig.vault, key).len(), 1);
 }
 
-/// Review finding 1 (2026-11-04): a phone that hangs up while Hollow is
+/// Review finding 1 (2026-11-04): a phone that hangs up while Burrow is
 /// still answering a send (here, the wait to see the queued turn start)
 /// doesn't cut the send off, so its retry with the same `clientMessageId`
 /// queues nothing and gets the first answer. The same for a new chat.
@@ -4413,7 +4413,7 @@ async fn after_a_launch_a_phone_asks_for_the_windows_record_and_never_runs_a_mod
 }
 
 /// Third review (2026-11-05): right after a launch the window can miss
-/// Hollow's first ask (its listener isn't registered yet). The send waited
+/// Burrow's first ask (its listener isn't registered yet). The send waited
 /// out the 2 seconds and ran in the choice the window had lost, and nothing
 /// asked again for 30 seconds. Now the wait asks again, so the window's
 /// answer arrives before the send relies on the record.
@@ -4473,11 +4473,11 @@ async fn a_window_that_misses_the_first_ask_is_asked_again_before_a_send_runs() 
 /// The review of the third review's fixes (2026-11-05): the one wait went
 /// to the first request after a launch, and every later request asked and
 /// went on before the window could answer, so the first request after the
-/// window started listening used the record Hollow kept, however late it
+/// window started listening used the record Burrow kept, however late it
 /// came. On a slow cold launch a phone's refetch waits out the 2 seconds
 /// with nobody listening, the window starts listening after that, and a
 /// send minutes later to a chat whose Bypass the window lost (it shows
-/// Plan) ran in Bypass. Hollow now keeps asking a silent window, so its
+/// Plan) ran in Bypass. Burrow now keeps asking a silent window, so its
 /// answer is in before that send.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_window_that_starts_listening_after_the_wait_is_heard_before_a_later_send() {
@@ -4500,7 +4500,7 @@ async fn a_window_that_starts_listening_after_the_wait_is_heard_before_a_later_s
             false,
         )
         .unwrap();
-    // The window's script hasn't loaded yet: nothing hears Hollow's asks.
+    // The window's script hasn't loaded yet: nothing hears Burrow's asks.
     *rig.host.window.lock().unwrap() = None;
     let detail = rig
         .call("GET", &format!("/v1/sessions/{key}"), Some(&token), None)
@@ -4508,7 +4508,7 @@ async fn a_window_that_starts_listening_after_the_wait_is_heard_before_a_later_s
         .json();
     assert_eq!(
         detail["permissionMode"], "bypassPermissions",
-        "the record Hollow kept, with nobody to answer"
+        "the record Burrow kept, with nobody to answer"
     );
     assert!(!rig.modes.fresh());
     // Now the window listens. Its storage was cleared, so it shows Plan,
@@ -4794,8 +4794,8 @@ fn an_unrecorded_chat_mode_without_a_window_is_never_wider_than_plan() {
     );
 }
 
-/// `hollow serve` (M1 PR 3): no window, so a phone's new chat never asks
-/// or waits for one. It starts in the record's stored default (`hollow
+/// `burrow serve` (M1 PR 3): no window, so a phone's new chat never asks
+/// or waits for one. It starts in the record's stored default (`burrow
 /// serve set-default-mode`, read at each send), else in Plan.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn without_a_window_a_new_chat_takes_the_stored_mode_at_once() {
@@ -5222,7 +5222,7 @@ fn the_pairing_link_carries_the_address_code_and_mac_name_and_draws_as_svg() {
     );
     assert_eq!(
         link,
-        "hollow-companion://pair?url=https%3A%2F%2Fmac.example-tailnet.ts.net%3A8443&code=K7PM4QXD&mac=Test%E2%80%99s%20Mac"
+        "burrow-companion://pair?url=https%3A%2F%2Fmac.example-tailnet.ts.net%3A8443&code=K7PM4QXD&mac=Test%E2%80%99s%20Mac"
     );
     let svg = super::qr_svg(&link).unwrap();
     assert!(svg.contains("<svg") && svg.contains("</svg>"));
@@ -5236,7 +5236,7 @@ fn the_pairing_link_carries_the_address_code_and_mac_name_and_draws_as_svg() {
 /// chat stay the window's alone: user-only, and no action names them.
 #[test]
 fn the_settings_commands_are_coo_actions_but_the_window_modes_stay_user_only() {
-    let map = include_str!("../../docs/HOLLOW_APP_COMMAND_MAP.tsv");
+    let map = include_str!("../../docs/BURROW_APP_COMMAND_MAP.tsv");
     let row = |command: &str| {
         map.lines()
             .find(|l| l.split('\t').next() == Some(command))
@@ -5350,14 +5350,14 @@ fn a_push_key_import_reads_the_file_and_never_quotes_it() {
     let missing = dir.path().join("missing.p8");
     assert_eq!(
         super::read_key_file(missing.to_str().unwrap(), None, None).unwrap_err(),
-        "Hollow couldn't open that file."
+        "Burrow couldn't open that file."
     );
 }
 
 // ── v1.1 (2026-11-05): fixtures ─────────────────────────────────────────
 
 #[test]
-fn the_v1_1_fixtures_are_what_hollow_serializes_and_reads() {
+fn the_v1_1_fixtures_are_what_burrow_serializes_and_reads() {
     let waiting = fixture("waiting.json");
     let items = waiting["items"]
         .as_array()
@@ -5405,16 +5405,16 @@ fn the_v1_1_fixtures_are_what_hollow_serializes_and_reads() {
     let test = push::Message {
         key: None,
         kind: push::TEST,
-        title: "Hollow".into(),
+        title: "Burrow".into(),
         body: "Test notification from Test Mac.".into(),
         asked: false,
         card: None,
     };
     assert_eq!(
         value(&test.payload()),
-        json!({"aps": {"alert": {"title": "Hollow", "body": "Test notification from Test Mac."}, "sound": "default"}, "kind": "test"})
+        json!({"aps": {"alert": {"title": "Burrow", "body": "Test notification from Test Mac."}, "sound": "default"}, "kind": "test"})
     );
-    // The request fixtures read as Hollow reads them.
+    // The request fixtures read as Burrow reads them.
     let register: wire::PushRequest = serde_json::from_value(fixture("push-request.json")).unwrap();
     assert!(push::valid_device_token(register.token.as_deref().unwrap()));
     assert_eq!(register.environment.as_deref(), Some(push::PRODUCTION));
@@ -5548,13 +5548,17 @@ fn curl_reads_the_url_the_headers_and_the_body_on_its_input() {
         r#"{"a":"say \"hi\"\n"}"#,
     );
     let lines: Vec<&str> = config.lines().collect();
+    let topic = format!(
+        r#"header = "apns-topic: {}""#,
+        crate::legacy_names::COMPANION_BUNDLE_ID
+    );
     assert_eq!(
         lines,
         [
             r#"url = "https://api.push.apple.com/3/device/ab12""#,
             r#"request = "POST""#,
             r#"header = "authorization: bearer eyJ.e30.c2ln""#,
-            r#"header = "apns-topic: com.hollow.app.companion""#,
+            topic.as_str(),
             r#"header = "apns-push-type: alert""#,
             r#"header = "apns-priority: 10""#,
             r#"header = "content-type: application/json""#,
@@ -5882,7 +5886,7 @@ async fn a_finished_turn_pushes_to_each_phone_that_asked_and_not_to_one_watching
         assert_eq!(claims["iss"], push::TEAM_ID);
         assert_eq!(
             request.body,
-            json!({"aps": {"alert": {"title": "Draft it", "body": "Here is the draft."}, "sound": "default", "thread-id": key, "category": "hollow.turn"}, "sessionKey": key, "kind": "turnFinished"})
+            json!({"aps": {"alert": {"title": "Draft it", "body": "Here is the draft."}, "sound": "default", "thread-id": key, "category": "burrow.turn"}, "sessionKey": key, "kind": "turnFinished"})
         );
     }
     // One JWT for both, kept for the next push.
@@ -5946,7 +5950,7 @@ async fn a_new_card_pushes_its_question_once_and_its_turn_says_no_more_to_that_p
         seen[0].body,
         json!({
             "aps": {"alert": {"title": "Release plan", "body": "Who reads it?"}, "sound": "default", "thread-id": key,
-                    "category": "hollow.question", "mutable-content": 1},
+                    "category": "burrow.question", "mutable-content": 1},
             "sessionKey": key, "kind": "question",
             "card": {"questionId": card.id, "itemId": "audience",
                      "options": [{"id": "me", "label": "Just me"}, {"id": "team", "label": "The team"}]}
@@ -6089,7 +6093,7 @@ async fn a_token_apple_refuses_is_dropped_and_a_refused_jwt_is_made_again() {
     );
     assert!(!status.last_error.as_deref().unwrap().contains(&stale_token));
     // The next push, a second later, signs nothing: Apple called the JWT
-    // invalid, so Hollow waits (JWT_INVALID_WAIT) instead of signing one
+    // invalid, so Burrow waits (JWT_INVALID_WAIT) instead of signing one
     // per push until Apple answers 429 (ENG-223). No request goes.
     let first = rig.apns.seen().len();
     rig.now.fetch_add(1, Ordering::SeqCst);
@@ -6184,7 +6188,7 @@ fn run_queued(rig: &PushRig, input: ChatSendInput, run_id: &str, answer: &str) -
 /// Review medium 1 (2026-11-05): a Main agent check-in, wake or swarm wake
 /// says `unattended: false` on its `runStarted`, and the pusher trusted that
 /// flag alone, so each one that ended pushed `turnFinished` as if the person
-/// waited on it. Queued here as Hollow queues them (the pulse's own
+/// waited on it. Queued here as Burrow queues them (the pulse's own
 /// decision, `main_agent::wake_input`, `chat::accept_turn`'s row) and
 /// started as `execute_turn` starts them, none pushes; the person's own
 /// message does.
@@ -6225,7 +6229,7 @@ async fn a_main_agent_check_in_or_wake_pushes_nothing_when_it_ends_and_the_perso
         (send(&wake, false, main_agent::ASKED_BY_SWARM), "R-swarm"),
         (send(&wake, false, main_agent::ASKED_BY_WEEKLY), "R-weekly"),
         // The morning review's wake runs isolated (unattended).
-        (send(&wake, true, "hollow:morning"), "R-morning"),
+        (send(&wake, true, "burrow:morning"), "R-morning"),
     ];
     for (input, run) in sends {
         let isolated = input.unattended;
@@ -6236,11 +6240,11 @@ async fn a_main_agent_check_in_or_wake_pushes_nothing_when_it_ends_and_the_perso
     assert_eq!(
         rig.run_jobs().await,
         0,
-        "no turnFinished for Hollow's own turns"
+        "no turnFinished for Burrow's own turns"
     );
     assert!(rig.apns.seen().is_empty());
     // A check-in's turn is never the person's, even if its tag were lost:
-    // its message is Hollow's, in the Main agent's folder.
+    // its message is Burrow's, in the Main agent's folder.
     assert!(!crate::chat::turn_attended(&v, true, "R-checkin"));
 
     // The person's own message in the Main agent's chat, as the composer
@@ -6318,7 +6322,7 @@ async fn a_jwt_is_as_old_as_the_wall_clock_says_so_a_sleep_cant_keep_one_past_it
 }
 
 /// Review medium 2 (2026-11-05): when Apple calls the JWT expired (403
-/// `ExpiredProviderToken`), Hollow signs a fresh one and sends that push
+/// `ExpiredProviderToken`), Burrow signs a fresh one and sends that push
 /// once more, so it isn't lost and Settings shows no error. A phone Apple
 /// refuses again gets no third try, and that error is kept.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -6423,7 +6427,7 @@ async fn the_key_imports_once_checked_and_the_test_notification_says_why_none_we
     let message = push::Message {
         key: None,
         kind: push::TEST,
-        title: "Hollow".into(),
+        title: "Burrow".into(),
         body: "Hi.".into(),
         asked: false,
         card: None,
@@ -6453,7 +6457,7 @@ async fn the_key_imports_once_checked_and_the_test_notification_says_why_none_we
     assert_eq!(seen.len(), 1);
     assert_eq!(
         seen[0].body,
-        json!({"aps": {"alert": {"title": "Hollow", "body": "Test notification from Test Mac."}, "sound": "default"}, "kind": "test"})
+        json!({"aps": {"alert": {"title": "Burrow", "body": "Test notification from Test Mac."}, "sound": "default"}, "kind": "test"})
     );
     rig.pusher.remove_key().unwrap();
     assert_eq!(rig.pusher.status().state, "noKey");
@@ -6677,7 +6681,7 @@ fn three_questions() -> Result<Value, String> {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn answering_a_card_sends_hollows_answer_text_as_the_next_turn_like_the_windows_send() {
+async fn answering_a_card_sends_burrows_answer_text_as_the_next_turn_like_the_windows_send() {
     let rig = rig().await;
     let token = rig.token();
     let vault = rig.vault.to_string_lossy().into_owned();
@@ -6699,7 +6703,7 @@ async fn answering_a_card_sends_hollows_answer_text_as_the_next_turn_like_the_wi
     assert_eq!(resp.status, 202, "{}", String::from_utf8_lossy(&resp.body));
     let body = resp.json();
     same_shape(&body, &fixture("answer-accepted.json"), "answer");
-    // The window's Send: Hollow's own answer text, verbatim, as the
+    // The window's Send: Burrow's own answer text, verbatim, as the
     // chat's next typed turn in its mode, with no intent line.
     let sent = rig.host.sent.lock().unwrap().clone();
     assert_eq!(sent.len(), 1);
@@ -6718,7 +6722,7 @@ async fn answering_a_card_sends_hollows_answer_text_as_the_next_turn_like_the_wi
     assert!(input
         .prompt
         .starts_with(crate::interaction_schema::ANSWER_HEADER));
-    assert!(!input.prompt.contains("hollow-chat-intent"));
+    assert!(!input.prompt.contains("burrow-chat-intent"));
     assert_eq!(input.session_key.as_deref(), Some(key));
     assert_eq!(input.permission_mode.as_deref(), Some("acceptEdits"));
     assert_eq!(
@@ -6810,7 +6814,7 @@ async fn an_answer_that_doesnt_fit_is_400_a_busy_chat_is_409_and_the_card_stays_
     );
     assert!(rig.host.sent.lock().unwrap().is_empty());
     // The person's own words where the question takes them.
-    let own = routes::hollow_answer(
+    let own = routes::burrow_answer(
         &card,
         json!({"branch": "release/5.3", "checks": ["tests", "my own check"]})
             .as_object()
@@ -6885,10 +6889,10 @@ async fn an_answer_that_doesnt_fit_is_400_a_busy_chat_is_409_and_the_card_stays_
 }
 
 /// v1.2 (`docs/phone-api/notification-actions.md`): the pushes the fixtures
-/// show are what Hollow writes, and only a card with one single-choice
+/// show are what Burrow writes, and only a card with one single-choice
 /// question of 2 to 4 options gets buttons.
 #[test]
-fn a_card_with_one_single_choice_question_gets_buttons_and_the_fixtures_read_as_hollow_writes_them()
+fn a_card_with_one_single_choice_question_gets_buttons_and_the_fixtures_read_as_burrow_writes_them()
 {
     let question = fixture("notification-actions/push-question.json");
     let card = &question["card"];
@@ -6928,7 +6932,7 @@ fn a_card_with_one_single_choice_question_gets_buttons_and_the_fixtures_read_as_
     let test = push::Message {
         key: None,
         kind: push::TEST,
-        title: "Hollow".into(),
+        title: "Burrow".into(),
         body: "Hi.".into(),
         asked: false,
         card: None,
@@ -7072,7 +7076,7 @@ fn a_confirmation_a_checkbox_and_a_verdicts_card_take_their_own_answers() {
         card
     };
     let answer = |card: &crate::types::ChatInteraction, answers: Value| {
-        routes::hollow_answer(card, answers.as_object().unwrap())
+        routes::burrow_answer(card, answers.as_object().unwrap())
     };
     let confirm = card_of(json!({"mode": "confirmation", "confirmation": {"prompt": "Ship it?"}}));
     assert_eq!(
@@ -7108,7 +7112,7 @@ fn a_confirmation_a_checkbox_and_a_verdicts_card_take_their_own_answers() {
         answer(&verdicts, json!({"i1": "nope"})).unwrap_err().status,
         400
     );
-    // Each fits Hollow's own check of the card.
+    // Each fits Burrow's own check of the card.
     let stored: crate::interaction_schema::QuestionRequest =
         serde_json::from_value(verdicts.request.clone()).unwrap();
     assert!(crate::interaction_schema::validate_answer(
@@ -7125,7 +7129,7 @@ fn an_answer_turn_taken_out_of_the_queue_brings_its_card_back_and_one_that_ran_d
     turns.note(5, "qi-a");
     turns.started(5);
     assert_eq!(turns.ended(5), None);
-    // Started before Hollow noted it: it ran too.
+    // Started before Burrow noted it: it ran too.
     turns.started(6);
     turns.note(6, "qi-b");
     assert_eq!(turns.ended(6), None);
@@ -7158,7 +7162,7 @@ async fn runs_on_follows_the_workspace_and_a_new_chat_there_can_move_it() {
         &rig.vault,
         gone,
         "claude",
-        "/nonexistent/hollow-test-folder",
+        "/nonexistent/burrow-test-folder",
         &[("Hi", "Hello")],
         "acceptEdits",
     );
@@ -7345,7 +7349,7 @@ fn attachment_fixture(name: &str) -> Value {
 }
 
 #[test]
-fn the_attachment_fixtures_are_what_hollow_reads_and_says() {
+fn the_attachment_fixtures_are_what_burrow_reads_and_says() {
     use super::attachments;
     let send: wire::SendRequest =
         serde_json::from_value(attachment_fixture("send-request.json")).unwrap();
@@ -7748,7 +7752,7 @@ async fn the_transcript_shows_the_files_a_turn_carried_and_serves_only_those() {
     // A file in the same folder that no turn carried.
     let unattached = attachments::save(&quick, &rig.vault, "other.png", PNG_BYTES).unwrap();
     let files = attachments::resolve(&quick_text, std::slice::from_ref(&saved.id)).unwrap();
-    // The turn's prompt as the window or the phone composed it; hollow
+    // The turn's prompt as the window or the phone composed it; burrow
     // records its files when the turn starts.
     let prompt = format!(
         "{}Look at this{}",
@@ -7773,7 +7777,7 @@ async fn the_transcript_shows_the_files_a_turn_carried_and_serves_only_those() {
         "an answer carries no files"
     );
 
-    // The bytes, with a type Hollow worked out and nothing that lets them be
+    // The bytes, with a type Burrow worked out and nothing that lets them be
     // read as something else.
     let got = rig
         .call(
@@ -7937,7 +7941,7 @@ async fn only_three_uploads_run_at_once() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn an_upload_that_finds_hollow_full_waits_for_a_place() {
+async fn an_upload_that_finds_burrow_full_waits_for_a_place() {
     let rig = rig().await;
     let token = rig.token();
     let quick = crate::workspaces::ensure_quick_chats(&rig.vault).unwrap();
@@ -8243,7 +8247,7 @@ async fn only_four_downloads_run_at_once() {
         .clone()
         .try_acquire_many_owned(4)
         .unwrap();
-    // Hollow is full: the download waits for a place, then is 503, and the
+    // Burrow is full: the download waits for a place, then is 503, and the
     // other routes (and an unpaired download's 401) go on.
     let busy = rig.call("GET", &path, Some(&token), None).await;
     assert_eq!(busy.status, 503);

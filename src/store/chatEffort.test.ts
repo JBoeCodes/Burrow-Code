@@ -35,7 +35,7 @@ it('changing effort in a chat is that chat only: the app default is never writte
   rt.setChatEffortPersistent('high');
   expect(rt.chatEffort()).toBe('high');
   expect(h.chatEffortSet).toHaveBeenCalledWith(A, 'high');
-  expect([...h.values.keys()].some(k => k.startsWith('hollow.effort.'))).toBe(false);
+  expect([...h.values.keys()].some(k => k.startsWith('burrow.effort.'))).toBe(false);
   expect(h.setAgentSettings).not.toHaveBeenCalled();
   // Another conversation has none; the first still has its own.
   rt.setChatAgentSessionKeyPersistent(B);

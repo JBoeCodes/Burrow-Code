@@ -8,13 +8,13 @@ describe('source coverage summary (audit H03)', () => {
   it('never calls missing coverage complete', () => {
     expect(summarizeCoverage(undefined).state).toBe('unknown');
     expect(summarizeCoverage({ ...base, warnings: [] }).state).toBe('unknown');
-    const legacy = summarizeCoverage({ ...base, warnings: ['Library: only the first 2500 files are indexed; add .hollowignore rules to choose which.'] });
+    const legacy = summarizeCoverage({ ...base, warnings: ['Library: only the first 2500 files are indexed; add .burrowignore rules to choose which.'] });
     expect(legacy.state).toBe('partial');
     expect(legacy.other).toHaveLength(1); // raw warning kept visible
   });
   it('summarizes capped projects and an early-stopped scan in one headline', () => {
     const big = { id: 'b', title: 'Big', indexed: 2500, found: 2500, capped: true, folders: [{ relative: 'Big/src', files: 2400 }] };
-    const s = summarizeCoverage({ ...base, warnings: ['Big: only the first 2500 files are indexed; add .hollowignore rules to choose which.', 'Scan limit reached; narrow the Projects folder or add .hollowignore rules.', 'permission denied: /p/C'], coverage: cov({ projects: [cov().projects[0], big], scanLimited: true }) });
+    const s = summarizeCoverage({ ...base, warnings: ['Big: only the first 2500 files are indexed; add .burrowignore rules to choose which.', 'Scan limit reached; narrow the Projects folder or add .burrowignore rules.', 'permission denied: /p/C'], coverage: cov({ projects: [cov().projects[0], big], scanLimited: true }) });
     expect(s.state).toBe('partial');
     expect(s.headline).toBe('Coverage incomplete: 1 of 2 projects has more than 2,500 files, so only the first 2,500 of each are indexed; the scan stopped at 20,000 files, so projects later in the folder may be missing.');
     expect(s.capped.map(p => p.title)).toEqual(['Big']);
@@ -41,13 +41,13 @@ describe('source coverage summary (audit H03)', () => {
     expect(bounded.headline).toBe('Coverage incomplete: 5 files aren’t listed; the list reached its 200,000-file limit; the scan stopped early, so projects later in the folder may be missing.');
     expect(bounded.other).toEqual([]);
   });
-  it('R14a: counts PDF and Office files Hollow reads apart from images that need a reader', () => {
+  it('R14a: counts PDF and Office files Burrow reads apart from images that need a reader', () => {
     const r14 = cov({ indexed: 10, available: 10, omitted: 0, tooLarge: 0, needsReader: 1, extracted: 3, inventoryLimited: false, changedAt: '2026-10-18T00:00:00Z', maxFiles: 200000, maxProjectFiles: 50000 });
     const s = summarizeCoverage({ ...base, warnings: [], coverage: r14 });
     expect(s.state).toBe('complete');
     expect(s.extracted).toBe(3);
     expect(s.unread).toEqual({ tooLarge: 0, needsReader: 1 });
-    expect(s.headline).toBe('10 files across 1 project, all indexed. 3 PDF and Office files are read by Hollow. 1 needs a reader.');
+    expect(s.headline).toBe('10 files across 1 project, all indexed. 3 PDF and Office files are read by Burrow. 1 needs a reader.');
     // A manifest from before R14a has no count: nothing is claimed.
     expect(summarizeCoverage({ ...base, warnings: [], coverage: cov() }).extracted).toBe(0);
     expect(summarizeCoverage(undefined).extracted).toBe(0);

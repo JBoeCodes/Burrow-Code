@@ -9,7 +9,7 @@
 //!   native session was started with: agent, model, whether the mode is
 //!   plan (HB01: every adapter takes the mode itself per process, resumes
 //!   included, so only plan's read-only session counts), working
-//!   folder, the names of the attached Hollow MCP servers, what selects
+//!   folder, the names of the attached Burrow MCP servers, what selects
 //!   the appended system prompt's text (the attached capabilities, the
 //!   Canvases choice, the workspace kind) with [`PROMPT_CONTRACT`] (OB04,
 //!   v3: never the text itself), and skills (none yet). Effort, the MCP
@@ -66,20 +66,20 @@ pub(crate) struct FingerprintInput<'a> {
     pub perm: &'a str,
     /// The working folder the agent is spawned in.
     pub cwd: &'a Path,
-    /// The attached Hollow MCP servers' names ([`mcp_server_names`]).
+    /// The attached Burrow MCP servers' names ([`mcp_server_names`]).
     pub mcp_servers: &'a [String],
     /// The attached capabilities, whose bits select the appended prompt's
     /// text ([`caps_bits`]). OB04 (v3): the text itself is not hashed, so a
     /// guidance edit reaches a resumed session instead of restarting it;
     /// [`PROMPT_CONTRACT`] restarts sessions on purpose.
     pub caps: AttachedCaps,
-    /// The turn's Canvases choice (it selects "Visual answers in Hollow").
+    /// The turn's Canvases choice (it selects "Visual answers in Burrow").
     pub canvases: CanvasFrequency,
     /// Which brief the appended prompt carries: `main`, `quick`,
     /// `workspace`, `vault`, or `bare` for a bare scratch turn
     /// (`chat::PromptKind`).
     pub workspace: &'a str,
-    /// Per-run skills. Hollow passes none today; the slot is kept for M5.
+    /// Per-run skills. Burrow passes none today; the slot is kept for M5.
     /// Not the installed skills, and not the operator profile either
     /// (agent effectiveness F4, K2): each turn's CLI process loads its own
     /// skills, and a profile edit reaches a resumed session as the context
@@ -92,7 +92,7 @@ pub(crate) struct FingerprintInput<'a> {
 /// takes `--permission-mode`, Codex its sandbox override and Antigravity
 /// `--sandbox` or its bypass flag on every process, resumes included, and a
 /// chat's configured half says nothing mode-specific outside plan
-/// (`mode_contract::MODE_POINTER`; the mode is the turn's `<hollow-mode>`
+/// (`mode_contract::MODE_POINTER`; the mode is the turn's `<burrow-mode>`
 /// line). Grok is the exception: a Grok session keeps the sandbox profile
 /// it started with and refuses to resume under another
 /// (`result_kind::GROK_RESUME_RE`), so its class is that profile
@@ -169,7 +169,7 @@ pub(crate) fn caps_bits(caps: &AttachedCaps) -> Vec<String> {
 /// the canonical text's keys, so renaming one changes the v3 hash and
 /// resets every native session once: don't, short of a fingerprint
 /// version bump. `contract` is [`PROMPT_CONTRACT`], `mode` the
-/// [`mode_class`], `mcp` the attached Hollow servers' names, `caps` the
+/// [`mode_class`], `mcp` the attached Burrow servers' names, `caps` the
 /// [`caps_bits`], `canvases` the Canvases choice, `workspace` the prompt
 /// kind; the rest are the [`FingerprintInput`] fields of the same name.
 pub(crate) const PARTS: [&str; 10] = [
@@ -379,7 +379,7 @@ pub(crate) fn may_restamp(
 
 /// The sorted server names of an attached-server map (`mcp_attach`'s
 /// `server_map_for`), never their bodies: those carry per-run values
-/// (`HOLLOW_RUN_TAG`, `HOLLOW_RUN_ID`, the approval socket).
+/// (`BURROW_RUN_TAG`, `BURROW_RUN_ID`, the approval socket).
 pub(crate) fn mcp_server_names(servers: &serde_json::Map<String, Value>) -> Vec<String> {
     let mut names: Vec<String> = servers.keys().cloned().collect();
     names.sort_unstable();
@@ -808,7 +808,7 @@ pub(crate) fn quota_background_notice(
     background: bool,
 ) -> Option<&'static str> {
     (enabled && added_account && over && background).then_some(
-        "Claude reached its routing ceiling. This attempt started background jobs, so Hollow will not switch its account while those jobs may still be running. You can let the turn finish or stop it yourself. Your chat stays here.",
+        "Claude reached its routing ceiling. This attempt started background jobs, so Burrow will not switch its account while those jobs may still be running. You can let the turn finish or stop it yourself. Your chat stays here.",
     )
 }
 
@@ -1049,7 +1049,7 @@ mod tests {
     fn fingerprint_is_stable_and_sensitive_to_each_input() {
         let cwd = Path::new("/Users/x/vault");
         let other_cwd = Path::new("/Users/x/vault/workspaces/w1");
-        let servers = vec!["hollow_vault".to_string(), "hollow_questions".to_string()];
+        let servers = vec!["burrow_vault".to_string(), "burrow_questions".to_string()];
         let base = FingerprintInput {
             agent: AgentKind::Claude,
             model: Some("claude-opus-5-5"),
@@ -1068,7 +1068,7 @@ mod tests {
         assert!(fp[3..].chars().all(|c| c.is_ascii_hexdigit()));
         assert_eq!(fp, config_fingerprint(&base.clone()), "stable");
 
-        let reordered = vec!["hollow_questions".to_string(), "hollow_vault".to_string()];
+        let reordered = vec!["burrow_questions".to_string(), "burrow_vault".to_string()];
         assert_eq!(
             fp,
             config_fingerprint(&FingerprintInput {
@@ -1089,7 +1089,7 @@ mod tests {
             "an unset model is the empty string"
         );
 
-        let fewer = vec!["hollow_vault".to_string()];
+        let fewer = vec!["burrow_vault".to_string()];
         let skills = vec!["release-notes".to_string()];
         for changed in [
             FingerprintInput {
@@ -1150,16 +1150,16 @@ mod tests {
         // Per-run MCP values never reach the hash: only the names do.
         let mut one = serde_json::Map::new();
         one.insert(
-            "hollow_team".into(),
-            json!({"env": {"HOLLOW_RUN_TAG": "aaaa", "HOLLOW_RUN_ID": "run-1"}}),
+            "burrow_team".into(),
+            json!({"env": {"BURROW_RUN_TAG": "aaaa", "BURROW_RUN_ID": "run-1"}}),
         );
         let mut two = serde_json::Map::new();
         two.insert(
-            "hollow_team".into(),
-            json!({"env": {"HOLLOW_RUN_TAG": "bbbb", "HOLLOW_RUN_ID": "run-2"}}),
+            "burrow_team".into(),
+            json!({"env": {"BURROW_RUN_TAG": "bbbb", "BURROW_RUN_ID": "run-2"}}),
         );
         assert_eq!(mcp_server_names(&one), mcp_server_names(&two));
-        assert_eq!(mcp_server_names(&one), vec!["hollow_team".to_string()]);
+        assert_eq!(mcp_server_names(&one), vec!["burrow_team".to_string()]);
         // Effort is not an input: FingerprintInput has no such field, and
         // the canonical text names only the listed keys.
     }
@@ -1171,7 +1171,7 @@ mod tests {
     #[test]
     fn a_reset_names_exactly_the_changed_part() {
         let cwd = Path::new("/Users/x/vault/workspaces/main");
-        let servers = vec!["hollow_app".to_string(), "hollow_vault".to_string()];
+        let servers = vec!["burrow_app".to_string(), "burrow_vault".to_string()];
         let base = FingerprintInput {
             agent: AgentKind::Claude,
             model: Some("claude-opus-5-5"),
@@ -1201,7 +1201,7 @@ mod tests {
         };
         assert_eq!(config_parts(&accept), parts);
 
-        let fewer = vec!["hollow_vault".to_string()];
+        let fewer = vec!["burrow_vault".to_string()];
         let skills = vec!["release-notes".to_string()];
         let other_cwd = Path::new("/Users/x/vault/workspaces/other");
         let one_at_a_time = [
@@ -1323,7 +1323,7 @@ mod tests {
 
         // The refactor kept v3 byte-identical: OB04's canonical text.
         let canonical = format!(
-            "{{\"v\":3,\"contract\":{PROMPT_CONTRACT},\"agent\":\"claude\",\"model\":\"claude-opus-5-5\",\"mode\":\"act\",\"cwd\":\"/Users/x/vault/workspaces/main\",\"mcp\":[\"hollow_app\",\"hollow_vault\"],\"caps\":[\"app\",\"contract:claude\",\"questions\",\"tasks\",\"vault\"],\"canvases\":{},\"workspace\":\"main\",\"skills\":[]}}",
+            "{{\"v\":3,\"contract\":{PROMPT_CONTRACT},\"agent\":\"claude\",\"model\":\"claude-opus-5-5\",\"mode\":\"act\",\"cwd\":\"/Users/x/vault/workspaces/main\",\"mcp\":[\"burrow_app\",\"burrow_vault\"],\"caps\":[\"app\",\"contract:claude\",\"questions\",\"tasks\",\"vault\"],\"canvases\":{},\"workspace\":\"main\",\"skills\":[]}}",
             json_string(CanvasFrequency::Helps.as_str()),
         );
         let mut hasher = Sha256::new();
@@ -1341,7 +1341,7 @@ mod tests {
     #[test]
     fn a_mode_flip_outside_plan_resumes_the_same_session() {
         let cwd = Path::new("/Users/x/vault/workspaces/main");
-        let servers = vec!["hollow_app".to_string(), "hollow_vault".to_string()];
+        let servers = vec!["burrow_app".to_string(), "burrow_vault".to_string()];
         let at = |perm| {
             config_fingerprint(&FingerprintInput {
                 agent: AgentKind::Claude,
@@ -1415,7 +1415,7 @@ mod tests {
     /// A Claude chat in the Main agent's folder at `perm`, its fingerprint
     /// under [`PROMPT_CONTRACT`] bumped `bump` times.
     fn main_chat(perm: &str, canvases: CanvasFrequency, bump: u32) -> String {
-        let servers = vec!["hollow_app".to_string(), "hollow_vault".to_string()];
+        let servers = vec!["burrow_app".to_string(), "burrow_vault".to_string()];
         fingerprint_at(
             &FingerprintInput {
                 agent: AgentKind::Claude,
@@ -1458,7 +1458,7 @@ mod tests {
                 model: Some("claude-opus-5-5"),
                 perm: "bypassPermissions",
                 cwd: Path::new("/Users/x/vault/workspaces/main"),
-                mcp_servers: &["hollow_app".to_string(), "hollow_vault".to_string()],
+                mcp_servers: &["burrow_app".to_string(), "burrow_vault".to_string()],
                 caps: test_caps(),
                 canvases: CanvasFrequency::Helps,
                 workspace: "main",

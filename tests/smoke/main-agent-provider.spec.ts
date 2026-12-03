@@ -22,7 +22,7 @@ const orb = (page: Page) => page.locator('.top-bar').getByRole('button', { name:
 for (const height of [480, 600]) test(`COO model search stays inside the window at Largest text, 720x${height}`, async ({ page }) => {
   await page.setViewportSize({ width: 720, height });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '125'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '125'));
   await setup(page);
   await orb(page).click();
   await page.getByRole('button', { name: /^Model:/ }).click();

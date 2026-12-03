@@ -1,4 +1,4 @@
-//! Build workspace adapters (Hollow build programme): the Changes pane (PR
+//! Build workspace adapters (Burrow build programme): the Changes pane (PR
 //! B2). The domain logic lives in `build_changes.rs`.
 
 use super::AppState;
@@ -75,8 +75,8 @@ pub async fn build_set_runs_on(
     crate::build_workspaces::set_runs_on(&state.config.vault_path, &id, runs_on.as_deref())
 }
 
-/// The remote runner set up for this Mac (`~/.config/hollow/slot-remote`,
-/// the one `hollow-slot --remote` uses), or `null`: what Runs on's runner
+/// The remote runner set up for this Mac (`~/.config/burrow/slot-remote`,
+/// the one `burrow-slot --remote` uses), or `null`: what Runs on's runner
 /// choice runs on.
 #[tauri::command]
 pub async fn remote_runner() -> Result<Option<String>, String> {
@@ -85,7 +85,7 @@ pub async fn remote_runner() -> Result<Option<String>, String> {
 
 /// The remote runner's state (overnight N1): whether it answers, its
 /// preflight line, the sessions and gate running there and its last gate,
-/// with `hollow-slot`'s latest routing decisions and the runner's tools
+/// with `burrow-slot`'s latest routing decisions and the runner's tools
 /// (smart routing 3).
 /// `fresh` checks again over ssh (up to 30 s); otherwise the last check's
 /// answer (`unchecked` before the first).
@@ -114,13 +114,13 @@ pub async fn build_open_pr(
     build_changes::open_pr(&state.config.vault_path, &id, &title, &body).await
 }
 
-// ------------------------------------------------ Install from Hollow (B5)
+// ------------------------------------------------ Install from Burrow (B5)
 
 use crate::self_install::{self, AppBuildStatus, InstallResult};
 use tauri::{AppHandle, Emitter};
 
 /// The app build of workspace `id` (idle when none), and whether its
-/// worktree is Hollow's repository.
+/// worktree is Burrow's repository.
 #[tauri::command]
 pub async fn app_build_status(
     id: String,
@@ -289,7 +289,7 @@ pub(crate) fn set_runs_on_card(cx: &Cx, a: &Args) -> Result<Option<Card>, String
         .ok_or_else(|| format!("{id} is not a build workspace. Nothing changed."))?;
     let old = info.runs_on.unwrap_or_else(|| "default".into());
     let new = arg(a, "runsOn");
-    let mut card = Card::new("Hollow app tools: where a build workspace runs")
+    let mut card = Card::new("Burrow app tools: where a build workspace runs")
         .line(format!(
             "Runs on for build workspace {id}: {old} → {new} (default follows Settings, Devices, Runs on)."
         ))
@@ -320,7 +320,7 @@ pub(crate) fn update_from_base_card(cx: &Cx, a: &Args) -> Result<Option<Card>, S
         format!("rebase it onto {base} (it merges instead if the branch is on origin)")
     };
     Ok(Some(
-        Card::new("Hollow app tools: update a branch from its base")
+        Card::new("Burrow app tools: update a branch from its base")
             .line(format!(
                 "Update branch {} in {}: fetch {base} from origin, then {how}.",
                 status.branch, status.worktree

@@ -1,9 +1,9 @@
-/* Hollow Canvas Kit (kit@1): the one stylesheet.
+/* Burrow Canvas Kit (kit@1): the one stylesheet.
 
    Inlined into every artifact document after the host's base styles and
    before the artifact's own, so an author can still override it. Everything
    reads the live `--app-*` tokens the host bakes into `:root` and keeps
-   current over the bridge (`theme`), with Hollow's light values as
+   current over the bridge (`theme`), with Burrow's light values as
    fallbacks, so the kit follows light, dark, glass and custom themes without
    a reload. Selectors are scoped to `hc-*` elements and `hc-*` classes: the
    kit never restyles an artifact's own markup.

@@ -1,13 +1,13 @@
 //! Paperclip PR 15 (15a): per-run scratch space.
 //!
-//! Every agent run Hollow spawns with tools gets a private temporary folder
+//! Every agent run Burrow spawns with tools gets a private temporary folder
 //! outside the vault, so downloads, intermediate files, test output and
 //! throwaway scripts stop landing in the working directory (where they show
 //! up as the run's changes). The folder is `<base>/<folder>`:
 //!
-//! - `<base>` is `<canonical temp dir>/hollow-run` only when that path is
+//! - `<base>` is `<canonical temp dir>/burrow-run` only when that path is
 //!   short (at most [`MAX_BASE_BYTES`]) and has no whitespace; otherwise
-//!   `/private/tmp/hollow-run-<uid>` (`/tmp/…` off macOS). On macOS the
+//!   `/private/tmp/burrow-run-<uid>` (`/tmp/…` off macOS). On macOS the
 //!   canonical per-user temp dir alone is about 57 bytes, so the fallback is
 //!   the norm there: the folder becomes the child's `TMPDIR`, and a Unix
 //!   socket path (tsx's IPC pipe, Python multiprocessing, ssh ControlPath,
@@ -15,7 +15,7 @@
 //! - `<folder>` is [`folder_name`] of the logical name: the first 16 hex
 //!   digits of its SHA-256, so the path stays short whatever the name. The
 //!   logical name is the history run id for automations (workflows, the
-//!   heartbeat's tool pass, ingest) and the Hollow session key for a chat
+//!   heartbeat's tool pass, ingest) and the Burrow session key for a chat
 //!   turn; the marker records the run id. Claude Code lists `--add-dir`
 //!   paths in its own environment block and announces changes on resume, so
 //!   a per-run path in chat would change the prompt every turn and defeat
@@ -26,7 +26,7 @@
 //!   three per conversation; an empty one is removed at once), so a Stop no
 //!   longer deletes uncommitted work in scratch within seconds.
 //! - The base and each run folder are 0700; each run folder carries a 0600
-//!   owner marker (`.hollow-scratch`: pid, the pid's start stamp, the run id,
+//!   owner marker (`.burrow-scratch`: pid, the pid's start stamp, the run id,
 //!   the creation time). A run folder is created under a staging name
 //!   (`.new-<pid>-<nanos>-<name>`), marked, then renamed into place, so a
 //!   folder at its final name always has its marker.
@@ -43,13 +43,13 @@
 //!
 //! Launch points set `RunExtras.scratch` (see `agent::apply_scratch`): a
 //! [`ScratchSpec::Dir`] sets `TMPDIR`/`TEMP`/`TMP` (with a trailing slash) and
-//! `HOLLOW_SCRATCH_DIR` on the child and gives Claude and Antigravity
+//! `BURROW_SCRATCH_DIR` on the child and gives Claude and Antigravity
 //! `--add-dir`; Codex needs only `TMPDIR` (its `workspace-write` sandbox treats
 //! `$TMPDIR` as a writable root, confirmed by a live probe on codex-cli
 //! 0.153.4). When the folder cannot be created the spec is
-//! [`ScratchSpec::Unavailable`]: only `HOLLOW_SCRATCH_DIR` is set, to a path
+//! [`ScratchSpec::Unavailable`]: only `BURROW_SCRATCH_DIR` is set, to a path
 //! under `/dev/null` that can never exist, so the always-present guidance
-//! never expands to an empty string (`rm -rf "$HOLLOW_SCRATCH_DIR"/*` matches
+//! never expands to an empty string (`rm -rf "$BURROW_SCRATCH_DIR"/*` matches
 //! nothing, and a write fails with ENOTDIR instead of landing at `/`).
 //!
 //! The prompt only ever names the variable ([`SCRATCH_GUIDANCE`]), never a
@@ -57,7 +57,7 @@
 //! prompt; the stint's configuration fingerprint never includes the argv or
 //! the MCP bodies).
 //!
-//! A `hollow team-mcp` delegate never creates or removes anything: it reuses
+//! A `burrow team-mcp` delegate never creates or removes anything: it reuses
 //! its parent's folder when [`inherited`] validates it. Its `TMPDIR` is
 //! already the parent's scratch folder (the server inherits the CLI's
 //! environment), so the check is structural and never consults `TMPDIR`.
@@ -72,22 +72,22 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 /// The child environment variable naming the run's scratch folder.
-pub const SCRATCH_ENV: &str = "HOLLOW_SCRATCH_DIR";
+pub const SCRATCH_ENV: &str = "BURROW_SCRATCH_DIR";
 
-/// Where `HOLLOW_SCRATCH_DIR` points when no folder could be created: under
+/// Where `BURROW_SCRATCH_DIR` points when no folder could be created: under
 /// `/dev/null`, so it can never be created and nothing ever resolves to `/`.
-pub const UNAVAILABLE_PATH: &str = "/dev/null/hollow-scratch-unavailable";
+pub const UNAVAILABLE_PATH: &str = "/dev/null/burrow-scratch-unavailable";
 
 /// The owner marker inside every run folder.
-pub const MARKER: &str = ".hollow-scratch";
+pub const MARKER: &str = ".burrow-scratch";
 
 /// The byte-stable scratch guidance every tool-running prompt carries (the
 /// chat's appended prompt, the workflow boundary, the heartbeat's tool pass,
 /// ingest and validated delegates). It names only the variables, never a
 /// path: a per-run path would change the chat prompt every turn.
-pub const SCRATCH_GUIDANCE: &str = "Scratch space: this run has a private temporary folder at $HOLLOW_SCRATCH_DIR ($TMPDIR points there too). Put scratch and intermediate files there (downloads, intermediate drafts, test files, logs, throwaway scripts), never in the working directory or the vault, where they would show up as changes. Only deliverables belong in the working directory. The folder is deleted when the run ends.";
+pub const SCRATCH_GUIDANCE: &str = "Scratch space: this run has a private temporary folder at $BURROW_SCRATCH_DIR ($TMPDIR points there too). Put scratch and intermediate files there (downloads, intermediate drafts, test files, logs, throwaway scripts), never in the working directory or the vault, where they would show up as changes. Only deliverables belong in the working directory. The folder is deleted when the run ends.";
 
-const BASE_NAME: &str = "hollow-run";
+const BASE_NAME: &str = "burrow-run";
 /// Longest base [`choose_base`] keeps under the temp dir. With a 16-digit
 /// folder name the child's `TMPDIR` is then at most 58 bytes, which leaves
 /// room for a socket name under it (see [`SOCKET_PATH_MAX`]).
@@ -122,7 +122,7 @@ const MARKER_MAX_BYTES: u64 = 4096;
 pub enum ScratchSpec {
     /// A created, marked folder.
     Dir(PathBuf),
-    /// Creation failed: only `HOLLOW_SCRATCH_DIR` is set, to [`UNAVAILABLE_PATH`].
+    /// Creation failed: only `BURROW_SCRATCH_DIR` is set, to [`UNAVAILABLE_PATH`].
     Unavailable,
 }
 
@@ -194,8 +194,8 @@ impl Drop for ScratchDir {
     }
 }
 
-/// The real base folder: `canonicalize(temp_dir())/hollow-run`, or the
-/// `/private/tmp/hollow-run-<uid>` fallback (see [`choose_base`]).
+/// The real base folder: `canonicalize(temp_dir())/burrow-run`, or the
+/// `/private/tmp/burrow-run-<uid>` fallback (see [`choose_base`]).
 #[cfg(not(test))]
 pub fn base() -> PathBuf {
     choose_base(&std::env::temp_dir(), current_uid())
@@ -207,7 +207,7 @@ pub fn base() -> PathBuf {
 #[cfg(test)]
 pub fn base() -> PathBuf {
     static SWEPT: std::sync::Once = std::sync::Once::new();
-    let dir = std::env::temp_dir().join("hollow-run-tests");
+    let dir = std::env::temp_dir().join("burrow-run-tests");
     SWEPT.call_once(|| {
         let _ = sweep_in(
             &dir,
@@ -220,10 +220,10 @@ pub fn base() -> PathBuf {
     dir
 }
 
-/// Pick the base under `tmp`: `<canonical tmp>/hollow-run`, unless that path
+/// Pick the base under `tmp`: `<canonical tmp>/burrow-run`, unless that path
 /// holds whitespace, is not UTF-8 (the contract wants no spaces in the path)
 /// or is longer than [`MAX_BASE_BYTES`] (the child's `TMPDIR` must leave room
-/// for a Unix socket name), in which case `/private/tmp/hollow-run-<uid>`
+/// for a Unix socket name), in which case `/private/tmp/burrow-run-<uid>`
 /// (`/tmp/…` off macOS). The fallback is at most 34 bytes (a 10-digit uid).
 pub fn choose_base(tmp: &Path, uid: u32) -> PathBuf {
     let canonical = fs::canonicalize(tmp).unwrap_or_else(|_| tmp.to_path_buf());
@@ -392,10 +392,10 @@ pub fn create_for_turn_in(
 
 /// The parent's scratch folder a delegate may reuse, read through `get`
 /// (the process environment in production). Accepted only when ALL hold:
-/// `HOLLOW_SCRATCH_DIR` is absolute; it is a directory, not a symlink; it is
-/// canonical; its parent is named `hollow-run` or `hollow-run-*`; its
-/// `.hollow-scratch` marker is a regular file owned by this user with mode
-/// 0600; and the marker's run id equals `HOLLOW_RUN_ID`. `TMPDIR` is never
+/// `BURROW_SCRATCH_DIR` is absolute; it is a directory, not a symlink; it is
+/// canonical; its parent is named `burrow-run` or `burrow-run-*`; its
+/// `.burrow-scratch` marker is a regular file owned by this user with mode
+/// 0600; and the marker's run id equals `BURROW_RUN_ID`. `TMPDIR` is never
 /// consulted: inside team-mcp it is already the parent's scratch folder.
 pub fn inherited(get: impl Fn(&str) -> Option<String>) -> Option<PathBuf> {
     let raw = get(SCRATCH_ENV).filter(|value| !value.is_empty())?;
@@ -619,7 +619,7 @@ fn keep(path: &Path) {
             );
             let base = parent.to_path_buf();
             let _ = std::thread::Builder::new()
-                .name("hollow-scratch-kept".into())
+                .name("burrow-scratch-kept".into())
                 .spawn(move || prune_kept(&base, Utc::now()));
         }
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
@@ -808,7 +808,7 @@ fn retire(path: &Path) {
         Ok(()) => {
             let doomed = tomb.clone();
             let spawned = std::thread::Builder::new()
-                .name("hollow-scratch-rm".into())
+                .name("burrow-scratch-rm".into())
                 .spawn(move || {
                     let _ = fs::remove_dir_all(&doomed);
                 });
@@ -1007,9 +1007,9 @@ mod tests {
     #[test]
     fn choose_base_falls_back_when_tmpdir_has_spaces() {
         #[cfg(target_os = "macos")]
-        let fallback = "/private/tmp/hollow-run-501";
+        let fallback = "/private/tmp/burrow-run-501";
         #[cfg(not(target_os = "macos"))]
-        let fallback = "/tmp/hollow-run-501";
+        let fallback = "/tmp/burrow-run-501";
         assert_eq!(
             choose_base(Path::new("/tmp/a b"), 501),
             PathBuf::from(fallback)
@@ -1151,7 +1151,7 @@ mod tests {
             let map: std::collections::HashMap<String, String> = [
                 ("TMPDIR".to_string(), format!("{path_text}/")),
                 (SCRATCH_ENV.to_string(), scratch.to_string()),
-                ("HOLLOW_RUN_ID".to_string(), run.to_string()),
+                ("BURROW_RUN_ID".to_string(), run.to_string()),
             ]
             .into_iter()
             .filter(|(_, v)| !v.is_empty())
@@ -1173,7 +1173,7 @@ mod tests {
         let dotted = format!("{}/../{BASE_NAME}/run-parent", base.to_string_lossy());
         assert_eq!(inherited(env(&dotted, "R-parent")), None, "not canonical");
 
-        // A folder whose parent is not hollow-run*, even with a good marker.
+        // A folder whose parent is not burrow-run*, even with a good marker.
         let elsewhere = fs::canonicalize(tmp.path()).unwrap().join("elsewhere");
         fs::create_dir(&elsewhere).unwrap();
         let foreign = plant(
@@ -1269,9 +1269,9 @@ mod tests {
 
     #[test]
     fn scratch_guidance_names_only_the_variable() {
-        assert!(SCRATCH_GUIDANCE.contains("$HOLLOW_SCRATCH_DIR"));
+        assert!(SCRATCH_GUIDANCE.contains("$BURROW_SCRATCH_DIR"));
         assert!(SCRATCH_GUIDANCE.contains("$TMPDIR"));
-        for banned in ["/", "hollow-run", "var/folders", "\n"] {
+        for banned in ["/", "burrow-run", "var/folders", "\n"] {
             assert!(!SCRATCH_GUIDANCE.contains(banned), "{banned:?}");
         }
         assert!(UNAVAILABLE_PATH.starts_with("/dev/null/"));
@@ -1291,7 +1291,7 @@ mod tests {
     }
 
     /// The startup sweep is wired into core startup (`core_boot`, which the
-    /// GUI's setup and `hollow serve` both call), off the main thread and
+    /// GUI's setup and `burrow serve` both call), off the main thread and
     /// not behind the vault check.
     #[test]
     fn the_startup_sweep_is_wired() {

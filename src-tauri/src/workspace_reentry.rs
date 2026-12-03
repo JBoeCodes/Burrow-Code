@@ -20,7 +20,7 @@ pub struct WorkspaceReentry {
     pub gaps: Vec<String>,
     /// The brief looks stale (overnight F3): `WORKSPACE.md` unchanged for
     /// [`STALE_BRIEF_DAYS`]+ days while conversations here were active since.
-    /// File-level: Hollow keeps no per-section history of the brief.
+    /// File-level: Burrow keeps no per-section history of the brief.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[cfg_attr(test, ts(optional))]
     pub brief_stale: Option<BriefStale>,
@@ -207,7 +207,7 @@ pub fn read(
                 if turn.ended_at.is_some() && receipt.is_none() {
                     result
                         .gaps
-                        .push("Hollow has no finished record of the last run.".into());
+                        .push("Burrow has no finished record of the last run.".into());
                 }
                 result.last_run = Some(LastRun {
                     session_key: session.key.clone(),

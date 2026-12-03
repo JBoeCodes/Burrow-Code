@@ -8,7 +8,7 @@ use std::time::Duration;
 use tokio::fs;
 use tokio::io::AsyncWriteExt;
 
-/// Keep the requested workspace. Hollow never hunts for a directory with
+/// Keep the requested workspace. Burrow never hunts for a directory with
 /// inherited external connectors; every child receives its own strict MCP config.
 pub fn resolve_claude_cwd(default: &Path) -> PathBuf {
     default.to_path_buf()
@@ -27,7 +27,7 @@ pub struct RunOpts<'a> {
     /// Optional selected-provider model override. None inherits app settings.
     pub model: Option<&'a str>,
     /// `(filename, tag)` for the response log. Filename is relative to
-    /// `~/.cache/hollow/`. None disables logging.
+    /// `~/.cache/burrow/`. None disables logging.
     pub debug_log: Option<(&'a str, &'a str)>,
     /// Where this invocation's usage row goes and how it is attributed
     /// (surface, scope). Exactly one row is written per call that gets past
@@ -274,13 +274,13 @@ pub(crate) fn oneshot_spec(model: Option<String>, prompt: &str, opts: &RunOpts<'
     }
 }
 
-/// Debug-log writes are off by default. Set `HOLLOW_DEBUG_LOG=1` (or
+/// Debug-log writes are off by default. Set `BURROW_DEBUG_LOG=1` (or
 /// `=true`) before launching to opt in; otherwise the runner never
-/// touches `~/.cache/hollow/*.log`. Calendar / email / Teams payloads
+/// touches `~/.cache/burrow/*.log`. Calendar / email / Teams payloads
 /// are sensitive enough that "always write to disk" is the wrong default.
 fn debug_log_enabled() -> bool {
     matches!(
-        std::env::var("HOLLOW_DEBUG_LOG").ok().as_deref(),
+        std::env::var("BURROW_DEBUG_LOG").ok().as_deref(),
         Some("1") | Some("true") | Some("yes") | Some("on"),
     )
 }
@@ -301,7 +301,7 @@ pub(crate) const REDACT_PLACEHOLDERS: [&str; 9] = [
     "[slack-token]",
 ];
 
-/// Best-effort redaction of secrets and PII shapes. This is Hollow's ONLY
+/// Best-effort redaction of secrets and PII shapes. This is Burrow's ONLY
 /// redactor: extend it rather than adding a second one. Families, in the
 /// order they are applied:
 ///
@@ -750,7 +750,7 @@ async fn write_debug_log(filename: &str, tag: &str, body: &str) -> std::io::Resu
     Ok(())
 }
 
-/// Delete all `*.log` files under `~/.cache/hollow/`. Exposed via a Tauri
+/// Delete all `*.log` files under `~/.cache/burrow/`. Exposed via a Tauri
 /// command so the UI can offer a "clear logs" button without the user
 /// needing to open a terminal.
 pub async fn clear_debug_logs() -> Result<usize, String> {
@@ -856,7 +856,7 @@ pub fn parse_json_or_prose<T: serde::de::DeserializeOwned>(
         // Looks like a JSON attempt — let serde report the real parse error.
         return serde_json::from_str::<T>(cleaned).map_err(|e| {
             format!(
-                "parse {expects}: {e} — see ~/.cache/hollow/{log_filename}. Cleaned start: {}",
+                "parse {expects}: {e} — see ~/.cache/burrow/{log_filename}. Cleaned start: {}",
                 truncate(cleaned, 200),
             )
         });
@@ -1029,7 +1029,7 @@ mod tests {
         assert!(resolved.is_none(), "it never waited for a slot");
 
         // An agent that rewrote the lease file loses the exemption.
-        let lease_file = vault.path().join(".hollow-history/active-run.nosync");
+        let lease_file = vault.path().join(".burrow-history/active-run.nosync");
         let original = std::fs::read_to_string(&lease_file).unwrap();
         std::fs::write(&lease_file, "run-forged\n").unwrap();
         let error = resolve_permit(
@@ -1728,12 +1728,12 @@ mod tests {
     fn debug_log_disabled_by_default() {
         // Don't mutate the global env in a test that runs in parallel —
         // just assert the default-unset case returns false. Setting
-        // HOLLOW_DEBUG_LOG=1 in CI would still flip this; that's fine.
-        let original = std::env::var("HOLLOW_DEBUG_LOG").ok();
-        std::env::remove_var("HOLLOW_DEBUG_LOG");
+        // BURROW_DEBUG_LOG=1 in CI would still flip this; that's fine.
+        let original = std::env::var("BURROW_DEBUG_LOG").ok();
+        std::env::remove_var("BURROW_DEBUG_LOG");
         assert!(!debug_log_enabled());
         if let Some(v) = original {
-            std::env::set_var("HOLLOW_DEBUG_LOG", v);
+            std::env::set_var("BURROW_DEBUG_LOG", v);
         }
     }
 

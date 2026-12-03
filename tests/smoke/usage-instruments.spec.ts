@@ -31,18 +31,18 @@ for(const theme of ['light','dark','glass'])test(`usage instruments ${theme}: da
  await view.getByRole('button',{name:'Estimated',exact:true}).click();
  expect((await new AxeBuilder({page}).include('.usage-instruments').withTags(['wcag2a','wcag2aa']).analyze()).violations).toEqual([]);
  expect(await view.evaluate(el=>el.scrollWidth>el.clientWidth+1)).toBe(false);
- if(process.env.HOLLOW_LANE_SHOTS) {
+ if(process.env.BURROW_LANE_SHOTS) {
   // The narrow Settings scroller clips a whole-card shot. Capture real visible regions separately.
   const capture=info.project.name.includes('narrow')?view.locator('.usage-visual-grid'):view;
   await capture.scrollIntoViewIfNeeded();
-  await capture.screenshot({animations:'disabled',path:`${process.env.HOLLOW_LANE_SHOTS}/v9-${theme}-${info.project.name}.png`});
-  if(info.project.name.includes('narrow'))await view.locator('.usage-night-band').screenshot({animations:'disabled',path:`${process.env.HOLLOW_LANE_SHOTS}/v9-night-${theme}-${info.project.name}.png`});
+  await capture.screenshot({animations:'disabled',path:`${process.env.BURROW_LANE_SHOTS}/v9-${theme}-${info.project.name}.png`});
+  if(info.project.name.includes('narrow'))await view.locator('.usage-night-band').screenshot({animations:'disabled',path:`${process.env.BURROW_LANE_SHOTS}/v9-night-${theme}-${info.project.name}.png`});
  }
  await view.locator('summary').click();await expect(view.getByRole('region',{name:'Daily usage values'})).toContainText('No direct link');
  await showUsageTab(page,'Budgets');const budgets=page.locator('.budgets-panel');await budgets.scrollIntoViewIfNeeded();await expect(budgets.locator('.budget-gauge text')).toHaveText('120%');
  await budgets.getByRole('button',{name:'Edit',exact:true}).click();await expect(budgets.getByLabel('Limit',{exact:true})).toBeVisible();await budgets.getByRole('button',{name:'Cancel',exact:true}).click();
  expect((await new AxeBuilder({page}).include('.budgets-panel').withTags(['wcag2a','wcag2aa']).analyze()).violations).toEqual([]);
- if(process.env.HOLLOW_LANE_SHOTS)await budgets.screenshot({animations:'disabled',path:`${process.env.HOLLOW_LANE_SHOTS}/v9-budgets-${theme}-${info.project.name}.png`});
+ if(process.env.BURROW_LANE_SHOTS)await budgets.screenshot({animations:'disabled',path:`${process.env.BURROW_LANE_SHOTS}/v9-budgets-${theme}-${info.project.name}.png`});
 });
 test('unpriced and failed reads stay explicit; refresh recovers',async({page})=>{
  const data=fixture();data.daily=[];data.nightAttributionError='Missing links';data.byAgent=[bucket('codex',null,{unpriced:1})];await open(page,data);

@@ -52,7 +52,7 @@ for (const theme of ['light', 'dark']) for (const kind of ['sample', 'ask']) {
     const kit = read('src/canvas/kit/generated/kit.min.js'), css = read('src/canvas/kit/generated/kit.min.css');
     const askJs = read('src/canvas/kit/generated/kit-ask.min.js'), askCss = read('src/canvas/kit/generated/kit-ask.min.css');
     const html = `<html data-theme="${theme}"><head><base href="http://127.0.0.1:1420/"><style>${styles}\n:root{${aliases}}body{margin:0;padding:24px;font:15px/1.55 system-ui;background:var(--surface-card);color:var(--ink)}h1{font-size:26px;margin:0 0 16px}.sample-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}section{min-width:0}hc-ask{max-width:850px;margin:auto}</style><style>${css}${askCss}</style>
-    <script>window.__start=performance.now();window.__allowed=true;window.__level='full';window.__encodes=0;const encode=HTMLCanvasElement.prototype.toDataURL;HTMLCanvasElement.prototype.toDataURL=function(){if(this.width<=32&&this.height<=32)window.__encodes++;return encode.apply(this,arguments)};window.hollowCanvas=Object.freeze({init:{},get textureAllowed(){return window.__allowed},get textureLevel(){return window.__level},get(){},set(){return true}});</script>
+    <script>window.__start=performance.now();window.__allowed=true;window.__level='full';window.__encodes=0;const encode=HTMLCanvasElement.prototype.toDataURL;HTMLCanvasElement.prototype.toDataURL=function(){if(this.width<=32&&this.height<=32)window.__encodes++;return encode.apply(this,arguments)};window.burrowCanvas=Object.freeze({init:{},get textureAllowed(){return window.__allowed},get textureLevel(){return window.__level},get(){},set(){return true}});</script>
     <script>${kit}</script><script>${askJs}</script></head><body>${kind === 'ask' ? ask : sample}<script>document.addEventListener('DOMContentLoaded',()=>{document.body.getBoundingClientRect();window.__render=performance.now()-window.__start;});</script></body></html>`;
     const times: number[] = [];
     const cpu: number[] = [];
@@ -168,20 +168,20 @@ for (const theme of ['light', 'dark']) for (const kind of ['sample', 'ask']) {
       expect(await encodes()).toBe(1);
       await page.evaluate(() => { scrollTo(0, 500); dispatchEvent(new Event('resize')); });
       expect(await encodes()).toBe(1);
-      await page.evaluate(next => { document.documentElement.dataset.theme = next; dispatchEvent(new Event('hollow-theme')); }, theme === 'light' ? 'dark' : 'light');
+      await page.evaluate(next => { document.documentElement.dataset.theme = next; dispatchEvent(new Event('burrow-theme')); }, theme === 'light' ? 'dark' : 'light');
       expect(await encodes()).toBe(2);
-      await page.evaluate(next => { document.documentElement.dataset.theme = next; dispatchEvent(new Event('hollow-theme')); scrollTo(0, 0); }, theme);
+      await page.evaluate(next => { document.documentElement.dataset.theme = next; dispatchEvent(new Event('burrow-theme')); scrollTo(0, 0); }, theme);
       expect(await encodes()).toBe(3);
       // Density and media changes preserve controls, selections and focus.
       if (kind === 'ask') await page.getByLabel('Whole project', { exact: true }).check();
       const full = await page.locator('html').evaluate(el => el.style.getPropertyValue('--hc-dither-mask'));
-      await page.evaluate(() => { (window as unknown as { __level: string }).__level = 'quiet'; dispatchEvent(new Event('hollow-texture')); });
+      await page.evaluate(() => { (window as unknown as { __level: string }).__level = 'quiet'; dispatchEvent(new Event('burrow-texture')); });
       await expect(page.locator('html')).toHaveAttribute('data-hc-density', 'quiet');
       expect(await page.locator('html').evaluate(el => el.style.getPropertyValue('--hc-dither-mask'))).not.toBe(full);
-      await page.evaluate(() => { (window as unknown as { __allowed: boolean }).__allowed = false; dispatchEvent(new Event('hollow-texture')); });
+      await page.evaluate(() => { (window as unknown as { __allowed: boolean }).__allowed = false; dispatchEvent(new Event('burrow-texture')); });
       await expect(page.locator('html')).toHaveAttribute('data-hc-material', 'plain');
       if (kind === 'ask') await expect(page.getByLabel('Whole project', { exact: true })).toBeChecked();
-      await page.evaluate(() => { (window as unknown as { __allowed: boolean; __level: string }).__allowed = true; (window as unknown as { __level: string }).__level = 'full'; dispatchEvent(new Event('hollow-texture')); });
+      await page.evaluate(() => { (window as unknown as { __allowed: boolean; __level: string }).__allowed = true; (window as unknown as { __level: string }).__level = 'full'; dispatchEvent(new Event('burrow-texture')); });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await expect(page.locator('html')).toHaveAttribute('data-hc-material', 'plain');
       await page.emulateMedia({ reducedMotion: 'no-preference', contrast: 'more' });

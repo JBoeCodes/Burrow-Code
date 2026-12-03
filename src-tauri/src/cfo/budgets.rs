@@ -22,7 +22,7 @@
 //!
 //! The pause is recorded on the subagent (`paused_at`, `paused_reason`), so
 //! every report its parent gets carries it (`descendants::child_summary`),
-//! and the person gets one Hollow notification per pause.
+//! and the person gets one Burrow notification per pause.
 
 use super::settings::{self, CfoSettings, ProjectBudget, SubagentBudget};
 use crate::session_store;
@@ -110,7 +110,7 @@ pub(crate) fn project_tokens(
     workspace_id: &str,
     since: DateTime<Utc>,
 ) -> Result<u64, String> {
-    // Every id the project has had (Move Hollow home changes it; see
+    // Every id the project has had (Move Burrow home changes it; see
     // `workspace_aliases`), so a budget set before a move still counts.
     let ids = crate::workspace_aliases::Aliases::load(conn).ids_for(workspace_id);
     let sql = format!(

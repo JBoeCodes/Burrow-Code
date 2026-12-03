@@ -1,8 +1,8 @@
-//! The `hollow_questions` MCP stdio server (Paperclip PR 13): one tool,
+//! The `burrow_questions` MCP stdio server (Paperclip PR 13): one tool,
 //! `ask_user_questions`, that lets the chat agent post a structured question
 //! card instead of asking in prose.
 //!
-//! STATELESS by design (contract rule 12: a Hollow MCP subprocess cannot share
+//! STATELESS by design (contract rule 12: a Burrow MCP subprocess cannot share
 //! the GUI's locks or state). It knows neither the session nor the vault: it
 //! validates the request with `interaction_schema::validate_request` and
 //! answers `Posted N question(s) … End your turn now`, or a tool error with the
@@ -12,7 +12,7 @@
 //! so the GUI can tell a real success from the MCP's own rejection when the
 //! transport's success flag cannot be trusted.
 //!
-//! Launched as the hidden `hollow questions-mcp` subcommand (see `main.rs`).
+//! Launched as the hidden `burrow questions-mcp` subcommand (see `main.rs`).
 //! Attached to every chat turn whose agent supports owned MCP (Claude,
 //! Codex), with no Settings toggle; never to workflows, the heartbeat or
 //! teammate delegations, where no user can answer. Its tools are preapproved
@@ -26,7 +26,7 @@ use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 /// Default MCP protocol version echoed when a client doesn't send one.
 const DEFAULT_PROTOCOL: &str = "2024-11-05";
 
-/// The `hollow_questions` entry for an `--mcp-config` mcpServers map. No
+/// The `burrow_questions` entry for an `--mcp-config` mcpServers map. No
 /// environment: the server needs none (the GUI still injects its run tag).
 pub fn server_entry() -> Option<(&'static str, Value)> {
     let exe = std::env::current_exe().ok()?;
@@ -90,7 +90,7 @@ pub(crate) fn handle(req: &Value) -> Option<Value> {
                 json!({
                     "protocolVersion": pv,
                     "capabilities": { "tools": {} },
-                    "serverInfo": { "name": "hollow-questions", "version": env!("CARGO_PKG_VERSION") },
+                    "serverInfo": { "name": "burrow-questions", "version": env!("CARGO_PKG_VERSION") },
                 }),
             ))
         }
@@ -178,7 +178,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             init["result"]["serverInfo"]["name"],
-            json!("hollow-questions")
+            json!("burrow-questions")
         );
         assert_eq!(init["result"]["protocolVersion"], json!("2025-06-18"));
 
@@ -246,13 +246,13 @@ mod tests {
     }
 
     /// The server is stateless: no environment, and none of the modules that
-    /// hold Hollow's state. The needles are built with `concat!` so this test's
+    /// hold Burrow's state. The needles are built with `concat!` so this test's
     /// own text never matches them (agent.rs's `OWNED_MCP_SOURCES` scans this
     /// file for the same substrings).
     #[test]
     fn server_entry_is_stateless_and_never_touches_the_store() {
         let (name, entry) = server_entry().expect("current exe");
-        assert_eq!(name, "hollow_questions");
+        assert_eq!(name, "burrow_questions");
         assert_eq!(entry["args"], json!(["questions-mcp"]));
         assert!(entry.get("env").is_none(), "{entry}");
         let source = include_str!("question_mcp.rs");
@@ -261,7 +261,7 @@ mod tests {
             concat!("interactions", "::"),
             concat!("run_", "queue::"),
             concat!("automated_", "history::"),
-            concat!("HOLLOW_", "VAULT"),
+            concat!("BURROW_", "VAULT"),
             concat!("claude_", "quota::"),
         ] {
             assert!(

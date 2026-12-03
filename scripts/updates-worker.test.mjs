@@ -42,16 +42,16 @@ function manifest(version, channel, extra = {}) {
     commit: 'a'.repeat(40),
     buildId: `build-${version}`,
     schema: { sessions: 42, tasks: 7 },
-    platforms: { 'darwin-aarch64': { signature: SIG, url: `https://elsewhere.example/builds/${version}/Hollow.app.tar.gz` } },
+    platforms: { 'darwin-aarch64': { signature: SIG, url: `https://elsewhere.example/builds/${version}/Burrow.app.tar.gz` } },
     ...extra,
   });
 }
 
 function buildFiles(version) {
   return {
-    [`builds/${version}/Hollow.app.tar.gz`]: TARBALL,
-    [`builds/${version}/Hollow.app.tar.gz.sig`]: `${SIG}\n`,
-    [`builds/${version}/Hollow.dmg`]: 'dmg-bytes',
+    [`builds/${version}/Burrow.app.tar.gz`]: TARBALL,
+    [`builds/${version}/Burrow.app.tar.gz.sig`]: `${SIG}\n`,
+    [`builds/${version}/Burrow.dmg`]: 'dmg-bytes',
     [`builds/${version}/notes.json`]: '{"entries":[]}',
     // Stored for promotion (row U8), never served.
     [`builds/${version}/manifest.json`]: manifest(version, 'nightly'),
@@ -146,7 +146,7 @@ test('a valid token gets the channel manifest, pointed at this host', async () =
   assert.equal(body.version, '0.6.105');
   assert.equal(body.channel, 'nightly');
   assert.deepEqual(body.schema, { sessions: 42, tasks: 7 });
-  assert.deepEqual(body.platforms, { 'darwin-aarch64': { signature: SIG, url: `${HOST}/builds/0.6.105/Hollow.app.tar.gz` } });
+  assert.deepEqual(body.platforms, { 'darwin-aarch64': { signature: SIG, url: `${HOST}/builds/0.6.105/Burrow.app.tar.gz` } });
 });
 
 test('revoked, unknown and malformed tokens all get the same 401', async () => {
@@ -177,8 +177,8 @@ test('a channel the person is not allowed gets 403; absent channels means both',
   assert.equal((await call('/channels/main.json', { token: CAROL })).status, 200);
   assert.equal((await call('/channels/main.json', { token: ALICE })).status, 200);
   assert.equal((await call('/channels/main.json', { token: PAT })).status, 403);
-  assert.equal((await call('/builds/0.6.100/Hollow.app.tar.gz', { token: PAT })).status, 403);
-  assert.equal((await call(`/builds/0.6.100/Hollow.dmg?token=${PAT}`)).status, 403);
+  assert.equal((await call('/builds/0.6.100/Burrow.app.tar.gz', { token: PAT })).status, 403);
+  assert.equal((await call(`/builds/0.6.100/Burrow.dmg?token=${PAT}`)).status, 403);
   const install = await call(`/install/${PAT}`);
   assert.equal(install.status, 403, 'an install link for someone with no channels');
   assert.equal(await install.text(), BODIES.forbidden);
@@ -192,14 +192,14 @@ test('a missing or inconsistent build makes the channel answer like an empty one
   assert.equal(expected.body, BODIES.notFound);
 
   const breakages = [
-    b => b.store.delete('builds/0.6.105/Hollow.app.tar.gz'),
-    b => b.store.delete('builds/0.6.105/Hollow.app.tar.gz.sig'),
+    b => b.store.delete('builds/0.6.105/Burrow.app.tar.gz'),
+    b => b.store.delete('builds/0.6.105/Burrow.app.tar.gz.sig'),
     b => b.store.delete('builds/0.6.105/notes.json'),
-    b => b.set('builds/0.6.105/Hollow.app.tar.gz', ''),
-    b => b.set('builds/0.6.105/Hollow.app.tar.gz.sig', 'another signature'),
+    b => b.set('builds/0.6.105/Burrow.app.tar.gz', ''),
+    b => b.set('builds/0.6.105/Burrow.app.tar.gz.sig', 'another signature'),
     b => b.set('channels/nightly.json', manifest('0.6.105', 'main')),
-    b => b.set('channels/nightly.json', manifest('0.6.105', 'nightly', { platforms: { 'darwin-aarch64': { signature: SIG, url: 'https://x.example/builds/0.6.100/Hollow.app.tar.gz' } } })),
-    b => b.set('channels/nightly.json', manifest('0.6.105', 'nightly', { platforms: { 'darwin-aarch64': { signature: SIG, url: 'https://x.example/builds/0.6.105/Hollow.app.tar.gz?x=1' } } })),
+    b => b.set('channels/nightly.json', manifest('0.6.105', 'nightly', { platforms: { 'darwin-aarch64': { signature: SIG, url: 'https://x.example/builds/0.6.100/Burrow.app.tar.gz' } } })),
+    b => b.set('channels/nightly.json', manifest('0.6.105', 'nightly', { platforms: { 'darwin-aarch64': { signature: SIG, url: 'https://x.example/builds/0.6.105/Burrow.app.tar.gz?x=1' } } })),
     b => b.set('channels/nightly.json', manifest('0.6.105', 'nightly', { platforms: {} })),
     b => b.set('channels/nightly.json', manifest('0.6.105', 'nightly', { schema: { sessions: -1 } })),
     b => b.set('channels/nightly.json', manifest('../people', 'nightly')),
@@ -221,13 +221,13 @@ test('path traversal and anything off the routes is 404, and people.json is neve
     '/builds/0.6.100/../../people.json',
     '/builds/0.6.100/%2e%2e/%2e%2e/people.json',
     '/builds/0.6.100/..%2F..%2Fpeople.json',
-    '/builds/0.6.100%2FHollow.dmg',
-    '/builds/0.6.100/Hollow.dmg%00',
-    '/builds/0.6.100/Hollow.dmg/',
-    '/builds//0.6.100/Hollow.dmg',
+    '/builds/0.6.100%2FBurrow.dmg',
+    '/builds/0.6.100/Burrow.dmg%00',
+    '/builds/0.6.100/Burrow.dmg/',
+    '/builds//0.6.100/Burrow.dmg',
     '/builds/0.6.100\\..\\people.json',
-    '/builds/0.6.0100/Hollow.dmg',
-    '/builds/0.7.1/Hollow.dmg',
+    '/builds/0.6.0100/Burrow.dmg',
+    '/builds/0.7.1/Burrow.dmg',
     '/builds/0.6.100/other.bin',
     '/builds/0.6.100/notes.JSON',
     // The stored build record (row U8) is never served.
@@ -247,30 +247,30 @@ test('path traversal and anything off the routes is 404, and people.json is neve
   }
   assert.ok(!bucket.calls.some(([, key]) => key !== 'people.json' && /people|\.\./.test(key)));
   assert.equal(parseRoute('/builds/0.6.1/../people.json'), null);
-  assert.equal(parseRoute('/builds/./Hollow.dmg'), null);
-  assert.deepEqual(parseRoute('/builds/0.6.1/Hollow.dmg'), { kind: 'build', version: '0.6.1', file: 'Hollow.dmg' });
+  assert.equal(parseRoute('/builds/./Burrow.dmg'), null);
+  assert.deepEqual(parseRoute('/builds/0.6.1/Burrow.dmg'), { kind: 'build', version: '0.6.1', file: 'Burrow.dmg' });
 });
 
 test('a ?token= query is accepted on the DMG route only', async () => {
   const { call } = await setup();
-  const dmg = await call(`/builds/0.6.100/Hollow.dmg?token=${ALICE}`);
+  const dmg = await call(`/builds/0.6.100/Burrow.dmg?token=${ALICE}`);
   assert.equal(dmg.status, 200);
   assert.equal(await dmg.text(), 'dmg-bytes');
   assert.equal(dmg.headers.get('content-type'), 'application/x-apple-diskimage');
   assert.equal(dmg.headers.get('cache-control'), 'no-store', 'a response under ?token= is never stored');
-  const dmgHeader = await call('/builds/0.6.100/Hollow.dmg', { token: ALICE });
+  const dmgHeader = await call('/builds/0.6.100/Burrow.dmg', { token: ALICE });
   assert.equal(dmgHeader.headers.get('cache-control'), 'private, max-age=3600');
 
   const refused = [
     [`/channels/main.json?token=${ALICE}`, {}],
-    [`/builds/0.6.100/Hollow.app.tar.gz?token=${ALICE}`, {}],
+    [`/builds/0.6.100/Burrow.app.tar.gz?token=${ALICE}`, {}],
     [`/builds/0.6.100/notes.json?token=${ALICE}`, {}],
     [`/channels/main.json?token=${ALICE}`, { token: ALICE }], // even beside a valid header
     [`/install/${ALICE}?token=${ALICE}`, {}],
-    [`/builds/0.6.100/Hollow.dmg?token=${ALICE}`, { token: ALICE }], // both at once
-    [`/builds/0.6.100/Hollow.dmg?token=${ALICE}&token=${ALICE}`, {}],
-    [`/builds/0.6.100/Hollow.dmg?token=${BOB}`, {}],
-    [`/builds/0.6.100/Hollow.dmg?token=short`, {}],
+    [`/builds/0.6.100/Burrow.dmg?token=${ALICE}`, { token: ALICE }], // both at once
+    [`/builds/0.6.100/Burrow.dmg?token=${ALICE}&token=${ALICE}`, {}],
+    [`/builds/0.6.100/Burrow.dmg?token=${BOB}`, {}],
+    [`/builds/0.6.100/Burrow.dmg?token=short`, {}],
   ];
   for (const [path, opts] of refused) {
     const res = await call(path, opts);
@@ -292,9 +292,9 @@ test('the install page escapes what it shows and its DMG link works with the sam
   assert.ok(!html.includes('<img'), 'name is escaped');
   assert.ok(html.includes('&#60;img src&#61;x onerror&#61;&#34;alert(1)&#34;&#62;&#38;&#39;&#96;'));
   assert.ok(!html.includes('<script'));
-  assert.ok(html.includes(`href="hollow://updates/connect?token&#61;${ALICE}"`));
-  assert.ok(html.includes('Connect Hollow'));
-  const m = /href="(\/builds\/0\.6\.100\/Hollow\.dmg\?token&#61;[^"]+)"/.exec(html);
+  assert.ok(html.includes(`href="burrow://updates/connect?token&#61;${ALICE}"`));
+  assert.ok(html.includes('Connect Burrow'));
+  const m = /href="(\/builds\/0\.6\.100\/Burrow\.dmg\?token&#61;[^"]+)"/.exec(html);
   assert.ok(m, 'main channel DMG link');
   const href = m[1].replace(/&#61;/g, '=');
   const dmg = await call(href);
@@ -322,11 +322,11 @@ test('a bad or revoked install link gets a plain 401 that does not echo the toke
 
 test('the install page offers no download when no complete build has a DMG', async () => {
   const { call, bucket } = await setup();
-  bucket.store.delete('builds/0.6.100/Hollow.dmg');
+  bucket.store.delete('builds/0.6.100/Burrow.dmg');
   const html = await (await call(`/install/${CAROL}`)).text();
-  assert.ok(!html.includes('Hollow.dmg?'));
+  assert.ok(!html.includes('Burrow.dmg?'));
   assert.ok(html.includes('No build is published'));
-  assert.ok(html.includes('hollow://updates/connect'));
+  assert.ok(html.includes('burrow://updates/connect'));
 });
 
 test('token hashes are compared in constant time, against every person', async () => {
@@ -361,7 +361,7 @@ test('HEAD answers like GET with no body', async () => {
   assert.equal(manifestHead.status, 200);
   assert.equal(manifestHead.headers.get('content-type'), 'application/json; charset=utf-8');
   assert.equal(await manifestHead.text(), '');
-  const buildHead = await call('/builds/0.6.100/Hollow.app.tar.gz', { token: ALICE, method: 'HEAD' });
+  const buildHead = await call('/builds/0.6.100/Burrow.app.tar.gz', { token: ALICE, method: 'HEAD' });
   assert.equal(buildHead.status, 200);
   assert.equal(buildHead.headers.get('content-length'), String(TARBALL.length));
   assert.equal(buildHead.headers.get('accept-ranges'), 'bytes');
@@ -379,7 +379,7 @@ test('HEAD answers like GET with no body', async () => {
 
 test('builds are served whole or by a single byte range', async () => {
   const { call } = await setup();
-  const path = '/builds/0.6.100/Hollow.app.tar.gz';
+  const path = '/builds/0.6.100/Burrow.app.tar.gz';
   const full = await call(path, { token: ALICE });
   assert.equal(full.status, 200);
   assert.equal(await full.text(), TARBALL);
@@ -412,7 +412,7 @@ test('builds are served whole or by a single byte range', async () => {
   }
   const ifRange = await call(path, { token: ALICE, headers: { Range: 'bytes=0-3', 'If-Range': '"x"' } });
   assert.equal(ifRange.status, 200);
-  assert.equal((await call('/builds/0.6.999/Hollow.app.tar.gz', { token: ALICE, headers: { Range: 'bytes=0-3' } })).status, 404);
+  assert.equal((await call('/builds/0.6.999/Burrow.app.tar.gz', { token: ALICE, headers: { Range: 'bytes=0-3' } })).status, 404);
   assert.deepEqual(parseRange('bytes=1-2'), { start: 1, end: 2 });
   assert.deepEqual(resolveRange({ start: 0, end: null }, 0), 'unsatisfiable');
 });
@@ -492,17 +492,17 @@ test('manifest checks', () => {
   assert.equal(parseManifest(manifest('0.6.1', 'main'), 'nightly'), null);
   assert.equal(parseManifest(manifest('0.6.1', 'main', { commit: 'nope' }), 'main'), null);
   assert.equal(parseManifest(manifest('0.6.1', 'main', { pub_date: 'yesterday' }), 'main'), null);
-  assert.ok(pointsAtOwnArchive('/builds/0.6.1/Hollow.app.tar.gz', '0.6.1'));
-  assert.equal(pointsAtOwnArchive('http://x.example/builds/0.6.1/Hollow.app.tar.gz', '0.6.1'), false);
-  assert.equal(pointsAtOwnArchive('https://x.example/builds/0.6.1/Hollow.dmg', '0.6.1'), false);
+  assert.ok(pointsAtOwnArchive('/builds/0.6.1/Burrow.app.tar.gz', '0.6.1'));
+  assert.equal(pointsAtOwnArchive('http://x.example/builds/0.6.1/Burrow.app.tar.gz', '0.6.1'), false);
+  assert.equal(pointsAtOwnArchive('https://x.example/builds/0.6.1/Burrow.dmg', '0.6.1'), false);
 });
 
 test('publish order: artifacts, the build record, then notes.json, then the channel manifests last', () => {
   const steps = publishOrder({ version: '0.6.120', channels: ['nightly'] });
   assert.deepEqual(steps, [
-    { key: 'builds/0.6.120/Hollow.app.tar.gz', kind: 'artifact' },
-    { key: 'builds/0.6.120/Hollow.app.tar.gz.sig', kind: 'artifact' },
-    { key: 'builds/0.6.120/Hollow.dmg', kind: 'artifact' },
+    { key: 'builds/0.6.120/Burrow.app.tar.gz', kind: 'artifact' },
+    { key: 'builds/0.6.120/Burrow.app.tar.gz.sig', kind: 'artifact' },
+    { key: 'builds/0.6.120/Burrow.dmg', kind: 'artifact' },
     { key: 'builds/0.6.120/manifest.json', kind: 'record' },
     { key: 'builds/0.6.120/notes.json', kind: 'notes' },
     { key: 'channels/nightly.json', kind: 'manifest', channel: 'nightly' },
@@ -531,8 +531,8 @@ test('publish order: artifacts, the build record, then notes.json, then the chan
 
 test('a ranged read never mixes a file overwritten between head and get', async () => {
   const { call, bucket, logs } = await setup();
-  const path = '/builds/0.6.100/Hollow.app.tar.gz';
-  const key = 'builds/0.6.100/Hollow.app.tar.gz';
+  const path = '/builds/0.6.100/Burrow.app.tar.gz';
+  const key = 'builds/0.6.100/Burrow.app.tar.gz';
   const NEWER = 'a-longer-replacement-tarball-body';
   // One overwrite: the first read's precondition fails, the retry reads the new file whole.
   bucket.afterHead = b => b.set(key, NEWER);
@@ -571,13 +571,13 @@ test('the served manifest carries only checked fields', async () => {
   bucket.set('channels/main.json', manifest('0.6.100', 'main', {
     extra: '<script>',
     platforms: {
-      'darwin-aarch64': { signature: SIG, url: '/builds/0.6.100/Hollow.app.tar.gz', with: 'extra' },
+      'darwin-aarch64': { signature: SIG, url: '/builds/0.6.100/Burrow.app.tar.gz', with: 'extra' },
       'windows-x86_64': { signature: 'x', url: 'https://evil.example/x' },
     },
   }));
   const body = await (await call('/channels/main.json', { token: ALICE })).json();
   assert.deepEqual(Object.keys(body).sort(), ['buildId', 'channel', 'commit', 'notes', 'platforms', 'pub_date', 'schema', 'version']);
-  assert.deepEqual(body.platforms, { 'darwin-aarch64': { signature: SIG, url: `${HOST}/builds/0.6.100/Hollow.app.tar.gz` } });
+  assert.deepEqual(body.platforms, { 'darwin-aarch64': { signature: SIG, url: `${HOST}/builds/0.6.100/Burrow.app.tar.gz` } });
   bucket.set('channels/main.json', manifest('0.6.100', 'main', { notes: undefined, commit: undefined, buildId: undefined, schema: undefined, pub_date: undefined }));
   const bare = await (await call('/channels/main.json', { token: ALICE })).json();
   assert.deepEqual(Object.keys(bare).sort(), ['channel', 'platforms', 'version']);

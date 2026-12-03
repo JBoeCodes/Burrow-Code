@@ -15,7 +15,7 @@ Part of the agent manual; [AGENTS.md](../../AGENTS.md) is the entry point. State
 
 - Proposed-plan cards need an explicit provider proposal event and a finished Plan-mode result; never infer them from prose. Accept/Refine only prepare drafts.
 - Thinking disclosures show only completed, non-redacted provider text, stored separately from the answer and excluded from context reconstruction.
-- Reply math and alerts use `replyRichText.ts`: bounded, untrusted KaTeX converted to native MathML with a narrow tag allowlist. Keep MarkdownView sanitization and remote-image consent in front of the DOM. Conversation chips open only `hollow://conversation/<exact-key>`.
+- Reply math and alerts use `replyRichText.ts`: bounded, untrusted KaTeX converted to native MathML with a narrow tag allowlist. Keep MarkdownView sanitization and remote-image consent in front of the DOM. Conversation chips open only `burrow://conversation/<exact-key>`.
 - Reply file and image decoration lives in lazy `ReplyMarkdown.tsx`: remote loading is explicit, local reads are capped, async results belong to their conversation, and code folding never truncates copied source. See [Chat rendering](../CANVAS.md#chat-rendering).
 - HEIC attachments are converted on this Mac using byte signatures, bounded pixels and the shared 10 MB preview-output cap.
 - Streaming stays cheap per delta: extend an open reply by store path (`setTurns(i, 'text', …)`), never a whole-array `setTurns(produce(...))`; the reading anchor (`chatReadingAnchor.ts`) measures nothing while following the bottom. Measure with `tests/perf`.
@@ -31,7 +31,7 @@ Part of the agent manual; [AGENTS.md](../../AGENTS.md) is the entry point. State
 
 ## Chat search
 
-- Search indexes scrubbed Hollow transcripts through `session_search.rs` (session store child module); sidebar, palette, agent and phone searches share it. Production calls `search_sessions_ranked`.
+- Search indexes scrubbed Burrow transcripts through `session_search.rs` (session store child module); sidebar, palette, agent and phone searches share it. Production calls `search_sessions_ranked`.
 - The index is derived: source changes mark the changed turn (or deleted chat) transactionally, and a search reindexes at most 128 marked documents before reading, leaving the rest to a background drain.
 - Never index tool inputs or write a search fixture into the live store. Replay checks open only their own snapshot write-capable; source databases stay read-only.
 - The phone shows a chat only when its workspace is on `companion_docs::shown_on_devices` (an allow-list; `linear-*` never). See [chat search](../CHAT_SEARCH.md).

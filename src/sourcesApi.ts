@@ -2,7 +2,7 @@
 // `src-tauri/src/commands/sources_api.rs`, rules in `sources.rs`, contract
 // docs/TRACKER_SYNC.md#sources-of-truth-h4a). Nothing imports this yet: the
 // Sources screen (H4b) will, lazily, so none of it reaches the App chunk.
-// Labels ("Tracked in Linear", "Stored in Hollow") come computed from Rust.
+// Labels ("Tracked in Linear", "Stored in Burrow") come computed from Rust.
 
 import { invoke } from './api';
 import type {

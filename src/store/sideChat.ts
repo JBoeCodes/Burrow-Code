@@ -17,8 +17,8 @@ import type { AgentConversationTurn, AgentSessionSummary } from '../types';
 import { errMsg } from '../utils';
 import { newClientTurnId } from '../chatQueue';
 
-const OPEN_KEY = 'hollow.sideChatOpen';
-const ACCESS_KEY = 'hollow.sideChatSameAccess';
+const OPEN_KEY = 'burrow.sideChatOpen';
+const ACCESS_KEY = 'burrow.sideChatSameAccess';
 
 function read(key: string): string | null { try { return localStorage.getItem(key); } catch { return null; } }
 function write(key: string, value: string) { try { localStorage.setItem(key, value); } catch { /* the session value still works */ } }

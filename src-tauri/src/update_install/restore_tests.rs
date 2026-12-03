@@ -153,17 +153,17 @@ fn every_file_of_a_database_goes_aside_under_one_suffix() {
     );
 }
 
-/// Review M2: Hollow quit for the go back, so one that changed nothing
+/// Review M2: Burrow quit for the go back, so one that changed nothing
 /// opens the installed app again (with `--relaunch`), and says so.
 #[test]
-fn a_go_back_that_changed_nothing_opens_hollow_again() {
+fn a_go_back_that_changed_nothing_opens_burrow_again() {
     let (h, live, folder) = updated_with_snapshot();
     std::fs::write(folder.join("vault-aaaa.db"), b"not a database at all").unwrap();
     let before = launches(&h);
     let out = run::go_back(&args(&h, Some(folder.clone())), &h.deps(&|_| {}));
     assert_eq!(out.exit, Exit::RestoreFailed, "{}", out.message);
     assert!(
-        out.message.ends_with("Hollow was opened again"),
+        out.message.ends_with("Burrow was opened again"),
         "{}",
         out.message
     );
@@ -234,7 +234,7 @@ fn remove_temps_takes_the_copys_wal_and_shm_too() {
         journal::Kind::GoBack,
         "20261115-130000-cccc",
         1,
-        &dir.path().join("Hollow.app"),
+        &dir.path().join("Burrow.app"),
         "2026-11-15T13:00:00Z",
     );
     record.restore = Some(super::restore::RestoreRecord::default());
@@ -300,7 +300,7 @@ fn a_failed_swap_after_the_restore_undoes_the_restore_too() {
         "{}",
         out.message
     );
-    assert_eq!(launches(&h), launched + 1, "Hollow is opened again");
+    assert_eq!(launches(&h), launched + 1, "Burrow is opened again");
     assert_eq!(version_of(&h.app()).as_deref(), Some("0.6.2"));
     assert_eq!(bodies(&live), ["before", "after"]);
     assert!(temps(&live).is_empty());

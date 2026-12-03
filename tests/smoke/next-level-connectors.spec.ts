@@ -33,7 +33,7 @@ test('a claude.ai check names its login and time, and another login does not cou
   await page.evaluate(() => localStorage.removeItem('mockClaudeAiCheckLogin'));
   await row.locator('.cx-row-main').getByRole('button', { name: 'Check again' }).click();
   await expect(row.locator('.cx-pill')).toHaveText('Available');
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('hollow.connectorChecks.v1') ?? '{}'));
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('burrow.connectorChecks.v1') ?? '{}'));
   expect(stored.statuses.superhuman_mail).toMatchObject({ state: 'connected', login: 'you@example.com in Example Team' });
 });
 

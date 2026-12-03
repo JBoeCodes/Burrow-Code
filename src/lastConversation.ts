@@ -1,12 +1,12 @@
 /**
- * Launch restore (frontier F4). Hollow opens onto the conversation that was
+ * Launch restore (frontier F4). Burrow opens onto the conversation that was
  * on screen when it last closed, the way Codex and Conductor reopen the last
  * thread. Pure helpers; the store owns the reads and writes
  * (`restoreLastConversation` in store/workspaces.ts).
  */
 
 /** localStorage key. `{ workspaceId, key }`; `key: null` is a new, unsent conversation. */
-export const LAST_CONVERSATION_KEY = 'hollow.lastConversation';
+export const LAST_CONVERSATION_KEY = 'burrow.lastConversation';
 
 export interface LastConversation { workspaceId: string; key: string | null }
 
@@ -26,7 +26,7 @@ export function parseLastConversation(raw: string | null): LastConversation | nu
 }
 
 /** What to open at launch. A build older than F4 saved only the workspace
- *  (`hollow.workspace`), which reopens that workspace's newest conversation,
+ *  (`burrow.workspace`), which reopens that workspace's newest conversation,
  *  as does a saved new conversation that was never sent (`key: null`). */
 export function launchTarget(saved: LastConversation | null, legacyWorkspaceId: string | null): LaunchTarget | null {
   if (saved) return saved.key ? { workspaceId: saved.workspaceId, key: saved.key } : { workspaceId: saved.workspaceId };

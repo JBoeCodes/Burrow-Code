@@ -9,7 +9,7 @@ import { errMsg } from '../utils';
 import { flashWithUndo } from '../store/snackbars';
 
 /** An install record (`last-result.json`) nobody has seen yet, until
- *  dismissed: from an older Hollow's install helper (Build PR B5). Since row
+ *  dismissed: from an older Burrow's install helper (Build PR B5). Since row
  *  U10 a Local build's install is announced by the Update button's notice
  *  ("Updated to the local build of …") and its record is written already
  *  acknowledged, so this shows only a record nothing else announced. This
@@ -22,7 +22,7 @@ export function selfInstallNoticeText(r: SelfInstallResult): string {
   const why = r.message || 'see the log';
   if (r.ok || r.state === 'installed') return `Installed the build from ${r.branch} (${r.commit}).${r.message ? ` ${r.message}` : ''}`;
   if (r.state === 'failed') return `Install failed: ${why}. The previous app is still installed.`;
-  return `Install failed: ${why}. Hollow could not confirm which app is installed now; check /Applications/Hollow.app.`;
+  return `Install failed: ${why}. Burrow could not confirm which app is installed now; check /Applications/Burrow.app.`;
 }
 
 export function SelfInstallNotice() {

@@ -1,9 +1,9 @@
 // Generated from the Rust IPC types by src-tauri/src/ts_bindings.rs (ts-rs).
 // Do not edit by hand: change the Rust type, then from src-tauri/ run
-//   HOLLOW_REGENERATE_IPC=1 cargo test --lib ts_bindings
+//   BURROW_REGENERATE_IPC=1 cargo test --lib ts_bindings
 // `cargo test --lib` fails while this file is stale.
 
-// hollow_lib::peer_client::Accepted
+// burrow_lib::peer_client::Accepted
 export type Accepted = {
   accepted: boolean,
   state: string,
@@ -12,16 +12,16 @@ export type Accepted = {
   forwardedTo: string | null,
 };
 
-// hollow_lib::ts_bindings::ActivityActor
+// burrow_lib::ts_bindings::ActivityActor
 export type ActivityActor = "run" | "chat" | "person" | "agent";
 
-// hollow_lib::workspace_activity::ActivityCanvases
+// burrow_lib::workspace_activity::ActivityCanvases
 export type ActivityCanvases = {
   count: number,
   bytes: number,
 };
 
-// hollow_lib::workspace_activity::ActivityEvent
+// burrow_lib::workspace_activity::ActivityEvent
 export type ActivityEvent = {
   id: string,
   kind: ActivityKind,
@@ -38,7 +38,7 @@ export type ActivityEvent = {
   install: ActivityInstall | null,
 };
 
-// hollow_lib::workspace_activity::ActivityGaps
+// burrow_lib::workspace_activity::ActivityGaps
 export type ActivityGaps = {
   runsWithoutReceipt: number,
   runsWithoutUsage: number,
@@ -50,7 +50,7 @@ export type ActivityGaps = {
   usageError: string | null,
 };
 
-// hollow_lib::workspace_activity::ActivityInstall
+// burrow_lib::workspace_activity::ActivityInstall
 export type ActivityInstall = {
   step: "build" | "install",
   commit: string | null,
@@ -59,10 +59,10 @@ export type ActivityInstall = {
   matchesRunning: boolean | null,
 };
 
-// hollow_lib::ts_bindings::ActivityKind
+// burrow_lib::ts_bindings::ActivityKind
 export type ActivityKind = "session" | "run" | "result" | "install";
 
-// hollow_lib::workspace_activity::ActivityResult
+// burrow_lib::workspace_activity::ActivityResult
 export type ActivityResult = {
   name: string,
   kind: string,
@@ -72,7 +72,7 @@ export type ActivityResult = {
   note: string | null,
 };
 
-// hollow_lib::workspace_activity::ActivityRun
+// burrow_lib::workspace_activity::ActivityRun
 export type ActivityRun = {
   source: string,
   sourceId: string | null,
@@ -94,24 +94,24 @@ export type ActivityRun = {
   canvases: ActivityCanvases | null,
 };
 
-// hollow_lib::workspace_activity::ActivitySession
+// burrow_lib::workspace_activity::ActivitySession
 export type ActivitySession = {
   agent: string,
   turns: number,
   lastActivityAt: string,
 };
 
-// hollow_lib::ts_bindings::ActivityStatus
+// burrow_lib::ts_bindings::ActivityStatus
 export type ActivityStatus = "started" | "running" | "succeeded" | "failed" | "stopped" | "interrupted" | "unknown" | "created" | "modified" | "deleted" | "added" | "edited" | "pending" | "draft" | "ready" | "accepted" | "building" | "built" | "installing" | "installed";
 
-// hollow_lib::subagents::activity::ActivityStep
+// burrow_lib::subagents::activity::ActivityStep
 export type ActivityStep = {
   name: string,
   target: string,
   status: string,
 };
 
-// hollow_lib::agent_cli::AgentCliStatus
+// burrow_lib::agent_cli::AgentCliStatus
 export type AgentCliStatus = {
   agent: string,
   label: string,
@@ -136,14 +136,14 @@ export type AgentCliStatus = {
   latestKnownBad: string | null,
 };
 
-// hollow_lib::types::AgentSessionDetail
+// burrow_lib::types::AgentSessionDetail
 export type AgentSessionDetail = {
   summary: AgentSessionSummary,
   turns: Array<SessionRecordTurn>,
   eventsRetained: boolean,
 };
 
-// hollow_lib::types::AgentSessionSummary
+// burrow_lib::types::AgentSessionSummary
 export type AgentSessionSummary = {
   key: string,
   title: string | null,
@@ -162,7 +162,7 @@ export type AgentSessionSummary = {
   imported?: ImportedProvenance,
 };
 
-// hollow_lib::agent_settings::AgentSettings
+// burrow_lib::agent_settings::AgentSettings
 export type AgentSettings = {
   defaultAgent: string | null,
   models: { [key in string]: string },
@@ -183,20 +183,20 @@ export type AgentSettings = {
   acp?: { [key in string]: boolean },
 };
 
-// hollow_lib::shell_path::AgentToolPath
+// burrow_lib::shell_path::AgentToolPath
 export type AgentToolPath = {
   entries: Array<AgentToolPathEntry>,
   shell: ShellPathRead,
 };
 
-// hollow_lib::shell_path::AgentToolPathEntry
+// burrow_lib::shell_path::AgentToolPathEntry
 export type AgentToolPathEntry = {
   dir: string,
   from: ToolPathFrom,
   exists: boolean | null,
 };
 
-// hollow_lib::audit::AuditEntry
+// burrow_lib::audit::AuditEntry
 export type AuditEntry = {
   id: string,
   at: string,
@@ -225,7 +225,7 @@ export type AuditEntry = {
   hash: string,
 };
 
-// hollow_lib::schedule_windows::AutomationWindows
+// burrow_lib::schedule_windows::AutomationWindows
 export type AutomationWindows = {
   windows: Array<WindowView>,
   overnightCapUsd: number,
@@ -233,22 +233,22 @@ export type AutomationWindows = {
   nightPlan?: NightPlan,
 };
 
-// hollow_lib::types::BlockerWarning
+// burrow_lib::types::BlockerWarning
 export type BlockerWarning = {
   url: string,
   kind: BlockerWarningKind,
 };
 
-// hollow_lib::ts_bindings::BlockerWarningKind
+// burrow_lib::ts_bindings::BlockerWarningKind
 export type BlockerWarningKind = "missing" | "cancelled" | "recurring" | "cycle";
 
-// hollow_lib::workspace_reentry::BriefStale
+// burrow_lib::workspace_reentry::BriefStale
 export type BriefStale = {
   days: number,
   conversations: number,
 };
 
-// hollow_lib::build_workspaces::BuildInfo
+// burrow_lib::build_workspaces::BuildInfo
 export type BuildInfo = {
   repo: string,
   worktree: string,
@@ -258,7 +258,7 @@ export type BuildInfo = {
   runsOn?: string,
 };
 
-// hollow_lib::workspace_canvases::Canvas
+// burrow_lib::workspace_canvases::Canvas
 export type Canvas = {
   scope: CanvasScope,
   workspaceId: string | null,
@@ -283,17 +283,17 @@ export type Canvas = {
   revisions: Array<CanvasRevision>,
 };
 
-// hollow_lib::ts_bindings::CanvasFrequency
+// burrow_lib::ts_bindings::CanvasFrequency
 export type CanvasFrequency = "off" | "helps" | "most";
 
-// hollow_lib::canvas_items::CanvasItemSource
+// burrow_lib::canvas_items::CanvasItemSource
 export type CanvasItemSource = {
   canvas: Canvas,
   project: string | null,
   projectUrl: string | null,
 };
 
-// hollow_lib::canvas_items::CanvasPlanItems
+// burrow_lib::canvas_items::CanvasPlanItems
 export type CanvasPlanItems = {
   workspaceId: string,
   id: string,
@@ -303,17 +303,17 @@ export type CanvasPlanItems = {
   expectedPreview: string | null,
 };
 
-// hollow_lib::ts_bindings::CanvasRecordOutcome
+// burrow_lib::ts_bindings::CanvasRecordOutcome
 export type CanvasRecordOutcome = "created" | "revised" | "unchanged" | "retired";
 
-// hollow_lib::workspace_canvases::CanvasRecorded
+// burrow_lib::workspace_canvases::CanvasRecorded
 export type CanvasRecorded = {
   outcome: CanvasRecordOutcome,
   matchedRevision: number,
   canvas: Canvas,
 };
 
-// hollow_lib::workspace_canvases::CanvasRevision
+// burrow_lib::workspace_canvases::CanvasRevision
 export type CanvasRevision = {
   revision: number,
   fenceSha256: string,
@@ -325,7 +325,7 @@ export type CanvasRevision = {
   turnId: string | null,
 };
 
-// hollow_lib::workspace_canvases::CanvasRevisionHtml
+// burrow_lib::workspace_canvases::CanvasRevisionHtml
 export type CanvasRevisionHtml = {
   revision: number,
   fenceSha256: string,
@@ -333,17 +333,17 @@ export type CanvasRevisionHtml = {
   html: string,
 };
 
-// hollow_lib::ts_bindings::CanvasScope
+// burrow_lib::ts_bindings::CanvasScope
 export type CanvasScope = "workspace" | "session";
 
-// hollow_lib::workspace_canvases::CanvasStateSaved
+// burrow_lib::workspace_canvases::CanvasStateSaved
 export type CanvasStateSaved = {
   sha256: string,
   stateSavedAt: string | null,
   revision: number,
 };
 
-// hollow_lib::workspace_canvases::CanvasSummary
+// burrow_lib::workspace_canvases::CanvasSummary
 export type CanvasSummary = {
   id: string,
   title: string,
@@ -355,7 +355,7 @@ export type CanvasSummary = {
   error: string | null,
 };
 
-// hollow_lib::cfo::accounts::CfoAccount
+// burrow_lib::cfo::accounts::CfoAccount
 export type CfoAccount = {
   agent: string,
   account: string,
@@ -369,13 +369,13 @@ export type CfoAccount = {
   note: string,
 };
 
-// hollow_lib::cfo::settings::AllowEntry
+// burrow_lib::cfo::settings::AllowEntry
 export type CfoAllowEntry = {
   agent: string,
   model?: string,
 };
 
-// hollow_lib::cfo::Decision
+// burrow_lib::cfo::Decision
 export type CfoDecision = {
   agent: string,
   model?: string,
@@ -386,22 +386,22 @@ export type CfoDecision = {
   reason: string,
 };
 
-// hollow_lib::cfo::settings::EffortMode
+// burrow_lib::cfo::settings::EffortMode
 export type CfoEffortMode = "automatic" | "fixed";
 
-// hollow_lib::cfo::effort::EffortSource
+// burrow_lib::cfo::effort::EffortSource
 export type CfoEffortSource = "you" | "agent" | "cfo" | "fixed";
 
-// hollow_lib::cfo::job::JobKind
+// burrow_lib::cfo::job::JobKind
 export type CfoJobKind = "conversation" | "question" | "plan" | "research" | "code" | "review" | "report";
 
-// hollow_lib::cfo::CfoKindLevel
+// burrow_lib::cfo::CfoKindLevel
 export type CfoKindLevel = {
   kind: CfoJobKind,
   level: string,
 };
 
-// hollow_lib::cfo::settings::Patch
+// burrow_lib::cfo::settings::Patch
 export type CfoPatch = {
   allow?: Array<CfoAllowEntry>,
   effortMode?: CfoEffortMode,
@@ -410,14 +410,14 @@ export type CfoPatch = {
   subagentBudget?: CfoSubagentBudget,
 };
 
-// hollow_lib::cfo::settings::ProjectBudget
+// burrow_lib::cfo::settings::ProjectBudget
 export type CfoProjectBudget = {
   workspaceId: string,
   fiveHourTokens?: number,
   weekTokens?: number,
 };
 
-// hollow_lib::cfo::CfoProjectUsage
+// burrow_lib::cfo::CfoProjectUsage
 export type CfoProjectUsage = {
   workspaceId: string,
   fiveHourTokens: number,
@@ -425,7 +425,7 @@ export type CfoProjectUsage = {
   reached: boolean,
 };
 
-// hollow_lib::cfo::settings::CfoSettings
+// burrow_lib::cfo::settings::CfoSettings
 export type CfoSettings = {
   allow: Array<CfoAllowEntry>,
   effortMode: CfoEffortMode,
@@ -435,13 +435,13 @@ export type CfoSettings = {
   subagentBudget: CfoSubagentBudget,
 };
 
-// hollow_lib::cfo::settings::SubagentBudget
+// burrow_lib::cfo::settings::SubagentBudget
 export type CfoSubagentBudget = {
   tokens?: number,
   minutes?: number,
 };
 
-// hollow_lib::cfo::CfoView
+// burrow_lib::cfo::CfoView
 export type CfoView = {
   settings: CfoSettings,
   poolCeilingPercent: number,
@@ -452,14 +452,14 @@ export type CfoView = {
   projectUsage: Array<CfoProjectUsage>,
 };
 
-// hollow_lib::chat_chain::ChainLink
+// burrow_lib::chat_chain::ChainLink
 export type ChainLink = {
   key: string,
   title: string | null,
   createdAt: string,
 };
 
-// hollow_lib::chat_chain::ChainView
+// burrow_lib::chat_chain::ChainView
 export type ChainView = {
   key: string,
   current: string,
@@ -469,7 +469,7 @@ export type ChainView = {
   forwards: Array<ForwardNote>,
 };
 
-// hollow_lib::chat_move_trigger::ChatMoveResult
+// burrow_lib::chat_move_trigger::ChatMoveResult
 export type ChatMoveResult = {
   key: string,
   outcome: MoveOutcome,
@@ -478,21 +478,21 @@ export type ChatMoveResult = {
   continued: boolean,
 };
 
-// hollow_lib::sync_engine::clash::ClashResolved
+// burrow_lib::sync_engine::clash::ClashResolved
 export type ClashResolved = {
   path: string,
   text: string,
   open: boolean,
 };
 
-// hollow_lib::sync_engine::clash::ClashSide
+// burrow_lib::sync_engine::clash::ClashSide
 export type ClashSide = {
   lines: Array<string>,
   totalLines: number,
   unreadable: string | null,
 };
 
-// hollow_lib::conflict_copies::ConflictCopy
+// burrow_lib::conflict_copies::ConflictCopy
 export type ConflictCopy = {
   copy: string,
   original: string,
@@ -504,7 +504,7 @@ export type ConflictCopy = {
   originalProtected: boolean,
 };
 
-// hollow_lib::conflict_copies::ConflictPair
+// burrow_lib::conflict_copies::ConflictPair
 export type ConflictPair = {
   copy: string,
   original: string,
@@ -514,20 +514,20 @@ export type ConflictPair = {
   originalHash: string,
 };
 
-// hollow_lib::ts_bindings::ConnectionKind
+// burrow_lib::ts_bindings::ConnectionKind
 export type ConnectionKind = "project" | "people" | "link" | "source" | "task" | "terms" | "chat";
 
-// hollow_lib::workspace_connections::ConnectionReason
+// burrow_lib::workspace_connections::ConnectionReason
 export type ConnectionReason = {
   kind: ConnectionKind,
   detail: string,
   weight: number,
 };
 
-// hollow_lib::context_rank::Basis
+// burrow_lib::context_rank::Basis
 export type ConnectorBasis = "named" | "jev" | "local" | "local-fallback" | "unscored" | "beyond-limit" | "cached";
 
-// hollow_lib::context_rank::ConnectorDecision
+// burrow_lib::context_rank::ConnectorDecision
 export type ConnectorDecision = {
   id: string,
   attach: boolean,
@@ -536,14 +536,14 @@ export type ConnectorDecision = {
   reason?: string,
 };
 
-// hollow_lib::context_rank::ConnectorSelection
+// burrow_lib::context_rank::ConnectorSelection
 export type ConnectorSelection = {
   engine: string,
   decisions: Array<ConnectorDecision>,
   note?: string,
 };
 
-// hollow_lib::workspaces::ContextDocHealth
+// burrow_lib::workspaces::ContextDocHealth
 export type ContextDocHealth = {
   name: string,
   bytes: number,
@@ -551,7 +551,7 @@ export type ContextDocHealth = {
   limit: number,
 };
 
-// hollow_lib::context_review::ContextReviewAccepted
+// burrow_lib::context_review::ContextReviewAccepted
 export type ContextReviewAccepted = {
   id: string,
   layer: ContextReviewLayer,
@@ -562,7 +562,7 @@ export type ContextReviewAccepted = {
   prReason: string | null,
 };
 
-// hollow_lib::context_review::ContextReviewChoice
+// burrow_lib::context_review::ContextReviewChoice
 export type ContextReviewChoice = {
   layer: ContextReviewLayer,
   target: string | null,
@@ -571,7 +571,7 @@ export type ContextReviewChoice = {
   outward: boolean,
 };
 
-// hollow_lib::context_review::ContextReviewFlag
+// burrow_lib::context_review::ContextReviewFlag
 export type ContextReviewFlag = {
   rule: string,
   group: string,
@@ -579,7 +579,7 @@ export type ContextReviewFlag = {
   line: number,
 };
 
-// hollow_lib::context_review::ContextReviewItem
+// burrow_lib::context_review::ContextReviewItem
 export type ContextReviewItem = {
   id: string,
   source: "scan" | "org",
@@ -606,30 +606,30 @@ export type ContextReviewItem = {
   skipped: boolean,
 };
 
-// hollow_lib::context_review::ContextReviewLayer
+// burrow_lib::context_review::ContextReviewLayer
 export type ContextReviewLayer = "personal" | "project" | "org" | "home" | "stale";
 
-// hollow_lib::context_review::ContextReviewList
+// burrow_lib::context_review::ContextReviewList
 export type ContextReviewList = {
   scanId: string | null,
   items: Array<ContextReviewItem>,
   accepted: number,
 };
 
-// hollow_lib::context_review::ContextReviewSort
+// burrow_lib::context_review::ContextReviewSort
 export type ContextReviewSort = {
   layer: ContextReviewLayer,
   rule: string,
   reason: string,
 };
 
-// hollow_lib::extract::ExtractionSettings
+// burrow_lib::extract::ExtractionSettings
 export type ExtractionSettings = {
   models: { [key in string]: string },
   retitleChats: boolean,
 };
 
-// hollow_lib::extract::ExtractionView
+// burrow_lib::extract::ExtractionView
 export type ExtractionView = {
   agent: string,
   chosen: string,
@@ -637,7 +637,7 @@ export type ExtractionView = {
   retitleChats: boolean,
 };
 
-// hollow_lib::chat_chain::ForwardNote
+// burrow_lib::chat_chain::ForwardNote
 export type ForwardNote = {
   from: string,
   to: string,
@@ -645,7 +645,7 @@ export type ForwardNote = {
   preview: string,
 };
 
-// hollow_lib::types::HarnessStint
+// burrow_lib::types::HarnessStint
 export type HarnessStint = {
   agent: string,
   harnessSessionId: string | null,
@@ -654,7 +654,7 @@ export type HarnessStint = {
   reason: string | null,
 };
 
-// hollow_lib::automated_history::HistoryChange
+// burrow_lib::automated_history::HistoryChange
 export type HistoryChange = {
   vaultPath: string,
   changeType: string,
@@ -677,10 +677,10 @@ export type HistoryChange = {
   unverified?: boolean,
 };
 
-// hollow_lib::automated_history::Coverage
+// burrow_lib::automated_history::Coverage
 export type HistoryCoverage = { "state": "absent" } | { "state": "captured" } | { "state": "uncaptured", reason: HistoryUncapturedReason | null, } | { "state": "unknown" };
 
-// hollow_lib::automated_history::HistoryRun
+// burrow_lib::automated_history::HistoryRun
 export type HistoryRun = {
   id: string,
   source: string,
@@ -694,7 +694,7 @@ export type HistoryRun = {
   overlaps?: Array<string>,
 };
 
-// hollow_lib::automated_history::HistoryStorageStatus
+// burrow_lib::automated_history::HistoryStorageStatus
 export type HistoryStorageStatus = {
   runCount: number,
   activeRunCount: number,
@@ -708,10 +708,10 @@ export type HistoryStorageStatus = {
   newestRunAt: string | null,
 };
 
-// hollow_lib::automated_history::UncapturedReason
+// burrow_lib::automated_history::UncapturedReason
 export type HistoryUncapturedReason = "tooLarge" | "unreadable" | "excluded";
 
-// hollow_lib::chat_move::HomeRow
+// burrow_lib::chat_move::HomeRow
 export type HomeRow = {
   key: string,
   state: string,
@@ -720,7 +720,7 @@ export type HomeRow = {
   waiting: boolean,
 };
 
-// hollow_lib::types::ImportedProvenance
+// burrow_lib::types::ImportedProvenance
 export type ImportedProvenance = {
   source: string,
   label: string,
@@ -736,7 +736,7 @@ export type ImportedProvenance = {
   importId: string,
 };
 
-// hollow_lib::restart_resume::InterruptedChat
+// burrow_lib::restart_resume::InterruptedChat
 export type InterruptedChat = {
   sessionKey: string,
   title: string,
@@ -748,7 +748,7 @@ export type InterruptedChat = {
   agentStarted: boolean,
 };
 
-// hollow_lib::jev_decide::Report
+// burrow_lib::jev_decide::Report
 export type JevDecisionsReport = {
   at: string,
   engine: string,
@@ -762,7 +762,7 @@ export type JevDecisionsReport = {
   request: ManifestJevUse | null,
 };
 
-// hollow_lib::workspace_results::LatestResult
+// burrow_lib::workspace_results::LatestResult
 export type LatestResult = {
   path: string,
   title: string,
@@ -771,7 +771,7 @@ export type LatestResult = {
   review: ResultReview,
 };
 
-// hollow_lib::vault_learning::LearningBatchItem
+// burrow_lib::vault_learning::LearningBatchItem
 export type LearningBatchItem = {
   id: string,
   ok: boolean,
@@ -779,19 +779,19 @@ export type LearningBatchItem = {
   error: string | null,
 };
 
-// hollow_lib::vault_learning::LearningBatchOutcome
+// burrow_lib::vault_learning::LearningBatchOutcome
 export type LearningBatchOutcome = {
   batchId: string | null,
   action: string,
   items: Array<LearningBatchItem>,
 };
 
-// hollow_lib::vault_learning::LearningSettings
+// burrow_lib::vault_learning::LearningSettings
 export type LearningSettings = {
   suggestions: Suggestions,
 };
 
-// hollow_lib::workspace_results::LibraryResult
+// burrow_lib::workspace_results::LibraryResult
 export type LibraryResult = {
   workspaceId: string,
   workspaceTitle: string,
@@ -814,14 +814,14 @@ export type LibraryResult = {
   canvas?: ResultCanvas,
 };
 
-// hollow_lib::commands::peer_api::MachineRef
+// burrow_lib::commands::peer_api::MachineRef
 export type MachineRef = {
   machineId: string,
   slug: string | null,
   name: string,
 };
 
-// hollow_lib::run_manifest::AgentReads
+// burrow_lib::run_manifest::AgentReads
 export type ManifestAgentReads = {
   readSource: number,
   readSourceFailed: number,
@@ -830,7 +830,7 @@ export type ManifestAgentReads = {
   notesOpened?: Array<string>,
 };
 
-// hollow_lib::run_manifest::AttachedFileRecord
+// burrow_lib::run_manifest::AttachedFileRecord
 export type ManifestAttachedFile = {
   path: string,
   coverage: string,
@@ -840,7 +840,7 @@ export type ManifestAttachedFile = {
   sha256: string,
 };
 
-// hollow_lib::run_manifest::AttachedSourcesRecord
+// burrow_lib::run_manifest::AttachedSourcesRecord
 export type ManifestAttachedSources = {
   budget: number,
   used: number,
@@ -856,7 +856,7 @@ export type ManifestAttachedSources = {
   ms: number,
 };
 
-// hollow_lib::run_manifest::AutoMemoryRecord
+// burrow_lib::run_manifest::AutoMemoryRecord
 export type ManifestAutoMemory = {
   dir: string,
   exists: boolean,
@@ -865,7 +865,7 @@ export type ManifestAutoMemory = {
   notes: number,
 };
 
-// hollow_lib::run_manifest::BudgetRecord
+// burrow_lib::run_manifest::BudgetRecord
 export type ManifestBudget = {
   provider: string,
   total: number,
@@ -875,7 +875,7 @@ export type ManifestBudget = {
   layers: Array<ManifestBudgetLayer>,
 };
 
-// hollow_lib::run_manifest::BudgetLayer
+// burrow_lib::run_manifest::BudgetLayer
 export type ManifestBudgetLayer = {
   name: string,
   tier: string,
@@ -883,7 +883,7 @@ export type ManifestBudgetLayer = {
   granted: number,
 };
 
-// hollow_lib::run_manifest::Capabilities
+// burrow_lib::run_manifest::Capabilities
 export type ManifestCapabilities = {
   ownedServers: Array<string>,
   connectors: Array<string>,
@@ -892,7 +892,7 @@ export type ManifestCapabilities = {
   compactions?: number,
 };
 
-// hollow_lib::run_manifest::ChunkDecision
+// burrow_lib::run_manifest::ChunkDecision
 export type ManifestChunkDecision = {
   path: string,
   fromLine: number,
@@ -903,7 +903,7 @@ export type ManifestChunkDecision = {
   reason?: string,
 };
 
-// hollow_lib::run_manifest::CompilerRecord
+// burrow_lib::run_manifest::CompilerRecord
 export type ManifestCompiler = {
   entry: string,
   session: string,
@@ -918,7 +918,7 @@ export type ManifestCompiler = {
   stableLayers?: ManifestStableLayers,
 };
 
-// hollow_lib::run_manifest::ContinuityRecord
+// burrow_lib::run_manifest::ContinuityRecord
 export type ManifestContinuity = {
   sent: boolean,
   available: number,
@@ -928,7 +928,7 @@ export type ManifestContinuity = {
   seeded: number,
 };
 
-// hollow_lib::run_manifest::CostRollup
+// burrow_lib::run_manifest::CostRollup
 export type ManifestCostRollup = {
   ownUsd: number | null,
   descendantsUsd: number | null,
@@ -939,7 +939,7 @@ export type ManifestCostRollup = {
   descendants: Array<ManifestDescendant>,
 };
 
-// hollow_lib::run_manifest::DelegationRecord
+// burrow_lib::run_manifest::DelegationRecord
 export type ManifestDelegation = {
   kind: "consultation" | "childTask",
   tool: string,
@@ -962,7 +962,7 @@ export type ManifestDelegation = {
   incomplete?: boolean,
 };
 
-// hollow_lib::run_manifest::Descendant
+// burrow_lib::run_manifest::Descendant
 export type ManifestDescendant = {
   kind: "consultation" | "childTask" | "helper",
   agent?: string,
@@ -975,13 +975,13 @@ export type ManifestDescendant = {
   stop?: string,
 };
 
-// hollow_lib::run_manifest::Fallback
+// burrow_lib::run_manifest::Fallback
 export type ManifestFallback = {
   stage: string,
   detail: string,
 };
 
-// hollow_lib::run_manifest::JevCalls
+// burrow_lib::run_manifest::JevCalls
 export type ManifestJevCalls = {
   sent: number,
   notSent: number,
@@ -990,7 +990,7 @@ export type ManifestJevCalls = {
   costUsd: number | null,
 };
 
-// hollow_lib::run_manifest::JevUse
+// burrow_lib::run_manifest::JevUse
 export type ManifestJevUse = {
   use: string,
   outcome: string,
@@ -999,14 +999,14 @@ export type ManifestJevUse = {
   costUsd: number | null,
 };
 
-// hollow_lib::run_manifest::Layer
+// burrow_lib::run_manifest::Layer
 export type ManifestLayer = {
   name: string,
   bytes: number,
   sha256: string,
 };
 
-// hollow_lib::run_manifest::LifecycleRecord
+// burrow_lib::run_manifest::LifecycleRecord
 export type ManifestLifecycle = {
   history: boolean,
   cue?: string,
@@ -1014,7 +1014,7 @@ export type ManifestLifecycle = {
   unrecorded: number,
 };
 
-// hollow_lib::run_manifest::LifecycleDecision
+// burrow_lib::run_manifest::LifecycleDecision
 export type ManifestLifecycleDecision = {
   route: string,
   path: string,
@@ -1024,14 +1024,14 @@ export type ManifestLifecycleDecision = {
   reason: string,
 };
 
-// hollow_lib::run_manifest::NativeFileRecord
+// burrow_lib::run_manifest::NativeFileRecord
 export type ManifestNativeFile = {
   scope: string,
   path: string,
   bytes: number,
 };
 
-// hollow_lib::run_manifest::NativeMemoryRecord
+// burrow_lib::run_manifest::NativeMemoryRecord
 export type ManifestNativeMemory = {
   configDir: string,
   instructions: Array<ManifestNativeFile>,
@@ -1040,27 +1040,27 @@ export type ManifestNativeMemory = {
   skillListing: ManifestSkillListing,
 };
 
-// hollow_lib::run_manifest::PhaseTiming
+// burrow_lib::run_manifest::PhaseTiming
 export type ManifestPhaseTiming = {
   name: string,
   startMs: number | null,
   durationMs: number | null,
 };
 
-// hollow_lib::run_manifest::PrepDeadlineRecord
+// burrow_lib::run_manifest::PrepDeadlineRecord
 export type ManifestPrepDeadline = {
   budgetMs: number,
   cut: Array<string>,
 };
 
-// hollow_lib::run_manifest::PrepTimeline
+// burrow_lib::run_manifest::PrepTimeline
 export type ManifestPrepTimeline = {
   origin: string,
   totalMs: number | null,
   phases: Array<ManifestPhaseTiming>,
 };
 
-// hollow_lib::run_manifest::Preparation
+// burrow_lib::run_manifest::Preparation
 export type ManifestPreparation = {
   retrievalMs?: number,
   connectorsMs?: number,
@@ -1069,7 +1069,7 @@ export type ManifestPreparation = {
   codexInventory?: string,
 };
 
-// hollow_lib::run_manifest::ProfileRecord
+// burrow_lib::run_manifest::ProfileRecord
 export type ManifestProfile = {
   enabled: boolean,
   sent: boolean,
@@ -1079,7 +1079,7 @@ export type ManifestProfile = {
   truncated: boolean,
 };
 
-// hollow_lib::run_manifest::ProfileDeltaRecord
+// burrow_lib::run_manifest::ProfileDeltaRecord
 export type ManifestProfileDelta = {
   baseline: string,
   sent: boolean,
@@ -1089,7 +1089,7 @@ export type ManifestProfileDelta = {
   bytes: number,
 };
 
-// hollow_lib::run_manifest::RetrievalStats
+// burrow_lib::run_manifest::RetrievalStats
 export type ManifestRetrievalStats = {
   prefilter: string,
   candidateSource?: string,
@@ -1110,7 +1110,7 @@ export type ManifestRetrievalStats = {
   ms: number,
 };
 
-// hollow_lib::run_manifest::SkillIndexed
+// burrow_lib::run_manifest::SkillIndexed
 export type ManifestSkillIndexed = {
   name: string,
   source: string,
@@ -1120,13 +1120,13 @@ export type ManifestSkillIndexed = {
   inline: boolean,
 };
 
-// hollow_lib::run_manifest::SkillListingRecord
+// burrow_lib::run_manifest::SkillListingRecord
 export type ManifestSkillListing = {
   count: number,
   bytes: number,
 };
 
-// hollow_lib::run_manifest::SkillRead
+// burrow_lib::run_manifest::SkillRead
 export type ManifestSkillRead = {
   name?: string,
   source?: string,
@@ -1134,7 +1134,7 @@ export type ManifestSkillRead = {
   ok: boolean,
 };
 
-// hollow_lib::run_manifest::SkillsRecord
+// burrow_lib::run_manifest::SkillsRecord
 export type ManifestSkills = {
   reader: string,
   available: number,
@@ -1144,7 +1144,7 @@ export type ManifestSkills = {
   read: Array<ManifestSkillRead>,
 };
 
-// hollow_lib::run_manifest::StableLayersRecord
+// burrow_lib::run_manifest::StableLayersRecord
 export type ManifestStableLayers = {
   configured: string,
   workspace: string,
@@ -1158,7 +1158,7 @@ export type ManifestStableLayers = {
   heldLayers?: Array<string>,
 };
 
-// hollow_lib::run_manifest::TaskStateRecord
+// burrow_lib::run_manifest::TaskStateRecord
 export type ManifestTaskState = {
   revision: number,
   throughTurn: number,
@@ -1169,7 +1169,7 @@ export type ManifestTaskState = {
   reground?: string,
 };
 
-// hollow_lib::run_manifest::VisualGuideRecord
+// burrow_lib::run_manifest::VisualGuideRecord
 export type ManifestVisualGuide = {
   delivery: string,
   cue?: string,
@@ -1178,21 +1178,21 @@ export type ManifestVisualGuide = {
   sha256: string,
 };
 
-// hollow_lib::workspace_merge::MergeFile
+// burrow_lib::workspace_merge::MergeFile
 export type MergeFile = {
   from: string,
   to: string,
   renamed: boolean,
 };
 
-// hollow_lib::workspace_merge::MergeOutcome
+// burrow_lib::workspace_merge::MergeOutcome
 export type MergeOutcome = {
   plan: MergePlan,
   expiredCards: number,
   warnings: Array<string>,
 };
 
-// hollow_lib::workspace_merge::MergePlan
+// burrow_lib::workspace_merge::MergePlan
 export type MergePlan = {
   from: string,
   fromTitle: string,
@@ -1206,17 +1206,17 @@ export type MergePlan = {
   blocked: string | null,
 };
 
-// hollow_lib::workspace_merge::MergeSession
+// burrow_lib::workspace_merge::MergeSession
 export type MergeSession = {
   key: string,
   title: string,
   archived: boolean,
 };
 
-// hollow_lib::chat_move_trigger::MoveOutcome
+// burrow_lib::chat_move_trigger::MoveOutcome
 export type MoveOutcome = "moved" | "kept" | "waiting" | "refused" | "busy";
 
-// hollow_lib::needs_you::NeedsYouItem
+// burrow_lib::needs_you::NeedsYouItem
 export type NeedsYouItem = {
   id: string,
   kind: NeedsYouKind,
@@ -1232,10 +1232,10 @@ export type NeedsYouItem = {
   link: string | null,
 };
 
-// hollow_lib::ts_bindings::NeedsYouKind
+// burrow_lib::ts_bindings::NeedsYouKind
 export type NeedsYouKind = "approval" | "question" | "review" | "result" | "failure" | "conflict" | "canvas" | "interrupted" | "copies" | "clash" | "lesson_memory";
 
-// hollow_lib::needs_you::NeedsYouPage
+// burrow_lib::needs_you::NeedsYouPage
 export type NeedsYouPage = {
   items: Array<NeedsYouItem>,
   total: number,
@@ -1243,7 +1243,7 @@ export type NeedsYouPage = {
   unavailable: Array<string>,
 };
 
-// hollow_lib::schedule_windows::NightJobView
+// burrow_lib::schedule_windows::NightJobView
 export type NightJobView = {
   id: string,
   label: string,
@@ -1251,14 +1251,14 @@ export type NightJobView = {
   at: string,
 };
 
-// hollow_lib::schedule_windows::NightPlan
+// burrow_lib::schedule_windows::NightPlan
 export type NightPlan = {
   start: string,
   end: string,
   jobs: Array<NightJobView>,
 };
 
-// hollow_lib::chat_offline::OfflineRow
+// burrow_lib::chat_offline::OfflineRow
 export type OfflineRow = {
   offlineKey: string,
   key: string,
@@ -1268,13 +1268,13 @@ export type OfflineRow = {
   partly: boolean,
 };
 
-// hollow_lib::commands::peer_api::PeerChatDetail
+// burrow_lib::commands::peer_api::PeerChatDetail
 export type PeerChatDetail = {
   home: MachineRef,
   detail: SessionDetail,
 };
 
-// hollow_lib::commands::peer_api::PeerChatEvent
+// burrow_lib::commands::peer_api::PeerChatEvent
 export type PeerChatEvent = {
   machineId: string,
   key: string | null,
@@ -1282,7 +1282,7 @@ export type PeerChatEvent = {
   data: unknown,
 };
 
-// hollow_lib::commands::peer_api::PeerFailure
+// burrow_lib::commands::peer_api::PeerFailure
 export type PeerFailure = {
   code: PeerFailureCode,
   message: string,
@@ -1290,10 +1290,10 @@ export type PeerFailure = {
   attemptsLeft: number | null,
 };
 
-// hollow_lib::commands::peer_api::PeerFailureCode
+// burrow_lib::commands::peer_api::PeerFailureCode
 export type PeerFailureCode = "offline" | "pairing-needed" | "update-needed" | "forbidden" | "pairing-closed" | "wrong-code" | "not-found" | "busy" | "question-closed" | "bad-request" | "too-large" | "misdirected" | "unavailable" | "local" | "internal";
 
-// hollow_lib::commands::peer_api::PeerMachine
+// burrow_lib::commands::peer_api::PeerMachine
 export type PeerMachine = {
   machineId: string,
   slug: string | null,
@@ -1310,7 +1310,7 @@ export type PeerMachine = {
   moves: boolean,
 };
 
-// hollow_lib::commands::peer_api::PeerMachinesView
+// burrow_lib::commands::peer_api::PeerMachinesView
 export type PeerMachinesView = {
   thisMac: MachineRef | null,
   machines: Array<PeerMachine>,
@@ -1319,7 +1319,7 @@ export type PeerMachinesView = {
   sleepTo: string | null,
 };
 
-// hollow_lib::commands::peer_api::PeerSessionRow
+// burrow_lib::commands::peer_api::PeerSessionRow
 export type PeerSessionRow = {
   home: MachineRef,
   key: string,
@@ -1337,17 +1337,17 @@ export type PeerSessionRow = {
   movedFrom: string | null,
 };
 
-// hollow_lib::commands::peer_api::PeerSessionsPage
+// burrow_lib::commands::peer_api::PeerSessionsPage
 export type PeerSessionsPage = {
   home: MachineRef,
   sessions: Array<PeerSessionRow>,
   truncated: boolean,
 };
 
-// hollow_lib::peer_client::PeerState
+// burrow_lib::peer_client::PeerState
 export type PeerState = "this-mac" | "online" | "connecting" | "offline" | "pairing-needed" | "update-needed";
 
-// hollow_lib::stakeholder_sim::PersonaView
+// burrow_lib::stakeholder_sim::PersonaView
 export type PersonaView = {
   role: string,
   title: string,
@@ -1361,7 +1361,7 @@ export type PersonaView = {
   cut: boolean,
 };
 
-// hollow_lib::plan_rows::PlanRowToggled
+// burrow_lib::plan_rows::PlanRowToggled
 export type PlanRowToggled = {
   outcome: "written" | "unchanged",
   revision: string,
@@ -1370,24 +1370,24 @@ export type PlanRowToggled = {
   done: boolean,
 };
 
-// hollow_lib::project_portfolio::PortfolioTracked
+// burrow_lib::project_portfolio::PortfolioTracked
 export type PortfolioTracked = {
   provider: string,
   projectId: string,
   url: string | null,
 };
 
-// hollow_lib::project_portfolio::PortfolioUpdate
+// burrow_lib::project_portfolio::PortfolioUpdate
 export type PortfolioUpdate = {
   workspaceId: string,
   values: Record<string, string | string[]>,
   expectedRevision: string,
 };
 
-// hollow_lib::ts_bindings::Priority
+// burrow_lib::ts_bindings::Priority
 export type Priority = "P1" | "P2" | "P3" | "P4";
 
-// hollow_lib::project_portfolio::ProjectPortfolio
+// burrow_lib::project_portfolio::ProjectPortfolio
 export type ProjectPortfolio = {
   workspaceId: string,
   path: string,
@@ -1402,7 +1402,7 @@ export type ProjectPortfolio = {
   revision: string,
 };
 
-// hollow_lib::workspace_reentry::LastRun
+// burrow_lib::workspace_reentry::LastRun
 export type ReentryLastRun = {
   sessionKey: string,
   status: string | null,
@@ -1413,7 +1413,7 @@ export type ReentryLastRun = {
   verification: string | null,
 };
 
-// hollow_lib::peer_client::RemoteLive
+// burrow_lib::peer_client::RemoteLive
 export type RemoteLive = {
   key: string,
   ord: number,
@@ -1424,7 +1424,7 @@ export type RemoteLive = {
   tools: Array<unknown>,
 };
 
-// hollow_lib::peer_client::RemoteSession
+// burrow_lib::peer_client::RemoteSession
 export type RemoteSession = {
   key: string,
   title: string | null,
@@ -1441,20 +1441,20 @@ export type RemoteSession = {
   movedFrom: string | null,
 };
 
-// hollow_lib::peer_client::RemoteWorkspace
+// burrow_lib::peer_client::RemoteWorkspace
 export type RemoteWorkspace = {
   id: string,
   title: string,
   kind: string,
 };
 
-// hollow_lib::subagents::activity::ReportedProgress
+// burrow_lib::subagents::activity::ReportedProgress
 export type ReportedProgress = {
   completed: number,
   total: number,
 };
 
-// hollow_lib::workspace_results::Acceptance
+// burrow_lib::workspace_results::Acceptance
 export type ResultAcceptance = {
   actor: "person",
   sha256: string,
@@ -1466,20 +1466,20 @@ export type ResultAcceptance = {
   at: string,
 };
 
-// hollow_lib::workspace_results::ResultCanvas
+// burrow_lib::workspace_results::ResultCanvas
 export type ResultCanvas = {
   id: string,
   revision: number | null,
 };
 
-// hollow_lib::workspace_results::ResultChecks
+// burrow_lib::workspace_results::ResultChecks
 export type ResultChecks = {
   total: number | null,
   failed: number | null,
   unknown: number | null,
 };
 
-// hollow_lib::workspace_results::ResultOrigin
+// burrow_lib::workspace_results::ResultOrigin
 export type ResultOrigin = {
   sessionKey: string | null,
   runId: string,
@@ -1488,17 +1488,17 @@ export type ResultOrigin = {
   verification: string,
 };
 
-// hollow_lib::ts_bindings::ResultReview
+// burrow_lib::ts_bindings::ResultReview
 export type ResultReview = "draft" | "ready" | "accepted" | "changed";
 
-// hollow_lib::restart_resume::ResumeOutcome
+// burrow_lib::restart_resume::ResumeOutcome
 export type ResumeOutcome = {
   sessionKey: string,
   queued: boolean,
   reason: string | null,
 };
 
-// hollow_lib::run_manifest::RetrievalCandidate
+// burrow_lib::run_manifest::RetrievalCandidate
 export type RetrievalCandidate = {
   path: string,
   line: number,
@@ -1516,7 +1516,7 @@ export type RetrievalCandidate = {
   cited?: boolean,
 };
 
-// hollow_lib::run_manifest::RetrievalRecord
+// burrow_lib::run_manifest::RetrievalRecord
 export type RetrievalRecord = {
   scope?: string,
   scopeBasis?: string,
@@ -1529,10 +1529,10 @@ export type RetrievalRecord = {
   citedChecked?: boolean,
 };
 
-// hollow_lib::ts_bindings::ReviewActor
+// burrow_lib::ts_bindings::ReviewActor
 export type ReviewActor = "person" | "agent";
 
-// hollow_lib::workspace_results::ReviewEvent
+// burrow_lib::workspace_results::ReviewEvent
 export type ReviewEvent = {
   state: string,
   sha256: string | null,
@@ -1542,7 +1542,7 @@ export type ReviewEvent = {
   runId: string | null,
 };
 
-// hollow_lib::run_manifest::RunContextView
+// burrow_lib::run_manifest::RunContextView
 export type RunContextView = {
   runId: string,
   source: string,
@@ -1555,7 +1555,7 @@ export type RunContextView = {
   costRollup: ManifestCostRollup,
 };
 
-// hollow_lib::run_guard::RunFlag
+// burrow_lib::run_guard::RunFlag
 export type RunFlag = {
   kind: RunFlagKind,
   path: string,
@@ -1564,10 +1564,10 @@ export type RunFlag = {
   scan?: string,
 };
 
-// hollow_lib::ts_bindings::RunFlagKind
+// burrow_lib::ts_bindings::RunFlagKind
 export type RunFlagKind = "workflow" | "workflowSettings" | "operatorProfile" | "agentInstructions" | "agentConfig" | "stateFile" | "historyManifest" | "sharedDoc";
 
-// hollow_lib::run_manifest::RunManifest
+// burrow_lib::run_manifest::RunManifest
 export type RunManifest = {
   schemaVersion: number,
   runId: string,
@@ -1589,16 +1589,16 @@ export type RunManifest = {
   cfo?: CfoDecision,
 };
 
-// hollow_lib::types::RunQueueEvent
+// burrow_lib::types::RunQueueEvent
 export type RunQueueEvent = {
   kind: RunQueueEventKind,
   item: RunQueueItem,
 };
 
-// hollow_lib::ts_bindings::RunQueueEventKind
+// burrow_lib::ts_bindings::RunQueueEventKind
 export type RunQueueEventKind = "enqueued" | "coalesced" | "waiting" | "running" | "finished" | "cancelled" | "requeued" | "held";
 
-// hollow_lib::types::RunQueueItem
+// burrow_lib::types::RunQueueItem
 export type RunQueueItem = {
   id: number,
   source: RunQueueSource,
@@ -1625,16 +1625,16 @@ export type RunQueueItem = {
   working?: boolean,
 };
 
-// hollow_lib::ts_bindings::RunQueueSource
+// burrow_lib::ts_bindings::RunQueueSource
 export type RunQueueSource = "restrictedResume" | "chat" | "cron" | "manual" | "trigger" | "retry" | "heartbeat" | "ingest";
 
-// hollow_lib::ts_bindings::RunQueueStatus
+// burrow_lib::ts_bindings::RunQueueStatus
 export type RunQueueStatus = "paused" | "queued" | "claimed" | "running" | "done" | "failed" | "cancelled" | "skipped" | "coalesced" | "interrupted";
 
-// hollow_lib::self_hosted_registry::SelfHostedAuth
+// burrow_lib::self_hosted_registry::SelfHostedAuth
 export type SelfHostedAuth = { "kind": "tokenCommand", program: string, args: Array<string>, } | { "kind": "none" };
 
-// hollow_lib::self_hosted_registry::SelfHostedEntry
+// burrow_lib::self_hosted_registry::SelfHostedEntry
 export type SelfHostedEntry = {
   id: string,
   name: string,
@@ -1648,7 +1648,7 @@ export type SelfHostedEntry = {
   enabled: boolean,
 };
 
-// hollow_lib::self_hosted_jobs::SelfHostedHeldJob
+// burrow_lib::self_hosted_jobs::SelfHostedHeldJob
 export type SelfHostedHeldJob = {
   id: string,
   kind: SelfHostedJobKind,
@@ -1665,10 +1665,10 @@ export type SelfHostedHeldJob = {
   onlyOn: string | null,
 };
 
-// hollow_lib::self_hosted_jobs::JobKind
+// burrow_lib::self_hosted_jobs::JobKind
 export type SelfHostedJobKind = "extraction" | "titles" | "learning" | "meetings" | "profile" | "heartbeat";
 
-// hollow_lib::self_hosted_jobs::SelfHostedJobRow
+// burrow_lib::self_hosted_jobs::SelfHostedJobRow
 export type SelfHostedJobRow = {
   kind: SelfHostedJobKind,
   label: string,
@@ -1677,7 +1677,7 @@ export type SelfHostedJobRow = {
   problem: string | null,
 };
 
-// hollow_lib::self_hosted_jobs::SelfHostedJobs
+// burrow_lib::self_hosted_jobs::SelfHostedJobs
 export type SelfHostedJobs = {
   kinds: Array<SelfHostedJobRow>,
   waiting: Array<SelfHostedWaiting>,
@@ -1686,7 +1686,7 @@ export type SelfHostedJobs = {
   queueError: string | null,
 };
 
-// hollow_lib::self_hosted_registry::SelfHostedModels
+// burrow_lib::self_hosted_registry::SelfHostedModels
 export type SelfHostedModels = {
   entries: Array<SelfHostedEntry>,
   preset: SelfHostedEntry,
@@ -1697,7 +1697,7 @@ export type SelfHostedModels = {
   invalid: { [key in string]: string },
 };
 
-// hollow_lib::self_hosted_jobs::SelfHostedRetry
+// burrow_lib::self_hosted_jobs::SelfHostedRetry
 export type SelfHostedRetry = {
   started: boolean,
   underWay: boolean,
@@ -1706,7 +1706,7 @@ export type SelfHostedRetry = {
   jobs: SelfHostedJobs,
 };
 
-// hollow_lib::self_hosted_registry::SelfHostedTest
+// burrow_lib::self_hosted_registry::SelfHostedTest
 export type SelfHostedTest = {
   ok: boolean,
   healthStatus: number | null,
@@ -1720,7 +1720,7 @@ export type SelfHostedTest = {
   error: string | null,
 };
 
-// hollow_lib::self_hosted_jobs::SelfHostedWaiting
+// burrow_lib::self_hosted_jobs::SelfHostedWaiting
 export type SelfHostedWaiting = {
   entry: string,
   name: string | null,
@@ -1730,7 +1730,7 @@ export type SelfHostedWaiting = {
   lastError: string | null,
 };
 
-// hollow_lib::self_hosted_wake::SelfHostedWake
+// burrow_lib::self_hosted_wake::SelfHostedWake
 export type SelfHostedWake = {
   status: number | null,
   ms: number,
@@ -1739,13 +1739,13 @@ export type SelfHostedWake = {
   startedMsAgo: number,
 };
 
-// hollow_lib::self_hosted_wake::SelfHostedWakeStatus
+// burrow_lib::self_hosted_wake::SelfHostedWakeStatus
 export type SelfHostedWakeStatus = {
   startedMsAgo: number,
   result: SelfHostedWake | null,
 };
 
-// hollow_lib::types::SendAccepted
+// burrow_lib::types::SendAccepted
 export type SendAccepted = {
   sessionKey: string,
   queueId: number,
@@ -1757,14 +1757,14 @@ export type SendAccepted = {
   forwardedTitle?: string,
 };
 
-// hollow_lib::workspaces::SessionChanges
+// burrow_lib::workspaces::SessionChanges
 export type SessionChanges = {
   key: string,
   additions: number,
   deletions: number,
 };
 
-// hollow_lib::peer_client::SessionDetail
+// burrow_lib::peer_client::SessionDetail
 export type SessionDetail = {
   session: RemoteSession,
   permissionMode: string | null,
@@ -1773,10 +1773,10 @@ export type SessionDetail = {
   live: RemoteLive | null,
 };
 
-// hollow_lib::ts_bindings::SessionPhase
+// burrow_lib::ts_bindings::SessionPhase
 export type SessionPhase = "idle" | "queued" | "preparing" | "running" | "pausing" | "paused" | "cancelling" | "failed";
 
-// hollow_lib::types::SessionRecordTurn
+// burrow_lib::types::SessionRecordTurn
 export type SessionRecordTurn = {
   ord: number,
   runId: string | null,
@@ -1786,19 +1786,19 @@ export type SessionRecordTurn = {
   asked: string | null,
 };
 
-// hollow_lib::ts_bindings::SessionResumability
+// burrow_lib::ts_bindings::SessionResumability
 export type SessionResumability = "native" | "briefOnly" | "none";
 
-// hollow_lib::shell_path::ShellPathRead
+// burrow_lib::shell_path::ShellPathRead
 export type ShellPathRead = {
   state: ShellPathState,
   detail: string | null,
 };
 
-// hollow_lib::shell_path::ShellPathState
+// burrow_lib::shell_path::ShellPathState
 export type ShellPathState = "read" | "pending" | "failed";
 
-// hollow_lib::workspaces::SourceContext
+// burrow_lib::workspaces::SourceContext
 export type SourceContext = {
   path: string,
   original: string | null,
@@ -1809,7 +1809,7 @@ export type SourceContext = {
   totalBytes: number,
 };
 
-// hollow_lib::sources::SourceLabel
+// burrow_lib::sources::SourceLabel
 export type SourceLabel = {
   kind: SourceLabelKind,
   text: string,
@@ -1821,10 +1821,10 @@ export type SourceLabel = {
   wasTrackedUrl: string | null,
 };
 
-// hollow_lib::sources::LabelKind
+// burrow_lib::sources::LabelKind
 export type SourceLabelKind = "tracked" | "stored" | "readOnly" | "unreachable";
 
-// hollow_lib::sources::Binding
+// burrow_lib::sources::Binding
 export type SourcesBinding = {
   role: SourcesRole,
   owner: SourcesOwnerKind,
@@ -1843,14 +1843,14 @@ export type SourcesBinding = {
   problems: Array<string>,
 };
 
-// hollow_lib::sources::migration::PlannedFile
+// burrow_lib::sources::migration::PlannedFile
 export type SourcesMigrationFile = {
   path: string,
   action: string,
   why: string,
 };
 
-// hollow_lib::sources::migration::Outcome
+// burrow_lib::sources::migration::Outcome
 export type SourcesMigrationOutcome = {
   plan: SourcesMigrationPlan,
   record: SourcesMigrationRecord | null,
@@ -1858,10 +1858,10 @@ export type SourcesMigrationOutcome = {
   note: string,
 };
 
-// hollow_lib::sources::migration::Phase
+// burrow_lib::sources::migration::Phase
 export type SourcesMigrationPhase = "applying" | "applied" | "rolledBack";
 
-// hollow_lib::sources::migration::Plan
+// burrow_lib::sources::migration::Plan
 export type SourcesMigrationPlan = {
   target: SourcesMigrationTarget,
   from: SourcesOwnerKind,
@@ -1871,7 +1871,7 @@ export type SourcesMigrationPlan = {
   configChange: string | null,
   generationFrom: number,
   generationTo: number,
-  storedInHollowAfter: boolean,
+  storedInBurrowAfter: boolean,
   queuedEdits: number,
   heldEdits: number,
   conflicts: number,
@@ -1881,7 +1881,7 @@ export type SourcesMigrationPlan = {
   notes: Array<string>,
 };
 
-// hollow_lib::sources::migration::Record
+// burrow_lib::sources::migration::Record
 export type SourcesMigrationRecord = {
   id: string,
   phase: SourcesMigrationPhase,
@@ -1904,28 +1904,28 @@ export type SourcesMigrationRecord = {
   notes: Array<string>,
 };
 
-// hollow_lib::sources::migration::Status
+// burrow_lib::sources::migration::Status
 export type SourcesMigrationStatus = {
   switches: Array<SourcesMigrationRecord>,
   unfinished: string | null,
 };
 
-// hollow_lib::sources::migration::Target
+// burrow_lib::sources::migration::Target
 export type SourcesMigrationTarget = {
   workspace: string | null,
   to: SourcesOwnerKind,
 };
 
-// hollow_lib::sources::OwnerKind
+// burrow_lib::sources::OwnerKind
 export type SourcesOwnerKind = "vault" | "tracker";
 
-// hollow_lib::sources::Reference
+// burrow_lib::sources::Reference
 export type SourcesReference = {
   connector: string,
   label: string | null,
 };
 
-// hollow_lib::sources::ReferenceRow
+// burrow_lib::sources::ReferenceRow
 export type SourcesReferenceRow = {
   reference: SourcesReference,
   name: string | null,
@@ -1933,10 +1933,10 @@ export type SourcesReferenceRow = {
   label: SourceLabel,
 };
 
-// hollow_lib::sources::Role
+// burrow_lib::sources::Role
 export type SourcesRole = "tasks" | "knowledge" | "personal";
 
-// hollow_lib::sources::RoleRow
+// burrow_lib::sources::RoleRow
 export type SourcesRoleRow = {
   role: SourcesRole,
   binding: SourcesBinding,
@@ -1948,13 +1948,13 @@ export type SourcesRoleRow = {
   problems: Array<string>,
 };
 
-// hollow_lib::sources::SourcesStatus
+// burrow_lib::sources::SourcesStatus
 export type SourcesStatus = {
   rows: Array<SourcesRoleRow>,
   workspaces: Array<SourcesWorkspaceRow>,
   references: Array<SourcesReferenceRow>,
   generation: number,
-  storedInHollow: boolean,
+  storedInBurrow: boolean,
   unfinishedMigration: string | null,
   trackerTaskKeys: Array<string>,
   sentTaskKeys: Array<string>,
@@ -1963,13 +1963,13 @@ export type SourcesStatus = {
   problems: Array<string>,
 };
 
-// hollow_lib::sources::Update
+// burrow_lib::sources::Update
 export type SourcesUpdate = {
   tasksOwner: SourcesOwnerKind | null,
   references: Array<SourcesReference> | null,
 };
 
-// hollow_lib::sources::WorkspaceRow
+// burrow_lib::sources::WorkspaceRow
 export type SourcesWorkspaceRow = {
   id: string,
   title: string | null,
@@ -1977,19 +1977,19 @@ export type SourcesWorkspaceRow = {
   label: SourceLabel,
 };
 
-// hollow_lib::workspaces::StartedBy
+// burrow_lib::workspaces::StartedBy
 export type StartedBy = {
   key: string,
   parent: string,
 };
 
-// hollow_lib::types::SubTask
+// burrow_lib::types::SubTask
 export type SubTask = {
   text: string,
   done: boolean,
 };
 
-// hollow_lib::subagents::activity::SubagentActivity
+// burrow_lib::subagents::activity::SubagentActivity
 export type SubagentActivity = {
   current: ActivityStep | null,
   recent: Array<ActivityStep>,
@@ -1999,14 +1999,14 @@ export type SubagentActivity = {
   reportedPrs: Array<string>,
 };
 
-// hollow_lib::subagents::activity::SubagentGroup
+// burrow_lib::subagents::activity::SubagentGroup
 export type SubagentGroup = {
   id: string,
   title: string,
   parts: number,
 };
 
-// hollow_lib::subagents::SubagentRow
+// burrow_lib::subagents::SubagentRow
 export type SubagentRow = {
   key: string,
   current: string,
@@ -2039,10 +2039,10 @@ export type SubagentRow = {
   startedBy?: "lead" | "main" | "chat" | "you",
 };
 
-// hollow_lib::ts_bindings::SubagentStatus
+// burrow_lib::ts_bindings::SubagentStatus
 export type SubagentStatus = "running" | "queued" | "done" | "failed" | "stopped";
 
-// hollow_lib::subagents::SubagentsView
+// burrow_lib::subagents::SubagentsView
 export type SubagentsView = {
   parent: string,
   parents: Array<string>,
@@ -2057,10 +2057,10 @@ export type SubagentsView = {
   at: string,
 };
 
-// hollow_lib::vault_learning::Suggestions
+// burrow_lib::vault_learning::Suggestions
 export type Suggestions = "off" | "important" | "all";
 
-// hollow_lib::sync_engine::clash::SyncClash
+// burrow_lib::sync_engine::clash::SyncClash
 export type SyncClash = {
   root: string,
   path: string,
@@ -2077,7 +2077,7 @@ export type SyncClash = {
   onlyTheirs: number,
 };
 
-// hollow_lib::types::Task
+// burrow_lib::types::Task
 export type Task = {
   url: string,
   title: string,
@@ -2111,10 +2111,10 @@ export type Task = {
   blockerWarnings: Array<BlockerWarning>,
 };
 
-// hollow_lib::ts_bindings::TaskBucket
+// burrow_lib::ts_bindings::TaskBucket
 export type TaskBucket = "overdue" | "today" | "thisweek" | "later" | "undated" | "done";
 
-// hollow_lib::types::TasksResponse
+// burrow_lib::types::TasksResponse
 export type TasksResponse = {
   items: Array<Task>,
   fetched: string | null,
@@ -2124,10 +2124,10 @@ export type TasksResponse = {
   syncError: string | null,
 };
 
-// hollow_lib::shell_path::ToolPathFrom
-export type ToolPathFrom = "hollow" | "shell" | "inherited" | "system";
+// burrow_lib::shell_path::ToolPathFrom
+export type ToolPathFrom = "burrow" | "shell" | "inherited" | "system";
 
-// hollow_lib::tracker::TrackerComment
+// burrow_lib::tracker::TrackerComment
 export type TrackerComment = {
   id: string,
   author: string | null,
@@ -2137,7 +2137,7 @@ export type TrackerComment = {
   parentId: string | null,
 };
 
-// hollow_lib::tracker::ipc::TrackerConflict
+// burrow_lib::tracker::ipc::TrackerConflict
 export type TrackerConflict = {
   field: TrackerField,
   local: string,
@@ -2145,7 +2145,7 @@ export type TrackerConflict = {
   at: string,
 };
 
-// hollow_lib::tracker::TrackerCycle
+// burrow_lib::tracker::TrackerCycle
 export type TrackerCycle = {
   id: string,
   number: number,
@@ -2154,17 +2154,17 @@ export type TrackerCycle = {
   endsAt: string,
 };
 
-// hollow_lib::tracker::ipc::TrackerEdit
+// burrow_lib::tracker::ipc::TrackerEdit
 export type TrackerEdit = {
   id: string,
   values: Record<string, unknown>,
   expected: Record<string, unknown>,
 };
 
-// hollow_lib::tracker::Field
+// burrow_lib::tracker::Field
 export type TrackerField = "title" | "description" | "status" | "priority" | "assignee" | "labels" | "project" | "due" | "parent" | "estimate" | "cycle" | "milestone";
 
-// hollow_lib::tracker::ipc::TrackerFridayStatus
+// burrow_lib::tracker::ipc::TrackerFridayStatus
 export type TrackerFridayStatus = {
   date: string,
   digestPath: string | null,
@@ -2173,13 +2173,13 @@ export type TrackerFridayStatus = {
   copies: Array<TrackerStatusCopy>,
 };
 
-// hollow_lib::tracker::TrackerHistory
+// burrow_lib::tracker::TrackerHistory
 export type TrackerHistory = {
   events: Array<TrackerHistoryEvent>,
   more: boolean,
 };
 
-// hollow_lib::tracker::TrackerHistoryEvent
+// burrow_lib::tracker::TrackerHistoryEvent
 export type TrackerHistoryEvent = {
   id: string,
   at: string,
@@ -2193,10 +2193,10 @@ export type TrackerHistoryEvent = {
   removed: Array<string>,
 };
 
-// hollow_lib::tracker::HistoryKind
+// burrow_lib::tracker::HistoryKind
 export type TrackerHistoryKind = "state" | "assignee" | "priority" | "labels" | "project" | "title" | "description";
 
-// hollow_lib::tracker::TrackerIssue
+// burrow_lib::tracker::TrackerIssue
 export type TrackerIssue = {
   id: string,
   key: string,
@@ -2227,7 +2227,7 @@ export type TrackerIssue = {
   comments: Array<TrackerComment>,
 };
 
-// hollow_lib::tracker::ipc::TrackerIssueDetail
+// burrow_lib::tracker::ipc::TrackerIssueDetail
 export type TrackerIssueDetail = {
   issue: TrackerIssue,
   project: TrackerProjectRow | null,
@@ -2240,16 +2240,16 @@ export type TrackerIssueDetail = {
   vaultNotes: string | null,
 };
 
-// hollow_lib::tracker::work::TrackerIssueWork
+// burrow_lib::tracker::work::TrackerIssueWork
 export type TrackerIssueWork = {
   runs: Array<WorkRun>,
   audit: Array<AuditEntry>,
 };
 
-// hollow_lib::tracker::settings::KeyState
+// burrow_lib::tracker::settings::KeyState
 export type TrackerKeyState = "missing" | "saved" | "unreadable";
 
-// hollow_lib::tracker::TrackerLabel
+// burrow_lib::tracker::TrackerLabel
 export type TrackerLabel = {
   id: string,
   name: string,
@@ -2257,7 +2257,7 @@ export type TrackerLabel = {
   group: string | null,
 };
 
-// hollow_lib::tracker::TrackerLink
+// burrow_lib::tracker::TrackerLink
 export type TrackerLink = {
   id: string,
   title: string,
@@ -2266,16 +2266,16 @@ export type TrackerLink = {
   createdAt: string | null,
 };
 
-// hollow_lib::tracker::ipc::TrackerLock
+// burrow_lib::tracker::ipc::TrackerLock
 export type TrackerLock = {
   kind: TrackerLockKind,
   fields: Array<string>,
 };
 
-// hollow_lib::tracker::ipc::TrackerLockKind
+// burrow_lib::tracker::ipc::TrackerLockKind
 export type TrackerLockKind = "linked" | "remoteMissing" | "moved" | "unreadable" | "staleRelations" | "outOfScope";
 
-// hollow_lib::tracker::TrackerMilestone
+// burrow_lib::tracker::TrackerMilestone
 export type TrackerMilestone = {
   id: string,
   name: string,
@@ -2283,7 +2283,7 @@ export type TrackerMilestone = {
   projectId: string | null,
 };
 
-// hollow_lib::tracker::ipc::TrackerNewProject
+// burrow_lib::tracker::ipc::TrackerNewProject
 export type TrackerNewProject = {
   name: string,
   description: string | null,
@@ -2293,7 +2293,7 @@ export type TrackerNewProject = {
   teamKey: string | null,
 };
 
-// hollow_lib::tracker::ipc::TrackerNewTask
+// burrow_lib::tracker::ipc::TrackerNewTask
 export type TrackerNewTask = {
   title: string,
   description: string | null,
@@ -2311,16 +2311,16 @@ export type TrackerNewTask = {
   teamKey: string | null,
 };
 
-// hollow_lib::tracker::ProjectHealth
+// burrow_lib::tracker::ProjectHealth
 export type TrackerProjectHealth = "onTrack" | "atRisk" | "offTrack";
 
-// hollow_lib::tracker::ipc::TrackerProjectOption
+// burrow_lib::tracker::ipc::TrackerProjectOption
 export type TrackerProjectOption = {
   id: string,
   name: string,
 };
 
-// hollow_lib::tracker::ipc::TrackerProjectRow
+// burrow_lib::tracker::ipc::TrackerProjectRow
 export type TrackerProjectRow = {
   id: string,
   key: string | null,
@@ -2337,7 +2337,7 @@ export type TrackerProjectRow = {
   teamKey: string | null,
 };
 
-// hollow_lib::tracker::ipc::TrackerProviderOption
+// burrow_lib::tracker::ipc::TrackerProviderOption
 export type TrackerProviderOption = {
   id: string,
   displayName: string,
@@ -2345,7 +2345,7 @@ export type TrackerProviderOption = {
   transports: Array<string>,
 };
 
-// hollow_lib::tracker::RateBudget
+// burrow_lib::tracker::RateBudget
 export type TrackerRateBudget = {
   requestsRemaining: number | null,
   requestsLimit: number | null,
@@ -2354,19 +2354,19 @@ export type TrackerRateBudget = {
   resetAt: string | null,
 };
 
-// hollow_lib::tracker::TrackerRelation
+// burrow_lib::tracker::TrackerRelation
 export type TrackerRelation = {
   kind: TrackerRelationKind,
   key: string,
 };
 
-// hollow_lib::tracker::RelationKind
+// burrow_lib::tracker::RelationKind
 export type TrackerRelationKind = "blocks" | "blockedBy" | "related" | "duplicateOf";
 
-// hollow_lib::tracker::ipc::TrackerRunState
+// burrow_lib::tracker::ipc::TrackerRunState
 export type TrackerRunState = "off" | "needsSetup" | "blocked" | "ready" | "syncing" | "error";
 
-// hollow_lib::tracker::settings::TrackerSettingsUpdate
+// burrow_lib::tracker::settings::TrackerSettingsUpdate
 export type TrackerSettingsUpdate = {
   provider: string | null,
   pollSeconds: number | null,
@@ -2380,7 +2380,7 @@ export type TrackerSettingsUpdate = {
   postStatusUpdates: boolean | null,
 };
 
-// hollow_lib::tracker::TrackerState
+// burrow_lib::tracker::TrackerState
 export type TrackerState = {
   id: string,
   name: string,
@@ -2389,10 +2389,10 @@ export type TrackerState = {
   color: string | null,
 };
 
-// hollow_lib::tracker::StateKind
+// burrow_lib::tracker::StateKind
 export type TrackerStateKind = "backlog" | "unstarted" | "started" | "completed" | "canceled";
 
-// hollow_lib::tracker::ipc::TrackerStatus
+// burrow_lib::tracker::ipc::TrackerStatus
 export type TrackerStatus = {
   state: TrackerRunState,
   provider: string | null,
@@ -2420,7 +2420,7 @@ export type TrackerStatus = {
   engine: boolean,
 };
 
-// hollow_lib::tracker::ipc::TrackerStatusCopy
+// burrow_lib::tracker::ipc::TrackerStatusCopy
 export type TrackerStatusCopy = {
   workspaceId: string,
   projectId: string,
@@ -2428,7 +2428,7 @@ export type TrackerStatusCopy = {
   note: string,
 };
 
-// hollow_lib::tracker::ipc::TrackerStatusNote
+// burrow_lib::tracker::ipc::TrackerStatusNote
 export type TrackerStatusNote = {
   workspaceId: string,
   title: string,
@@ -2441,7 +2441,7 @@ export type TrackerStatusNote = {
   health: TrackerProjectHealth,
 };
 
-// hollow_lib::tracker::ipc::TrackerSyncOutcome
+// burrow_lib::tracker::ipc::TrackerSyncOutcome
 export type TrackerSyncOutcome = {
   pulled: number,
   pushed: number,
@@ -2451,7 +2451,7 @@ export type TrackerSyncOutcome = {
   finishedAt: string,
 };
 
-// hollow_lib::tracker::ipc::TrackerTaskMeta
+// burrow_lib::tracker::ipc::TrackerTaskMeta
 export type TrackerTaskMeta = {
   provider: string,
   id: string,
@@ -2462,14 +2462,14 @@ export type TrackerTaskMeta = {
   lock: TrackerLock,
 };
 
-// hollow_lib::tracker::TrackerTeam
+// burrow_lib::tracker::TrackerTeam
 export type TrackerTeam = {
   id: string,
   key: string,
   name: string,
 };
 
-// hollow_lib::tracker::ipc::TrackerTeamMeta
+// burrow_lib::tracker::ipc::TrackerTeamMeta
 export type TrackerTeamMeta = {
   team: TrackerTeam,
   states: Array<TrackerState>,
@@ -2481,7 +2481,7 @@ export type TrackerTeamMeta = {
   viewer: TrackerUser | null,
 };
 
-// hollow_lib::tracker::TrackerUser
+// burrow_lib::tracker::TrackerUser
 export type TrackerUser = {
   id: string,
   name: string,
@@ -2489,7 +2489,7 @@ export type TrackerUser = {
   displayName?: string,
 };
 
-// hollow_lib::tracker::ipc::TrackerView
+// burrow_lib::tracker::ipc::TrackerView
 export type TrackerView = {
   provider: string | null,
   displayName: string | null,
@@ -2504,7 +2504,7 @@ export type TrackerView = {
   note: string | null,
 };
 
-// hollow_lib::tracker::ipc::TrackerViewQuery
+// burrow_lib::tracker::ipc::TrackerViewQuery
 export type TrackerViewQuery = {
   stateKinds: Array<TrackerStateKind> | null,
   assigneeId: string | null,
@@ -2518,7 +2518,7 @@ export type TrackerViewQuery = {
   limit: number | null,
 };
 
-// hollow_lib::tracker::ipc::TrackerViewRow
+// burrow_lib::tracker::ipc::TrackerViewRow
 export type TrackerViewRow = {
   id: string,
   key: string,
@@ -2546,7 +2546,7 @@ export type TrackerViewRow = {
   sourceLabel?: SourceLabel,
 };
 
-// hollow_lib::tracker::ipc::TrackerWriteOutcome
+// burrow_lib::tracker::ipc::TrackerWriteOutcome
 export type TrackerWriteOutcome = {
   id: string | null,
   key: string | null,
@@ -2555,7 +2555,7 @@ export type TrackerWriteOutcome = {
   note: string,
 };
 
-// hollow_lib::workspaces::TrashedWorkspace
+// burrow_lib::workspaces::TrashedWorkspace
 export type TrashedWorkspace = {
   id: string,
   title: string,
@@ -2563,7 +2563,7 @@ export type TrashedWorkspace = {
   blocked?: string,
 };
 
-// hollow_lib::workspace_merge::UnmergeOutcome
+// burrow_lib::workspace_merge::UnmergeOutcome
 export type UnmergeOutcome = {
   from: string,
   into: string,
@@ -2573,18 +2573,18 @@ export type UnmergeOutcome = {
   warnings: Array<string>,
 };
 
-// hollow_lib::update_client::state::Channel
+// burrow_lib::update_client::state::Channel
 export type UpdateChannel = "main" | "nightly";
 
-// hollow_lib::update_client::ipc::UpdateConnected
+// burrow_lib::update_client::ipc::UpdateConnected
 export type UpdateConnected = {
   connected: boolean,
 };
 
-// hollow_lib::update_client::goback_run::UpdateGoBackOutcome
+// burrow_lib::update_client::goback_run::UpdateGoBackOutcome
 export type UpdateGoBackOutcome = { "outcome": "started", version: string, } | { "outcome": "workRunning", work: Array<UpdateWork>, } | { "outcome": "workChanged", work: Array<UpdateWork>, } | { "outcome": "refused", reason: string, };
 
-// hollow_lib::update_client::goback::UpdateGoBackPlan
+// burrow_lib::update_client::goback::UpdateGoBackPlan
 export type UpdateGoBackPlan = {
   available: boolean,
   disabledReason: string | null,
@@ -2600,13 +2600,13 @@ export type UpdateGoBackPlan = {
   waiting: boolean,
 };
 
-// hollow_lib::update_client::install::UpdateInstallOutcome
+// burrow_lib::update_client::install::UpdateInstallOutcome
 export type UpdateInstallOutcome = { "outcome": "started", version: string, } | { "outcome": "workRunning", work: Array<UpdateWork>, } | { "outcome": "workChanged", work: Array<UpdateWork>, };
 
-// hollow_lib::update_client::last::UpdateLastResult
+// burrow_lib::update_client::last::UpdateLastResult
 export type UpdateLastResult = { "kind": "updated", version: string, notes: string, channel: UpdateChannel, at: string, local: UpdateLocalBuild | null, } | { "kind": "wentBack", attempted: string, restored: string | null, reason: string, at: string, manual: boolean, dataRestored: boolean, } | { "kind": "notWentBack", target: string, reason: string | null, at: string, } | { "kind": "notInstalled", attempted: string, reason: string | null, at: string, };
 
-// hollow_lib::update_client::local::UpdateLocalBuild
+// burrow_lib::update_client::local::UpdateLocalBuild
 export type UpdateLocalBuild = {
   workspaceId: string,
   branch: string,
@@ -2614,7 +2614,7 @@ export type UpdateLocalBuild = {
   dirty: boolean,
 };
 
-// hollow_lib::update_client::goback::UpdateLostData
+// burrow_lib::update_client::goback::UpdateLostData
 export type UpdateLostData = {
   since: string,
   chats: number,
@@ -2622,12 +2622,12 @@ export type UpdateLostData = {
   summary: string,
 };
 
-// hollow_lib::update_client::people_admin::UpdatePeopleList
+// burrow_lib::update_client::people_admin::UpdatePeopleList
 export type UpdatePeopleList = {
   people: Array<UpdatePerson>,
 };
 
-// hollow_lib::update_client::people_admin::UpdatePerson
+// burrow_lib::update_client::people_admin::UpdatePerson
 export type UpdatePerson = {
   id: string,
   name: string,
@@ -2636,22 +2636,22 @@ export type UpdatePerson = {
   createdAt: string,
 };
 
-// hollow_lib::update_client::people_admin::UpdatePersonAdded
+// burrow_lib::update_client::people_admin::UpdatePersonAdded
 export type UpdatePersonAdded = {
   person: UpdatePerson,
   installLink: string,
 };
 
-// hollow_lib::update_client::state::UpdatePhase
+// burrow_lib::update_client::state::UpdatePhase
 export type UpdatePhase = { "phase": "notSetUp", reason: string, } | { "phase": "idle" } | { "phase": "checking" } | { "phase": "upToDate", skipped: string | null, } | { "phase": "available", release: UpdateRelease, } | { "phase": "downloading", release: UpdateRelease, percent: number | null, } | { "phase": "ready", release: UpdateRelease, } | { "phase": "installing", release: UpdateRelease, } | { "phase": "goingBack", version: string, } | { "phase": "failed", reason: string, };
 
-// hollow_lib::update_client::goback::UpdatePreviousBuild
+// burrow_lib::update_client::goback::UpdatePreviousBuild
 export type UpdatePreviousBuild = {
   version: string,
   installedAt: string | null,
 };
 
-// hollow_lib::update_client::publish::UpdatePublishBuild
+// burrow_lib::update_client::publish::UpdatePublishBuild
 export type UpdatePublishBuild = {
   version: string,
   commit: string | null,
@@ -2660,13 +2660,13 @@ export type UpdatePublishBuild = {
   newerThanMain: boolean,
 };
 
-// hollow_lib::update_client::publish::UpdatePublishCommit
+// burrow_lib::update_client::publish::UpdatePublishCommit
 export type UpdatePublishCommit = {
   sha: string,
   subject: string,
 };
 
-// hollow_lib::update_client::publish::UpdatePublishHistoryEntry
+// burrow_lib::update_client::publish::UpdatePublishHistoryEntry
 export type UpdatePublishHistoryEntry = {
   version: string,
   action: string,
@@ -2674,14 +2674,14 @@ export type UpdatePublishHistoryEntry = {
   from: string | null,
 };
 
-// hollow_lib::update_client::publish::UpdatePublishLive
+// burrow_lib::update_client::publish::UpdatePublishLive
 export type UpdatePublishLive = {
   version: string,
   commit: string | null,
   pubDate: string | null,
 };
 
-// hollow_lib::update_client::publish::UpdatePublishNotes
+// burrow_lib::update_client::publish::UpdatePublishNotes
 export type UpdatePublishNotes = {
   pullRequests: Array<UpdatePublishPr>,
   whatsNew: Array<UpdatePublishWhatsNew>,
@@ -2689,10 +2689,10 @@ export type UpdatePublishNotes = {
   note: string | null,
 };
 
-// hollow_lib::update_client::publish::UpdatePublishOutcome
+// burrow_lib::update_client::publish::UpdatePublishOutcome
 export type UpdatePublishOutcome = { "outcome": "published", version: string, from: string | null, at: string, historyWarning: string | null, } | { "outcome": "withdrawn", version: string, from: string, at: string, historyWarning: string | null, } | { "outcome": "refused", code: string, reason: string, };
 
-// hollow_lib::update_client::publish::UpdatePublishPr
+// burrow_lib::update_client::publish::UpdatePublishPr
 export type UpdatePublishPr = {
   number: number,
   title: string,
@@ -2700,7 +2700,7 @@ export type UpdatePublishPr = {
   mergedAt: string,
 };
 
-// hollow_lib::update_client::publish::UpdatePublishStatus
+// burrow_lib::update_client::publish::UpdatePublishStatus
 export type UpdatePublishStatus = {
   publisher: boolean,
   runner: string | null,
@@ -2720,13 +2720,13 @@ export type UpdatePublishStatus = {
   nudge: boolean,
 };
 
-// hollow_lib::update_client::publish::UpdatePublishWhatsNew
+// burrow_lib::update_client::publish::UpdatePublishWhatsNew
 export type UpdatePublishWhatsNew = {
   title: string,
   what: string,
 };
 
-// hollow_lib::update_client::state::UpdateRelease
+// burrow_lib::update_client::state::UpdateRelease
 export type UpdateRelease = {
   version: string,
   notes: string,
@@ -2737,10 +2737,10 @@ export type UpdateRelease = {
   local: UpdateLocalBuild | null,
 };
 
-// hollow_lib::update_client::goback::UpdateSchemaVerdict
+// burrow_lib::update_client::goback::UpdateSchemaVerdict
 export type UpdateSchemaVerdict = { "verdict": "compatible" } | { "verdict": "needsRestore", newer: Array<UpdateStoreVersion>, lost: UpdateLostData | null, summary: string, };
 
-// hollow_lib::update_client::settings::UpdateSettings
+// burrow_lib::update_client::settings::UpdateSettings
 export type UpdateSettings = {
   channel: UpdateChannel,
   installOvernight: boolean,
@@ -2755,7 +2755,7 @@ export type UpdateSettings = {
   dismissedLocalBuild: string | null,
 };
 
-// hollow_lib::update_client::goback::UpdateSnapshotInfo
+// burrow_lib::update_client::goback::UpdateSnapshotInfo
 export type UpdateSnapshotInfo = {
   at: string,
   files: number,
@@ -2763,7 +2763,7 @@ export type UpdateSnapshotInfo = {
   problem: string | null,
 };
 
-// hollow_lib::update_client::state::UpdateState
+// burrow_lib::update_client::state::UpdateState
 export type UpdateState = {
   phase: UpdatePhase,
   runningVersion: string,
@@ -2782,7 +2782,7 @@ export type UpdateState = {
   personName: string | null,
 };
 
-// hollow_lib::update_client::goback::UpdateStoreVersion
+// burrow_lib::update_client::goback::UpdateStoreVersion
 export type UpdateStoreVersion = {
   store: string,
   file: string,
@@ -2790,13 +2790,13 @@ export type UpdateStoreVersion = {
   known: number | null,
 };
 
-// hollow_lib::update_client::install::UpdateWork
+// burrow_lib::update_client::install::UpdateWork
 export type UpdateWork = {
   key: string,
   name: string,
 };
 
-// hollow_lib::schedule_windows::WindowDef
+// burrow_lib::schedule_windows::WindowDef
 export type WindowDef = {
   name: string,
   label: string,
@@ -2805,13 +2805,13 @@ export type WindowDef = {
   end: string,
 };
 
-// hollow_lib::schedule_windows::WindowSettings
+// burrow_lib::schedule_windows::WindowSettings
 export type WindowSettings = {
   windows: Array<WindowDef>,
   overnightCapUsd: number,
 };
 
-// hollow_lib::schedule_windows::WindowView
+// burrow_lib::schedule_windows::WindowView
 export type WindowView = {
   name: string,
   label: string,
@@ -2824,7 +2824,7 @@ export type WindowView = {
   nextStarts?: Array<string>,
 };
 
-// hollow_lib::workspaces::WorkFile
+// burrow_lib::workspaces::WorkFile
 export type WorkFile = {
   path: string,
   name: string,
@@ -2833,7 +2833,7 @@ export type WorkFile = {
   modified: string | null,
 };
 
-// hollow_lib::tracker::work::WorkIssueRef
+// burrow_lib::tracker::work::WorkIssueRef
 export type WorkIssueRef = {
   id: string,
   key: string,
@@ -2842,7 +2842,7 @@ export type WorkIssueRef = {
   stateKind: TrackerStateKind | null,
 };
 
-// hollow_lib::workspace_results::WorkResult
+// burrow_lib::workspace_results::WorkResult
 export type WorkResult = {
   path: string,
   name: string,
@@ -2863,7 +2863,7 @@ export type WorkResult = {
   canvas?: ResultCanvas,
 };
 
-// hollow_lib::tracker::work::WorkRun
+// burrow_lib::tracker::work::WorkRun
 export type WorkRun = {
   sessionKey: string,
   title: string | null,
@@ -2880,7 +2880,7 @@ export type WorkRun = {
   accepted: boolean,
 };
 
-// hollow_lib::workspaces::Workspace
+// burrow_lib::workspaces::Workspace
 export type WorkWorkspace = {
   id: string,
   title: string,
@@ -2896,7 +2896,7 @@ export type WorkWorkspace = {
   pinned?: number,
 };
 
-// hollow_lib::types::Workflow
+// burrow_lib::types::Workflow
 export type Workflow = {
   slug: string,
   title: string,
@@ -2936,7 +2936,7 @@ export type Workflow = {
   budgetHold?: string,
 };
 
-// hollow_lib::workspace_activity::WorkspaceActivity
+// burrow_lib::workspace_activity::WorkspaceActivity
 export type WorkspaceActivity = {
   workspaceId: string,
   asOf: string,
@@ -2946,7 +2946,7 @@ export type WorkspaceActivity = {
   nextCursor: string | null,
 };
 
-// hollow_lib::workspace_connections::WorkspaceConnections
+// burrow_lib::workspace_connections::WorkspaceConnections
 export type WorkspaceConnections = {
   edges: Array<WorkspaceEdge>,
   generatedAt: string,
@@ -2954,7 +2954,7 @@ export type WorkspaceConnections = {
   cached: boolean,
 };
 
-// hollow_lib::workspaces::WorkspaceDetail
+// burrow_lib::workspaces::WorkspaceDetail
 export type WorkspaceDetail = {
   projectAgentKey?: string,
   workspace: WorkWorkspace,
@@ -2966,7 +2966,7 @@ export type WorkspaceDetail = {
   contextHealth: Array<ContextDocHealth>,
 };
 
-// hollow_lib::workspace_results::WorkspaceDigest
+// burrow_lib::workspace_results::WorkspaceDigest
 export type WorkspaceDigest = {
   workspaceId: string,
   reentry: WorkspaceReentry,
@@ -2977,7 +2977,7 @@ export type WorkspaceDigest = {
   resultsError?: string,
 };
 
-// hollow_lib::workspace_connections::WorkspaceEdge
+// burrow_lib::workspace_connections::WorkspaceEdge
 export type WorkspaceEdge = {
   a: string,
   b: string,
@@ -2985,7 +2985,7 @@ export type WorkspaceEdge = {
   reasons: Array<ConnectionReason>,
 };
 
-// hollow_lib::workspace_reentry::WorkspaceReentry
+// burrow_lib::workspace_reentry::WorkspaceReentry
 export type WorkspaceReentry = {
   asOf: string,
   nextStep: string | null,
@@ -2996,7 +2996,7 @@ export type WorkspaceReentry = {
   briefStale?: BriefStale,
 };
 
-// hollow_lib::workspaces::WorkspaceSessions
+// burrow_lib::workspaces::WorkspaceSessions
 export type WorkspaceSessions = {
   projectAgentKey?: string,
   workspaceId: string,

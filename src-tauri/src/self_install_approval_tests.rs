@@ -44,7 +44,7 @@ fn receipt(worktree: &Path, base: &str, commit: &str) -> BuildReceipt {
         build_id: "20261003-101500-0badf00d".into(),
         workspace_id: "ws-card".into(),
         worktree: worktree.to_string_lossy().into(),
-        bundle: "/nonexistent/Hollow.app".into(),
+        bundle: "/nonexistent/Burrow.app".into(),
         bundle_digest: "d".repeat(64),
         source_fingerprint: "e".repeat(64),
         commit: commit.into(),
@@ -105,7 +105,7 @@ fn the_install_card_shows_the_commit_the_diffstat_and_the_changed_files() {
         text.contains("Receipt 20261003-101500-0badf00d: bundle fingerprint dddddddddddddddd, source fingerprint eeeeeeeeeeeeeeee"),
         "{text}"
     );
-    assert!(text.contains("Destination: replaces the running Hollow"));
+    assert!(text.contains("Destination: replaces the running Burrow"));
     assert_eq!(card.bind, Some(serde_json::to_value(&r).unwrap()));
 
     // No installed commit, or one this repository doesn't have: the card
@@ -161,11 +161,11 @@ fn write_exec(path: &Path, body: &str) {
 }
 
 fn fake_bundle(root: &Path) -> PathBuf {
-    let bundle = root.join("target/release/bundle/macos/Hollow.app");
+    let bundle = root.join("target/release/bundle/macos/Burrow.app");
     std::fs::create_dir_all(bundle.join("Contents/MacOS")).unwrap();
     std::fs::create_dir_all(bundle.join("Contents/Resources")).unwrap();
     write_exec(
-        &bundle.join("Contents/MacOS/hollow"),
+        &bundle.join("Contents/MacOS/burrow"),
         "#!/bin/sh\necho built\n",
     );
     std::fs::write(
@@ -176,7 +176,7 @@ fn fake_bundle(root: &Path) -> PathBuf {
     bundle
 }
 
-/// Installing Hollow asks in every mode, Bypass included (P0-27, D12): a
+/// Installing Burrow asks in every mode, Bypass included (P0-27, D12): a
 /// Bypass chat's call shows the card, and a declined card installs nothing.
 /// Once allowed, the install still takes only the receipt the card
 /// recorded: a bundle swapped after the build finished is refused, the same
@@ -235,7 +235,7 @@ fn bypass_shows_the_install_card_and_still_refuses_a_mismatched_bundle() {
 
     // Allowed: the binary swapped after the build recorded its receipt.
     let allower = Allower(RefCell::new(Vec::new()));
-    let exe = bundle.join("Contents/MacOS/hollow");
+    let exe = bundle.join("Contents/MacOS/burrow");
     write_exec(&exe, "#!/bin/sh\necho swapped\n");
     let why = execute(&host, &vault, action, args(), caller.clone(), &allower).unwrap_err();
     assert!(why.contains("changed after it was approved"), "{why}");

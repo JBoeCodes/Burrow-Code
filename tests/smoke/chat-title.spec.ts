@@ -16,10 +16,10 @@ async function seed(page: Page) {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('titleSeeded')) return;
     sessionStorage.setItem('titleSeeded', '1');
-    localStorage.removeItem('hollow.railCollapsed');
-    localStorage.removeItem('hollow.workspace');
+    localStorage.removeItem('burrow.railCollapsed');
+    localStorage.removeItem('burrow.workspace');
     localStorage.removeItem('chatHistory');
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(['alpha-1']));
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(['alpha-1']));
   });
   await page.addInitScript(([workspaces, sessions]) => {
     if (sessionStorage.getItem('titleSeededData')) return;

@@ -53,11 +53,11 @@ describe('context review card words', () => {
 
   it('describes each layer: Project writes nothing, Org asks first', () => {
     const p = item({ scope: 'project', rootLabel: 'proj' });
-    expect(choiceText(p, choice('project', { target: '/Users/mock/proj' }))).toMatch(/Hollow writes nothing and opens nothing/);
+    expect(choiceText(p, choice('project', { target: '/Users/mock/proj' }))).toMatch(/Burrow writes nothing and opens nothing/);
     expect(choiceText(item(), choice('org', { target: 'ai-tools/x.md' }))).toMatch(/pull request.*asks first/);
     const confirm = orgConfirm(item(), choice('org', { target: 'ai-tools/x.md' }));
     expect(confirm.confirmLabel).toBe('Open pull request');
-    expect(confirm.body).toMatch(/If you own the organization repo, Hollow opens the pull request and merges it at once/);
+    expect(confirm.body).toMatch(/If you own the organization repo, Burrow opens the pull request and merges it at once/);
     expect(confirm.body).toMatch(/otherwise it waits for the owner's approval/);
     expect(confirm.body).not.toMatch(/the repo's owner reviews it/);
   });
@@ -97,7 +97,7 @@ describe('context review card words', () => {
     const stale = memory('stale', [choice('stale', { disabled: 'stale', detail: reason })]);
     expect(sortText(stale)).toBe(`Why this layer: ${reason}`);
     expect(sortText(item())).toBeNull();
-    expect(acceptBlocked(stale, 'stale')).toBe(`Hollow proposes Skip for this entry. ${reason} Skip it, or pick another layer.`);
+    expect(acceptBlocked(stale, 'stale')).toBe(`Burrow proposes Skip for this entry. ${reason} Skip it, or pick another layer.`);
     expect(acceptBlocked(stale, 'personal')).toBeNull();
     expect(choiceText(stale, choice('stale'))).toBe('Skip it: nothing is written.');
     expect(layerOptions(stale).map(o => o.label)).toEqual(['Home (this Mac)', 'Personal', 'Project', 'Organization', 'Stale (Skip it) (not available)']);
@@ -105,7 +105,7 @@ describe('context review card words', () => {
 
     const home = memory('home');
     expect(choiceText(home, choiceFor(home, 'home')!)).toBe('Copies it into this Mac\'s home folder as home/macbook/MEMORY.md. Nothing else is written.');
-    expect(choiceText(home, choiceFor(home, 'project')!)).toMatch(/^Needs the project lead: a suggested pull request for the project -tmp-app\. Hollow writes nothing and opens nothing/);
+    expect(choiceText(home, choiceFor(home, 'project')!)).toMatch(/^Needs the project lead: a suggested pull request for the project -tmp-app\. Burrow writes nothing and opens nothing/);
     expect(disabledText(choice('home', { disabled: 'no-machine' }))).toMatch(/machine name in Settings, Sources, Context/);
     const base = { id: 'x', target: 'home/macbook/a.md', written: true, prUrl: null, prStatus: null, prReason: null };
     expect(acceptedText({ ...base, layer: 'home' })).toBe('Copied into this Mac\'s home folder as home/macbook/a.md.');

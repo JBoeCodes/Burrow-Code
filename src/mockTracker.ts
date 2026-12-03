@@ -43,7 +43,7 @@ import type {
 } from './generated/ipc';
 
 const KEY = 'mockTracker';
-// The Engineering team's id: the one team Hollow may use (trackerSettings.ts ALLOWED_TEAMS).
+// The Engineering team's id: the one team Burrow may use (trackerSettings.ts ALLOWED_TEAMS).
 const TEAM_ID = '11111111-1111-4111-8111-111111111111';
 // Personal, the personal team (trackerSettings.ts PERSONAL_TEAMS).
 const HOL_TEAM_ID = '22222222-2222-4222-8222-222222222222';
@@ -213,7 +213,7 @@ function all(): TrackerIssue[] {
     issue(36, 'Parse deposit lines', 'st-todo', 3, { parentId: 'i-31', due: day(5) }),
     issue(37, 'Old import idea', 'st-canceled', 0, { projectId: 'p-2' }),
     // The personal team's issues (PER), served only while it is set up.
-    issue(1, 'Plan the week with Hollow', 'st-progress', 2, { projectId: 'p-per-1', id: 'i-per-1' }, 'PER'),
+    issue(1, 'Plan the week with Burrow', 'st-progress', 2, { projectId: 'p-per-1', id: 'i-per-1' }, 'PER'),
     issue(2, 'Tidy the vault inbox', 'st-todo', 3, { projectId: 'p-per-1', id: 'i-per-2', due: day(2) }, 'PER'),
     issue(3, 'Try a new morning brief', 'st-backlog', 0, { projectId: null, id: 'i-per-3', assignee: null }, 'PER'),
   ];
@@ -223,8 +223,8 @@ function all(): TrackerIssue[] {
 function status(): TrackerStatus {
   const s = settings();
   const on = s.provider === 'linear';
-  const missing = !on ? 'Choose a task tracker.' : !s.teamId ? 'Choose the team Hollow may use.'
-    : s.key === 'missing' ? 'Save an API key.' : s.key === 'unreadable' ? "Hollow can't read its saved credentials (Keychain access)." : null;
+  const missing = !on ? 'Choose a task tracker.' : !s.teamId ? 'Choose the team Burrow may use.'
+    : s.key === 'missing' ? 'Save an API key.' : s.key === 'unreadable' ? "Burrow can't read its saved credentials (Keychain access)." : null;
   // Nothing blocks the mock tracker (the Notion two-way guard went with Notion sync, 11-10).
   const blockedBy: string | null = null;
   const state = !on ? 'off' : missing ? 'needsSetup' : blockedBy ? 'blocked' : s.error ? 'error' : 'ready';
@@ -361,7 +361,7 @@ export function isMockTrackerCommand(command: string): boolean {
 export function mockTrackerCommand(command: string, args: Record<string, unknown> = {}): unknown {
   switch (command) {
     case 'tracker_status': return status();
-    case 'tracker_link_setup': return { value: 'hollow://issue?prompt={{prompt}}', steps: 'In Linear, open Settings, then the coding tools, add a Custom link and paste this value as its URL.' };
+    case 'tracker_link_setup': return { value: 'burrow://issue?prompt={{prompt}}', steps: 'In Linear, open Settings, then the coding tools, add a Custom link and paste this value as its URL.' };
     // The vault's own record: no tracker needed (B3).
     case 'project_portfolio': return portfolio(String(args.workspaceId ?? ''));
     case 'set_project_portfolio': {
@@ -510,7 +510,7 @@ export function mockTrackerCommand(command: string, args: Record<string, unknown
       const again = canvasCopies.has(key);
       canvasCopies.add(key);
       return { id: `att-${canvasCopies.size}`, key: found.key, path: `tasks/${found.key.toLowerCase()}.md`, queued: false,
-        note: again ? `v${String(args.revision)} of this canvas is already on ${found.key}.` : `v${String(args.revision)} of the canvas is on ${found.key} as a copy; the canvas stays in Hollow.` };
+        note: again ? `v${String(args.revision)} of this canvas is already on ${found.key}.` : `v${String(args.revision)} of the canvas is on ${found.key} as a copy; the canvas stays in Burrow.` };
     }
   }
   throw new Error(`mockTracker: no fixture for '${command}'.`);
@@ -519,7 +519,7 @@ export function mockTrackerCommand(command: string, args: Record<string, unknown
 /** Rust's team rule for a create: ENG by default, only ENG or PER, PER only once it is set up. */
 function checkedTeam(key: string | undefined): string {
   const team = key ?? 'ENG';
-  if (team !== 'ENG' && team !== 'PER') throw new Error(`Team ${team} isn't one Hollow may write to (ENG or PER only).`);
+  if (team !== 'ENG' && team !== 'PER') throw new Error(`Team ${team} isn't one Burrow may write to (ENG or PER only).`);
   if (!teamKeys().includes(team)) throw new Error(`Team ${team} isn't set up in Settings, Task tracker.`);
   return team;
 }

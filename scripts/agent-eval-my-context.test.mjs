@@ -170,7 +170,7 @@ test('at 350K or more it says to hand over', async () => {
 test('anything missing exits 3 with the reason, never a guess', async () => {
   const cases = [
     [['--marker', join(dir, 'absent'), ...base], /no scratch marker/],
-    [[...base], /no scratch marker/], // no --marker and no HOLLOW_SCRATCH_DIR
+    [[...base], /no scratch marker/], // no --marker and no BURROW_SCRATCH_DIR
     [['--marker', marker('run-nowhere'), ...base], /no ledger row for run run-nowhere/],
     [['--marker', marker('run-early'), ...base], /no native session/],
     [['--session', 's-none', ...base], /no running turn/],

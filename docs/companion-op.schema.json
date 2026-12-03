@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://hollow.local/companion-op.schema.json",
-  "title": "Hollow companion protocol v1 (docs/COMPANION_PROTOCOL.md)",
+  "$id": "https://burrow.local/companion-op.schema.json",
+  "title": "Burrow companion protocol v1 (docs/COMPANION_PROTOCOL.md)",
   "$defs": {
     "envelope": {
       "type": "object",

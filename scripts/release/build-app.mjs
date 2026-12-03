@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Release build of Hollow.app: signed with an identity from the environment,
+// Release build of Burrow.app: signed with an identity from the environment,
 // notarized when App Store Connect API credentials are present, stamped
 // `0.6.<n>`, then verified (updates design 2026-11-14, sections 2 and 3, row U1).
 //
@@ -19,10 +19,10 @@
 // another lane's branch build.
 //
 // Environment (names only; values are never printed):
-//   HOLLOW_SIGNING_IDENTITY, else APPLE_SIGNING_IDENTITY, else the local
+//   BURROW_SIGNING_IDENTITY, else APPLE_SIGNING_IDENTITY, else the local
 //     self-signed "Hollow Dev Signing" (until the Developer ID cert exists).
 //     "-" signs ad hoc (tests, CI runners without a key).
-//   HOLLOW_TEAM_ID: the team the signature must carry. Default TEAM000000 for
+//   BURROW_TEAM_ID: the team the signature must carry. Default TEAM000000 for
 //     any named identity other than the local self-signed one; an ad hoc
 //     signature has no team.
 //   APPLE_API_KEY, APPLE_API_ISSUER, APPLE_API_KEY_PATH: all three set means
@@ -32,7 +32,7 @@
 //
 // The stamp is applied at build time only, so the tree stays clean: Tauri gets
 // `--config {"version":"0.6.<n>"}` (Info.plist, package_info) and build.rs
-// gets HOLLOW_BUILD_VERSION, which scripts/source-provenance.mjs writes into
+// gets BURROW_BUILD_VERSION, which scripts/source-provenance.mjs writes into
 // build-provenance.json (the running app's version, app_menu::build_identity).
 // `npm run tauri:bundle` is unchanged and keeps package.json's 0.5.x version.
 import { spawnSync } from 'node:child_process';
@@ -48,7 +48,7 @@ export const NOTARY_VARS = ['APPLE_API_KEY', 'APPLE_API_ISSUER', 'APPLE_API_KEY_
 const APPLE_ID_VARS = ['APPLE_ID', 'APPLE_PASSWORD', 'APPLE_TEAM_ID'];
 const TEAM_ID = /^[A-Z0-9]{10}$/;
 const CERT_HASH = /^[0-9A-Fa-f]{40}$/;
-const APP_NAME = 'Hollow';
+const APP_NAME = 'Burrow';
 
 const set = (env, key) => typeof env[key] === 'string' && env[key].trim() !== '';
 
@@ -57,15 +57,15 @@ const set = (env, key) => typeof env[key] === 'string' && env[key].trim() !== ''
  * check) and whether the bundler notarizes. Throws on a contradiction.
  */
 export function resolveSigning(env = process.env) {
-  const identity = (set(env, 'HOLLOW_SIGNING_IDENTITY') ? env.HOLLOW_SIGNING_IDENTITY
+  const identity = (set(env, 'BURROW_SIGNING_IDENTITY') ? env.BURROW_SIGNING_IDENTITY
     : set(env, 'APPLE_SIGNING_IDENTITY') ? env.APPLE_SIGNING_IDENTITY : LOCAL_IDENTITY).trim();
   const adHoc = identity === '-';
-  const explicitTeam = set(env, 'HOLLOW_TEAM_ID') ? env.HOLLOW_TEAM_ID.trim() : null;
+  const explicitTeam = set(env, 'BURROW_TEAM_ID') ? env.BURROW_TEAM_ID.trim() : null;
   if (explicitTeam && !TEAM_ID.test(explicitTeam)) {
-    throw new Error('HOLLOW_TEAM_ID must be a 10-character Apple team id (capital letters and digits)');
+    throw new Error('BURROW_TEAM_ID must be a 10-character Apple team id (capital letters and digits)');
   }
   if (adHoc && explicitTeam) {
-    throw new Error('an ad hoc signature ("-") has no team: unset HOLLOW_TEAM_ID or name a signing identity');
+    throw new Error('an ad hoc signature ("-") has no team: unset BURROW_TEAM_ID or name a signing identity');
   }
   const teamId = adHoc ? null : explicitTeam ?? (identity === LOCAL_IDENTITY ? null : DEFAULT_TEAM_ID);
   const present = NOTARY_VARS.filter(k => set(env, k));
@@ -75,7 +75,7 @@ export function resolveSigning(env = process.env) {
   }
   const notarize = present.length === NOTARY_VARS.length;
   if (notarize && (adHoc || teamId === null)) {
-    throw new Error(`notarization needs a Developer ID identity with a team; "${identity}" is ${adHoc ? 'ad hoc' : 'the local self-signed identity'}. Unset the APPLE_API_* variables or set HOLLOW_SIGNING_IDENTITY`);
+    throw new Error(`notarization needs a Developer ID identity with a team; "${identity}" is ${adHoc ? 'ad hoc' : 'the local self-signed identity'}. Unset the APPLE_API_* variables or set BURROW_SIGNING_IDENTITY`);
   }
   return { identity, adHoc, teamId, notarize };
 }
@@ -90,7 +90,7 @@ export function appPath(root, env = process.env) {
 export function buildPlan({ root, env = process.env, version, signing, dmg = false }) {
   const config = { version, bundle: { macOS: { signingIdentity: signing.identity } } };
   const args = ['--no-install', 'tauri', 'build', '--ci', '--bundles', dmg ? 'app,dmg' : 'app', '--config', JSON.stringify(config)];
-  const childEnv = { ...env, APPLE_SIGNING_IDENTITY: signing.identity, HOLLOW_BUILD_VERSION: version };
+  const childEnv = { ...env, APPLE_SIGNING_IDENTITY: signing.identity, BURROW_BUILD_VERSION: version };
   for (const k of APPLE_ID_VARS) delete childEnv[k];
   if (!signing.notarize) for (const k of NOTARY_VARS) delete childEnv[k];
   return { command: 'npx', args, env: childEnv, cwd: root };

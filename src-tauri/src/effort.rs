@@ -2,7 +2,7 @@
 //! 2026-10-02: "agents shouldn't require a certain effort level, they
 //! should all work with every model").
 //!
-//! Hollow keeps one list of levels, [`LEVELS`], for every agent. A run maps
+//! Burrow keeps one list of levels, [`LEVELS`], for every agent. A run maps
 //! the saved level to the nearest one the chosen model takes ([`resolve`]),
 //! never failing on it:
 //! - Claude Code takes all five on every model (`--effort`; Haiku accepted
@@ -30,7 +30,7 @@ use crate::agent::AgentKind;
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
-/// Hollow's effort levels, lowest first. Every agent offers all of them.
+/// Burrow's effort levels, lowest first. Every agent offers all of them.
 pub const LEVELS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 
 /// The per-chat choice above [`LEVELS`]: Claude Code's standing
@@ -49,7 +49,7 @@ const GROK_SAFE: &[&str] = &["low", "medium", "high"];
 /// doesn't list.
 const CODEX_SAFE: &[&str] = &["low", "medium", "high", "xhigh"];
 
-/// A run's level in Hollow's terms: one of [`LEVELS`] or [`ULTRACODE`],
+/// A run's level in Burrow's terms: one of [`LEVELS`] or [`ULTRACODE`],
 /// with Codex's old `minimal` read as `low`. `None` for anything else.
 pub fn canonical(level: &str) -> Option<&'static str> {
     let level = level.trim();
@@ -564,7 +564,7 @@ pub(crate) mod tests {
         );
     }
 
-    /// 2026-11-20: the picker lists base models and Hollow's one Effort
+    /// 2026-11-20: the picker lists base models and Burrow's one Effort
     /// control picks the variant. A saved variant id reads as its base, each
     /// base reports only the levels it has, and an effort the model lacks
     /// maps to the nearest one it takes (Argon stops at high, Neon has xhigh).
@@ -603,7 +603,7 @@ pub(crate) mod tests {
         assert_eq!(
             on("gemini-t2-neon-high", "low"),
             "gemini-t2-neon-low",
-            "Hollow's effort wins over a saved variant's level"
+            "Burrow's effort wins over a saved variant's level"
         );
     }
 

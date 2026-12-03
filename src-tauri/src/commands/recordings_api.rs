@@ -1,4 +1,4 @@
-//! Recordings (next-level P11): on-demand reads through Hollow's Plaud sign-in,
+//! Recordings (next-level P11): on-demand reads through Burrow's Plaud sign-in,
 //! explicit links, opt-in transcript retention.
 use super::AppState;
 use crate::recordings::{self, RecordingDetail, RecordingLink, RecordingList};

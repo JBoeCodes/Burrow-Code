@@ -19,7 +19,7 @@ test('Settings, Usage shows spend by project, lead, subagent and account', async
   await expect(panel).toBeVisible();
   const rows: Record<string, string> = {
     // Settings PR 8: By project is By workspace; By lead's costliest ten are Costliest conversations.
-    'By workspace': 'Hollow',
+    'By workspace': 'Burrow',
     'Costliest conversations': 'COO',
     'By subagent': 'Review the ledger',
     'By account': 'Claude Code login',

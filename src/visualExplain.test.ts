@@ -4,10 +4,10 @@ import { visualExplanationPrompt } from './visualExplain';
 describe('Explain visually', () => {
   it('asks for an hc-flow canvas, never a whiteboard', () => {
     const prompt = visualExplanationPrompt('short');
-    expect(prompt).toContain('hollow-canvas');
+    expect(prompt).toContain('burrow-canvas');
     expect(prompt).toContain('hc-flow');
     expect(prompt).not.toMatch(/whiteboard/i);
-    // "canvas" is one of Hollow's visual cue words, so the turn brings the visual guide.
+    // "canvas" is one of Burrow's visual cue words, so the turn brings the visual guide.
     expect(prompt.toLowerCase().split(/[^a-z]+/)).toContain('canvas');
   });
 

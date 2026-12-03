@@ -1,5 +1,5 @@
 {
-  "about": "What ctx-scan and Hollow's scan_rules.rs must report for each fixture file, scanned as the org layer. line 0 means a path or size finding. Both test suites read this file.",
+  "about": "What ctx-scan and Burrow's scan_rules.rs must report for each fixture file, scanned as the org layer. line 0 means a path or size finding. Both test suites read this file.",
   "layer": "org",
   "files": {
     "clean/.env.example": [],

@@ -242,7 +242,7 @@ impl Started for FakeStarted {
     }
     fn exited(&mut self) -> Option<String> {
         self.dies_later
-            .then(|| "the installer stopped before Hollow quit".to_string())
+            .then(|| "the installer stopped before Burrow quit".to_string())
     }
     fn stop(&mut self) {
         self.stops.fetch_add(1, Ordering::SeqCst);
@@ -370,7 +370,7 @@ pub(crate) fn rig(setup: Setup) -> Rig {
         FakeClock::default(),
         Events::default(),
     );
-    let app = root.join("Applications").join("Hollow.app");
+    let app = root.join("Applications").join("Burrow.app");
     std::fs::create_dir_all(&app).unwrap();
     let client = Arc::new(Client::new(Deps {
         config: Config {
@@ -413,7 +413,7 @@ fn paths(root: &Path, installed: bool) -> Paths {
         settings: root.join("data").join("update-settings.json"),
         staging: root.join("data").join("updates").join("staging"),
         last: root.join("data").join("updates").join(last::FILE),
-        installed_app: installed.then(|| root.join("Applications").join("Hollow.app")),
+        installed_app: installed.then(|| root.join("Applications").join("Burrow.app")),
         state_dir: Some(root.join("data").join("installer")),
         sessions: None,
     }
@@ -424,23 +424,23 @@ pub(crate) fn info_plist(version: &str) -> Vec<u8> {
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>com.hollow.app</string>
+<key>CFBundleIdentifier</key><string>com.burrow.app</string>
 <key>CFBundleShortVersionString</key><string>{version}</string>
-<key>CFBundleExecutable</key><string>hollow</string>
+<key>CFBundleExecutable</key><string>burrow</string>
 </dict></plist>"#
     )
     .into_bytes()
 }
 
-/// A `Hollow.app.tar.gz` whose Info.plist says `version`.
+/// A `Burrow.app.tar.gz` whose Info.plist says `version`.
 pub(crate) fn app_archive(version: &str) -> Vec<u8> {
     let plist = info_plist(version);
     targz(&[
-        M::Dir("Hollow.app/"),
-        M::Dir("Hollow.app/Contents/"),
-        M::File("Hollow.app/Contents/Info.plist", &plist, 0o644),
-        M::Dir("Hollow.app/Contents/MacOS/"),
-        M::File("Hollow.app/Contents/MacOS/hollow", b"#!/bin/sh\n", 0o755),
+        M::Dir("Burrow.app/"),
+        M::Dir("Burrow.app/Contents/"),
+        M::File("Burrow.app/Contents/Info.plist", &plist, 0o644),
+        M::Dir("Burrow.app/Contents/MacOS/"),
+        M::File("Burrow.app/Contents/MacOS/burrow", b"#!/bin/sh\n", 0o755),
     ])
 }
 
@@ -451,7 +451,7 @@ fn manifest(version: &str, channel: &str) -> serde_json::Value {
         "pub_date": "2026-11-15T12:00:00Z",
         "platforms": { "darwin-aarch64": {
             "signature": "c2lnbmF0dXJl",
-            "url": format!("{HOST}/builds/{version}/Hollow.app.tar.gz"),
+            "url": format!("{HOST}/builds/{version}/Burrow.app.tar.gz"),
         }},
         "channel": channel,
     })
@@ -621,7 +621,7 @@ fn a_newer_build_downloads_verifies_and_only_then_is_ready() {
         1,
         "ready only once, at the end"
     );
-    let bundle = r.root.join("data/updates/staging/0.6.11/Hollow.app");
+    let bundle = r.root.join("data/updates/staging/0.6.11/Burrow.app");
     assert!(bundle.join("Contents/Info.plist").is_file());
     assert!(r
         .root
@@ -666,8 +666,8 @@ fn a_build_that_fails_the_apps_own_checks_never_becomes_ready() {
         "0.6.11",
         "main",
         targz(&[
-            M::Dir("Hollow.app/"),
-            M::File("Hollow.app/../x", b"x", 0o644),
+            M::Dir("Burrow.app/"),
+            M::File("Burrow.app/../x", b"x", 0o644),
         ]),
     );
     r.client.check();
@@ -784,7 +784,7 @@ fn a_manifest_pointing_elsewhere_or_at_another_channel_is_never_downloaded() {
     let r = rig(Setup::default());
     let mut m = manifest("0.6.11", "main");
     m["platforms"]["darwin-aarch64"]["url"] =
-        "https://elsewhere.example/builds/0.6.11/Hollow.app.tar.gz".into();
+        "https://elsewhere.example/builds/0.6.11/Burrow.app.tar.gz".into();
     r.answer(Ok(Some((m, app_archive("0.6.11")))));
     r.client.check();
     assert!(matches!(r.phase(), UpdatePhase::Failed { .. }));
@@ -918,8 +918,8 @@ fn restart_to_update_starts_the_installer_from_the_staged_bundle_and_quits() {
         }
     );
     let (exe, _, log) = r.helper.spawned.lock().unwrap()[0].clone();
-    let bundle = r.root.join("data/updates/staging/0.6.11/Hollow.app");
-    assert_eq!(exe, bundle.join("Contents/MacOS/hollow"));
+    let bundle = r.root.join("data/updates/staging/0.6.11/Burrow.app");
+    assert_eq!(exe, bundle.join("Contents/MacOS/burrow"));
     assert_eq!(log, r.root.join("data/installer").join(install::LOG));
     let args = r.args();
     let after = |flag: &str| args[args.iter().position(|a| a == flag).unwrap() + 1].clone();
@@ -928,7 +928,7 @@ fn restart_to_update_starts_the_installer_from_the_staged_bundle_and_quits() {
     assert_eq!(after("--expected-team"), "-");
     assert_eq!(
         after("--app"),
-        r.root.join("Applications/Hollow.app").to_string_lossy()
+        r.root.join("Applications/Burrow.app").to_string_lossy()
     );
     assert_eq!(
         after("--journal-dir"),
@@ -1213,10 +1213,10 @@ fn no_log_line_in_the_updater_mentions_the_token() {
 fn helper_args_and_the_running_bundle() {
     use crate::update_install::verify::Team;
     let args = install::helper_args(&install::HelperArgs {
-        staged: "/s/Hollow.app".into(),
+        staged: "/s/Burrow.app".into(),
         version: "0.6.3".into(),
         team: Team::Id("TEAM000000".into()),
-        app: "/Applications/Hollow.app".into(),
+        app: "/Applications/Burrow.app".into(),
         state_dir: "/j".into(),
         sessions: Some("/S/Sessions".into()),
         allow_downgrade: true,
@@ -1230,13 +1230,13 @@ fn helper_args_and_the_running_bundle() {
         args,
         [
             "--staged",
-            "/s/Hollow.app",
+            "/s/Burrow.app",
             "--expected-version",
             "0.6.3",
             "--expected-team",
             "TEAM000000",
             "--app",
-            "/Applications/Hollow.app",
+            "/Applications/Burrow.app",
             "--journal-dir",
             "/j",
             "--snapshot-source",
@@ -1255,11 +1255,11 @@ fn helper_args_and_the_running_bundle() {
         crate::update_install::cli::Mode::Install(_)
     ));
     assert_eq!(
-        install::bundle_of(Path::new("/Applications/Hollow.app/Contents/MacOS/hollow")),
-        Some(PathBuf::from("/Applications/Hollow.app"))
+        install::bundle_of(Path::new("/Applications/Burrow.app/Contents/MacOS/burrow")),
+        Some(PathBuf::from("/Applications/Burrow.app"))
     );
     assert_eq!(
-        install::bundle_of(Path::new("/repo/target/debug/hollow")),
+        install::bundle_of(Path::new("/repo/target/debug/burrow")),
         None
     );
 }
@@ -1267,23 +1267,23 @@ fn helper_args_and_the_running_bundle() {
 #[test]
 fn the_connect_link_reads_only_its_token_and_never_repeats_it() {
     use super::link::{is_updates_link, parse_connect};
-    let url = format!("hollow://updates/connect?token={TOKEN}");
+    let url = format!("burrow://updates/connect?token={TOKEN}");
     assert!(is_updates_link(&url));
-    assert!(is_updates_link("HOLLOW://Updates/connect"));
-    assert!(!is_updates_link("hollow://issue?prompt=x"));
+    assert!(is_updates_link("BURROW://Updates/connect"));
+    assert!(!is_updates_link("burrow://issue?prompt=x"));
     assert!(!is_updates_link("https://updates/connect"));
     assert_eq!(parse_connect(&url).unwrap(), TOKEN);
     assert_eq!(parse_connect(&format!("{url}/")).ok(), None);
     for bad in [
-        format!("hollow://updates/connect?token={}", &TOKEN[..40]),
-        format!("hollow://updates/connect?token={TOKEN}&x=1"),
-        format!("hollow://updates/connect?token={TOKEN}&token={TOKEN}"),
-        format!("hollow://updates/connect?token={TOKEN}#frag"),
-        format!("hollow://updates/other?token={TOKEN}"),
-        format!("hollow://updates:80/connect?token={TOKEN}"),
-        format!("hollow://u@updates/connect?token={TOKEN}"),
-        "hollow://updates/connect".to_string(),
-        format!("hollow://updates/connect?token={}", "A".repeat(600)),
+        format!("burrow://updates/connect?token={}", &TOKEN[..40]),
+        format!("burrow://updates/connect?token={TOKEN}&x=1"),
+        format!("burrow://updates/connect?token={TOKEN}&token={TOKEN}"),
+        format!("burrow://updates/connect?token={TOKEN}#frag"),
+        format!("burrow://updates/other?token={TOKEN}"),
+        format!("burrow://updates:80/connect?token={TOKEN}"),
+        format!("burrow://u@updates/connect?token={TOKEN}"),
+        "burrow://updates/connect".to_string(),
+        format!("burrow://updates/connect?token={}", "A".repeat(600)),
     ] {
         let err = parse_connect(&bad).unwrap_err();
         assert!(!err.contains(&TOKEN[..20]), "{bad}");
@@ -1342,7 +1342,7 @@ fn a_link_never_replaces_a_stored_token_until_the_person_confirms() {
 #[test]
 fn the_same_link_twice_in_a_moment_is_one_open() {
     use super::link::is_repeat;
-    let a = format!("hollow://updates/connect?token={OTHER}&r={}", line!());
+    let a = format!("burrow://updates/connect?token={OTHER}&r={}", line!());
     assert!(!is_repeat(&a));
     assert!(is_repeat(&a));
     assert!(!is_repeat(&format!("{a}x")));
@@ -1477,7 +1477,7 @@ fn from_the_wait_a_late_chat_puts_the_wait_back() {
 }
 
 #[test]
-fn an_installer_that_dies_at_once_leaves_hollow_running_and_ready() {
+fn an_installer_that_dies_at_once_leaves_burrow_running_and_ready() {
     let r = rig(Setup::default());
     r.publish("0.6.11", "main");
     r.client.check();
@@ -1558,7 +1558,7 @@ fn a_restart_click_during_a_recheck_keeps_the_staged_build() {
         );
         assert!(
             r.root
-                .join("data/updates/staging/0.6.11/Hollow.app")
+                .join("data/updates/staging/0.6.11/Burrow.app")
                 .is_dir(),
             "{second}: the build being installed stays"
         );
@@ -1645,7 +1645,7 @@ fn a_channel_switch_or_disconnect_is_refused_while_installing() {
     assert!(matches!(r.phase(), UpdatePhase::Installing { .. }));
     assert!(r
         .root
-        .join("data/updates/staging/0.6.11/Hollow.app")
+        .join("data/updates/staging/0.6.11/Burrow.app")
         .is_dir());
 }
 
@@ -1718,7 +1718,7 @@ fn an_expired_downgrade_is_not_installed_and_a_future_time_counts_as_expired() {
 }
 
 #[test]
-fn an_installer_that_dies_before_the_quit_keeps_hollow_running() {
+fn an_installer_that_dies_before_the_quit_keeps_burrow_running() {
     let r = rig(Setup::default());
     r.publish("0.6.11", "main");
     r.client.check();
@@ -1732,7 +1732,7 @@ fn an_installer_that_dies_before_the_quit_keeps_hollow_running() {
         .state()
         .note
         .unwrap()
-        .contains("stopped before Hollow quit"));
+        .contains("stopped before Burrow quit"));
     assert!(!r.root.join("data/updates").join(last::FILE).exists());
 }
 

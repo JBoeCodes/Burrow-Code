@@ -37,7 +37,7 @@ test('the index lists eighteen sections, with no group caps (PR 3)', async ({ pa
   await expect(index(page).locator('.settings-index-cap')).toHaveCount(0);
   // A fresh Settings opens on the first section.
   await expect(page.locator('.settings-section .settings-section-title').first()).toHaveText('General');
-  for (const gone of ['Interface', 'Agents', 'Connections', 'Knowledge', 'Automation', 'System', 'Response feedback', 'Context prioritizer', 'Search by meaning', 'Memory', 'Companion devices', 'Hollow folder', 'Skills', 'Search & indexes', 'History & recovery']) {
+  for (const gone of ['Interface', 'Agents', 'Connections', 'Knowledge', 'Automation', 'System', 'Response feedback', 'Context prioritizer', 'Search by meaning', 'Memory', 'Companion devices', 'Burrow folder', 'Skills', 'Search & indexes', 'History & recovery']) {
     await expect(index(page).getByRole('button', { name: gone, exact: true })).toHaveCount(0);
   }
 });
@@ -87,7 +87,7 @@ test('an old section or part id opens its new section, or its part with the part
   const parts: [string, string, string][] = [
     ['selfhosted', 'Models', 'Self-hosted models'],
     ['indexes', 'Advanced', 'Search & indexes'],
-    ['vault', 'Sources', 'Hollow folder'],
+    ['vault', 'Sources', 'Burrow folder'],
   ];
   for (const [id, home, part] of parts) {
     await request(page, id);
@@ -139,7 +139,7 @@ test('Advanced opens with every group closed; This Mac leads with the doctor and
   await index(page).getByRole('button', { name: 'Advanced', exact: true }).click();
   const advanced = page.locator('#settings-advanced');
   const groups = advanced.locator('details.settings-group');
-  await expect(groups.locator(':scope > summary .settings-subhead-title')).toHaveText(['This Mac', 'Search & indexes', 'Hollow’s own model calls', 'Run limits', 'App builds and web backend', 'Settings file', 'Diagnostics']);
+  await expect(groups.locator(':scope > summary .settings-subhead-title')).toHaveText(['This Mac', 'Search & indexes', 'Burrow’s own model calls', 'Run limits', 'App builds and web backend', 'Settings file', 'Diagnostics']);
   for (const open of await groups.evaluateAll(els => els.map(el => (el as HTMLDetailsElement).open))) expect(open).toBe(false);
   const thisMac = advanced.locator('#settings-group-this-mac');
   await thisMac.locator(':scope > summary').click();
@@ -179,7 +179,7 @@ test('Personalization no longer has the adaptation map (Settings PR 6, C11)', as
   await index(page).getByRole('button', { name: 'Personalization', exact: true }).click();
   await expect(page.locator('#settings-personalization')).toBeVisible();
   await expect(page.locator('#settings-personalization details.personalization-fold')).toHaveCount(0);
-  await expect(page.getByText('How Hollow adapts to you')).toHaveCount(0);
+  await expect(page.getByText('How Burrow adapts to you')).toHaveCount(0);
 });
 
 test('Usage keeps Budgets and has no Routing or Votes', async ({ page }) => {

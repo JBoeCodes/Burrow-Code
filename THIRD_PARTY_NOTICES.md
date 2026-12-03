@@ -1,13 +1,13 @@
 # Third-party notices
 
-Hollow includes values and design contracts adapted from the projects below.
+Burrow includes values and design contracts adapted from the projects below.
 Each is listed with its licence and the copyright notice it requires.
 
 ## t3code (design tokens: contrast, type scale, spacing, radii, motion and stillness values)
 
 Source: https://github.com/pingdotgg/t3code, MIT licence. The values (durations, easing curves,
 size and spacing steps, opacity vocabulary and the reduced-motion rules) were read from its web
-client and re-expressed as Hollow CSS tokens in `src/styles/tokens.css` ("Base layer"). No code,
+client and re-expressed as Burrow CSS tokens in `src/styles/tokens.css` ("Base layer"). No code,
 name, logo or artwork from the project is shipped.
 
 ```

@@ -239,7 +239,7 @@ impl Server {
                 if e.kind() == std::io::ErrorKind::AddrInUse {
                     format!("Port {port} on this Mac is already in use, so the iPhone app can't listen. Quit what uses it, then turn the iPhone app off and on.")
                 } else {
-                    format!("Hollow couldn't listen on 127.0.0.1:{port}: {e}")
+                    format!("Burrow couldn't listen on 127.0.0.1:{port}: {e}")
                 }
             })
     }
@@ -440,13 +440,13 @@ async fn reply(ctx: &Arc<Ctx>, gate: &Gate, request: Request<Incoming>) -> Reply
     }
     let declared = header(headers, CONTENT_LENGTH).and_then(|n| n.trim().parse::<u64>().ok());
     // v1.2: an upload's body is a file (up to `attachments::FILE_MAX`), held
-    // in memory while it arrives and while it is saved, so Hollow takes a few
+    // in memory while it arrives and while it is saved, so Burrow takes a few
     // at a time. The permit is taken after the token check and goes with the
     // file's bytes once they have arrived (`attachments::with_place`): it is
     // given back when the save ends, not when the phone's connection closes
     // (hyper drops this handler then, and the save runs on in its own task).
     // A file whose declared size is over the limit is refused before it takes
-    // a place, and a phone that finds Hollow full waits up to
+    // a place, and a phone that finds Burrow full waits up to
     // `attachments::PLACE_WAIT` for one. A refusal that comes before the body
     // is read drains the body first ([`drain`]): a reply sent over bytes the
     // phone is still sending can be lost to the connection's reset.
@@ -462,7 +462,7 @@ async fn reply(ctx: &Arc<Ctx>, gate: &Gate, request: Request<Incoming>) -> Reply
             _ => {
                 drain(request.into_body()).await;
                 return ApiError::unavailable(
-                    "Hollow is taking other files. Try again in a moment.",
+                    "Burrow is taking other files. Try again in a moment.",
                 )
                 .into();
             }
@@ -499,7 +499,7 @@ async fn reply(ctx: &Arc<Ctx>, gate: &Gate, request: Request<Incoming>) -> Reply
 
 /// The phone `token` names, checked again after its request's body arrived:
 /// still paired, and still the same phone. A revoked one (or a token now
-/// naming another phone) gets the same 401 as a token Hollow never issued.
+/// naming another phone) gets the same 401 as a token Burrow never issued.
 fn still_paired(ctx: &Ctx, token: &str, device_id: &str) -> Result<Device, ApiError> {
     match ctx.store.device_for_token(token) {
         Ok(Some(device)) if device.device_id == device_id => Ok(device),
@@ -569,7 +569,7 @@ async fn read_body(body: Incoming, declared: Option<u64>, upload: bool) -> Resul
         return read_upload(body).await;
     }
     let (max, wait) = (routes::BODY_MAX, BODY_WAIT);
-    let too_large = || ApiError::too_large("That request is larger than Hollow takes (256 KiB).");
+    let too_large = || ApiError::too_large("That request is larger than Burrow takes (256 KiB).");
     if declared.is_some_and(|n| n > max as u64) {
         return Err(too_large());
     }
@@ -606,7 +606,7 @@ fn respond(reply: Reply) -> Response<Body> {
         Reply::Empty(status) => builder
             .status(StatusCode::from_u16(status).unwrap_or(StatusCode::NO_CONTENT))
             .body(Full::new(Bytes::new()).boxed()),
-        // v1.2: an attachment's bytes. The type is one Hollow worked out
+        // v1.2: an attachment's bytes. The type is one Burrow worked out
         // (never the client's), nothing may reinterpret it, and only a picture
         // is shown in place: any other file is a download, and a sandboxed
         // policy with no sources keeps a document a browser did open (an

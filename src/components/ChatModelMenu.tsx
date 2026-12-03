@@ -44,7 +44,7 @@ import {
   confirmPermissionModeChange, currentAgentCapabilities, sameChatAsNow, flashFooter, type ChatPermissionMode,
 } from '../store';
 import { permModeNote, permModeOptions, permModeUnavailable, permissionsTriggerLabel } from '../permModes';
-import { agentModeDanger, agentModeDescriptions, agentModeLabels, agentModeOrder, hollowCardsLine, shownMode } from '../agentPermModes';
+import { agentModeDanger, agentModeDescriptions, agentModeLabels, agentModeOrder, burrowCardsLine, shownMode } from '../agentPermModes';
 import { MIN_ROOM, clipTopsAbove, roomAbove } from '../popoverRoom';
 import { CANVAS_FREQUENCIES, CANVAS_FREQUENCY_LABELS, canvasesMenuValue, settingCanvases } from '../canvasFrequency';
 import '../styles/chat-model-menu.css';
@@ -337,7 +337,7 @@ export function ChatModelMenu() {
               switch what it does to the conversation, not only afterwards
               in the "started a new session" notice. */}
           <Show when={chatTurns.length > 0 && chatSessionId()}>
-            <p class="model-menu-note" role="note">Another agent or model starts a new agent session. Hollow writes the latest part of this conversation into it (up to 24 entries); everything stays here.</p>
+            <p class="model-menu-note" role="note">Another agent or model starts a new agent session. Burrow writes the latest part of this conversation into it (up to 24 entries); everything stays here.</p>
           </Show>
           <Show when={healthError()}><div class="model-menu-note" role="status">Agent status could not refresh. Any status below is the last known value. <button type="button" class="btn small" onClick={() => setHealthRetry(n => n + 1)}>Retry agent status</button></div></Show>
           <div class="model-menu-list" role="group" aria-label="Models">
@@ -410,7 +410,7 @@ export function ChatModelMenu() {
                 </For>
               </div>
               <p class="model-menu-note model-menu-perm-note">{locked() ? 'Permissions can change once this turn finishes. ' : ''}{permModeNote(permLabels()[permMode()], agentModeDescriptions(chatAgent())[permMode()], currentAgentCapabilities(), permMode())}</p>
-              <p class="model-menu-note model-menu-perm-note">{hollowCardsLine(chatAgent(), currentAgentCapabilities()?.ownedMcp)}</p>
+              <p class="model-menu-note model-menu-perm-note">{burrowCardsLine(chatAgent(), currentAgentCapabilities()?.ownedMcp)}</p>
             </div>
           </Show>
           <button type="button" ref={canvasesRow} class="model-menu-setting" aria-expanded={canvasesOpen()} disabled={chatSessionLoading()} onClick={() => { setEffortOpen(false); setPermOpen(false); setCanvasesOpen(o => !o); }}>

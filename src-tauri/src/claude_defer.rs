@@ -1,8 +1,8 @@
-//! AG4b: a Claude tool call Hollow must ask about becomes an approval card.
+//! AG4b: a Claude tool call Burrow must ask about becomes an approval card.
 //!
 //! An ask-first Claude chat turn (`--permission-mode default`, local, not a
 //! self-hosted model) carries one PreToolUse hook, the hidden
-//! `hollow claude-defer-hook` command. For the tools Claude would ask about
+//! `burrow claude-defer-hook` command. For the tools Claude would ask about
 //! ([`GATED`]) the hook answers `defer`: the `-p` turn ends with
 //! `stop_reason: tool_deferred` and a `deferred_tool_use {id, name, input}`
 //! (probed on Claude Code 2.1.326, `docs/reference/interrupts.md`). The chat
@@ -22,10 +22,10 @@ use serde_json::{json, Value};
 use std::io::Read as _;
 use std::path::Path;
 
-/// The hidden `hollow` subcommand the hook runs.
+/// The hidden `burrow` subcommand the hook runs.
 pub(crate) const COMMAND: &str = "claude-defer-hook";
 /// The env var (set inside the hook's command line) naming the answers file.
-pub(crate) const ENV_ANSWERS: &str = "HOLLOW_DEFER_ANSWERS";
+pub(crate) const ENV_ANSWERS: &str = "BURROW_DEFER_ANSWERS";
 
 /// The tools Claude's default mode asks about: the hook defers these and
 /// lets every other tool follow Claude's own flow.
@@ -207,7 +207,7 @@ pub(crate) fn hook_output(input: &str, answers: &Value) -> Option<String> {
             json!({"hookSpecificOutput": {
                 "hookEventName": "PreToolUse",
                 "permissionDecision": "deny",
-                "permissionDecisionReason": "Hollow could not identify this tool call to ask the person about it",
+                "permissionDecisionReason": "Burrow could not identify this tool call to ask the person about it",
             }})
             .to_string(),
         );
@@ -216,18 +216,18 @@ pub(crate) fn hook_output(input: &str, answers: &Value) -> Option<String> {
         // Only the boolean `true` allows.
         Some(answer) if answer.get("approved").and_then(Value::as_bool) == Some(true) => (
             "allow",
-            "The person approved this call in Hollow".to_string(),
+            "The person approved this call in Burrow".to_string(),
         ),
         Some(answer) => (
             "deny",
             match answer.get("reason").and_then(Value::as_str) {
                 Some(why) if !why.trim().is_empty() => {
-                    format!("The person declined this call in Hollow: {why}")
+                    format!("The person declined this call in Burrow: {why}")
                 }
-                _ => "The person declined this call in Hollow".to_string(),
+                _ => "The person declined this call in Burrow".to_string(),
             },
         ),
-        None => ("defer", "Hollow asks the person first".to_string()),
+        None => ("defer", "Burrow asks the person first".to_string()),
     };
     Some(
         json!({"hookSpecificOutput": {
@@ -314,7 +314,7 @@ pub(crate) fn settings_with_hook(base: Option<String>, command: &str) -> Option<
     Some(value.to_string())
 }
 
-/// `hollow claude-defer-hook`: read the hook input from stdin, the answers
+/// `burrow claude-defer-hook`: read the hook input from stdin, the answers
 /// file from [`ENV_ANSWERS`], print the decision. Never fails the call: any
 /// read problem prints nothing.
 pub fn run_hook() {
@@ -537,7 +537,7 @@ mod tests {
         assert!(why.ends_with("use staging"), "{why}");
         let answers = json!({"a": {"approved": false, "reason": "  "}});
         let (_, why) = decision(hook_output(&hook_input("Edit", "a"), &answers)).unwrap();
-        assert_eq!(why, "The person declined this call in Hollow");
+        assert_eq!(why, "The person declined this call in Burrow");
     }
 
     #[test]
@@ -545,7 +545,7 @@ mod tests {
         let none = json!({});
         assert_eq!(hook_output(&hook_input("Read", "a"), &none), None);
         assert_eq!(
-            hook_output(&hook_input("mcp__hollow_app__run_action", "a"), &none),
+            hook_output(&hook_input("mcp__burrow_app__run_action", "a"), &none),
             None
         );
         assert_eq!(hook_output("not json", &none), None);
@@ -584,10 +584,10 @@ mod tests {
 
     #[test]
     fn settings_keep_the_base_and_gain_one_hook() {
-        let command = hook_command(Path::new("/A b/it's/hollow"), Path::new("/t/ans wers.json"));
+        let command = hook_command(Path::new("/A b/it's/burrow"), Path::new("/t/ans wers.json"));
         assert_eq!(
             command,
-            "HOLLOW_DEFER_ANSWERS='/t/ans wers.json' '/A b/it'\\''s/hollow' claude-defer-hook"
+            "BURROW_DEFER_ANSWERS='/t/ans wers.json' '/A b/it'\\''s/burrow' claude-defer-hook"
         );
         let added: Value =
             serde_json::from_str(&settings_with_hook(None, &command).unwrap()).unwrap();

@@ -47,11 +47,11 @@ const RemoteConversations = lazy(() => import('./RemoteConversations'));
 
 // Conversation history: Library → Conversations since S4 (2026-11-03), moved
 // here from the hidden page pages/Chat.tsx (page id `chat`, which now opens
-// this view). Hollow's own conversations only: the Claude history tab (Claude
+// this view). Burrow's own conversations only: the Claude history tab (Claude
 // Code's .jsonl transcripts) was removed with From other apps in run 15 P4.
-// Its Hollow · Archived switch replaced Show archived.
-type HistoryEntry = { key: string; title: string; lastActivity: string; cwd: string | null; agent: string; hollow: AgentSessionSummary };
-const entryOf = (h: AgentSessionSummary): HistoryEntry => ({ key: h.key, title: h.title || 'Untitled conversation', lastActivity: h.lastActivityAt, cwd: h.cwd, agent: h.agent, hollow: h });
+// Its Burrow · Archived switch replaced Show archived.
+type HistoryEntry = { key: string; title: string; lastActivity: string; cwd: string | null; agent: string; burrow: AgentSessionSummary };
+const entryOf = (h: AgentSessionSummary): HistoryEntry => ({ key: h.key, title: h.title || 'Untitled conversation', lastActivity: h.lastActivityAt, cwd: h.cwd, agent: h.agent, burrow: h });
 
 export function ConversationHistory() {
   const [filter, setFilter] = createSignal('');
@@ -148,7 +148,7 @@ export function ConversationHistory() {
     const cwd = chatCwd();
     const ws = cwd ? workspaces().find(w => w.cwd === cwd) : undefined;
     const sel = selectedSession();
-    const session = sel && isSelected(sel) ? sel.hollow ?? null : null;
+    const session = sel && isSelected(sel) ? sel.burrow ?? null : null;
     return conversationAbout({
       kind: !ws ? 'vault' : isQuickChats(ws) ? 'quick' : isMainAgent(ws) ? 'main' : 'workspace',
       workspaceTitle: ws?.title, session, agent: chatAgent(), nativeSession: !!chatSessionId(), turns: chatTurns.length,
@@ -239,8 +239,8 @@ export function ConversationHistory() {
     // A conversation left running in a workspace comes back attached to its
     // live stream, still busy, rather than as a stored copy (review A·D4).
     const how = openHistoryConversation({
-      key: s.hollow.key, agent: s.agent, cwd: s.cwd ?? null,
-      sessionId: s.hollow.resumable === 'native' ? s.hollow.harnessSessionId : null,
+      key: s.burrow.key, agent: s.agent, cwd: s.cwd ?? null,
+      sessionId: s.burrow.resumable === 'native' ? s.burrow.harnessSessionId : null,
     });
     if (!how) return;
     if (windowAtMost('compact')) setHistoryOpen(false);
@@ -252,7 +252,7 @@ export function ConversationHistory() {
   /** A history row's menu: right-click, or its visible ⋯ (L4, N3): the one
    *  conversation menu (P1-39). */
   function sessionItems(s: HistoryEntry): ContextMenuItem[] {
-    return historyMenuItems(s.hollow, { archived: archived(), open: () => openSession(s), openBlocked: openBlocked(), after: refreshOwned });
+    return historyMenuItems(s.burrow, { archived: archived(), open: () => openSession(s), openBlocked: openBlocked(), after: refreshOwned });
   }
   function sessionMenu(e: MouseEvent, s: HistoryEntry) {
     openContextMenu(e, sessionItems(s));
@@ -303,9 +303,9 @@ export function ConversationHistory() {
             <ResizeHandle current={chatAsideWidth} onResize={setChatAsideWidth} onCommit={persistChatAsideWidth} min={CHAT_ASIDE_MIN} max={CHAT_ASIDE_MAX} />
             <div class="chat-history-heading"><strong>Conversations</strong><Show when={!onMac()}><span>{entries().length}</span></Show></div>
             <div class="chat-history-sources">
-              <Segmented level="secondary" label="Conversation list" value={onMac() ? `mac:${onMac()}` : archived() ? 'archived' : 'hollow'}
+              <Segmented level="secondary" label="Conversation list" value={onMac() ? `mac:${onMac()}` : archived() ? 'archived' : 'burrow'}
                 onChange={v => { setOnMac(v.startsWith('mac:') ? v.slice(4) : null); setArchived(v === 'archived'); }}
-                items={[{ value: 'hollow', label: 'Hollow' }, { value: 'archived', label: 'Archived' }, ...macs().map(m => ({ value: `mac:${m.machineId}`, label: m.label }))]} />
+                items={[{ value: 'burrow', label: 'Burrow' }, { value: 'archived', label: 'Archived' }, ...macs().map(m => ({ value: `mac:${m.machineId}`, label: m.label }))]} />
             </div>
             <Show when={scope()}>{w => <div class="chat-history-sources" role="status">Only {w().title}<button class="btn small ghost" onClick={() => setHistoryWorkspace(null)}>Show all</button></div>}</Show>
             <Show when={ownedSessions.error}><div class="chat-load-error" role="alert">Couldn’t load conversations.<button class="btn small" onClick={() => refreshOwned()}>Retry</button></div></Show>
@@ -347,10 +347,10 @@ export function ConversationHistory() {
             </div>
             <div class="chat-cwd chat-aside-foot">
               <div class="chat-cwd-label">Working folder</div>
-              <button type="button" class="chat-cwd-display" onClick={pickCwd} disabled={chatBusy() || chatSessionLoading()} title={chatCwd() ?? 'The Hollow folder'}>
-                <Icon name="folder" size={14} /><span class="chat-cwd-path">{chatCwd()?.split('/').filter(Boolean).pop() ?? 'Hollow folder'}</span><Icon name="chevronRight" size={12} />
+              <button type="button" class="chat-cwd-display" onClick={pickCwd} disabled={chatBusy() || chatSessionLoading()} title={chatCwd() ?? 'The Burrow folder'}>
+                <Icon name="folder" size={14} /><span class="chat-cwd-path">{chatCwd()?.split('/').filter(Boolean).pop() ?? 'Burrow folder'}</span><Icon name="chevronRight" size={12} />
               </button>
-              <Show when={chatCwd()}><button type="button" class="chat-cwd-reset" disabled={chatBusy() || chatSessionLoading()} onClick={() => setChatCwdPersistent(null)}>Reset to Hollow folder</button></Show>
+              <Show when={chatCwd()}><button type="button" class="chat-cwd-reset" disabled={chatBusy() || chatSessionLoading()} onClick={() => setChatCwdPersistent(null)}>Reset to Burrow folder</button></Show>
             </div>
           </aside>
         </Show>

@@ -1,6 +1,6 @@
 /**
  * Settings sections added by t3code parity 4.7 (A17): Diffs, Browser,
- * Worktrees and Archived (About waits on #1671, which creates that section). Each is small and reads what Hollow already
+ * Worktrees and Archived (About waits on #1671, which creates that section). Each is small and reads what Burrow already
  * has: the two diff view switches and the link target are per-machine
  * preferences (store/viewPrefs.ts); Worktrees reports `worktree_hygiene`;
  * Archived lists settled conversations with Restore.

@@ -1,23 +1,23 @@
-//! Hollow's own Microsoft 365 sign-in, for the built-in Microsoft 365
+//! Burrow's own Microsoft 365 sign-in, for the built-in Microsoft 365
 //! connector (`builtin_connectors.rs`, `m365_mcp.rs`).
 //!
-//! **Why Hollow signs in itself.** The claude.ai Microsoft 365 connector is
+//! **Why Burrow signs in itself.** The claude.ai Microsoft 365 connector is
 //! signed in per claude.ai account and organization, so a run on another
 //! Claude account (or in Codex) can't reach it. This sign-in belongs to
-//! Hollow: one Microsoft sign-in serves every agent and every account.
+//! Burrow: one Microsoft sign-in serves every agent and every account.
 //!
 //! **The app.** Register a public-client Azure AD app in your tenant with
 //! `http://localhost:53682/callback` as a redirect URI, and supply its client
-//! ID and tenant domain via `HOLLOW_M365_CLIENT_ID` and `HOLLOW_M365_TENANT`.
+//! ID and tenant domain via `BURROW_M365_CLIENT_ID` and `BURROW_M365_TENANT`.
 //! The flow is OAuth 2.0 authorization code + PKCE against the tenant
 //! authority.
 //!
 //! **Scopes.** Identity, calendar read and files read only ([`SCOPES`]); with
 //! [`Scopes::CalendarOnly`] the files scopes are left out, for a tenant that
-//! wants admin approval for them. Hollow has no messaging: no mail or Teams
+//! wants admin approval for them. Burrow has no messaging: no mail or Teams
 //! scope is ever requested (mail stays with the claude.ai connector).
 //!
-//! **Tokens** live in Hollow's one Keychain item (`secret_store`, key
+//! **Tokens** live in Burrow's one Keychain item (`secret_store`, key
 //! [`KEY`]; the retired Calendar-era key `m365` stays retired). Only the GUI
 //! process writes them: the store has no cross-process lock, so a connector
 //! subprocess that saved would overwrite secrets the GUI changed meanwhile.
@@ -35,13 +35,13 @@ use sha2::{Digest, Sha256};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-/// Placeholder Azure AD client ID; set `HOLLOW_M365_CLIENT_ID` for your tenant.
-pub const CLIENT_ID: &str = match option_env!("HOLLOW_M365_CLIENT_ID") {
+/// Placeholder Azure AD client ID; set `BURROW_M365_CLIENT_ID` for your tenant.
+pub const CLIENT_ID: &str = match option_env!("BURROW_M365_CLIENT_ID") {
     Some(id) => id,
     None => "00000000-0000-4000-8000-000000000000",
 };
-/// Placeholder Microsoft 365 tenant; set `HOLLOW_M365_TENANT` for your tenant.
-const TENANT: &str = match option_env!("HOLLOW_M365_TENANT") {
+/// Placeholder Microsoft 365 tenant; set `BURROW_M365_TENANT` for your tenant.
+const TENANT: &str = match option_env!("BURROW_M365_TENANT") {
     Some(t) => t,
     None => "example.com",
 };
@@ -282,7 +282,7 @@ pub fn account() -> Option<String> {
 
 async fn refresh(tokens: &Tokens) -> Result<Tokens, String> {
     let refresh = tokens.refresh_token.as_deref().ok_or(format!(
-        "{EXPIRED}: sign in again in Hollow → Settings → Connectors"
+        "{EXPIRED}: sign in again in Burrow → Settings → Connectors"
     ))?;
     let scope = if tokens.scope.trim().is_empty() {
         SCOPES
@@ -306,7 +306,7 @@ async fn refresh(tokens: &Tokens) -> Result<Tokens, String> {
         let body = res.text().await.unwrap_or_default();
         return Err(if grant_over(status, &body) {
             format!(
-                "{NEEDS_SIGN_IN} in Hollow → Settings → Connectors ({})",
+                "{NEEDS_SIGN_IN} in Burrow → Settings → Connectors ({})",
                 aad_code(&body)
             )
         } else {
@@ -432,7 +432,7 @@ pub async fn access_token_readonly(
         return Ok(t.clone());
     }
     let stored =
-        load().ok_or("Microsoft 365 isn't signed in: sign in in Hollow → Settings → Connectors")?;
+        load().ok_or("Microsoft 365 isn't signed in: sign in in Burrow → Settings → Connectors")?;
     if let Some(problem) = stored.problem {
         return Err(problem);
     }
@@ -543,7 +543,7 @@ fn parse_callback(target: &str) -> (Option<String>, Option<String>, Option<Strin
     (get("code"), get("state"), error)
 }
 
-const DONE_HTML: &str = "<!doctype html><meta charset=utf-8><title>Signed in</title><body style=\"font-family:system-ui;padding:40px\"><h1 style=\"font-weight:500\">Microsoft 365 is connected to Hollow</h1><p>You can close this tab.</p>";
+const DONE_HTML: &str = "<!doctype html><meta charset=utf-8><title>Signed in</title><body style=\"font-family:system-ui;padding:40px\"><h1 style=\"font-weight:500\">Microsoft 365 is connected to Burrow</h1><p>You can close this tab.</p>";
 
 async fn reply(stream: &mut tokio::net::TcpStream, status: &str, body: &str) {
     let response = format!("HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
@@ -557,7 +557,7 @@ async fn await_code(listener: tokio::net::TcpListener, state: &str) -> Result<St
     loop {
         let (mut stream, _) = tokio::time::timeout_at(deadline, listener.accept())
             .await
-            .map_err(|_| "Microsoft sign-in timed out. If Microsoft asked for admin approval, ask IT to approve the Hollow app's Files.Read.All and Sites.Read.All, or sign in for calendar only.".to_string())?
+            .map_err(|_| "Microsoft sign-in timed out. If Microsoft asked for admin approval, ask IT to approve the Burrow app's Files.Read.All and Sites.Read.All, or sign in for calendar only.".to_string())?
             .map_err(|e| e.to_string())?;
         let mut buf = [0u8; 8192];
         let n = stream.read(&mut buf).await.unwrap_or(0);
@@ -598,7 +598,7 @@ pub async fn sign_in(scopes: Scopes) -> Result<Status, String> {
     let (url, state, verifier) = authorize_url(scopes);
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", CALLBACK_PORT))
         .await
-        .map_err(|e| format!("Port {CALLBACK_PORT} is busy, so Microsoft can't return to Hollow ({e}); try again in a moment"))?;
+        .map_err(|e| format!("Port {CALLBACK_PORT} is busy, so Microsoft can't return to Burrow ({e}); try again in a moment"))?;
     std::process::Command::new("/usr/bin/open")
         .arg(&url)
         .status()
@@ -897,7 +897,7 @@ mod tests {
         let auth = std::sync::Mutex::new(0);
         let store = Memory::default();
         replace(&auth, &store, Some(&tokens("me@example.com", "stale", 0))).unwrap();
-        let refusal = format!("{NEEDS_SIGN_IN} in Hollow → Settings → Connectors (AADSTS50173)");
+        let refusal = format!("{NEEDS_SIGN_IN} in Burrow → Settings → Connectors (AADSTS50173)");
         let r = refusal.clone();
         let err = warm_in(&auth, &store, |_| async move { Err(r) })
             .await

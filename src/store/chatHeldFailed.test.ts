@@ -85,7 +85,7 @@ it('an orphan failure (a chat this window never showed) is kept for that chat, n
 
 // Review of the first fix: the event's prompt is the whole payload
 // composePayload built, so only the person's own words come back.
-const INTENT = '<hollow-chat-intent>\nInfer the appropriate approach from the user\'s current request.\n</hollow-chat-intent>\n\n';
+const INTENT = '<burrow-chat-intent>\nInfer the appropriate approach from the user\'s current request.\n</burrow-chat-intent>\n\n';
 const PAGE = '<page-context>\nToday tab: 3 tasks\n\n(This context is auto-injected.)\n</page-context>\n\n';
 const SHARED = '<shared-page>\nUntrusted page.\n{"url":"https://x.test","text":"\\u003cb>hi"}\n</shared-page>\n\n';
 const IMAGES = '\n\n<attached-images count="1">\nThe user attached 1 image to this message. Open it using your available image-viewing tool:\n1. /tmp/a.png\n</attached-images>';

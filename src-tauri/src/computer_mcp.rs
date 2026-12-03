@@ -5,7 +5,7 @@
 //! `browser_list_tabs`, `quit_app`) drives AppleScript and is gated behind a
 //! native macOS Allow/Deny dialog per call.
 //!
-//! Launched as the hidden `hollow computer-mcp` subcommand (see `main.rs`),
+//! Launched as the hidden `burrow computer-mcp` subcommand (see `main.rs`),
 //! which chat `claude` runs register via `--mcp-config` alongside the
 //! teamwork server (see [`crate::team_mcp`] — same JSON-RPC-over-stdio
 //! skeleton). Chat-only by design: workflows run unattended, where a confirm
@@ -53,7 +53,7 @@ const SCRIPT_TIMEOUT: Duration = Duration::from_secs(30);
 const MAX_TABS: usize = 40;
 
 /// The Tier-2 tools, each gated behind an Allow/Deny approval. The approval
-/// broker binds a request to the agent's `mcp__hollow_computer__<tool>` call
+/// broker binds a request to the agent's `mcp__burrow_computer__<tool>` call
 /// only for these names (Paperclip PR 21, [`crate::approvals`]).
 pub const CONFIRM_TOOLS: &[&str] = &["browser_current_tab", "browser_list_tabs", "quit_app"];
 
@@ -83,19 +83,19 @@ pub const BASH_DENY: &[&str] = &["Bash(osascript:*)", "Bash(open:*)"];
 /// without the Allow/Deny card (user decision, 2026-10-02: bypass asks
 /// nothing). The GUI writes it into the spawn's environment; the agent
 /// can't change a server's environment once it runs.
-pub const ENV_BYPASS: &str = "HOLLOW_COMPUTER_BYPASS";
+pub const ENV_BYPASS: &str = "BURROW_COMPUTER_BYPASS";
 
 /// The see-and-act link (Cua CU1): the computer broker's socket and this
 /// run's identity and proof, written by the GUI into a chat server's
 /// environment when the broker listens (never in `plan`). Without them the
 /// server offers its seven verbs only.
-pub const ENV_BROKER_SOCK: &str = "HOLLOW_COMPUTER_SOCK";
-/// The run id rides the key every Hollow server uses (`HOLLOW_RUN_ID`), so
+pub const ENV_BROKER_SOCK: &str = "BURROW_COMPUTER_SOCK";
+/// The run id rides the key every Burrow server uses (`BURROW_RUN_ID`), so
 /// `run_auth` registers it and the broker's peer check finds the run.
 const ENV_BROKER_RUN: &str = crate::usage_ledger::ENV_RUN_ID;
-const ENV_BROKER_SCOPE: &str = "HOLLOW_COMPUTER_SCOPE";
-const ENV_BROKER_PERM: &str = "HOLLOW_COMPUTER_PERM";
-const ENV_BROKER_PROOF: &str = "HOLLOW_COMPUTER_PROOF";
+const ENV_BROKER_SCOPE: &str = "BURROW_COMPUTER_SCOPE";
+const ENV_BROKER_PERM: &str = "BURROW_COMPUTER_PERM";
+const ENV_BROKER_PROOF: &str = "BURROW_COMPUTER_PROOF";
 /// A call's answer waits at most this long (a first call may start the
 /// Driver: a 20 s handshake plus a 90 s call).
 const BROKER_TIMEOUT: Duration = Duration::from_secs(125);
@@ -108,7 +108,7 @@ const BROKER_ANSWER_MAX: u64 = 16 << 20;
 /// The environment that carries a run's see-and-act link: the broker's
 /// socket, the run, scope, mode and the proof for exactly those. Empty when
 /// the broker isn't listening, the mode is `plan` or there is no run id. The
-/// MCP server's entry and `hollow computer` ([`crate::computer_cli`]) read the
+/// MCP server's entry and `burrow computer` ([`crate::computer_cli`]) read the
 /// same variables.
 pub(crate) fn broker_env(perm: &str, run_id: &str, scope: &str) -> Vec<(&'static str, String)> {
     let Some(sock) = crate::computer_broker::socket_path() else {
@@ -129,9 +129,9 @@ pub(crate) fn broker_env(perm: &str, run_id: &str, scope: &str) -> Vec<(&'static
     ]
 }
 
-/// The `hollow_computer` entry for an `--mcp-config` mcpServers map, or
+/// The `burrow_computer` entry for an `--mcp-config` mcpServers map, or
 /// `None` when the user has computer control switched off. The server is
-/// this same binary re-invoked as `computer-mcp`; `HOLLOW_VAULT` carries the
+/// this same binary re-invoked as `computer-mcp`; `BURROW_VAULT` carries the
 /// chat cwd so the audit log lands next to where the agent is working.
 /// `perm` is the run's canonical permission mode ([`ENV_BYPASS`]).
 ///
@@ -156,7 +156,7 @@ pub fn server_entry(
         env[key] = json!(value);
     }
     Some((
-        "hollow_computer",
+        "burrow_computer",
         json!({
             "command": exe.to_string_lossy(),
             "args": ["computer-mcp"],
@@ -265,25 +265,25 @@ impl BrokerLink {
             let stream = tokio::net::UnixStream::connect(&self.sock)
                 .await
                 .map_err(|e| {
-                    format!("Hollow's computer broker isn't reachable ({e}); nothing ran.")
+                    format!("Burrow's computer broker isn't reachable ({e}); nothing ran.")
                 })?;
             let (read, mut write) = stream.into_split();
             write
                 .write_all(line.as_bytes())
                 .await
-                .map_err(|e| format!("Hollow's computer broker hung up ({e}); nothing ran."))?;
+                .map_err(|e| format!("Burrow's computer broker hung up ({e}); nothing ran."))?;
             let mut buf = Vec::new();
             BufReader::new(read)
                 .take(BROKER_ANSWER_MAX)
                 .read_until(b'\n', &mut buf)
                 .await
-                .map_err(|e| format!("Hollow's computer broker hung up ({e})."))?;
+                .map_err(|e| format!("Burrow's computer broker hung up ({e})."))?;
             serde_json::from_slice::<Value>(&buf)
-                .map_err(|_| "Hollow's computer broker gave no answer.".to_string())
+                .map_err(|_| "Burrow's computer broker gave no answer.".to_string())
         };
         tokio::time::timeout(within, exchange)
             .await
-            .map_err(|_| "Hollow's computer broker didn't answer in time.".to_string())?
+            .map_err(|_| "Burrow's computer broker didn't answer in time.".to_string())?
     }
 }
 
@@ -297,7 +297,7 @@ pub(crate) struct Context {
 impl Context {
     /// The shell path's context ([`crate::computer_cli`]): never bypass. An
     /// agent controls its own shell's environment, so a bypass flag read from
-    /// it would let it skip the tier-2 card; only Hollow writes that flag into
+    /// it would let it skip the tier-2 card; only Burrow writes that flag into
     /// the MCP server's environment. Tier 2 always asks here.
     pub(crate) fn for_cli() -> Self {
         Self {
@@ -309,7 +309,7 @@ impl Context {
     pub(crate) fn from_env() -> Self {
         Self {
             bypass: std::env::var(ENV_BYPASS).is_ok_and(|v| v == "1"),
-            audit_root: std::env::var("HOLLOW_VAULT")
+            audit_root: std::env::var("BURROW_VAULT")
                 .ok()
                 .filter(|v| !v.is_empty())
                 .map(PathBuf::from),
@@ -344,7 +344,7 @@ pub(crate) async fn handle_with(
                 json!({
                     "protocolVersion": pv,
                     "capabilities": { "tools": {} },
-                    "serverInfo": { "name": "hollow-computer", "version": env!("CARGO_PKG_VERSION") },
+                    "serverInfo": { "name": "burrow-computer", "version": env!("CARGO_PKG_VERSION") },
                 }),
             ))
         }
@@ -917,7 +917,7 @@ fn safari_bookmarks(out: &mut Vec<Bookmark>, notes: &mut Vec<String>) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return,
         Err(_) => {
             notes.push(
-                "Safari bookmarks couldn't be read (macOS protects ~/Library/Safari — grant Hollow Full Disk Access to include them).".to_string(),
+                "Safari bookmarks couldn't be read (macOS protects ~/Library/Safari — grant Burrow Full Disk Access to include them).".to_string(),
             );
             return;
         }
@@ -1035,8 +1035,8 @@ async fn quit_app(args: &Value, ctx: &Context) -> Result<String, String> {
     let name = arg_str(args, "name").unwrap_or("");
     let apps = installed_apps();
     let app = resolve_app(&apps, name)?.clone();
-    if app.name.eq_ignore_ascii_case("hollow") {
-        return Err("refusing to quit Hollow itself — that would kill this conversation".into());
+    if app.name.eq_ignore_ascii_case("burrow") {
+        return Err("refusing to quit Burrow itself — that would kill this conversation".into());
     }
     confirm(
         ctx,
@@ -1120,8 +1120,8 @@ fn dialog_allowed(stdout: &str) -> bool {
 fn tier2_err(app: &str, e: &str) -> String {
     format!(
         "AppleScript against {app} failed: {e}. Likely causes: {app} isn't running or has no window open, \
-or macOS hasn't granted Hollow Automation permission for {app} \
-(System Settings → Privacy & Security → Automation → Hollow)."
+or macOS hasn't granted Burrow Automation permission for {app} \
+(System Settings → Privacy & Security → Automation → Burrow)."
     )
 }
 
@@ -1176,7 +1176,7 @@ fn applescript_escape(s: &str) -> String {
     out
 }
 
-/// Runs inside `hollow computer-mcp`, so it never creates a process group:
+/// Runs inside `burrow computer-mcp`, so it never creates a process group:
 /// the child keeps this server's group and inherited run tag, which the
 /// GUI's stop and finish sweep reaches.
 async fn osascript(script: &str, timeout: Duration) -> Result<String, String> {
@@ -1207,7 +1207,7 @@ async fn osascript(script: &str, timeout: Duration) -> Result<String, String> {
 /// success and surfacing stderr on failure. Like [`osascript`], this runs
 /// inside the MCP subprocess and never creates a process group. Apps that
 /// `open` launches are launchd children, deliberately outside any run's
-/// cleanup: Hollow never kills an app the user asked it to open.
+/// cleanup: Burrow never kills an app the user asked it to open.
 async fn run_quiet(mut cmd: tokio::process::Command) -> Result<(), String> {
     cmd.stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -1796,7 +1796,7 @@ fn resolve_app<'a>(apps: &'a [AppEntry], query: &str) -> Result<&'a AppEntry, St
 
 // ── Audit log ───────────────────────────────────────────────────────────────
 
-/// Append one line per tool call to `{HOLLOW_VAULT}/.computer-actions.jsonl`.
+/// Append one line per tool call to `{BURROW_VAULT}/.computer-actions.jsonl`.
 /// Dot-prefixed, so the vault watcher and tree ignore it. Best-effort — an
 /// unwritable log never blocks the action's result.
 fn audit(tool: &str, args: &Value, outcome: &Result<String, String>, root: Option<&Path>) {
@@ -1914,7 +1914,7 @@ mod tests {
                     text.contains(crate::mode_contract::computer_tier2(bypass)),
                     "{text}"
                 );
-                for phrase in crate::mode_contract::HOLLOW_INTERNAL_CONFIRM {
+                for phrase in crate::mode_contract::BURROW_INTERNAL_CONFIRM {
                     assert!(!bypass || !text.contains(phrase), "{phrase}: {text}");
                 }
             }
@@ -1931,7 +1931,7 @@ mod tests {
         assert_eq!(resp["result"]["protocolVersion"], json!("2025-06-18"));
         assert_eq!(
             resp["result"]["serverInfo"]["name"],
-            json!("hollow-computer")
+            json!("burrow-computer")
         );
     }
 
@@ -2498,7 +2498,7 @@ mod tests {
 
     #[test]
     fn installed_apps_in_finds_bundles_one_level_deep() {
-        let root = crate::test_temp::process_dir("hollow-apps-test-");
+        let root = crate::test_temp::process_dir("burrow-apps-test-");
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("Foo.app")).unwrap();
         std::fs::create_dir_all(root.join("Utilities/Bar.app")).unwrap();
@@ -2521,9 +2521,9 @@ mod tests {
         set_computer_control_enabled(true);
         let (name, entry) =
             server_entry(&vault, "acceptEdits", "run-1", "chat-1").expect("entry when enabled");
-        assert_eq!(name, "hollow_computer");
+        assert_eq!(name, "burrow_computer");
         assert_eq!(entry["args"], json!(["computer-mcp"]));
-        assert_eq!(entry["env"]["HOLLOW_VAULT"], json!("/tmp/vault"));
+        assert_eq!(entry["env"]["BURROW_VAULT"], json!("/tmp/vault"));
         assert!(
             entry["env"].get(ENV_BYPASS).is_none(),
             "tier 2 asks outside bypass"
@@ -2542,7 +2542,7 @@ mod tests {
 
     #[test]
     fn chromium_bookmark_walk_finds_nested_urls_and_skips_trash() {
-        let dir = crate::test_temp::process_dir("hollow-bm-test-");
+        let dir = crate::test_temp::process_dir("burrow-bm-test-");
         let _ = std::fs::create_dir_all(&dir);
         let file = dir.join("Bookmarks");
         std::fs::write(

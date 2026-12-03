@@ -1,5 +1,5 @@
 //! Where updates come from and whether this build can take them: the host
-//! (`https://updates.example.com`, or `HOLLOW_UPDATES_URL`), the channel
+//! (`https://updates.example.com`, or `BURROW_UPDATES_URL`), the channel
 //! manifest URL, the updater public key and the signing team.
 //!
 //! The client is inert, with a plain-words reason, while the public key, the
@@ -13,22 +13,22 @@ use reqwest::Url;
 pub(crate) const DEFAULT_HOST: &str = "https://updates.example.com";
 /// Overrides [`DEFAULT_HOST`] (tests point it at a local server). A release
 /// build still refuses plain `http` (the updater plugin's own rule).
-pub(crate) const HOST_ENV: &str = "HOLLOW_UPDATES_URL";
+pub(crate) const HOST_ENV: &str = "BURROW_UPDATES_URL";
 /// Overrides the signing team the staged bundle must carry (the same
 /// variable the installer reads, `update_install::cli`).
-pub(crate) const TEAM_ENV: &str = "HOLLOW_UPDATE_TEAM";
+pub(crate) const TEAM_ENV: &str = "BURROW_UPDATE_TEAM";
 /// The one platform the release builder publishes (design section 13 item 10).
 pub(crate) const PLATFORM: &str = "darwin-aarch64";
 /// The words the client shows while this build has no updater public key
 /// (`tauri.conf.json` `plugins.updater.pubkey`, empty until U11).
 pub(crate) const NOT_SET_UP: &str = "Updates are not set up on this build.";
 /// The words while no token is stored.
-pub(crate) const NOT_CONNECTED: &str = "Hollow isn't connected to updates yet. Open the Connect Hollow link from your install page, or paste your token in Settings, Updates.";
+pub(crate) const NOT_CONNECTED: &str = "Burrow isn't connected to updates yet. Open the Connect Burrow link from your install page, or paste your token in Settings, Updates.";
 /// The words in a review copy or a candidate build, which never update.
 pub(crate) const REVIEW_COPY: &str =
-    "This is a review copy of Hollow. Only the everyday Hollow updates itself.";
+    "This is a review copy of Burrow. Only the everyday Burrow updates itself.";
 
-/// `HOLLOW_UPDATES_URL`, read only in tests and debug builds: a release
+/// `BURROW_UPDATES_URL`, read only in tests and debug builds: a release
 /// build always uses [`DEFAULT_HOST`].
 pub(crate) fn host_override() -> Option<String> {
     #[cfg(any(test, debug_assertions))]
@@ -41,7 +41,7 @@ pub(crate) fn host_override() -> Option<String> {
     }
 }
 
-/// `HOLLOW_UPDATE_TEAM`, read only in tests and debug builds.
+/// `BURROW_UPDATE_TEAM`, read only in tests and debug builds.
 pub(crate) fn team_override() -> Option<String> {
     #[cfg(any(test, debug_assertions))]
     {
@@ -112,7 +112,7 @@ pub(crate) fn pubkey_from_plugins(plugins: &serde_json::Value) -> String {
         .unwrap_or_default()
 }
 
-/// The team the staged bundle must be signed by: `HOLLOW_UPDATE_TEAM`, else
+/// The team the staged bundle must be signed by: `BURROW_UPDATE_TEAM`, else
 /// the Developer ID team.
 pub(crate) fn team_from(env: Option<String>) -> Result<Team, String> {
     Team::parse(

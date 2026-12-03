@@ -512,7 +512,7 @@
 /* Folded from styles/shell.css (P2, 2026-09-30): these rules used to override
    this file from the shell layer. They keep their old order, so a later rule
    still wins a tie; the declarations they overrode were deleted. */
-@container hollow-window (max-width: 53.75em) {
+@container burrow-window (max-width: 53.75em) {
   .top-bar-crumbs .crumb-sep { display: none; }
 }
 /* Narrow windows (390px and similar): the bar's controls added up to

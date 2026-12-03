@@ -262,7 +262,7 @@ test('P1-30: a refusal says what happened in words, never its code', async ({ pa
   await expect(page.locator('.chat-main')).toContainText("hasn't started");
   await expect(page.locator('.chat-main')).not.toContainText('was finishing');
   await expect.poll(() => lastAfter(page)).toBe('queue');
-  // One Hollow refuses outright (21st steer, too long) comes back in words.
+  // One Burrow refuses outright (21st steer, too long) comes back in words.
   await page.evaluate(() => localStorage.setItem('mockSteerRefuse', 'STEER_INVALID'));
   await composer.fill('Too many');
   await composer.press('Enter');

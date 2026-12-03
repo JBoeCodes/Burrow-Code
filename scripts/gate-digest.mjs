@@ -14,7 +14,7 @@
 //                                                     digest a saved log ('-' is stdin)
 //
 // The gate's full output is unchanged: it is still written to the run's log
-// (`<git common dir>/hollow-gate-runs/logs/`, newest 20 kept) and printed
+// (`<git common dir>/burrow-gate-runs/logs/`, newest 20 kept) and printed
 // whole without `--digest`. Ideas only from sdl-mcp's and OpenViking's digests
 // and externalised output; no code taken.
 import { readFileSync } from 'node:fs';

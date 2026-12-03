@@ -1,10 +1,10 @@
-//! `hollow tracker-import`: the one-time Notion-to-vault importer and the
+//! `burrow tracker-import`: the one-time Notion-to-vault importer and the
 //! tracker rekey (design `linear-source-of-truth-2026-11-07` sections 5 and
 //! 8; board rows M1 and M2). Contract: `docs/TRACKER_SYNC.md`, "The
 //! importer".
 //!
 //! ```text
-//! hollow tracker-import --config <config.json> --vault <vault>
+//! burrow tracker-import --config <config.json> --vault <vault>
 //!     (--preflight --staging <dir>
 //!     | --dry-run --staging <dir> [--mapping <file.md>]...
 //!     | --apply --backup-dir <dir>
@@ -41,7 +41,7 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-const USAGE: &str = "usage: hollow tracker-import --config <config.json> --vault <vault> (--preflight --staging <dir> | --dry-run --staging <dir> [--mapping <file.md>]... | --apply --backup-dir <dir> | --rekey --backup-dir <dir> [--mapping <file.md>]... | --rollback <manifest.json>) [--member <name>] [--bind-project <project key or id>=<workspace dir>]...";
+const USAGE: &str = "usage: burrow tracker-import --config <config.json> --vault <vault> (--preflight --staging <dir> | --dry-run --staging <dir> [--mapping <file.md>]... | --apply --backup-dir <dir> | --rekey --backup-dir <dir> [--mapping <file.md>]... | --rollback <manifest.json>) [--member <name>] [--bind-project <project key or id>=<workspace dir>]...";
 
 /// The team the tracker block names when the config has none yet (design
 /// section 4: team Engineering).
@@ -162,7 +162,7 @@ pub(crate) fn parse_args(args: &[String]) -> Result<Args, String> {
     })
 }
 
-/// What the importer reads from Hollow's config file. `Debug` is written
+/// What the importer reads from Burrow's config file. `Debug` is written
 /// by hand so the token never shows.
 #[derive(Clone)]
 pub(crate) struct Settings {
@@ -282,7 +282,7 @@ impl Settings {
     }
 }
 
-/// The tracker key: Hollow's own bundle first, then the provider's own
+/// The tracker key: Burrow's own bundle first, then the provider's own
 /// Keychain item (read, never copied). Never printed.
 fn tracker_key(provider: &str) -> Option<String> {
     if let Ok(Some(key)) = tracker::settings::saved_key(provider) {
@@ -643,10 +643,10 @@ pub(crate) struct Remotes<'a> {
 /// One mode, run against `args.vault`: the summary line, or the error,
 /// with every secret scrubbed.
 /// `--apply` and `--rekey` refuse while config.json still has
-/// `notion.twoWaySync` on: Hollow no longer runs Notion two-way sync, but a
+/// `notion.twoWaySync` on: Burrow no longer runs Notion two-way sync, but a
 /// build from before its removal (a rollback, or a second build on the same
 /// vault) would write the same task files.
-pub(crate) const TWO_WAY_BLOCK: &str = "Notion two-way sync is on in config.json (notion.twoWaySync). Turn it off and restart Hollow before --apply or --rekey: a Hollow build from before its removal would write the same task files.";
+pub(crate) const TWO_WAY_BLOCK: &str = "Notion two-way sync is on in config.json (notion.twoWaySync). Turn it off and restart Burrow before --apply or --rekey: a Burrow build from before its removal would write the same task files.";
 
 pub(crate) async fn run_with(
     args: &Args,
@@ -854,7 +854,7 @@ async fn preflight(
     lines
 }
 
-/// `hollow tracker-import …`: the exit code.
+/// `burrow tracker-import …`: the exit code.
 pub fn main(argv: Vec<String>) -> i32 {
     let args = match parse_args(&argv) {
         Ok(args) => args,

@@ -1,4 +1,4 @@
-//! Hollow app tools in `hollow serve` (M1 PR 5).
+//! Burrow app tools in `burrow serve` (M1 PR 5).
 //!
 //! Every action handler reads the app's managed state through
 //! `app_actions::Host::app_state`, which hands out a `tauri::State`, and Tauri
@@ -51,7 +51,7 @@ impl StateShell {
         let app = tauri::test::mock_builder()
             .manage(state)
             .build(tauri::test::mock_context(tauri::test::noop_assets()))
-            .map_err(|e| format!("cannot hold the app state for Hollow app tools: {e}"))?;
+            .map_err(|e| format!("cannot hold the app state for Burrow app tools: {e}"))?;
         Ok(Self {
             handle: app.handle().clone(),
             _app: std::sync::Mutex::new(app),
@@ -127,7 +127,7 @@ impl CardRoute for FailClosed {
     }
 
     fn refusal(&self, action: &Action) -> String {
-        format!("{} needs the person's Allow on a card, and this Hollow runs without a window (hollow serve); nothing ran and no card was shown. Put the request in your reply or a suggestion for the person, or do it later from Hollow on their Mac.", action.id)
+        format!("{} needs the person's Allow on a card, and this Burrow runs without a window (burrow serve); nothing ran and no card was shown. Put the request in your reply or a suggestion for the person, or do it later from Burrow on their Mac.", action.id)
     }
 }
 
@@ -200,9 +200,9 @@ pub(crate) fn dispatch(
 
 // ── What runs ────────────────────────────────────────────────────────────
 
-/// Actions serve never runs, and why: they need Hollow's window or webview,
+/// Actions serve never runs, and why: they need Burrow's window or webview,
 /// the login Keychain, a browser or Finder in a login session, or they quit
-/// or replace the running Hollow. Checked before anything else.
+/// or replace the running Burrow. Checked before anything else.
 pub(crate) const SERVE_REFUSED: &[(&str, &str)] = &[
     ("ui.read_tab", WINDOW),
     ("ui.inspect_tab", WINDOW),
@@ -215,9 +215,9 @@ pub(crate) const SERVE_REFUSED: &[(&str, &str)] = &[
     ("ui.reveal_themes_folder", FINDER),
     ("ui.vault_reveal_in_finder", FINDER),
     ("system.dictation_status", WINDOW),
-    ("system.quit_hollow", QUITS),
+    ("system.quit_burrow", QUITS),
     ("system.setup_restart", QUITS),
-    ("system.move_hollow_home", QUITS),
+    ("system.move_burrow_home", QUITS),
     ("system.rollback_move_home", QUITS),
     ("settings.app.run_on_startup_status", WINDOW),
     ("settings.save_custom_icon", WINDOW),
@@ -236,9 +236,9 @@ pub(crate) const SERVE_REFUSED: &[(&str, &str)] = &[
     ("usage.claude_quota", KEYCHAIN),
 ];
 
-const WINDOW: &str = "needs Hollow's window";
+const WINDOW: &str = "needs Burrow's window";
 const FINDER: &str = "opens Finder or another app in a login session";
-const QUITS: &str = "quits, restarts or replaces the running Hollow";
+const QUITS: &str = "quits, restarts or replaces the running Burrow";
 const SIGN_IN: &str = "opens a browser sign-in";
 const KEYCHAIN: &str = "reads the login Keychain";
 
@@ -310,12 +310,12 @@ pub(crate) const WRITE_IDS: &[&str] = &[
 /// ([`ServeAsker`]), so its refusal says what it needs.
 pub(crate) fn screen(action: &Action) -> Result<(), String> {
     if let Some((_, why)) = SERVE_REFUSED.iter().find(|(id, _)| *id == action.id) {
-        return Err(format!("{} {why}, and this Hollow runs without one (hollow serve); nothing ran. Put it in your reply for the person to do in Hollow on their Mac.", action.id));
+        return Err(format!("{} {why}, and this Burrow runs without one (burrow serve); nothing ran. Put it in your reply for the person to do in Burrow on their Mac.", action.id));
     }
     let tracker_write =
         action.area == "tracker" || app_actions::TRACKER_WRITES.contains(&action.id);
     if tracker_write && action.tier == Tier::Write {
-        return Err(format!("{} writes to the task tracker, which this Hollow (hollow serve) doesn't do yet; nothing ran. Put it in your reply for the person to do from Hollow on their Mac.", action.id));
+        return Err(format!("{} writes to the task tracker, which this Burrow (burrow serve) doesn't do yet; nothing ran. Put it in your reply for the person to do from Burrow on their Mac.", action.id));
     }
     let runs = match action.tier {
         Tier::Read => READ_AREAS.contains(&action.area) || READ_IDS.contains(&action.id),
@@ -325,13 +325,13 @@ pub(crate) fn screen(action: &Action) -> Result<(), String> {
     if runs {
         Ok(())
     } else {
-        Err(format!("{} isn't available on this runner yet (hollow serve runs a first set of Hollow app tools); nothing ran. Put it in your reply for the person to do in Hollow on their Mac.", action.id))
+        Err(format!("{} isn't available on this runner yet (burrow serve runs a first set of Burrow app tools); nothing ran. Put it in your reply for the person to do in Burrow on their Mac.", action.id))
     }
 }
 
-/// The refusal for an action that asked for Hollow's window.
+/// The refusal for an action that asked for Burrow's window.
 pub(crate) fn needs_window(id: &str) -> String {
-    format!("{id} needs Hollow's window, and this Hollow runs without one (hollow serve); nothing ran. Put it in your reply for the person to do in Hollow on their Mac.")
+    format!("{id} needs Burrow's window, and this Burrow runs without one (burrow serve); nothing ran. Put it in your reply for the person to do in Burrow on their Mac.")
 }
 
 /// A handler's "needs the running app" (`Cx::app` and its kin) in serve's
@@ -342,7 +342,7 @@ pub(crate) fn reword(id: &str, outcome: Result<Value, String>) -> Result<Value, 
         let window = [
             "needs the running app",
             "need the running app",
-            "Hollow's window is unavailable",
+            "Burrow's window is unavailable",
         ]
         .iter()
         .any(|says| error.contains(says));

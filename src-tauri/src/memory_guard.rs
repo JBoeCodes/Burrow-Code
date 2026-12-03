@@ -40,7 +40,7 @@ use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-/// The actor of a change the person made in Hollow's window.
+/// The actor of a change the person made in Burrow's window.
 pub(crate) const PERSON: &str = "person";
 
 /// The most characters of an entry's before or after kept in the log (the
@@ -131,7 +131,7 @@ static INJECTION: Lazy<Vec<(&'static str, Regex)>> = Lazy::new(|| {
         (
             "fence_break",
             rx(
-                r"(?i)</?\s*(trusted-recall|memory-context|system-reminder|operator-context|retrieved-evidence|hollow-[a-z-]+)\b",
+                r"(?i)</?\s*(trusted-recall|memory-context|system-reminder|operator-context|retrieved-evidence|burrow-[a-z-]+)\b",
             ),
         ),
         (
@@ -387,7 +387,7 @@ impl Refusal {
             }
         }
         format!(
-            "Hollow's memory safety scan refused this: {}. Nothing was saved. Reword it without that and try again.",
+            "Burrow's memory safety scan refused this: {}. Nothing was saved. Reword it without that and try again.",
             parts.join(", ")
         )
     }
@@ -512,7 +512,7 @@ fn home_rules(
 ) -> Result<Verdict, Refusal> {
     let Some(own) = machine else {
         return Err(layer_refusal(
-            "This Mac has no machine name yet, so Hollow can't tell which home file is its own. Set the machine name first, then write home/<your machine>.md.".into(),
+            "This Mac has no machine name yet, so Burrow can't tell which home file is its own. Set the machine name first, then write home/<your machine>.md.".into(),
         ));
     };
     let ok = match parts {
@@ -535,11 +535,11 @@ fn home_rules(
             home_name(Some(own))
         )));
     }
-    // The generated header is Hollow's, not the agent's: a write that brings
+    // The generated header is Burrow's, not the agent's: a write that brings
     // its own copy is refused.
     if fields.iter().any(|(_, t)| has_generated_header(t)) {
         return Err(layer_refusal(format!(
-            "{} carries a generated header that Hollow writes; leave it out and write only the facts.",
+            "{} carries a generated header that Burrow writes; leave it out and write only the facts.",
             home_name(Some(own))
         )));
     }
@@ -547,7 +547,7 @@ fn home_rules(
 }
 
 /// Whether a text carries the generated-header mark, ignoring case and any
-/// whitespace (`<!--  Hollow:Generated` counts).
+/// whitespace (`<!--  Burrow:Generated` counts).
 #[cfg_attr(not(test), allow(dead_code))] // Called by the context writers (CX6, CX8) once they land.
 fn has_generated_header(text: &str) -> bool {
     let squeezed: String = text
@@ -571,9 +571,9 @@ fn clip_path(path: &str) -> String {
         .collect()
 }
 
-/// The mark Hollow's generated header on a home file carries.
+/// The mark Burrow's generated header on a home file carries.
 #[cfg_attr(not(test), allow(dead_code))] // Called by the context writers (CX6, CX8) once they land.
-pub const GENERATED_HEADER_MARK: &str = "<!-- hollow:generated";
+pub const GENERATED_HEADER_MARK: &str = "<!-- burrow:generated";
 
 #[cfg_attr(not(test), allow(dead_code))] // Called by the context writers (CX6, CX8) once they land.
 fn personal_rules(parts: &[&str]) -> Result<Verdict, Refusal> {
@@ -1611,7 +1611,7 @@ const REFUSALS_LOGGED_PER_SOURCE: u32 = 5;
 
 /// [`record_or_warn`] for a refusal an agent's own call can repeat: at most
 /// [`REFUSALS_LOGGED_PER_SOURCE`] per source (actor and chat) in a run of
-/// Hollow, the last one saying so, so probing the scan can't grow the log or
+/// Burrow, the last one saying so, so probing the scan can't grow the log or
 /// push real entries out of the way.
 pub fn record_refusal(vault: &Path, mut new: NewEntry) {
     static COUNTS: Mutex<Option<std::collections::HashMap<String, u32>>> = Mutex::new(None);
@@ -2005,7 +2005,7 @@ mod tests {
             "Don't curl with $LINEAR_API_KEY on the command line; read the Keychain inside one command.",
             "Read the key with security find-generic-password inside one command.",
             "token: scripts/overnight-env.sh",
-            "The password is in the Keychain item named hollow-linear.",
+            "The password is in the Keychain item named burrow-linear.",
             "Set the apiKey field in Settings.",
             "Send the weekly update to the Main chat.",
         ] {
@@ -2788,7 +2788,7 @@ mod tests {
             WriteLayer::Home,
             Some("m"),
             "home/m.md",
-            "<!-- hollow:generated:start -->\nfacts\n",
+            "<!-- burrow:generated:start -->\nfacts\n",
         ));
         assert!(msg.contains("generated header"), "{msg}");
         let msg = reason(layer(WriteLayer::Home, None, "home/m.md", "x"));
@@ -2929,9 +2929,9 @@ mod tests {
     #[test]
     fn the_generated_header_is_found_whatever_its_case_or_spacing() {
         for text in [
-            "<!-- hollow:generated:start -->",
-            "<!--  HOLLOW:Generated",
-            "<!--\nhollow:generated",
+            "<!-- burrow:generated:start -->",
+            "<!--  BURROW:Generated",
+            "<!--\nburrow:generated",
         ] {
             let msg = reason(layer(WriteLayer::Home, Some("m"), "home/m.md", text));
             assert!(msg.contains("generated header"), "{text}: {msg}");

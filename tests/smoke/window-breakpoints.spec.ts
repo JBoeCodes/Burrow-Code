@@ -5,7 +5,7 @@ import { chooseNew } from './choose';
 
 test('medium Automations back returns to its list', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 700 });
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '100'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '100'));
   await page.goto('/?mock=1');
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Automations', exact: true }).click();
   await page.locator('.workflow-row').filter({ hasText: 'Morning Brief' }).click();
@@ -16,7 +16,7 @@ test('medium Automations back returns to its list', async ({ page }) => {
 
 test('Largest navigation dismisses the overlay rail at 1000px', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 700 });
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '125'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '125'));
   await page.goto('/?mock=1&demo=1');
   await expect(page.locator('.work-rail')).toHaveClass(/collapsed/);
   await page.getByRole('button', { name: 'Show sidebar', exact: true }).click();
@@ -28,7 +28,7 @@ test('Largest navigation dismisses the overlay rail at 1000px', async ({ page })
 
 test('Largest history selection reveals its conversation at 1000px', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 700 });
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '125'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '125'));
   await page.goto('/?mock=1&demo=1');
   await page.evaluate(async () => {
     const path = '/src/store/runtime.ts';
@@ -45,7 +45,7 @@ test('Largest history selection reveals its conversation at 1000px', async ({ pa
 
 test('Largest Preview pane starts closed at 1280px', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '125'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '125'));
   await page.goto('/?mock=1&demo=1');
   await expect(page.getByRole('complementary', { name: 'Main navigation', exact: true })).toBeVisible();
   await expect.poll(() => page.evaluate(async () => {
@@ -57,7 +57,7 @@ test('Largest Preview pane starts closed at 1280px', async ({ page }) => {
 
 test('Largest side pane focus reveals the composer at 1280px', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '125'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '125'));
   await page.goto('/?mock=1');
   await chooseNew(page, 'New project');
   await page.getByRole('textbox', { name: 'Project instructions' }).fill('Check focus after opening a panel.');
@@ -107,7 +107,7 @@ test('em media queries ignore app text size but container em queries follow it',
 
 test('Largest changes the live compact layout and Escape follows the overlay rail', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 700 });
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '100'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '100'));
   await page.goto('/?mock=1&demo=1');
   const rail = page.locator('.work-rail');
   const close = page.getByRole('button', { name: 'Close sidebar', exact: true });
@@ -147,7 +147,7 @@ test('main-window compact layouts are reachable at the native minimum', async ({
 
 test('medium Tasks has no Agenda week', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 700 });
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '100'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '100'));
   await page.goto('/?mock=1&demo=1');
   await openTasks(page);
   await expect(page.getByRole('group', { name: 'Agenda range' })).toHaveCount(0);
@@ -158,7 +158,7 @@ test('wide Tasks keeps a readable title beside its details pane', async ({ page 
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.addInitScript(() => {
     localStorage.setItem('theme', 'light');
-    localStorage.setItem('hollow.studio.textScale', '100');
+    localStorage.setItem('burrow.studio.textScale', '100');
   });
   await page.goto('/?mock=1&demo=1');
   const rail = page.locator('.work-rail');
@@ -177,7 +177,7 @@ test('wide Tasks keeps a readable title beside its details pane', async ({ page 
 
 test('root containment cannot turn an offscreen fixed overlay into document scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 720, height: 480 });
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '125'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '125'));
   await page.goto('/?mock=1&demo=1');
   const offset = await page.evaluate(async () => {
     const overlay = document.createElement('div');

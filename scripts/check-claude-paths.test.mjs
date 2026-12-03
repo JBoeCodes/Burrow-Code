@@ -93,9 +93,9 @@ test('fenced trees match source names and folders by suffix, and ignore prose', 
 
 test('placeholders, globs, URLs, home and absolute paths and runtime files are not repository paths', () => {
   const md = [
-    '`vault/tasks/{slug}.md` `workspaces/<id>/` `src/**/*.test.ts` `~/Hollow/Worktrees`',
-    '`/Applications/Hollow.app` `budgets.json` `WORKSPACE.md` `.hollow/results.json`',
-    '[site](https://example.com/a.ts) `$HOLLOW_SCRATCH_DIR/x.rs` `App-*.js`',
+    '`vault/tasks/{slug}.md` `workspaces/<id>/` `src/**/*.test.ts` `~/Burrow/Worktrees`',
+    '`/Applications/Burrow.app` `budgets.json` `WORKSPACE.md` `.burrow/results.json`',
+    '[site](https://example.com/a.ts) `$BURROW_SCRATCH_DIR/x.rs` `App-*.js`',
   ].join('\n');
   assert.deepEqual(check(md), []);
 });

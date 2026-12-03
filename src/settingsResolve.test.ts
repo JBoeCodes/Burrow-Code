@@ -77,13 +77,13 @@ describe('resolveSettingsTarget', () => {
   it('opens the part or control a retired id became (PR 3: the twelve sections)', () => {
     expect(resolveSettingsTarget('feedback')).toEqual({ kind: 'section', section: 'usage', label: 'Budgets' });
     expect(resolveSettingsTarget('shortcuts')).toEqual({ kind: 'section', section: 'shortcuts' });
-    expect(resolveSettingsTarget('vault')).toEqual({ kind: 'section', section: 'sources', part: 'vault', label: 'Hollow folder' });
+    expect(resolveSettingsTarget('vault')).toEqual({ kind: 'section', section: 'sources', part: 'vault', label: 'Burrow folder' });
     expect(resolveSettingsTarget('heartbeat')).toEqual({ kind: 'section', section: 'background', label: 'Silent heartbeat' });
     expect(resolveSettingsTarget('defaults', 'Agent updates')).toEqual({ kind: 'section', section: 'accounts', label: 'Agent updates' });
     expect(resolveSettingsTarget('automation', 'Chats running at once')).toEqual({ kind: 'section', section: 'chat', label: 'Chats running at once' });
     expect(resolveSettingsTarget('connectors', 'Task tracker')).toEqual({ kind: 'section', section: 'sources', label: 'Task tracker' });
     expect(resolveSettingsTarget('companions')).toEqual({ kind: 'section', section: 'devices' });
-    expect(resolveSettingsTarget('connectors', 'Hollow’s own sources')).toMatchObject({ section: 'sources', label: 'Task tracker' });
+    expect(resolveSettingsTarget('connectors', 'Burrow’s own sources')).toMatchObject({ section: 'sources', label: 'Task tracker' });
     expect(resolveSettingsTarget('interface', 'Experimental visuals')).toMatchObject({ section: 'general', label: 'Ambient motion' });
   });
 

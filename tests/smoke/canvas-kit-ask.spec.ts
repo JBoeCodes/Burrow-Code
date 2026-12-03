@@ -9,7 +9,7 @@ import { clickAskSend } from './askSend';
 // smoke harness, in an ask-canvas frame with the runtime, the display kit and
 // the ask kit. Screenshots in light, dark and glass at both widths are
 // attached (no pixel baselines, as in canvas-kit-gallery.spec.ts); then
-// keyboard and pointer ranking, validation inside the frame, Hollow's Send
+// keyboard and pointer ranking, validation inside the frame, Burrow's Send
 // under the frame collecting the draft (question cards, 2026-10-14; the
 // harness keeps what it would send on `window.__askSent`, a chat sends it,
 // canvas-ask-draft.spec.ts), axe and reduced motion.
@@ -24,7 +24,7 @@ type Theme = 'light' | 'dark';
 
 const region = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
 const askFrame = (page: Page, name = ASK): FrameLocator => region(page, name).frameLocator('iframe[title="Rendered HTML artifact"]');
-/** Hollow's own Send under the frame. */
+/** Burrow's own Send under the frame. */
 const hostSend = (page: Page, name = ASK) => region(page, name).getByRole('button', { name: 'Send answers', exact: true });
 const hostStatus = (page: Page) => region(page, ASK).locator('.chat-ask-send-status');
 const sent = (page: Page) => page.evaluate(() => (window as unknown as { __askSent?: Array<{ answers: Record<string, unknown>; summary: string }> }).__askSent ?? []);
@@ -104,7 +104,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(form.getByRole('radio', { name: 'Speed: High' })).toBeVisible();
     await expect(form.getByRole('radio', { name: /Week 3\s*15 tasks/ })).toBeVisible();
     await expect(form.locator('.hc-rank-item')).toHaveCount(4);
-    // The Send button is Hollow's, under the frame, not the canvas's.
+    // The Send button is Burrow's, under the frame, not the canvas's.
     await expect(form.getByRole('button', { name: 'Send answers' })).toHaveCount(0);
     await expect(hostSend(page)).toBeVisible();
 
@@ -226,7 +226,7 @@ async function watchDrafts(page: Page): Promise<() => Promise<unknown[]>> {
   return () => page.evaluate(() => (window as unknown as { __drafts: unknown[] }).__drafts);
 }
 
-/** Count the `collect`s Hollow's Send posts to the frame, by the replies
+/** Count the `collect`s Burrow's Send posts to the frame, by the replies
  *  (`draft` or `ask-invalid`) the host window gets back. Not by a listener in
  *  the frame: the kit stops a host `collect` before any other listener there
  *  hears it (overnight 10 A7). */
@@ -255,7 +255,7 @@ const SUMMARY = [
   'Pick the busiest week: Week 3',
 ].join('\n');
 
-test('Hollow\'s Send collects the draft {canvasId, answers, summary, nonce} and sends it; a draft nobody asked for is refused', async ({ page }) => {
+test('Burrow\'s Send collects the draft {canvasId, answers, summary, nonce} and sends it; a draft nobody asked for is refused', async ({ page }) => {
   const frame = await openAsk(page, 'light');
   const drafts = await watchDrafts(page);
   const form = frame.getByRole('form', { name: 'Release choices' });
@@ -293,11 +293,11 @@ test('Hollow\'s Send collects the draft {canvasId, answers, summary, nonce} and 
   expect(again.at(-1)!.nonce).not.toBe(got[0].nonce);
 });
 
-test('a Send click right after the frame changes height is ignored, and Hollow says so; half a second later it collects (2026-10-15)', async ({ page }) => {
+test('a Send click right after the frame changes height is ignored, and Burrow says so; half a second later it collects (2026-10-15)', async ({ page }) => {
   const frame = await openAsk(page, 'light');
   const collects = await watchCollects(page);
   const before = (await region(page, ASK).locator('iframe[title="Rendered HTML artifact"]').boundingBox())!.height;
-  // The canvas reports a new height: the frame grows and Hollow's Send moves
+  // The canvas reports a new height: the frame grows and Burrow's Send moves
   // down under it (then back, when the kit measures itself again).
   await frame.locator('body').evaluate((_, h) => parent.postMessage({ __hc: 1, kind: 'size', h }, '*'), Math.round(before) + 300);
   await hostSend(page).click();
@@ -334,7 +334,7 @@ test('a size report that keeps the frame the same height starts no hold: a Send 
   await page.waitForTimeout(50);
   expect(await frameH()).toBe(before);
   // A plain click (not clickAskSend, which would retry past a hold) collects
-  // at once, and Hollow never says Send moved.
+  // at once, and Burrow never says Send moved.
   await hostSend(page).click();
   await expect.poll(collects).toBe(1);
   await expect(hostStatus(page)).toHaveText(/answers? needs? attention\./);

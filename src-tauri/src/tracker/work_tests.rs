@@ -256,8 +256,8 @@ fn comment_bodies_are_fixed_capped_redacted_and_carry_their_record_id() {
         effort: "high".into(),
     };
     let body = render_started(&started, "s-20261110-child001", id);
-    assert!(body.starts_with("Hollow: agent work started\n"));
-    assert!(body.ends_with(&format!("Session: s-20261110-child001\nHollow record {id}")));
+    assert!(body.starts_with("Burrow: agent work started\n"));
+    assert!(body.ends_with(&format!("Session: s-20261110-child001\nBurrow record {id}")));
     assert!(!body.contains("ghp_abcdefghijklmnop"), "{body}");
     let outcome = WorkEvent::Outcome {
         status: "success".into(),
@@ -487,7 +487,7 @@ fn a_run_is_accepted_when_its_issue_is_done_after_it_started() {
             ("before", "completed", Some("2026-11-10T08:00:00.000Z")),
             // Done once (completedAt kept), then reopened.
             ("reopened", "started", Some("2026-11-10T12:00:00.000Z")),
-            // Done, but mirrored before Hollow read completedAt.
+            // Done, but mirrored before Burrow read completedAt.
             ("unread", "completed", None),
             ("canceled", "canceled", Some("2026-11-10T12:00:00.000Z")),
         ],

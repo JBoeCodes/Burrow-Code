@@ -1,7 +1,7 @@
 //! Self-hosted models, Q6 (2026-11-03): waking a self-hosted model from its
 //! chat. A model on Cloud Run scales to zero after about 10 idle minutes,
 //! and the first request after that waits 4 to 6 minutes for a GPU (Qwen:
-//! 272 s in Q0) and costs money while it is up, so Hollow wakes one only on
+//! 272 s in Q0) and costs money while it is up, so Burrow wakes one only on
 //! a person's action: the first keystroke or a send in a chat on it, or the
 //! chip's Start now (`components/SelfHostedStatus.tsx`).
 //!
@@ -43,7 +43,7 @@ pub const WAKE_EVERY: Duration = Duration::from_secs(2 * 60);
 pub const WAKE_TIMEOUT: Duration = Duration::from_secs(16 * 60);
 /// Where the person adds, fixes or switches on an entry.
 pub const SETTINGS_PATH: &str = "Settings → Models → Self-hosted models";
-/// Most of a health answer Hollow reads.
+/// Most of a health answer Burrow reads.
 const HEALTH_BYTES: usize = 4 * 1024;
 
 /// What a wake found. Holds neither the endpoint's token nor a run key.

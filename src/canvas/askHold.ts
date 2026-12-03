@@ -1,4 +1,4 @@
-/** Ask-canvas answers Hollow is holding (P1-33), by conversation and canvas
+/** Ask-canvas answers Burrow is holding (P1-33), by conversation and canvas
  *  revision, so every copy of that revision (the transcript's and the side
  *  panel's) shows the same thing and sends once:
  *  - `sending`: a Send from one copy is on its way; every copy's Send is off.
@@ -41,7 +41,7 @@ export function settleHeldAnswers(held: string, failedText: string | null): bool
   return true;
 }
 
-const ANSWER = /```hollow-canvas-answer\n(\{[^\n]*\})\n```/;
+const ANSWER = /```burrow-canvas-answer\n(\{[^\n]*\})\n```/;
 
 /** The canvas revision (`answerKey`) an ask-canvas answers message answers,
  *  else null (the hidden block `canvasAnswerText` writes). */

@@ -178,10 +178,10 @@ describe('the pane', () => {
     expect(sideChatOpen()).toBe(false);
     openSideChat();
     expect(sideChatOpen()).toBe(true);
-    expect(localStorage.getItem('hollow.sideChatOpen')).toBe('true');
+    expect(localStorage.getItem('burrow.sideChatOpen')).toBe('true');
     toggleSideChat();
     expect(sideChatOpen()).toBe(false);
-    expect(localStorage.getItem('hollow.sideChatOpen')).toBe('false');
+    expect(localStorage.getItem('burrow.sideChatOpen')).toBe('false');
   });
 
   it('puts a reply in the main chat words with its source named, trimmed', () => {

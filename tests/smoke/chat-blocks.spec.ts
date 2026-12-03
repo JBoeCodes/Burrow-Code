@@ -7,16 +7,16 @@ import { chooseNew, openChat as openChatTitled } from './choose';
 const cwd = '/Users/fixture/vault/workspaces/alpha-1';
 const at = new Date(Date.now() - 5 * 60_000).toISOString();
 const summary = { key: 's-20261107-bbbb0001', title: 'Where to host the API', agent: 'claude', harnessSessionId: null, cwd, createdAt: at, lastActivityAt: at, endedAt: null, turnCount: 1, parentKey: null, forkKind: null, adopted: false, stints: [], resumable: 'none' };
-const LONG = 'cd ~/Hollow/Worktrees/hollow-release/ri27-n7-d1-blocks && CARGO_TARGET_DIR=~/Library/Caches/hollow-release-target npm run tauri:install -- --with-a-very-long-tail-of-arguments --and-another-one-after-it --and-a-third-for-good-measure';
+const LONG = 'cd ~/Burrow/Worktrees/burrow-release/ri27-n7-d1-blocks && CARGO_TARGET_DIR=~/Library/Caches/burrow-release-target npm run tauri:install -- --with-a-very-long-tail-of-arguments --and-another-one-after-it --and-a-third-for-good-measure';
 
 async function seed(page: Page, reply: string) {
   await page.addInitScript(([s, text, c]) => {
     if (sessionStorage.getItem('blocksSeeded')) return;
     sessionStorage.setItem('blocksSeeded', '1');
-    localStorage.removeItem('hollow.codeWrap');
-    localStorage.removeItem('hollow.railCollapsed');
-    localStorage.removeItem('hollow.workspace');
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(['alpha-1']));
+    localStorage.removeItem('burrow.codeWrap');
+    localStorage.removeItem('burrow.railCollapsed');
+    localStorage.removeItem('burrow.workspace');
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(['alpha-1']));
     localStorage.setItem('mockWorkspaces', JSON.stringify([{ id: 'alpha-1', title: 'Alpha', status: 'active', path: 'workspaces/alpha-1', cwd: c, modified: '2026-09-26T12:00:00Z' }]));
     localStorage.setItem('mockWorkspaceSessions', JSON.stringify([s]));
     const sm = s as { key: string; createdAt: string };
@@ -64,7 +64,7 @@ test('Wrap turns long code lines into wrapped ones in every block, and is rememb
   await toggle(1).click();
   await expect(toggle(0)).toHaveAttribute('aria-pressed', 'false');
   expect(await overflows(pre(0))).toBe(true);
-  expect(await page.evaluate(() => localStorage.getItem('hollow.codeWrap'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('burrow.codeWrap'))).toBeNull();
 });
 
 test('a table in a reply scrolls in its own box and copies as text and as HTML', async ({ page }) => {

@@ -3,7 +3,7 @@ import { chooseNew, openChat } from './choose';
 import { expect, test, type Locator, type Page } from './fixtures/test';
 
 /**
- * Canvas C3, wave 2 C1: a `hollow-canvas` fence renders in place in every
+ * Canvas C3, wave 2 C1: a `burrow-canvas` fence renders in place in every
  * chat. While it streams: nothing extra until the root tag closes, then a
  * "Drawing <title>…" skeleton, then the canvas once the fence ends (mid-turn
  * too). It opens in Canvas mode (outside Tauri the srcdoc fallback renders
@@ -68,7 +68,7 @@ const sandbox = (scope: Locator) => scope.locator('.chat-artifact').first();
 /** Streams a canvas reply in steps and checks each streaming state. */
 async function streamCanvas(page: Page, transcript: Locator) {
   const reply = transcript.locator('.chat-msg').last();
-  await emit(page, { type: 'assistantDelta', text: 'Here is where the release stands.\n\n```hollow-canvas\n<hc-canvas id="release-status" ti' });
+  await emit(page, { type: 'assistantDelta', text: 'Here is where the release stands.\n\n```burrow-canvas\n<hc-canvas id="release-status" ti' });
   await expect(reply).toContainText('Here is where the release stands.');
   // Pending: the root tag is still arriving. Nothing extra, not even the source.
   await expect(reply.locator('.chat-codeblock, .chat-canvas-skeleton, .chat-canvas-broken')).toHaveCount(0);
@@ -105,7 +105,7 @@ test('a workspace canvas streams in place, opens in Canvas mode, is saved once a
   await expect(canvas.locator('.chat-artifact-badge')).toHaveText('CANVAS');
   await expect(sandbox(canvas)).toHaveAttribute('data-sandbox', 'canvas');
   await expect(canvas.getByRole('group', { name: 'Artifact security mode' })).toHaveCount(0);
-  await expect(canvas).toContainText('Scripts run only in the Hollow app; showing this without them.');
+  await expect(canvas).toContainText('Scripts run only in the Burrow app; showing this without them.');
   // The internet stays the person's: one menu item, never a default.
   await canvas.locator('summary[aria-label="Canvas actions"]').click();
   await expect(canvas.getByRole('menuitem', { name: 'Allow internet for this canvas' })).toBeVisible();
@@ -150,7 +150,7 @@ test('a workspace canvas streams in place, opens in Canvas mode, is saved once a
 test('a broken canvas shows its source; Ask to fix fills the composer and sends nothing', async ({ page }) => {
   await openWorkspace(page);
   await ask(page, 'Draw the status', 'run-canvas-bad');
-  await emit(page, { type: 'assistantText', text: 'Status:\n\n```hollow-canvas\n<hc-canvas id="Release Status" title="Release">\n<p>x</p>\n</hc-canvas>\n```' });
+  await emit(page, { type: 'assistantText', text: 'Status:\n\n```burrow-canvas\n<hc-canvas id="Release Status" title="Release">\n<p>x</p>\n</hc-canvas>\n```' });
   await emit(page, { type: 'done', sessionId: null });
   const broken = page.getByRole('group', { name: 'Broken canvas: Release' });
   await expect(broken).toContainText('The canvas id must be 1–64 lowercase letters, digits or hyphens.');
@@ -158,7 +158,7 @@ test('a broken canvas shows its source; Ask to fix fills the composer and sends 
   const sends = await calls(page, 'chat_send');
   await broken.getByRole('button', { name: 'Ask to fix' }).click();
   const composer = page.getByLabel('Chat message');
-  await expect(composer).toHaveValue('The canvas "Release" (id Release Status) is broken: "The canvas id must be 1–64 lowercase letters, digits or hyphens.". Please send a corrected hollow-canvas fence with the same id.');
+  await expect(composer).toHaveValue('The canvas "Release" (id Release Status) is broken: "The canvas id must be 1–64 lowercase letters, digits or hyphens.". Please send a corrected burrow-canvas fence with the same id.');
   await expect(composer).toBeFocused();
   expect(await calls(page, 'chat_send')).toBe(sends);
   expect(await calls(page, 'record_canvas')).toBe(0);
@@ -167,7 +167,7 @@ test('a broken canvas shows its source; Ask to fix fills the composer and sends 
   // (folded) and Ask to fix appear under the frame.
   await composer.fill('');
   await ask(page, 'Draw it again', 'run-canvas-err');
-  await emit(page, { type: 'assistantText', text: `Again:\n\n\`\`\`hollow-canvas\n${CANVAS}\n\`\`\`` });
+  await emit(page, { type: 'assistantText', text: `Again:\n\n\`\`\`burrow-canvas\n${CANVAS}\n\`\`\`` });
   await emit(page, { type: 'done', sessionId: null });
   const frame = page.locator('.work-conversation iframe[title="Canvas: Release status"]');
   await expect(frame).toBeVisible();
@@ -188,7 +188,7 @@ test('a reply that ends inside a canvas shows its source and Ask to fix, not a s
   await openWorkspace(page);
   await ask(page, 'Draw the status', 'run-canvas-stopped');
   const reply = page.locator('.work-conversation .chat-msg').last();
-  await emit(page, { type: 'assistantDelta', text: 'Status:\n\n```hollow-canvas\n<hc-canvas id="release-status" title="Release status" height="300">\n  <p>29 che' });
+  await emit(page, { type: 'assistantDelta', text: 'Status:\n\n```burrow-canvas\n<hc-canvas id="release-status" title="Release status" height="300">\n  <p>29 che' });
   await expect(reply.getByRole('status').filter({ hasText: 'Drawing Release status…' })).toBeVisible();
   await emit(page, { type: 'done', sessionId: null });
   const broken = page.getByRole('group', { name: 'Broken canvas: Release status' });
@@ -197,7 +197,7 @@ test('a reply that ends inside a canvas shows its source and Ask to fix, not a s
   await expect(reply.locator('.chat-canvas-skeleton')).toHaveCount(0);
   const sends = await calls(page, 'chat_send');
   await broken.getByRole('button', { name: 'Ask to fix' }).click();
-  await expect(page.getByLabel('Chat message')).toHaveValue('The canvas "Release status" (id release-status) is broken: "The canvas ended before </hc-canvas>.". Please send a corrected hollow-canvas fence with the same id.');
+  await expect(page.getByLabel('Chat message')).toHaveValue('The canvas "Release status" (id release-status) is broken: "The canvas ended before </hc-canvas>.". Please send a corrected burrow-canvas fence with the same id.');
   expect(await calls(page, 'chat_send')).toBe(sends);
   expect(await calls(page, 'record_canvas')).toBe(0);
 
@@ -205,7 +205,7 @@ test('a reply that ends inside a canvas shows its source and Ask to fix, not a s
   // live turn saves it once.
   await page.getByLabel('Chat message').fill('');
   await ask(page, 'Draw it again', 'run-canvas-unfenced');
-  await emit(page, { type: 'assistantDelta', text: `Again:\n\n\`\`\`hollow-canvas\n${CANVAS}\n\`\`` });
+  await emit(page, { type: 'assistantDelta', text: `Again:\n\n\`\`\`burrow-canvas\n${CANVAS}\n\`\`` });
   await emit(page, { type: 'done', sessionId: null });
   await expect(page.locator('.work-conversation iframe[title="Canvas: Release status"]')).toBeVisible();
   await expect.poll(() => calls(page, 'record_canvas')).toBe(1);
@@ -240,7 +240,7 @@ test('a reply that arrives whole during its live run (Codex, a stream without de
   const transcript = page.locator('.work-conversation');
   // No assistantDelta: the reply arrives as one agent message, as Codex's
   // item.completed and the bed's fake claude deliver it.
-  await emit(page, { type: 'assistantText', text: `Here it is.\n\n\`\`\`hollow-canvas\n${CANVAS}\n\`\`\`` });
+  await emit(page, { type: 'assistantText', text: `Here it is.\n\n\`\`\`burrow-canvas\n${CANVAS}\n\`\`\`` });
   const canvas = transcript.locator('.chat-msg').last().locator('.chat-canvas');
   await expect(canvas.locator('iframe[title="Canvas: Release status"]')).toBeVisible();
   await expect.poll(() => calls(page, 'record_canvas')).toBe(1);
@@ -254,7 +254,7 @@ test('a canvas arriving below keeps the transcript where the person scrolled it'
   await openWorkspace(page);
   await ask(page, 'Where is each lane?', 'run-scroll-1');
   const scroller = page.locator('.work-conversation .chat-scroll');
-  const lane = (n: number) => `\n\n\`\`\`hollow-canvas\n<hc-canvas id="lane-${n}" title="Lane ${n}" height="300">\n  <div style="height:260px">Lane ${n}</div>\n</hc-canvas>\n\`\`\``;
+  const lane = (n: number) => `\n\n\`\`\`burrow-canvas\n<hc-canvas id="lane-${n}" title="Lane ${n}" height="300">\n  <div style="height:260px">Lane ${n}</div>\n</hc-canvas>\n\`\`\``;
   await emit(page, { type: 'assistantDelta', text: `Every lane.${lane(1)}` });
   await expect(page.frameLocator('iframe[title="Canvas: Lane 1"]').getByText('Lane 1')).toBeVisible();
   // From here on, the conversation must never leave the page, not even for a
@@ -307,12 +307,12 @@ test('reopening a conversation renders its canvases from the store and records n
     sessionStorage.setItem('canvasSeeded', '1');
     for (const [k, v] of Object.entries(seed as Record<string, unknown>)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   }, [{
-    'hollow.railWorkspaces': ['alpha-1'],
+    'burrow.railWorkspaces': ['alpha-1'],
     mockWorkspaces: [{ id: 'alpha-1', title: 'Alpha', status: 'active', path: 'workspaces/alpha-1', cwd, modified: at }],
     mockWorkspaceSessions: [session],
     mockWorkspaceConversations: { [key]: { summary: session, eventsRetained: true, turns: [
       { id: `${key}-u`, role: 'user', text: 'Draw the release', tools: [], agent: 'claude', runId: 'run-old', startedAt: at, transcriptIncomplete: false },
-      { id: `${key}-a`, role: 'assistant', text: `Saved:\n\n\`\`\`hollow-canvas\n${CANVAS}\n\`\`\`\n\nNot saved:\n\n\`\`\`hollow-canvas\n${unsaved}\n\`\`\``, tools: [], agent: 'claude', runId: 'run-old', startedAt: at, status: 'success', transcriptIncomplete: false },
+      { id: `${key}-a`, role: 'assistant', text: `Saved:\n\n\`\`\`burrow-canvas\n${CANVAS}\n\`\`\`\n\nNot saved:\n\n\`\`\`burrow-canvas\n${unsaved}\n\`\`\``, tools: [], agent: 'claude', runId: 'run-old', startedAt: at, status: 'success', transcriptIncomplete: false },
     ] } },
     mockCanvases: stored,
   }] as const);
@@ -341,7 +341,7 @@ test('a stray tag in a data row is text; elsewhere the broken card names the tag
   await openWorkspace(page);
   await ask(page, 'Give me the hand check', 'run-canvas-stray');
   const check = '<hc-canvas id="hand-check" title="Hand check" ask>\n<hc-ask title="Hand check" send="Send results">\n<hc-matrix name="steps" label="Steps" options="Pass | Fail | Skip">\nBack to canvas: <title>\nChip by keyboard\n</hc-matrix>\n</hc-ask>\n</hc-canvas>';
-  await emit(page, { type: 'assistantText', text: `Check these.\n\n\`\`\`hollow-canvas\n${check}\n\`\`\`` });
+  await emit(page, { type: 'assistantText', text: `Check these.\n\n\`\`\`burrow-canvas\n${check}\n\`\`\`` });
   await emit(page, { type: 'done', sessionId: null });
   const frame = page.frameLocator('.work-conversation iframe[title="Canvas: Hand check"]');
   await expect(frame.getByText('Back to canvas: <title>').first()).toBeVisible();
@@ -353,7 +353,7 @@ test('a stray tag in a data row is text; elsewhere the broken card names the tag
   // word too (R11, PER-1, 11-14).
   await ask(page, 'And the notes', 'run-canvas-stray-2');
   const notes = '<hc-canvas id="notes" title="Notes">\n<p>First</p>\n<p>Back to canvas: <title></p>\n<p>Last</p>';
-  await emit(page, { type: 'assistantText', text: `Notes.\n\n\`\`\`hollow-canvas\n${notes}\n</hc-canvas>\n\`\`\`` });
+  await emit(page, { type: 'assistantText', text: `Notes.\n\n\`\`\`burrow-canvas\n${notes}\n</hc-canvas>\n\`\`\`` });
   await emit(page, { type: 'done', sessionId: null });
   await expect(page.frameLocator('.work-conversation iframe[title="Canvas: Notes"]').getByText('Back to canvas: <title>').first()).toBeVisible();
   // Elsewhere something that hides the end still gets a card naming it, its
@@ -361,7 +361,7 @@ test('a stray tag in a data row is text; elsewhere the broken card names the tag
   // a raw-text tag is escaped).
   await ask(page, 'The notes again', 'run-canvas-stray-3');
   const hidden = notes.replace('<title>', '<!-- the end');
-  await emit(page, { type: 'assistantText', text: `Notes.\n\n\`\`\`hollow-canvas\n${hidden}\n</hc-canvas>\n\`\`\`` });
+  await emit(page, { type: 'assistantText', text: `Notes.\n\n\`\`\`burrow-canvas\n${hidden}\n</hc-canvas>\n\`\`\`` });
   await emit(page, { type: 'done', sessionId: null });
   const broken = page.getByRole('group', { name: 'Broken canvas: Notes' });
   await expect(broken).toContainText('Line 3 of the canvas: a comment (<!--) is never closed with -->');

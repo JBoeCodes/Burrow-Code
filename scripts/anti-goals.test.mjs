@@ -49,7 +49,7 @@ test('a planted conflicting item is rejected with the rule and its date named', 
 
 test('every part of an all-of term must be present, and an item that names none of a rule passes', () => {
   const rules = parseRules(RULES);
-  assert.deepEqual(conflicts('Export the Hollow vault to a zip', rules), []);
+  assert.deepEqual(conflicts('Export the Burrow vault to a zip', rules), []);
   assert.deepEqual(conflicts('Show BankB balances', rules), []);
   assert.equal(conflicts('Bank of America statements: nightly EXPORTS', rules).length, 1);
 });

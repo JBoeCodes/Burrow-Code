@@ -1,24 +1,24 @@
 ---
-hollow_workspace: 1
-title: "hollow"
+burrow_workspace: 1
+title: "burrow"
 status: active
 created: 2026-09-24T21:24:35.121529+00:00
 ---
 
-# hollow
+# burrow
 
 ## Outcome
 
-Develop Hollow as a local workspace for projects, tasks, notes, recordings and Calendar. This vault workspace holds plans, sources, conversations and deliverables; application code stays in the connected repository. The original checkout at `/Users/<user>/Documents/Documents - <name>’s MacBook Pro/projects/personal/hollow` is intentionally stale and must remain untouched.
+Develop Burrow as a local workspace for projects, tasks, notes, recordings and Calendar. This vault workspace holds plans, sources, conversations and deliverables; application code stays in the connected repository. The original checkout at `/Users/<user>/Documents/Documents - <name>’s MacBook Pro/projects/personal/burrow` is intentionally stale and must remain untouched.
 
 ## Current context
 
 **2026-10-05 09:01: Canvas wave 1 installed and verified; wave 2 running.** `08c4b83d` is installed (receipt
 `20261005-090057-e6923357` ok, matchesRunning, fingerprint = bed's, journal healthy, rollback `61acf499`;
-[verification](outputs/release-install-verification/08c4b83d.md)), recorded in [#351](https://github.com/<github-account>/Hollow/pull/351)
-(`ed6d264`, source → 0.5.9). The first build was lost in a Hollow restart and rebuilt; nothing was installed
+[verification](outputs/release-install-verification/08c4b83d.md)), recorded in [#351](https://github.com/<github-account>/Burrow/pull/351)
+(`ed6d264`, source → 0.5.9). The first build was lost in a Burrow restart and rebuilt; nothing was installed
 from it. Wave 2 (workflow `wf_0f53a1a9-86a`): lane C = C3 chat side (inline render, revisions + state, frame
-budget + bed rows, "Visual answers in Hollow" prompt + Canvases setting + receipts), lane P = C5a Overview,
+budget + bed rows, "Visual answers in Burrow" prompt + Canvases setting + receipts), lane P = C5a Overview,
 Brief, Plan (with a CAS row toggle). Paid probes (1 Claude + 1 Codex reply) are run by the orchestrator after the bed.
 
 **2026-10-05: Canvas wave 1 merged and bed-tested.** C2 kit (#344–#346), C3
@@ -33,7 +33,7 @@ differently in chat yet: wave 2 does the chat side. [C2](outputs/html-canvas/c2/
 **2026-10-04: Canvas C1 installed and verified (15:49:42 EDT), recorded in #343.** Receipt
 `20261004-154937-f8c98e68` is ok and matchesRunning. The installed fingerprint `09b5b2f7…` equals the bed's.
 The journal ends healthy with no relaunch; codesign passes; rollback is `3f333cd3`. Repo record
-[#343](https://github.com/<github-account>/Hollow/pull/343) merged `ff8f5484` (source → 0.5.8; the running app is 0.5.7).
+[#343](https://github.com/<github-account>/Burrow/pull/343) merged `ff8f5484` (source → 0.5.8; the running app is 0.5.7).
 [Verification](outputs/release-install-verification/61acf499.md).
 
 **2026-10-04: Canvas C1 merged (#339–#342, main `61acf499`).**
@@ -61,7 +61,7 @@ Receipt `20261004-133346-e4211f0d` is ok and matchesRunning; bound build
 `20261004-133222-784aff03` and installed fingerprint match the bed. Journal ends
 healthy with no corrective relaunch; codesign and embedding checks pass. Rollback
 copy is `5f79d86a`. [Verification](outputs/release-install-verification/3f333cd3.md).
-Repo record [#338](https://github.com/<github-account>/Hollow/pull/338) merged `339127cd` (source → 0.5.7) on the
+Repo record [#338](https://github.com/<github-account>/Burrow/pull/338) merged `339127cd` (source → 0.5.7) on the
 full local gate; GitHub jobs were refused for billing. Running app stays 0.5.6. C1 has not started.
 Latest direction: a canvas only drafts into
 the composer. An independent clone preserves the original malformed-ref checkout.
@@ -121,7 +121,7 @@ local gate, not CI. **Behaviour changes:**
 - every agent gets the deadline and no-output watchdog (cards pause it);
 - workflows no longer block workspace chats;
 - concurrent runs share one budget reservation and fall back visibly at a ceiling;
-- agent processes stop when Hollow quits or crashes;
+- agent processes stop when Burrow quits or crashes;
 - History shows what it can't restore;
 - only a person accepts Results or resolves review items, proposals and the profile builder;
 - writes fsync and use one writer contract with a written lock order;
@@ -136,7 +136,7 @@ parts are done: pre-swap re-check and relaunch, installer journal, CI fmt/clippy
 - auto services are bounded (decision 1);
 - **auto is removed for Antigravity**, because its file tools escaped the sandbox in the probe matrix;
 - Grok is sandboxed in plan/default/accept-edits, because headless it asked nothing;
-- Grok/Antigravity chats say Hollow cards are absent;
+- Grok/Antigravity chats say Burrow cards are absent;
 - auto no longer preapproves library connectors;
 - links can't navigate the main window.
 
@@ -150,26 +150,26 @@ never trashes an uncaptured file, #272 remote images click-to-load, #270 redacte
 Code 2.1.286, probes cost about $4.76 at list price), #273 the bed's teammate check. Every PR has a
 regression test shown to fail without its fix, and CI is green. Behaviour change: under computer
 control, an auto or bypass Claude chat's Codex and Antigravity teammates now run sandboxed, and
-Grok teammates are refused until slice 2. [Evidence and test-bed results](outputs/slice1-repairs/README.md). Follow-up #275 moved Ultracode into the model menu's Effort list ("this chat"); installed as `30f3896e`, verified 15:09 EDT after a manual reopen, because a Hollow launched mid-install kept the old binary ([evidence](outputs/release-install-verification/30f3896e.md)).
+Grok teammates are refused until slice 2. [Evidence and test-bed results](outputs/slice1-repairs/README.md). Follow-up #275 moved Ultracode into the model menu's Effort list ("this chat"); installed as `30f3896e`, verified 15:09 EDT after a manual reopen, because a Burrow launched mid-install kept the old binary ([evidence](outputs/release-install-verification/30f3896e.md)).
 
 **2026-10-02: step 0 of the merged plan done (test bed and rollback).** Four PRs merged: #259
 `db736cb2` (the installer keeps the previous verified app; one-step `--rollback`), #260 `aae5083d`
 and #261 `22bf9052` (two installer bugs the bed found: Spotlight still listing the kept backup,
-and `pgrep` not seeing a Hollow that is its ancestor), and #262 `b3ff868b`. In #262, a candidate
-(`Hollow Candidate.app`, `com.<user>.hollow.candidate`) gets every Hollow store from its bundle
+and `pgrep` not seeing a Burrow that is its ancestor), and #262 `b3ff868b`. In #262, a candidate
+(`Burrow Candidate.app`, `com.<user>.burrow.candidate`) gets every Burrow store from its bundle
 identifier. It refuses the everyday vault and self-install, and starts no background agent
-unless asked. `scripts/test-bed.mjs` drives the bed in `~/Hollow-candidate`. Candidate
+unless asked. `scripts/test-bed.mjs` drives the bed in `~/Burrow-candidate`. Candidate
 `b3ff868b` passed 10/10 automated checks and window-opens beside the running everyday app. The
 rollback was tried on the bed with real signed bundles. `refuses-everyday-vault` is skipped
 (the run's permission check refused that launch). [Evidence](outputs/step0-test-bed/README.md).
-**Installed `6dfe8806` (= `b3ff868b` app code + #263's installer wait), verified 2026-10-02 12:46 EDT:** receipt ok, provenance `960e9d6e…` clean, codesign ok, and `/Applications/.Hollow.app.previous` keeps `3476ad61` for `--rollback` ([evidence](outputs/release-install-verification/6dfe8806.md), repo PR #264, merged `417ee64c`). The first attempt failed safely; #263 fixed why.
+**Installed `6dfe8806` (= `b3ff868b` app code + #263's installer wait), verified 2026-10-02 12:46 EDT:** receipt ok, provenance `960e9d6e…` clean, codesign ok, and `/Applications/.Burrow.app.previous` keeps `3476ad61` for `--rollback` ([evidence](outputs/release-install-verification/6dfe8806.md), repo PR #264, merged `417ee64c`). The first attempt failed safely; #263 fixed why.
 
-**2026-10-02: three reviews merged into one plan.** You pasted three reviews and asked for one plan. They are review A (six-lane), review B (Meter) and a "Grok plan" that is word for word this workspace's own [review](outputs/adversarial-review-2026-10-02.md), so only two are independent. The Notion page "Hollow next steps" is now readable; its ~60 KB snapshot is in [sources](sources/notion-hollow-next-steps-2026-10-02.md). Read-only agents checked the claims against `411c0cea`. Nearly all were confirmed, including A's merge cadence (148 PRs in 10 days; #245 merged 2 min after opening with 0 reviews), which B had not verified. **Revision 2** takes ChatGPT's critique (ChatGPT wrote review B): a test bed and rollback come first (step 0; the candidate needs its own bundle id), then narrow urgent repairs. Ultracode moves to a parallel track. Deny lists accumulate. Auto/services becomes a gating decision. Result: [merged plan](outputs/merged-plan-2026-10-02/README.md) (step 0, six slices, Track U) and [verification](outputs/merged-plan-2026-10-02/verification.md). The earlier request to append the review to that Notion page is still not done; nothing has been written to Notion.
+**2026-10-02: three reviews merged into one plan.** You pasted three reviews and asked for one plan. They are review A (six-lane), review B (Meter) and a "Grok plan" that is word for word this workspace's own [review](outputs/adversarial-review-2026-10-02.md), so only two are independent. The Notion page "Burrow next steps" is now readable; its ~60 KB snapshot is in [sources](sources/notion-burrow-next-steps-2026-10-02.md). Read-only agents checked the claims against `411c0cea`. Nearly all were confirmed, including A's merge cadence (148 PRs in 10 days; #245 merged 2 min after opening with 0 reviews), which B had not verified. **Revision 2** takes ChatGPT's critique (ChatGPT wrote review B): a test bed and rollback come first (step 0; the candidate needs its own bundle id), then narrow urgent repairs. Ultracode moves to a parallel track. Deny lists accumulate. Auto/services becomes a gating decision. Result: [merged plan](outputs/merged-plan-2026-10-02/README.md) (step 0, six slices, Track U) and [verification](outputs/merged-plan-2026-10-02/verification.md). The earlier request to append the review to that Notion page is still not done; nothing has been written to Notion.
 
-**2026-10-02: adversarial review, plan only.** #257 and #258 use the same mode and effort names on every agent. They do not make the guarantees match, ultracode cannot be selected, and neither PR is installed (`3476ad61` is still the app). Antigravity and Grok never hit Hollow's confirm broker. An Antigravity teammate always starts at bypass. Full write-up: [adversarial review](outputs/adversarial-review-2026-10-02.md). No code was changed.
+**2026-10-02: adversarial review, plan only.** #257 and #258 use the same mode and effort names on every agent. They do not make the guarantees match, ultracode cannot be selected, and neither PR is installed (`3476ad61` is still the app). Antigravity and Grok never hit Burrow's confirm broker. An Antigravity teammate always starts at bypass. Full write-up: [adversarial review](outputs/adversarial-review-2026-10-02.md). No code was changed.
 
 **2026-10-02: auto and bypass mean the same in every agent; effort works with every model.** PR #257 (merged
-`88a9a3c1`): bypass shows no Hollow card (app actions, computer tier 2); auto asks only before leaving this
+`88a9a3c1`): bypass shows no Burrow card (app actions, computer tier 2); auto asks only before leaving this
 Mac, deleting, secrets/accounts or giving agents more power; Codex auto uses its own auto-reviewer; Antigravity
 auto runs every tool in its sandbox (it denied every command before); auto/bypass preapprove computer
 control and services; teammates inherit the chat's auto/bypass. PR #258 (merged `411c0cea`): one effort list for every agent,
@@ -185,7 +185,7 @@ the installed app left nothing ([evidence](outputs/durability-slice/D5-superviso
 deadline case needs you present. Built `3476ad61` clean (198 s). **Installed 23:59:44 EDT, verified after restart:** receipt ok=true and matchesRunning, installed provenance `3476ad61` clean with fingerprint `81b4ff3a…`, codesign ok ([evidence](outputs/release-install-verification/3476ad61.md)); repo record PR #256, merged `76db9a15`.
 
 **2026-10-01 late: composer suggestions for every reply (PR #249, merged `180ce6f1`).** The agent ends each reply
-with a hidden `hollow-next` block of likely next messages; the empty composer offers the
+with a hidden `burrow-next` block of likely next messages; the empty composer offers the
 first (Enter sends, Tab edits, Esc dismisses), others as links; merge/install offers remain
 the fallback. Built clean (185 s, codesign ok) 22:35 EDT. **Installed 22:42:24 EDT**, verified: receipt ok=true,
 running app reports `180ce6f1` clean, fingerprint `842414eb…`, codesign ok. [Evidence](outputs/release-install-verification/180ce6f1.md).
@@ -197,12 +197,12 @@ including "Build and install it" after a merge. Failed claude.ai checks read as 
 **Installed `273c5543` 22:07:54 EDT**, verified: receipt ok=true, running app reports `273c5543` clean, fingerprint `8a6738cb…`, codesign ok. [Evidence](outputs/release-install-verification/273c5543.md).
 
 **2026-10-01 evening: next-level programme merged and installed.** PR #245 (P00–P21)
-merged as `0f859d4c` on green CI, built clean in Hollow (189 s) and **installed 18:49:10 EDT**:
+merged as `0f859d4c` on green CI, built clean in Burrow (189 s) and **installed 18:49:10 EDT**:
 receipt `ok=true`, installed provenance `0f859d4c` clean with the candidate's fingerprint
 `ffcb9b44…`, `codesign --verify` passes. [Evidence](outputs/release-install-verification/0f859d4c.md).
 The install is recorded in the repo (PR #246, merged `fc3f290e`, docs only). Cleanup removed
 the six next-level worktrees, their branches and the remote branch. Native-app and live-service
-checks are still open; P14 and P21 have gaps. [Handoff](outputs/hollow-next-level/HANDOFF.md).
+checks are still open; P14 and P21 have gaps. [Handoff](outputs/burrow-next-level/HANDOFF.md).
 
 **2026-10-01: active-session icon merged and installed.** PR #244 merged as
 `63c79a88`; the persistent installer receipt reports success at 14:44:47 EDT,
@@ -218,11 +218,11 @@ took 194 seconds. Native visual and non-Claude running-fixture checks remain
 open. The outcome session verified the installed identity and receipt directly;
 it did not rerun release tests or reinstall. [Patch history](outputs/session-icon-morph/README.md).
 
-**2026-10-01: full product pass and proposed next programme.** The user requested sweeping changes across every feature and UI/UX. The [programme](outputs/hollow-next-level/README.md) covers 22 work packages, with [source audit](outputs/hollow-next-level/audit.md), [backlog](outputs/hollow-next-level/backlog.csv) and [verification contract](outputs/hollow-next-level/verification.md). This is a plan; application code has not been changed by this audit.
+**2026-10-01: full product pass and proposed next programme.** The user requested sweeping changes across every feature and UI/UX. The [programme](outputs/burrow-next-level/README.md) covers 22 work packages, with [source audit](outputs/burrow-next-level/audit.md), [backlog](outputs/burrow-next-level/backlog.csv) and [verification contract](outputs/burrow-next-level/verification.md). This is a plan; application code has not been changed by this audit.
 
 **Current installed baseline:** `61acf499fab42bff5a78ccdb6f8b1210c1c403e9`,
 clean, 0.5.7 (rollback copy `3f333cd3`, verified 2026-10-04), built from
-`/Users/<user>/Hollow/Worktrees/hollow-release/canvas-c1-20261004`.
+`/Users/<user>/Burrow/Worktrees/burrow-release/canvas-c1-20261004`.
 The full-product audit below remains anchored to historical `7a325ac2`.
 The install-result action returns null once the restart notice is dismissed
 (by design; `build.self_install_receipt` is the record). Installer signature checks passed; the earlier standalone
@@ -249,10 +249,10 @@ The install is verified and recorded in the repo (PR #256, merged `76db9a15`). P
 
 Run the native-app checks on the installed build (browser pane under dialogs/palette,
 freed global shortcuts, traffic-light inset, VoiceOver, glass contrast, launch time and memory)
-and the live-service checks in the [handoff](outputs/hollow-next-level/HANDOFF.md), then
+and the live-service checks in the [handoff](outputs/burrow-next-level/HANDOFF.md), then
 finish the P14 and P21 gaps.
 
-A [paste-ready implementation prompt](outputs/hollow-next-level/IMPLEMENTATION_PROMPT.md) is prepared for a new session to tackle all P00–P21 packages. It requires refreshing the newer baseline and producing a tested local candidate; this prompt-writing turn did not start implementation or authorize a release.
+A [paste-ready implementation prompt](outputs/burrow-next-level/IMPLEMENTATION_PROMPT.md) is prepared for a new session to tackle all P00–P21 packages. It requires refreshing the newer baseline and producing a tested local candidate; this prompt-writing turn did not start implementation or authorize a release.
 
 The session-icon release is complete; do not repeat its merge or installation.
 Remaining follow-ups are native visual checks and the install-result reporting
@@ -266,7 +266,7 @@ Continue tracking existing native checks in [PLAN.md](PLAN.md): shortcuts/menu/g
 
 - **HTML Canvas decisions (2026-10-04, user, question card):**
   - **1 · Frequency:** *When it helps* (the default; overridable per chat).
-  - **2 · Panel sections:** Hollow draws them natively from the markdown, **plus** the optional agent-written curated layer (C6, hash-bound, hidden when stale).
+  - **2 · Panel sections:** Burrow draws them natively from the markdown, **plus** the optional agent-written curated layer (C6, hash-bound, hidden when stale).
   - **3 · Ask-canvas answers (superseded by latest implementation request, 2026-10-04):** a canvas never sends a message; `draft` only fills the composer. This replaces the earlier "send straight from the canvas" answer and the proposed host Send button.
   - **4 · Network:** never by default; Interactive stays an explicit per-canvas switch.
   - **5 · Saving:** every workspace canvas is saved to `outputs/canvases/` with up to 30 revisions.
@@ -284,12 +284,12 @@ Continue tracking existing native checks in [PLAN.md](PLAN.md): shortcuts/menu/g
 - Keep the doorway identity, shared token system, compact menus, matched chat/document typography and slim collapsed rail. The proposed design improves composition and flow across existing features.
 - Proposed navigation keeps Work, Tasks, Library and Automations; Agenda belongs within Tasks, Recordings within Library, and Results within a workspace. These recommendations are not yet implemented.
 - Local files stay canonical. Preserve source snapshots, stable citation paths, task idempotency/sync locks, conflict protection and provider-neutral execution. Only shared connectors may access external services; confirm external effects. No built-in messaging, retired message-folder ingestion or message approvals.
-- No candidate reaches the everyday app before it passes on the test bed (`scripts/test-bed.mjs`, `~/Hollow-candidate`); a skipped check is not a pass. A candidate runs no background agent unless launched with `HOLLOW_CANDIDATE_BACKGROUND=1` (2026-10-02, so the bed never bills unprompted).
+- No candidate reaches the everyday app before it passes on the test bed (`scripts/test-bed.mjs`, `~/Burrow-candidate`); a skipped check is not a pass. A candidate runs no background agent unless launched with `BURROW_CANDIDATE_BACKGROUND=1` (2026-10-02, so the bed never bills unprompted).
 - A scheduled self-install runs after its requesting turn ends. Verify receipt and installed provenance after restart; do not call a scheduled action completed.
 - Do not revive old roadmaps based on historical unchecked rows. Current source and newer user direction outrank old programme text.
 
 ## History and references
 
-The earlier long brief is preserved unchanged in [pre-audit workspace history](outputs/hollow-next-level/archive/WORKSPACE-before-audit.md). It contains historical status snapshots and decisions, not current install evidence or new authorization. [BUILD_LOG.md](BUILD_LOG.md) records the narrative; [PLAN.md](PLAN.md) retains detailed unfinished checks.
+The earlier long brief is preserved unchanged in [pre-audit workspace history](outputs/burrow-next-level/archive/WORKSPACE-before-audit.md). It contains historical status snapshots and decisions, not current install evidence or new authorization. [BUILD_LOG.md](BUILD_LOG.md) records the narrative; [PLAN.md](PLAN.md) retains detailed unfinished checks.
 
-Earlier programme: [next programme](outputs/next-programme-plan.md). Release reconciliation: [report](outputs/hollow-release-reconciliation.md). Install evidence: [records](outputs/release-install-verification/README.md). Attached source provenance: [SOURCES.md](SOURCES.md).
+Earlier programme: [next programme](outputs/next-programme-plan.md). Release reconciliation: [report](outputs/burrow-release-reconciliation.md). Install evidence: [records](outputs/release-install-verification/README.md). Attached source provenance: [SOURCES.md](SOURCES.md).

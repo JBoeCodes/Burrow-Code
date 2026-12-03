@@ -60,7 +60,7 @@
 //! turn's kind attaches ([`servers_for`]): no team server or services in
 //! plan mode, and none of those or computer control on an unattended turn
 //! (`mcp_attach::for_unattended`). A turn is unattended when its request is
-//! one Hollow queues so ([`is_unattended_request`]): a `wake_me` wake-up,
+//! one Burrow queues so ([`is_unattended_request`]): a `wake_me` wake-up,
 //! the morning review or a night-queue item; a runbook step run at night
 //! isn't told apart. Other wakes (a finished chat, a check-in, a swarm, the
 //! weekly update) run attended. `assumed` counts every such turn by field.
@@ -73,9 +73,9 @@
 //! for the exact command and its `trap`):
 //!
 //! ```text
-//! TMPDIR=<per-run mktemp -d folder> HOLLOW_REPLAY_VAULT=<vault copy without restricted/> \
-//! HOLLOW_REPLAY_DB=<Sessions DB> HOLLOW_REPLAY_BENCH_OUT=<bench.json> \
-//! [HOLLOW_REPLAY_FROM=<RFC 3339>] [HOLLOW_REPLAY_TO=<RFC 3339>] \
+//! TMPDIR=<per-run mktemp -d folder> BURROW_REPLAY_VAULT=<vault copy without restricted/> \
+//! BURROW_REPLAY_DB=<Sessions DB> BURROW_REPLAY_BENCH_OUT=<bench.json> \
+//! [BURROW_REPLAY_FROM=<RFC 3339>] [BURROW_REPLAY_TO=<RFC 3339>] \
 //!   cargo test --lib -- --ignored replay_bench
 //! ```
 //!
@@ -83,7 +83,7 @@
 //! 0700 temp folder, deleted when the guard drops, never under a worktree.
 //! A request's text is read only to tell a wake and an unattended turn and
 //! never leaves the loader. **Output**: counts and per-100 rates keyed by
-//! Hollow's own vocabulary (OB03's fingerprint parts, manifest entry and
+//! Burrow's own vocabulary (OB03's fingerprint parts, manifest entry and
 //! session kinds), plus the window and the snapshot's `quick_check` (the only
 //! strings); never a session key, a path, a model name or any text.
 //! `scripts/agent-eval/replay-bench.mjs` prints it as recorded → replayed.
@@ -118,7 +118,7 @@ pub(crate) use crate::chat_resume::{PARTS, UNKNOWN_PART};
 pub(crate) const SCHEMA: u32 = 1;
 /// The part a flip differs in (one of [`PARTS`]).
 const MODE_PART: &str = "mode";
-/// Hollow passes a turn no skills (`FingerprintInput::skills`).
+/// Burrow passes a turn no skills (`FingerprintInput::skills`).
 const NO_SKILLS: &[String] = &[];
 /// The default window: the recorded baseline's.
 pub(crate) const DEFAULT_FROM: &str = "2026-10-09T00:00:00Z";
@@ -131,9 +131,9 @@ const MANIFEST_MAX_BYTES: u64 = 512 * 1024;
 /// and the removed bake-off runner's, still in old transcripts).
 const BARE_ROOTS: [&str; 2] = ["PressureTests", "Bakeoffs"];
 /// The team server (`mcp_attach::attach_team`).
-const TEAM_SERVER: &str = "hollow_team";
+const TEAM_SERVER: &str = "burrow_team";
 /// The computer-control server (`computer_mcp::server_entry`).
-const COMPUTER_SERVER: &str = "hollow_computer";
+const COMPUTER_SERVER: &str = "burrow_computer";
 /// The mode the chat path reads an unknown one as (`app_mcp::normalize_perm`).
 const FALLBACK_PERM: &str = "acceptEdits";
 
@@ -149,7 +149,7 @@ pub(crate) struct TurnInput {
     /// The permission mode as recorded.
     pub perm: String,
     pub cwd: PathBuf,
-    /// The attached Hollow MCP servers' names.
+    /// The attached Burrow MCP servers' names.
     pub mcp_servers: Vec<String>,
     pub canvases: CanvasFrequency,
     /// `chat::PromptKind`'s name ([`prompt_kind`]).
@@ -177,13 +177,13 @@ pub(crate) fn caps_of(turn: &TurnInput) -> AttachedCaps {
     let app = has(crate::app_mcp::SERVER_NAME);
     AttachedCaps {
         computer: has(COMPUTER_SERVER),
-        vault: has("hollow_vault"),
+        vault: has("burrow_vault"),
         code_context: has(crate::code_context_mcp::SERVER_NAME),
         team_claude: team && agent != AgentKind::Claude,
         team_codex: team && agent != AgentKind::Codex,
         team_antigravity: team && agent != AgentKind::Antigravity,
         team_grok: team && agent != AgentKind::Grok,
-        questions: has("hollow_questions"),
+        questions: has("burrow_questions"),
         tasks,
         tasks_read_only: tasks && plan,
         app,
@@ -382,7 +382,7 @@ pub(crate) struct TurnRecord {
     pub counted: bool,
     /// The stints closed `config changed` at this turn.
     pub recorded_resets: usize,
-    /// One of Hollow's wakes or check-ins (`main_agent::is_wake_message`).
+    /// One of Burrow's wakes or check-ins (`main_agent::is_wake_message`).
     pub wake: bool,
     /// The [`PARTS`] whose value was filled in rather than recorded for
     /// this turn (see [`Assumed`]).
@@ -500,7 +500,7 @@ impl Bucket {
     }
 }
 
-/// The Main agent's counted wakes (every one of Hollow's wake and check-in
+/// The Main agent's counted wakes (every one of Burrow's wake and check-in
 /// turns, `main_agent::is_wake_message`) and how many reset the session.
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -614,7 +614,7 @@ pub(crate) struct Window {
 }
 
 impl Window {
-    /// `HOLLOW_REPLAY_FROM` / `HOLLOW_REPLAY_TO` (RFC 3339), each defaulting
+    /// `BURROW_REPLAY_FROM` / `BURROW_REPLAY_TO` (RFC 3339), each defaulting
     /// to the baseline's ([`DEFAULT_FROM`], [`DEFAULT_TO`]).
     pub(crate) fn from_env() -> Result<Window, String> {
         let read = |key: &str, default: &str| {
@@ -622,8 +622,8 @@ impl Window {
             parse_iso(text.trim()).ok_or_else(|| format!("{key} is not an RFC 3339 time"))
         };
         let window = Window {
-            from: read("HOLLOW_REPLAY_FROM", DEFAULT_FROM)?,
-            to: read("HOLLOW_REPLAY_TO", DEFAULT_TO)?,
+            from: read("BURROW_REPLAY_FROM", DEFAULT_FROM)?,
+            to: read("BURROW_REPLAY_TO", DEFAULT_TO)?,
         };
         if window.from >= window.to {
             return Err("the replay window is empty".into());
@@ -643,7 +643,7 @@ pub(crate) struct ManifestFacts {
     pub servers: Vec<String>,
     /// The Canvases choice `compiler.visualGuide.delivery` implies.
     pub canvases: Option<CanvasFrequency>,
-    /// `compiler.entry` and `compiler.session` in Hollow's vocabulary
+    /// `compiler.entry` and `compiler.session` in Burrow's vocabulary
     /// (`other` for anything else, `none` without a compiler record).
     pub entry: &'static str,
     pub session: &'static str,
@@ -856,7 +856,7 @@ impl RawSession {
     }
 }
 
-/// Whether a request is one Hollow queues as an unattended turn
+/// Whether a request is one Burrow queues as an unattended turn
 /// (`ChatSendRequest::unattended`): a `wake_me` wake-up, the morning review
 /// or a night-queue item (both removed 11-10, S6, but old transcripts carry them). Other
 /// wakes and check-ins run attended (`main_agent::queue_wake`).
@@ -1226,19 +1226,19 @@ pub(crate) fn report(replay: &Replay, window: &Window) -> Result<Value, String> 
 
 /// The real run. Skips (passes) when either input variable is unset.
 #[test]
-#[ignore = "reads a real vault copy and Sessions DB: TMPDIR=<mktemp -d> HOLLOW_REPLAY_VAULT=<copy without restricted/> HOLLOW_REPLAY_DB=<db> cargo test --lib -- --ignored replay_bench"]
+#[ignore = "reads a real vault copy and Sessions DB: TMPDIR=<mktemp -d> BURROW_REPLAY_VAULT=<copy without restricted/> BURROW_REPLAY_DB=<db> cargo test --lib -- --ignored replay_bench"]
 fn real_vault_replay_bench() {
     let (Some(vault), Some(db)) = (
-        env_nonempty("HOLLOW_REPLAY_VAULT"),
-        env_nonempty("HOLLOW_REPLAY_DB"),
+        env_nonempty("BURROW_REPLAY_VAULT"),
+        env_nonempty("BURROW_REPLAY_DB"),
     ) else {
-        eprintln!("replay_bench: HOLLOW_REPLAY_VAULT or HOLLOW_REPLAY_DB is unset; skipped");
+        eprintln!("replay_bench: BURROW_REPLAY_VAULT or BURROW_REPLAY_DB is unset; skipped");
         return;
     };
     let vault = PathBuf::from(vault);
     assert!(
         !vault.join(RESTRICTED).exists(),
-        "HOLLOW_REPLAY_VAULT has a restricted/ folder: run on a copy without it (rsync -a --exclude restricted/)"
+        "BURROW_REPLAY_VAULT has a restricted/ folder: run on a copy without it (rsync -a --exclude restricted/)"
     );
     let window = Window::from_env().expect("the replay window");
     let replay = Replay::setup(&vault, Path::new(&db)).expect("replay setup");
@@ -1250,7 +1250,7 @@ fn real_vault_replay_bench() {
     let mut json = result.expect("replay bench");
     json["snapshotDeleted"] = deleted.into();
     let text = serde_json::to_string_pretty(&json).unwrap();
-    match env_nonempty("HOLLOW_REPLAY_BENCH_OUT") {
+    match env_nonempty("BURROW_REPLAY_BENCH_OUT") {
         Some(out) => std::fs::write(out, text).expect("write the replay bench"),
         None => println!("{text}"),
     }
@@ -1272,9 +1272,9 @@ mod tests {
             perm: perm.into(),
             cwd: PathBuf::from(MAIN),
             mcp_servers: vec![
-                "hollow_questions".into(),
-                "hollow_vault".into(),
-                "hollow_tasks".into(),
+                "burrow_questions".into(),
+                "burrow_vault".into(),
+                "burrow_tasks".into(),
                 TEAM_SERVER.into(),
             ],
             canvases: CanvasFrequency::Helps,
@@ -1401,7 +1401,7 @@ mod tests {
         );
         assert_eq!(changed(|t| t.workspace = "quick"), vec!["workspace"]);
         assert_eq!(
-            changed(|t| t.mcp_servers.retain(|s| s != "hollow_vault")),
+            changed(|t| t.mcp_servers.retain(|s| s != "burrow_vault")),
             vec!["mcp", "caps"]
         );
         let agent = changed(|t| t.agent = AgentKind::Codex);
@@ -1774,18 +1774,18 @@ mod tests {
         assert_eq!(prompt_kind("/v/workspaces/quick-chats/"), "quick");
         assert_eq!(prompt_kind("/v/workspaces/alpha"), "workspace");
         assert_eq!(
-            prompt_kind("/Users/x/Hollow/Worktrees/app/lane-1"),
+            prompt_kind("/Users/x/Burrow/Worktrees/app/lane-1"),
             "workspace"
         );
         assert_eq!(
-            prompt_kind("/Users/x/Library/Application Support/Hollow/PressureTests/v-1/p"),
+            prompt_kind("/Users/x/Library/Application Support/Burrow/PressureTests/v-1/p"),
             "bare"
         );
         assert_eq!(prompt_kind("/v"), "vault");
     }
 
-    /// The requests Hollow queues unattended: a `wake_me` wake-up, the
-    /// morning review and a night-queue item; never a wake Hollow queues
+    /// The requests Burrow queues unattended: a `wake_me` wake-up, the
+    /// morning review and a night-queue item; never a wake Burrow queues
     /// attended (a finished chat, a check-in) or the person's own words.
     #[test]
     fn unattended_requests_are_wake_ups_the_morning_review_and_night_items() {
@@ -1797,7 +1797,7 @@ mod tests {
         }
         for text in [
             crate::main_agent::WAKE_MESSAGE,
-            "⟲ Hollow: check-in at 10:00. Nothing new came up.",
+            "⟲ Burrow: check-in at 10:00. Nothing new came up.",
             "Fix the build.",
         ] {
             assert!(!is_unattended_request(text), "{text}");
@@ -1892,7 +1892,7 @@ mod tests {
         let db = crate::session_store::db_path_for(v).unwrap();
         let key = "s-s07-load";
         let asks = [
-            "⟲ Hollow: check-in at 10:00. Nothing new came up.",
+            "⟲ Burrow: check-in at 10:00. Nothing new came up.",
             crate::main_agent::WAKE_MESSAGE,
             "Third request here.",
         ];
@@ -1915,7 +1915,7 @@ mod tests {
             }),
             ..CompilerRecord::default()
         };
-        write_manifest(v, "run-s07-3", &["hollow_vault"], Some(compiler));
+        write_manifest(v, "run-s07-3", &["burrow_vault"], Some(compiler));
         let manifests = v.join(crate::run_manifest::DIR_NAME);
         std::fs::write(manifests.join("run-s07-2.json"), b"{not a manifest").unwrap();
 
@@ -1942,7 +1942,7 @@ mod tests {
         assert_eq!(models, vec![Some("sonnet"), Some("sonnet"), Some("opus")]);
         assert_eq!(turns[1].input.perm, "bypassPermissions");
         for t in turns {
-            assert_eq!(t.input.mcp_servers, vec!["hollow_vault".to_string()]);
+            assert_eq!(t.input.mcp_servers, vec!["burrow_vault".to_string()]);
             assert_eq!(t.input.canvases, CanvasFrequency::Off);
             assert_eq!(t.input.workspace, "main");
             assert_eq!(t.input.agent, AgentKind::Claude);
@@ -2017,13 +2017,13 @@ mod tests {
         let v = dir.path();
         let key = "s-s07-kinds";
         let attended = [
-            "hollow_questions",
-            "hollow_vault",
-            "hollow_tasks",
+            "burrow_questions",
+            "burrow_vault",
+            "burrow_tasks",
             TEAM_SERVER,
             COMPUTER_SERVER,
         ];
-        let unattended = ["hollow_questions", "hollow_vault"];
+        let unattended = ["burrow_questions", "burrow_vault"];
         let wake_up = format!(
             "{} (the build). Continue where you left off.",
             crate::wake_me::WAKE_OPEN
@@ -2081,7 +2081,7 @@ mod tests {
     #[test]
     fn borrowed_servers_are_cut_to_the_turns_kind() {
         let all: Vec<String> = [
-            "hollow_questions",
+            "burrow_questions",
             TEAM_SERVER,
             COMPUTER_SERVER,
             crate::services_mcp::SERVER_NAME,
@@ -2092,11 +2092,11 @@ mod tests {
         assert_eq!(servers_for(&all, false, false), all);
         assert_eq!(
             servers_for(&all, true, false),
-            vec!["hollow_questions".to_string(), COMPUTER_SERVER.to_string()]
+            vec!["burrow_questions".to_string(), COMPUTER_SERVER.to_string()]
         );
         assert_eq!(
             servers_for(&all, false, true),
-            vec!["hollow_questions".to_string()]
+            vec!["burrow_questions".to_string()]
         );
     }
 

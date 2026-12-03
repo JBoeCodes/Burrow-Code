@@ -52,8 +52,8 @@ describe('day ring', () => {
     expect(ringCalendarLabel({connected:true,events:[],fetchedAt:'',error:null,source:'Calendar',complete:false})).toContain('partial');
   });
   it('says a signed-out Microsoft 365 calendar needs signing in again (overnight H6)', () => {
-    const refused = 'Microsoft 365 needs signing in again in Hollow → Settings → Connectors (AADSTS50173)';
-    const expired = 'Microsoft 365 sign-in expired: sign in again in Hollow → Settings → Connectors';
+    const refused = 'Microsoft 365 needs signing in again in Burrow → Settings → Connectors (AADSTS50173)';
+    const expired = 'Microsoft 365 sign-in expired: sign in again in Burrow → Settings → Connectors';
     for (const error of [refused, expired, `couldn't read the calendar: ${refused}`]) {
       expect(calendarNeedsSignIn(error)).toBe(true);
       expect(ringCalendarLabel({connected:true,events:[],fetchedAt:'',error,source:'Microsoft 365',complete:false})).toBe(CALENDAR_SIGN_IN_LABEL);

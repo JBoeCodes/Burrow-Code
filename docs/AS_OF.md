@@ -6,8 +6,8 @@ said on a given day.
 - **Nightly snapshot** (window job `as-of-snapshot` on `nightly`, run once on
   wake): hashes each workspace's `WORKSPACE.md` and `PLAN.md`, `tasks/*.md` and
   `decisions/*.md` (≤ 2 MiB each), stores new contents in History's object
-  store (`.hollow-history/objects`) and writes
-  `.hollow-history/snapshots/<YYYY-MM-DD>.json` (`{day, takenAt, files:
+  store (`.burrow-history/objects`) and writes
+  `.burrow-history/snapshots/<YYYY-MM-DD>.json` (`{day, takenAt, files:
   {path: hash}}`). A day identical to the latest snapshot writes nothing.
 - **Which day**: a snapshot taken before 06:00 (the nightly window) stands for
   the end of the previous day, and is named for it; the night's metrics are
@@ -24,7 +24,7 @@ said on a given day.
   `not-captured` (a file snapshots don't track, or nothing
   from then: snapshots start at install; History keeps agent runs only).
   Uncaptured is not known, never shown as empty.
-- **Metrics** (`workspaces.metrics`): `.hollow-history/metrics/<day>.json`, per
+- **Metrics** (`workspaces.metrics`): `.burrow-history/metrics/<day>.json`, per
   workspace: chat turns and known cost from the usage ledger's workspace
   column, runs with unknown cost, files changed since the previous snapshot,
   open `- [ ]` plan rows.

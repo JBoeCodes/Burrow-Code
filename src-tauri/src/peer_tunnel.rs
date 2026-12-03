@@ -1,7 +1,7 @@
 //! The SSH tunnel to a paired Mac (M2 PR 2, `docs/phone-api/machines.md`).
 //!
 //! One `ssh -N -L <socket>:127.0.0.1:<port> <alias>` per paired Mac, opened on
-//! demand and never more than one: the other Mac's Hollow answers on its own
+//! demand and never more than one: the other Mac's Burrow answers on its own
 //! loopback, so the request lands there as a local one and is judged by its
 //! token. The ssh options are `remote_session::SSH_OPTS` (no agent or X11
 //! forwarding, never a prompt, a bounded connect, a dead link noticed within
@@ -9,7 +9,7 @@
 //! `StreamLocalBindUnlink` and `PermitLocalCommand=no`. Its arguments are the
 //! alias, the socket path and the port: nothing secret.
 //!
-//! **This Mac's end is a Unix socket**, `$TMPDIR/hollow-peer/<machineId>.sock`
+//! **This Mac's end is a Unix socket**, `$TMPDIR/burrow-peer/<machineId>.sock`
 //! in a 0700 folder this user owns ([`socket_dir`]): no free-port race, no
 //! clash with this Mac's own 47680, and no other user on this Mac can reach
 //! it. Its path must fit `sun_path` (104 bytes).
@@ -26,9 +26,9 @@
 //!
 //! **Lifetime.** The ssh leads its own process group and carries a run tag
 //! (`process_group::isolate`), and its guard records it in the run ledger
-//! like every other child Hollow starts: dropping the tunnel (or
-//! [`Tunnel::close`]) kills the group, Hollow's quit and quit signals settle
-//! it, the crash reaper and the next launch's sweep end one a dead Hollow
+//! like every other child Burrow starts: dropping the tunnel (or
+//! [`Tunnel::close`]) kills the group, Burrow's quit and quit signals settle
+//! it, the crash reaper and the next launch's sweep end one a dead Burrow
 //! left. Nothing is ever killed by name. [`Tunnel::close_if_idle`] closes
 //! one nobody used for [`IDLE_CLOSE`].
 //!
@@ -105,7 +105,7 @@ impl std::fmt::Display for TunnelError {
             Self::NoAlias => f.write_str("No SSH name is set for that Mac. Add one in Settings."),
             Self::Socket(why) => write!(
                 f,
-                "Hollow couldn't make the link's socket on this Mac: {why}."
+                "Burrow couldn't make the link's socket on this Mac: {why}."
             ),
             Self::Spawn(why) => write!(f, "ssh couldn't start on this Mac ({why})."),
             Self::Unreachable { alias, ssh_error } => {
@@ -128,7 +128,7 @@ impl std::fmt::Display for TunnelError {
             ),
             Self::Waiting { last, retry_in } => write!(
                 f,
-                "{last} Hollow tries again in {} seconds.",
+                "{last} Burrow tries again in {} seconds.",
                 retry_in.as_millis().div_ceil(1000).max(1)
             ),
             Self::Stopped => f.write_str("Connecting was cancelled. Retry connects again."),
@@ -256,9 +256,9 @@ impl Spawner for SshSpawner {
     }
 }
 
-/// `$TMPDIR/hollow-peer`, made 0700 and checked to be this user's.
+/// `$TMPDIR/burrow-peer`, made 0700 and checked to be this user's.
 pub(crate) fn socket_dir() -> Result<PathBuf, TunnelError> {
-    let dir = std::env::temp_dir().join("hollow-peer");
+    let dir = std::env::temp_dir().join("burrow-peer");
     private_dir(&dir)?;
     Ok(dir)
 }
@@ -299,7 +299,7 @@ pub(crate) fn private_dir(dir: &Path) -> Result<(), TunnelError> {
 pub(crate) fn socket_path(dir: &Path, machine_id: &str) -> Result<PathBuf, TunnelError> {
     if !crate::phone_access::valid_machine_id(machine_id) {
         return Err(TunnelError::Socket(
-            "that Mac's id isn't one Hollow gives out".into(),
+            "that Mac's id isn't one Burrow gives out".into(),
         ));
     }
     let path = dir.join(format!("{machine_id}.sock"));
@@ -658,7 +658,7 @@ pub(crate) mod tests {
     /// (`down`), never binds (`slow`), binds and exits after a second
     /// (`brief`), or binds the `-L` socket and forwards each connection to
     /// the TCP port named there. Without `-N` it prints `pair_line` (the
-    /// `hollow serve pair --machine --json` answer), 0.8 s late for an
+    /// `burrow serve pair --machine --json` answer), 0.8 s late for an
     /// alias with `lag` in it, and exits.
     pub(crate) fn fake_ssh(dir: &Path, pair_line: &str) -> PathBuf {
         let path = dir.join("ssh");
@@ -730,7 +730,7 @@ while (1) {
 
     #[test]
     fn ssh_gets_the_hardened_options_the_forward_and_nothing_secret() {
-        let args: Vec<String> = ssh_args("runner", Path::new("/tmp/hollow-peer/x.sock"), 47680)
+        let args: Vec<String> = ssh_args("runner", Path::new("/tmp/burrow-peer/x.sock"), 47680)
             .into_iter()
             .map(|a| a.to_string_lossy().into_owned())
             .collect();
@@ -742,7 +742,7 @@ while (1) {
         assert!(joined.contains("BatchMode=yes"));
         assert!(joined.contains("ForwardAgent=no"));
         assert!(joined.contains("-N -T -o ExitOnForwardFailure=yes -o StreamLocalBindUnlink=yes -o PermitLocalCommand=no"));
-        assert!(joined.ends_with("-L /tmp/hollow-peer/x.sock:127.0.0.1:47680 -- runner"));
+        assert!(joined.ends_with("-L /tmp/burrow-peer/x.sock:127.0.0.1:47680 -- runner"));
     }
 
     #[test]
@@ -762,7 +762,7 @@ while (1) {
         let spawner: Arc<dyn Spawner> = Arc::new(SshSpawner::new());
         Tunnel::new(ID, vec!["runner".into()], 1, &made, spawner).unwrap();
         assert!(made.is_dir());
-        let peer = dir.path().join("hollow-peer");
+        let peer = dir.path().join("burrow-peer");
         std::fs::create_dir(&peer).unwrap();
         #[cfg(unix)]
         {
@@ -777,7 +777,7 @@ while (1) {
         }
         // The real one, under this test run's TMPDIR.
         let real = socket_dir().unwrap();
-        assert!(real.ends_with("hollow-peer"));
+        assert!(real.ends_with("burrow-peer"));
     }
 
     #[test]
@@ -874,7 +874,7 @@ while (1) {
         assert!(
             waiting
                 .to_string()
-                .ends_with("Hollow tries again in 2 seconds."),
+                .ends_with("Burrow tries again in 2 seconds."),
             "{waiting}"
         );
         assert_eq!(

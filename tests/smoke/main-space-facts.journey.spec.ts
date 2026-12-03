@@ -79,7 +79,7 @@ test('Main Actions reveals its destination and gives the disclosure keyboard foc
   await (await more(page, /^Actions it took on its own ·/)).click();
   const summary = page.locator('.main-action-history > summary');
   await expect(summary).toBeVisible();
-  if (process.env.HOLLOW_A9_CAPTURE) await page.screenshot({ path: process.env.HOLLOW_A9_CAPTURE });
+  if (process.env.BURROW_A9_CAPTURE) await page.screenshot({ path: process.env.BURROW_A9_CAPTURE });
   await expect(summary).toBeFocused();
   const box = await summary.boundingBox();
   expect(box!.y).toBeGreaterThanOrEqual(0);

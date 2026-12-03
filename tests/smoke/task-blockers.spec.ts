@@ -55,7 +55,7 @@ async function harness(page: Page, options: { cycle?: boolean; bridge?: boolean 
   tasks[0].ready = false;
   tasks[1].blocks = [tasks[0].url];
   window.__taskUpdates = [];
-  // An edit made outside Hollow (Obsidian) while the picker is open.
+  // An edit made outside Burrow (Obsidian) while the picker is open.
   window.__externalBlockerEdit = () => {
     tasks[0].blockedBy = [...tasks[0].blockedBy, 'vault://tasks/draft-roadmap.md'];
     tasks[0].contentHash = 'mock-sha-external-edit';

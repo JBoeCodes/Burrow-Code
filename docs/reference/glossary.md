@@ -31,7 +31,7 @@ sources, work through its plan, and review the results.* For the click path to e
 
 ## Words we use
 
-One meaning per word in what Hollow says (P1-03, 2026-10-24). `scripts/check-plain-words.mjs` holds the list: its
+One meaning per word in what Burrow says (P1-03, 2026-10-24). `scripts/check-plain-words.mjs` holds the list: its
 engineering words (receipt, stdout, session key, IPC, backend call) fail the gate in shown text, and the rest record
 which word won a collision. Change the list there, then run `node scripts/check-plain-words.mjs --glossary` to
 rewrite this table; `check-plain-words.test.mjs` fails while the two disagree.
@@ -42,12 +42,12 @@ rewrite this table; `check-plain-words.test.mjs` fails while the two disagree.
 | run record | receipt | what a run changed and did |
 | output / error output | stdout, stderr | what a command printed |
 | the conversation | session id, session key | the thread the agent works in |
-| request | IPC | what the window asks Hollow to do |
-| request to Hollow | backend call | the same, from an agent or a view |
-| automation | workflow | a saved prompt Hollow runs on a schedule or a trigger |
+| request | IPC | what the window asks Burrow to do |
+| request to Burrow | backend call | the same, from an agent or a view |
+| automation | workflow | a saved prompt Burrow runs on a schedule or a trigger |
 | Import | ingest, Quick ingest | bring a file or a link into the Library |
-| Tonight (the night window) | night shift, overnight shift | the hours Hollow runs queued work unattended, within the overnight cap |
-| History & recovery | Vault History | every change Hollow and its agents made, and how to undo it |
+| Tonight (the night window) | night shift, overnight shift | the hours Burrow runs queued work unattended, within the overnight cap |
+| History & recovery | Vault History | every change Burrow and its agents made, and how to undo it |
 | Draft for the COO | Do it (Today, Weekly review) | puts the suggestion in the COO’s message box; you send it |
 | Apply ticked | Do it (Tidy up) | applies the ticked lines of a tidy-up and nothing else |
 | Do it | Do it on a button that only drafts or applies | your answer to a COO suggestion (Do it / Not now / Never); Ask’s scopes say what their button does (“Ask the COO”, “Start the chat”; P1-11) |
@@ -59,7 +59,7 @@ rewrite this table; `check-plain-words.test.mjs` fails while the two disagree.
 | Log | Activity (a task’s detail) | the dated entries in a task note |
 | Summary | Visual (a section’s toolbar) | a section’s own layout, as opposed to its canvas |
 | Blocked | Waiting (Tasks) | a task held by its status or an open blocker |
-| Library | vault (for where notes live) | the notes, imports and results Hollow shows; the Hollow folder is where they sit on disk |
+| Library | vault (for where notes live) | the notes, imports and results Burrow shows; the Burrow folder is where they sit on disk |
 | Silent heartbeat | Heartbeat, background check-in | the quiet agent pass over what changed in your notes, calendar and tasks |
 | the chat’s agent’s own mode names (Accept edits, Ask for approval, Skip permissions) | Edits only, Full access in a chat’s menus | a chat names its permission mode as its agent does (per-agent menus, 2026-11-12); Edits only and Bypass all stay for automations, which pick no agent’s words |
 | Waiting on you | Waiting for a blocked task | Review: decisions and interventions that need you (a plain “waiting for…” loading line is fine) |
@@ -67,7 +67,7 @@ rewrite this table; `check-plain-words.test.mjs` fails while the two disagree.
 
 ## Glossary (acronyms and project-specific terms)
 
-- **Hollow** — the app. "Alex Morgan's operating system."
+- **Burrow** — the app. "Alex Morgan's operating system."
 - **The vault** — Alex's Obsidian vault. Filesystem-backed markdown notes.
 - **Stable URL** — every Task or Project has a `url` field used by
   the frontend as its drag-drop key. It is always a synthetic
@@ -78,15 +78,15 @@ rewrite this table; `check-plain-words.test.mjs` fails while the two disagree.
 - **Environment brief** — `chat.rs::environment_brief()`, a non-workspace
   (vault) chat's shared context (all adapters): vault root + folder map, the
   local-files story (Notion as a read-only archive), the user's Downloads folder, and which
-  Hollow MCP capabilities this session attached (`hollow_questions` included
+  Burrow MCP capabilities this session attached (`burrow_questions` included
   since PR 13, or the fenced-block fallback for Antigravity). It doesn't
   repeat `WORKSPACE_POLICY`, which every adapter appends (F6). Every chat
   (vault, quick, workspace) also gets the compact capability index
   (`chat::capability_index`, G1) ahead of its brief. Three context layers now: environment brief (*where am I*),
   operator context (*how the user works*), page context (*what's on screen*).
-- **Connector** — anything that reaches outside Hollow: a shared MCP server
+- **Connector** — anything that reaches outside Burrow: a shared MCP server
   from the connectors library (Notion's official connector among them), a
-  built-in connector (Microsoft 365, Plaud), or one of Hollow's own sources
+  built-in connector (Microsoft 365, Plaud), or one of Burrow's own sources
   (tracker sync, Plaud).
 - **Permission mode** — `plan`, `default`, `acceptEdits`, `auto` or
   `bypassPermissions`, the same meaning in every agent (see Permission modes
@@ -100,7 +100,7 @@ rewrite this table; `check-plain-words.test.mjs` fails while the two disagree.
   build worktree's turn holds the folder alone, or once the workspace has
   lanes is shared there and holds only its worktree's lock (F6 part B).
 - **Custom theme** — a kitty-format `.theme` palette file under
-  `~/Library/Application Support/Hollow/themes/`. Parsed by `themes.rs`,
+  `~/Library/Application Support/Burrow/themes/`. Parsed by `themes.rs`,
   applied as inline CSS variables on `<html>` by `applyCustomTheme()`.
 - **Token system** — the one set of design values in `styles/tokens.css`
   (see `## Styling`): neutral palette, Acme-red accent, hairline borders,
@@ -112,7 +112,7 @@ rewrite this table; `check-plain-words.test.mjs` fails while the two disagree.
 Vault notes and existing project editors expose a lazy **Sessions** disclosure.
 Projects use the project's `vaultPath`: this is history for the project note,
 not inferred membership across every task or file in a project. Rows group
-retained chat runs by Hollow session key; unlinked older runs remain reviewable
+retained chat runs by Burrow session key; unlinked older runs remain reviewable
 without a resume action. Only exact changed paths in automated history establish
 a link. A successful structured write receipt labels an edit **confirmed**;
 otherwise it is **observed during the run**, not attributed or verified by guess.

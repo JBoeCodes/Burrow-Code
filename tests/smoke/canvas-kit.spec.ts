@@ -19,7 +19,7 @@ test('kit components upgrade in the default Offline document while artifact scri
   const frame = kitFrame(page);
   await expect(frame.getByRole('heading', { name: 'Kit fixture' })).toBeVisible();
   await expect(frame.locator('body')).not.toHaveAttribute('data-script-ran', '1');
-  expect(await frame.locator('body').evaluate(() => (window as unknown as { HollowKit?: { version: string } }).HollowKit?.version)).toBe('kit@1');
+  expect(await frame.locator('body').evaluate(() => (window as unknown as { BurrowKit?: { version: string } }).BurrowKit?.version)).toBe('kit@1');
 
   // hc-stat: label, value and a toned delta that carries a word, not just colour.
   const bed = frame.locator('hc-stat[label="Bed checks"]');

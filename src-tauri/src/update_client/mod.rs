@@ -8,7 +8,7 @@
 //! it into a staging folder under app data, verifies the bundle with the
 //! installer's own checks, and only then reports `ready` (the top bar's
 //! Update button appears only then). "Restart to update" hands the staged
-//! bundle to `hollow install-update` (`update_install`) under the restart
+//! bundle to `burrow install-update` (`update_install`) under the restart
 //! checks; "Update when chats finish" waits with no expiry. No agent action
 //! installs a channel update (design section 7).
 //!
@@ -28,7 +28,7 @@
 //! | `local.rs` | Local builds from a build workspace (row U10) |
 //! | `overnight.rs` | row U7: the overnight installer and its morning notification |
 //! | `client.rs` | the client itself |
-//! | `link.rs` | `hollow://updates/connect?token=…` |
+//! | `link.rs` | `burrow://updates/connect?token=…` |
 //! | `ipc.rs` | the Tauri commands |
 //! | `publish.rs` | Publish to Main and Withdraw, the run history, the nudge (row U8) |
 //! | `people.rs` | row U9: `/me`, allowed channels, the fallback |
@@ -113,7 +113,7 @@ pub(crate) fn offer_local_build_with(
     approved: Option<&crate::self_install::BuildReceipt>,
     asked: bool,
 ) -> Result<UpdateState, String> {
-    let client = client().ok_or("Hollow's updater isn't running in this window.")?;
+    let client = client().ok_or("Burrow's updater isn't running in this window.")?;
     let ready = match approved {
         Some(receipt) => crate::self_install::check_approved(id, receipt)?,
         None => crate::self_install::finished_build(id)?,
@@ -210,7 +210,7 @@ pub(crate) fn start(app: &tauri::AppHandle) {
     publish::start(app.clone(), client.clone());
     let app = app.clone();
     let _ = std::thread::Builder::new()
-        .name("hollow-updates".into())
+        .name("burrow-updates".into())
         .spawn(move || {
             // The notice after an update, for a window already listening
             // (the window also asks `update_last_result` when it loads).
@@ -223,7 +223,7 @@ pub(crate) fn start(app: &tauri::AppHandle) {
                 }
                 let _ = app.emit(client::LAST_RESULT_EVENT, result);
             }
-            // Row U7: one Hollow notification after an overnight install.
+            // Row U7: one Burrow notification after an overnight install.
             if let (Some(notice), Ok(vault)) = (
                 client.overnight_notice(),
                 (AppWork { app: app.clone() }).vault(),
@@ -264,7 +264,7 @@ pub(crate) fn start(app: &tauri::AppHandle) {
                     eprintln!("[updates] the saved build isn't in the Update button: {why}");
                 }
             }
-            // A Connect Hollow link that arrived before the client existed.
+            // A Connect Burrow link that arrived before the client existed.
             if let Some(token) = link::take_early() {
                 let _ = client.connect_from_link(token);
             }
@@ -272,7 +272,7 @@ pub(crate) fn start(app: &tauri::AppHandle) {
             // the setting at every look, so it always runs).
             let night = client.clone();
             let _ = std::thread::Builder::new()
-                .name("hollow-updates-overnight".into())
+                .name("burrow-updates-overnight".into())
                 .spawn(move || {
                     night.run_overnight(&overnight::Mac, overnight::EVERY, None);
                 });
@@ -300,7 +300,7 @@ impl AppWork {
         self.app
             .try_state::<crate::commands::AppState>()
             .map(|s| s.config.vault_path.clone())
-            .ok_or_else(|| "Hollow's state isn't loaded yet.".to_string())
+            .ok_or_else(|| "Burrow's state isn't loaded yet.".to_string())
     }
 }
 
@@ -362,7 +362,7 @@ impl Started for Installer {
         for _ in 0..10 {
             if let Ok(Some(status)) = self.child.try_wait() {
                 return Some(format!(
-                    "The installer stopped as soon as it started ({status}); its log is {} in Hollow's installer folder.",
+                    "The installer stopped as soon as it started ({status}); its log is {} in Burrow's installer folder.",
                     install::LOG
                 ));
             }
@@ -374,7 +374,7 @@ impl Started for Installer {
     fn exited(&mut self) -> Option<String> {
         match self.child.try_wait() {
             Ok(Some(status)) => Some(format!(
-                "Hollow didn't restart: the installer stopped before Hollow quit ({status}). The update is still ready."
+                "Burrow didn't restart: the installer stopped before Burrow quit ({status}). The update is still ready."
             )),
             _ => None,
         }

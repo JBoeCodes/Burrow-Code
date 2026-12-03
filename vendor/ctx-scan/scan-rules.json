@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "about": "The one rules list for context leaks and secrets. Read by tools/ctx-scan/ctx-scan (Python) and by Hollow's scan_rules.rs (Rust, vendored copy). Patterns stay in the syntax both engines share: no lookaround, no backreferences, every repeat bounded. Change it here, by pull request, then re-vendor into Hollow. A value check `not_reference` drops values that point somewhere instead of holding a secret: starting with / ~ $ . { % <, containing ://, an e-mail address, or starting process.env, os.environ, env. or import.meta.",
+  "about": "The one rules list for context leaks and secrets. Read by tools/ctx-scan/ctx-scan (Python) and by Burrow's scan_rules.rs (Rust, vendored copy). Patterns stay in the syntax both engines share: no lookaround, no backreferences, every repeat bounded. Change it here, by pull request, then re-vendor into Burrow. A value check `not_reference` drops values that point somewhere instead of holding a secret: starting with / ~ $ . { % <, containing ://, an e-mail address, or starting process.env, os.environ, env. or import.meta.",
   "max_file_bytes": 5242880,
   "layers": [
     "home",
@@ -380,10 +380,10 @@
       }
     },
     {
-      "id": "machine.hollow_slot",
+      "id": "machine.burrow_slot",
       "group": "machine",
       "target": "line",
-      "pattern": "\\bhollow-slot\\b",
+      "pattern": "\\bburrow-slot\\b",
       "message": "Names one computer's build runner setup",
       "severity": {
         "org": "block",

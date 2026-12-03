@@ -78,7 +78,7 @@ export function ConflictCopiesDialog() {
     try {
       const original = await api.dismissConflictCopy(copy);
       setNote({
-        text: `Marked ${copy} as not a copy of ${original}; Hollow won't offer it again.`,
+        text: `Marked ${copy} as not a copy of ${original}; Burrow won't offer it again.`,
         error: false,
         undo: async () => {
           if (busy()) return;

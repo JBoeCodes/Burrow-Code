@@ -10,16 +10,16 @@ const DOC_KINDS: Record<string, string> = { pdf: 'PDF', docx: 'Word', pptx: 'Pow
 /** The tag a listed file wears, or null for ordinary readable text. */
 export function connectedFileTag(f: Pick<ConnectedFile, 'state' | 'readable'> & { relative?: string }): { label: string; hint: string } | null {
   const state: ConnectedFileState = f.state ?? (f.readable ? 'text' : 'needsReader');
-  if (state === 'tooLarge') return { label: 'too large · not read', hint: 'Larger than the 1 MB text limit. Hollow lists it but never reads it as empty: open the original, or export a smaller text file.' };
+  if (state === 'tooLarge') return { label: 'too large · not read', hint: 'Larger than the 1 MB text limit. Burrow lists it but never reads it as empty: open the original, or export a smaller text file.' };
   if (state === 'needsReader') return { label: 'needs reader', hint: 'Needs a reader or a text export before agents can use it' };
-  if (state === 'extracted') return { label: `read by Hollow · ${DOC_KINDS[(f.relative ?? '').split('.').pop()?.toLowerCase() ?? ''] ?? 'document'}`, hint: 'Hollow reads the text of this PDF or Office file itself, so agents can cite it. A scan with no text layer can’t be read.' };
+  if (state === 'extracted') return { label: `read by Burrow · ${DOC_KINDS[(f.relative ?? '').split('.').pop()?.toLowerCase() ?? ''] ?? 'document'}`, hint: 'Burrow reads the text of this PDF or Office file itself, so agents can cite it. A scan with no text layer can’t be read.' };
   return null;
 }
 
 export const FILE_STATE_OPTIONS: readonly { value: '' | ConnectedFileState; label: string }[] = [
   { value: '', label: 'All files' },
   { value: 'text', label: 'Readable text' },
-  { value: 'extracted', label: 'Read by Hollow (PDF, Office)' },
+  { value: 'extracted', label: 'Read by Burrow (PDF, Office)' },
   { value: 'tooLarge', label: 'Too large to read' },
   { value: 'needsReader', label: 'Needs a reader' },
 ];

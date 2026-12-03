@@ -87,7 +87,7 @@ pub(crate) fn classify(name: &str) -> &'static str {
         || lower.contains("ask_agent")
         || lower.contains("start_session")
         || lower.contains("send_to_session")
-        || lower.contains("hollow_team")
+        || lower.contains("burrow_team")
     {
         return "delegate";
     }
@@ -754,7 +754,7 @@ pub(crate) struct Changed {
 /// before the turn and the turn's steps 1..n. Never a replay.
 /// How a retry's seed opens: a `main_agent::WAKE_PREFIX` message that is
 /// the new conversation's task, not a check-in (`main_agent::is_wake_message`).
-pub(crate) const RETRY_OPEN: &str = "⟲ Hollow: this is a retry from step";
+pub(crate) const RETRY_OPEN: &str = "⟲ Burrow: this is a retry from step";
 
 pub(crate) fn seed_prompt(
     session_key: &str,
@@ -1308,8 +1308,8 @@ mod tests {
         assert_eq!(classify("Write"), "write");
         assert_eq!(classify("file_change"), "write");
         assert_eq!(classify("Task"), "delegate");
-        assert_eq!(classify("mcp__hollow_team__ask_agent"), "delegate");
-        assert_eq!(classify("hollow_app.start_session"), "delegate");
+        assert_eq!(classify("mcp__burrow_team__ask_agent"), "delegate");
+        assert_eq!(classify("burrow_app.start_session"), "delegate");
         assert_eq!(classify("Bash"), "tool");
         assert_eq!(classify("command_execution"), "tool");
         assert!(unrecorded_writer("tool", Some("Bash")));

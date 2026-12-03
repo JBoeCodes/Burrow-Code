@@ -5,7 +5,7 @@
 //! **The value.** A machine id (`m-` and 16 hex digits, M2's `machineId`,
 //! stable) or a machine slug (`machine.json`'s `slug`, the person's name for
 //! the Mac, which can change). A Mac owns an automation when the value is its
-//! id or its slug ([`Seat::is`]). Hollow writes the id ([`Seat::stamp`]); a
+//! id or its slug ([`Seat::is`]). Burrow writes the id ([`Seat::stamp`]); a
 //! person may write a slug by hand, and renaming this Mac's slug rewrites the
 //! automations that named the old one ([`after_slug_change`]). `this` and
 //! `this-mac` are input only ([`for_file`]); stored, they would mean every Mac.
@@ -23,8 +23,8 @@
 //!    count (it may be a backup). Shared, an ownerless automation fires
 //!    nowhere.
 //!
-//! Cases 3 and 4 are surfaced: a Hollow notification once per automation and
-//! reason in each run of Hollow, besides `Workflow.runsOn` on the wire.
+//! Cases 3 and 4 are surfaced: a Burrow notification once per automation and
+//! reason in each run of Burrow, besides `Workflow.runsOn` on the wire.
 //!
 //! **Where it is checked.** The scheduler's pass (`workflows::enqueue_due`:
 //! heal, cron, end, polled triggers) and its startup repair see only the
@@ -41,7 +41,7 @@
 //! the Macs hold different logins (the mini has the person's GitHub, Google
 //! Cloud, Linear and Claude logins), so moving an automation to another Mac
 //! by hand or by sync is held for review like any stamped change. A save
-//! through Hollow re-stamps it; a slug rename's rewrite moves only the owner
+//! through Burrow re-stamps it; a slug rename's rewrite moves only the owner
 //! of an otherwise-matching stamp.
 //!
 //! **This Mac** ([`Seat::current`]) is read once a minute at most (the
@@ -250,7 +250,7 @@ impl Seat {
             && (self.id.as_deref() == Some(owner) || self.slug.as_deref() == Some(owner))
     }
 
-    /// How Hollow writes this Mac as an owner: its id (stable), else its
+    /// How Burrow writes this Mac as an owner: its id (stable), else its
     /// slug.
     pub(crate) fn stamp(&self) -> Option<&str> {
         self.id.as_deref().or(self.slug.as_deref())
@@ -293,7 +293,7 @@ pub(crate) fn decide(runs_on: Option<&str>, seat: &Seat, shared: bool) -> Here {
             let name = seat.peer(owner).map(|p| p.name.as_str()).unwrap_or(owner);
             Here::Elsewhere(format!("runs on {name} ({owner})"))
         }
-        // Another Mac's id: its own Hollow knows it.
+        // Another Mac's id: its own Burrow knows it.
         Some(owner) if crate::phone_access::valid_machine_id(owner) => {
             Here::Elsewhere(format!("runs on {owner}"))
         }
@@ -464,7 +464,7 @@ fn tiebreak(here: Here, vault: &Path, seat: &Seat, w: &Workflow, now: i64) -> He
     }
 }
 
-/// Automations and reasons already reported in this run of Hollow.
+/// Automations and reasons already reported in this run of Burrow.
 static REPORTED: Mutex<Option<HashSet<String>>> = Mutex::new(None);
 
 fn first_time(slug: &str, why: &str) -> bool {
@@ -506,7 +506,7 @@ fn notify_unreadable(vault: &Path, paused: &[String]) {
                 if n == 1 { "" } else { "s" }
             ),
             body: format!(
-                "{} {} an owner Mac, and Hollow can't read this Mac's machine.json to tell whether it is this one. They run again once it can be read.",
+                "{} {} an owner Mac, and Burrow can't read this Mac's machine.json to tell whether it is this one. They run again once it can be read.",
                 paused.join(", "),
                 if n == 1 { "has" } else { "have" }
             ),
@@ -891,7 +891,7 @@ mod tests {
     #[test]
     fn two_seats_over_one_folder_fire_each_owned_automation_exactly_once() {
         let folder = vec![
-            wf("the-hollow-herald", Some(BOOK_ID)),
+            wf("the-burrow-herald", Some(BOOK_ID)),
             wf("herald-by-slug", Some("macbook-pro")),
             wf("nightly-build", Some("mini")),
             wf("by-id", Some(MINI_ID)),
@@ -911,7 +911,7 @@ mod tests {
         let mini_seat = mini().with_peers(&[&book()]);
         assert_eq!(
             fired(book_seat),
-            vec!["the-hollow-herald", "herald-by-slug"]
+            vec!["the-burrow-herald", "herald-by-slug"]
         );
         assert_eq!(fired(mini_seat), vec!["nightly-build", "by-id"]);
         assert!(reported("ghost-owner", "isn't this Mac or a Mac paired"));
@@ -1190,7 +1190,7 @@ mod tests {
             decide(Some("studio"), &seat, true),
             Here::Elsewhere(_)
         ));
-        // An announced slug Hollow wouldn't accept changes nothing.
+        // An announced slug Burrow wouldn't accept changes nothing.
         assert_eq!(
             machines.refresh_slug(MINI_ID, Some("Not A Slug"), Some("macbook-pro"), now),
             None

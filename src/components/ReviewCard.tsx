@@ -129,7 +129,7 @@ export function itemTitle(item: WorkspaceReviewItem): string {
 }
 
 /** Suggestions whose acceptance creates a task: heartbeat, meeting and
- *  agent-proposed (hollow_tasks, Paperclip PR 12). One editor, one refresh. */
+ *  agent-proposed (burrow_tasks, Paperclip PR 12). One editor, one refresh. */
 function isTaskProposal(item: WorkspaceReviewItem): boolean {
   return item.kind === 'meeting_task' || item.kind === 'heartbeat_task' || item.kind === 'agent_task';
 }
@@ -161,7 +161,7 @@ function itemSummary(item: WorkspaceReviewItem): string {
   if (item.kind === 'person_alias') {
     const where = [text(payload, 'sourceTitle'), text(payload, 'anchor')].filter(Boolean).join(' · ');
     const many = Array.isArray(payload.candidates) && payload.candidates.length > 1;
-    return `${many ? 'Pick who it is under Edit.' : 'Accept links the name; Hollow never guesses.'}${where ? ` Heard in ${where}.` : ''}`;
+    return `${many ? 'Pick who it is under Edit.' : 'Accept links the name; Burrow never guesses.'}${where ? ` Heard in ${where}.` : ''}`;
   }
   if (item.kind === 'eval_candidate') return evalCandidateSummary(payload);
   if (item.kind === 'gardener') return 'Tick what to tidy. Nothing is deleted: each line says how to undo it, and Notion is never changed.';
@@ -175,7 +175,7 @@ function evidence(item: WorkspaceReviewItem): string {
   return text(item.payload, 'evidenceExcerpt');
 }
 
-/** Set by Hollow only when the optional Jev duplicate check leans toward a
+/** Set by Burrow only when the optional Jev duplicate check leans toward a
  *  match (`jev_decide.rs`); a hint for the reviewer, never an action. */
 function possibleDuplicate(item: WorkspaceReviewItem): string {
   return isTaskProposal(item) || item.kind === 'learning' || item.kind === 'record' ? text(item.payload, 'possibleDuplicate') : '';

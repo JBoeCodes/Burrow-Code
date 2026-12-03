@@ -102,7 +102,7 @@ describe('claude accounts helpers', () => {
     expect(routingSummary(sam(), pin)).toBe("Claude Code's login (sam@example.com in ExampleCorp) is out of room, so Superhuman Mail (set to Always) comes along only when a message needs it. Other chats use teammate next.");
     expect(nextRunBadge(sam(), pin)).toBe('Next run');
     expect(loginRowBadge(sam())).toBe('Only messages that need its connectors');
-    // Failover off: Hollow doesn't move runs, so Always keeps every chat there.
+    // Failover off: Burrow doesn't move runs, so Always keeps every chat there.
     expect(loginOutOfRoom(sam({ failover: false }))).toBe(false);
     expect(routingSummary(sam({ failover: false }), pin)).toMatch(/^Chats run on Claude Code's login/);
     expect(loginRowBadge(sam({ failover: false }))).toBe('Chats run here');

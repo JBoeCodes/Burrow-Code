@@ -474,7 +474,7 @@ fn a_file_cannot_waive_its_own_blocking_finding() {
 fn the_vault_guard_refuses_dotdot_links_and_ancestors() {
     let rig = Rig::new();
     let home = rig.dir("home");
-    let vault = home.join("Hollow").join("Vault");
+    let vault = home.join("Burrow").join("Vault");
     std::fs::create_dir_all(vault.join("notes")).unwrap();
     write(&vault, "notes/CLAUDE.md", "vault file\n");
     let r = |p: PathBuf| vec![project(p)];
@@ -483,7 +483,7 @@ fn the_vault_guard_refuses_dotdot_links_and_ancestors() {
     let dotdot = home
         .join("elsewhere")
         .join("..")
-        .join("Hollow")
+        .join("Burrow")
         .join("Vault")
         .join("notes");
     assert!(resolve_roots(r(dotdot), &vault).is_err());
@@ -494,7 +494,7 @@ fn the_vault_guard_refuses_dotdot_links_and_ancestors() {
         assert!(resolve_roots(r(via), &vault).is_err());
     }
     assert!(resolve_roots(r(home.clone()), &vault).is_err());
-    assert!(resolve_roots(r(home.join("Hollow")), &vault).is_err());
+    assert!(resolve_roots(r(home.join("Burrow")), &vault).is_err());
     let ok = rig.dir("other");
     let (roots, avoid) = resolve_roots(r(ok.clone()), &vault).unwrap();
     assert_eq!(roots[0].path, std::fs::canonicalize(&ok).unwrap());

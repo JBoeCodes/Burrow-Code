@@ -35,8 +35,8 @@ entries=[]
 for size,data in zip(sizes,parts):
     entries.append(struct.pack('<BBBBHHII',size%256,size%256,0,0,1,32,len(data),offset));offset+=len(data)
 (dest/'icon.ico').write_bytes(struct.pack('<HHH',0,1,len(parts))+b''.join(entries)+b''.join(parts))
-(root/'src/assets/brand/hollow-mark-96.png').write_bytes(image(96))
-(root/'public/hollow-16.png').write_bytes(image(16))
-(root/'public/hollow-32.png').write_bytes(image(32))
-(root/'public/hollow.svg').write_bytes((source/'source.svg').read_bytes())
+(root/'src/assets/brand/burrow-mark-96.png').write_bytes(image(96))
+(root/'public/burrow-16.png').write_bytes(image(16))
+(root/'public/burrow-32.png').write_bytes(image(32))
+(root/'public/burrow.svg').write_bytes((source/'source.svg').read_bytes())
 print('Rebuilt Fold bundle, sidebar and favicon assets from committed representations.')

@@ -7,7 +7,7 @@
  * again (one `PresetButton`, so Settings search lands on a real button
  * either way). Every action is a button here; there is no key.
  *
- * Test goes through Hollow's local forwarder the way a run will: the health
+ * Test goes through Burrow's local forwarder the way a run will: the health
  * check (a cold start takes minutes), the model list, one 1-token answer.
  * Its state is module-level, so leaving Settings mid-test and coming back
  * shows it still running, then its result. A result belongs to the entry
@@ -26,8 +26,8 @@
  * agent: Anthropic's Messages API runs on Claude, OpenAI's Responses API on
  * Codex (listed under Codex), so a change drops the cached Codex list too.
  *
- * Q10: Background jobs (in Advanced, Hollow's own model calls, since
- * Settings S5b; the same component with `part="jobs"`): one row per kind of Hollow's own
+ * Q10: Background jobs (in Advanced, Burrow's own model calls, since
+ * Settings S5b; the same component with `part="jobs"`): one row per kind of Burrow's own
  * model calls with a select (As now, or a switched-on model), the reason a
  * kind's jobs are skipped when its model can't run, and per model "N jobs
  * waiting for <name>" with Run them now (`self_hosted_jobs.rs`). It reads
@@ -93,7 +93,7 @@ function PresetButton(props: { disabled: boolean; onUse: (e: MouseEvent) => void
 }
 
 /** `part`: `list` (Models, Self-hosted models: the list and Add) or `jobs`
- *  (Advanced, Hollow's own model calls: Background jobs, plan 3.3); both
+ *  (Advanced, Burrow's own model calls: Background jobs, plan 3.3); both
  *  when absent. */
 export function SelfHostedModelsPanel(props: { part?: 'list' | 'jobs' }) {
   const shows = (part: 'list' | 'jobs') => !props.part || props.part === part;
@@ -160,7 +160,7 @@ export function SelfHostedModelsPanel(props: { part?: 'list' | 'jobs' }) {
     if (action === 'discard') {
       const confirmed = await showConfirm({
         title: `Discard this ${h.label} job?`,
-        body: 'Hollow drops it without running it. Nothing else changes.',
+        body: 'Burrow drops it without running it. Nothing else changes.',
         confirmLabel: 'Discard job',
         danger: true,
       });
@@ -350,10 +350,10 @@ export function SelfHostedModelsPanel(props: { part?: 'list' | 'jobs' }) {
             <PresetButton disabled={busy() || !view()} onUse={usePreset} />
           </div>
         </Show>
-        <Field id={fieldId('name')} label="Name" hint="What Hollow shows for it, up to 80 characters.">
+        <Field id={fieldId('name')} label="Name" hint="What Burrow shows for it, up to 80 characters.">
           <input id={fieldId('name')} class="settings-input" value={d().name} placeholder="Qwen3.8 27B" onInput={e => update({ name: e.currentTarget.value })} />
         </Field>
-        <Field id={fieldId('id')} label="Id" hint={f().edit ? 'Fixed once added.' : 'Lowercase letters, digits and hyphens, up to 32. Hollow names the model by it.'}>
+        <Field id={fieldId('id')} label="Id" hint={f().edit ? 'Fixed once added.' : 'Lowercase letters, digits and hyphens, up to 32. Burrow names the model by it.'}>
           <input id={fieldId('id')} class="settings-input" value={d().id} placeholder="qwen" disabled={f().edit} onInput={e => update({ id: e.currentTarget.value })} />
         </Field>
         <Field id={fieldId('url')} label="Address" hint="The server's base address: https://, or http:// for this Mac (localhost or 127.0.0.1).">
@@ -375,7 +375,7 @@ export function SelfHostedModelsPanel(props: { part?: 'list' | 'jobs' }) {
             options={levels().map(level => ({ value: level, label: effortLabel(level) ?? level }))}
             onChange={value => update({ effortLevels: levels().filter(level => value.includes(level)) })} />
         </Field>
-        <Field id={fieldId('auth')} label="Sign-in" hint="Token command: Hollow runs it for a bearer token, kept in memory only.">
+        <Field id={fieldId('auth')} label="Sign-in" hint="Token command: Burrow runs it for a bearer token, kept in memory only.">
           <Select id={fieldId('auth')} label="Sign-in" value={d().authKind} searchable={false}
             options={AUTH_OPTIONS.map(o => ({ value: o.value, label: o.label }))}
             onChange={value => update({ authKind: value === 'none' ? 'none' : 'tokenCommand' })} />
@@ -414,7 +414,7 @@ export function SelfHostedModelsPanel(props: { part?: 'list' | 'jobs' }) {
         <div class="settings-row">
           <div class="settings-row-label">
             <div class="settings-row-k">Background jobs</div>
-            <div class="settings-row-v">Which model Hollow’s own calls use. As now keeps a kind where it runs today.</div>
+            <div class="settings-row-v">Which model Burrow’s own calls use. As now keeps a kind where it runs today.</div>
             <MoreFold><div class="settings-row-v">{JOBS_CLAUDE_ONLY}</div></MoreFold>
           </div>
         </div>

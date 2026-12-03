@@ -149,7 +149,7 @@ describe('the COO space', () => {
 it('counts own waiting conversations once and only running night rows', () => {
   expect(mainAgentAttention([{ key: 'own', state: 'waiting' }, { key: 'own', state: 'waiting' }, { key: 'other-own', state: 'failed' }])).toEqual({ waitingCount: 1, failed: true });
   expect(mainAgentAttention([])).toEqual({ waitingCount: 0, failed: false });
-  // A chat Hollow's quit cut short is interrupted, not failed (P1-40).
+  // A chat Burrow's quit cut short is interrupted, not failed (P1-40).
   expect(mainAgentAttention([{ key: 'lane', state: 'interrupted' }])).toEqual({ waitingCount: 0, failed: false });
   expect(runningNightCount(null)).toBe(0);
   expect(runningNightCount([{ status: 'queued' }, { status: 'unknown' }, { status: 'done' }])).toBe(0);

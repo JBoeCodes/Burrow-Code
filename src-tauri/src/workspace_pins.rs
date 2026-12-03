@@ -5,7 +5,7 @@
 //! frontmatter), lower ranks first, ties by id. It lives with the workspace,
 //! so it survives restarts and goes with the vault, and a merge or an
 //! archive clears it in the same write that changes the status. Every write
-//! is Hollow's compare-and-swap on the brief ([`crate::shared_docs::update_doc`]),
+//! is Burrow's compare-and-swap on the brief ([`crate::shared_docs::update_doc`]),
 //! so a pin made while a chat in that workspace edits its brief never undoes
 //! the chat's edit (or the other way round), and the brief's mtime is kept
 //! unless a chat runs there, so pinning doesn't reorder the recent lists.

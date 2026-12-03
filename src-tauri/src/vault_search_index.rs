@@ -64,15 +64,15 @@
 //! pre-Paperclip single-needle prefilter had. The name dimension is evaluated
 //! directly by the matcher (no read), never delegated to the index.
 //!
-//! The DB lives OUTSIDE the vault — `{data_dir}/Hollow/SearchIndex/{name}-{hash}.db`,
-//! keyed by the canonical vault path. (hollow-mac first put it inside the vault;
+//! The DB lives OUTSIDE the vault — `{data_dir}/Burrow/SearchIndex/{name}-{hash}.db`,
+//! keyed by the canonical vault path. (burrow-mac first put it inside the vault;
 //! the WAL DB collided with cloud sync / external indexers and busy-spun. It is a
 //! DERIVED CACHE: deleting it only forces a rebuild.) A failure anywhere → the
 //! caller falls back to the linear scan, so search NEVER fails or diverges.
 //!
 //! Engaged (opened read-write, reconciled, kept current by the write hooks)
 //! only in the GUI process (`engage` at startup). Another process, such as the
-//! `hollow_vault` MCP subprocess, opens the same file READ-ONLY per call
+//! `burrow_vault` MCP subprocess, opens the same file READ-ONLY per call
 //! ([`term_candidates`] and [`ranked_candidates`] fall back to it) and never
 //! writes or reconciles it: every note whose mtime differs from the index, or
 //! that the index has never seen, joins every candidate set (unranked, for
@@ -116,7 +116,7 @@ const TOPUP_BYTES: u64 = 4 * 1024 * 1024;
 pub(crate) const WAL_LIMIT_BYTES: i64 = 16 * 1024 * 1024;
 
 /// Copy the WAL into the database and truncate it to zero bytes (R7a). Best
-/// effort: `false` while a reader (an agent's `hollow_vault` process, say)
+/// effort: `false` while a reader (an agent's `burrow_vault` process, say)
 /// keeps it busy; [`WAL_LIMIT_BYTES`] then trims it at the next reset.
 pub(crate) fn checkpoint_truncate(conn: &Connection) -> bool {
     conn.query_row("PRAGMA wal_checkpoint(TRUNCATE);", [], |r| {
@@ -149,7 +149,7 @@ impl SearchIndex {
             eprintln!(
                 "[search index] keyword (FTS) index schema {stored} is newer than this build's \
                  {SCHEMA_VERSION}: the index is left as it is and search scans the vault. If no \
-                 newer build will run again (e.g. a branch build wrote it), quit Hollow and delete \
+                 newer build will run again (e.g. a branch build wrote it), quit Burrow and delete \
                  this vault's file in <app support>/SearchIndex/ (<vault name>-<hash>.db, with any \
                  -wal/-shm beside it); the next launch rebuilds it"
             );
@@ -813,7 +813,7 @@ pub(crate) fn read_only_ranked(
 static ENGAGED: Lazy<Mutex<Option<(PathBuf, SearchIndex)>>> = Lazy::new(|| Mutex::new(None));
 
 /// The database file `engage` opened, set before it opens it and never
-/// cleared: `hollow_databases` never offers it for removal, whatever its
+/// cleared: `burrow_databases` never offers it for removal, whatever its
 /// stem says (a symlinked vault whose target changed since launch hashes to
 /// another stem). Its own lock, so asking never waits on the index.
 static ENGAGED_DB: Lazy<Mutex<Option<PathBuf>>> = Lazy::new(|| Mutex::new(None));
@@ -837,12 +837,12 @@ pub(crate) fn index_root() -> Option<PathBuf> {
 /// its run (the index holds note bodies).
 #[cfg(test)]
 pub(crate) fn index_root() -> Option<PathBuf> {
-    Some(crate::test_temp::process_dir("hollow-test-searchindex-"))
+    Some(crate::test_temp::process_dir("burrow-test-searchindex-"))
 }
 
 /// The DB path for `vault`: `{index_root}/{name}-{hash}.db`, keyed by the
 /// canonical vault path so distinct vaults never share a DB. Its stem must
-/// stay `session_store::vault_file_stem` (`hollow_databases` tells this
+/// stay `session_store::vault_file_stem` (`burrow_databases` tells this
 /// vault's files by it; a test there keeps them equal).
 pub(crate) fn db_path_for(vault: &Path) -> Option<PathBuf> {
     let canon = std::fs::canonicalize(vault).unwrap_or_else(|_| vault.to_path_buf());
@@ -995,7 +995,7 @@ mod tests {
         );
         if let Some(real) = dirs::data_dir() {
             assert!(
-                !db.starts_with(real.join("Hollow")),
+                !db.starts_with(real.join("Burrow")),
                 "test db path must not sit under the live app data dir, got {db:?}"
             );
         }
@@ -1395,7 +1395,7 @@ mod tests {
         assert!(r.extra.contains("b.md"), "{r:?}");
     }
 
-    /// Another process (the `hollow_vault` subprocess) reads the app's index
+    /// Another process (the `burrow_vault` subprocess) reads the app's index
     /// read-only: a fresh note is narrowed exactly as the engaged index
     /// narrows it; a note changed since the index saw it, or one it never
     /// saw, joins every set, so it is read and nothing is missed; nothing is

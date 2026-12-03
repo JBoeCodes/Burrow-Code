@@ -4,7 +4,7 @@
 //! lives OUTSIDE the vault (no history, receipt or `run_guard` involvement).
 //! Like the usage ledger, the rows are control state, not a derived cache:
 //! every read-then-write goes through `session_store::with_write` (IMMEDIATE,
-//! because `hollow team-mcp` co-writes the database) and every compared
+//! because `burrow team-mcp` co-writes the database) and every compared
 //! timestamp is `db_time`. Terminal rows are pruned after [`KEEP_DAYS`]; open
 //! rows (`pending`, `stale`) never are.
 //!
@@ -64,7 +64,7 @@ const OPEN: &str = "('pending', 'stale')";
 pub enum InteractionSource {
     /// A completed `ask_user_questions` tool event.
     Mcp,
-    /// Antigravity's fenced `hollow-questions` block.
+    /// Antigravity's fenced `burrow-questions` block.
     Fenced,
 }
 
@@ -379,7 +379,7 @@ pub fn persist_and_notify(vault: &Path, new: &NewInteraction<'_>, emit: &mut dyn
                 &json!({ "toolUseId": new.tool_use_id, "reason": reason }).to_string(),
             );
             emit(crate::chat_event::build::error(format!(
-                "The agent asked questions Hollow could not show: {reason}. Reply in the composer instead."
+                "The agent asked questions Burrow could not show: {reason}. Reply in the composer instead."
             )));
         }
     }
@@ -1109,7 +1109,7 @@ mod tests {
             assert_eq!(emitted[0]["type"], json!("error"));
             let message = emitted[0]["message"].as_str().unwrap();
             assert!(
-                message.starts_with("The agent asked questions Hollow could not show:"),
+                message.starts_with("The agent asked questions Burrow could not show:"),
                 "{message}"
             );
             assert!(message.ends_with("Reply in the composer instead."));

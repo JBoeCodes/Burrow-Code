@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const scratch = await mkdtemp(join(tmpdir(), 'hollow-transcript-bench-'));
+const scratch = await mkdtemp(join(tmpdir(), 'burrow-transcript-bench-'));
 try {
   const output = resolve(scratch, 'reducer.mjs');
   await build({

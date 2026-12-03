@@ -345,7 +345,7 @@ fn a_build_that_fails_verification_is_refused_like_restart_to_update() {
     r.fail_signing();
     let look = r.client.overnight_look(&Env::night());
     assert!(
-        matches!(&look, Look::Refused(why) if why.contains("didn't pass Hollow's checks")),
+        matches!(&look, Look::Refused(why) if why.contains("didn't pass Burrow's checks")),
         "{look:?}"
     );
     assert_eq!(r.spawns(), 0, "verified before any spawn");
@@ -568,7 +568,7 @@ fn the_morning_notification_is_posted_once_and_only_for_an_overnight_install() {
     let path = dir.path().join(last::FILE);
     last::write(&path, &record(true, "0.6.11")).unwrap();
     let notice = last::overnight_notice(&path, None, "0.6.11", None, 2).expect("a notice");
-    assert_eq!(notice.title, "Hollow updated overnight to 0.6.11");
+    assert_eq!(notice.title, "Burrow updated overnight to 0.6.11");
     assert_eq!(notice.body, "Faster search.\nFixed the sidebar.");
     assert_eq!(notice.kind, "success");
     assert_eq!(
@@ -599,7 +599,7 @@ fn a_failed_or_rolled_back_overnight_install_says_so() {
         notice.title,
         "The overnight update to 0.6.11 didn't install"
     );
-    assert!(notice.body.starts_with("Hollow is still on 0.6.10."));
+    assert!(notice.body.starts_with("Burrow is still on 0.6.10."));
     assert_eq!(notice.kind, "warning");
 
     last::write(&path, &record(true, "0.6.11")).unwrap();
@@ -623,7 +623,7 @@ fn a_failed_or_rolled_back_overnight_install_says_so() {
     );
     assert_eq!(
         notice.body,
-        "Hollow went back to 0.6.10. The new version failed to start twice."
+        "Burrow went back to 0.6.10. The new version failed to start twice."
     );
     assert_eq!(
         last::overnight_notice(&path, Some(dir.path()), "0.6.10", None, 2),
@@ -651,12 +651,12 @@ fn long_notes_are_cut() {
 fn the_reason_is_cut_and_names_no_home_folder() {
     let home = "/Users/someone";
     let why = format!(
-        "Couldn't move {home}/Applications/Hollow.app: {}",
+        "Couldn't move {home}/Applications/Burrow.app: {}",
         "x".repeat(1000)
     );
     let plain = overnight::plain_reason(&why, Some(home));
     assert!(!plain.contains(home), "{plain}");
-    assert!(plain.starts_with("Couldn't move ~/Applications/Hollow.app: "));
+    assert!(plain.starts_with("Couldn't move ~/Applications/Burrow.app: "));
     assert!(plain.chars().count() <= 301, "300 and the ellipsis");
     assert!(plain.ends_with('…'));
     assert_eq!(overnight::plain_reason("Short.", Some(home)), "Short.");
@@ -680,5 +680,5 @@ fn the_reason_is_cut_and_names_no_home_folder() {
     );
     assert!(!n.body.contains(&home), "{}", n.body);
     assert!(n.body.contains("~/Library"));
-    assert!(n.body.chars().count() <= "Hollow is still on 0.6.10. ".len() + 301);
+    assert!(n.body.chars().count() <= "Burrow is still on 0.6.10. ".len() + 301);
 }

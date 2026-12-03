@@ -15,13 +15,13 @@ runbook steps):
 
 | Part | What goes in it |
 |---|---|
-| `recorded` | Calls Hollow can name as acting outside the run's files: built-in connector writes (none since Hollow's own Notion connector was removed on 2026-11-10), Hollow app changes (any non-read action), task writes, `git push`, `gh pr / issue / release / repo / workflow` changes, `gh api` with a method or fields, `curl` / `wget` that send data, package publishes, `ssh` / `scp` / remote `rsync`, opening apps or URLs, and other MCP servers' write-verb tools. Each is `done`, `failed` (refused, nothing sent: only for Hollow's own executors, whose errors prove it) or `uncertain` (no reply, a lost reply, a partial write, any errored shell command or other server's call: an exit status doesn't prove nothing happened). |
-| `unknown` | Calls whose effects Hollow can't see: shell commands it can't classify as read-only or a check (`evidence::check_kind`: a bounded test / build / typecheck / lint, or `npm run gate`, is local work), other MCP tools it can't classify, helper agents and teammate consultations (their tool calls aren't in the parent's stream), and, for an agent whose stream reports no tool calls (Antigravity), one "unreported agent calls" group. Grouped, with up to three redacted examples. |
+| `recorded` | Calls Burrow can name as acting outside the run's files: built-in connector writes (none since Burrow's own Notion connector was removed on 2026-11-10), Burrow app changes (any non-read action), task writes, `git push`, `gh pr / issue / release / repo / workflow` changes, `gh api` with a method or fields, `curl` / `wget` that send data, package publishes, `ssh` / `scp` / remote `rsync`, opening apps or URLs, and other MCP servers' write-verb tools. Each is `done`, `failed` (refused, nothing sent: only for Burrow's own executors, whose errors prove it) or `uncertain` (no reply, a lost reply, a partial write, any errored shell command or other server's call: an exit status doesn't prove nothing happened). |
+| `unknown` | Calls whose effects Burrow can't see: shell commands it can't classify as read-only or a check (`evidence::check_kind`: a bounded test / build / typecheck / lint, or `npm run gate`, is local work), other MCP tools it can't classify, helper agents and teammate consultations (their tool calls aren't in the parent's stream), and, for an agent whose stream reports no tool calls (Antigravity), one "unreported agent calls" group. Grouped, with up to three redacted examples. |
 
 Rules: anything the classifier can't place is unknown, never read-only; a
 new receipt always has the field (`{}` when the run did nothing outside), and
-an older receipt without it is **unknown**, never "none". A call Hollow
-executes itself (Hollow app, tasks) carries a `key`: a
+an older receipt without it is **unknown**, never "none". A call Burrow
+executes itself (Burrow app, tasks) carries a `key`: a
 SHA-256 of server, tool and arguments (key order doesn't matter; a task
 write's agent-chosen `idempotencyKey` is left out, so a retry run's new key
 still matches). A timeout reply ("did not answer", "may have completed") is
@@ -40,9 +40,9 @@ still matches). A timeout reply ("did not answer", "may have completed") is
   `RunContext.guarded_retry_of`. Before anything spawns, `prepare_spawn`
   writes the run's guard (`<app data>/RetryGuards/<run>.json`, outside the
   vault, removed when the run finalizes) and adds a note to the prompt saying
-  what already happened, what Hollow will block and what it can't.
-- **Enforcement** of the guard, at every executor Hollow owns:
-  `app_broker::repeat_refusal` (Hollow app tools) and `task_broker::dispatch_at`
+  what already happened, what Burrow will block and what it can't.
+- **Enforcement** of the guard, at every executor Burrow owns:
+  `app_broker::repeat_refusal` (Burrow app tools) and `task_broker::dispatch_at`
   (task writes). An identical
   call is refused with "Not repeated: …" and nothing is sent. Shell commands
   and other servers' tools can't be blocked; the prompt and the run review say
@@ -56,7 +56,7 @@ still matches). A timeout reply ("did not answer", "may have completed") is
   "(earlier run …)"), and a refused repeat ("Not repeated: …") is not
   recorded as a fresh failed call. So a retry of the retry still guards the
   first run's effects (and its unknown calls), and its review still offers
-  the guarded retry. Only an errored reply from Hollow's own executors that
+  the guarded retry. Only an errored reply from Burrow's own executors that
   starts "Not repeated:" is treated as a refusal; shell output can't hide an
   effect that way.
 
@@ -71,7 +71,7 @@ and cost (`run_cost`: `descendants::rollup`, unknown never $0) into:
   explanations (`runbookStateHint`, `nightStateHint`).
 - **What happened** (`components/RunOutcome.tsx`), right after What to fix:
   Changed, Results (declared result files, else what it wrote), Checks, Cost,
-  Outside its files, Not visible to Hollow, and one sentence on how complete
+  Outside its files, Not visible to Burrow, and one sentence on how complete
   the record is.
 - **Running it again**: `fixFirst` (a hold or a budget stop: fix it first),
   `guarded` ("Run again without repeating"), `checkFirst` (unknown calls, or
@@ -125,6 +125,6 @@ for each claim are listed in the module header.
 
 ## Not verified here
 
-Native: the guard against a real Hollow app action in
+Native: the guard against a real Burrow app action in
 an installed build, and the explainer and run review under VoiceOver, glass
 and trackpad scrolling. Those need a disposable native profile (L5's plan).

@@ -26,7 +26,7 @@
 .import-entry { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .import-entry label { display: flex; align-items: baseline; gap: var(--sp-2); }
 .import-entry small { padding-inline-start: 1.6rem; color: var(--muted); }
-.import-entry[data-status="hollowOwn"], .import-entry[data-status="subagent"], .import-entry[data-status="unsupported"] { color: var(--muted); }
+.import-entry[data-status="burrowOwn"], .import-entry[data-status="subagent"], .import-entry[data-status="unsupported"] { color: var(--muted); }
 .import-result { margin: 0; }
 .import-failed { margin: 0; padding-inline-start: var(--sp-4); color: var(--error); }
 }

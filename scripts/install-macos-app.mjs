@@ -1,20 +1,20 @@
-// Install the built, signed Hollow bundle, keeping the previous verified one
+// Install the built, signed Burrow bundle, keeping the previous verified one
 // for a one-step rollback (merged plan step 0).
 //
-//   npm run tauri:install                     install <target>/release/bundle/macos/Hollow.app
+//   npm run tauri:install                     install <target>/release/bundle/macos/Burrow.app
 //   node scripts/install-macos-app.mjs --rollback   swap the installed app with the previous one
 //   node scripts/install-macos-app.mjs --status     show both bundles' provenance
 //
-// Hollow's self-install helper adds `--report <file>` (write what happened, why
+// Burrow's self-install helper adds `--report <file>` (write what happened, why
 // it failed, and whether the new app, the old one, or neither can be vouched
 // for, as one JSON line) and `--install-id <id>` (its receipt id, which names
 // the journal), and afterwards runs `--confirm-running <file> --expect <commit>`:
 // reopen the app, check the running process started after the swap, relaunch
 // once if not, and add the outcome to the same file and the journal (review B·F02).
 //
-// HOLLOW_INSTALL_PROFILE=candidate does the same for the side-by-side test-bed
-// build (`Hollow Candidate.app`, `com.hollow.app.candidate`, installed in
-// ~/Hollow-candidate or $HOLLOW_TEST_BED, never /Applications). See docs/history/TEST_BED.md.
+// BURROW_INSTALL_PROFILE=candidate does the same for the side-by-side test-bed
+// build (`Burrow Candidate.app`, `com.burrow.app.candidate`, installed in
+// ~/Burrow-candidate or $BURROW_TEST_BED, never /Applications). See docs/history/TEST_BED.md.
 //
 // On disk, beside the installed app:
 //   .<App>.app.previous    the bundle installed before this one, verified when it was rotated out
@@ -24,7 +24,7 @@
 // None ends in `.app`, so LaunchServices and Spotlight treat them as plain folders.
 //
 // In the app's data folder (`~/Library/Application Support/<bundle id>/installer`,
-// review B·F02, merged plan slice 6; a candidate bed moved by HOLLOW_TEST_BED
+// review B·F02, merged plan slice 6; a candidate bed moved by BURROW_TEST_BED
 // uses `installer-<hash of the bed root>` instead, see candidateStateDir):
 //   installer.lock         held by the one installer allowed at a time; a second refuses
 //                          (a dead holder's is taken over through installer.lock.takeover-<inode>)
@@ -65,24 +65,24 @@ const appData = (bundleId, home = homedir(), folder = 'installer') => join(home,
 
 /**
  * The candidate's journal and lock folder, keyed by its bed: a bed that
- * `HOLLOW_TEST_BED` moves gets `installer-<hash of the bed root>`, so two
+ * `BURROW_TEST_BED` moves gets `installer-<hash of the bed root>`, so two
  * beds never share a lock or replay each other's journals. The default bed
  * keeps the plain `installer` folder it always had.
  */
 export function candidateStateDir(bed, home = homedir()) {
   const root = resolve(bed);
-  if (root === join(home, 'Hollow-candidate')) return appData('com.hollow.app.candidate', home);
+  if (root === join(home, 'Burrow-candidate')) return appData('com.burrow.app.candidate', home);
   const key = createHash('sha256').update(root).digest('hex').slice(0, 12);
-  return appData('com.hollow.app.candidate', home, `installer-${key}`);
+  return appData('com.burrow.app.candidate', home, `installer-${key}`);
 }
 
-const candidateBed = process.env.HOLLOW_TEST_BED || join(homedir(), 'Hollow-candidate');
+const candidateBed = process.env.BURROW_TEST_BED || join(homedir(), 'Burrow-candidate');
 
 export const PROFILES = {
-  everyday: { appName: 'Hollow', bundleId: 'com.hollow.app', installDir: '/Applications', stateDir: appData('com.hollow.app') },
+  everyday: { appName: 'Burrow', bundleId: 'com.burrow.app', installDir: '/Applications', stateDir: appData('com.burrow.app') },
   candidate: {
-    appName: 'Hollow Candidate',
-    bundleId: 'com.hollow.app.candidate',
+    appName: 'Burrow Candidate',
+    bundleId: 'com.burrow.app.candidate',
     installDir: candidateBed,
     stateDir: candidateStateDir(candidateBed),
   },
@@ -164,7 +164,7 @@ export const macos = {
   running(bundle, executable) {
     const pattern = `^${escapeRegex(join(bundle, 'Contents', 'MacOS', executable))}( |$)`;
     // -a: macOS pgrep leaves out its own ancestors, and an install started
-    // from a Hollow turn (or by Hollow's self-install helper) descends from Hollow.
+    // from a Burrow turn (or by Burrow's self-install helper) descends from Burrow.
     const found = invoke('/usr/bin/pgrep', ['-a', '-f', pattern], { capture: true, allowFailure: true });
     if (found.status === 1) return [];
     if (found.status === 0) return found.stdout.split('\n').filter(Boolean);
@@ -504,7 +504,7 @@ export function acquireLock(dir, { profile, installId = '', what = 'install', pi
       // Unreadable: the lock is always written whole, so this one is damaged.
     }
     if (Number.isInteger(holder.pid) && alive(holder.pid)) {
-      const app = profile?.appName ?? 'Hollow';
+      const app = profile?.appName ?? 'Burrow';
       throw new Error(`another ${app} installer is running (pid ${holder.pid}, ${holder.what ?? 'install'}${holder.installId ? ` ${holder.installId}` : ''}), so this ${what} did not start; wait for it to finish, then try again`);
     }
     const claim = join(dir, `installer.lock.takeover-${seen.ino}`);
@@ -677,10 +677,10 @@ const sleepMs = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0
 
 /**
  * Wait up to `timeoutMs` for the app to quit, then refuse if it still runs.
- * Hollow's install helper starts the installer as Hollow quits, and a helper
+ * Burrow's install helper starts the installer as Burrow quits, and a helper
  * written by an app older than #261 does not wait for the quit itself (its
- * pgrep cannot see Hollow, its ancestor). On 2026-10-02 that made the
- * 3476ad61 → b3ff868b install refuse a Hollow that quit a second later.
+ * pgrep cannot see Burrow, its ancestor). On 2026-10-02 that made the
+ * 3476ad61 → b3ff868b install refuse a Burrow that quit a second later.
  */
 export function waitUntilQuit(ops, profile, bundles, { timeoutMs = 60_000, pollMs = 500, now = Date.now, sleep = sleepMs, log = console.log } = {}) {
   const deadline = now() + timeoutMs;
@@ -697,7 +697,7 @@ export function waitUntilQuit(ops, profile, bundles, { timeoutMs = 60_000, pollM
 
 /**
  * Throw, after `cleanup`, when any bundle of the profile is running now (by
- * bundle path; `ops.running` keeps `pgrep -a` so a Hollow that is the
+ * bundle path; `ops.running` keeps `pgrep -a` so a Burrow that is the
  * installer's ancestor is still seen). Nothing has been moved yet.
  */
 function refuseIfRunning(ops, profile, p, what, cleanup = () => {}) {
@@ -760,7 +760,7 @@ export function confirmRunning(profile, { ops = macos, swappedAt, expectCommit =
       }
       const which = stale.map((proc) => `pid ${proc.pid}, started ${iso(proc.startedAt)}`).join('; ');
       if (relaunched) {
-        return outcome(false, `${profile.appName} (${which}) is still the app from before the swap at ${iso(swappedAt)}, even after one relaunch; quit and reopen Hollow.`, stale[0].pid);
+        return outcome(false, `${profile.appName} (${which}) is still the app from before the swap at ${iso(swappedAt)}, even after one relaunch; quit and reopen Burrow.`, stale[0].pid);
       }
       log(`[install-app] ${profile.appName} (${which}) started before the swap at ${iso(swappedAt)}; quitting it and reopening once`);
       const pids = stale.map((proc) => proc.pid);
@@ -1064,10 +1064,10 @@ const flag = (argv, name) => {
 };
 
 function main(argv) {
-  if (process.platform !== 'darwin') throw new Error('the Hollow install workflow is macOS-only');
-  const name = process.env.HOLLOW_INSTALL_PROFILE || 'everyday';
+  if (process.platform !== 'darwin') throw new Error('the Burrow install workflow is macOS-only');
+  const name = process.env.BURROW_INSTALL_PROFILE || 'everyday';
   const profile = PROFILES[name];
-  if (!profile) throw new Error(`unknown HOLLOW_INSTALL_PROFILE ${name}`);
+  if (!profile) throw new Error(`unknown BURROW_INSTALL_PROFILE ${name}`);
   const p = layout(profile);
 
   if (argv.includes('--status')) {
@@ -1091,7 +1091,7 @@ function main(argv) {
   }
 
   const onDisk = [p.installed, p.previous, p.discard, p.swap];
-  const waitMs = 1000 * Number(process.env.HOLLOW_INSTALL_WAIT_SECS ?? 60);
+  const waitMs = 1000 * Number(process.env.BURROW_INSTALL_WAIT_SECS ?? 60);
 
   if (argv.includes('--rollback')) {
     const lock = acquireLock(installStateDir(profile), { profile, what: 'rollback' });
@@ -1107,7 +1107,7 @@ function main(argv) {
   }
 
   const reportPath = flag(argv, '--report');
-  // Hollow's helper passes its own id, so the receipt and the journal match.
+  // Burrow's helper passes its own id, so the receipt and the journal match.
   const installId = safeInstallId(flag(argv, '--install-id')) || newInstallId();
   const targetDir = process.env.CARGO_TARGET_DIR || join(repoRoot, 'src-tauri', 'target');
   const bundle = join(targetDir, 'release', 'bundle', 'macos', `${profile.appName}.app`);

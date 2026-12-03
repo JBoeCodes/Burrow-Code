@@ -11,7 +11,7 @@ vi.hoisted(() => {
   });
 });
 // What the window told the phone chat API about each chat's mode, and every
-// report in the order it reached Hollow (`gate.hold` keeps the next one in
+// report in the order it reached Burrow (`gate.hold` keeps the next one in
 // flight until it resolves).
 const reported = vi.hoisted(() => [] as unknown[][]);
 const arrived = vi.hoisted(() => [] as string[]);
@@ -74,7 +74,7 @@ it("reports a chat's first-send mode and each later choice to the phone chat API
 // Second review, findings 2 and 3 (2026-11-04): the reports were fire and
 // forget with no order, so two in flight could land the older one last. They
 // go one at a time in the order they were made, and the whole record goes
-// when Companion devices opens or Hollow asks (`phone-access-modes-wanted`).
+// when Companion devices opens or Burrow asks (`phone-access-modes-wanted`).
 it('sends its reports one at a time in order, and the whole record when asked', async () => {
   reported.length = 0; arrived.length = 0;
   let release!: () => void;
@@ -135,8 +135,8 @@ it('restores the live background owner mode along with its native session', () =
 });
 
 it('startup reads the current conversation choice before queue adoption can run', async () => {
-  localStorage.setItem('hollow.chat.mode.migrated', '1');
-  localStorage.setItem('hollow.chat.modes.v1', JSON.stringify([['startup-plan', 'plan']]));
+  localStorage.setItem('burrow.chat.mode.migrated', '1');
+  localStorage.setItem('burrow.chat.modes.v1', JSON.stringify([['startup-plan', 'plan']]));
   localStorage.setItem('chatAgentSessionKey', 'startup-plan');
   localStorage.setItem('chatPermissionMode', 'bypassPermissions');
   vi.resetModules();
@@ -154,8 +154,8 @@ it('events for an existing key cannot overwrite its selected mode', async () => 
 });
 
 it('startup retains the paired Plan copy for a chat without an explicit choice', async () => {
-  localStorage.setItem('hollow.chat.mode.migrated', '1');
-  localStorage.setItem('hollow.chat.modes.v1', '[]');
+  localStorage.setItem('burrow.chat.mode.migrated', '1');
+  localStorage.setItem('burrow.chat.modes.v1', '[]');
   localStorage.setItem('chatAgentSessionKey', 'agent-started-plan');
   localStorage.setItem('chatPermissionMode', 'plan');
   vi.resetModules();
@@ -213,7 +213,7 @@ it("a new chat whose agent can't run the new-chats mode starts in Accept edits",
 // decision 2026-11-12: it was seeded from the last chat's mode, never chosen).
 const AGENT_KEYS = ['newClaudePermissionMode', 'newCodexPermissionMode', 'newGrokPermissionMode', 'newAntigravityPermissionMode'];
 async function freshRuntime(storage: Record<string, string | null>) {
-  for (const k of [...AGENT_KEYS, 'newChatPermissionMode', 'hollow.newChatModes.seeded', 'chatPermissionMode']) localStorage.removeItem(k);
+  for (const k of [...AGENT_KEYS, 'newChatPermissionMode', 'burrow.newChatModes.seeded', 'chatPermissionMode']) localStorage.removeItem(k);
   for (const [k, v] of Object.entries(storage)) if (v != null) localStorage.setItem(k, v);
   vi.resetModules();
   return import('./chatRuntime');
@@ -230,7 +230,7 @@ it('a fresh install starts Claude and Codex chats in Auto, Grok and Antigravity 
   const next = await import('./chatRuntime');
   expect(next.newChatModeFor('claude')).toBe('auto');
   expect(localStorage.getItem('newChatPermissionMode')).toBeNull();
-  expect(localStorage.getItem('hollow.newChatModes.seeded')).toBeNull();
+  expect(localStorage.getItem('burrow.newChatModes.seeded')).toBeNull();
 });
 
 it('ignores the retired single setting: Claude and Codex start in Auto; an agent\'s own saved mode still wins', async () => {

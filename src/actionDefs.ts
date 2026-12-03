@@ -127,14 +127,14 @@ export const ACTION_DEFS: readonly ActionDef[] = [
     labels: { key: 'Dictate (tap, or hold and release)', menu: 'Dictate' },
     icon: 'mic', keywords: 'dictate dictation voice speak talk push to talk microphone mic speech transcribe say' },
   // One Ask (2026-11-03): Work's Ask field, focused. Keeps the id, palette
-  // id and `g v` of the Ask your vault view it replaced (and Ask Hollow…'s
+  // id and `g v` of the Ask your vault view it replaced (and Ask Burrow…'s
   // words), so a custom key and the agent's navigate page still work.
   // What's new, the welcome tour, the workspace map, Runbooks, dry-run
   // tonight, archive suggestions, pressure tests and personas were cut
   // (overnight 11-08 S4). The jobs stay in chat::SCREEN_JOBS.
   { id: 'ask-vault', label: 'Ask anything…', effect: 'navigate', route: 'ask.scoped', palette: 'act:ask-vault', go: 'ask-vault',
     paletteOwn: 'What was typed in the palette, if it reads as a sentence, goes into Ask anything when the field is empty.',
-    icon: ICON_MEANING.ask, keywords: 'ask anything ask hollow ask your vault question answer quick chat coo main agent across all my work sentence natural language what did we decide who said find out' },
+    icon: ICON_MEANING.ask, keywords: 'ask anything ask burrow ask your vault question answer quick chat coo main agent across all my work sentence natural language what did we decide who said find out' },
   { id: 'activity', label: 'Running', effect: 'navigate', route: 'work.activity', palette: 'act:mission-control', go: 'mission-control', labels: { palette: 'Open Running (Projects)' },
     icon: 'zap', keywords: 'activity your work mission control running agents turns queue live stop watch every agent orbit cost' },
   // Parity 7.3: a palette row and the Projects tab; no go-to key or chord (nothing to guard).
@@ -209,7 +209,7 @@ export const ACTION_DEFS: readonly ActionDef[] = [
     icon: 'fileText', keywords: 'workspace brief plan sources agents notes WORKSPACE.md PLAN.md SOURCES.md AGENTS.md files preview', group: 'Conversation' },
   { id: 'toggle-side-pane', label: 'Toggle preview pane', effect: 'view', route: 'preview.pane', when: 'side-pane', palette: 'act:toggle-side-pane', key: 'toggle-side-pane', menu: 'toggle-side-pane',
     icon: 'panelRight', keywords: 'preview pane file web page browser show hide toggle side panel', group: 'Conversation' },
-  // t3code parity 4.6 (A14): no chord (⌘⇧T is every browser's Reopen closed tab, and Hollow keeps off it).
+  // t3code parity 4.6 (A14): no chord (⌘⇧T is every browser's Reopen closed tab, and Burrow keeps off it).
   { id: 'reopen-closed-view', label: 'Reopen closed view', effect: 'view', route: 'preview.pane', when: 'closed-view', palette: 'act:reopen-closed-view', menu: 'reopen-closed-view',
     icon: 'panelRight', keywords: 'reopen restore bring back closed tab preview pane recently closed undo close view', group: 'Conversation' },
   // t3code parity 7.6: a second chat beside the thread. No chord: the button beside the chat's name, this row and
