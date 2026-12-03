@@ -47,7 +47,7 @@ them with 404 `not_found`; the app then keeps the activity local (see Older Burr
 ## Burrow (server): the pushes
 
 Straight to Apple over HTTP/2 with the same JWT and key as notifications (`POST /v1/push`'s Burrow section), with
-`apns-push-type: liveactivity`, topic `com.burrow.app.companion.push-type.liveactivity`, and `apns-priority: 5` for
+`apns-push-type: liveactivity`, topic `com.hollow.app.companion.push-type.liveactivity`, and `apns-priority: 5` for
 a step update, `10` for `waiting` and `end`. Sent only for a chat with a registered token, whoever started its turn.
 
 | When | `aps.event` | `content-state.phase` | `step` |

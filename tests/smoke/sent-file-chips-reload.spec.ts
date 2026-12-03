@@ -73,6 +73,6 @@ test('a file chip sent with a message is still there after the chat reloads', as
   await openChat(page, 'Report review');
   const sent = page.locator('.chat-user-chip').filter({ hasText: 'Summarize the report' });
   await expect(sent.getByRole('button', { name: 'Open report.pdf' })).toBeVisible();
-  await expect(sent.getByRole('button', { name: 'Open report.pdf' })).toHaveAttribute('title', '/mock/vault/.burrow-attachments/report-1.pdf');
+  await expect(sent.getByRole('button', { name: 'Open report.pdf' })).toHaveAttribute('title', '/mock/vault/.hollow-attachments/report-1.pdf');
   await expect(sent).toContainText('8 B');
 });

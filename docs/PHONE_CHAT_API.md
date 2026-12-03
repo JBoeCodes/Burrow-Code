@@ -470,7 +470,7 @@ Body `{"clientMessageId", "answers": {"<item id>": "<string>" | ["<string>", ...
   Burrow drops it too; the app registers again at its next launch.
 - Burrow sends straight to Apple (`api.push.apple.com`, or `api.sandbox.push.apple.com` for `development`) over
   HTTP/2 with token auth: an ES256 JWT signed with a `.p8` key Alex creates (team `TEAM000000`), topic
-  `com.burrow.app.companion`, `apns-push-type: alert`, `apns-priority: 10`. The key lives in the Mac's Keychain;
+  `com.hollow.app.companion`, `apns-push-type: alert`, `apns-priority: 10`. The key lives in the Mac's Keychain;
   Settings → Devices → Companion devices → iPhone app imports it, shows Push as ready, no key, or its last error, and sends
   a test notification. With no key Burrow sends nothing and the routes still answer 204.
 - The payload (fixture `push-payload.json`):

@@ -77,10 +77,10 @@ describe('attached files (C5)', () => {
 
   it('gives the agent each file by its original name and saved path', () => {
     const block = attachedFilesBlock([
-      { name: 'Q3 report.pdf', path: '/w/.burrow-attachments/Q3-report-1.pdf' },
+      { name: 'Q3 report.pdf', path: '/w/.hollow-attachments/Q3-report-1.pdf' },
       { name: 'unsaved.txt' },
     ]);
-    expect(block).toBe('<attached-files count="1">\nThe user attached 1 file to this message. Each line gives the file\'s original name, then the absolute path of its saved copy. Open it with your file-reading tools:\n1. Q3 report.pdf at /w/.burrow-attachments/Q3-report-1.pdf\n</attached-files>');
+    expect(block).toBe('<attached-files count="1">\nThe user attached 1 file to this message. Each line gives the file\'s original name, then the absolute path of its saved copy. Open it with your file-reading tools:\n1. Q3 report.pdf at /w/.hollow-attachments/Q3-report-1.pdf\n</attached-files>');
     const two = attachedFilesBlock([{ name: 'a.csv', path: '/w/a.csv' }, { name: 'b.md', path: '/w/b.md' }]);
     expect(two).toContain('attached 2 files');
     expect(two).toContain('Open them with');

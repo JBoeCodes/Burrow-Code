@@ -66,7 +66,7 @@ pub(crate) const MANIFEST: Manifest = Manifest {
     any_dirs: &[
         ".git",
         "node_modules",
-        ".burrow-attachments",
+        crate::chat::ATTACHMENTS_DIR,
         "screenshots",
         "captures",
         "recordings",

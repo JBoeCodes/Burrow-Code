@@ -3916,7 +3916,7 @@ fn attachment_save_does_not_recreate_a_missing_chat_cwd() {
 }
 
 /// Paperclip PR 19: an unsafe folder is refused before anything is
-/// written (no `.burrow-attachments` there); the vault itself is not.
+/// written (no `.hollow-attachments` there); the vault itself is not.
 #[cfg(target_os = "macos")]
 #[test]
 fn attachment_save_refuses_an_unsafe_folder_but_not_the_vault() {
@@ -3931,7 +3931,7 @@ fn attachment_save_refuses_an_unsafe_folder_but_not_the_vault() {
     // (`/` is read-only on macOS, so the check, not the write, must be
     // what refused it for the prefix to appear.) The vault passes.
     let saved = save_attachment(&image, "image/png", None, vault.path(), vault.path()).unwrap();
-    assert!(saved.contains(".burrow-attachments"), "{saved}");
+    assert!(saved.contains(".hollow-attachments"), "{saved}");
 }
 
 /// C5 (2026-11-04): an attached file's saved name keeps a cleaned stem
@@ -4001,7 +4001,7 @@ fn heic_attachment_is_converted_before_saving() {
     .is_err());
 }
 
-/// C5: a named file lands in the same `.burrow-attachments/` folder as an
+/// C5: a named file lands in the same `.hollow-attachments/` folder as an
 /// image, under a generated unique name that keeps its readable stem; the
 /// 20 MB cap and the empty refusal hold, and nothing is written for them.
 #[test]
@@ -4029,7 +4029,7 @@ fn attached_file_saves_beside_images_under_a_readable_unique_name() {
     )
     .unwrap();
     let first = std::path::Path::new(&first);
-    assert_eq!(first.parent().unwrap(), cwd.join(".burrow-attachments"));
+    assert_eq!(first.parent().unwrap(), cwd.join(".hollow-attachments"));
     let name = first.file_name().unwrap().to_string_lossy().to_string();
     assert!(
         name.starts_with("Q3-report-") && name.ends_with(".pdf"),
@@ -4045,7 +4045,7 @@ fn attached_file_saves_beside_images_under_a_readable_unique_name() {
     let evil = save_attachment(&body, "", Some("../../escape"), &cwd, vault.path()).unwrap();
     assert_eq!(
         std::path::Path::new(&evil).parent().unwrap(),
-        cwd.join(".burrow-attachments")
+        cwd.join(".hollow-attachments")
     );
 
     let empty = save_attachment("", "text/plain", Some("empty.txt"), &cwd, vault.path());
@@ -4057,7 +4057,7 @@ fn attached_file_saves_beside_images_under_a_readable_unique_name() {
     let long = "!".repeat(ATTACHMENT_MAX_BASE64 + 1);
     let undecoded = save_attachment(&long, "text/plain", Some("long.txt"), &cwd, vault.path());
     assert_eq!(undecoded.unwrap_err(), "file too large (max 20 MB)");
-    let saved = std::fs::read_dir(cwd.join(".burrow-attachments"))
+    let saved = std::fs::read_dir(cwd.join(".hollow-attachments"))
         .unwrap()
         .filter(|entry| entry.as_ref().unwrap().file_name() != ".gitignore")
         .count();
@@ -4084,13 +4084,13 @@ fn attachment_folder_keeps_git_out() {
         vault.path(),
     )
     .unwrap();
-    let ignore = fresh.join(".burrow-attachments").join(".gitignore");
+    let ignore = fresh.join(".hollow-attachments").join(".gitignore");
     assert_eq!(std::fs::read_to_string(&ignore).unwrap(), "/*\n");
     let attachments = fresh.join(ATTACHMENTS_DIR);
     assert!(!crate::remote_folder::self_ignoring(&attachments));
 
     let older = vault.path().join("older");
-    let older_dir = older.join(".burrow-attachments");
+    let older_dir = older.join(".hollow-attachments");
     std::fs::create_dir_all(&older_dir).unwrap();
     for before in ["notes\n", "*\n"] {
         std::fs::write(older_dir.join(".gitignore"), before).unwrap();
@@ -4102,7 +4102,7 @@ fn attachment_folder_keeps_git_out() {
     #[cfg(unix)]
     {
         let linked = vault.path().join("linked");
-        let dir = linked.join(".burrow-attachments");
+        let dir = linked.join(".hollow-attachments");
         std::fs::create_dir_all(&dir).unwrap();
         let target = vault.path().join("elsewhere.txt");
         std::fs::write(&target, "keep me\n").unwrap();
@@ -4129,7 +4129,7 @@ fn attached_file_is_refused_in_an_unsafe_folder() {
     assert!(error.starts_with(crate::agent::UNSAFE_CWD_ERROR), "{error}");
 }
 
-/// C5 review: a `.burrow-attachments` that is a link (a checkout can carry
+/// C5 review: a `.hollow-attachments` that is a link (a checkout can carry
 /// one) is refused, and nothing is written where it points.
 #[cfg(unix)]
 #[test]

@@ -1,8 +1,9 @@
 //! Every Burrow secret in ONE Keychain item, read once per process.
 //!
-//! **Why one item.** Burrow is signed with a self-signed identity ("Burrow
-//! Dev Signing"), which has no Team ID. macOS therefore stamps each Keychain
-//! item Burrow writes with a partition list of `cdhash:<build hash>` entries,
+//! **Why one item.** Burrow is signed with a self-signed identity ("Hollow
+//! Dev Signing", the certificate's name in the login keychain, kept
+//! through the 2026-12-02 rename), which has no Team ID. macOS therefore stamps
+//! each Keychain item Burrow writes with a partition list of `cdhash:<build hash>` entries,
 //! and every rebuild has a new hash. The first read of an item by a new
 //! build asks for the login-keychain password, once PER ITEM. With a
 //! Keychain item per Claude account, plus Jev's and Microsoft's, that was
@@ -64,10 +65,13 @@ pub fn claude_key(id: &str) -> String {
 /// Where a key lived before the bundle.
 fn legacy_location(key: &str) -> Option<(&'static str, String)> {
     if let Some(id) = key.strip_prefix("claude:") {
-        return Some(("com.burrow.claude-accounts", id.to_string()));
+        return Some((
+            crate::legacy_names::OLD_CLAUDE_ACCOUNTS_SERVICE,
+            id.to_string(),
+        ));
     }
     match key {
-        JEV => Some(("com.burrow.jev", "typesafe".into())),
+        JEV => Some((crate::legacy_names::OLD_JEV_SERVICE, "typesafe".into())),
         _ => None,
     }
 }
@@ -302,6 +306,7 @@ impl Store {
                 ));
             }
             let map = match self.backend.read(&self.service, ACCOUNT) {
+                Ok(None) if self.legacy => self.renamed_bundle()?,
                 Ok(None) => BTreeMap::new(),
                 Ok(Some(raw)) => match serde_json::from_str::<Bundle>(&raw) {
                     Ok(bundle) if bundle.v == SCHEMA => bundle.secrets,
@@ -326,6 +331,42 @@ impl Store {
             self.secrets = Some(map);
         }
         Ok(self.secrets.as_mut().expect("loaded"))
+    }
+
+    /// The 2026-12-02 rename: the bundle an install from before the rename saved under
+    /// its old service, copied to the new one; the old item goes only once
+    /// the copy is saved. Empty when there is none.
+    fn renamed_bundle(&mut self) -> Result<BTreeMap<String, String>, StoreError> {
+        let old = crate::legacy_names::OLD_SECRET_SERVICE;
+        let raw = match self.backend.read(old, ACCOUNT) {
+            Ok(Some(raw)) => raw,
+            Ok(None) => return Ok(BTreeMap::new()),
+            Err(error) => {
+                self.failed_at = Some(Instant::now());
+                return Err(error);
+            }
+        };
+        let secrets = match serde_json::from_str::<Bundle>(&raw) {
+            Ok(bundle) if bundle.v == SCHEMA => bundle.secrets,
+            _ => {
+                eprintln!(
+                    "[secret-store] the bundle under the old name is unreadable; left as it was"
+                );
+                return Ok(BTreeMap::new());
+            }
+        };
+        match self.backend.write(&self.service, ACCOUNT, &raw) {
+            Ok(()) => match self.backend.remove(old, ACCOUNT) {
+                Ok(()) => eprintln!("[secret-store] moved the bundle from the old name"),
+                Err(error) => {
+                    eprintln!("[secret-store] copied the bundle from the old name; old item kept: {error}")
+                }
+            },
+            Err(error) => {
+                eprintln!("[secret-store] could not copy the bundle from the old name: {error}")
+            }
+        }
+        Ok(secrets)
     }
 
     fn persist(&mut self) -> Result<(), StoreError> {
@@ -624,7 +665,11 @@ pub(crate) mod tests {
             ACCOUNT,
             "{\"v\":1,\"secrets\":{\"jev\":\"everyday\"}}",
         );
-        memory.put("com.burrow.claude-accounts", "a", "everyday-legacy");
+        memory.put(
+            crate::legacy_names::OLD_CLAUDE_ACCOUNTS_SERVICE,
+            "a",
+            "everyday-legacy",
+        );
         let candidate = crate::instance::Instance::from_identifier("com.burrow.app.candidate");
         let mut store = Store::for_instance(Box::new(memory.clone()), &candidate);
 
@@ -661,7 +706,7 @@ pub(crate) mod tests {
             "everyday bundle untouched"
         );
         assert!(
-            memory.has("com.burrow.claude-accounts", "a"),
+            memory.has(crate::legacy_names::OLD_CLAUDE_ACCOUNTS_SERVICE, "a"),
             "legacy item untouched"
         );
     }
@@ -699,8 +744,16 @@ pub(crate) mod tests {
     #[test]
     fn legacy_items_are_moved_into_the_bundle_then_deleted() {
         let (mut store, memory) = fresh();
-        memory.put("com.burrow.claude-accounts", "acct-1", "legacy-token");
-        memory.put("com.burrow.jev", "typesafe", "{\"enabled\":false}");
+        memory.put(
+            crate::legacy_names::OLD_CLAUDE_ACCOUNTS_SERVICE,
+            "acct-1",
+            "legacy-token",
+        );
+        memory.put(
+            crate::legacy_names::OLD_JEV_SERVICE,
+            "typesafe",
+            "{\"enabled\":false}",
+        );
 
         assert_eq!(
             store.get(&claude_key("acct-1")).unwrap().as_deref(),
@@ -710,8 +763,8 @@ pub(crate) mod tests {
             store.get(JEV).unwrap().as_deref(),
             Some("{\"enabled\":false}")
         );
-        assert!(!memory.has("com.burrow.claude-accounts", "acct-1"));
-        assert!(!memory.has("com.burrow.jev", "typesafe"));
+        assert!(!memory.has(crate::legacy_names::OLD_CLAUDE_ACCOUNTS_SERVICE, "acct-1"));
+        assert!(!memory.has(crate::legacy_names::OLD_JEV_SERVICE, "typesafe"));
 
         let mut next = Store::new(Box::new(memory.clone()));
         assert_eq!(
@@ -731,7 +784,7 @@ pub(crate) mod tests {
             .lock()
             .unwrap()
             .iter()
-            .filter(|(s, _)| s == "com.burrow.jev")
+            .filter(|(s, _)| s == crate::legacy_names::OLD_JEV_SERVICE)
             .count();
         assert_eq!(legacy, 1);
         assert_eq!(memory.bundle_reads(), 1);
@@ -740,10 +793,44 @@ pub(crate) mod tests {
     #[test]
     fn a_failed_bundle_save_keeps_the_legacy_item() {
         let (mut store, memory) = fresh();
-        memory.put("com.burrow.jev", "typesafe", "legacy");
+        memory.put(crate::legacy_names::OLD_JEV_SERVICE, "typesafe", "legacy");
         *memory.fail_writes.lock().unwrap() = true;
         assert_eq!(store.get(JEV).unwrap().as_deref(), Some("legacy"));
-        assert!(memory.has("com.burrow.jev", "typesafe"));
+        assert!(memory.has(crate::legacy_names::OLD_JEV_SERVICE, "typesafe"));
+    }
+
+    /// The 2026-12-02 rename: the bundle saved under the app's former service moves to
+    /// the new one, and its old item goes only after the copy is saved.
+    #[test]
+    fn the_bundle_under_the_old_name_moves_once() {
+        let old = crate::legacy_names::OLD_SECRET_SERVICE;
+        let (mut store, memory) = fresh();
+        memory.put(old, ACCOUNT, "{\"v\":1,\"secrets\":{\"jev\":\"moved\"}}");
+        assert_eq!(store.get(JEV).unwrap().as_deref(), Some("moved"));
+        assert!(!memory.has(old, ACCOUNT));
+        assert!(memory.raw(SERVICE, ACCOUNT).unwrap().contains("moved"));
+        let mut next = Store::new(Box::new(memory.clone()));
+        assert_eq!(next.get(JEV).unwrap().as_deref(), Some("moved"));
+    }
+
+    #[test]
+    fn a_bundle_under_the_new_name_is_never_replaced_by_the_old_one() {
+        let old = crate::legacy_names::OLD_SECRET_SERVICE;
+        let (mut store, memory) = fresh();
+        memory.put(SERVICE, ACCOUNT, "{\"v\":1,\"secrets\":{\"jev\":\"new\"}}");
+        memory.put(old, ACCOUNT, "{\"v\":1,\"secrets\":{\"jev\":\"old\"}}");
+        assert_eq!(store.get(JEV).unwrap().as_deref(), Some("new"));
+        assert!(memory.has(old, ACCOUNT), "nothing moved, nothing deleted");
+    }
+
+    #[test]
+    fn a_failed_copy_keeps_the_bundle_under_the_old_name() {
+        let old = crate::legacy_names::OLD_SECRET_SERVICE;
+        let (mut store, memory) = fresh();
+        memory.put(old, ACCOUNT, "{\"v\":1,\"secrets\":{\"jev\":\"kept\"}}");
+        *memory.fail_writes.lock().unwrap() = true;
+        assert_eq!(store.get(JEV).unwrap().as_deref(), Some("kept"));
+        assert!(memory.has(old, ACCOUNT));
     }
 
     #[test]
@@ -792,9 +879,13 @@ pub(crate) mod tests {
     fn delete_removes_the_key_and_any_legacy_copy() {
         let (mut store, memory) = fresh();
         store.set(&claude_key("a"), "tok").unwrap();
-        memory.put("com.burrow.claude-accounts", "a", "stale");
+        memory.put(
+            crate::legacy_names::OLD_CLAUDE_ACCOUNTS_SERVICE,
+            "a",
+            "stale",
+        );
         store.delete(&claude_key("a")).unwrap();
-        assert!(!memory.has("com.burrow.claude-accounts", "a"));
+        assert!(!memory.has(crate::legacy_names::OLD_CLAUDE_ACCOUNTS_SERVICE, "a"));
         assert_eq!(store.get(&claude_key("a")).unwrap(), None);
     }
 
@@ -856,8 +947,15 @@ pub(crate) mod tests {
         );
         // Other items (legacy, `read_item`) are absent, never written.
         let mut backend = SecretFile::new(path.clone(), SERVICE.into());
-        assert_eq!(backend.read("com.burrow.jev", "typesafe").unwrap(), None);
-        assert!(backend.write("com.burrow.jev", "typesafe", "x").is_err());
+        assert_eq!(
+            backend
+                .read(crate::legacy_names::OLD_JEV_SERVICE, "typesafe")
+                .unwrap(),
+            None
+        );
+        assert!(backend
+            .write(crate::legacy_names::OLD_JEV_SERVICE, "typesafe", "x")
+            .is_err());
     }
 
     #[test]

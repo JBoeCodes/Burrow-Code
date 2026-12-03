@@ -10,7 +10,7 @@
 # tab and on pushes to release/* branches. Run it by hand after changing this
 # file or the pinned toolchain.
 #
-# No secrets. The shipped config signs with the local "Burrow Dev Signing"
+# No secrets. The shipped config signs with the local "Hollow Dev Signing"
 # identity, which a runner doesn't have, so this lane overrides it with an
 # ad-hoc signature ("-"). Nothing is uploaded: the job only proves the bundle
 # builds, verifies and passes its embedding self-test.

@@ -84,7 +84,7 @@ export function planRetirement(vault) {
     const before = read(path);
     if (before !== null && isMessageDraft(path, before.toString('utf8'))) add(path, before, null, 'message draft');
   }
-  for (const folder of ['_signature', '.burrow-attachments/email']) {
+  for (const folder of ['_signature', '.hollow-attachments/email']) {
     for (const path of walk(vault, folder)) add(path, read(path), null, 'retired email asset');
   }
   const removed = new Set(writes.filter(x => x.after === null).map(x => x.path));

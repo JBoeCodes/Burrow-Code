@@ -3555,12 +3555,12 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       localStorage.setItem('mockAttachmentCwd', String(args?.cwd ?? 'vault'));
       // C5: a named file keeps a cleaned stem and extension, as the backend's.
       const name = String(args?.name ?? '');
-      if (!name) return '/mock/vault/.burrow-attachments/paste.png' as T;
+      if (!name) return '/mock/vault/.hollow-attachments/paste.png' as T;
       localStorage.setItem('mockAttachmentName', name);
       const dot = name.lastIndexOf('.');
       const ext = dot > 0 && /^[a-z0-9]{1,10}$/i.test(name.slice(dot + 1)) ? `.${name.slice(dot + 1).toLowerCase()}` : '';
       const stem = (ext ? name.slice(0, dot) : name).replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^[.-]+|[.-]+$/g, '').slice(0, 48) || 'file';
-      return `/mock/vault/.burrow-attachments/${stem}-1${ext}` as T;
+      return `/mock/vault/.hollow-attachments/${stem}-1${ext}` as T;
     }
     // Burrow's own Plaud sign-in (Recordings) follows `mockPlaudOff`, as Recordings' list does (P1-20).
     case 'plaud_connected':

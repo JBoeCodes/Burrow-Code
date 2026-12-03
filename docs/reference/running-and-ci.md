@@ -218,7 +218,7 @@ runs the release-mode `tauri build --ci --bundles app` on macOS, then
 `embed-selftest`. It never runs on a PR. It runs by hand (Actions →
 prerelease-build → Run workflow) and on pushes to `release/**`; run it by hand
 after editing the lane or `rust-toolchain.toml`. It uses no secrets: the shipped config
-signs with the local "Burrow Dev Signing" identity, so the lane passes
+signs with the local "Hollow Dev Signing" identity, so the lane passes
 `--config '{"bundle":{"macOS":{"signingIdentity":"-"}}}'` (ad-hoc). It uploads
 nothing. A green lane means the bundle builds and verifies; it is not an
 install.

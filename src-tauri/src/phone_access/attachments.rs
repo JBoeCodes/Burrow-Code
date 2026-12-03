@@ -3,7 +3,7 @@
 //! in the next message's prompt the way the Mac composer names its own, and
 //! show in the transcript.
 //!
-//! - **Where files go.** Into the chat folder's hidden `.burrow-attachments/`
+//! - **Where files go.** Into the chat folder's hidden `.hollow-attachments/`
 //!   ([`crate::chat::attachments_dir`]), as the composer's `save_attachment`
 //!   does, so the agent reads them with its own file tools and a turn that
 //!   runs on the Mac mini carries them. Burrow reads the bytes to know what a
@@ -1203,19 +1203,19 @@ mod tests {
 
     #[test]
     fn ids_are_stable_well_formed_and_checked() {
-        let id = attachment_id(Path::new("/real/.burrow-attachments"), "a-1-2-3.png");
+        let id = attachment_id(Path::new("/real/.hollow-attachments"), "a-1-2-3.png");
         assert!(valid_id(&id), "{id}");
         assert_eq!(
             id,
-            attachment_id(Path::new("/real/.burrow-attachments"), "a-1-2-3.png")
+            attachment_id(Path::new("/real/.hollow-attachments"), "a-1-2-3.png")
         );
         assert_ne!(
             id,
-            attachment_id(Path::new("/real/.burrow-attachments"), "a-1-2-4.png")
+            attachment_id(Path::new("/real/.hollow-attachments"), "a-1-2-4.png")
         );
         assert_ne!(
             id,
-            attachment_id(Path::new("/other/.burrow-attachments"), "a-1-2-3.png")
+            attachment_id(Path::new("/other/.hollow-attachments"), "a-1-2-3.png")
         );
         assert!(!valid_id("at-1F0E3C5A9B7D2468"));
         assert!(!valid_id("at-1f0e3c5a9b7d246"));
@@ -1238,24 +1238,24 @@ mod tests {
         // `src/components/chat/chatSendController.ts`. Change one, change both.
         assert_eq!(blocks(&[]), "");
         assert_eq!(
-            blocks(&[saved("/w/.burrow-attachments/a.png", "a.png", true)]),
-            "\n\n<attached-images count=\"1\">\nThe user attached 1 image to this message. Open it using your available image-viewing tool:\n1. /w/.burrow-attachments/a.png\n</attached-images>"
+            blocks(&[saved("/w/.hollow-attachments/a.png", "a.png", true)]),
+            "\n\n<attached-images count=\"1\">\nThe user attached 1 image to this message. Open it using your available image-viewing tool:\n1. /w/.hollow-attachments/a.png\n</attached-images>"
         );
         assert_eq!(
             blocks(&[
-                saved("/w/.burrow-attachments/a.png", "a.png", true),
-                saved("/w/.burrow-attachments/b.jpg", "b.jpg", true),
+                saved("/w/.hollow-attachments/a.png", "a.png", true),
+                saved("/w/.hollow-attachments/b.jpg", "b.jpg", true),
             ]),
-            "\n\n<attached-images count=\"2\">\nThe user attached 2 images to this message. Open them using your available image-viewing tool:\n1. /w/.burrow-attachments/a.png\n2. /w/.burrow-attachments/b.jpg\n</attached-images>"
+            "\n\n<attached-images count=\"2\">\nThe user attached 2 images to this message. Open them using your available image-viewing tool:\n1. /w/.hollow-attachments/a.png\n2. /w/.hollow-attachments/b.jpg\n</attached-images>"
         );
         assert_eq!(
-            blocks(&[saved("/w/.burrow-attachments/report-1-2-3.pdf", "report.pdf", false)]),
-            "\n\n<attached-files count=\"1\">\nThe user attached 1 file to this message. Each line gives the file's original name, then the absolute path of its saved copy. Open it with your file-reading tools:\n1. report.pdf at /w/.burrow-attachments/report-1-2-3.pdf\n</attached-files>"
+            blocks(&[saved("/w/.hollow-attachments/report-1-2-3.pdf", "report.pdf", false)]),
+            "\n\n<attached-files count=\"1\">\nThe user attached 1 file to this message. Each line gives the file's original name, then the absolute path of its saved copy. Open it with your file-reading tools:\n1. report.pdf at /w/.hollow-attachments/report-1-2-3.pdf\n</attached-files>"
         );
         // Images first, then files, each numbered on its own.
         let both = blocks(&[
-            saved("/w/.burrow-attachments/n.txt", "n.txt", false),
-            saved("/w/.burrow-attachments/a.png", "a.png", true),
+            saved("/w/.hollow-attachments/n.txt", "n.txt", false),
+            saved("/w/.hollow-attachments/a.png", "a.png", true),
         ]);
         assert!(
             both.starts_with("\n\n<attached-images count=\"1\">"),
@@ -1266,7 +1266,7 @@ mod tests {
             "{both}"
         );
         assert!(
-            both.contains("1. n.txt at /w/.burrow-attachments/n.txt\n"),
+            both.contains("1. n.txt at /w/.hollow-attachments/n.txt\n"),
             "{both}"
         );
         // A name can't add a line or close the block (`promptFileName`).
@@ -1307,7 +1307,7 @@ mod tests {
         assert!(!found[1].image && found[1].name == "Quarterly-report-final.pdf");
         assert!(found[0]
             .path
-            .starts_with(chat.path().join(".burrow-attachments")));
+            .starts_with(chat.path().join(".hollow-attachments")));
         // Gone: an unknown id, a folder with no attachments, a folder that is another's.
         assert_eq!(
             resolve(&cwd, &["at-0000000000000000".into()])
@@ -1323,7 +1323,7 @@ mod tests {
             "attachment_gone"
         );
         // The `.gitignore` the folder keeps is never an attachment.
-        assert!(chat.path().join(".burrow-attachments/.gitignore").is_file());
+        assert!(chat.path().join(".hollow-attachments/.gitignore").is_file());
     }
 
     #[test]
@@ -1332,7 +1332,7 @@ mod tests {
         let secret = tempfile::NamedTempFile::new().unwrap();
         std::fs::write(secret.path(), b"top secret").unwrap();
         let ok = save(chat.path(), vault.path(), "ok.txt", b"fine").unwrap();
-        let folder = chat.path().join(".burrow-attachments");
+        let folder = chat.path().join(".hollow-attachments");
         let link = folder.join("link-1-2-3.txt");
         std::os::unix::fs::symlink(secret.path(), &link).unwrap();
         let real = real_dir(chat.path()).unwrap();
@@ -1349,7 +1349,7 @@ mod tests {
         // A folder that is itself a link is no attachments folder.
         let (vault2, chat2) = chat_folder();
         let _ = vault2;
-        std::os::unix::fs::symlink(&folder, chat2.path().join(".burrow-attachments")).unwrap();
+        std::os::unix::fs::symlink(&folder, chat2.path().join(".hollow-attachments")).unwrap();
         assert!(real_dir(chat2.path()).is_none());
     }
 
@@ -1359,7 +1359,7 @@ mod tests {
         let png = save(chat.path(), vault.path(), "shot.png", PNG).unwrap();
         let pdf = save(chat.path(), vault.path(), "Q3 report.pdf", b"%PDF-1.7 x").unwrap();
         let cwd = chat.path();
-        let dir = cwd.join(".burrow-attachments");
+        let dir = cwd.join(".hollow-attachments");
         let files: Vec<_> = std::fs::read_dir(&dir)
             .unwrap()
             .flatten()
@@ -1465,7 +1465,7 @@ mod tests {
     fn a_saved_file_leaves_no_part_and_a_stale_part_is_never_an_attachment() {
         let (vault, chat) = chat_folder();
         let saved = save(chat.path(), vault.path(), "notes.txt", b"hello").unwrap();
-        let folder = chat.path().join(".burrow-attachments");
+        let folder = chat.path().join(".hollow-attachments");
         // Only the finished file: the hidden part it was written under is gone.
         let names = names_in(&folder);
         assert_eq!(names.len(), 1, "{names:?}");

@@ -936,7 +936,7 @@ self-test run with the `APPLE_API_*` and Apple ID variables removed; only
 
 | Variable | Meaning |
 |---|---|
-| `BURROW_SIGNING_IDENTITY`, else `APPLE_SIGNING_IDENTITY` | Signing identity. Default the local self-signed "Burrow Dev Signing" until the Developer ID cert exists; `-` signs ad hoc. |
+| `BURROW_SIGNING_IDENTITY`, else `APPLE_SIGNING_IDENTITY` | Signing identity. Default the local self-signed "Hollow Dev Signing" until the Developer ID cert exists; `-` signs ad hoc. |
 | `BURROW_TEAM_ID` | Team the signature must carry. Default `TEAM000000` for a named identity other than the local self-signed one; none for ad hoc. |
 | `APPLE_API_KEY`, `APPLE_API_ISSUER`, `APPLE_API_KEY_PATH` | All three: Tauri's bundler notarizes and staples. None: no notarization. Some: refused. Refused with an ad hoc or self-signed identity. `APPLE_ID`/`APPLE_PASSWORD`/`APPLE_TEAM_ID` are removed from the build's environment. |
 
@@ -976,7 +976,7 @@ until the user dismisses the notice, then `null` (by design). Use
 `self_install_receipt` / `build.self_install_receipt`: the persistent
 `last-result.json` receipt with `acknowledged`, `matchesRunning`, `state`
 (`installed`, `failed` or `unknown`) and a one-line `summary`. `spctl -a`
-rejects the app because "Burrow Dev Signing" is self-signed; that is expected.
+rejects the app because "Hollow Dev Signing" is self-signed; that is expected.
 
 **A finished build survives a restart** (2026-10-06). When an app build
 finishes, `self_install.rs` saves it (job fields + receipt) to
@@ -1129,7 +1129,7 @@ build-and-ship archive.
   never a worktree or branch) is written and tested but not wired to an
   action: that needs a confirm action with registry, command-map and COO-parity
   entries, the next step.
-- **Builds are signed with the stable local identity "Burrow Dev Signing"**
+- **Builds are signed with the stable local identity "Hollow Dev Signing"**
   until the Developer ID cert exists (release builds take theirs from the
   environment: see "Release build" above)
   (`bundle.macOS.signingIdentity` in `tauri.conf.json`, a self-signed
@@ -1326,7 +1326,7 @@ style links are fine); bundle id `com.burrow.app`; the expected version;
 certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate
 leaf[field.1.2.840.113635.100.6.1.13] exists'`, so a self-signed certificate
 naming the team fails (`effects::team_requirement`; ad hoc and today's
-"Burrow Dev Signing" have no team and skip it); no lower version than the installed one without
+"Hollow Dev Signing" have no team and skip it); no lower version than the installed one without
 `--allow-downgrade` (dotted numbers; an unparseable different version counts
 as lower). The installed app is kept as `.previous` only if it verifies now
 (signature and bundle id, no team: builds before Developer ID have none); one
@@ -1496,7 +1496,7 @@ result. The same note for the headless daemon is in
 
 The update host for channel builds (updates design section 4) is a Cloudflare
 Worker in `infra/updates-worker/`, plain ESM with no npm dependencies, over the
-R2 bucket `burrow-updates`. It serves `/channels/<main|nightly>.json` and
+R2 bucket `hollow-updates` (its Cloudflare name, kept through the JBOE-240 rename). It serves `/channels/<main|nightly>.json` and
 `/builds/<0.6.n>/<file>` to a per-person bearer token (only SHA-256 hashes in
 `people.json`, compared in constant time, one identical 401 for every token
 failure, 403 for a channel not allowed), and `/install/<token>`, the teammate

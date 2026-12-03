@@ -478,7 +478,7 @@ forwarding needed); on Alex's it is `runner-host`, the Mac mini's
 `runner` account, which has no GitHub credentials and no agent sign-in.
 The call sends the worktree's exact state: HEAD when `git status` is clean,
 else a commit of HEAD plus every uncommitted and untracked file (ignored files
-such as `.env` stay here; the chat's attachments in `.burrow-attachments/`,
+such as `.env` stay here; the chat's attachments in `.hollow-attachments/`,
 ignored by their own `.gitignore` of `/*`, go by name), built with a copy of the index in a private object
 folder, so this repository gets no new objects or refs. `git push` puts it in
 a bare repository per local repository in the host's `~/burrow-remote/repos/`
@@ -1814,7 +1814,7 @@ A passing `npm run gate` on a clean tree also keeps its provenance in
 worktree cleanup keeps a clean build's provenance there before removing the worktree, so
 `build.install_ready` can still vouch for origin/main's files after the gated worktree is gone.
 Use an absolute workspace-specific `CARGO_TARGET_DIR` for this checkout. Keep
-stable `Burrow Dev Signing`; never bypass Keychain authentication by resigning.
+stable `Hollow Dev Signing`; never bypass Keychain authentication by resigning.
 
 ## Remaining reset work
 

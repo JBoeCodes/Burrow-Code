@@ -69,7 +69,7 @@ command and its helper script are gone.
   --expected-team <team> --allow-downgrade` (a branch build may be lower than
   an installed Nightly), plus the usual app, journal, snapshot and install id.
 - **The team rule:** local builds are signed on this Mac (the Developer ID,
-  or "Burrow Dev Signing" until U0) and not notarized. The expected team is
+  or "Hollow Dev Signing" until U0) and not notarized. The expected team is
   the bundle's own TeamIdentifier only when it equals the configured team
   (TEAM000000, or `BURROW_UPDATE_TEAM` in debug builds), which then must pass
   the Developer ID requirement too; any other bundle is checked as ad hoc
@@ -124,7 +124,7 @@ Going back, publishing to Main and People have their own sections below:
 ## The update host (U3)
 
 A Cloudflare Worker in [`infra/updates-worker/`](../infra/updates-worker/README.md)
-in front of the R2 bucket `burrow-updates`, meant for
+in front of the R2 bucket `hollow-updates` (its Cloudflare name, kept through the JBOE-240 rename), meant for
 `updates.example.com` (deployed by U11, not yet). The README there is the
 full contract; in short:
 

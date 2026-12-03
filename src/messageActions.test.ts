@@ -46,7 +46,7 @@ describe('which messages Retry and Edit can send again (C3 review)', () => {
   const canvas = user(canvasAnswerText({ canvasId: 'release-choices', revision: 1, answers: {} }, 'Ship day: Friday'));
   const image = user('What is wrong here?', { images: ['data:image/png;base64,AAAA'] });
   const page = user('Summarize this page', { sharedPage: true });
-  const file = user('Check this sheet', { files: [{ name: 'q3.xlsx', path: '/tmp/.burrow-attachments/q3.xlsx' }] });
+  const file = user('Check this sheet', { files: [{ name: 'q3.xlsx', path: '/tmp/.hollow-attachments/q3.xlsx' }] });
   const plain = user('Draft the release notes.');
   // The continuation on another agent, as `agent_out::continue_prompt`
   // words it: its message, and the clause that says when the agent has room.

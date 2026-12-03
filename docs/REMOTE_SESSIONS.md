@@ -62,7 +62,7 @@ else"), and its line follows the first one. Details in
 1. **Prepare** (`remote_session::prepare`, before the command is built). The
    worktree's exact state (HEAD, or a snapshot commit of HEAD plus every
    uncommitted and untracked change, made in a private object folder; the
-   chat's `.burrow-attachments/` is added by name with `add -f`, since its
+   chat's `.hollow-attachments/` is added by name with `add -f`, since its
    own `.gitignore` of `/*` keeps it out of `status` and `add -A`; the tree
    kept for comparing, `snapshot_tree`, leaves it out) is
    pushed into the runner's bare repository `~/burrow-remote/repos/<repo>.git`,
@@ -103,7 +103,7 @@ else"), and its line follows the first one. Details in
 5. **Back** (`remote_session::collect`, in `finish_observed_run`, whichever
    way the turn ended). When the agent exits, the runner records the branch
    head it left and a snapshot of what it didn't commit as result refs (the
-   chat's untracked `.burrow-attachments/`, ignored by its own `.gitignore`,
+   chat's untracked `.hollow-attachments/`, ignored by its own `.gitignore`,
    is never in them: this Mac compares and applies without it, so an
    attachment saved here during the turn is no change, the switch leaves
    those attachments where they are, a result kept on a branch can't commit
@@ -147,7 +147,7 @@ The agent is told it runs on the runner and that Burrow's build tools
 copy until the turn ends, so it commits with git there. It is also told
 that paths under this Mac's worktree are at the runner's copy (an attached
 file's path included), and that an attached file there is a copy to read:
-nothing in `.burrow-attachments` comes back, so it writes what it makes
+nothing in `.hollow-attachments` comes back, so it writes what it makes
 outside that folder.
 
 **Who commits there (2026-11-02).** The runner account (`runner`) has no
@@ -322,7 +322,7 @@ other file, in bounds. Git has no switch for that (`add -f` drops
    and folders that ignore themselves, which are junk like `node_modules/`
    (`self_ignoring`: a `.gitignore` of just `*`, as `python3 -m venv` from
    3.13, `uv venv`, pytest, mypy and ruff write, or a `CACHEDIR.TAG`, or a
-   venv's `pyvenv.cfg`; a chat's `.burrow-attachments/` writes `/*` instead,
+   venv's `pyvenv.cfg`; a chat's `.hollow-attachments/` writes `/*` instead,
    so it is no cache and travels); each goes into the exclude list as a literal
    anchored path (a name with a line break is skipped there: it would be two
    patterns, `!*` among them) and leaves the index first (`rm --cached -f`

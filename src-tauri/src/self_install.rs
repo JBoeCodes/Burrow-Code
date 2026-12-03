@@ -2283,11 +2283,11 @@ mod tests {
         let conf = dir.join("src-tauri");
         std::fs::create_dir_all(&conf).unwrap();
         assert_eq!(signing_of(&dir), None);
-        std::fs::write(conf.join("tauri.conf.json"), r#"{"bundle":{"macOS":{"signingIdentity":"Burrow Dev Signing","entitlements":"Entitlements.plist"}}}"#).unwrap();
+        std::fs::write(conf.join("tauri.conf.json"), r#"{"bundle":{"macOS":{"signingIdentity":"Hollow Dev Signing","entitlements":"Entitlements.plist"}}}"#).unwrap();
         assert_eq!(
             signing_of(&dir),
             Some((
-                "Burrow Dev Signing".to_string(),
+                "Hollow Dev Signing".to_string(),
                 dir.join("src-tauri/Entitlements.plist")
             ))
         );

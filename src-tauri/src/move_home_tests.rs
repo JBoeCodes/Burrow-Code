@@ -25,11 +25,11 @@ use std::sync::Mutex;
 fn move_home_stem_and_id_pins() {
     assert_eq!(
         rekey::stem_for(Path::new("/Users/dev/Documents/projects/burrow-vault")),
-        "burrow-vault-07f17664ad977f68"
+        "burrow-vault-26aa0fa50b3c9dc4"
     );
     assert_eq!(
         rekey::stem_for(Path::new("/Users/dev/Burrow/Vault")),
-        "Vault-8362d56ddf96b4b1"
+        "Vault-2c768855af14e726"
     );
     assert_eq!(
         rekey::workspace_id(Path::new(
@@ -156,13 +156,13 @@ fn move_home_rewrite_ids_exact_tokens_only() {
     .into_iter()
     .collect();
     let (t, n) = rekey::rewrite_ids(
-        "a local-96f37e0d827164a95c07c42a b /w/local-96f37e0d827164a95c07c42a/x xlocal-96f37e0d827164a95c07c42a local-96f37e0d827164a95c07c42ab",
+        "a local-9bc7a1b9279e2a7ca4b60d3d b /w/local-9bc7a1b9279e2a7ca4b60d3d/x xlocal-9bc7a1b9279e2a7ca4b60d3d local-9bc7a1b9279e2a7ca4b60d3db",
         &ids,
     );
     assert_eq!(n, 2);
     assert_eq!(
         t,
-        "a local-000000000000000000000001 b /w/local-000000000000000000000001/x xlocal-96f37e0d827164a95c07c42a local-96f37e0d827164a95c07c42ab"
+        "a local-000000000000000000000001 b /w/local-000000000000000000000001/x xlocal-9bc7a1b9279e2a7ca4b60d3d local-9bc7a1b9279e2a7ca4b60d3db"
     );
 }
 

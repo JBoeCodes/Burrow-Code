@@ -572,7 +572,7 @@ pub(crate) fn p256_point_valid(point: &[u8]) -> bool {
 
 /// What the attestation has to say for this enrollment.
 pub(crate) struct Expected<'a> {
-    /// `<team>.<bundle id>`, e.g. `TEAM000000.com.burrow.app.companion`.
+    /// `<team>.<bundle id>`, e.g. `legacy_names::COMPANION_APP_ID`.
     pub app_id: &'a str,
     /// The App Attest key id, decoded (32 bytes).
     pub key_id: &'a [u8],

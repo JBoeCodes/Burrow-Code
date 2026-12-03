@@ -531,6 +531,19 @@ pub(crate) fn uninstall_command(paths: &Paths) -> String {
     )
 }
 
+/// `command`, first removing the helper an install from before the rename
+/// left (the 2026-12-02 rename), when it is still there.
+fn with_old_helper_removed(command: String) -> String {
+    if crate::legacy_names::old_lid_helper_installed() {
+        format!(
+            "{}; {command}",
+            crate::legacy_names::old_lid_helper_removal()
+        )
+    } else {
+        command
+    }
+}
+
 /// The AppleScript that runs `command` as root after macOS's password
 /// prompt, which shows `why`.
 pub(crate) fn applescript(command: &str, why: &str) -> String {
@@ -1026,7 +1039,8 @@ impl Lid {
     /// [`Lid::set`]'s change, with `changing` held by the caller.
     fn set_locked(&self, enabled: bool, on_battery: bool) -> Result<(), String> {
         if !enabled {
-            self.admin.run(&uninstall_command(&self.paths), WHY_OFF)?;
+            let command = with_old_helper_removed(uninstall_command(&self.paths));
+            self.admin.run(&command, WHY_OFF)?;
             self.sync();
             return Ok(());
         }
@@ -1059,9 +1073,8 @@ impl Lid {
         };
         // The install makes the armed folder; the sync after it arms, and
         // that change starts the helper's next pass (WatchPaths).
-        let result = self
-            .admin
-            .run(&install_command(&self.paths, &helper, &restore), why);
+        let command = with_old_helper_removed(install_command(&self.paths, &helper, &restore));
+        let result = self.admin.run(&command, why);
         self.sync();
         result
     }

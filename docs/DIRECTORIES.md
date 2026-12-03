@@ -600,7 +600,7 @@ and missing-folder guards). No timer runs it yet.
 - **What stays out.** The personal root's `me/`, `memory/`, `learnings/`,
   `home/` (never tracked twice), `tasks/`, every top-level dot file or folder
   (`.burrow-history/`, `.trash/`, `.archive/`, notification, health and
-  tracker state), `node_modules/`, `.git/`, `.burrow-attachments/`,
+  tracker state), `node_modules/`, `.git/`, `.hollow-attachments/`,
   `screenshots/`, `captures/`, `recordings/`, `video/` and other build or
   cache folders at any depth, `*.jsonl`, binary extensions, CX1's
   `file.data_type` extensions and `secret.key_file` names, any file over

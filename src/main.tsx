@@ -1,4 +1,7 @@
 /* @refresh reload */
+// First: moves local storage saved under the app's former name before any
+// module below reads a key (the 2026-12-02 rename).
+import './legacyNames';
 import { render } from 'solid-js/web';
 // Self-hosted fonts (no CDN/network dependency). Imported before
 // styles.css so the @font-face rules are defined when the tokens

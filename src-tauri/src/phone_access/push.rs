@@ -87,11 +87,12 @@ pub(crate) const APPROVAL: &str = "approval";
 pub(crate) const TEST: &str = "test";
 /// The pushes a phone may ask for, in the order the record keeps them.
 pub(crate) const EVENTS: [&str; 3] = [TURN_FINISHED, QUESTION, APPROVAL];
-/// The iPhone app's bundle id.
-pub(crate) const TOPIC: &str = "com.burrow.app.companion";
+/// The iPhone app's bundle id (registered with Apple; it keeps the former
+/// name, `legacy_names::COMPANION_BUNDLE_ID`).
+pub(crate) const TOPIC: &str = crate::legacy_names::COMPANION_BUNDLE_ID;
 /// v1.2 (`docs/phone-api/live-activity.md`): the topic of a Live Activity
 /// push, the bundle id with Apple's suffix.
-pub(crate) const LIVE_ACTIVITY_TOPIC: &str = "com.burrow.app.companion.push-type.liveactivity";
+pub(crate) const LIVE_ACTIVITY_TOPIC: &str = crate::legacy_names::COMPANION_LIVE_ACTIVITY_TOPIC;
 /// A phone's Live Activity gets at most one step `update` this often
 /// (seconds); the newest step wins.
 pub(crate) const LIVE_GAP: u64 = 10;

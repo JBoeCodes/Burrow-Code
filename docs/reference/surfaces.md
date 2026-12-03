@@ -637,7 +637,7 @@ never idle for 60 seconds, three at a time, a fourth waits 20 seconds for a plac
 the file's bytes (`attachments::with_place`, a `Bytes::from_owner`), so it is given back when the save ends, not when
 the phone's connection closes and hyper drops the handler; a refusal that
 comes before the body is read drains the body first so the phone hears it), saved by `chat::attachments_dir` and `chat::unique_attachment_suffix`, the helpers
-the Mac composer's `save_attachment` shares, into the chat folder's hidden `.burrow-attachments/` with the composer's
+the Mac composer's `save_attachment` shares, into the chat folder's hidden `.hollow-attachments/` with the composer's
 refusals (an unsafe or missing folder), written under a hidden `.<suffix>.part` name and renamed when whole (the
 id search and `inside` pass over a dot name, so a part a crash left is never an attachment). Burrow reads the bytes (`attachments::sniff`: PNG, JPEG, GIF and WebP are
 `image`, everything else `file`; HEIC, PDF, zip, MP4/MOV, M4A and text are known) and a name or `Content-Type` never
@@ -673,7 +673,7 @@ every send against the paired phones); a key that isn't a chat is ignored with 2
 while the card is pending), `LiveEnd` (`done`, ended as the store says: `push::stored_phase` reads the latest turn's
 status, the `cancelled` or `error` events only when it can't) and `LiveRefresh` (5 minutes after the last push: the
 unchanged state again with a new `stale-date`, so a long step never goes stale) only for a chat with a token,
-whoever started the turn; they send with `apns-push-type: liveactivity`, topic `com.burrow.app.companion.push-type.liveactivity`
+whoever started the turn; they send with `apns-push-type: liveactivity`, topic `com.hollow.app.companion.push-type.liveactivity`
 (`push::PushClass`: priority 5 for a step, 10 for `waiting` and `end`), the same key and JWT as notifications, at most one
 step per chat every 10 seconds (the newest step wins; the job comes back after the gap and reads it then). The body is a
 phase and a step label from a tool's **name** only (`live_activity::step_for_tool`, the table in `step-labels.json` that

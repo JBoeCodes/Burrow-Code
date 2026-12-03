@@ -147,7 +147,7 @@ cryptographic, and App Attest at enrollment makes it the genuine app's key.
      - the credential certificate's extension `1.2.840.113635.100.8.2` is a DER sequence holding a single octet
        string, and that octet string equals SHA-256(authData ‖ SHA-256(message));
      - SHA-256 of the credential certificate's public key (X9.62 uncompressed) equals `keyId` decoded from base64;
-     - the authenticator data's RP ID hash equals SHA-256 of the App ID `TEAM000000.com.burrow.app.companion`, its
+     - the authenticator data's RP ID hash equals SHA-256 of the App ID `TEAM000000.com.hollow.app.companion`, its
        counter is 0, its AAGUID is the production one (`appattest` and seven zero bytes: TestFlight and the App Store
        use production), and its credential id equals the decoded `keyId`;
      - the `apple_validation_category_01` value (a UInt32) in the authenticator data's `extensions` CBOR dictionary

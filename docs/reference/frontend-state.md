@@ -1038,11 +1038,11 @@ thumbnail and its `<attached-images>` line (`isImageFile`). Any other file,
 other image types included, is a chip with its name and size
 (`ChatAttachment.file` and `size`; Saving… and Failed states; its × is named
 "Remove <name>"), saved by `chat_save_attachment` with its `name` into the
-chat folder's hidden `.burrow-attachments/` under a generated name that keeps
+chat folder's hidden `.hollow-attachments/` under a generated name that keeps
 a cleaned stem and extension (`chat::attachment_name_parts`), with the same
 20 MB cap, empty refusal and unsafe-folder refusal as an image. The backend
 refuses a payload by its base64 length before decoding and refuses a
-`.burrow-attachments` that is a link, and every save keeps a `.gitignore` of
+`.hollow-attachments` that is a link, and every save keeps a `.gitignore` of
 `/*` in the folder (`chat::keep_attachments_out_of_git`), so nothing attached
 in a build workspace's worktree is ever committed. Not `*`: that is a tool
 cache's sign (`remote_folder::self_ignoring`), and a cache stays on this Mac

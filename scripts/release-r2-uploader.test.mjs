@@ -51,13 +51,13 @@ test('put, get, delete and a paged list go to the bucket path with signed header
   await up.delete('builds/0.6.1/gone');
   assert.deepEqual(await up.list('builds/'), ['builds/0.6.1/a', 'builds/0.6.2/b']);
 
-  assert.equal(calls[0].url, 'https://acct.r2.cloudflarestorage.com/burrow-updates/builds/0.6.1/Burrow.app.tar.gz');
+  assert.equal(calls[0].url, 'https://acct.r2.cloudflarestorage.com/hollow-updates/builds/0.6.1/Burrow.app.tar.gz');
   assert.equal(calls[0].method, 'PUT');
   assert.equal(calls[0].headers['x-amz-content-sha256'], createHash('sha256').update('bytes').digest('hex'));
   assert.equal(calls[0].headers['content-type'], 'application/gzip');
   assert.match(calls[0].headers.authorization, /^AWS4-HMAC-SHA256 Credential=R2-ACCESS-SECRET-1\/20261115\/auto\/s3\/aws4_request, SignedHeaders=content-type;host;x-amz-content-sha256;x-amz-date, Signature=[0-9a-f]{64}$/);
-  assert.equal(calls[5].url, 'https://acct.r2.cloudflarestorage.com/burrow-updates?list-type=2&prefix=builds%2F');
-  assert.equal(calls[6].url, 'https://acct.r2.cloudflarestorage.com/burrow-updates?continuation-token=tok%261&list-type=2&prefix=builds%2F');
+  assert.equal(calls[5].url, 'https://acct.r2.cloudflarestorage.com/hollow-updates?list-type=2&prefix=builds%2F');
+  assert.equal(calls[6].url, 'https://acct.r2.cloudflarestorage.com/hollow-updates?continuation-token=tok%261&list-type=2&prefix=builds%2F');
   for (const c of calls) assert.ok(!JSON.stringify(c).includes('R2-SECRET-SECRET-2'), 'the secret key is never sent');
   for (const c of calls) assert.ok(c.signal instanceof AbortSignal, 'every request has a time limit');
 });

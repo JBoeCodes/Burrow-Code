@@ -906,7 +906,7 @@ mod tests {
     /// C5 (2026-11-04): attached files trail the request like images do.
     #[test]
     fn strips_trailing_attached_files_with_or_without_images() {
-        let files = "\n\n<attached-files count=\"1\">\n1. report.pdf at /w/.burrow-attachments/report-1.pdf\n</attached-files>";
+        let files = "\n\n<attached-files count=\"1\">\n1. report.pdf at /w/.hollow-attachments/report-1.pdf\n</attached-files>";
         let images = "\n\n<attached-images count=\"1\">\n1. /w/a.png\n</attached-images>";
         for tail in [files.to_string(), format!("{images}{files}")] {
             let raw = format!("read this{tail}");

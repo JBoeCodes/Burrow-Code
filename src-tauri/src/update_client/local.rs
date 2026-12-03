@@ -18,7 +18,7 @@
 //!   the installer starts: a bundle that changed since the build recorded
 //!   its receipt is refused, as the old install did (review A·S4/B·F12).
 //! - **The team** ([`expected_team`]): local builds are signed on this Mac
-//!   (the Developer ID, or "Burrow Dev Signing" until U0) and not notarized.
+//!   (the Developer ID, or "Hollow Dev Signing" until U0) and not notarized.
 //!   The installer expects the bundle's own team only when it equals the
 //!   configured team (`BURROW_UPDATE_TEAM`, else TEAM000000), which then
 //!   must pass the Developer ID requirement too; any other bundle is checked

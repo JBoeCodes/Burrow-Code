@@ -1083,7 +1083,7 @@ test('a picked file that is not an image attaches as a chip and is sent with its
   await page.getByRole('textbox', { name: 'Chat message' }).fill('Summarize these notes');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await expect.poll(async () => String((await lastChatSend(page))?.prompt ?? ''))
-    .toContain('1. Q3 notes.txt at /mock/vault/.burrow-attachments/Q3-notes-1.txt');
+    .toContain('1. Q3 notes.txt at /mock/vault/.hollow-attachments/Q3-notes-1.txt');
   await expect(page.locator('.chat-user-chip').getByRole('button', { name: 'Open Q3 notes.txt' })).toBeVisible();
   await expect(page.locator('.chat-attachments')).toHaveCount(0);
 });

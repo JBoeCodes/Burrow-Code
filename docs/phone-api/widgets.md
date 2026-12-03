@@ -40,16 +40,16 @@ The widgets are drawn from one JSON document (fixture `snapshot.json`), version 
 A title is the chat's title or "New chat", cut at 80 characters; line breaks become spaces. It is a few KB at most:
 under 4 KB with ASCII titles at every limit, more with scripts that take more bytes per character.
 
-**Where it lives.** One Keychain generic-password item beside the pairing token: service `com.burrow.app.companion`,
+**Where it lives.** One Keychain generic-password item beside the pairing token: service `com.hollow.app.companion`,
 account `widget-snapshot`, readable after the first unlock (so a Lock Screen widget has it while the phone is locked),
 this device only, never synced. The widget extension names the app's own access group in its entitlements
-(`keychain-access-groups: $(AppIdentifierPrefix)com.burrow.app.companion`), the same way the Share extension reads the
+(`keychain-access-groups: $(AppIdentifierPrefix)com.hollow.app.companion`), the same way the Share extension reads the
 pairing. **There is no App Group**: nothing new is registered with Apple.
 
 **A dependency to keep.** The extensions read the app's items only because the app has **no** explicit
-`keychain-access-groups` entitlement: its items go in the default group, `<team>.com.burrow.app.companion`, which is the
+`keychain-access-groups` entitlement: its items go in the default group, `<team>.com.hollow.app.companion`, which is the
 group the extensions name. If the app ever gets an explicit list, its first entry must stay
-`$(AppIdentifierPrefix)com.burrow.app.companion`, or new items (the token, this snapshot) land in another group and the
+`$(AppIdentifierPrefix)com.hollow.app.companion`, or new items (the token, this snapshot) land in another group and the
 widgets and the Share extension find nothing. Nothing tests the extension's read; a check on a real iPhone is the only one.
 
 **Who writes it.**

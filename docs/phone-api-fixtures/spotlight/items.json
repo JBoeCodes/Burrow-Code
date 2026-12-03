@@ -1,16 +1,16 @@
 {
-  "domain": "com.burrow.app.companion.chats",
+  "domain": "com.hollow.app.companion.chats",
   "from": "docs/phone-api-fixtures/sessions.json",
   "items": [
     {
-      "id": "burrow.chat.s-20261104-6e772c5f",
+      "id": "hollow.chat.s-20261104-6e772c5f",
       "title": "Release notes for 5.2",
       "workspace": "Burrow Companion App",
       "summary": "Burrow chat in Burrow Companion App",
       "keywords": ["Burrow", "chat", "Burrow Companion App"]
     },
     {
-      "id": "burrow.chat.s-project-3a32152612b5616b96ae191e922b66a04ae30e080d9e5584",
+      "id": "hollow.chat.s-project-3a32152612b5616b96ae191e922b66a04ae30e080d9e5584",
       "title": "Vault root chat",
       "summary": "Burrow chat",
       "keywords": ["Burrow", "chat"]

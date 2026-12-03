@@ -63,7 +63,7 @@ fn the_team_is_the_bundles_own_only_when_it_is_the_configured_one() {
     // A Developer ID local build of our team: checked as that team (and its
     // Developer ID requirement).
     assert_eq!(local::expected_team(Some("TEAM000000"), Some(&ours)), ours);
-    // "Burrow Dev Signing" (no team) or ad hoc: ad hoc.
+    // "Hollow Dev Signing" (no team) or ad hoc: ad hoc.
     assert_eq!(local::expected_team(None, Some(&ours)), Team::AdHoc);
     // Another team: ad hoc is expected, which that signature then fails.
     assert_eq!(

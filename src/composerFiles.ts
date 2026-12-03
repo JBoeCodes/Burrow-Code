@@ -3,7 +3,7 @@
  * the + menu, a drop or a paste: an image keeps its thumbnail and its
  * `<attached-images>` line, and any other file is saved the same safe way
  * (`chat_save_attachment` with its name, into the chat folder's hidden
- * `.burrow-attachments/`) and reaches the agent as one line of an
+ * `.hollow-attachments/`) and reaches the agent as one line of an
  * `<attached-files>` block: its original name, then the saved copy's
  * absolute path. Pure helpers only; ChatBody does the reading and saving.
  */

@@ -3,7 +3,7 @@ import { PROJECT_COLORS, defaultProjectColor, monogram, nextProjectColor, projec
 
 describe('project monograms and colors (4.4, A8)', () => {
   it('takes initials of two words, else the first two letters, else a question mark', () => {
-    expect(monogram('Burrow')).toBe('HO');
+    expect(monogram('Burrow')).toBe('BU');
     expect(monogram('Shift Log')).toBe('SL');
     expect(monogram('atlas 2.0')).toBe('A2');
     expect(monogram('  --  ')).toBe('?');

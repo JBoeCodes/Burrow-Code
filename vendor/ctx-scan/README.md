@@ -29,7 +29,7 @@ In a git repo it scans what git would commit (tracked files plus untracked files
 | `org` | `org-context` | everything: secrets, computer facts, personal facts, employee data, data files, size |
 | `project` | a project's own repo | secrets and SSNs block; computer and personal facts warn; size warns |
 | `personal`, `home` | your `personal-context` repo | secrets, SSNs, data files, size (Acme facts are allowed there) |
-| `vault` | a Burrow vault repo | secrets, SSNs, size |
+| `vault` | a legacy Burrow vault repo | secrets, SSNs, size |
 
 The question behind the computer and personal rules, asked in this order: would this be false on a colleague's computer (home)? Is it only about how you work (personal)? Is it true for everyone on one project (project)? For everyone in your organization (org)?
 

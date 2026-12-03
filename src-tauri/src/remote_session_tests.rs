@@ -5217,12 +5217,12 @@ fn the_snapshot_takes_the_chats_attachments() {
         .to_string_lossy()
         .into_owned();
     let listed = |path: &str| files.lines().any(|f| f == path);
-    assert!(listed(&format!(".burrow-attachments/{name}")), "{files}");
-    assert!(listed(".burrow-attachments/.gitignore"), "{files}");
+    assert!(listed(&format!(".hollow-attachments/{name}")), "{files}");
+    assert!(listed(".hollow-attachments/.gitignore"), "{files}");
     assert!(listed("README.md"), "{files}");
     // A chat in a folder of the checkout keeps its attachments there.
     let nested = attachments_in_checkout("app/web/");
-    assert_eq!(nested, "app/web/.burrow-attachments");
+    assert_eq!(nested, "app/web/.hollow-attachments");
 }
 
 /// C5 review: a chat's attachments (ignored by their own `.gitignore` of
@@ -5254,7 +5254,7 @@ fn a_chats_attachments_reach_the_runner_and_stay_here() {
         .into_owned();
     let target = probe_run(&rig, &rt, peers, &["write:new.txt:from the host"]);
     let there = Path::new(&target.cwd)
-        .join(".burrow-attachments")
+        .join(".hollow-attachments")
         .join(&name);
     assert_eq!(std::fs::read_to_string(&there).unwrap(), "name,email\n");
     let note = agent_note(&target);
@@ -5289,7 +5289,7 @@ fn a_chats_attachments_reach_the_runner_and_stay_here() {
         "from the host\n"
     );
     let status = rig.git(&["status", "--porcelain"]);
-    assert!(!status.contains(".burrow-attachments"), "{status}");
+    assert!(!status.contains(".hollow-attachments"), "{status}");
     peers.release("tag-test");
 }
 
@@ -5324,7 +5324,7 @@ fn a_result_kept_aside_leaves_the_chats_attachments_out() {
         "the host's version"
     );
     let files = rig.git(&["ls-tree", "-r", "--name-only", &branch]);
-    assert!(!files.contains(".burrow-attachments"), "{files}");
+    assert!(!files.contains(".hollow-attachments"), "{files}");
     assert_eq!(std::fs::read_to_string(&saved).unwrap(), "name,email\n");
     peers.release("tag-test");
 }

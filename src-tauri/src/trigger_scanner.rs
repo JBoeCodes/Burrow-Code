@@ -128,7 +128,7 @@ pub const EXTERNAL_PRUNED_DIRS: [&str; 12] = [
     ".turbo",
     "__pycache__",
     ".venv",
-    ".burrow-attachments",
+    crate::chat::ATTACHMENTS_DIR,
 ];
 
 /// Files an [`ScanIgnore::External`] walk never reports.

@@ -262,7 +262,7 @@ async fn revoked_before_an_upload_is_saved_no_file_is_written() {
         )
         .await;
     unauthorized(&resp, "upload");
-    assert!(!quick.join(".burrow-attachments").exists());
+    assert!(!quick.join(".hollow-attachments").exists());
 }
 
 /// The low findings: after a revoke, DELETE push and the Live Activity routes

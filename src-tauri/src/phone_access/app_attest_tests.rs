@@ -214,7 +214,7 @@ pub(super) fn fixture_root() -> &'static [u8] {
     ROOT.get_or_init(|| Box::leak(pki().root_der.clone().into_boxed_slice()))
 }
 
-pub(super) const APP_ID: &str = "TEAM000000.com.burrow.app.companion";
+pub(super) const APP_ID: &str = crate::legacy_names::COMPANION_APP_ID;
 
 #[derive(Clone)]
 pub(super) struct Opts {

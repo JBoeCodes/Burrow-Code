@@ -35,8 +35,9 @@ use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-/// The App ID an attestation must be for: `<team>.<bundle id>`.
-pub(crate) const APP_ID: &str = "TEAM000000.com.burrow.app.companion";
+/// The App ID an attestation must be for: `<team>.<bundle id>`
+/// (`legacy_names::COMPANION_APP_ID`, registered with Apple).
+pub(crate) const APP_ID: &str = crate::legacy_names::COMPANION_APP_ID;
 /// How long an enrollment challenge lives.
 const CHALLENGE_SECS: i64 = 60;
 /// The enrollment message's first line.

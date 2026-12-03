@@ -51,7 +51,7 @@ fn copyable_takes_binaries_and_big_files_and_never_text_or_private_folders() {
         ("home/x.png", 10),
         ("tasks/x.png", 10),
         (".burrow-history/x.png", 10),
-        ("workspaces/w/.burrow-attachments/x.png", 10),
+        ("workspaces/w/.hollow-attachments/x.png", 10),
         ("workspaces/w/.shot.png.burrow-part", 10),
         ("workspaces/w/node_modules/x.png", 10),
         ("workspaces/w/target/debug/x.bin", 10),

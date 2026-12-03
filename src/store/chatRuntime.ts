@@ -1592,7 +1592,7 @@ const WRITE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 
 /** Extract the written file's absolute path from a write-tool input, or null
  *  when the tool isn't a write / the path is relative / it's tool-internal
- *  housekeeping (any dot-prefixed component: .git, .burrow-attachments, …). */
+ *  housekeeping (any dot-prefixed component: .git, .hollow-attachments, …). */
 function artifactPathFromTool(name: string, input: unknown): string | null {
   if (!WRITE_TOOLS.has(name)) return null;
   if (!input || typeof input !== 'object') return null;

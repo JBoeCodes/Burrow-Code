@@ -171,6 +171,8 @@ mod extract;
 mod file_stamp;
 mod first_connect;
 // H6: the first-run setup sheet's progress in config.json.
+mod burrow_databases;
+mod burrow_repo;
 mod first_run;
 mod flock;
 mod folder_abstracts;
@@ -185,8 +187,6 @@ mod github_pages;
 mod goal_context;
 mod health;
 mod heartbeat;
-mod burrow_databases;
-mod burrow_repo;
 mod host_scope;
 mod ingest;
 mod install_brings;
@@ -205,7 +205,9 @@ mod pr_card;
 // Leak checks (CX10): the flag-or-block switch, the flags ledger, the
 // pre-push context check and the monthly audit.
 mod leak_checks;
+// The 2026-12-02 rename: the one-time move from the app's former name.
 mod lease_lock;
+mod legacy_names;
 mod lesson_memories;
 mod lifecycle;
 mod linear_link;
@@ -913,6 +915,9 @@ fn embed_selftest_inner(dir: &std::path::Path) -> Result<(usize, f32), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // The 2026-12-02 rename: an install from before the rename keeps its folders (the
+    // config lives in one of them), so they move before anything reads them.
+    legacy_names::migrate_before_boot();
     // Load config eagerly. A missing/invalid config.json is no longer fatal:
     // the app boots in *setup mode* (placeholder config, `configured: false`)
     // and the frontend renders the Onboarding wizard instead of the shell.
@@ -925,6 +930,10 @@ pub fn run() {
         }
     };
     let configured = app_state.configured;
+    legacy_names::migrate_after_boot(
+        &app_state.config_path,
+        configured.then_some(app_state.config.vault_path.as_path()),
+    );
     // What this launch is and which folders it resolved, for the test bed
     // (merged plan step 0): `{app data}/instance.json`.
     instance::write_manifest(
@@ -1785,6 +1794,8 @@ pub fn run() {
             core_boot::process_services(&core, configured);
             // Evidence when the UI hangs (OC10).
             freeze_watchdog::start(app.handle().clone());
+            // The 2026-12-02 rename: an old install's login item becomes this app's.
+            legacy_names::migrate_login_item(app.handle());
             // In setup mode the overlays have no vault to write into — leave
             // their global shortcuts unregistered until the wizard finishes
             // (the post-setup restart re-runs this with `configured: true`).

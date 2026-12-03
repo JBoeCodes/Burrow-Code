@@ -8,6 +8,7 @@
  */
 
 import { CANVAS_FENCE } from './canvas/names';
+import { currentFenceName } from './legacyNames';
 
 /** The fence language of a whiteboard, removed on 2026-10-07 (diagrams are
  *  `hc-flow` canvases now). An old one in a conversation shows as its JSON
@@ -62,10 +63,12 @@ export function parseSegments(text: string): Segment[] {
       const fenceChar = open[1][0];
       const fenceLen = open[1].length;
       const info = open[2].trim();
-      const lang = info.split(/\s/)[0].toLowerCase();
+      const written = info.split(/\s/)[0].toLowerCase();
+      // An old chat's fence reads as today's name (the 2026-12-02 rename).
+      const lang = currentFenceName(written);
       // Reserved Burrow fences require a bare language, matching the shared
       // hidden-fence contract. Attributes are ordinary visible source.
-      const bare = info.toLowerCase() === lang;
+      const bare = info.toLowerCase() === written;
       const closeRe = new RegExp('^[ \\t]*' + (fenceChar === '`' ? '`' : '~') + '{' + fenceLen + ',}[ \\t]*\\r?$');
       const body: string[] = [];
       let j = i + 1;

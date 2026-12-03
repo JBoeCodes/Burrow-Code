@@ -720,7 +720,7 @@
    "name": "portable product path",
    "layer": "org",
    "parts": [
-    "Clone to ~/Burrow/Context/org."
+    "Clone to ~/Workspace/Context/org."
    ],
    "expect": []
   },

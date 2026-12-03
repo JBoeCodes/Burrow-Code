@@ -167,7 +167,7 @@ test('each verify failure stops with its reason', (t) => {
   fails({ over: { 'tauri build': () => ({ status: 1 }) } }, /tauri build failed \(exit 1\)/);
   fails({ over: { 'codesign --verify': () => ({ status: 1, stderr: 'a sealed resource is missing or invalid' }) } }, /signature does not verify.*sealed resource/);
   fails({ team: 'ZZZZZZZZZZ' }, /team is ZZZZZZZZZZ, expected TEAM000000/);
-  fails({ authority: 'Burrow Dev Signing' }, /signed by "Burrow Dev Signing", expected "Developer ID/);
+  fails({ authority: 'Hollow Dev Signing' }, /signed by "Hollow Dev Signing", expected "Developer ID/);
   fails({ adHoc: true }, /signed ad hoc/);
   fails({ count: '1551' }, /the app says version 0\.6\.1552, expected 0\.6\.1551/);
   fails({ over: { provenance: () => ({ status: 1, stderr: 'Built app does not match this working tree.' }) } }, /not built from this tree/);

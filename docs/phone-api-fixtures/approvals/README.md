@@ -14,3 +14,9 @@ PR 2 adds `decision-challenge.json`, `decision-request.json` (shape only: the si
 `decision-vector.json` holds two P-256 keys and two decision signatures made with Apple's Security framework (a software key,
 the same DER a Secure Enclave key returns) over the message of `approvals.md`. Burrow verifies them; the app's tests
 verify its own encoding the same way.
+
+After the rename to Burrow (JBOE-240, 2026-12-02): `decision-vector.json` was re-signed over the `burrow-approval-v1`
+message with new software keys (same method, Apple's Security framework). `attestation-vector.json` keeps its
+`hollow-approval-key-v1` message and the App ID `TEAM000000.com.hollow.app.companion`: both are signed into it and its
+private keys are gone, and that App ID is still the phone's registered one. Tests take both from the file, so it stays a
+valid vector; a capture from a real iPhone replaces it.

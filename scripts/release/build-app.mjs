@@ -20,7 +20,7 @@
 //
 // Environment (names only; values are never printed):
 //   BURROW_SIGNING_IDENTITY, else APPLE_SIGNING_IDENTITY, else the local
-//     self-signed "Burrow Dev Signing" (until the Developer ID cert exists).
+//     self-signed "Hollow Dev Signing" (until the Developer ID cert exists).
 //     "-" signs ad hoc (tests, CI runners without a key).
 //   BURROW_TEAM_ID: the team the signature must carry. Default TEAM000000 for
 //     any named identity other than the local self-signed one; an ad hoc
@@ -42,7 +42,7 @@ import { fileURLToPath } from 'node:url';
 import { cargoTargetProblem } from '../check-cargo-target.mjs';
 import { buildVersion } from '../version.mjs';
 
-export const LOCAL_IDENTITY = 'Burrow Dev Signing';
+export const LOCAL_IDENTITY = 'Hollow Dev Signing';
 export const DEFAULT_TEAM_ID = 'TEAM000000';
 export const NOTARY_VARS = ['APPLE_API_KEY', 'APPLE_API_ISSUER', 'APPLE_API_KEY_PATH'];
 const APPLE_ID_VARS = ['APPLE_ID', 'APPLE_PASSWORD', 'APPLE_TEAM_ID'];

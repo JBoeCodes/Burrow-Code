@@ -46,7 +46,7 @@ async fn controls_and_attachments_survive_existing_and_new_chat_sends() {
         assert_eq!(sent.permission_mode.as_deref(), Some("plan"));
         assert_eq!(sent.session_id, None);
         assert!(sent.prompt.contains("<attached-files count=\"1\">"));
-        let saved = std::fs::read_dir(cwd.join(".burrow-attachments"))
+        let saved = std::fs::read_dir(cwd.join(".hollow-attachments"))
             .unwrap()
             .flatten()
             .find(|entry| !entry.file_name().to_string_lossy().starts_with('.'))

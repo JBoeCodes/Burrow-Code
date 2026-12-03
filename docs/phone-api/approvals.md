@@ -71,7 +71,7 @@ and intermediate, nothing else) verifies to Apple's App Attestation root CA, pin
 `1cb9823ba28ba6ad2d33a006941de2ae4f513ef1d4e831b9f7e0fa7b6242c932`, from
 `https://www.apple.com/certificateauthority/Apple_App_Attestation_Root_CA.pem`); the credential certificate's
 extension `1.2.840.113635.100.8.2` holds SHA-256(authData followed by SHA-256(message)); SHA-256 of its public key is
-`keyId`; the RP ID hash is SHA-256 of `TEAM000000.com.burrow.app.companion`, the counter 0, the AAGUID the production
+`keyId`; the RP ID hash is SHA-256 of `TEAM000000.com.hollow.app.companion`, the counter 0, the AAGUID the production
 one (`appattest` and seven zero bytes) and the credential id the `keyId`; when the authenticator data carries
 `apple_validation_category_01` it is 2 (TestFlight), 4 (App Store) or 5 (enterprise or ad hoc), else refused (one
 line to drop 5, design decision 8). An attestation with no extensions (iOS before 27) passes on the other checks.

@@ -198,7 +198,7 @@ pub struct ConversationTurn {
 }
 
 /// A file a saved user turn carried: its readable name, the path of its
-/// saved copy in the chat folder's `.burrow-attachments/`, and its size
+/// saved copy in the chat folder's `.hollow-attachments/`, and its size
 /// when the turn started.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -785,7 +785,7 @@ pub(crate) fn apply_schema(conn: &Connection) -> Result<(), String> {
     // 2026-11-07 (phone API v1.2): the files a turn's prompt carried in its
     // trailing `<attached-images>` / `<attached-files>` blocks, a JSON array
     // `phone_access::attachments` writes and reads (file names inside the
-    // chat folder's `.burrow-attachments/`, never paths). NULL on turns with
+    // chat folder's `.hollow-attachments/`, never paths). NULL on turns with
     // none and on older turns.
     ensure_column(conn, "turns", "attachments", "attachments TEXT")?;
     // 2026-10-08, run ledger v2 (master plan F2): who paid for a run and

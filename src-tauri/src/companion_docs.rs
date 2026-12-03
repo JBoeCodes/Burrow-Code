@@ -772,7 +772,7 @@ mod tests {
             "transcript",
         );
         write(r, "workspaces/burrow-1/sessions/s.md", "session");
-        write(r, "workspaces/burrow-1/.burrow-attachments/a.md", "att");
+        write(r, "workspaces/burrow-1/.hollow-attachments/a.md", "att");
         write(
             r,
             "workspaces/rel-2/WORKSPACE.md",

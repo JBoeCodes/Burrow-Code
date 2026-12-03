@@ -4020,7 +4020,7 @@ async fn a_phone_revoked_while_its_body_arrives_gets_401_and_nothing_happens() {
     .await;
     assert_eq!(resp.status, 401);
     assert!(
-        !quick_dir.join(".burrow-attachments").exists(),
+        !quick_dir.join(".hollow-attachments").exists(),
         "a revoked phone's file was saved"
     );
 
@@ -4101,7 +4101,7 @@ async fn a_phone_revoked_while_its_request_waits_on_a_lock_gets_401_and_nothing_
     let resp = call.await.unwrap();
     assert_eq!(resp.status, 401);
     assert!(
-        !quick_dir.join(".burrow-attachments").exists(),
+        !quick_dir.join(".hollow-attachments").exists(),
         "a revoked phone's file was saved"
     );
 
@@ -5548,13 +5548,17 @@ fn curl_reads_the_url_the_headers_and_the_body_on_its_input() {
         r#"{"a":"say \"hi\"\n"}"#,
     );
     let lines: Vec<&str> = config.lines().collect();
+    let topic = format!(
+        r#"header = "apns-topic: {}""#,
+        crate::legacy_names::COMPANION_BUNDLE_ID
+    );
     assert_eq!(
         lines,
         [
             r#"url = "https://api.push.apple.com/3/device/ab12""#,
             r#"request = "POST""#,
             r#"header = "authorization: bearer eyJ.e30.c2ln""#,
-            r#"header = "apns-topic: com.burrow.app.companion""#,
+            topic.as_str(),
             r#"header = "apns-push-type: alert""#,
             r#"header = "apns-priority: 10""#,
             r#"header = "content-type: application/json""#,
@@ -7460,7 +7464,7 @@ async fn an_upload_lands_with_the_composers_files_and_a_send_names_it_to_the_age
     let id = attachment["id"].as_str().unwrap().to_string();
     // It sits with the Mac composer's files in the chat folder's hidden
     // folder, which keeps itself out of git.
-    let folder = quick.join(".burrow-attachments");
+    let folder = quick.join(".hollow-attachments");
     let names = |folder: &Path| -> Vec<String> {
         std::fs::read_dir(folder)
             .unwrap()
@@ -7701,7 +7705,7 @@ async fn a_new_chat_takes_files_uploaded_for_its_workspace() {
     let sent = rig.host.sent.lock().unwrap().clone();
     assert_eq!(sent.len(), 1);
     let cwd = sent[0].cwd.clone().unwrap();
-    let saved: Vec<String> = std::fs::read_dir(Path::new(&cwd).join(".burrow-attachments"))
+    let saved: Vec<String> = std::fs::read_dir(Path::new(&cwd).join(".hollow-attachments"))
         .unwrap()
         .flatten()
         .map(|e| e.file_name().to_string_lossy().into_owned())
@@ -7710,7 +7714,7 @@ async fn a_new_chat_takes_files_uploaded_for_its_workspace() {
     assert_eq!(saved.len(), 1, "{saved:?}");
     assert!(
         sent[0].prompt.ends_with(&format!(
-            "Summarize this scan\n\n<attached-files count=\"1\">\nThe user attached 1 file to this message. Each line gives the file's original name, then the absolute path of its saved copy. Open it with your file-reading tools:\n1. Quarterly-report.pdf at {cwd}/.burrow-attachments/{}\n</attached-files>",
+            "Summarize this scan\n\n<attached-files count=\"1\">\nThe user attached 1 file to this message. Each line gives the file's original name, then the absolute path of its saved copy. Open it with your file-reading tools:\n1. Quarterly-report.pdf at {cwd}/.hollow-attachments/{}\n</attached-files>",
             saved[0]
         )),
         "{}",
@@ -7870,7 +7874,7 @@ async fn the_transcript_shows_the_files_a_turn_carried_and_serves_only_those() {
     assert!(detail["turns"][0].get("attachments").is_none());
 
     // The file leaves the Mac: the chip stays, and says so.
-    for entry in std::fs::read_dir(quick.join(".burrow-attachments"))
+    for entry in std::fs::read_dir(quick.join(".hollow-attachments"))
         .unwrap()
         .flatten()
     {
@@ -7984,7 +7988,7 @@ async fn an_upload_over_the_limit_is_refused_with_its_answer_intact() {
     assert_eq!(resp.status, 413);
     assert_eq!(resp.json(), attachment_fixture("error-too-large.json"));
     assert_eq!(rig.ctx.uploading.available_permits(), 3);
-    assert!(!quick.join(".burrow-attachments").exists());
+    assert!(!quick.join(".hollow-attachments").exists());
     // The limit is the file's: a file at it goes through.
     let exact = vec![b'a'; attachments::FILE_MAX];
     let resp = rig.call_raw("POST", &path, Some(&token), &exact).await;
@@ -8022,8 +8026,8 @@ async fn a_stalled_upload_gives_its_place_back() {
     );
     assert_eq!(rig.ctx.uploading.available_permits(), 3);
     assert!(
-        std::fs::read_dir(quick.join(".burrow-attachments")).is_err()
-            || std::fs::read_dir(quick.join(".burrow-attachments"))
+        std::fs::read_dir(quick.join(".hollow-attachments")).is_err()
+            || std::fs::read_dir(quick.join(".hollow-attachments"))
                 .unwrap()
                 .flatten()
                 .all(|e| e.file_name() == ".gitignore")
@@ -8126,7 +8130,7 @@ async fn two_overlapping_retries_of_one_upload_save_once() {
     );
     assert_eq!((a.status, b.status), (201, 201));
     assert_eq!(a.json(), b.json());
-    let saved: Vec<String> = std::fs::read_dir(quick.join(".burrow-attachments"))
+    let saved: Vec<String> = std::fs::read_dir(quick.join(".hollow-attachments"))
         .unwrap()
         .flatten()
         .map(|e| e.file_name().to_string_lossy().into_owned())
@@ -8300,7 +8304,7 @@ async fn a_link_in_a_recorded_files_place_is_never_served() {
     // a file outside it.
     let secret = tempfile::NamedTempFile::new().unwrap();
     std::fs::write(secret.path(), b"top secret").unwrap();
-    let folder = quick.join(".burrow-attachments");
+    let folder = quick.join(".hollow-attachments");
     let recorded = std::fs::read_dir(&folder)
         .unwrap()
         .flatten()
@@ -8367,7 +8371,7 @@ async fn a_hung_up_upload_keeps_its_place_until_its_save_ends() {
         "a save still to run holds its place after the phone hung up"
     );
     let saved_files = || {
-        std::fs::read_dir(quick.join(".burrow-attachments"))
+        std::fs::read_dir(quick.join(".hollow-attachments"))
             .map(|dir| {
                 dir.flatten()
                     .filter(|e| e.file_name() != ".gitignore")

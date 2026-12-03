@@ -51,6 +51,7 @@ import { noteIpc } from './launchIpc';
 import type { PageInspection } from './annotate';
 import type { PageText } from './sharedPage';
 import type { ShortcutSettings, ShortcutsView } from './shortcuts';
+import { currentFences } from './legacyNames';
 
 /** Where a browser tab sits in the main window, in CSS pixels. */
 export interface BrowserBounds { x: number; y: number; width: number; height: number }
@@ -825,7 +826,9 @@ export const api = {
     invoke<AgentSessionSummary[]>('list_agent_sessions', { limit, archived }),
   /** The window's cold open of a chat (WD1: long tool results come as
    *  previews with `resultChars`; readToolResult brings one whole). */
-  readAgentConversation: (key: string) => invoke<AgentConversation>('read_agent_conversation', { key }),
+  readAgentConversation: (key: string) => invoke<AgentConversation>('read_agent_conversation', { key })
+    // The 2026-12-02 rename: an old chat's fences read as today's names.
+    .then(c => ({ ...c, turns: c.turns.map(t => ({ ...t, text: currentFences(t.text) })) })),
   /** WD1: one stored tool call's full result (a previewed row expanding). */
   readToolResult: (key: string, ord: number, toolId: string) => invoke<string | null>('read_tool_result', { key, ord, toolId }),
   /** CP1: a chat's turn checkpoints (empty with a reason outside its own isolated worktree). */

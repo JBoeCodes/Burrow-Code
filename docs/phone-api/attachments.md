@@ -26,7 +26,7 @@ save does not free it early), a download's until its response has been written.
 
 Burrow keeps no quota on what a chat's folder holds. An upload sent without `clientUploadId` is saved every time it is
 sent, so a client that retries without an id saves the file again each time; the app always sends an id. Clearing a
-chat's `.burrow-attachments/` folder is the person's (or an agent's) to do on the Mac.
+chat's `.hollow-attachments/` folder is the person's (or an agent's) to do on the Mac.
 
 ## Shape
 
@@ -56,7 +56,7 @@ chat's `.burrow-attachments/` folder is the person's (or an agent's) to do on th
 
 ### `POST /v1/sessions/{key}/attachments?name=<file name>&clientUploadId=<uuid>`
 
-Saves one file into the chat's folder, in the hidden `.burrow-attachments/` folder where the Mac composer keeps its own
+Saves one file into the chat's folder, in the hidden `.hollow-attachments/` folder where the Mac composer keeps its own
 (`.gitignore` inside it keeps the files out of git). The body is the file's bytes. `Content-Type` is advisory and
 ignored. The app sends `Content-Length`; a body without one is read up to the same limit. The file is written under a
 hidden name and renamed when whole, so a save that is cut short (a crash, a full disk) leaves no file that looks
@@ -90,7 +90,7 @@ ids from the upload answers (fixtures `attachments/send-request.json`, `attachme
 
 - `text` may be empty or left out when `attachmentIds` has at least one id. With neither text nor an attachment the
   request is 400 `bad_request`, as before.
-- Each id must name a regular file in the chat's own `.burrow-attachments/` folder (for a new chat, the folder a
+- Each id must name a regular file in the chat's own `.hollow-attachments/` folder (for a new chat, the folder a
   chat in that workspace would run in). Otherwise 404 `attachment_gone`
   (fixture `attachments/error-attachment-gone.json`): the file was deleted, or it was uploaded for another folder.
   The app uploads the file again from its own copy and sends again. No part of the message is sent.
@@ -106,7 +106,7 @@ ids from the upload answers (fixtures `attachments/send-request.json`, `attachme
 ### `GET /v1/sessions/{key}/attachments/{id}`
 
 The file's bytes, for a thumbnail or Quick Look. Only files a turn of this chat carried are served, and only from the
-chat's own `.burrow-attachments/` folder (the path is resolved and must stay inside it; a link, a folder or a file
+chat's own `.hollow-attachments/` folder (the path is resolved and must stay inside it; a link, a folder or a file
 outside is 404). The file is opened without following a link and judged on the opened file, so a link swapped in after
 the check is 404 too.
 
@@ -125,7 +125,7 @@ A user `Turn` (see Shapes → Turn) gains `attachments`: an array of `Attachment
 files (fixture `attachments/turn-with-attachments.json`). It is filled for
 turns started from the phone, from the Mac's composer and by an agent's message, from the `<attached-images>` and
 `<attached-files>` blocks the turn's prompt carried, recorded when the turn starts (only files inside the chat's
-`.burrow-attachments/` folder are recorded; a turn that started before this version has none). `text` stays the
+`.hollow-attachments/` folder are recorded; a turn that started before this version has none). `text` stays the
 person's own words with the blocks left out, as in v1. The app shows a thumbnail for each `image` and a chip for each
 `file`, and asks for the bytes with the route above.
 

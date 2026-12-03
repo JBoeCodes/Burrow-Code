@@ -14,7 +14,7 @@
 // Environment (values are never printed, logged or put in an error):
 //   BURROW_R2_ACCESS_KEY_ID, BURROW_R2_SECRET_ACCESS_KEY
 //   BURROW_R2_ENDPOINT   https://<account id>.r2.cloudflarestorage.com
-//   BURROW_R2_BUCKET     default burrow-updates
+//   BURROW_R2_BUCKET     default hollow-updates (the bucket's name in Cloudflare, kept through JBOE-240)
 // Requests are path-style (`<endpoint>/<bucket>/<key>`), region `auto`.
 import { createHash, createHmac } from 'node:crypto';
 
@@ -96,7 +96,7 @@ export function createR2Uploader({ env = process.env, fetch: fetchImpl = globalT
   if (endpoint.protocol !== 'https:' || endpoint.pathname !== '/' || endpoint.search || endpoint.username) {
     throw new Error('BURROW_R2_ENDPOINT must be https://<account id>.r2.cloudflarestorage.com with no path');
   }
-  const bucket = (env.BURROW_R2_BUCKET ?? '').trim() || 'burrow-updates';
+  const bucket = (env.BURROW_R2_BUCKET ?? '').trim() || 'hollow-updates';
   if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket)) throw new Error('BURROW_R2_BUCKET is not a bucket name');
   const accessKeyId = env.BURROW_R2_ACCESS_KEY_ID.trim();
   const secretAccessKey = env.BURROW_R2_SECRET_ACCESS_KEY.trim();

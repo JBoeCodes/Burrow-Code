@@ -2778,7 +2778,7 @@ pub(crate) fn agent_note(target: &RemoteTarget) -> String {
         })
         .unwrap_or_default();
     format!(
-        "\n\nThis turn runs on the runner ({host}) in its own copy of this worktree ({dir}), on the same branch; paths under {local} on this Mac are at {dir} there (an attached file's too), so use paths relative to your working folder. An attached file there is a copy to read: nothing in .burrow-attachments comes back, so write what you make outside that folder. Commit there with git. Burrow's build tools (build.build_commit, build.publish, build.status) act on this Mac's copy, which gets your work only when this turn ends, so don't use them in this turn; a teammate you ask also works on this Mac's copy. `burrow-slot` runs in the runner's own build slots.{folder}{access}",
+        "\n\nThis turn runs on the runner ({host}) in its own copy of this worktree ({dir}), on the same branch; paths under {local} on this Mac are at {dir} there (an attached file's too), so use paths relative to your working folder. An attached file there is a copy to read: nothing in .hollow-attachments comes back, so write what you make outside that folder. Commit there with git. Burrow's build tools (build.build_commit, build.publish, build.status) act on this Mac's copy, which gets your work only when this turn ends, so don't use them in this turn; a teammate you ask also works on this Mac's copy. `burrow-slot` runs in the runner's own build slots.{folder}{access}",
         host = target.host,
         dir = target.dir,
         local = target.worktree.display(),

@@ -9191,7 +9191,7 @@ pub(crate) fn stop_child_turns(
 
 /// Persist a pasted/dropped chat image to disk so the next `claude -p` turn
 /// can Read it (the Read tool renders images natively). Saved into a hidden
-/// `.burrow-attachments/` folder INSIDE the chat working dir, so the path is
+/// `.hollow-attachments/` folder INSIDE the chat working dir, so the path is
 /// always within Claude's working directory (Read needs no extra grant) and
 /// the folder is pruned from the vault tree/search. We generate the filename
 /// ourselves (no caller-controlled path component) → no path-traversal surface.
@@ -9199,7 +9199,7 @@ pub(crate) fn stop_child_turns(
 ///
 /// Paperclip PR 19: a folder the send would refuse as unsafe (`/`, `/tmp`,
 /// bare `~`, …; never the configured `vault`) is refused here too, before
-/// anything is written, so a paste can't leave `~/.burrow-attachments/`
+/// anything is written, so a paste can't leave `~/.hollow-attachments/`
 /// behind a send that is then refused.
 ///
 /// C5 (2026-11-04): any file attaches. With `file_name` (a file that isn't
@@ -9328,7 +9328,9 @@ pub(crate) const ATTACHMENT_MAX_BYTES: usize = 20 * 1024 * 1024;
 pub(crate) const ATTACHMENT_MAX_BASE64: usize = ATTACHMENT_MAX_BYTES.div_ceil(3) * 4;
 
 /// The hidden folder in a chat's working folder that holds its attachments.
-pub(crate) const ATTACHMENTS_DIR: &str = ".burrow-attachments";
+/// It keeps the former name (`legacy_names::ATTACHMENTS_DIR`): notes and saved
+/// chats link into it by path.
+pub(crate) const ATTACHMENTS_DIR: &str = crate::legacy_names::ATTACHMENTS_DIR;
 
 /// What the attachments folder's `.gitignore` holds: `/*`, every entry of
 /// the folder, the `.gitignore` included. Not `*`: a `.gitignore` of just
@@ -10872,7 +10874,7 @@ mod f2_request_tests {
 #[cfg(test)]
 mod mode_wording_tests {
     use super::*;
-    use crate::mode_contract::{Mode, EXTERNAL_CONFIRM, BURROW_INTERNAL_CONFIRM};
+    use crate::mode_contract::{Mode, BURROW_INTERNAL_CONFIRM, EXTERNAL_CONFIRM};
 
     fn rich_caps() -> AttachedCaps {
         AttachedCaps {

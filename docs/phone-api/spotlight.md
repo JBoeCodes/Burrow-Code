@@ -18,8 +18,8 @@ it is indexed once it is named. `items.json` is the result for `sessions.json`.
 
 | Part | Value |
 |---|---|
-| Identifier | `burrow.chat.<session key>`; anything else (another prefix, a key that isn't letters, digits, `-`, `_`, `.`, or only dots) opens nothing |
-| Domain | `com.burrow.app.companion.chats`: one delete removes every item (Unpair, the switch) |
+| Identifier | `hollow.chat.<session key>` (kept from before the rename to Burrow, JBOE-240, so items an earlier build indexed are still found and removed); anything else (another prefix, a key that isn't letters, digits, `-`, `_`, `.`, or only dots) opens nothing |
+| Domain | `com.hollow.app.companion.chats`: one delete removes every item (Unpair, the switch) |
 | Lifetime | each item expires 30 days after it was last indexed, so a chat that fell off the list ages out by itself |
 | Rank | `contentModificationDate` is the chat's last activity when it was indexed; a change of that alone (a turn that streams) does not index again |
 
