@@ -558,8 +558,10 @@ fn read_plain(path: &Path, limit: usize) -> Result<Option<Vec<u8>>, String> {
 }
 
 fn parse(bytes: &[u8], id: &str) -> Result<CanvasFile, String> {
-    let value: Value = serde_json::from_slice(bytes)
+    let mut value: Value = serde_json::from_slice(bytes)
         .map_err(|e| invalid(format!("the canvas file is not JSON ({e})")))?;
+    // A sidecar saved before the rename carries the old format key.
+    crate::legacy_names::current_keys(&mut value);
     match value.get("burrowCanvas").map(Value::as_u64) {
         None => return Err(invalid("the file is not a Burrow canvas")),
         Some(Some(FORMAT)) => {}
@@ -2384,6 +2386,16 @@ mod tests {
         assert_eq!(after["revisions"][0]["futureRev"], 7);
         assert_eq!(r.revisions[0].extra["futureRev"], 7);
         assert_ne!(c.sha256, r.sha256);
+        // A sidecar saved before the 2026-12-02 rename carries the old key.
+        let mut aged = value.clone();
+        let format = aged
+            .as_object_mut()
+            .unwrap()
+            .remove("burrowCanvas")
+            .unwrap();
+        aged[crate::legacy_names::old_json_key("burrowCanvas")] = format;
+        std::fs::write(&path, serde_json::to_vec(&aged).unwrap()).unwrap();
+        assert!(read(e.vault.path(), e.app.path(), e.ws(), "f").is_ok());
         value["burrowCanvas"] = json!(2);
         std::fs::write(&path, serde_json::to_vec(&value).unwrap()).unwrap();
         assert!(read(e.vault.path(), e.app.path(), e.ws(), "f")

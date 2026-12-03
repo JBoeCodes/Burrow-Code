@@ -18,16 +18,27 @@
 //!
 //! **What runs when.**
 //! - [`migrate_before_boot`]: the app's folders, before `config.json` is
-//!   located (it lives in the old support folder on an old install).
-//! - [`migrate_after_boot`]: `config.json`'s home key and the vault's dot
-//!   entries, once per vault (a marker in the support folder).
+//!   located (it lives in the old support folder on an old install). It
+//!   stops the launch with an alert while the old app holds its lock, and
+//!   when an old `config.json` could not move (setup would start over).
+//! - [`migrate_after_boot`]: `config.json`'s home key (once recorded) and
+//!   the vault's dot entries (once every move finished), with a marker in
+//!   the support folder.
 //! - [`migrate_login_item`]: the run-at-login LaunchAgent, with the app.
 //! - `secret_store` reads [`OLD_SECRET_SERVICE`] when the new bundle item is
 //!   missing; [`old_lid_helper_removal`] rides on the lid helper's next admin
 //!   prompt.
 //!
-//! A candidate (review) build and a process with `BURROW_CONFIG` or
-//! `BURROW_APP_DATA_DIR` set (test beds) never migrate.
+//! **Read either way, for good.** Old format keys in canvas and review
+//! sidecars, settings exports, history manifests and run receipts
+//! ([`current_keys`]); old built-in connector ids and workflow tool names
+//! ([`current_id`]); a project's old ignore file and setup hook; the old
+//! signed prefixes from an iPhone or companion not yet updated; stored turns'
+//! old leading blocks ([`OLD_BLOCK_TAGS`]).
+//!
+//! Only an installed everyday build migrates: never a candidate (review)
+//! build, a test bed (`BURROW_CONFIG` or `BURROW_APP_DATA_DIR` set), an
+//! unbundled dev binary, or `burrow serve`.
 
 use std::path::{Path, PathBuf};
 
@@ -74,6 +85,38 @@ pub(crate) const COMPANION_BUNDLE_ID: &str = "com.hollow.app.companion";
 pub(crate) const COMPANION_LIVE_ACTIVITY_TOPIC: &str =
     "com.hollow.app.companion.push-type.liveactivity";
 pub(crate) const COMPANION_APP_ID: &str = "TEAM000000.com.hollow.app.companion";
+/// The signed strings the phone used before the rename. Messages signed
+/// with them still verify; Burrow signs and sends only the new ones.
+pub(crate) const OLD_ENROLL_PREFIX: &str = "hollow-approval-key-v1";
+pub(crate) const OLD_DECISION_PREFIX: &str = "hollow-approval-v1";
+pub(crate) const OLD_PAIR_PREFIX: &str = "hollow-pair-v1";
+/// Format markers and fields in files the app wrote, old name to new. Read
+/// either way; the next save writes the new one.
+const OLD_JSON_KEYS: [(&str, &str); 4] = [
+    ("hollowCanvas", "burrowCanvas"),
+    ("hollowAnnotations", "burrowAnnotations"),
+    ("hollowSettings", "burrowSettings"),
+    ("hollowWrite", "burrowWrite"),
+];
+/// The ignore file a project could carry before the rename (read as well as
+/// `.burrowignore`) and the setup hook a repository could commit.
+pub(crate) const OLD_IGNORE_FILE: &str = ".hollowignore";
+pub(crate) const OLD_SETUP_HOOK: &str = ".hollow/setup.sh";
+/// The agent-facing blocks a stored turn opens with, as written before the
+/// rename (`sessions::leading_blocks` strips them as it does today's).
+pub(crate) const OLD_BLOCK_TAGS: [&str; 9] = [
+    "hollow-clock",
+    "hollow-forwarded",
+    "hollow-arrived",
+    "hollow-task-packet",
+    "hollow-child-finished",
+    "hollow-workspace-shared",
+    "hollow-visual-guide",
+    "hollow-chat-mode",
+    "hollow-chat-intent",
+];
+/// What [`migrate_before_boot`] says when it cannot go on.
+const OLD_APP_RUNNING: &str = "The previous version of this app (the one named before the 2026-12-02 rename) is still open. Quit it, then open Burrow again. Nothing was moved.";
 /// Written in the support folder once a vault's steps ran.
 const MARKER: &str = "name-migration.json";
 
@@ -175,7 +218,18 @@ pub(crate) fn move_entry(from: &Path, to: &Path) -> Option<Moved> {
     for name in names {
         let label = name.to_string_lossy().into_owned();
         let target = to.join(&name);
-        if exists(&target) || std::fs::rename(from.join(&name), &target).is_err() {
+        let source = from.join(&name);
+        // A lock file is only ever held, never read: the new one stands and
+        // the old one goes (the launch takes the new lock before this runs).
+        if exists(&target)
+            && label.ends_with(".lock")
+            && std::fs::symlink_metadata(&source).is_ok_and(|m| m.is_file())
+            && std::fs::remove_file(&source).is_ok()
+        {
+            moved.push(format!("{label} (old lock dropped)"));
+            continue;
+        }
+        if exists(&target) || std::fs::rename(&source, &target).is_err() {
             kept.push(label);
         } else {
             moved.push(label);
@@ -214,6 +268,12 @@ pub(crate) fn folder_moves(home: &Path, data: &Path, cache: &Path) -> Vec<(PathB
             home.join(".config").join(OLD_SUPPORT_NAME),
             home.join(".config").join(&support),
         ),
+        // `~/.config/burrow` (machine.json, slot-remote): the same folder
+        // as `Burrow` on a case-insensitive Mac, its own on Linux.
+        (
+            home.join(".config").join(OLD_CACHE_NAME),
+            home.join(".config").join(&caches),
+        ),
         (
             home.join(".cache").join(OLD_CACHE_NAME),
             home.join(".cache").join(&caches),
@@ -236,11 +296,26 @@ pub(crate) fn folder_moves(home: &Path, data: &Path, cache: &Path) -> Vec<(PathB
     moves
 }
 
-/// Whether this process may move anything: the everyday app, not a test bed.
+/// Whether this process may move anything: the everyday app's installed
+/// build, not a review build, a test bed or an unbundled dev binary (which
+/// would otherwise move the installed app's real data).
 fn may_migrate() -> bool {
     !crate::instance::current().is_candidate()
         && std::env::var_os("BURROW_CONFIG").is_none()
         && std::env::var_os("BURROW_APP_DATA_DIR").is_none()
+        && std::env::current_exe().is_ok_and(|exe| {
+            installed_build(crate::instance::bundle_identifier(&exe).as_deref(), &exe)
+        })
+}
+
+/// An installed everyday build: on macOS its bundle says `com.burrow.app`;
+/// elsewhere (no bundle) the binary is not inside a cargo `target` folder.
+pub(crate) fn installed_build(bundle_id: Option<&str>, exe: &Path) -> bool {
+    if cfg!(target_os = "macos") {
+        bundle_id == Some(crate::instance::EVERYDAY_ID)
+    } else {
+        !exe.components().any(|c| c.as_os_str() == "target")
+    }
 }
 
 fn log(home: &Path, lines: &[String]) {
@@ -263,20 +338,99 @@ fn log(home: &Path, lines: &[String]) {
     }
 }
 
-/// The app folders, before `config.json` is located.
-pub(crate) fn migrate_before_boot() {
-    if !may_migrate() {
+/// One line in the migration log (the Keychain move uses it).
+pub(crate) fn note(line: &str) {
+    // Tests never write the real log.
+    if cfg!(test) {
+        eprintln!("[name-migration] {line}");
         return;
+    }
+    if let Some(home) = dirs::home_dir() {
+        log(&home, &[line.to_string()]);
+    }
+}
+
+/// Whether the old app holds its single-instance lock (it is running). Opens
+/// the lock file without creating it, and never waits.
+pub(crate) fn old_app_running(data: &Path) -> bool {
+    let path = data.join(OLD_IDENTIFIER).join(crate::launch::LOCK_FILE);
+    let Ok(file) = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&path)
+    else {
+        return false;
+    };
+    matches!(
+        crate::flock::HeldLock::try_take(file),
+        Err(std::fs::TryLockError::WouldBlock)
+    )
+}
+
+/// The app folders, before `config.json` is located. `Err` carries what to
+/// tell the person; the launch stops instead of opening the setup wizard
+/// beside data it could not move.
+pub(crate) fn migrate_before_boot() -> Result<(), String> {
+    if !may_migrate() {
+        return Ok(());
     }
     let (Some(home), Some(data)) = (
         dirs::home_dir(),
         dirs::data_local_dir().or_else(dirs::data_dir),
     ) else {
-        return;
+        return Ok(());
     };
     let cache = dirs::cache_dir().unwrap_or_else(|| home.join(".cache"));
-    let lines = run_folder_moves(&folder_moves(&home, &data, &cache));
-    log(&home, &lines);
+    before_boot_in(&home, &data, &cache)
+}
+
+pub(crate) fn before_boot_in(home: &Path, data: &Path, cache: &Path) -> Result<(), String> {
+    if old_app_running(data) {
+        log(home, &["the old app is running; nothing moved".into()]);
+        return Err(OLD_APP_RUNNING.into());
+    }
+    let lines = run_folder_moves(&folder_moves(home, data, cache));
+    log(home, &lines);
+    match stranded_config(home, data) {
+        Some(old) => Err(format!(
+            "Burrow could not move its settings from {} to their new folder, so it did not open (it would otherwise start setup over). Nothing was deleted. The log is {}.",
+            old.display(),
+            crate::instance::logs_dir(home)
+                .join("name-migration.log")
+                .display()
+        )),
+        None => Ok(()),
+    }
+}
+
+/// An old `config.json` left behind with no new one to use: its folder did
+/// not move cleanly.
+fn stranded_config(home: &Path, data: &Path) -> Option<PathBuf> {
+    let support = crate::instance::Instance::everyday().support_name();
+    [
+        (data.join(OLD_SUPPORT_NAME), data.join(&support)),
+        (
+            home.join(".config").join(OLD_SUPPORT_NAME),
+            home.join(".config").join(&support),
+        ),
+    ]
+    .into_iter()
+    .map(|(old, new)| (old.join("config.json"), new.join("config.json")))
+    .find(|(old, new)| old.is_file() && !new.is_file())
+    .map(|(old, _)| old)
+}
+
+/// Show `text` before any window exists, then the caller exits.
+pub(crate) fn alert(text: &str) {
+    eprintln!("[name-migration] {text}");
+    #[cfg(target_os = "macos")]
+    {
+        let _ = std::process::Command::new("/usr/bin/osascript")
+            .arg("-e")
+            .arg("on run argv\ndisplay alert \"Burrow can't open yet\" message (item 1 of argv)\nend run")
+            .arg(text)
+            .status();
+    }
 }
 
 pub(crate) fn run_folder_moves(moves: &[(PathBuf, PathBuf)]) -> Vec<String> {
@@ -287,36 +441,102 @@ pub(crate) fn run_folder_moves(moves: &[(PathBuf, PathBuf)]) -> Vec<String> {
         .collect()
 }
 
-/// `config.json`'s home: an old `hollowHome` becomes `burrowHome`; an
-/// install that relied on the default home (`~/Hollow`) gets the folder that
-/// actually exists recorded as its explicit home, so it never switches to
-/// the new default (`~/Burrow`). Returns the new map when anything changed.
-pub(crate) fn migrate_config_home(
-    map: &serde_json::Map<String, serde_json::Value>,
-    home: &Path,
-) -> Option<serde_json::Map<String, serde_json::Value>> {
-    let mut map = map.clone();
-    if let Some(old) = map.remove(OLD_HOME_KEY) {
-        map.entry(NEW_HOME_KEY).or_insert(old);
-        return Some(map);
-    }
-    if map.contains_key(NEW_HOME_KEY) {
-        return None;
-    }
-    let old_default = home.join(OLD_SUPPORT_NAME);
-    let real = std::fs::canonicalize(&old_default).ok()?;
+/// What the home step found.
+#[derive(Debug, PartialEq)]
+pub(crate) enum HomeStep {
+    /// Write this map: the home is now recorded.
+    Record(serde_json::Map<String, serde_json::Value>),
+    /// `burrowHome` is already set: nothing to do, ever again.
+    AlreadySet,
+    /// Nothing to record yet (no old home folder resolves): try next launch.
+    NotYet,
+}
+
+/// The folder to record for `path`, stated so it survives a rename of the
+/// folder itself. Its links are resolved. When the real folder still has the
+/// old name directly in the home folder and a link there names the same
+/// folder (say `~/Workspace` beside `~/Hollow`), the link is recorded,
+/// because the old name is the one that goes away. `None` when nothing real
+/// is there.
+pub(crate) fn stable_home(path: &Path, home: &Path) -> Option<PathBuf> {
+    let real = std::fs::canonicalize(path).ok()?;
     if !real.is_dir() {
         return None;
     }
-    map.insert(
-        NEW_HOME_KEY.into(),
-        serde_json::json!(real.to_string_lossy()),
-    );
-    Some(map)
+    let real_home = std::fs::canonicalize(home).unwrap_or_else(|_| home.to_path_buf());
+    let old_named = real.parent() == Some(real_home.as_path())
+        && real.file_name().is_some_and(|n| n == OLD_SUPPORT_NAME);
+    if !old_named {
+        return Some(real);
+    }
+    let mut links: Vec<PathBuf> = std::fs::read_dir(home)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_symlink()))
+        .map(|e| e.path())
+        .filter(|p| std::fs::canonicalize(p).ok().as_ref() == Some(&real))
+        .collect();
+    links.sort();
+    Some(links.into_iter().next().unwrap_or(real))
 }
 
-/// Rename every `.hollow*` entry directly in `dir` to `.burrow*`.
-pub(crate) fn migrate_dot_entries(dir: &Path) -> Vec<Moved> {
+/// `config.json`'s home: an old `hollowHome` becomes `burrowHome` (its
+/// value resolved by [`stable_home`], or kept as written when it does not
+/// resolve); an install that relied on the default home (`~/Hollow`) gets
+/// that folder recorded the same way, so it never switches to the new
+/// default (`~/Burrow`).
+pub(crate) fn migrate_config_home(
+    map: &serde_json::Map<String, serde_json::Value>,
+    home: &Path,
+) -> HomeStep {
+    let mut map = map.clone();
+    if let Some(old) = map.remove(OLD_HOME_KEY) {
+        if !map.contains_key(NEW_HOME_KEY) {
+            let value = old
+                .as_str()
+                .and_then(|v| stable_home(Path::new(v), home))
+                .map(|p| serde_json::json!(p.to_string_lossy()))
+                .unwrap_or(old);
+            map.insert(NEW_HOME_KEY.into(), value);
+        }
+        return HomeStep::Record(map);
+    }
+    if map.contains_key(NEW_HOME_KEY) {
+        return HomeStep::AlreadySet;
+    }
+    match stable_home(&home.join(OLD_SUPPORT_NAME), home) {
+        Some(found) => {
+            map.insert(
+                NEW_HOME_KEY.into(),
+                serde_json::json!(found.to_string_lossy()),
+            );
+            HomeStep::Record(map)
+        }
+        None => HomeStep::NotYet,
+    }
+}
+
+/// Whether `name` in `dir` is tracked by a git repository there: such an
+/// entry is the repository's own file (a committed ignore file or setup
+/// hook), so renaming it would show as a deletion. Never asks git's
+/// fsmonitor (a stalled daemon would stall the launch).
+fn tracked_in_git(dir: &Path, name: &str) -> bool {
+    std::process::Command::new("git")
+        .arg("-c")
+        .arg("core.fsmonitor=false")
+        .arg("-C")
+        .arg(dir)
+        .args(["ls-files", "-z", "--", name])
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .output()
+        .is_ok_and(|o| o.status.success() && !o.stdout.is_empty())
+}
+
+/// Rename every `.hollow*` entry directly in `dir` to `.burrow*`, except the
+/// attachments folder and, when `respect_git`, anything git tracks there.
+pub(crate) fn migrate_dot_entries(dir: &Path, respect_git: bool) -> Vec<Moved> {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return vec![];
     };
@@ -324,6 +544,7 @@ pub(crate) fn migrate_dot_entries(dir: &Path) -> Vec<Moved> {
         .flatten()
         .map(|e| e.file_name().to_string_lossy().into_owned())
         .filter(|n| n.starts_with(OLD_DOT_PREFIX) && n != ATTACHMENTS_DIR)
+        .filter(|n| !respect_git || !tracked_in_git(dir, n))
         .collect();
     names.sort();
     names
@@ -335,32 +556,53 @@ pub(crate) fn migrate_dot_entries(dir: &Path) -> Vec<Moved> {
         .collect()
 }
 
-/// The folders a vault's dot entries may be in: the vault, each workspace
-/// folder and each workspace's own folder (a linked project or worktree).
-fn vault_folders(vault: &Path) -> Vec<PathBuf> {
-    let mut out = vec![vault.to_path_buf()];
+/// Whether a step finished: nothing failed and nothing was kept back.
+fn complete(m: &Moved) -> bool {
+    match m {
+        Moved::Renamed { .. } => true,
+        Moved::Merged { kept, .. } => kept.is_empty(),
+        Moved::Failed { .. } => false,
+    }
+}
+
+/// The folders a vault's dot entries may be in, each with whether git's
+/// tracked files there are left alone: the vault and each workspace folder
+/// (the app's own, renamed whatever git says) and each workspace's own
+/// folder outside them (a linked project or worktree: its tracked files are
+/// the repository's).
+fn vault_folders(vault: &Path) -> Vec<(PathBuf, bool)> {
+    let mut out = vec![(vault.to_path_buf(), false)];
     if let Ok(entries) = std::fs::read_dir(vault.join("workspaces")) {
         out.extend(
             entries
                 .flatten()
                 .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
-                .map(|e| e.path()),
+                .map(|e| (e.path(), false)),
         );
     }
     if let Ok(list) = crate::workspaces::list(vault) {
-        out.extend(list.into_iter().map(|w| PathBuf::from(w.cwd)));
+        out.extend(
+            list.into_iter()
+                .map(|w| PathBuf::from(w.cwd))
+                .filter(|p| !p.starts_with(vault))
+                .map(|p| (p, true)),
+        );
     }
     let mut seen = std::collections::HashSet::new();
-    out.retain(|p| !p.as_os_str().is_empty() && seen.insert(p.clone()));
+    out.retain(|(p, _)| !p.as_os_str().is_empty() && seen.insert(p.clone()));
     out
 }
 
 #[derive(serde::Serialize, serde::Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 struct Marker {
-    /// The home step ran on a readable `config.json`.
+    /// The home is recorded (or was already set).
     #[serde(default)]
     config_home: bool,
+    /// The home this step recorded, to warn when it later stops existing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    recorded_home: Option<String>,
+    /// Vaults whose every dot entry moved.
     #[serde(default)]
     vaults: Vec<String>,
 }
@@ -393,33 +635,52 @@ pub(crate) fn after_boot_in(
         std::fs::read_to_string(config_path)
             .ok()
             .and_then(|t| serde_json::from_str(&t).ok());
-    // Once per machine, so a home changed later is never put back.
-    if let Some(map) = config.as_ref().filter(|_| !marker.config_home) {
-        marker.config_home = true;
-        if let Some(new) = migrate_config_home(map, home) {
-            let sorted: std::collections::BTreeMap<_, _> = new.into_iter().collect();
-            match crate::setup::publish_config(config_path, &sorted) {
-                Ok(()) => lines.push(format!(
-                    "config.json: home recorded as {}",
-                    sorted
+    if let Some(map) = &config {
+        if marker.config_home {
+            let current = map.get(NEW_HOME_KEY).and_then(|v| v.as_str());
+            if let Some(recorded) = marker.recorded_home.as_deref() {
+                if current == Some(recorded) && !Path::new(recorded).exists() {
+                    lines.push(format!(
+                        "config.json: the recorded home {recorded} no longer exists; set it in Settings, Burrow folder"
+                    ));
+                }
+            }
+        } else {
+            match migrate_config_home(map, home) {
+                HomeStep::Record(new) => {
+                    let sorted: std::collections::BTreeMap<_, _> = new.into_iter().collect();
+                    let value = sorted
                         .get(NEW_HOME_KEY)
                         .and_then(|v| v.as_str())
                         .unwrap_or("")
-                )),
-                Err(e) => {
-                    marker.config_home = false;
-                    lines.push(format!("config.json: home not recorded: {e}"));
+                        .to_string();
+                    match crate::setup::publish_config(config_path, &sorted) {
+                        Ok(()) => {
+                            marker.config_home = true;
+                            marker.recorded_home = Some(value.clone());
+                            lines.push(format!("config.json: home recorded as {value}"));
+                        }
+                        Err(e) => lines.push(format!("config.json: home not recorded: {e}")),
+                    }
                 }
+                HomeStep::AlreadySet => marker.config_home = true,
+                HomeStep::NotYet => {}
             }
         }
     }
     if let Some(vault) = vault {
         let key = vault.to_string_lossy().into_owned();
         if !marker.vaults.contains(&key) {
-            for folder in vault_folders(vault) {
-                lines.extend(migrate_dot_entries(&folder).iter().map(|m| m.to_string()));
+            let mut done = true;
+            for (folder, respect_git) in vault_folders(vault) {
+                for m in migrate_dot_entries(&folder, respect_git) {
+                    done &= complete(&m);
+                    lines.push(m.to_string());
+                }
             }
-            marker.vaults.push(key);
+            if done {
+                marker.vaults.push(key);
+            }
         }
     }
     let _ = std::fs::create_dir_all(support);
@@ -429,6 +690,56 @@ pub(crate) fn after_boot_in(
         }
     }
     lines
+}
+
+/// A JSON value with every old format key renamed to the new one, at any
+/// depth (a canvas or review sidecar, a settings export).
+pub(crate) fn current_keys(value: &mut serde_json::Value) {
+    match value {
+        serde_json::Value::Object(map) => {
+            for (old, new) in OLD_JSON_KEYS {
+                if let Some(v) = map.remove(old) {
+                    map.entry(new).or_insert(v);
+                }
+            }
+            map.values_mut().for_each(current_keys);
+        }
+        serde_json::Value::Array(items) => items.iter_mut().for_each(current_keys),
+        _ => {}
+    }
+}
+
+/// JSON bytes with every old format key renamed (a history run manifest, the
+/// run receipts), for a reader that deserializes straight into a struct.
+/// Borrowed unchanged when the old name is absent, the common case.
+pub(crate) fn current_key_bytes(bytes: &[u8]) -> std::borrow::Cow<'_, [u8]> {
+    let needle = b"\"hollow";
+    if !bytes.windows(needle.len()).any(|w| w == needle) {
+        return std::borrow::Cow::Borrowed(bytes);
+    }
+    match serde_json::from_slice::<serde_json::Value>(bytes) {
+        Ok(mut value) => {
+            current_keys(&mut value);
+            serde_json::to_vec(&value)
+                .map(std::borrow::Cow::Owned)
+                .unwrap_or(std::borrow::Cow::Borrowed(bytes))
+        }
+        Err(_) => std::borrow::Cow::Borrowed(bytes),
+    }
+}
+
+/// A stored id or tool name under today's name: a built-in connector or
+/// MCP server (`hollow_m365`), a tool (`mcp__hollow_vault__search_vault`)
+/// or an origin (`hollow`). `None` when it never had the old name.
+pub(crate) fn current_id(id: &str) -> Option<String> {
+    if id == "hollow" {
+        return Some("burrow".into());
+    }
+    if let Some(rest) = id.strip_prefix("mcp__hollow_") {
+        return Some(format!("mcp__burrow_{rest}"));
+    }
+    id.strip_prefix("hollow_")
+        .map(|rest| format!("burrow_{rest}"))
 }
 
 /// The run-at-login LaunchAgent: an old one is replaced by the new one,
@@ -492,6 +803,22 @@ pub(crate) fn old_lid_helper_removal() -> String {
          /bin/rmdir {root} 2>/dev/null; fi; true",
         OLD_LID_LABELS[0], OLD_LID_LABELS[1], OLD_LID_PLISTS[0], OLD_LID_PLISTS[1]
     )
+}
+
+/// A format key's old spelling, for other modules' tests of old files.
+#[cfg(test)]
+pub(crate) fn old_json_key(new: &str) -> &'static str {
+    OLD_JSON_KEYS
+        .iter()
+        .find(|(_, n)| *n == new)
+        .map(|(old, _)| *old)
+        .expect("a renamed key")
+}
+
+/// An id's old spelling (`burrow_m365` as it was saved), for tests.
+#[cfg(test)]
+pub(crate) fn old_id(new: &str) -> String {
+    new.replacen("burrow", "hollow", 1)
 }
 
 #[cfg(test)]

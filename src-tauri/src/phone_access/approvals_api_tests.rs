@@ -240,6 +240,36 @@ async fn a_challenge_is_one_use_and_must_be_the_one_handed_out() {
     assert_eq!(ok.status, 200);
 }
 
+/// An iPhone app from before the 2026-12-02 rename proves the message under
+/// the old prefix: it is right, in one attempt, and its message is the one
+/// the attestation is checked against.
+#[test]
+fn a_proof_under_the_old_prefix_is_right_in_one_attempt() {
+    let enroll = Enroll::default();
+    let t0 = Utc::now();
+    enroll.open_with("ph-00000001", CODE, t0);
+    let (challenge, _) = enroll.challenge("ph-00000001", t0).unwrap();
+    let messages = [
+        "burrow-approval-key-v1\nph".to_string(),
+        format!("{}\nph", crate::legacy_names::OLD_ENROLL_PREFIX),
+    ];
+    let proof = proof_of(CODE, &messages[1]);
+    assert_eq!(
+        enroll.prove_any("ph-00000001", &challenge, &messages, &proof, t0),
+        (Proof::Right, 1)
+    );
+    // A wrong proof still costs exactly one of the five tries.
+    let (challenge, _) = enroll.challenge("ph-00000001", t0).unwrap();
+    assert_eq!(
+        enroll
+            .prove_any("ph-00000001", &challenge, &messages, "00", t0)
+            .0,
+        Proof::Wrong {
+            attempts_left: crate::phone_access::store::MAX_WRONG_CODES - 1
+        }
+    );
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn the_window_and_challenge_expire() {
     let enroll = Enroll::default();

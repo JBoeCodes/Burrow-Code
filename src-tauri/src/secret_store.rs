@@ -357,14 +357,14 @@ impl Store {
         };
         match self.backend.write(&self.service, ACCOUNT, &raw) {
             Ok(()) => match self.backend.remove(old, ACCOUNT) {
-                Ok(()) => eprintln!("[secret-store] moved the bundle from the old name"),
-                Err(error) => {
-                    eprintln!("[secret-store] copied the bundle from the old name; old item kept: {error}")
-                }
+                Ok(()) => crate::legacy_names::note("Keychain: moved the secret bundle to the new service"),
+                Err(error) => crate::legacy_names::note(&format!(
+                    "Keychain: copied the secret bundle to the new service; the old item was kept: {error}"
+                )),
             },
-            Err(error) => {
-                eprintln!("[secret-store] could not copy the bundle from the old name: {error}")
-            }
+            Err(error) => crate::legacy_names::note(&format!(
+                "Keychain: could not copy the secret bundle to the new service: {error}"
+            )),
         }
         Ok(secrets)
     }

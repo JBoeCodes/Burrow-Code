@@ -205,6 +205,7 @@ impl Enroll {
     /// the code). The challenge is used up whatever the outcome, so a wrong
     /// proof can't be retried against the same one; a wrong one counts toward
     /// the window's five.
+    #[cfg(test)] // the handlers try both prefixes; tests build one
     pub(crate) fn prove(
         &self,
         device_id: &str,
@@ -213,31 +214,49 @@ impl Enroll {
         proof: &str,
         now: DateTime<Utc>,
     ) -> Proof {
+        self.prove_any(device_id, challenge, &[message.to_string()], proof, now)
+            .0
+    }
+
+    /// [`Self::prove`] for any of `messages` (the same request signed under
+    /// today's prefix or the one before the rename): one attempt, and the
+    /// index of the message that matched.
+    pub(crate) fn prove_any(
+        &self,
+        device_id: &str,
+        challenge: &str,
+        messages: &[String],
+        proof: &str,
+        now: DateTime<Utc>,
+    ) -> (Proof, usize) {
         let mut guard = self.lock();
         if guard.as_ref().is_some_and(|w| w.expires <= now) {
             *guard = None;
         }
         let Some(window) = guard.as_mut().filter(|w| w.device_id == device_id) else {
-            return Proof::Closed;
+            return (Proof::Closed, 0);
         };
         let open = window.challenge.take();
         let fresh = open
             .is_some_and(|(c, ends)| ends > now && same_bytes(c.as_bytes(), challenge.as_bytes()));
         if !fresh {
-            return Proof::ChallengeGone;
+            return (Proof::ChallengeGone, 0);
         }
         let key = hmac::Key::new(hmac::HMAC_SHA256, window.code.as_bytes());
-        let right = hex_decode(proof)
-            .is_some_and(|tag| hmac::verify(&key, message.as_bytes(), &tag).is_ok());
-        if right {
-            return Proof::Right;
+        let right = hex_decode(proof).and_then(|tag| {
+            messages
+                .iter()
+                .position(|m| hmac::verify(&key, m.as_bytes(), &tag).is_ok())
+        });
+        if let Some(which) = right {
+            return (Proof::Right, which);
         }
         window.failures += 1;
         let attempts_left = MAX_WRONG_CODES.saturating_sub(window.failures);
         if attempts_left == 0 {
             *guard = None;
         }
-        Proof::Wrong { attempts_left }
+        (Proof::Wrong { attempts_left }, 0)
     }
 }
 
@@ -260,13 +279,24 @@ fn hex(bytes: &[u8]) -> String {
 }
 
 /// The enrollment message the phone builds, as Burrow rebuilds it.
+#[cfg(test)] // the handlers try both prefixes; tests build one
 pub(crate) fn enroll_message(
     device_id: &str,
     approve_key: &str,
     deny_key: &str,
     challenge: &str,
 ) -> String {
-    [ENROLL_PREFIX, device_id, approve_key, deny_key, challenge].join("\n")
+    enroll_message_with(ENROLL_PREFIX, device_id, approve_key, deny_key, challenge)
+}
+
+fn enroll_message_with(
+    prefix: &str,
+    device_id: &str,
+    approve_key: &str,
+    deny_key: &str,
+    challenge: &str,
+) -> String {
+    [prefix, device_id, approve_key, deny_key, challenge].join("\n")
 }
 
 /// The first 8 lower-case hex digits of SHA-256(approve point || deny point),
@@ -464,17 +494,29 @@ pub(crate) async fn key_enroll(
     }
 
     // 1 and 2: the code window, the challenge, the proof.
-    let message = enroll_message(&device.device_id, &approve_text, &deny_text, &challenge);
+    // An iPhone app from before the rename signs with the old prefix: both
+    // are tried in one proof (one attempt), and the attestation is checked
+    // against the message that matched.
+    let messages = [ENROLL_PREFIX, crate::legacy_names::OLD_ENROLL_PREFIX].map(|prefix| {
+        enroll_message_with(
+            prefix,
+            &device.device_id,
+            &approve_text,
+            &deny_text,
+            &challenge,
+        )
+    });
     let now = Utc::now();
-    match ctx
-        .approval_enroll
-        .prove(&device.device_id, &challenge, &message, &proof, now)
-    {
-        Proof::Closed => return Err(ApiError::approvals_closed()),
-        Proof::ChallengeGone => return Err(ApiError::challenge_expired()),
-        Proof::Wrong { attempts_left } => return Err(ApiError::wrong_code(attempts_left)),
-        Proof::Right => {}
-    }
+    let message =
+        match ctx
+            .approval_enroll
+            .prove_any(&device.device_id, &challenge, &messages, &proof, now)
+        {
+            (Proof::Closed, _) => return Err(ApiError::approvals_closed()),
+            (Proof::ChallengeGone, _) => return Err(ApiError::challenge_expired()),
+            (Proof::Wrong { attempts_left }, _) => return Err(ApiError::wrong_code(attempts_left)),
+            (Proof::Right, which) => messages[which].clone(),
+        };
 
     // 3: both keys are valid P-256 points, and two different keys.
     let approve = base64url_point(&approve_text, "approveKey")?;
@@ -741,6 +783,7 @@ pub(crate) struct ResolvedBody {
 
 /// The message a decision signs (UTF-8, lines joined by `\n`, no trailing
 /// newline); `expires_at` is the challenge's text exactly as handed out.
+#[cfg(test)] // the handlers try both prefixes; tests build one
 pub(crate) fn decision_message(
     device_id: &str,
     card_id: &str,
@@ -749,7 +792,7 @@ pub(crate) fn decision_message(
     decision: &str,
     expires_at: &str,
 ) -> String {
-    [
+    decision_message_with(
         DECISION_PREFIX,
         device_id,
         card_id,
@@ -757,6 +800,20 @@ pub(crate) fn decision_message(
         digest,
         decision,
         expires_at,
+    )
+}
+
+fn decision_message_with(
+    prefix: &str,
+    device_id: &str,
+    card_id: &str,
+    nonce: &str,
+    digest: &str,
+    decision: &str,
+    expires_at: &str,
+) -> String {
+    [
+        prefix, device_id, card_id, nonce, digest, decision, expires_at,
     ]
     .join("\n")
 }
@@ -847,7 +904,10 @@ pub(crate) async fn decide(
         ) {
             return Err(ApiError::approval_changed());
         }
-        let message = decision_message(device_id, &id, &nonce, &digest, word, &expires_at);
+        // Today's prefix, else the one an iPhone app from before the rename signs.
+        let messages = [DECISION_PREFIX, crate::legacy_names::OLD_DECISION_PREFIX].map(|prefix| {
+            decision_message_with(prefix, device_id, &id, &nonce, &digest, word, &expires_at)
+        });
         let key_text = if allow {
             &keys.approve_key
         } else {
@@ -863,12 +923,13 @@ pub(crate) async fn decide(
                     .filter(|s| s.len() <= SIGNATURE_MAX),
             )
             .is_some_and(|(key, sig)| {
-                ring::signature::UnparsedPublicKey::new(
+                let key = ring::signature::UnparsedPublicKey::new(
                     &ring::signature::ECDSA_P256_SHA256_ASN1,
                     key,
-                )
-                .verify(message.as_bytes(), &sig)
-                .is_ok()
+                );
+                messages
+                    .iter()
+                    .any(|message| key.verify(message.as_bytes(), &sig).is_ok())
             });
         if !valid {
             // A bad signature burns its challenge and counts toward the five.

@@ -346,15 +346,18 @@ fn leading_blocks(text: &str) -> (Vec<LeadingBlock>, &str) {
         "burrow-chat-mode",
         "burrow-chat-intent",
     ];
+    // A turn saved before the rename carries the same blocks under their
+    // old names (`legacy_names::OLD_BLOCK_TAGS`).
+    let all_tags = || TAGS.into_iter().chain(crate::legacy_names::OLD_BLOCK_TAGS);
     let opens_block = |rest: &str| {
         let rest = rest.trim_start();
-        TAGS.iter().any(|tag| rest.starts_with(&format!("<{tag}>")))
+        all_tags().any(|tag| rest.starts_with(&format!("<{tag}>")))
     };
     let mut blocks = Vec::new();
     let mut s = text.trim_start();
     loop {
         let mut matched = false;
-        for tag in TAGS {
+        for tag in all_tags() {
             let open = format!("<{tag}>");
             let close = format!("</{tag}>");
             if s.starts_with(&open) {

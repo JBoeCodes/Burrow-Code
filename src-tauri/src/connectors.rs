@@ -346,7 +346,19 @@ fn load_from(dir: &Path) -> Result<Vec<Connector>, String> {
             lib.schema_version
         ));
     }
-    Ok(lib.connectors)
+    let mut connectors = lib.connectors;
+    // Rows saved before the rename name the built-ins and their origin by
+    // the old name: read them as today's, so a setting the person changed
+    // (off, automations) is kept rather than replaced by the default.
+    for c in &mut connectors {
+        if let Some(id) = crate::legacy_names::current_id(&c.id) {
+            c.id = id;
+        }
+        if let Some(origin) = crate::legacy_names::current_id(&c.origin) {
+            c.origin = origin;
+        }
+    }
+    Ok(connectors)
 }
 
 /// The library with every built-in connector present: one the user never
@@ -2420,6 +2432,29 @@ pub async fn import_connector(source: String, name: String) -> Result<ConnectorV
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Built-in rows saved before the 2026-12-02 rename keep what the person
+    /// set (off, automations) instead of coming back as defaults.
+    #[test]
+    fn a_builtin_saved_under_its_old_id_keeps_its_settings() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut row = with_builtins(Vec::new()).remove(0);
+        let id = row.id.clone();
+        row.id = crate::legacy_names::old_id(&id);
+        row.origin = crate::legacy_names::old_id(&row.origin);
+        row.enabled = false;
+        row.automations = true;
+        let lib = Library {
+            schema_version: SCHEMA,
+            connectors: vec![row],
+        };
+        std::fs::write(library_path(dir.path()), serde_json::to_vec(&lib).unwrap()).unwrap();
+        let all = library_in(dir.path()).unwrap();
+        let mine: Vec<_> = all.iter().filter(|c| c.id == id).collect();
+        assert_eq!(mine.len(), 1, "no default added beside it");
+        assert!(!mine[0].enabled && mine[0].automations);
+        assert_eq!(mine[0].origin, "burrow");
+    }
 
     // ── Login override (2026-10-09) ──
 

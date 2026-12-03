@@ -234,8 +234,8 @@ fn frontmatter_from_map(m: &BTreeMap<String, String>) -> WorkflowFrontmatter {
             .filter(|s| !s.is_empty())
             // `acceptEdits` in the app; serve's own default there.
             .unwrap_or_else(|| crate::app_mcp::unrecorded_mode().into()),
-        allowed_tools: parse_list(m.get("allowed_tools").map(|s| s.as_str())),
-        disallowed_tools: parse_list(m.get("disallowed_tools").map(|s| s.as_str())),
+        allowed_tools: current_tools(parse_list(m.get("allowed_tools").map(|s| s.as_str()))),
+        disallowed_tools: current_tools(parse_list(m.get("disallowed_tools").map(|s| s.as_str()))),
         triggers: parse_list(m.get("triggers").map(|s| s.as_str())),
         in_chat: m
             .get("in_chat")
@@ -283,6 +283,17 @@ fn frontmatter_from_map(m: &BTreeMap<String, String>) -> WorkflowFrontmatter {
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty()),
     }
+}
+
+/// Tool names written before the rename read as today's, so an old deny
+/// entry still blocks (and an old allow entry still allows) the renamed
+/// server. The approval stamp keeps the names it was given, so a workflow
+/// whose list changed this way is reviewed again before it runs.
+fn current_tools(tools: Vec<String>) -> Vec<String> {
+    tools
+        .into_iter()
+        .map(|t| crate::legacy_names::current_id(&t).unwrap_or(t))
+        .collect()
 }
 
 fn parse_list(s: Option<&str>) -> Vec<String> {

@@ -502,12 +502,20 @@ pub(crate) fn pair_proof(code: &str, device_id: &str, public_key: &str) -> Strin
     B64.encode(tag.as_ref())
 }
 
+/// Today's proof, or one a companion from before the rename made with the
+/// old prefix (`legacy_names::OLD_PAIR_PREFIX`). Burrow makes only today's.
 fn proof_matches(code: &str, device_id: &str, public_key: &str, proof: &str) -> bool {
     let Ok(tag) = B64.decode(proof.trim()) else {
         return false;
     };
     let key = ring::hmac::Key::new(ring::hmac::HMAC_SHA256, code.as_bytes());
-    ring::hmac::verify(&key, proof_message(device_id, public_key).as_bytes(), &tag).is_ok()
+    let old = format!(
+        "{}\n{device_id}\n{public_key}",
+        crate::legacy_names::OLD_PAIR_PREFIX
+    );
+    [proof_message(device_id, public_key), old]
+        .iter()
+        .any(|m| ring::hmac::verify(&key, m.as_bytes(), &tag).is_ok())
 }
 
 /// A 65-byte uncompressed P-256 point, base64.
@@ -3233,6 +3241,24 @@ mod tests {
         revoke(&v, &store, "mac-aabbccdd").unwrap();
         assert!(store.devices().is_empty());
         assert_eq!(status()["status"], "revoked");
+    }
+
+    /// A companion from before the 2026-12-02 rename proves with the old
+    /// prefix: accepted. Burrow's own proof uses only today's.
+    #[test]
+    fn a_pairing_proof_under_the_old_prefix_matches() {
+        let key = ring::hmac::Key::new(ring::hmac::HMAC_SHA256, b"ABCD2345");
+        let old = format!("{}\nmac-1\npk", crate::legacy_names::OLD_PAIR_PREFIX);
+        let tag = B64.encode(ring::hmac::sign(&key, old.as_bytes()).as_ref());
+        assert!(proof_matches("ABCD2345", "mac-1", "pk", &tag));
+        assert!(proof_matches(
+            "ABCD2345",
+            "mac-1",
+            "pk",
+            &pair_proof("ABCD2345", "mac-1", "pk")
+        ));
+        assert!(!proof_matches("ABCD2345", "mac-2", "pk", &tag));
+        assert!(proof_message("mac-1", "pk").starts_with("burrow-pair-v1\n"));
     }
 
     #[test]

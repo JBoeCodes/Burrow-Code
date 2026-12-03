@@ -439,7 +439,11 @@ fn read_file(path: &str) -> Result<Value, String> {
     if text.len() as u64 > MAX_FILE {
         return Err("That file is too large to be a Burrow settings file. Nothing changed.".into());
     }
-    serde_json::from_str(&text).map_err(|e| format!("The settings file isn't valid JSON: {e}"))
+    let mut value: Value = serde_json::from_str(&text)
+        .map_err(|e| format!("The settings file isn't valid JSON: {e}"))?;
+    // An export made before the rename carries the old format key.
+    crate::legacy_names::current_keys(&mut value);
+    Ok(value)
 }
 
 /// Run `work` the way the broker runs actions: on a blocking thread, with
@@ -896,5 +900,23 @@ mod tests {
             .map(|c| (c.key.as_str(), c.asks))
             .collect();
         assert_eq!(order, [("heartbeat.enabled", true), ("theme", false)]);
+    }
+
+    /// An export made before the 2026-12-02 rename carries the old format
+    /// key: read from disk, it plans like today's.
+    #[test]
+    fn an_export_from_before_the_rename_still_imports() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        let mut file = serde_json::Map::new();
+        file.insert(
+            crate::legacy_names::old_json_key("burrowSettings").into(),
+            json!(1),
+        );
+        file.insert("settings".into(), json!({ "theme": "dark" }));
+        std::fs::write(&path, serde_json::to_vec(&file).unwrap()).unwrap();
+        let read = read_file(&path.to_string_lossy()).unwrap();
+        assert_eq!(read["burrowSettings"], json!(1));
+        assert!(plan(&read, &Map::new(), &[]).is_ok());
     }
 }

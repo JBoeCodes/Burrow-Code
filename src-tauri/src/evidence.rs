@@ -4163,7 +4163,8 @@ fn read_store(vault: &Path) -> Result<ReceiptFileStore, String> {
     }
     let raw = fs::read(&path).map_err(|e| format!("read evidence receipts: {e}"))?;
     let store: ReceiptFileStore =
-        serde_json::from_slice(&raw).map_err(|e| format!("parse evidence receipts: {e}"))?;
+        serde_json::from_slice(&crate::legacy_names::current_key_bytes(&raw))
+            .map_err(|e| format!("parse evidence receipts: {e}"))?;
     if store.schema_version != SCHEMA_VERSION {
         return Err(format!(
             "unsupported evidence receipt schema {}",

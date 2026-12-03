@@ -917,7 +917,10 @@ fn embed_selftest_inner(dir: &std::path::Path) -> Result<(usize, f32), String> {
 pub fn run() {
     // The 2026-12-02 rename: an install from before the rename keeps its folders (the
     // config lives in one of them), so they move before anything reads them.
-    legacy_names::migrate_before_boot();
+    if let Err(text) = legacy_names::migrate_before_boot() {
+        legacy_names::alert(&text);
+        std::process::exit(1);
+    }
     // Load config eagerly. A missing/invalid config.json is no longer fatal:
     // the app boots in *setup mode* (placeholder config, `configured: false`)
     // and the frontend renders the Onboarding wizard instead of the shell.

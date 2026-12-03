@@ -7521,7 +7521,8 @@ fn read_manifest(vault: &Path, run_id: &str) -> Result<RunManifest, String> {
     let path = manifest_path(vault, run_id)?;
     let bytes = fs::read(&path).map_err(|e| format!("read history run {run_id}: {e}"))?;
     let manifest: RunManifest =
-        serde_json::from_slice(&bytes).map_err(|e| format!("parse history run {run_id}: {e}"))?;
+        serde_json::from_slice(&crate::legacy_names::current_key_bytes(&bytes))
+            .map_err(|e| format!("parse history run {run_id}: {e}"))?;
     if manifest.run.id != run_id {
         return Err(format!("history manifest id mismatch for {run_id}"));
     }
@@ -7537,7 +7538,8 @@ fn read_manifest_run(vault: &Path, run_id: &str) -> Result<HistoryRun, String> {
     let path = manifest_path(vault, run_id)?;
     let bytes = fs::read(&path).map_err(|e| format!("read history run {run_id}: {e}"))?;
     let head: ManifestHead =
-        serde_json::from_slice(&bytes).map_err(|e| format!("parse history run {run_id}: {e}"))?;
+        serde_json::from_slice(&crate::legacy_names::current_key_bytes(&bytes))
+            .map_err(|e| format!("parse history run {run_id}: {e}"))?;
     if head.run.id != run_id {
         return Err(format!("history manifest id mismatch for {run_id}"));
     }
@@ -7599,7 +7601,12 @@ fn scan_manifests(vault: &Path) -> Result<ManifestScan, String> {
         }
         let manifest = fs::read(&path)
             .ok()
-            .and_then(|bytes| serde_json::from_slice::<RunManifest>(&bytes).ok())
+            .and_then(|bytes| {
+                serde_json::from_slice::<RunManifest>(&crate::legacy_names::current_key_bytes(
+                    &bytes,
+                ))
+                .ok()
+            })
             .filter(|manifest| manifest.run.id == stem);
         match manifest {
             Some(manifest) => out.push(manifest),

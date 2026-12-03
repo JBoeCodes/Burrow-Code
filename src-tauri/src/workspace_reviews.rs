@@ -348,8 +348,10 @@ fn parse(bytes: &[u8]) -> Result<ReviewFile, String> {
     if bytes.len() > MAX_FILE_BYTES + 64 * 1024 {
         return Err(invalid("the review file is too large"));
     }
-    let value: Value = serde_json::from_slice(bytes)
+    let mut value: Value = serde_json::from_slice(bytes)
         .map_err(|e| invalid(format!("the review file is not JSON ({e})")))?;
+    // A review saved before the rename carries the old format key.
+    crate::legacy_names::current_keys(&mut value);
     match value.get("burrowAnnotations").and_then(Value::as_u64) {
         Some(FORMAT) => {}
         Some(_) => return Err(invalid("this review was written by a newer Burrow")),
@@ -1036,5 +1038,15 @@ mod tests {
         .unwrap();
         let after: Value = serde_json::from_slice(&std::fs::read(&full).unwrap()).unwrap();
         assert_eq!(after["futureField"], json!({ "kept": true }));
+        // A review saved before the 2026-12-02 rename carries the old key.
+        let mut aged = after.clone();
+        let format = aged
+            .as_object_mut()
+            .unwrap()
+            .remove("burrowAnnotations")
+            .unwrap();
+        aged[crate::legacy_names::old_json_key("burrowAnnotations")] = format;
+        std::fs::write(&full, serde_json::to_vec_pretty(&aged).unwrap()).unwrap();
+        assert!(read(root.path(), &w.id, &set.path).is_ok());
     }
 }

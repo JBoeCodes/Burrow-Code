@@ -56,13 +56,15 @@ export function currentFenceName(lang: string): string {
 }
 
 const OLD_FENCE_LINE = /(^|\n)([ \t]*(?:`{3,}|~{3,})[ \t]*)hollow-/g;
-const OLD_TAG = /<(\/?)hollow-chat-intent>/g;
+// Agent-facing blocks in stored turns (`chat-intent`, `task-packet`,
+// `forwarded`, `arrived`, `child-finished`, `mode`, ...).
+const OLD_TAG = /<(\/?)hollow-([a-z][a-z-]*)(?=[\s>])/g;
 
 /** A saved turn's text with its old fence and tag names read as today's
  *  (a stored chat is never rewritten; new turns are written new-name only). */
 export function currentFences(text: string): string {
   if (!text || !text.includes(OLD)) return text;
-  return text.replace(OLD_FENCE_LINE, `$1$2${NEW}-`).replace(OLD_TAG, `<$1${NEW}-chat-intent>`);
+  return text.replace(OLD_FENCE_LINE, `$1$2${NEW}-`).replace(OLD_TAG, `<$1${NEW}-$2`);
 }
 
 try {

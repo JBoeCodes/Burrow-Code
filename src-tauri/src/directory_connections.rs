@@ -956,6 +956,9 @@ fn walker(
         .require_git(false)
         .follow_links(false)
         .add_custom_ignore_filename(".burrowignore")
+        // A project's ignore file from before the rename still hides what
+        // it lists (never renamed: it may be the repository's own file).
+        .add_custom_ignore_filename(crate::legacy_names::OLD_IGNORE_FILE)
         .sort_by_file_path(|a, b| a.cmp(b));
     builder.filter_entry(move |entry| {
         let path = entry.path();
@@ -2857,6 +2860,23 @@ mod tests {
             vec!["repo/README.md"]
         );
         assert_eq!(c.projects.len(), 1);
+    }
+    /// A project's ignore file from before the 2026-12-02 rename still
+    /// hides what it lists.
+    #[test]
+    fn the_old_ignore_file_still_hides_what_it_lists() {
+        let (_t, p, v, c) = fixture();
+        put(&p, "repo/.git/HEAD", "ref: main");
+        put(
+            &p,
+            &format!("repo/{}", crate::legacy_names::OLD_IGNORE_FILE),
+            "private.md\n",
+        );
+        put(&p, "repo/README.md", "Cobalt");
+        put(&p, "repo/private.md", "Cobalt private");
+        let c = setup(&p, &v, &c);
+        let files: Vec<_> = c.files.iter().map(|f| f.relative.as_str()).collect();
+        assert_eq!(files, vec!["repo/README.md"]);
     }
     #[test]
     fn refresh_tracks_edits_additions_deletions_and_new_ignore_rules() {

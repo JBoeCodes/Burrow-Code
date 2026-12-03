@@ -61,4 +61,10 @@ describe('the move from the former name (JBOE-240)', () => {
     expect(currentFences(old)).toBe('Answer:\n```burrow-canvas-answer\n{"a":1}\n```\n  ~~~burrow-questions\nq\n~~~\n<burrow-chat-intent>x</burrow-chat-intent>\nhollow-canvas in prose');
     expect(currentFences('```burrow-canvas\nx\n```')).toBe('```burrow-canvas\nx\n```');
   });
+
+  it('reads old agent-facing blocks as today\'s, with or without attributes', () => {
+    expect(currentFences('<hollow-task-packet id="x">a</hollow-task-packet>\n<hollow-forwarded>b</hollow-forwarded>'))
+      .toBe('<burrow-task-packet id="x">a</burrow-task-packet>\n<burrow-forwarded>b</burrow-forwarded>');
+    expect(currentFences('a <hollowish> tag')).toBe('a <hollowish> tag');
+  });
 });

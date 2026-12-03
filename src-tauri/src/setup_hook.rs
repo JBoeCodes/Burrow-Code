@@ -98,20 +98,33 @@ pub(crate) fn repo_of(worktree: &Path) -> String {
         .into_owned()
 }
 
-/// Reads `worktree`'s hook once, without following a link.
+/// Reads `worktree`'s hook once, without following a link. A repository
+/// that committed its hook before the rename keeps it at the old path
+/// (`legacy_names::OLD_SETUP_HOOK`), read when the new one is absent.
 pub(crate) fn read(worktree: &Path) -> Found {
-    let dir = worktree.join(".burrow");
+    match read_at(worktree, Path::new(HOOK_PATH)) {
+        Found::None => read_at(worktree, Path::new(crate::legacy_names::OLD_SETUP_HOOK)),
+        found => found,
+    }
+}
+
+fn read_at(worktree: &Path, hook: &Path) -> Found {
+    let (Some(folder), Some(file)) = (hook.parent(), hook.file_name()) else {
+        return Found::None;
+    };
+    let dir = worktree.join(folder);
     match fs::symlink_metadata(&dir) {
         Err(_) => return Found::None,
         Ok(meta) if meta.file_type().is_symlink() => {
-            return Found::Unusable(
-                "the .burrow folder is a symbolic link, so the script could come from outside the checkout".into(),
-            )
+            return Found::Unusable(format!(
+            "the {} folder is a symbolic link, so the script could come from outside the checkout",
+            folder.display()
+        ))
         }
         Ok(meta) if !meta.is_dir() => return Found::None,
         Ok(_) => {}
     }
-    let path = dir.join("setup.sh");
+    let path = dir.join(file);
     let meta = match fs::symlink_metadata(&path) {
         Err(_) => return Found::None,
         Ok(meta) => meta,
@@ -688,6 +701,21 @@ mod tests {
             Found::Hook(hook) => hook,
             other => panic!("{other:?}"),
         }
+    }
+
+    /// A repository that committed its hook before the 2026-12-02 rename
+    /// keeps it at the old path: still found, and today's path wins.
+    #[test]
+    fn a_hook_at_the_old_path_is_still_found() {
+        let temp = tempfile::tempdir().unwrap();
+        let wt = temp.path().join("tool");
+        let old = wt.join(crate::legacy_names::OLD_SETUP_HOOK);
+        fs::create_dir_all(old.parent().unwrap()).unwrap();
+        fs::write(&old, "echo old\n").unwrap();
+        assert_eq!(hook(&wt).bytes, b"echo old\n");
+        fs::create_dir_all(wt.join(".burrow")).unwrap();
+        fs::write(wt.join(HOOK_PATH), "echo new\n").unwrap();
+        assert_eq!(hook(&wt).bytes, b"echo new\n");
     }
 
     #[test]
