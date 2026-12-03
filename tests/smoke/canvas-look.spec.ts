@@ -45,7 +45,7 @@ for (const appTheme of ['light', 'dark', 'glass']) test(`workspace picker update
   await expect.poll(() => dialog.evaluate(el => el.getBoundingClientRect().width)).toBeLessThanOrEqual(640);
   await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toBeInViewport();
   await expect.poll(() => dialog.frameLocator('iframe').locator('html').evaluate(el => getComputedStyle(el).getPropertyValue('--app-canvas'))).toBe(theme.background);
-  await page.screenshot({ path: `${process.env.HOLLOW_SCRATCH_DIR ?? test.info().outputDir}/canvas-look-${appTheme}.png` });
+  await page.screenshot({ path: `${process.env.BURROW_SCRATCH_DIR ?? test.info().outputDir}/canvas-look-${appTheme}.png` });
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect.poll(() => galleryFrame(page).evaluate(el => getComputedStyle(el).getPropertyValue('--app-canvas'))).toBe(theme.background);
@@ -75,7 +75,7 @@ test('live frames retain their document and state; another workspace stays on th
   expect(await frame.evaluate(() => (window as any).__lookSentinel)).toBe('retained');
   await frame.evaluate(() => {
     (window as any).__themeMessages = 0;
-    window.addEventListener('hollow-theme', () => { (window as any).__themeMessages++; });
+    window.addEventListener('burrow-theme', () => { (window as any).__themeMessages++; });
   });
   await page.evaluate(async () => {
     const { refreshWorkspaces } = await import('/src/store/workspaces.ts');

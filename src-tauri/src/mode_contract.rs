@@ -1,23 +1,23 @@
 //! The permission-mode contract, as the agent is told it (agent
 //! effectiveness F6; owner decisions 2026-10-02 and Q1 2026-10-06).
 //!
-//! Every sentence Hollow puts in front of an agent about asking, cards and
+//! Every sentence Burrow puts in front of an agent about asking, cards and
 //! preapproval is generated here, per permission mode and agent capability:
 //! the adapters' policy ([`policy`], after `agent::WORKSPACE_POLICY`), the
-//! `<hollow-connectors>` note ([`connector_sentence`], [`external_confirm`]),
-//! the Hollow app
+//! `<burrow-connectors>` note ([`connector_sentence`], [`external_confirm`]),
+//! the Burrow app
 //! guidance ([`app_cards`]) and computer control's tier-2 wording
 //! ([`computer_tier2`], [`computer_brief`]).
 //!
 //! Only the words live here. What a mode allows is decided where it always
 //! was, and the tests pin each sentence to it: `app_actions::asks_in_mode`
-//! (Hollow app cards, [`app_actions::AUTO_ASK_CLASSES`] in auto),
+//! (Burrow app cards, [`app_actions::AUTO_ASK_CLASSES`] in auto),
 //! `computer_mcp::server_entry` (tier 2 asks outside bypass),
 //! [`connector_preapproved`] (library connectors, called by the command
 //! builders) and `connectors::eligible` (none attach in plan).
 //!
-//! Q1: bypass shows no Hollow approval or confirm cards and carries no
-//! Hollow-internal confirm wording (question cards and task suggestions are
+//! Q1: bypass shows no Burrow approval or confirm cards and carries no
+//! Burrow-internal confirm wording (question cards and task suggestions are
 //! not approvals: they reach the person in every mode), but in every mode
 //! the agent still asks the person before a
 //! shared connector sends, publishes, deletes or spends anything outside
@@ -80,7 +80,7 @@ impl Mode {
     }
 }
 
-/// Which of Hollow's own approval cards a chat in this mode shows
+/// Which of Burrow's own approval cards a chat in this mode shows
 /// (`app_actions::asks_in_mode`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Cards {
@@ -109,7 +109,7 @@ pub const AUTO_ASK_EXTRAS: [&str; 3] = [
     "a session started in a stronger mode than this chat",
 ];
 
-/// Q1: kept in every mode, in the `<hollow-connectors>` note of a chat.
+/// Q1: kept in every mode, in the `<burrow-connectors>` note of a chat.
 pub const EXTERNAL_CONFIRM: &str = "Whatever the mode, before a shared connector sends, publishes, deletes or spends anything outside this Mac, ask the person and wait for their yes.";
 
 /// The same rule for an automation, which no one can answer: it keeps its
@@ -144,38 +144,38 @@ pub fn connector_preapproved(auto_approve: bool, perm: &str) -> bool {
 }
 
 /// The permission paragraph every adapter appends after
-/// `agent::WORKSPACE_POLICY`. `owned_mcp` is whether Hollow can attach its
+/// `agent::WORKSPACE_POLICY`. `owned_mcp` is whether Burrow can attach its
 /// own servers (app tools and their approval cards, question cards, shared
 /// connectors) to the agent (`agent::capabilities`). Without them a chat
 /// still posts question cards through a fenced block
 /// (`interaction_schema::GUIDANCE_FENCED`), so that text names only what
 /// can't attach: app tools, approval cards, shared connectors. True of every surface (chat, automation,
 /// teammate, heartbeat), so it claims nothing about cards outside bypass:
-/// where Hollow shows them is the chat's own guidance ([`app_cards`]). The
+/// where Burrow shows them is the chat's own guidance ([`app_cards`]). The
 /// external confirmation ([`EXTERNAL_CONFIRM`]) rides in the
-/// `<hollow-connectors>` note, which is there exactly when a run has shared
+/// `<burrow-connectors>` note, which is there exactly when a run has shared
 /// connectors (none attach in plan or without owned MCP,
 /// `connectors::eligible`).
 ///
-/// OB02 (overnight 10-17): every Hollow run is headless (Claude's `-p`), so
+/// OB02 (overnight 10-17): every Burrow run is headless (Claude's `-p`), so
 /// in default and accept edits a command or read the CLI would need
 /// approval for is refused, never asked; the old "your own permission
 /// check stops for it" read as a prompt that never comes. Those two modes
 /// say so and give the forms that pass ([`HEADLESS_FORMS`]); auto, bypass
 /// and plan are unchanged.
 pub fn policy(perm: &str, owned_mcp: bool) -> String {
-    const POINTER: &str = "only a shared connector's effects outside this Mac need you to ask yourself (the <hollow-connectors> note says how).";
-    const NO_HOLLOW: &str = "Hollow can't attach its app tools, approval cards or shared connectors to this agent, so it reaches no external service through Hollow";
+    const POINTER: &str = "only a shared connector's effects outside this Mac need you to ask yourself (the <burrow-connectors> note says how).";
+    const NO_BURROW: &str = "Burrow can't attach its app tools, approval cards or shared connectors to this agent, so it reaches no external service through Burrow";
     let mode = Mode::of(perm);
     let label = mode.label();
     match (mode, owned_mcp) {
         (Mode::Plan, _) => "Permission mode: plan. Read and plan only: change nothing, and describe the changes you would make.".to_string(),
-        (Mode::Bypass, true) => format!("Permission mode: bypass. The person approved this run's work in Hollow and on this Mac up front, and Hollow shows no approval cards, so don't stop to ask; {POINTER}"),
-        (Mode::Bypass, false) => format!("Permission mode: bypass. {NO_HOLLOW}; the person approved this run's work on this Mac up front, so don't stop to ask."),
-        (Mode::Auto, true) => format!("Permission mode: {label}. Where this mode needs the person's approval, Hollow or your own permission check stops for it, so you needn't ask first; {POINTER}"),
-        (Mode::Auto, false) => format!("Permission mode: {label}. {NO_HOLLOW}; what this mode doesn't allow, your CLI refuses."),
+        (Mode::Bypass, true) => format!("Permission mode: bypass. The person approved this run's work in Burrow and on this Mac up front, and Burrow shows no approval cards, so don't stop to ask; {POINTER}"),
+        (Mode::Bypass, false) => format!("Permission mode: bypass. {NO_BURROW}; the person approved this run's work on this Mac up front, so don't stop to ask."),
+        (Mode::Auto, true) => format!("Permission mode: {label}. Where this mode needs the person's approval, Burrow or your own permission check stops for it, so you needn't ask first; {POINTER}"),
+        (Mode::Auto, false) => format!("Permission mode: {label}. {NO_BURROW}; what this mode doesn't allow, your CLI refuses."),
         (_, true) => format!("Permission mode: {label}. What your CLI must approve is refused, not asked; {POINTER} {HEADLESS_FORMS}"),
-        (_, false) => format!("Permission mode: {label}. {NO_HOLLOW}; what your CLI must approve is refused, not asked. {HEADLESS_FORMS}"),
+        (_, false) => format!("Permission mode: {label}. {NO_BURROW}; what your CLI must approve is refused, not asked. {HEADLESS_FORMS}"),
     }
 }
 
@@ -185,9 +185,9 @@ pub fn policy(perm: &str, owned_mcp: bool) -> String {
 /// Every native session of such a chat carries it (in each mode line it is
 /// sent, S02), so it is kept short (the heavy G2 turn's workspace layer
 /// pays for each byte).
-pub const HEADLESS_FORMS: &str = "One command per call: no `cd X &&` (use git -C), pipes into interpreters or $VARS (`printenv HOLLOW_SCRATCH_DIR` gives the scratch path). git, gh and gcloud logins are fine; suggest changes outside the workspace.";
+pub const HEADLESS_FORMS: &str = "One command per call: no `cd X &&` (use git -C), pipes into interpreters or $VARS (`printenv BURROW_SCRATCH_DIR` gives the scratch path). git, gh and gcloud logins are fine; suggest changes outside the workspace.";
 
-/// The `<hollow-connectors>` note's preapproval sentence for the attached
+/// The `<burrow-connectors>` note's preapproval sentence for the attached
 /// connectors (`(name, auto_approve)`), from [`connector_preapproved`].
 pub fn connector_sentence(perm: &str, attached: &[(&str, bool)]) -> String {
     let mode = Mode::of(perm);
@@ -238,7 +238,7 @@ fn auto_list() -> String {
     format!("{}; and {last}", rest.join("; "))
 }
 
-/// The Hollow app guidance's card sentences for a run that may change
+/// The Burrow app guidance's card sentences for a run that may change
 /// things (a read-only run gets none). `automation`: an automation's run,
 /// which no one can answer (`app_broker::execute`). Path-free, like the
 /// rest of the guidance.
@@ -247,9 +247,9 @@ pub fn app_cards(perm: &str, automation: bool) -> String {
         return "This automation runs unattended, so nothing can ask the user: a confirm action, or a change whose card would ask, runs only when this automation's allowed tools name it, and an action that leaves this Mac never runs.".into();
     }
     match cards(Mode::of(perm)) {
-        Cards::None => "In this bypass chat Hollow shows no approval or confirm cards, except gardener.apply, records.records_supersede_decision, records.records_set_decision_status, friction.draft_fix, build.install_built_app, build.publish_main, github.triage, build.approve_setup_hook, personas.accept, settings.cfo_approve_extra_usage, skills.approve_repo_skill, skills.set_repo_owner and workspaces.edit_standing_orders, which always ask, as do destructive or access-granting tracker.graphql mutations and the apply of workspaces.archive_shared_docs (Archive older entries): every other action, deletes and build_publish included, runs at once, so say what you did.".into(),
+        Cards::None => "In this bypass chat Burrow shows no approval or confirm cards, except gardener.apply, records.records_supersede_decision, records.records_set_decision_status, friction.draft_fix, build.install_built_app, build.publish_main, github.triage, build.approve_setup_hook, personas.accept, settings.cfo_approve_extra_usage, skills.approve_repo_skill, skills.set_repo_owner and workspaces.edit_standing_orders, which always ask, as do destructive or access-granting tracker.graphql mutations and the apply of workspaces.archive_shared_docs (Archive older entries): every other action, deletes and build_publish included, runs at once, so say what you did.".into(),
         Cards::Sensitive => format!(
-            "In this auto chat most actions run without a card; Hollow still asks the user on one for: {}. A card for leaving this Mac names the destination. Say why in your reply before you call one of those; if the user declines, nothing changed.",
+            "In this auto chat most actions run without a card; Burrow still asks the user on one for: {}. A card for leaving this Mac names the destination. Say why in your reply before you call one of those; if the user declines, nothing changed.",
             auto_list()
         ),
         Cards::Every => "Confirm and external actions first ask the user on a card in the chat: deleting, spending, secrets and accounts, what agents may do (among them save_automation, run_automation, build_commit and a confirm-tier setting), and anything that leaves this Mac, such as build_publish, whose card names its destination. Say why in your reply before you call one; if the user declines, nothing changed.".into(),
@@ -267,7 +267,7 @@ pub fn computer_tier2(bypass: bool) -> &'static str {
     }
 }
 
-/// The `<hollow-mode>` line's sentence for those verbs ([`turn_line`]).
+/// The `<burrow-mode>` line's sentence for those verbs ([`turn_line`]).
 pub fn computer_brief(perm: &str) -> &'static str {
     if Mode::of(perm) == Mode::Bypass {
         "browser tab reads and quit_app run at once in this bypass chat"
@@ -298,7 +298,7 @@ pub fn computer_screen_brief(perm: &str) -> &'static str {
 /// turn leaves out when its session already holds that exact line (S02),
 /// so this says "the latest", not "each turn's". Plan keeps its own
 /// paragraph: it reads only, and a plan turn starts its own session.
-pub const MODE_POINTER: &str = "Permission mode: the latest <hollow-mode> line in this conversation names the mode and what it means here. Hollow sends a new one when the mode changes; the latest applies.";
+pub const MODE_POINTER: &str = "Permission mode: the latest <burrow-mode> line in this conversation names the mode and what it means here. Burrow sends a new one when the mode changes; the latest applies.";
 
 /// The chat policy paragraph after `agent::WORKSPACE_POLICY`: plan's own
 /// [`policy`], else [`MODE_POINTER`].
@@ -309,25 +309,25 @@ pub fn chat_policy(perm: &str, owned_mcp: bool) -> String {
     }
 }
 
-/// The Hollow app guidance's card sentence in a chat (HB01): where the
+/// The Burrow app guidance's card sentence in a chat (HB01): where the
 /// cards are said, since which ones show depends on the mode.
-pub const APP_CARDS_POINTER: &str = "Which of these show the user a card first depends on the permission mode; the latest <hollow-mode> line says.";
+pub const APP_CARDS_POINTER: &str = "Which of these show the user a card first depends on the permission mode; the latest <burrow-mode> line says.";
 
 /// The chat brief's computer line for the tier-2 verbs (HB01).
 pub const COMPUTER_POINTER: &str =
-    "browser tab reads and quit_app as the latest <hollow-mode> line says";
+    "browser tab reads and quit_app as the latest <burrow-mode> line says";
 
 /// What a headless run reads without approval (OB02), for [`turn_line`]:
 /// its readable roots (the working directory, the scratch folder when it
 /// has one, and each other `--add-dir` folder, `extra`), and whether
-/// Hollow's readers for what lies outside them are attached: `read_session`
-/// (`hollow_app`) for another chat's answer, `read_source` (`hollow_vault`)
-/// for a file Hollow attached or cited. Only for an agent whose reads stop
+/// Burrow's readers for what lies outside them are attached: `read_session`
+/// (`burrow_app`) for another chat's answer, `read_source` (`burrow_vault`)
+/// for a file Burrow attached or cited. Only for an agent whose reads stop
 /// at its roots (`capability_contract::reads_only_its_roots`): of 68
 /// Main-agent wakes, 27 hit a refusal, and 27 refused reads were another
 /// workspace's files. The working directory and scratch folder are named,
 /// not spelled out: the brief already gives the working directory's path
-/// and `$HOLLOW_SCRATCH_DIR`, each production path is about 90 bytes, and
+/// and `$BURROW_SCRATCH_DIR`, each production path is about 90 bytes, and
 /// every native session gets the line (the heavy G2 turn's workspace layer
 /// paid for it).
 pub struct Reads<'a> {
@@ -361,8 +361,8 @@ impl Reads<'_> {
     }
 }
 
-/// A chat turn's `<hollow-mode>` line (HB01), in its message beside the
-/// clock: the mode's [`policy`], then, for what is attached, the Hollow app
+/// A chat turn's `<burrow-mode>` line (HB01), in its message beside the
+/// clock: the mode's [`policy`], then, for what is attached, the Burrow app
 /// card sentence ([`app_cards`]; `app_changes`: the app tools may change
 /// things) and computer control's tier-2 sentence ([`computer_brief`]).
 /// The mode that applies is always the latest line in the conversation: a
@@ -397,13 +397,13 @@ pub fn turn_line(
         line.push_str(computer_screen_brief(perm));
         line.push('.');
     }
-    format!("<hollow-mode>{line} This replaces any mode an earlier turn named.</hollow-mode>\n\n")
+    format!("<burrow-mode>{line} This replaces any mode an earlier turn named.</burrow-mode>\n\n")
 }
 
-/// Hollow-internal confirm wording: never in a bypass text (Q1). The
+/// Burrow-internal confirm wording: never in a bypass text (Q1). The
 /// tests here and the chat fixture (`chat::mode_wording_tests`) check it.
 #[cfg(test)]
-pub(crate) const HOLLOW_INTERNAL_CONFIRM: &[&str] = &[
+pub(crate) const BURROW_INTERNAL_CONFIRM: &[&str] = &[
     "ask the user on a card",
     "asks the user on a card",
     "behind approval",
@@ -421,14 +421,14 @@ mod tests {
 
     /// HB01: the chat policy says nothing mode-specific outside plan, and
     /// each turn's line carries what the mode means, with the bypass line
-    /// free of Hollow-internal confirm wording (Q1).
+    /// free of Burrow-internal confirm wording (Q1).
     #[test]
     fn the_turn_line_carries_the_mode_and_the_chat_policy_doesnt() {
         for mode in Mode::ALL {
             let perm = mode.perm();
             let line = turn_line(perm, true, true, true, None);
-            assert!(line.starts_with("<hollow-mode>"), "{line}");
-            assert!(line.ends_with("</hollow-mode>\n\n"), "{line}");
+            assert!(line.starts_with("<burrow-mode>"), "{line}");
+            assert!(line.ends_with("</burrow-mode>\n\n"), "{line}");
             assert!(line.contains(&policy(perm, true)), "{mode:?}");
             assert!(line.contains(&app_cards(perm, false)), "{mode:?}");
             assert!(line.contains(computer_brief(perm)), "{mode:?}");
@@ -440,11 +440,11 @@ mod tests {
             }
         }
         let bypass = turn_line("bypassPermissions", true, true, true, None);
-        for phrase in HOLLOW_INTERNAL_CONFIRM {
+        for phrase in BURROW_INTERNAL_CONFIRM {
             assert!(!bypass.contains(phrase), "{phrase}");
         }
         for text in [MODE_POINTER, APP_CARDS_POINTER, COMPUTER_POINTER] {
-            for phrase in HOLLOW_INTERNAL_CONFIRM {
+            for phrase in BURROW_INTERNAL_CONFIRM {
                 assert!(!text.contains(phrase), "{phrase}");
             }
         }
@@ -453,7 +453,7 @@ mod tests {
         assert_eq!(
             bare,
             format!(
-                "<hollow-mode>{} This replaces any mode an earlier turn named.</hollow-mode>\n\n",
+                "<burrow-mode>{} This replaces any mode an earlier turn named.</burrow-mode>\n\n",
                 policy("auto", false)
             )
         );
@@ -462,7 +462,7 @@ mod tests {
     /// OB02: a headless default or accept-edits turn is told that what
     /// needs approval is refused, not asked, the command forms that pass,
     /// and, for an agent whose reads stop at its roots, the roots and
-    /// Hollow's readers for the rest.
+    /// Burrow's readers for the rest.
     #[test]
     fn a_headless_turn_line_says_refused_and_names_the_readable_roots() {
         let extra = [std::path::PathBuf::from(
@@ -534,15 +534,15 @@ mod tests {
     fn bypass_and_auto_policies_are_unchanged() {
         assert_eq!(
             policy("bypassPermissions", true),
-            "Permission mode: bypass. The person approved this run's work in Hollow and on this Mac up front, and Hollow shows no approval cards, so don't stop to ask; only a shared connector's effects outside this Mac need you to ask yourself (the <hollow-connectors> note says how)."
+            "Permission mode: bypass. The person approved this run's work in Burrow and on this Mac up front, and Burrow shows no approval cards, so don't stop to ask; only a shared connector's effects outside this Mac need you to ask yourself (the <burrow-connectors> note says how)."
         );
         assert_eq!(
             policy("auto", true),
-            "Permission mode: auto. Where this mode needs the person's approval, Hollow or your own permission check stops for it, so you needn't ask first; only a shared connector's effects outside this Mac need you to ask yourself (the <hollow-connectors> note says how)."
+            "Permission mode: auto. Where this mode needs the person's approval, Burrow or your own permission check stops for it, so you needn't ask first; only a shared connector's effects outside this Mac need you to ask yourself (the <burrow-connectors> note says how)."
         );
         assert_eq!(
             policy("auto", false),
-            "Permission mode: auto. Hollow can't attach its app tools, approval cards or shared connectors to this agent, so it reaches no external service through Hollow; what this mode doesn't allow, your CLI refuses."
+            "Permission mode: auto. Burrow can't attach its app tools, approval cards or shared connectors to this agent, so it reaches no external service through Burrow; what this mode doesn't allow, your CLI refuses."
         );
         for perm in ["auto", "bypassPermissions", "plan"] {
             for owned in [true, false] {
@@ -655,10 +655,10 @@ mod tests {
         }
     }
 
-    /// Q1: bypass texts carry no Hollow-internal confirm wording; every
+    /// Q1: bypass texts carry no Burrow-internal confirm wording; every
     /// mode and agent keeps the external confirmation.
     #[test]
-    fn bypass_drops_hollow_confirm_wording_and_every_mode_keeps_the_external_one() {
+    fn bypass_drops_burrow_confirm_wording_and_every_mode_keeps_the_external_one() {
         let bypass = [
             policy("bypassPermissions", true),
             policy("bypassPermissions", false),
@@ -669,7 +669,7 @@ mod tests {
             connector_sentence("bypassPermissions", &[("Mail", false)]),
         ];
         for text in &bypass {
-            for phrase in HOLLOW_INTERNAL_CONFIRM {
+            for phrase in BURROW_INTERNAL_CONFIRM {
                 assert!(!text.contains(phrase), "{phrase:?} in {text}");
             }
         }
@@ -681,7 +681,7 @@ mod tests {
                 // it wherever a connector can attach.
                 let attaches = owned && mode != Mode::Plan;
                 assert_eq!(
-                    text.contains("<hollow-connectors>"),
+                    text.contains("<burrow-connectors>"),
                     attaches,
                     "{mode:?} {owned}"
                 );

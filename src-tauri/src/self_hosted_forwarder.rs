@@ -1,4 +1,4 @@
-//! Self-hosted models, Q2 (2026-11-03): Hollow's local forwarder. One
+//! Self-hosted models, Q2 (2026-11-03): Burrow's local forwarder. One
 //! loopback listener per enabled endpoint; a run's Claude Code (or, since
 //! Q9, Codex, on `/v1/responses`) talks to it with a per-run key
 //! (`self_hosted::RunTarget::run_key`) and the forwarder adds the
@@ -43,7 +43,7 @@
 //!   read timeouts, a connection cap, no redirects.
 //! - **When it last answered** (Q10): the entry's current forwarder notes
 //!   the wall-clock time of each 2xx from the endpoint (a run's call or
-//!   Hollow's own GET, at the response headers) in [`last_answered`] and
+//!   Burrow's own GET, at the response headers) in [`last_answered`] and
 //!   wakes [`answered_signal`]'s waiter, so background jobs know the model
 //!   is awake. A stop, or a new forwarder for a changed address, forgets it.
 
@@ -67,7 +67,7 @@ pub const TOKEN_COMMAND_TIMEOUT: Duration = Duration::from_secs(60);
 pub const KEY_MAX_TTL: Duration = Duration::from_secs(24 * 60 * 60);
 /// What a call through a stopped forwarder gets.
 pub const STOPPED: &str =
-    "Hollow stopped this model's local forwarder: it was switched off, removed or changed.";
+    "Burrow stopped this model's local forwarder: it was switched off, removed or changed.";
 /// Request limits: header block, chunk-size line and body.
 const MAX_HEADER_BYTES: usize = 64 * 1024;
 const MAX_CHUNK_LINE: usize = 1024;
@@ -411,7 +411,7 @@ impl Forwarder {
     }
 
     /// A GET to the endpoint itself (a health ping or the model list), with
-    /// its token: Hollow's own calls, which need no run key. Returns the
+    /// its token: Burrow's own calls, which need no run key. Returns the
     /// status and at most `max_bytes` of the body. A shutdown ends it at
     /// once with [`STOPPED`], the token command included (Q4 review: a
     /// switch-off during a Test must not keep waking a billed model).
@@ -442,7 +442,7 @@ impl Forwarder {
             }
         }
         (self.shared.log)(&format!(
-            "{}: GET {} {} in {} ms (Hollow)",
+            "{}: GET {} {} in {} ms (Burrow)",
             self.shared.upstream.entry,
             loggable(path_only(path)),
             status,
@@ -452,7 +452,7 @@ impl Forwarder {
     }
 
     /// Stop listening, end every connection being served and close the
-    /// forwarder (in-flight Hollow calls end with [`STOPPED`]).
+    /// forwarder (in-flight Burrow calls end with [`STOPPED`]).
     pub fn shutdown(&self) {
         self.shared.closed.send_replace(true);
         self.accept.abort();
@@ -905,7 +905,7 @@ async fn serve(shared: Arc<Shared>, mut stream: TcpStream) {
             &mut stream,
             401,
             "authentication_error",
-            "Hollow's forwarder needs this run's key.",
+            "Burrow's forwarder needs this run's key.",
         )
         .await;
         return;

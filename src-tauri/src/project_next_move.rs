@@ -43,7 +43,7 @@ const GOALS_SENTENCE: &str =
 /// run_oneshot treats an empty allow-list as unrestricted. A deliberately
 /// nonexistent tool name turns its allow-list into a whitelist containing no
 /// callable tool. NO_TOOLS remains the deny-list backstop.
-const NO_REAL_TOOLS: &[&str] = &["__hollow_project_next_move_no_tools__"];
+const NO_REAL_TOOLS: &[&str] = &["__burrow_project_next_move_no_tools__"];
 
 static TEMP_CWD_SEQ: AtomicU64 = AtomicU64::new(0);
 
@@ -144,7 +144,7 @@ impl TemporaryCwd {
         for _ in 0..16 {
             let seq = TEMP_CWD_SEQ.fetch_add(1, Ordering::Relaxed);
             let path = root.join(format!(
-                "hollow-project-next-move-{}-{nanos}-{seq}",
+                "burrow-project-next-move-{}-{nanos}-{seq}",
                 std::process::id()
             ));
             match fs::create_dir(&path) {
@@ -275,7 +275,7 @@ fn clarify_outcome(project: &Project, field: &str, label: &str) -> ProjectNextMo
         kind: KIND_CLARIFY_OUTCOME.into(),
         title: format!("Clarify {label}"),
         based_on: format!(
-            "{} needs material {label} before Hollow can choose work from its outcome brief.",
+            "{} needs material {label} before Burrow can choose work from its outcome brief.",
             safe_project_name(project)
         ),
         priority: None,

@@ -157,7 +157,7 @@ impl ConnectorSelection {
 
 /// What connector selection reads for one request (wave 1 follow-up to
 /// C1). Jev is sent `request` only: the words the person or the workflow
-/// gave this turn, never text they didn't type (Hollow sends Jev no new
+/// gave this turn, never text they didn't type (Burrow sends Jev no new
 /// content). `local` is what the local rules (named, locally relevant)
 /// read: the request plus the display names of the notes a reference in it
 /// resolved to (`TurnRequest::selection_query`).

@@ -28,7 +28,7 @@ async function start(page: Page, opts: { services?: boolean } = {}) {
     localStorage.setItem('mockWorkspaceSessions', JSON.stringify(sessions));
     const turn = (key: string, role: string, text: string) => ({ id: `${key}-${role}`, role, text, tools: [], agent: 'claude', runId: null, startedAt: '2026-09-29T12:00:00Z', status: 'success', costUsd: null, error: null, receipt: null, transcriptIncomplete: false, resultKind: null, stoppedBeforeSpawn: false });
     localStorage.setItem('mockWorkspaceConversations', JSON.stringify(Object.fromEntries(sessions.map(s => [s.key, { summary: s, eventsRetained: false, turns: [turn(s.key, 'user', `Work on ${s.title}`), turn(s.key, 'assistant', 'On it.')] }]))));
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(['work-billing', 'work-sync']));
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(['work-billing', 'work-sync']));
     if (services) localStorage.setItem('mockServices', JSON.stringify([
       { scope: billing, name: 'web', command: 'npm run dev', cwd: billing, port: 5173, kind: 'dev-server', status: 'running', exitCode: null, pid: 4242, startedAt: '2026-10-01T12:00:00Z', log: '' },
     ]));
@@ -71,7 +71,7 @@ test.beforeEach(async ({ page }) => {
 test('the tabs are one app-wide list, and only the selected tab’s page is ever shown', async ({ page }) => {
   await start(page);
   await openWebMode(page, 'Billing');
-  await expect(pane(page).getByText("It doesn't connect that service to Hollow or let agents use it", { exact: false })).toBeVisible();
+  await expect(pane(page).getByText("It doesn't connect that service to Burrow or let agents use it", { exact: false })).toBeVisible();
   await openAddress(page, '5173');
   const tabs = pane(page).getByRole('tablist', { name: 'Preview tabs' }).getByRole('tab');
   await expect(tabs).toHaveCount(1);
@@ -167,7 +167,7 @@ test('an annotation is labelled as a capture and its draft survives closing the 
   const notice = pane(page).getByRole('status', { name: 'Unsent annotations' });
   await expect(notice).toContainText('Unsent annotation of localhost:5173');
   await expect(notice).toContainText('1 mark');
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('hollow.annotateDrafts') ?? '[]'));
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('burrow.annotateDrafts') ?? '[]'));
   expect(stored).toHaveLength(1);
   expect(stored[0]).toMatchObject({ scope: 'work-billing', url: 'http://localhost:5173' });
   expect(stored[0].view.width).toBeGreaterThan(100);
@@ -179,7 +179,7 @@ test('an annotation is labelled as a capture and its draft survives closing the 
   await expect(region).toHaveCount(0);
   await expect(page.getByLabel('Chat message')).toHaveValue(/attached\. Captured \d{2}:\d{2} at a \d+×\d+ viewport \(a snapshot, not the live page\)\./);
   await expect(pane(page).getByRole('status', { name: 'Unsent annotations' })).toHaveCount(0);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hollow.annotateDrafts') ?? '[]').length)).toBe(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('burrow.annotateDrafts') ?? '[]').length)).toBe(0);
 });
 
 test('a saved review compares a newer capture and links each requested change to it', async ({ page }) => {

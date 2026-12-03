@@ -45,7 +45,7 @@
 //! submodule recursion, and every filter driver the repository defines,
 //! re-read at each snapshot; diffs pass `--no-ext-diff --no-textconv` and
 //! ignore submodules, so no program the agent planted in `.git/config` or
-//! `.gitattributes` ever runs under Hollow after the run's process sweep.
+//! `.gitattributes` ever runs under Burrow after the run's process sweep.
 //! Nothing is ever staged: untracked files are read directly (bounded,
 //! `O_NOFOLLOW|O_NONBLOCK`, regular files only), never added to the index.
 //!
@@ -63,11 +63,11 @@
 //! (`directory_connections::secret_name`) is `withheld`: listed, never read
 //! and never patched. Every stored patch passes through
 //! `claude_runner::redact`. Patches live in the run's
-//! `.hollow-history/runs/{id}.repo.json` sidecar (display-only, pruned with
+//! `.burrow-history/runs/{id}.repo.json` sidecar (display-only, pruned with
 //! its run); the receipt carries summaries only.
 //!
 //! GUI process only (the agent.rs MCP source lint bans this module from
-//! every Hollow MCP subprocess). `git_activity` does not use it.
+//! every Burrow MCP subprocess). `git_activity` does not use it.
 
 use crate::process_group::{self, StopSignal};
 use chrono::Utc;
@@ -220,7 +220,7 @@ pub struct RepoFileChange {
     pub patch: Option<String>,
 }
 
-/// `.hollow-history/runs/{runId}.repo.json`.
+/// `.burrow-history/runs/{runId}.repo.json`.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct RepoSidecar {

@@ -3,6 +3,6 @@ Answered canvas "launch-order":
 - Launch budget: 20 k$
 - When?: This Friday
 
-```hollow-canvas-answer
+```burrow-canvas-answer
 {"canvasId":"launch-order","revision":3,"answers":{"budget":20,"day":"This Friday","order":["Docs","Beta","Pricing page"]}}
 ```

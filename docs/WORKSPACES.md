@@ -33,7 +33,7 @@ composer text or overwriting a pending send. Main remains a separate page.
 > the same day):** see [Product Studio](history/PRODUCT_STUDIO.md) (now history) for that
 > release's design and feature plan. Later releases changed parts of what follows; the
 > side panel was replaced on 2026-10-27 by the Preview pane and the Workspace view
-> (run 15 P1), and that view's sections went on 2026-11-10 (COO rebuild L4), described in [What Hollow is](reference/product.md) and in
+> (run 15 P1), and that view's sections went on 2026-11-10 (COO rebuild L4), described in [What Burrow is](reference/product.md) and in
 > "Conversation-first interface" below; what this note says about the panel
 > (its Side panel view selector, Panel actions, Expand/Reduce) is history.
 > At the time, the workspace panel used one **Side panel view** selector in place of the
@@ -59,14 +59,14 @@ The [Projects + Vault feature](DIRECTORIES.md), conversation-first UI and
 automatic intent are installed from the merged Pretoria source. See
 [build identity](reference/build-and-ship.md#build--ship-how-a-change-reaches-the-installed-app).
 This builds on the implemented first slice of
-[the approved product reset](history/HOLLOW_PRODUCT_RESET.md).
+[the approved product reset](history/BURROW_PRODUCT_RESET.md).
 
-Hollow can discover existing repositories and project documents from one Projects
+Burrow can discover existing repositories and project documents from one Projects
 directory, creating stable linked workspaces while keeping originals in place.
-The separate Vault stores Hollow context and outputs. [Directory setup](DIRECTORIES.md)
+The separate Vault stores Burrow context and outputs. [Directory setup](DIRECTORIES.md)
 covers onboarding, Settings, Library browsing, refresh and query-selected evidence.
 
-Hollow starts with an outcome. A workspace keeps its current context, source
+Burrow starts with an outcome. A workspace keeps its current context, source
 material, agent conversation, and deliverables together. Library is a simple
 shared file list and reader. Automations retains the existing explicit workflow
 runner. Settings configures files, agents, and optional connectors.
@@ -185,7 +185,7 @@ New note (beside All's search, or the page header elsewhere) opens
 its form in Notes with the name field focused. Library actions → Show file history opens the
 history panel in Notes from any tab and reads Hide file history while shown. By meaning keeps its
 hits inside the chosen collection or folder ("12 in People by meaning"), and a saved view keeps it
-(`byMeaning` in `hollow.library.views`; older views read as by name). The collections that hold a
+(`byMeaning` in `burrow.library.views`; older views read as by name). The collections that hold a
 view's files are named apart from it (Result files, Kept transcripts) and link to that view. Library
 → Results reads its list again, debounced, when the watcher reports a change under any
 workspace's `outputs/` (`vaultChangeUnderAnyOutputs`), and has Refresh (P1-19). In the browse
@@ -202,7 +202,7 @@ to the list. Its rows have keyboard-accessible open buttons, and search misses
 have a distinct Clear search action. A **Permission changes** review panel
 (`ReviewInbox` context `automations`) sits above the list/detail split, so it is
 visible at every width; it appears once any permission review exists. It lists
-automations whose stamped settings or prompt changed outside Hollow's editor,
+automations whose stamped settings or prompt changed outside Burrow's editor,
 with a structured before/after diff, Approve (always confirmed; a danger
 confirmation when access widens) and Reject — no editing or snooze. A refused
 Run now (or a refusal notification) opens it. Beside it, a **Failing
@@ -219,7 +219,7 @@ columns (stacked on narrow windows), preventing full-width inputs from collapsin
 their explanatory labels.
 
 The shared shell, inspector and secondary-page refinements live in
-`src/styles/workbench.css`, scoped to `.hollow-shell` where they supersede retained
+`src/styles/workbench.css`, scoped to `.burrow-shell` where they supersede retained
 legacy styling. Theme color tokens remain authoritative; no new palette or
 backend/data migration is introduced.
 
@@ -232,18 +232,18 @@ delete, merge and department all work, unless the importer bound it to a
 tracker project (`tracker_project`), which makes it a tracker workspace. It
 still counts as a connected project's twin (`directory_connections`,
 `retrieval_broker`), `list_workspaces` kind `notion` still finds it, and a
-retained `NOTION.md` is still read as context. Hollow no longer syncs with
+retained `NOTION.md` is still read as context. Burrow no longer syncs with
 Notion; its official connector (`notion-official`) is an ordinary connector once
 signed in.
 
 ## Build workspaces
 
-Build PR B1 ([build plan](history/HOLLOW_BUILD_PLAN.md)). New workspace → **Build in a
+Build PR B1 ([build plan](history/BURROW_BUILD_PLAN.md)). New workspace → **Build in a
 repository** picks a git repository (the connected Projects folder's repos, or
-Choose folder…), an optional branch (default `hollow/<name>`, numbered when
+Choose folder…), an optional branch (default `burrow/<name>`, numbered when
 taken) and an optional base (default: origin's default branch, fetched first;
-a failed fetch is a warning, not an error). Hollow runs `git worktree add -b`
-into `~/Hollow/Worktrees/<repo>/<name>` (`<hollowHome>/Worktrees`), then
+a failed fetch is a warning, not an error). Burrow runs `git worktree add -b`
+into `~/Burrow/Worktrees/<repo>/<name>` (`<burrowHome>/Worktrees`), then
 creates the workspace and binds the two in `build-workspaces.json` in the app
 data folder, outside the vault. A failure after the worktree exists removes it
 and the branch again.
@@ -252,7 +252,7 @@ and the branch again.
 no `node_modules`. Right after `git worktree add`, `create` (and only `create`: Build
 app's release build keeps its clean `npm ci`) looks through `git worktree list` for a
 sibling or the main checkout, under the worktrees root or the repo root, whose
-`node_modules/.hollow-lock-sha256` marker equals this worktree's `package-lock.json`
+`node_modules/.burrow-lock-sha256` marker equals this worktree's `package-lock.json`
 sha256, whose own lock file still hashes to the same value (a sibling that ran `npm
 install` since is skipped), and in which no top-level file or `.bin` entry is newer than
 the marker. It clones that folder with `/bin/cp -c -R` (APFS copy-on-write; never a
@@ -272,12 +272,12 @@ installed tree is trusted only as far as its marker plus the shallow time check.
 agent in that lane could have altered files inside a package folder or left a symlink
 inside the tree, and the clone copies both as they are (symlinks are not followed or
 rewritten). Code: `seed_new_worktree` and `seed_node_modules_with` in
-`build_workspaces.rs`. The runner's own `npm ci` rule is separate (`.hollow-remote-lock`,
+`build_workspaces.rs`. The runner's own `npm ci` rule is separate (`.burrow-remote-lock`,
 `build_slots.rs`).
 
 While bound, the workspace's `cwd` is the worktree: every conversation in it
 runs there, the agent loads the repo's own `CLAUDE.md`/`AGENTS.md`, and the
-receipt's repository changes come from it. The `<hollow-workspace>` envelope
+receipt's repository changes come from it. The `<burrow-workspace>` envelope
 gains one sentence naming the worktree, branch, base and the absolute vault
 folder (the brief, plan and outputs stay there). Claude and Antigravity get
 that folder as an extra `--add-dir`; under Codex's sandbox it is read-only.
@@ -297,8 +297,8 @@ worktree as before, and it runs while an automation holds the vault (and an
 automation starts while it runs). Overlapping full-vault runs leave that folder
 out of their changes. Its task tools are read-only, History & recovery labels
 it by its workspace, and Remove worktree and deleting the workspace wait for
-it. Hollow app tools are read-only there too. Since 2026-10-20 (F5) a restore
-waits for it only when it would change a file in its folder, or a file Hollow
+it. Burrow app tools are read-only there too. Since 2026-10-20 (F5) a restore
+waits for it only when it would change a file in its folder, or a file Burrow
 changed on its behalf elsewhere (a task write), and names the folder; restores
 everywhere else go ahead, while an automation or vault-root conversation still
 holds them all off. Clearing History keeps a running conversation's record and
@@ -325,17 +325,17 @@ finishes while a peer is still live marks the files that peer's diff will
 also hold (the peer's baseline against the folder now), so its receipt says
 so at once. A chat turn hands History the files its own successful structured
 writes named (Edit, Write, MultiEdit, NotebookEdit, apply_patch, Codex's
-`file_change`; absolute, relative to its folder, or through `~/Hollow/Vault`)
+`file_change`; absolute, relative to its folder, or through `~/Burrow/Vault`)
 before its finish (a write is the file the path really reaches, resolved by
 the file system; a Claude subagent's calls stream into the turn and count as
-its own, since Hollow can't tell them apart from the main thread's). If it
+its own, since Burrow can't tell them apart from the main thread's). If it
 shared the folder at any point, every other change in
 its diff is marked `unattributed` ("another chat" in History & recovery), its
 receipt lists the file as `shared` ("changed by another chat") with the runs
 that also changed it, and the file is not credited to it: Results' origin,
 the task-state record's artifacts, line totals, child-task and Activity file
 counts and artifact sessions skip it, and a read-only reviewer's receipt says
-it changed nothing (`noChanges`). What Hollow's app and task tools wrote in
+it changed nothing (`noChanges`). What Burrow's app and task tools wrote in
 the folder for the run counts as its own: only the files those writes
 touched, on whichever thread the operation used (`vault::logging_writes`,
 carried into workers by `vault::spawn_blocking_logged`), never a peer's write
@@ -348,7 +348,7 @@ still be live, as a host write (`automated_history::host_write`, which notes
 the bytes the write committed, not what is on disk afterwards): a peer's
 History leaves it out unless something else changed the file too or the
 peer's own writes named it. What [Shared docs](#shared-docs-while-chats-run-in-parallel)
-writes at a run's finish (a merge-back of Hollow's own change, a conflict
+writes at a run's finish (a merge-back of Burrow's own change, a conflict
 copy) is a host write made for that run (`automated_history::host_write_for`):
 it stays in the finishing run's History, as that section says, but is
 `unattributed` there (not the agent's work, unless its own writes named the
@@ -357,33 +357,33 @@ of this: it refuses any path in a live scoped run's folder or broker changes,
 so its writes never reach a live run's diff.
 
 **Build settings (B7).** Each build workspace's turns run with their own Rust
-build folder (`CARGO_TARGET_DIR` under `~/Library/Caches/hollow-build-targets`, deleted with its worktree),
+build folder (`CARGO_TARGET_DIR` under `~/Library/Caches/burrow-build-targets`, deleted with its worktree),
 their own dev-server and browser-test port (`PORT`, `PW_PORT`), this Mac's
-toolchain caps, and `hollow-slot <command>`, which holds one of the machine's
+toolchain caps, and `burrow-slot <command>`, which holds one of the machine's
 two build slots while the command runs and waits when both are taken. The
 agent is told to run heavy builds and tests through it, taking, running and
 freeing the slot in one call (a slot is a `flock` on
-`/tmp/hollow-build-slots-<uid>/slot-N.lock`, freed when the command exits, so
+`/tmp/burrow-build-slots-<uid>/slot-N.lock`, freed when the command exits, so
 a wait only ever costs the call's own time limit).
 
-**Where the locks live.** `/tmp/hollow-build-slots-<uid>` (`build_slots::slot_dir`,
+**Where the locks live.** `/tmp/burrow-build-slots-<uid>` (`build_slots::slot_dir`,
 and the script's own default: they must agree), made 0700 by the tool, which
 refuses it (exit 1) when it is a symlink, not a folder, or another user's;
 `build.slots_status` then reports it `untrusted`, its locks unread.
-`HOLLOW_BUILD_SLOT_DIR` overrides it, and Hollow passes it to every turn that
+`BURROW_BUILD_SLOT_DIR` overrides it, and Burrow passes it to every turn that
 gets the tool. Until the OF07 review it was
-`~/Library/Application Support/Hollow/BuildSlots`, which sandboxed agents
+`~/Library/Application Support/Burrow/BuildSlots`, which sandboxed agents
 can't write: Codex's `workspace-write` writes only the working folder and the
-temp folders, so `hollow-slot` failed in every sandboxed Codex turn. A temp
+temp folders, so `burrow-slot` failed in every sandboxed Codex turn. A temp
 folder works for every agent that can run commands (Grok's `read-only` and
 `workspace` profiles write `/tmp` too); not `$TMPDIR`, which differs between
-processes. A Hollow still running an older build uses the old folder until it
+processes. A Burrow still running an older build uses the old folder until it
 restarts, so for that while the two sets of slots don't see each other.
 
 **Slots for every chat (OF07, 2026-10-17).** Since OF07 the caps
 (`CARGO_BUILD_JOBS=8`, `VITEST_MAX_WORKERS/THREADS/FORKS=4` and vitest's
-minimums of 1; `build_slots::CAPS`), `HOLLOW_BUILD_SLOT_DIR` and
-`hollow-slot` first on PATH go to every chat turn that can take a slot
+minimums of 1; `build_slots::CAPS`), `BURROW_BUILD_SLOT_DIR` and
+`burrow-slot` first on PATH go to every chat turn that can take a slot
 (`build_slots::can_take_slot`: every mode but plan, except that Antigravity's
 sandboxed accept-edits runs no commands, so only its bypass gets them;
 `chat::build_workspace_env` → `build_slots::chat_env`); only a build workspace
@@ -391,36 +391,36 @@ also gets its own `CARGO_TARGET_DIR`, in every mode as before, and its
 worktree's turn its stable `PORT` and `PW_PORT` (1500-1899). Grok's `default` runs under its `read-only` profile, which writes
 `/tmp`, so it takes slots too. Chat turns only: workflow steps, heartbeat
 passes and `ask_agent` delegates aren't given them yet (a delegate has
-whatever its parent's agent passes on to the `hollow_team` server). The
+whatever its parent's agent passes on to the `burrow_team` server). The
 capability index says so in one line, under the same rule, and only when
-`hollow-slot` was actually written and put on the turn's PATH.
+`burrow-slot` was actually written and put on the turn's PATH.
 
-`HOLLOW_THIS_MAC` names `this-mac.md` beside `hollow-slot`. `this_mac.rs`
+`BURROW_THIS_MAC` names `this-mac.md` beside `burrow-slot`. `this_mac.rs`
 regenerates it when the tool is ensured, writing only changed bytes. It lists
 detected cores and memory, the slot and target folders, the runner placement
 uses (`remote_session::runner_setting`, so a value placement rejects is
 reported as no runner) and the caps from `build_slots::CAPS` and `SLOTS`. This is one plain
 machine note for every provider, at most 3,000 bytes. Generation is best effort
 and never removes the slot tool on failure; a failed generation removes the old
-note, and a turn gets `HOLLOW_THIS_MAC` only while the note exists. Provider
+note, and a turn gets `BURROW_THIS_MAC` only while the note exists. Provider
 context files stay untouched, and no provider is told to read the note until
 Alex moves his own machine notes.
-`hollow-slot --dev-server <command>` holds a third lock, `dev-server.lock`: one dev server at a time on
+`burrow-slot --dev-server <command>` holds a third lock, `dev-server.lock`: one dev server at a time on
 this Mac. The command gets `PORT` and `PW_PORT`: the turn's own `PORT` (every
-chat turn that can run it has one, below), else `HOLLOW_DEV_SERVER_PORT`, else 1499. While another
+chat turn that can run it has one, below), else `BURROW_DEV_SERVER_PORT`, else 1499. While another
 holds it, it tries three times a second apart, then exits 75 naming the
 holder. Exit 75 is also what a taken lock returns, so a command that itself
 exits 75 is retried (a build in the other slot and after each poll, forever
 if it always does). Whoever takes a lock writes `<lock>.holder` (pid, since,
-port, command line or `HOLLOW_SLOT_LABEL`; written aside and moved into
+port, command line or `BURROW_SLOT_LABEL`; written aside and moved into
 place), and the read-only app action
 `build.slots_status` lists each slot and the dev-server lock: held or free
 (it tries each lock for an instant), and the holder while held. Dev servers
-started through `hollow_services` don't take the lock.
+started through `burrow_services` don't take the lock.
 
 **One Rust build at a time (2026-10-20).** The two slots stay, but at most
-one of them compiles Rust: two Hollow compiles together peak around 13 GB (one
-`hollow_lib` rustc reached 6.36 GB). A command `hollow-slot` takes for a Rust
+one of them compiles Rust: two Burrow compiles together peak around 13 GB (one
+`burrow_lib` rustc reached 6.36 GB). A command `burrow-slot` takes for a Rust
 build holds `cargo.lock` in the same folder as well as a slot. It is one when
 an argument is `cargo`, `rustc`, `cargo-*` or `tauri` (or a path ending in
 one), or a word of the string after a shell option cluster holding `c` (`-c`,
@@ -430,10 +430,10 @@ that run cargo (npm's options before or after `run`, such as `--silent` or
 `--prefix "/tmp/my project"`, are skipped, an option's value being one whole
 argument): `gate`, `gate:rust`, `perf`, `tauri`, `tauri:dev`, `tauri:bundle`,
 `tauri:build`, `tauri:rebuild` (not `gate:frontend` or `tauri:install`).
-`HOLLOW_SLOT_CARGO=1` makes any command one, for a wrapper whose words don't
+`BURROW_SLOT_CARGO=1` makes any command one, for a wrapper whose words don't
 show it; `=0` opts one out. A Rust build takes both locks in one try per
 slot (the slot, then the cargo lock without waiting) and, if either is taken,
-holds neither and tries again after the poll (`HOLLOW_SLOT_POLL_SECS`, default
+holds neither and tries again after the poll (`BURROW_SLOT_POLL_SECS`, default
 5); while the cargo lock is plainly taken it doesn't touch the slots at all.
 On the remote runner a Rust build tries two lanes (R0, below), so the same
 holds for "every lane taken".
@@ -443,33 +443,33 @@ or that both slots are in use. Lock files are close-on-exec (perl's set and
 checked; macOS `lockf(1)` keeps its own from the command), so a lock lives
 exactly as long as its holder: a `kill -9` frees it at once, and the build
 that holder started then runs on unlocked. A slot's command gets
-`HOLLOW_SLOT_HOLDER_PID` and a Rust build's also `HOLLOW_SLOT_CARGO_PID`
-(its own pid). A `hollow-slot` called from inside such a command (the pid is
+`BURROW_SLOT_HOLDER_PID` and a Rust build's also `BURROW_SLOT_CARGO_PID`
+(its own pid). A `burrow-slot` called from inside such a command (the pid is
 a live ancestor, found by walking `ps -o ppid=` up to 64 levels) takes no new
 slot: a non-Rust command runs directly in its caller's slot, a Rust build
 waits for `cargo.lock` alone (holding nothing; the slot is its caller's), and
 a Rust build inside a Rust build is refused at once with exit 2, "already
 inside a Rust build that holds the cargo lock; run cargo directly instead of
-through hollow-slot". The hints are only hints: a wrong or forged one can move
+through burrow-slot". The hints are only hints: a wrong or forged one can move
 a call out of a slot or refuse it, never let a Rust build skip `cargo.lock`. A
 same-user process forging them on purpose is outside the tool's reach; it can
-opt out with `HOLLOW_SLOT_CARGO=0` anyway. `build.slots_status` reports the
+opt out with `BURROW_SLOT_CARGO=0` anyway. `build.slots_status` reports the
 lock as `cargo` with its holder, the command's own pid, and the runner's second
-lane as `cargoLane1` (free on this Mac, which doesn't set `HOLLOW_SLOT_RUST_LANES`;
-that is cooperative, an exported `HOLLOW_SLOT_RUST_LANES=2` here would open it). Two known
+lane as `cargoLane1` (free on this Mac, which doesn't set `BURROW_SLOT_RUST_LANES`;
+that is cooperative, an exported `BURROW_SLOT_RUST_LANES=2` here would open it). Two known
 limits.
 `--dev-server` is unchanged: it takes only the dev-server lock and never looks
-at the command, so a Tauri dev server (`hollow-slot --dev-server npm run
+at the command, so a Tauri dev server (`burrow-slot --dev-server npm run
 tauri:dev`) compiles Rust without the cargo lock; this Mac's rule already keeps
 a dev server from running beside a build. And exit 75 still means "a lock is
 taken": a Rust build that itself exits 75 can't be told apart from that, so it
 is run again forever, like any build that exits 75.
 
-**Remote runs (2026-11-01, the Mac mini runner).** `hollow-slot --remote
+**Remote runs (2026-11-01, the Mac mini runner).** `burrow-slot --remote
 [--fetch <path>]... <command>` runs a test or gate on this Mac's remote
 runner instead (since smart routing, below, a plain call decides
-for itself and `--remote` forces it): the SSH host in `HOLLOW_SLOT_REMOTE`, else the first line of
-`~/.config/hollow/slot-remote` that isn't blank or a `#` comment (`off`,
+for itself and `--remote` forces it): the SSH host in `BURROW_SLOT_REMOTE`, else the first line of
+`~/.config/burrow/slot-remote` that isn't blank or a `#` comment (`off`,
 `local` or `none` turn it off; Settings → Devices → Remote runner
 writes it, Set up and Turn off, remote runners 2); `--on <host>` names one
 for a single call. A
@@ -478,11 +478,11 @@ forwarding needed); on Alex's it is `runner-host`, the Mac mini's
 `runner` account, which has no GitHub credentials and no agent sign-in.
 The call sends the worktree's exact state: HEAD when `git status` is clean,
 else a commit of HEAD plus every uncommitted and untracked file (ignored files
-such as `.env` stay here; the chat's attachments in `.hollow-attachments/`,
+such as `.env` stay here; the chat's attachments in `.burrow-attachments/`,
 ignored by their own `.gitignore` of `/*`, go by name), built with a copy of the index in a private object
 folder, so this repository gets no new objects or refs. `git push` puts it in
-a bare repository per local repository in the host's `~/hollow-remote/repos/`
-(the first push sends the history, about 80 MB for Hollow, in about 12 s on
+a bare repository per local repository in the host's `~/burrow-remote/repos/`
+(the first push sends the history, about 80 MB for Burrow, in about 12 s on
 the LAN; HEAD also goes to a `<hash>-base` ref there, so later pushes send
 only what changed and a whole call costs under a second; without that base
 the host's only ref was a snapshot commit this side never has, and every push
@@ -508,11 +508,11 @@ left `index.lock`, a renamed checkout) is made again. Ignored files stay between
 `node_modules` is reused; `npm ci` (then `playwright install chromium`) runs
 when `package-lock.json` changed. The command runs in the same subfolder,
 through the host's own copy of this tool (the caller sends it each time;
-`~/hollow-remote/bin/hollow-slot`), so it takes one of the host account's two
-slots and a Rust lane, `cargo.lock` or `cargo-1.lock` (per user: `/tmp/hollow-build-slots-<uid>`; **two gates compile at once there since R0, 2026-11-14**, below), with the host's own caps from its login environment
+`~/burrow-remote/bin/burrow-slot`), so it takes one of the host account's two
+slots and a Rust lane, `cargo.lock` or `cargo-1.lock` (per user: `/tmp/burrow-build-slots-<uid>`; **two gates compile at once there since R0, 2026-11-14**, below), with the host's own caps from its login environment
 (`CARGO_PROFILE_{DEV,TEST}_DEBUG=0` when unset, so targets stay flat). None of
 this Mac's environment goes along: write `env NAME=value <command>`; only
-`HOLLOW_SLOT_CARGO` is passed, and (2026-11-02) the git identity this Mac uses
+`BURROW_SLOT_CARGO` is passed, and (2026-11-02) the git identity this Mac uses
 for the checkout (`r_identity`: `git -c user.useConfigOnly=true var` in it,
 includes and `includeIf` honoured), which the command gets as
 `GIT_AUTHOR_NAME/EMAIL` and `GIT_COMMITTER_NAME/EMAIL` so a commit it makes
@@ -527,13 +527,13 @@ code is the command's; the call says where it ran and how long it took.
 command is timed in whole seconds on both sides (here: reading the checkout,
 ssh and preflight, push; there: the run's own ssh login, prune, waiting for
 its folder, checkout, build folder, npm ci when it ran, temp folder and port;
-this side's steps travel in `HOLLOW_SLOT_SETUP` in front of the command,
+this side's steps travel in `BURROW_SLOT_SETUP` in front of the command,
 which a host tool without this ignores, and none of the timing variables
 reach the command; the ssh login is the one step measured across the two
-machines' clocks, from `HOLLOW_SLOT_SETUP_SENT`, and is left out unless they
+machines' clocks, from `BURROW_SLOT_SETUP_SENT`, and is left out unless they
 agree within 0 to 600 s; a host tool from before this lets the variables
 through, harmlessly; an "ssh login" of the same few seconds on every call
-means the host's clock runs ahead, not a slow login), and when they add up to `HOLLOW_SLOT_SETUP_SAY` (5) seconds or more
+means the host's clock runs ahead, not a slow login), and when they add up to `BURROW_SLOT_SETUP_SAY` (5) seconds or more
 the host says one line before the command, such as `setup took 21 s before
 the command on build-mac: push 18 s, checkout 2 s`, naming only steps of a
 second or more. Wrapping up after the command (ending leftovers, packing
@@ -562,7 +562,7 @@ didn't write it)" and nothing is replaced here. A folder the run wrote
 anything in comes back whole. So an incremental tool that finds nothing to
 do (a no-op `make`, `tsc -b`) has its output refused even when this Mac's
 copy is missing: make the command write it, by deleting the output first
-(`hollow-slot --remote sh -c 'rm -rf dist && make'`, which deletes it on the
+(`burrow-slot --remote sh -c 'rm -rf dist && make'`, which deletes it on the
 host) or touching it last (`sh -c 'make && touch dist'`; a changed folder
 counts). A fetched path that is a symlink on the host,
 or a folder holding a link that is absolute or has a `..` part (which could
@@ -580,14 +580,14 @@ after the swap, not inside it, so signals are ignored only for the two
 renames (Stop still signals the whole group, so a big old copy can be left
 half deleted beside the path, and the next run sends it as a change); a name already taken beside the path
 (an earlier run's old copy) is skipped for the next one, never emptied. The old copy waits
-beside the path as `.<name>.hollow-slot-old.<pid>.<n>` (2026-11-03; it was
+beside the path as `.<name>.burrow-slot-old.<pid>.<n>` (2026-11-03; it was
 in the call's temp folder, another volume when `TMPDIR` is, where moving it
 aside was a whole copy), so both moves are renames; when the move in fails,
 whatever part of the new copy it left is deleted and the old copy put back,
 and if even that fails the call says where the old copy is. And when the tree was clean a gate record the command wrote
-for this exact commit comes back to this checkout's `hollow-gate-records/`,
+for this exact commit comes back to this checkout's `burrow-gate-records/`,
 so `build.install_ready` and merge tooling see a gate run on the host. A
-gate's run record (`hollow-gate-runs/`, failed runs too, only those naming
+gate's run record (`burrow-gate-runs/`, failed runs too, only those naming
 this worktree's folder as their `checkout`, since the host's worktrees share
 one repository) comes back whatever the tree, so `scripts/gate-stats.mjs`
 here counts gates run there. The results are collected after every run but
@@ -595,12 +595,12 @@ one whose connection dropped (ssh exit 255; ssh can't tell its own failure
 from a command that exits 255, so such a command's results stay on the
 host), and a pack whose top folder is a
 symlink is refused whole (the host runs branch code). The
-command gets `HOLLOW_REMOTE_HEAD` (this checkout's HEAD, not the snapshot
-commit only the host has) and `HOLLOW_REMOTE_DIRTY`, which `gate-run.mjs`
+command gets `BURROW_REMOTE_HEAD` (this checkout's HEAD, not the snapshot
+commit only the host has) and `BURROW_REMOTE_DIRTY`, which `gate-run.mjs`
 records as the run's `commit` and `dirty` (with `host` and `remote: true`;
 every run now names its `host`, and gate-stats prints runs by machine).
 **Falling back:** when the host can't be reached (ssh exit 255), its
-`hollow-run-preflight` (on its PATH or in `~/.local/bin`; without one the call
+`burrow-run-preflight` (on its PATH or in `~/.local/bin`; without one the call
 says so) says no, the folder isn't in a git
 checkout, `git status` fails here (2026-11-03: it read as a clean tree, so
 HEAD went alone and the uncommitted changes were left out), or the push
@@ -618,21 +618,21 @@ so at once instead of waiting out ssh's 10 s timeout. Since 2026-11-12 a Codex
 `writable_roots`, [PER_AGENT_PERMISSIONS](PER_AGENT_PERMISSIONS.md)), so it
 reaches the runner, git, `gh` and package registries; bypass has no sandbox.
 **Memory floor (2026-11-01):** a run on this Mac, a fallback included, starts
-no build or dev server while less than `HOLLOW_SLOT_MIN_FREE_PCT` (30) percent
+no build or dev server while less than `BURROW_SLOT_MIN_FREE_PCT` (30) percent
 of memory is free (`kern.memorystatus_level` by `/usr/sbin/sysctl`'s full
 path, else `memory_pressure -Q`'s "free percentage", which Codex's sandbox
 allows where it refuses that sysctl). The wait runs inside the lock's own
 shell, once the call holds its slot or the dev-server lock: time queued
 behind both slots never counts, and a waiter holding a slot starts nothing
 that uses memory. It says so once per wait, and after more than
-`HOLLOW_SLOT_MEMORY_WAIT` (300) s under the floor refuses with exit 69 (75
+`BURROW_SLOT_MEMORY_WAIT` (300) s under the floor refuses with exit 69 (75
 means a lock is taken), freeing the slot. That is the toolchain guard's floor,
-which before only Claude's hook applied (and never to `hollow-slot` itself),
+which before only Claude's hook applied (and never to `burrow-slot` itself),
 so Codex and every other agent get it too. A build call inside a slot's own
 command doesn't wait (its caller did; a `--dev-server` call always does); on
 the runner the same
 floor applies to the runner's own memory. `0` turns it off: like
-`HOLLOW_SLOT_CARGO`, it is cooperative, not a boundary.
+`BURROW_SLOT_CARGO`, it is cooperative, not a boundary.
 **Stopping:** ssh's stdin is a pipe whose
 only writer is the calling process, and on the host a watchdog kills the
 command's process group when that stdin ends: a Stop, a TERM (the call says
@@ -647,11 +647,11 @@ later; tests cover both). A
 signal sent to the call alone while it sets up (the connection check, the
 push, the collect) takes effect when that step ends: the shell runs a trap
 only between commands, so at most the 10 s connect timeout or a first push. **Disk:** each run first drops worktree folders past the newest
-`HOLLOW_REMOTE_KEEP` (8) or unused for `HOLLOW_REMOTE_DAYS` (14), with their
+`BURROW_REMOTE_KEEP` (8) or unused for `BURROW_REMOTE_DAYS` (14), with their
 build and temp folders, and build folders whose worktree is gone (never a
 remote session's `targets/session-*`), each only while no run holds it
 (moved aside, deleted in the background); then, while the host's volume has
-less than `HOLLOW_REMOTE_MIN_FREE_GB` (40) free, the least recently used
+less than `BURROW_REMOTE_MIN_FREE_GB` (40) free, the least recently used
 worktree folders unused for an hour, never the call's own, each said on
 stderr; a preflight that refuses gets one prune and is asked again. A
 cloned build folder's build-script text outputs are pointed at itself at
@@ -663,15 +663,15 @@ the runner; the capability index line is unchanged (until 2026-11-03 the "got
 a build slot" line named `--remote` instead). Builds whose output you
 need here (`tauri:rebuild`, a `dist/` for an install), dev servers and checks
 of the installed app stay on this Mac. Tests: `build_slots_remote_tests.rs`
-drives all of it against a stand-in `ssh` (`HOLLOW_SLOT_SSH`); every call
+drives all of it against a stand-in `ssh` (`BURROW_SLOT_SSH`); every call
 there gets 120 s (`CALL_LIMIT`), after which the test fails listing what was
 still running and which pipes each process held, and stops it. Plan and
 host setup: vault `workspaces/boelab-778c8a32c0c4c034/outputs/mac-mini-plan.md`.
 
-**Smart routing (2026-11-03).** With a runner set up, a plain `hollow-slot
+**Smart routing (2026-11-03).** With a runner set up, a plain `burrow-slot
 <command>` (or `--auto`) decides where it runs; `--here` keeps it on this Mac,
-`--remote`/`--on` send it as before, and `HOLLOW_SLOT_ROUTE` (`auto`,
-`runner` or `mac-mini`, `this-mac`) changes the default. Hollow sets it for each turn
+`--remote`/`--on` send it as before, and `BURROW_SLOT_ROUTE` (`auto`,
+`runner` or `mac-mini`, `this-mac`) changes the default. Burrow sets it for each turn
 from Settings → Devices → Builds and tests (This Mac, the default since
 M7, sets `this-mac`; Auto sets `auto`; the runner is set as `mac-mini`,
 which older installed copies read, M6), and the line then says "Builds and tests is set to This Mac". Remote runner still keeps a command
@@ -679,8 +679,8 @@ that needs this Mac, that changed the checkout, or that needs a tool the
 runner lacks here, and skips a runner that just didn't answer. Without a
 runner nothing changes and nothing new is said. Not routed: dev servers, a
 call from inside a slot's own command (it runs in its caller's slot), and the
-runner's own runs (`HOLLOW_SLOT_REMOTE=off` there). The line names the runner
-"the runner" (`HOLLOW_SLOT_REMOTE_NAME` renames it; "the Mac mini" until remote runners 2). The rules, in order:
+runner's own runs (`BURROW_SLOT_REMOTE=off` there). The line names the runner
+"the runner" (`BURROW_SLOT_REMOTE_NAME` renames it; "the Mac mini" until remote runners 2). The rules, in order:
 
 1. **Requirements** (`route_pl`, a perl reader of the command's words,
    including the string after `sh -c`, `${VAR}` read as `$VAR`): database
@@ -719,8 +719,8 @@ runner's own runs (`HOLLOW_SLOT_REMOTE=off` there). The line names the runner
    run; the key is the words that gave the kind (`cargo test`, `run gate`,
    `vitest +files`), else the command's first three words. The usual time is
    the median of the last 9 runs that passed (one that didn't pass never
-   counts). A heavy kind under `HOLLOW_SLOT_QUICK_SECS` (5) stays here; a
-   quick one at `HOLLOW_SLOT_LONG_SECS` (10) or more goes there; one of no
+   counts). A heavy kind under `BURROW_SLOT_QUICK_SECS` (5) stays here; a
+   quick one at `BURROW_SLOT_LONG_SECS` (10) or more goes there; one of no
    known kind goes only after two passing runs at that time or more (its
    words can't show what it needs here). One whose run here or there changed
    the checkout stays here while its history is kept, whatever its kind: a
@@ -728,7 +728,7 @@ runner's own runs (`HOLLOW_SLOT_REMOTE=off` there). The line names the runner
    files before and after (a tree in a private object folder, so a rewrite
    of an already changed file counts), a run there by the host's list. One
    of no known kind that failed there and passes here stays here, and for a
-   day (`HOLLOW_SLOT_START_FAIL_SECS`) so does any command that couldn't
+   day (`BURROW_SLOT_START_FAIL_SECS`) so does any command that couldn't
    start there (exit 126 or 127; `--remote` tries it there again). A host's
    own failure before the command (checkout, `npm ci`, temp folder, port)
    exits 247 with no results pack, and the call runs the command here,
@@ -740,33 +740,33 @@ runner's own runs (`HOLLOW_SLOT_REMOTE=off` there). The line names the runner
    tried again on each call; the host's own memory floor (exit 69 after 5
    minutes) reads as the command failing there.
 4. **Pressure:** a command that stays here goes to the runner when this Mac
-   is under `HOLLOW_SLOT_MIN_FREE_PCT`, both of its slots are taken, or it
+   is under `BURROW_SLOT_MIN_FREE_PCT`, both of its slots are taken, or it
    is on battery (`pmset -g batt`), if its kind is known or it has two
    passing runs and never changed the checkout. A runner that didn't answer
-   (ssh exit 255) is noted in `runner-down` for `HOLLOW_SLOT_DOWN_SECS`
+   (ssh exit 255) is noted in `runner-down` for `BURROW_SLOT_DOWN_SECS`
    (300), and automatic runs stay here meanwhile instead of each waiting out
    ssh's 10 s timeout; `--remote` still tries, and any answer clears it.
 
 **Two Rust lanes on the runner (R0, 2026-11-14).** This Mac runs one Rust
 build at a time; the Mac mini (10 cores, 32 GB) runs two. Its runs
-(`remote_host_run`) have `HOLLOW_SLOT_RUST_LANES=2` (the runner's own login
+(`remote_host_run`) have `BURROW_SLOT_RUST_LANES=2` (the runner's own login
 can set `1`), so a Rust build there takes a slot and then lane 0
 (`cargo.lock`) or, when that is taken, lane 1 (`cargo-1.lock`), each in the
 same one-try, no-wait way, so no wait holds a lock and no cycle can form.
 Each lane's cargo gets `CARGO_BUILD_JOBS=5` whenever two lanes are enabled
-(`HOLLOW_SLOT_LANE_JOBS=1`; `0`
+(`BURROW_SLOT_LANE_JOBS=1`; `0`
 in the runner's login leaves the variable alone). The build folder is the
-checkout's own (`~/hollow-remote/targets/<worktree id>`; one checkout's runs
+checkout's own (`~/burrow-remote/targets/<worktree id>`; one checkout's runs
 take its folder lock one at a time), so two lanes never share a target. A
 memory watch makes lane 1 unavailable while `kern.memorystatus_level` (the
-toolchain guard's number; `HOLLOW_SLOT_MIN_FREE_PCT`, default 30, `0` turns
+toolchain guard's number; `BURROW_SLOT_MIN_FREE_PCT`, default 30, `0` turns
 it off; a reading that fails counts as low) is under the floor: the second
 gate waits for lane 0, says "one at a time while this runner's memory is
 under its floor", and the lane left keeps its 5 jobs (low memory lowers the
 work, never raises it, so 8 jobs plus lane 1's 5 never meet on 10 cores; 8
 jobs only where lanes aren't enabled). It is read at every try (each
 poll), so lane 1 opens again as memory returns. The preparation's report
-carries `lanes=<1 or 2>` (`hollow-slot --remote-lanes`) and says `cargo=busy`
+carries `lanes=<1 or 2>` (`burrow-slot --remote-lanes`) and says `cargo=busy`
 only when every usable lane is taken, so an automatic Rust build still goes to
 the runner while one lane is free. Tests: `two_rust_lanes_run_two_builds_at_once_and_low_memory_falls_back_to_one`,
 `two_gates_run_at_once_on_a_runner_with_a_build_folder_each` and
@@ -776,12 +776,12 @@ the runner while one lane is free. Tests: `two_rust_lanes_run_two_builds_at_once
 reports its tools and load in one line (`caps rust=1.96.0 node=26.3.1
 uv=0.13.5 python3=3.14.6 postgres= playwright=chromium-1243 gcloud=yes
 slots=0/2 cargo=free lanes=2`; versions re-read every 10 minutes and kept in its
-`~/hollow-remote/caps-tools`, Postgres looked for on `PATH` and in Homebrew's
-`postgresql@*` kegs, `HOLLOW_REMOTE_PG_DIRS` overriding), which this side
+`~/burrow-remote/caps-tools`, Postgres looked for on `PATH` and in Homebrew's
+`postgresql@*` kegs, `BURROW_REMOTE_PG_DIRS` overriding), which this side
 keeps in the slot folder's `runner-caps`. `route_pl` names what a command
 needs there (`rust`, `node`, `playwright`, `uv`, `python3`, `postgres`). A
 routed command that needs a tool the report lacks runs here: at once by the
-kept report while it is under `HOLLOW_SLOT_CAPS_SECS` (600) old, else by the
+kept report while it is under `BURROW_SLOT_CAPS_SECS` (600) old, else by the
 report its own preparation just got (before anything is pushed). `--remote`
 and `--on` only warn. An automatic run also comes back here when the runner
 is busy (both of its slots taken, or every Rust lane it may use now for a Rust build)
@@ -802,26 +802,26 @@ command changed in its copy of the checkout (`git --no-optional-locks status
 -z`, less the `--fetch` paths) and what it wrote that git ignores (less
 `node_modules` and fetched paths), and the call says so: changed paths always
 ("the command changed 2 path(s) in the checkout on runner-host, which don't come
-back here (...); to change them here, run it with hollow-slot --here"),
+back here (...); to change them here, run it with burrow-slot --here"),
 ignored ones for a build, Playwright or a command of no known kind ("it also
 wrote dist on runner-host, which stay there (ignored files)"). `--help` prints
 the usage and exits 0; an unknown option exits 2 (it used to take a slot and
 fail with `exec: --: invalid option`). Tests: `build_slots_remote_tests.rs`
 (the routing tests at its end).
 
-**A throwaway database (smart routing 6, 2026-11-03).** `hollow-slot
+**A throwaway database (smart routing 6, 2026-11-03).** `burrow-slot
 --postgres <command>` runs the command inside a small wrapper (`pg_wrap`),
 wherever routing sends it. It starts a Postgres of its own (`pg_ctl` on
-`PATH`, else the highest Homebrew `postgresql@<n>`; `HOLLOW_SLOT_PG_DIRS`
+`PATH`, else the highest Homebrew `postgresql@<n>`; `BURROW_SLOT_PG_DIRS`
 overrides the folders) in a new `/tmp/hs-pg.*` folder (0700; short, for the
-socket path's 103-byte limit; `HOLLOW_SLOT_PG_TMP` moves it in this tool's
+socket path's 103-byte limit; `BURROW_SLOT_PG_TMP` moves it in this tool's
 tests, so one test's sweep of dead-owner folders never meets another's):
 `postgres` itself as a direct child (not `pg_ctl start`, which detaches it
 into its own session, so a stopped or
 killed wrapper left it running), on a free port on 127.0.0.1 only, a random
-password over TCP, `fsync` off, with empty databases `hollow_test` (test
+password over TCP, `fsync` off, with empty databases `burrow_test` (test
 setups such as Portal's refuse a name without "test") and
-`hollow_test_shadow`. The command gets `DATABASE_URL`, `DIRECT_URL`,
+`burrow_test_shadow`. The command gets `DATABASE_URL`, `DIRECT_URL`,
 `POSTGRES_URL`, `POSTGRES_PRISMA_URL`, `POSTGRES_URL_NON_POOLING` and `PG*`
 pointed at it, `SHADOW_DATABASE_URL` at the shadow, and every other `PG*`
 setting cleared before the server starts (`PGSERVICE`, `PGSSLMODE` or
@@ -855,12 +855,12 @@ follows it after `&&` or `;`; alone, or before nothing heavy, it does, and an
 install that can change the lock file always does. The Mac mini has
 Homebrew `postgresql@17` (17.11, installed as `builder` 2026-11-03, no
 service); this Mac has `postgresql@16`. Proven 2026-11-03 with Portal main
-`095306e8` from a clean clone: `hollow-slot --remote --postgres sh -c 'npx
+`095306e8` from a clean clone: `burrow-slot --remote --postgres sh -c 'npx
 prisma migrate deploy && npx vitest run --config vitest.integration.config.ts
 --no-file-parallelism'` applied 109 migrations and passed 1469 tests (1
 skipped) on the mini in 446 s.
 
-**Jobs on the runner (overnight N4, 2026-11-02).** `hollow-slot --remote
+**Jobs on the runner (overnight N4, 2026-11-02).** `burrow-slot --remote
 --send <path>... [--fetch <path>]... <command>` (or `--on <host>`; with a
 runner set up, `--send` alone also asks for it unless Builds and tests is
 This Mac, but with none it needs `--remote`, which then runs it here) runs work
@@ -868,7 +868,7 @@ that needs no checkout, such as a transcription or a video render, from any
 folder: the `--send` paths (files or folders under the current folder) go by
 `tar` over ssh (`./`-prefixed; symlinks named on the command line followed)
 into a new 0700 folder of the job's own on the host
-(`~/hollow-remote/jobs/job-<pid>-<time>`, `--job-receive`; the host's `tar`
+(`~/burrow-remote/jobs/job-<pid>-<time>`, `--job-receive`; the host's `tar`
 refuses absolute paths, `..` and writing through a symlink), and the command
 runs there with the same relative paths. A `--send` path that isn't here (a
 dangling symlink included) or lies behind a symlinked folder, a `--fetch` path
@@ -897,10 +897,10 @@ never copied back (it would be a repository here whose config git obeys;
 checkout runs too). Falling back to this Mac (where the files already are)
 and the setup-time line work as for a checkout run; no git push is involved.
 Examples (the tools come from the host's own login: `uv`, `ffmpeg`, `node` on
-the Mac mini; first runs download into `runner`'s caches): `hollow-slot
+the Mac mini; first runs download into `runner`'s caches): `burrow-slot
 --remote --send talk.m4a --fetch talk.json uvx --from mlx-whisper mlx_whisper
 talk.m4a --model mlx-community/whisper-large-v3-turbo --output-format json
---output-dir . --word-timestamps True`, and `hollow-slot --remote --send video
+--output-dir . --word-timestamps True`, and `burrow-slot --remote --send video
 --fetch video/renders/out.mp4 npx --yes hyperframes@0.8.169 render video
 --output video/renders/out.mp4 --workers 2`. On the Mac mini (11-02) a 3 s
 clip came back transcribed in 43 s including the first downloads (2.3 GB of
@@ -915,7 +915,7 @@ in a new conversation's empty state (Default, This Mac, Mac mini; stored in
 its tools run here through a relay, and its work comes back to the worktree
 as commits and uncommitted changes when the turn ends. Commits made there
 carry the git identity this Mac uses for the worktree (2026-11-02; the
-runner account has none, so they were `Hollow runner <runner@…>` before),
+runner account has none, so they were `Burrow runner <runner@…>` before),
 sent in the run's header, never set on the runner; with none here, the start
 line says so. Mechanics, the
 security model and what the person sees when the runner doesn't answer:
@@ -929,9 +929,9 @@ clear of the build workspaces' 1500-1899, 1499 and Vite's 1420. It starts from a
 port hashed from the conversation's session key (so a conversation usually gets
 the same one each turn), skips any port another live turn holds or something on
 this Mac already listens on (IPv4 or IPv6, loopback or every address), and is
-freed when the turn ends. If all 400 are taken the turn gets no Hollow-assigned
+freed when the turn ends. If all 400 are taken the turn gets no Burrow-assigned
 port, never a worktree's, rather than failing: a `PORT` / `PW_PORT` inherited
-from Hollow's own environment stays, otherwise the defaults apply. Before this,
+from Burrow's own environment stays, otherwise the defaults apply. Before this,
 several conversations in one workspace folder (allowed since 2026-10-07) all
 fell back to 1499 and had no `PW_PORT`, so two Playwright runs in the two slots
 fought over one port; and a conversation in a build workspace's vault folder got
@@ -967,7 +967,7 @@ nothing is sent. **Commit** (`git add -A` then `git commit -m`), **Push**
 (`git push -u origin <branch>`) and **Open PR…** (title = workspace title, body
 = its Outcome; `gh pr create --base <base without origin/> --head <branch>`,
 pushing first when the branch has no upstream) each confirm first, run through
-`trackTask`, and are refused (in the backend too) while any Hollow agent run
+`trackTask`, and are refused (in the backend too) while any Burrow agent run
 holds the vault. The pane refreshes itself when a chat turn in this worktree
 finishes. Reads use `--no-optional-locks`, so a refresh never takes
 `index.lock` from an agent using git there. Open PR… shows only with no PR or
@@ -986,7 +986,7 @@ HEAD), `build_diff(id, path?)`, `build_commit(id, message)`, `build_push(id)`,
 **Delivery record** (next-level P20; P1-46). The top of Changes lists local →
 committed → PR → merged → built → install scheduled → installed
 (`src/delivery.ts`), each with its evidence. The app build is one signal in
-`BuildChanges`, fed by the Hollow app section's reads and `self-install-event`,
+`BuildChanges`, fed by the Burrow app section's reads and `self-install-event`,
 so the record and that section never disagree. Committed is done once the PR is
 merged even with nothing ahead; Installed is done when the running app's receipt
 is this head or, for a branch with commits of its own or a merged PR, contains it
@@ -996,12 +996,12 @@ with Retry (never "No install recorded"). A running build shows "Building · N
 min (stops at 45 min)", and Build app's confirm says how far behind the branch
 is.
 
-**Install from Hollow** (Build PR B5). When the worktree is Hollow's own
-repository (`src-tauri/tauri.conf.json` with identifier `com.hollow.app`), the
-Changes tab ends with a Hollow app section. **Build app** (confirmed) starts one
+**Install from Burrow** (Build PR B5). When the worktree is Burrow's own
+repository (`src-tauri/tauri.conf.json` with identifier `com.burrow.app`), the
+Changes tab ends with a Burrow app section. **Build app** (confirmed) starts one
 background job app-wide (`self_install.rs`): `xattr -cr src-tauri/models` when
 present, `npm ci` when `node_modules` is missing, then `npm run tauri:bundle`,
-with `CARGO_TARGET_DIR=~/Library/Caches/hollow-install-target-<workspace>`
+with `CARGO_TARGET_DIR=~/Library/Caches/burrow-install-target-<workspace>`
 (deleted when the workspace's worktree is removed or the workspace trashed, unless it built the installed
 app or the rollback copy or a build still holds it; night ST7),
 `CARGO_BUILD_JOBS=8`, a 45-minute deadline and a Stop button. It refuses while
@@ -1011,7 +1011,7 @@ newest log lines (redacted). Since row U10 there is no install card here:
 the finished build waits in the top bar's **Update button** as "Local build
 of <branch>" (commit, version and what it brings) and installs from there with
 Restart to update or Update when chats finish, through the in-app installer
-`hollow install-update`; the bundle is re-hashed against the receipt recorded
+`burrow install-update`; the bundle is re-hashed against the receipt recorded
 when the build finished, when it is offered and before the installer starts
 (slice 6, review A·S4/B·F12). The section says whether the build is in the
 button and offers **Show in Update button** after Not now. After the restart
@@ -1021,19 +1021,19 @@ why not), and `last-result.json` records it already acknowledged
 `start_app_build(id)`, `cancel_app_build(id)`, `update_offer_local_build(id)`,
 `self_install_result()`, `ack_self_install_result()`.
 
-**Services that outlive a turn** (Build PR B6). Hollow ends every process a
+**Services that outlive a turn** (Build PR B6). Burrow ends every process a
 turn started when the turn finishes, dev servers included. A chat in a build
-worktree (Claude or Codex, not plan mode) therefore gets `hollow_services`
+worktree (Claude or Codex, not plan mode) therefore gets `burrow_services`
 (`services_mcp.rs`, which only forwards to the GUI's broker in `services.rs`):
 `start_service {name, command, cwd?, port?, kind? (dev-server|other)}`,
 `list_services`, `stop_service {name}`, `service_logs {name, lines?}`. The GUI
 starts the command itself (`/bin/sh`, its own process group, stdout and stderr
-to `~/Library/Logs/Hollow/services/…/<name>.log`, no `HOLLOW_*` variables,
+to `~/Library/Logs/Burrow/services/…/<name>.log`, no `BURROW_*` variables,
 the system `TMPDIR`, a PATH with the usual tool folders), so it belongs to the
 worktree, not the turn. At most 4 run at once and one `dev-server` (this Mac
 allows one dev server at a time). The Changes tab lists them (Open :port, Log,
 Stop, Remove for an exited one); `services-changed` refreshes it. They stop
-when the worktree is removed and when Hollow quits; a service a crashed Hollow
+when the worktree is removed and when Burrow quits; a service a crashed Burrow
 left behind is stopped at the next launch only when its pid is alive, leads
 its group and has the recorded start time. The tools are not preapproved, so
 they run only in `bypassPermissions` (headless Claude denies them in
@@ -1068,10 +1068,10 @@ activity instead.
   the pin in the same write, and
   a stale `pinned` left in an archived brief is ignored. Legacy `notion-*`
   workspaces and connected folders can be pinned. Hide from sidebar still hides a pinned workspace from the rail.
-- **Agents:** `hollow_app` `update_workspace` takes `pinned` (true pins at the
+- **Agents:** `burrow_app` `update_workspace` takes `pinned` (true pins at the
   end, false unpins) and `pinPosition` (pin or move to that place, 1 = top);
   `list_workspaces` returns `pinned`.
-- **Before:** pins were a window-local `hollow.studio.pins` list that only Home
+- **Before:** pins were a window-local `burrow.studio.pins` list that only Home
   wrote. On launch, once the workspace list has loaded, the sidebar adopts
   such a list into the briefs, in order (gone and archived ids skipped), and
   deletes it once every pin was written.
@@ -1092,11 +1092,11 @@ folder rename, or bulk conversion of existing notes is required.
     AGENTS.md                      workspace operating instructions
     sources/                       explicit, read-only-in-UI source snapshots
     outputs/                       agent-produced deliverables
-    sessions/<hollow-key>.md        bounded, generated session records
+    sessions/<burrow-key>.md        bounded, generated session records
   <existing folders>/              retained and accessible through Library
 ```
 
-`WORKSPACE.md` frontmatter: `hollow_workspace: 1`, `title` (quoted YAML string),
+`WORKSPACE.md` frontmatter: `burrow_workspace: 1`, `title` (quoted YAML string),
 `status` (initially `active`), `created` (RFC3339). Optional `canvas_theme`
 names a custom theme for that workspace's live canvases (workspace menu →
 Canvas look…); missing themes fall back to the app. Its local setter preserves
@@ -1115,11 +1115,11 @@ such files through Library. Brief mtime determines overview ordering.
 
 Every conversation in a workspace's own folder shares `WORKSPACE.md`, `PLAN.md`
 and `SOURCES.md` (`shared_docs.rs`, concurrency PR 2, 2026-10-20). Agents edit
-them with their own tools, which take no Hollow lock: Claude Code's Write
+them with their own tools, which take no Burrow lock: Claude Code's Write
 replaces the whole file and refuses only when the mtime moved since the agent
 read it, so a Write from an earlier copy silently undoes whatever landed since.
 
-- **Hollow's own writes** (rename, status, canvas look, department, the
+- **Burrow's own writes** (rename, status, canvas look, department, the
   gardener's archive) go through `shared_docs::update_doc`: read, transform,
   `write_note_expecting` on the revision, up to 4 tries, then a plain refusal
   ("… kept changing …; nothing was changed"). They keep the mtime (overview
@@ -1127,7 +1127,7 @@ read it, so a Write from an earlier copy silently undoes whatever landed since.
   mtime moves so the agent's stale-read check sees the write. Compaction
   (refuses while a chat runs, revision CAS) and the Plan tick (CAS) were already safe and are unchanged. Attach/refresh append to
   `SOURCES.md` stays content-checked.
-- **The `<hollow-workspace-shared>` note** goes with every turn in a
+- **The `<burrow-workspace-shared>` note** goes with every turn in a
   workspace's own folder (a shared scope; since F6 part B a build worktree's
   turn too once the workspace has lanes, with its log's absolute path) while `shared_docs::workspace_allows_parallel` holds, a peer live or
   not. It holds while Settings → Chat → **Chats at once in one
@@ -1139,7 +1139,7 @@ read it, so a Write from an earlier copy silently undoes whatever landed since.
   `outputs/` is), not protected, not in the context envelope, not capped; the safety net below stays
   the fallback for chats that still write the shared docs. The file list shows it as `context`.
 - **The safety net** (`shared_docs::run_finishing`, called from the public
-  `automated_history::finish_run` while the run is still live). Hollow keeps,
+  `automated_history::finish_run` while the run is still live). Burrow keeps,
   in memory, each shared doc's text at every scoped run's start, each finished
   run's before/after while another run there is live, and each of its own
   writes' before/after, within budgets (256 KB a side, 64 versions a doc, 4 MB
@@ -1147,7 +1147,7 @@ read it, so a Write from an earlier copy silently undoes whatever landed since.
   log line, until the runs live then have finished). At a run's finish, a
   version published during its life whose added lines are all gone from the
   file now is acted on (at most 8 per finish):
-  - **Hollow's own write** is merged back (line-level diff3: base = its
+  - **Burrow's own write** is merged back (line-level diff3: base = its
     before, ours = now, theirs = its after; both sides only inserting at one
     place keeps both, ours first, with a line break between) and written
     compare-and-swap, so the merge is in the run's own History change.
@@ -1155,7 +1155,7 @@ read it, so a Write from an earlier copy silently undoes whatever landed since.
     may have removed those lines on purpose): it is kept as
     `<name> (conflicted copy <stamp> <random id>).md` beside it, created
     exclusively, which Waiting on you offers. A later lost version that holds
-    an earlier one's lines covers it (one copy). A Hollow write that won't
+    an earlier one's lines covers it (one copy). A Burrow write that won't
     merge is kept the same way.
 
   Either way the run gets a `sharedDoc` flag whose detail says what happened
@@ -1165,27 +1165,27 @@ read it, so a Write from an earlier copy silently undoes whatever landed since.
   gone counts as a deliberate edit; mid-turn edits aren't observed, so a
   still-running run's line lost to a peer is caught only if the run that lost
   it finished first; a deliberate removal of everything another run added
-  still gets a copy and a flag; a Hollow value put back exactly on purpose is
+  still gets a copy and a flag; a Burrow value put back exactly on purpose is
   merged back (flagged); pure deletions aren't detected; the journal is per
   process.
 - **The compare-and-swap write itself** (`vault::write_note_expecting`, every
-  caller, not only shared docs): the mutate lock keeps Hollow's writers out,
-  but agents and Obsidian take no Hollow lock. On macOS the replace is an
+  caller, not only shared docs): the mutate lock keeps Burrow's writers out,
+  but agents and Obsidian take no Burrow lock. On macOS the replace is an
   atomic swap (`renamex_np` `RENAME_SWAP`); if the displaced file isn't the
   bytes the check saw (or can't be read), an outside write landed in the
   window, so it is swapped back and the call returns a conflict; `update_doc`
   then reads again. A displaced file is unlinked only when verified as the
-  checked bytes or as Hollow's own; anything else is renamed to a conflict
-  copy (same inode and mode, folder synced before and after). Hollow
+  checked bytes or as Burrow's own; anything else is renamed to a conflict
+  copy (same inode and mode, folder synced before and after). Burrow
   recognises its own file by inode and by its bytes read through the handle
   it wrote, so a file that inherited a mode it can't open still counts. A
   conflict whose current file can't be read (or isn't UTF-8) is still a
   `Conflict`: empty `content` and a `revision` starting `unreadable:` with the
   error, which no real revision matches. The file editor treats it as its own
   state (`fileSave.ts` `unreadable` outcome): the draft is kept, the panel says
-  Hollow can't read the file on disk, and only **Read the file again**
+  Burrow can't read the file on disk, and only **Read the file again**
   succeeding leads on to the usual comparison (adopt or merge), never an
-  empty "file on disk". Copies Hollow
+  empty "file on disk". Copies Burrow
   writes from text keep the original's mode (0600 when unknown). Only "can't
   swap" errors (ENOTSUP/EINVAL, another OS) fall back to a plain rename with
   that window unverified; other swap errors fail the write. The guarantee is
@@ -1220,7 +1220,7 @@ attachments also write a hidden JSON provenance sidecar; Sources reports
 coverage and original size/time freshness. Older copies remain valid with
 unknown origin freshness. Library can attach files directly to a chosen workspace.
 
-Hollow's durable SQLite conversation store remains authoritative for full turns,
+Burrow's durable SQLite conversation store remains authoritative for full turns,
 provider/native IDs, tools and evidence. `sessions/` contains the most recent
 12 user/assistant records, each capped at 1,800 characters, written after a turn.
 These are portable summaries, not full transcripts or proof of delivery. A
@@ -1242,7 +1242,7 @@ compare-and-swap. Session keys and workspace cwd join exactly, never by title.
   turns run side by side, build workspaces and ordinary ones alike: since
   2026-10-20 up to Settings → Chat → **Chats running at once** (default
   10, at most 60 since 2026-11-16, counting automations and swarm parts too)
-  across Hollow, and up to **Chats at once in one workspace** (default 5, at
+  across Burrow, and up to **Chats at once in one workspace** (default 5, at
   most 25 since 2026-11-16) in one workspace's own folder, and up to
   **Subagents per chat** (default 6, at most 20) of one chat's subagents at
   once; a build worktree still runs one turn at a time. Only conversations
@@ -1265,7 +1265,7 @@ compare-and-swap. Session keys and workspace cwd join exactly, never by title.
   Subagents rows, `sessions.overview`, `start_session`/`send_to_session`)
   reads it. Only a turn that truly can't start reads Queued, and the badge
   names why. A turn over a
-  limit reads "Queued · waiting for …" (memory, "a free chat slot: Hollow
+  limit reads "Queued · waiting for …" (memory, "a free chat slot: Burrow
   is at its limit of 10 chats at once (Settings → Chat → Chats at once)", the same for this
   workspace, "a free subagent slot: this chat is at its limit of 6 subagents at once (…)", …; the
   numbers are the person's Settings, 10, 5 and 6 by default). Behind a build worktree's turn it names that
@@ -1275,11 +1275,11 @@ compare-and-swap. Session keys and workspace cwd join exactly, never by title.
   processes they started, including ones that moved into their own process
   group. Each gets SIGTERM, then SIGKILL after 3 seconds, before the run
   releases the vault. The transcript shows a neutral "Stopped." notice, and the
-  receipt says whether Hollow verified that nothing it could find remains
+  receipt says whether Burrow verified that nothing it could find remains
   (macOS hides some system tools' environments, so a detached `/bin/sleep`-style
-  job can still escape). When a turn or automation finishes normally, Hollow
+  job can still escape). When a turn or automation finishes normally, Burrow
   ends the background processes it started too, so long-running servers such as
-  `npm run dev` must be started outside Hollow's agent runs. A Stop pressed in
+  `npm run dev` must be started outside Burrow's agent runs. A Stop pressed in
   the first moments of a turn, while it is still gathering workspace context
   and before it holds the vault, is not remembered; press it again once the turn
   is running.
@@ -1295,12 +1295,12 @@ compare-and-swap. Session keys and workspace cwd join exactly, never by title.
   previews use the existing sandbox. Library folds evidence/archive folders and
   previews 12 rows per folder (Show all expands one). Shared material excludes workspace/session/calendar/
   recording folders by default; All files exposes retained supported notes.
-- Existing project folders become workspaces automatically through the Hollow
+- Existing project folders become workspaces automatically through the Burrow
   folder's `Projects/` (the manual “Bring in existing work” panel was removed
   2026-09-26); tracked projects come from the tracker ([Tracker sync](TRACKER_SYNC.md)).
 - The app no longer seeds/enables standard routines during startup. Existing
   configured schedules continue unchanged, and routines are edited like any
-  other automation. Hollow-folder setup automatically prepares `workspaces/`
+  other automation. Burrow-folder setup automatically prepares `workspaces/`
   and `library/` in `Vault/`; the rescaffold wizard was removed 2026-09-26.
 
 ## Navigation and implementation
@@ -1335,7 +1335,7 @@ since frontier F6). Other digit bindings are unbound. Primary surfaces skip entr
 - **Rail tree and right-click menus (2026-09-26).** The rail lists only
   workspaces with a conversation (`src/railWorkspaces.ts`; F4's every-workspace
   list was reverted 2026-09-29), the ones a conversation was started or opened in first (newest first; ids in
-  localStorage `hollow.railWorkspaces`, per machine), each with its unarchived conversations nested beneath
+  localStorage `burrow.railWorkspaces`, per machine), each with its unarchived conversations nested beneath
   (`workspaces::sessions_by_workspace`: one session-store read, grouped by the
   canonical cwd, 25 per workspace plus a `total`). `+` and New conversation run
   `selectWorkspace(id, undefined, true)` and focus the composer; the
@@ -1346,7 +1346,7 @@ since frontier F6). Other digit bindings are unbound. Primary surfaces skip entr
   the file's mtime so list order doesn't jump unless a chat runs there;
   Hide from sidebar (offered only for a workspace in the rail; was "Archive")
   removes it and its conversations from the rail (localStorage
-  `hollow.railHidden`) and changes nothing on disk: status, brief and
+  `burrow.railHidden`) and changes nothing on disk: status, brief and
   conversations stay, and the next conversation started or picked there brings it back
   (P1-38: `pickConversation`, which rail rows, the palette, Open conversation,
   and every open by exact key (`openSessionByKey`:
@@ -1405,9 +1405,9 @@ since frontier F6). Other digit bindings are unbound. Primary surfaces skip entr
   bundle from `conversation_entries`; one that reopened the conversation holds
   none (`resumable: briefOnly`) and sends its own bundle. Then the bounded
   record is rewritten in the target's `sessions/` and removed from the old one
-  (a record without the Hollow header stays; the move reports a warning). The
+  (a record without the Burrow header stays; the move reports a warning). The
   rail's command takes the `workspace-edit-` lease, so it is refused while a
-  full-vault run holds the vault; the `hollow_app` action runs inside the
+  full-vault run holds the vault; the `burrow_app` action runs inside the
   calling run's lease, so the record move lands in that run's History. A
   record write can still land in the diff of another conversation running in
   the source or target workspace, exactly as `record_session` after a turn
@@ -1445,7 +1445,7 @@ since frontier F6). Other digit bindings are unbound. Primary surfaces skip entr
   review:`; the notification action `workflow-permissions:<slug>` opens the
   panel, and `settings:history` opens History & recovery. `HistoryRun.flags?:
   RunFlag[]` lists the protected changes an automated run made without
-  Hollow's attribution (omitted when empty); History & recovery shows them in a
+  Burrow's attribution (omitted when empty); History & recovery shows them in a
   "Protected changes in this run" banner. `Workflow.permissionHold?: 'review' |
   'unavailable'` (from `list_workflows` / `read_workflow`, computed read-only by
   `workflow_permissions::permission_holds` with the scheduler's own rule)
@@ -1519,7 +1519,7 @@ since frontier F6). Other digit bindings are unbound. Primary surfaces skip entr
 - The Settings → Usage "Claude plan" card (Paperclip PR 8c) calls
   `claude_quota(force: bool)` (`commands/claude_quota_api.rs`), only after the
   user opts in. It always resolves: `null` hides the card (sticky only after a
-  Keychain or endpoint failure; otherwise the card can appear once a Hollow
+  Keychain or endpoint failure; otherwise the card can appear once a Burrow
   Claude run reports limits), otherwise a
   camelCase `ClaudeQuota`: `source` (`stream` | `endpoint`), `observedAt` and
   `windows` (each a `ClaudeQuotaWindow`: `id` — `five_hour`, `seven_day`,
@@ -1601,7 +1601,7 @@ since frontier F6). Other digit bindings are unbound. Primary surfaces skip entr
   recorded at claim), any other queued row ends `cancelled`, a claimed row is
   marked so the pump stops it, a running workflow is stopped, and a running
   heartbeat refuses. Like `cancel_workflow`'s queue part, it refuses in a
-  Hollow process that does not own the queue. Every change emits `run-queue-event {kind, item}`:
+  Burrow process that does not own the queue. Every change emits `run-queue-event {kind, item}`:
   `enqueued` / `coalesced` from the scheduler, the heartbeat timer and Run
   now; `waiting`, `running`, `finished`, `requeued`, `held` from the pump;
   `cancelled` from a cancel (`cancel_workflow` now also cancels the workflow's
@@ -1609,7 +1609,7 @@ since frontier F6). Other digit bindings are unbound. Primary surfaces skip entr
   now) keeps its signature but now waits in the queue for its row's outcome
   instead of refusing behind a busy vault; it still refuses at once for a
   permission refusal, a stale or unknown lease (with the restart hint), or a
-  second Hollow process that owns the queue. The UI
+  second Burrow process that owns the queue. The UI
   refetches the list on any event, debounced 250 ms, into a plain signal
   (`src/store/runQueue.ts`, never a resource under the page Suspense).
   Work → Running shows queued and running turns, with Cancel / Skip / Stop
@@ -1642,7 +1642,7 @@ since frontier F6). Other digit bindings are unbound. Primary surfaces skip entr
   output for Nm` (result kind `stalled`, never retried or continued).
   Since merged plan slice 3 every agent has that watchdog (the others in
   `noOutputTimeoutMin`) plus an optional per-run deadline (`deadlineMin`,
-  recorded as `timedOut`), and a pending Hollow approval card pauses the
+  recorded as `timedOut`), and a pending Burrow approval card pauses the
   watchdog (a question card does not: nothing waits on it).
 - Phase timings (Paperclip PR 15c), no new command or event: chat, workflow
   and heartbeat evidence receipts gain `phaseTimings`
@@ -1683,7 +1683,7 @@ since frontier F6). Other digit bindings are unbound. Primary surfaces skip entr
   `recovered` (and then omits `sessionKey`/`sessionId`), `runStarted` adds
   `asked` and `permissionMode` (the mode the turn runs in: an adopted turn's
   native session carries on into the person's next turn only when that mode
-  is in the composer's mode's class, `permModes.ts` `modeClass`, 2026-11-04). A turn queued before Hollow quit is interrupted at startup, never
+  is in the composer's mode's class, `permModes.ts` `modeClass`, 2026-11-04). A turn queued before Burrow quit is interrupted at startup, never
   run, and its text is put back into an empty composer once
   (`restoredQueuedTurns`).
 - Question cards (Paperclip PR 13), `commands/interactions_api.rs`:
@@ -1740,7 +1740,7 @@ since frontier F6). Other digit bindings are unbound. Primary surfaces skip entr
   suggestions and refreshes the review panels. Kind `agent_task` ("Agent-proposed
   task", source `chat` or `workflow`) lives in Tasks → Task suggestions and
   accepts through `resolve_review_item`. The agent-side tools themselves are
-  MCP, not IPC ([Task tools](reference/agent-tools.md#task-tools-hollow_tasks-paperclip-pr-12)); mock mode answers
+  MCP, not IPC ([Task tools](reference/agent-tools.md#task-tools-burrow_tasks-paperclip-pr-12)); mock mode answers
   `tasks_mcp_enabled` with true and ignores the setter.
 - Result kinds and effort (Paperclip PR 14a), no new command:
   `get_agent_settings` / `set_agent_settings` carry an optional
@@ -1797,7 +1797,7 @@ Neither is evidence of a live provider completing a real work deliverable.
 ## Reconciled source and release identity
 
 The previous installed worktree shared commit `2fa8d55` and version 0.4.0 with
-`projects/personal/hollow`, but omitted that checkout's uncommitted September
+`projects/personal/burrow`, but omitted that checkout's uncommitted September
 changes. They were three-way reconciled here before this implementation. Both
 input trees and patches are saved locally in `.context/source-reconcile/`.
 The original checkout remains untouched. Keep this reconciliation in any future
@@ -1810,18 +1810,18 @@ Rust build script generate it. The installer checks that the bundle matches the
 current checkout's inputs **before** replacing the installed app. A different
 checkout with identical source is equivalent; a matching version alone is not.
 A passing `npm run gate` on a clean tree also keeps its provenance in
-`<git common dir>/hollow-gate-records/<fingerprint>.json` (`scripts/gate-record.mjs`), and
+`<git common dir>/burrow-gate-records/<fingerprint>.json` (`scripts/gate-record.mjs`), and
 worktree cleanup keeps a clean build's provenance there before removing the worktree, so
 `build.install_ready` can still vouch for origin/main's files after the gated worktree is gone.
 Use an absolute workspace-specific `CARGO_TARGET_DIR` for this checkout. Keep
-stable `Hollow Dev Signing`; never bypass Keychain authentication by resigning.
+stable `Burrow Dev Signing`; never bypass Keychain authentication by resigning.
 
 ## Remaining reset work
 
 The outcome workspace and Library are implemented. Build workspaces (B1),
-their Changes pane (B2), install from Hollow (B5) and services (B6) are
+their Changes pane (B2), install from Burrow (B5) and services (B6) are
 implemented; parallel runs and the rest of the
-build programme are planned in [the build plan](history/HOLLOW_BUILD_PLAN.md). Saved workspace templates, workbook/diagram editors, global durable image
+build programme are planned in [the build plan](history/BURROW_BUILD_PLAN.md). Saved workspace templates, workbook/diagram editors, global durable image
 drafts, and the proposed measured latency budgets remain follow-up work.
 Automations and Settings reuse their underlying runners and writers with the
 new workspace context contract. Existing unscoped automations retain their

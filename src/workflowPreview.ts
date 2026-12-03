@@ -1,5 +1,5 @@
 // The configuration preview (next-level P17): what a run of this automation
-// would do, computed locally from data Hollow already has. Pure, no store or
+// would do, computed locally from data Burrow already has. Pure, no store or
 // Tauri import (the node vitest suite loads it), and it never starts anything:
 // the caller passes in the connector library and budget statuses it read.
 // It is a description, not a dry run, so every line says "would".
@@ -68,7 +68,7 @@ export interface ConfigPreview {
   runnable: boolean;
 }
 
-/** Agents Hollow attaches its own tools and library connectors to
+/** Agents Burrow attaches its own tools and library connectors to
  *  (Rust `agent::capabilities(..).owned_mcp`). */
 const OWNED_MCP = new Set(['claude', 'codex']);
 /** Rust `tasks_mcp::WRITE_TOOLS`, same order. */
@@ -80,18 +80,18 @@ export function taskAccess(mode: string, allowed: readonly string[]): 'read' | '
   const tools = allowed.map(t => t.trim()).filter(Boolean);
   if (tools.length === 0) return 'write';
   const writes = tools.some(t => ['Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'Bash'].includes(t)
-    || t.startsWith('Bash(') || t === 'mcp__hollow_tasks'
-    || (t.startsWith('mcp__hollow_tasks__') && TASK_WRITE_TOOLS.includes(t.slice('mcp__hollow_tasks__'.length))));
+    || t.startsWith('Bash(') || t === 'mcp__burrow_tasks'
+    || (t.startsWith('mcp__burrow_tasks__') && TASK_WRITE_TOOLS.includes(t.slice('mcp__burrow_tasks__'.length))));
   return writes ? 'write' : 'read';
 }
 
-/** Hollow app tools for an automation (Rust `AppAccess::for_workflow`). */
+/** Burrow app tools for an automation (Rust `AppAccess::for_workflow`). */
 export function appAccess(mode: string, allowed: readonly string[]): 'read' | 'write' | null {
   const plan = mode.trim() === 'plan';
   const tools = allowed.map(t => t.trim()).filter(Boolean);
   if (tools.length === 0) return plan ? 'read' : 'write';
-  const whole = tools.includes('mcp__hollow_app');
-  const perTool = tools.some(t => t.startsWith('mcp__hollow_app__'));
+  const whole = tools.includes('mcp__burrow_app');
+  const perTool = tools.some(t => t.startsWith('mcp__burrow_app__'));
   if (whole && !plan) return 'write';
   if (whole || perTool) return 'read';
   return null;
@@ -100,7 +100,7 @@ export function appAccess(mode: string, allowed: readonly string[]): 'read' | 'w
 /** Library connectors an automation run could receive (Rust
  *  `connectors::eligible_with` for automations, then the stamped-allowlist
  *  filter in `workflows::prepare_spawn`). `always` ones attach to every run;
- *  `relevant` ones attach when Hollow judges the prompt needs them. */
+ *  `relevant` ones attach when Burrow judges the prompt needs them. */
 export function automationConnectors(
   connectors: readonly ConnectorView[],
   agent: string,
@@ -178,15 +178,15 @@ export function buildConfigPreview(s: PreviewSettings, ctx: PreviewContext): Con
     const tasks = taskAccess(mode, s.allowedTools);
     const app = appAccess(mode, s.allowedTools);
     effects.push({
-      label: 'Hollow tools',
+      label: 'Burrow tools',
       value: [
         `tasks (${tasks === 'write' ? 'read and write' : 'read only'})`,
-        app ? `Hollow app (${app === 'write' ? 'read and write' : 'read only'})` : null,
+        app ? `Burrow app (${app === 'write' ? 'read and write' : 'read only'})` : null,
         mode !== 'plan' ? 'teammates' : null,
       ].filter(Boolean).join(', '),
     });
   } else {
-    effects.push({ label: 'Hollow tools', value: `None: Hollow can’t attach tools to ${agentName}` });
+    effects.push({ label: 'Burrow tools', value: `None: Burrow can’t attach tools to ${agentName}` });
   }
   if (ctx.connectors === null) {
     effects.push({ label: 'Connectors', value: 'Couldn’t read the connector library', tone: 'warn' });
@@ -210,7 +210,7 @@ export function buildConfigPreview(s: PreviewSettings, ctx: PreviewContext): Con
     limits.push({ label: 'Budgets', value: 'Couldn’t read usage budgets', tone: 'warn' });
   } else {
     const list = applicableBudgets(ctx.budgets, ctx.slug, agent);
-    if (!list.length) limits.push({ label: 'Budgets', value: 'None apply. Each run uses model allowance with no cap from Hollow.' });
+    if (!list.length) limits.push({ label: 'Budgets', value: 'None apply. Each run uses model allowance with no cap from Burrow.' });
     for (const b of list) {
       limits.push({
         label: `${windowLabel(b.window)} · ${b.scopeLabel}`,

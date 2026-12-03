@@ -18,7 +18,7 @@ for(const theme of ['light','dark','glass']) test(`empty art ${theme}: coherent 
   }
   expect(await page.locator('main').evaluate(el=>el.scrollWidth>el.clientWidth+1)).toBe(false);
   expect((await new AxeBuilder({page}).include('main').withTags(['wcag2a','wcag2aa']).analyze()).violations).toEqual([]);
-  if(process.env.HOLLOW_LANE_SHOTS) await page.locator('main').screenshot({animations:'disabled',path:join(process.env.HOLLOW_LANE_SHOTS,`v7-${theme}-${info.project.name}.png`)});
+  if(process.env.BURROW_LANE_SHOTS) await page.locator('main').screenshot({animations:'disabled',path:join(process.env.BURROW_LANE_SHOTS,`v7-${theme}-${info.project.name}.png`)});
 });
 test('static stipple yields to texture and accessibility policy without hiding the drawing',async({page})=>{
   await study(page);const art=page.locator('[data-scene="inbox"]');const accent=art.locator('.empty-art-accent');

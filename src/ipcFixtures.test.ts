@@ -89,7 +89,7 @@ const SESSION_KEYS = [
   'key', 'title', 'agent', 'harnessSessionId', 'cwd', 'createdAt', 'lastActivityAt', 'endedAt', 'turnCount', 'parentKey', 'forkKind',
   'adopted', 'stints', 'resumable', 'imported',
 ] as const satisfies readonly (keyof AgentSessionSummary)[];
-/** `imported` (H5a) is optional on the wire: absent for a chat started in Hollow, as in every fixture. */
+/** `imported` (H5a) is optional on the wire: absent for a chat started in Burrow, as in every fixture. */
 const SESSION_WIRE_KEYS = SESSION_KEYS.filter(k => k !== 'imported');
 const STINT_KEYS = ['agent', 'harnessSessionId', 'startedAt', 'endedAt', 'reason'] as const satisfies readonly (keyof HarnessStint)[];
 const SOURCE_CONTEXT_KEYS = ['path', 'original', 'captured', 'freshness', 'coverage', 'includedBytes', 'totalBytes'] as const satisfies readonly (keyof SourceContext)[];

@@ -1,4 +1,4 @@
-//! The staging folder: `<app data>/updates/staging/<version>/Hollow.app`,
+//! The staging folder: `<app data>/updates/staging/<version>/Burrow.app`,
 //! never under `/Applications`. A version folder counts as ready only with
 //! its `ready.json`, written after the bundle passed the app's own checks;
 //! a ready one is reused (no second download), and folders of other
@@ -37,7 +37,7 @@ impl Staging {
 
     fn dir(&self, version: &str) -> Result<PathBuf, String> {
         if !valid_version(version) {
-            return Err(format!("{version} is not a version Hollow stages"));
+            return Err(format!("{version} is not a version Burrow stages"));
         }
         Ok(self.root.join(version))
     }

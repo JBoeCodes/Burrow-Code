@@ -47,7 +47,7 @@ impl Origin {
 /// The words each kind leans on, checked in this order (the first match
 /// wins). Matched on whole words of the lowercased prompt.
 const CODE_WORDS: &[&str] = &[
-    "hollow-slot",
+    "burrow-slot",
     "pr",
     "pull request",
     "merge",

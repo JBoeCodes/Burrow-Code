@@ -15,7 +15,7 @@ import {
 const NONCE = 'AAAAAAAAAAAAAAAAAAAAAAAA';
 const scriptSrc = (mode: ArtifactMode) => childCsp(mode, NONCE).split('; ').find(d => d.startsWith('script-src '));
 
-describe('Hollow Canvas Kit v1 (Canvas C2)', () => {
+describe('Burrow Canvas Kit v1 (Canvas C2)', () => {
   it('is kit@1 and the built bundle carries that version', () => {
     expect(KIT_VERSION).toBe('kit@1');
     expect(CANVAS_KIT).toEqual({ version: KIT_VERSION, js: KIT_JS, css: KIT_CSS });

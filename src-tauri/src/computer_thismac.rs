@@ -5,7 +5,7 @@
 //! Design: `outputs/cua-computer-use-design-2026-11-15.md`, section 3 ("This
 //! Mac's real screen") and 4. The person's grants are the boundary: a run's
 //! Driver is started with a manifest naming exactly the apps (and whether the
-//! whole display) that run has been allowed, so a Driver that ignored Hollow's
+//! whole display) that run has been allowed, so a Driver that ignored Burrow's
 //! checks still could not reach another app. A new grant restarts the run's
 //! Driver with a wider manifest, and an app the person blocks later drops out of it.
 //!
@@ -30,7 +30,7 @@ const AIM_WORDS: &[&str] = &[
 ];
 
 /// Other ways to aim a call at a process or window. On This Mac they are
-/// refused: Hollow checked the app it was told about, and only that one may
+/// refused: Burrow checked the app it was told about, and only that one may
 /// be named. (The real Driver may need them; that is for the install to
 /// confirm, with the manifest enforcing the apps on the Driver's side.)
 pub(crate) const TARGET_KEYS: &[&str] = &[
@@ -57,7 +57,7 @@ pub(crate) struct DenyGroup {
 }
 
 /// Apps denied until the person allows them (design section 4): terminals,
-/// System Settings, Keychain Access, password managers and Hollow itself.
+/// System Settings, Keychain Access, password managers and Burrow itself.
 pub(crate) const DENY_GROUPS: &[DenyGroup] = &[
     DenyGroup {
         label: "Terminal",
@@ -162,17 +162,17 @@ pub(crate) const DENY_GROUPS: &[DenyGroup] = &[
         names: &["cuadriver", "cua driver"],
     },
     DenyGroup {
-        label: "Hollow",
-        ids: &["com.hollow.app"],
+        label: "Burrow",
+        ids: &["com.burrow.app"],
         prefixes: &[],
-        names: &["hollow"],
+        names: &["burrow"],
     },
 ];
 
 impl DenyGroup {
     /// Whether `app` (a lowercase bundle id, or `name:<normalized>`) is this
     /// group: an id or one of its sub bundles, a family prefix, or a name or
-    /// a name that starts a new word ("1Password 8", "Hollow Dev").
+    /// a name that starts a new word ("1Password 8", "Burrow Dev").
     fn matches(&self, app: &str) -> bool {
         // A value is tested as an id and as a name whichever it was given as:
         // the Driver may resolve `app: "com.apple.Terminal"` by bundle id.
@@ -487,7 +487,7 @@ impl Manifest {
 }
 
 /// A manifest file the Driver reads, removed when dropped (the session that
-/// owns it ends). 0600 in Hollow's cache folder.
+/// owns it ends). 0600 in Burrow's cache folder.
 pub(crate) struct ManifestFile {
     path: PathBuf,
 }

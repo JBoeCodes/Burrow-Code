@@ -1,9 +1,9 @@
 //! J4 (overnight 11-08): the recall probe. Times what a turn's recall costs
 //! and how its ranking moves, on this Mac's real embedding model over a
 //! scratch copy of the vault's `learnings/` and a file of real requests:
-//!   HOLLOW_RECALL_PROBE_VAULT=<copy holding learnings/> \
-//!   HOLLOW_RECALL_PROBE_QUERIES=<one request per line> \
-//!   [HOLLOW_RECALL_PROBE_OUT=<tsv>] \
+//!   BURROW_RECALL_PROBE_VAULT=<copy holding learnings/> \
+//!   BURROW_RECALL_PROBE_QUERIES=<one request per line> \
+//!   [BURROW_RECALL_PROBE_OUT=<tsv>] \
 //!   cargo test --manifest-path src-tauri/Cargo.toml \
 //!     --config profile.test.opt-level=2 --config profile.test.debug-assertions=false \
 //!     --config profile.test.overflow-checks=false --lib recall_probe -- --ignored --nocapture
@@ -26,10 +26,10 @@
 //! file of labelled queries (TSV `own|agent`, relevant vault-relative paths
 //! comma separated, then the query: [`parse_labels`]), with your turns and
 //! agents' reported apart:
-//!   HOLLOW_RECALL_RANK_VAULT=<scratch vault copy> \
-//!   HOLLOW_RECALL_RANK_LABELS=<labels.tsv> \
-//!   [HOLLOW_RECALL_RANK_THREADS=4] [HOLLOW_RECALL_RANK_ADMIT_MS=126] \
-//!   [HOLLOW_RECALL_RANK_OUT=<tsv>] \
+//!   BURROW_RECALL_RANK_VAULT=<scratch vault copy> \
+//!   BURROW_RECALL_RANK_LABELS=<labels.tsv> \
+//!   [BURROW_RECALL_RANK_THREADS=4] [BURROW_RECALL_RANK_ADMIT_MS=126] \
+//!   [BURROW_RECALL_RANK_OUT=<tsv>] \
 //!   cargo test ... --lib recall_rank_probe -- --ignored --nocapture
 //! (same optimized profile as above). Per labelled query: the first
 //! relevant file's rank in the broker's lexical pool (24 passages, distinct
@@ -90,13 +90,13 @@ fn overlap5(a: &[String], b: &[String]) -> f64 {
 }
 
 #[test]
-#[ignore = "measurement: needs the bundled model, HOLLOW_RECALL_PROBE_VAULT and HOLLOW_RECALL_PROBE_QUERIES"]
+#[ignore = "measurement: needs the bundled model, BURROW_RECALL_PROBE_VAULT and BURROW_RECALL_PROBE_QUERIES"]
 fn recall_probe() {
     let vault = PathBuf::from(
-        std::env::var("HOLLOW_RECALL_PROBE_VAULT").expect("HOLLOW_RECALL_PROBE_VAULT"),
+        std::env::var("BURROW_RECALL_PROBE_VAULT").expect("BURROW_RECALL_PROBE_VAULT"),
     );
     let queries: Vec<String> = std::fs::read_to_string(
-        std::env::var("HOLLOW_RECALL_PROBE_QUERIES").expect("HOLLOW_RECALL_PROBE_QUERIES"),
+        std::env::var("BURROW_RECALL_PROBE_QUERIES").expect("BURROW_RECALL_PROBE_QUERIES"),
     )
     .expect("queries file")
     .lines()
@@ -226,7 +226,7 @@ fn recall_probe() {
         "recall_probe ranking, stems vs meaning (warm): top-5 overlap (Jaccard) {:.2} mean, same first item {top1_same}/{n}",
         overlap / n.max(1) as f64
     );
-    if let Ok(out) = std::env::var("HOLLOW_RECALL_PROBE_OUT") {
+    if let Ok(out) = std::env::var("BURROW_RECALL_PROBE_OUT") {
         std::fs::write(out, tsv).expect("write the TSV");
     }
 }
@@ -386,19 +386,19 @@ fn env_number(key: &str, default: u64) -> u64 {
 }
 
 #[test]
-#[ignore = "measurement (J3a): needs HOLLOW_RECALL_RANK_VAULT and HOLLOW_RECALL_RANK_LABELS, and the bundled model for meaning"]
+#[ignore = "measurement (J3a): needs BURROW_RECALL_RANK_VAULT and BURROW_RECALL_RANK_LABELS, and the bundled model for meaning"]
 fn recall_rank_probe() {
     let vault =
-        PathBuf::from(std::env::var("HOLLOW_RECALL_RANK_VAULT").expect("HOLLOW_RECALL_RANK_VAULT"));
+        PathBuf::from(std::env::var("BURROW_RECALL_RANK_VAULT").expect("BURROW_RECALL_RANK_VAULT"));
     let labels = parse_labels(
         &std::fs::read_to_string(
-            std::env::var("HOLLOW_RECALL_RANK_LABELS").expect("HOLLOW_RECALL_RANK_LABELS"),
+            std::env::var("BURROW_RECALL_RANK_LABELS").expect("BURROW_RECALL_RANK_LABELS"),
         )
         .expect("labels file"),
     );
     assert!(!labels.is_empty(), "no labelled queries");
-    let threads = env_number("HOLLOW_RECALL_RANK_THREADS", 4) as usize;
-    let admit = Duration::from_millis(env_number("HOLLOW_RECALL_RANK_ADMIT_MS", 126));
+    let threads = env_number("BURROW_RECALL_RANK_THREADS", 4) as usize;
+    let admit = Duration::from_millis(env_number("BURROW_RECALL_RANK_ADMIT_MS", 126));
     // The keyword index under the test's temp root, deleted at the end.
     let _search_root = crate::retrieval_eval::SearchIndexRoot::new();
     crate::vault_search_index::engage(&vault);
@@ -522,7 +522,7 @@ fn recall_rank_probe() {
             pickups[i].1.waited.as_secs_f64() * 1000.0
         ));
     }
-    if let Ok(out) = std::env::var("HOLLOW_RECALL_RANK_OUT") {
+    if let Ok(out) = std::env::var("BURROW_RECALL_RANK_OUT") {
         std::fs::write(out, tsv).expect("write the TSV");
     }
 }

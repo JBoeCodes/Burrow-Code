@@ -36,7 +36,7 @@ export function MoveOnSleepRow(props: { runner: string | null }) {
           <div class="settings-row-k" id="move-on-sleep">Move running chats to the runner when this Mac sleeps</div>
           <div class="settings-row-v">{sleepHint(props.runner, on())}</div>
           <MoreFold>
-            <div class="settings-row-v">When this Mac is about to sleep, each running chat stops at a safe point and moves to the runner with its history, then keeps going there. Chats that are idle stay here. The runner’s own Claude and Codex logins run those turns, so its account pays, not this Mac’s. Files, attachments and uncommitted changes stay here. With Keep Hollow running with the lid closed on, this Mac doesn’t sleep and nothing moves.</div>
+            <div class="settings-row-v">When this Mac is about to sleep, each running chat stops at a safe point and moves to the runner with its history, then keeps going there. Chats that are idle stay here. The runner’s own Claude and Codex logins run those turns, so its account pays, not this Mac’s. Files, attachments and uncommitted changes stay here. With Keep Burrow running with the lid closed on, this Mac doesn’t sleep and nothing moves.</div>
           </MoreFold>
         </div>
         <Switch checked={on()} label="Move running chats to the runner when this Mac sleeps" disabled={saving()} onChange={next => void save(next)} />

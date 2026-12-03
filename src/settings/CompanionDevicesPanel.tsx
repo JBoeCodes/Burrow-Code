@@ -14,9 +14,9 @@ import { PhoneApprovalsRow } from './PhoneApprovalsRow';
 import { PUSH_TEAM_ID, deviceRows, forwardLines, keyIdFromPath, pairBlocked, phoneStateLabel, publishChoice, pushLines, pushStateLabel, qrImageSrc, revokeConfirm, serverLine, spelledCode, tailscaleLine, type DeviceRow } from '../phoneAccess';
 
 /// Settings, Devices, Companion devices (companion apps T0): pair the
-/// Mac menu-bar app with a code that exists only in Hollow's memory, see what
+/// Mac menu-bar app with a code that exists only in Burrow's memory, see what
 /// is paired, and revoke a device. Paired devices send signed changes that
-/// Hollow applies as your own edits (docs/COMPANION_PROTOCOL.md). The iPhone
+/// Burrow applies as your own edits (docs/COMPANION_PROTOCOL.md). The iPhone
 /// app (the phone chat API, 2026-11-04, docs/PHONE_CHAT_API.md) has its own
 /// section below, and its phones join the same device list.
 export function CompanionDevicesPanel() {
@@ -97,7 +97,7 @@ export function CompanionDevicesPanel() {
           <div class="settings-row">
             <div class="settings-row-label">
               <div class="settings-row-k">Menu bar app</div>
-              <div class="settings-row-v">In it, choose Pair with Hollow, then type the code. <Show when={rows().length === 0}><span>No devices are paired.</span></Show></div>
+              <div class="settings-row-v">In it, choose Pair with Burrow, then type the code. <Show when={rows().length === 0}><span>No devices are paired.</span></Show></div>
             </div>
             <Button onClick={pair} disabled={busy()}>Pair a device</Button>
           </div>
@@ -239,7 +239,7 @@ function PhoneAppSection(props: { phone: PhoneAccess; headingId?: string }) {
       </header>
       <Show when={p.error()}><ErrorText text={p.error()} class="settings-note" /></Show>
       <Show when={p.status() && !p.status()!.available}>
-        <p class="settings-note">{p.status()!.unavailableReason ?? 'The iPhone app is unavailable in this copy of Hollow.'}</p>
+        <p class="settings-note">{p.status()!.unavailableReason ?? 'The iPhone app is unavailable in this copy of Burrow.'}</p>
       </Show>
       <Show when={p.status()?.available ? p.status() : null}>
         {s => <>
@@ -270,7 +270,7 @@ function PhoneAppSection(props: { phone: PhoneAccess; headingId?: string }) {
                   {src => <img class="companion-phone-qr" src={src()} width="200" height="200" alt="QR code of the pairing link. Scan it with the iPhone’s Camera." />}
                 </Show>
                 <div class="companion-phone-pairing-text">
-                  <p class="settings-note">Scan the QR code with the iPhone’s Camera, or open the Hollow app and type the address and code. The code works once, until {until(pairing().expiresAt)}.</p>
+                  <p class="settings-note">Scan the QR code with the iPhone’s Camera, or open the Burrow app and type the address and code. The code works once, until {until(pairing().expiresAt)}.</p>
                   <code class="companion-code" aria-label={`Pairing code ${spelledCode(pairing().code)}`}>{pairing().code}</code>
                   <Show
                     when={s().baseUrl}
@@ -289,7 +289,7 @@ function PhoneAppSection(props: { phone: PhoneAccess; headingId?: string }) {
           {/* S5b-3: closed at rest; the summary names what is inside and the push state. */}
           <details class="settings-fold companion-phone-more">
             <summary>Status, push notifications and lid closed · {pushStateLabel(s().push ?? null).label}</summary>
-            <p class="settings-note">{pairWhy() ?? 'Pair an iPhone shows a code and a QR code for the Hollow app on your iPhone.'}</p>
+            <p class="settings-note">{pairWhy() ?? 'Pair an iPhone shows a code and a QR code for the Burrow app on your iPhone.'}</p>
             <Show when={publish()?.why}>{why => <p class="settings-note">{why()}</p>}</Show>
             <ul class="companion-phone-lines" aria-label="iPhone app status">
             <For each={lines()}>{line => (
@@ -309,7 +309,7 @@ function PhoneAppSection(props: { phone: PhoneAccess; headingId?: string }) {
   );
 }
 
-/// Push notifications (phone API v1.1, `phone_access/push.rs`): Hollow tells
+/// Push notifications (phone API v1.1, `phone_access/push.rs`): Burrow tells
 /// a paired iPhone when a turn finishes or a question card waits, straight
 /// through Apple's push service, signed with the APNs key the person imports
 /// here (kept only in the Keychain). Import key, Send test notification and
@@ -336,9 +336,9 @@ function PushBlock(props: { phone: PhoneAccess; status: PhoneAccessStatus }) {
     if (!p.error()) setKeyId('');
   }
   async function removeKey() {
-    const ok = await showConfirm({ title: 'Remove the push key?', body: 'Hollow sends no notifications until you import a key again. The key stays in your Apple developer account.', confirmLabel: 'Remove', danger: true });
+    const ok = await showConfirm({ title: 'Remove the push key?', body: 'Burrow sends no notifications until you import a key again. The key stays in your Apple developer account.', confirmLabel: 'Remove', danger: true });
     if (!ok) return;
-    await p.act('push-remove', () => api.phonePushRemoveKey(), 'The push key is removed. Hollow sends no notifications.');
+    await p.act('push-remove', () => api.phonePushRemoveKey(), 'The push key is removed. Burrow sends no notifications.');
   }
   let said = '';
   const sendTest = () => p.act('push-test', async () => { said = await api.phonePushTest(); return api.phoneAccessStatus(false); }, () => said);
@@ -370,7 +370,7 @@ function PushBlock(props: { phone: PhoneAccess; status: PhoneAccessStatus }) {
 }
 
 /// The backend for the web app (companion apps W1, `companion_bridge.rs`):
-/// `hollow-companiond`'s URL and applier token. Hollow polls it for device
+/// `burrow-companiond`'s URL and applier token. Burrow polls it for device
 /// changes and pushes a read-only copy of your tasks to it. The token is
 /// never shown again once saved.
 function CompanionBackend() {
@@ -445,7 +445,7 @@ function CompanionBackend() {
   registerDirty('companion-connection', () => (urlEdited && url().trim() !== (backend()?.url ?? '')) || !!code().trim() || !!token().trim(), 'Backend connection');
   // B05: a backend that failed to answer says so; "Waiting" is only for before its first answer. Other errors (a
   // refused token, an HTTP answer, a local record error) mean it was reached, so they read as needing attention.
-  const unreachable = (message: string) => /^(Hollow couldn’t reach|Hollow couldn't reach) |didn['’]t answer within \d+ seconds/.test(message);
+  const unreachable = (message: string) => /^(Burrow couldn’t reach|Burrow couldn't reach) |didn['’]t answer within \d+ seconds/.test(message);
   const connectionLabel = () => loading() && !backend() ? 'Checking connection…' : !backend() ? 'Status unavailable' : !backend()!.url ? 'Not connected' : backend()!.connected ? 'Connected' : backend()!.lastError ? (unreachable(backend()!.lastError!) ? "Can't reach the backend" : 'Backend needs attention') : 'Waiting for the backend';
   /** The connection error shown under the address, when there is one. */
   const connectionError = () => (!backend()?.connected && backend()?.lastError) || null;
@@ -468,10 +468,10 @@ function CompanionBackend() {
     {/* Closed at rest, even before a backend is set (Settings PR 5b: a fold opens only when asked); its summary says what it is. */}
     <details class="companion-connection-editor">
       <summary>{backend()?.url ? 'Change connection' : 'Connect to the homelab'}</summary>
-      <p class="settings-note">Use Hollow from a paired browser. Your Mac applies its changes to the original files.</p>
-      <p class="settings-note">Enter your backend address, open its setup page, then use its one-time code. The code appears only while no Hollow is connected. Keep an existing connection unless you intend to replace it.</p>
+      <p class="settings-note">Use Burrow from a paired browser. Your Mac applies its changes to the original files.</p>
+      <p class="settings-note">Enter your backend address, open its setup page, then use its one-time code. The code appears only while no Burrow is connected. Keep an existing connection unless you intend to replace it.</p>
       <form class="settings-row companion-backend-form" aria-label="Connect to the homelab" onSubmit={e=>{e.preventDefault();void connect();}}>
-        <label><span>Backend URL</span><input type="url" value={url()} onInput={e=>editUrl(e.currentTarget.value)} placeholder="https://hollow-companion.<tailnet>.ts.net" spellcheck={false} disabled={busy()} required /></label>
+        <label><span>Backend URL</span><input type="url" value={url()} onInput={e=>editUrl(e.currentTarget.value)} placeholder="https://burrow-companion.<tailnet>.ts.net" spellcheck={false} disabled={busy()} required /></label>
         <label><span>Code from its setup page</span><input value={code()} onInput={e=>setCode(e.currentTarget.value)} placeholder="K7M3-Q9TX" autocomplete="one-time-code" autocapitalize="characters" spellcheck={false} maxlength={12} required disabled={busy()} /></label>
         <Button type="submit" disabled={busy() || !setupUrl() || !code().trim()}>{busy() ? 'Working…' : 'Connect'}</Button>
       </form>
@@ -558,7 +558,7 @@ function CompanionScopeEditor() {
       </Show>
       <p class="settings-note">
         Always: tasks and project names. Personal: your notes, and for each workspace checked below its brief, plan,
-        sources, outputs and recording transcripts. Never: your profile (me/), chat sessions or Hollow's own files.
+        sources, outputs and recording transcripts. Never: your profile (me/), chat sessions or Burrow's own files.
       </p>
       <label class="settings-note companion-scope-work">
         <input type="checkbox" checked={includeWork()} disabled={busy() || !scope()} onChange={e => setIncludeWork(e.currentTarget.checked)} />

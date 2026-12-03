@@ -23,7 +23,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-/// The Keychain key of the GitHub runner token (Hollow's own secret bundle).
+/// The Keychain key of the GitHub runner token (Burrow's own secret bundle).
 pub(crate) const GITHUB_TOKEN_KEY: &str = "runner.github.token";
 
 /// How a runner turn reaches Google Cloud.
@@ -340,7 +340,7 @@ pub(crate) fn clear_github_token() -> Result<(), String> {
     crate::secret_store::delete(GITHUB_TOKEN_KEY).map_err(|e| e.to_string())
 }
 
-/// The gh program on this Mac (Hollow opened from Finder has a short PATH).
+/// The gh program on this Mac (Burrow opened from Finder has a short PATH).
 fn find_program(name: &str, extra: &[&str]) -> Option<PathBuf> {
     let mut dirs: Vec<PathBuf> = std::env::var_os("PATH")
         .map(|p| std::env::split_paths(&p).collect())
@@ -488,20 +488,20 @@ pub(crate) fn credentials(access: &TurnAccess) -> Credentials {
 /// would reach every repository the agent touches.
 pub(crate) fn header_env(access: &TurnAccess, env: &mut BTreeMap<String, String>) {
     if access.github {
-        env.insert("HOLLOW_RUNNER_GITHUB".into(), "on".into());
+        env.insert("BURROW_RUNNER_GITHUB".into(), "on".into());
         // Never a prompt with no one to answer it.
         env.insert("GIT_TERMINAL_PROMPT".into(), "0".into());
         env.insert("GH_PROMPT_DISABLED".into(), "1".into());
         if let Some(repo) = &access.gh_repo {
             env.insert("GH_REPO".into(), repo.clone());
             env.insert(
-                "HOLLOW_RUNNER_ORIGIN".into(),
+                "BURROW_RUNNER_ORIGIN".into(),
                 format!("https://github.com/{repo}.git"),
             );
         }
     }
     if access.cloud != CloudAccess::Off {
-        env.insert("HOLLOW_RUNNER_CLOUD".into(), access.cloud.as_str().into());
+        env.insert("BURROW_RUNNER_CLOUD".into(), access.cloud.as_str().into());
     }
 }
 
@@ -509,22 +509,22 @@ pub(crate) fn header_env(access: &TurnAccess, env: &mut BTreeMap<String, String>
 pub(crate) fn leader_env(creds: &Credentials) -> Vec<(&'static str, String)> {
     let mut out = Vec::new();
     match &creds.github {
-        Some(Ok(token)) => out.push(("HOLLOW_CRED_GITHUB", token.clone())),
-        Some(Err(why)) => out.push(("HOLLOW_CRED_GITHUB_WHY", why.clone())),
+        Some(Ok(token)) => out.push(("BURROW_CRED_GITHUB", token.clone())),
+        Some(Err(why)) => out.push(("BURROW_CRED_GITHUB_WHY", why.clone())),
         None => {}
     }
     match &creds.gcloud_mint {
         Some(Ok(argv)) => out.push((
-            "HOLLOW_CRED_GCLOUD_MINT",
+            "BURROW_CRED_GCLOUD_MINT",
             serde_json::to_string(argv).unwrap_or_default(),
         )),
-        Some(Err(why)) => out.push(("HOLLOW_CRED_GCLOUD_WHY", why.clone())),
+        Some(Err(why)) => out.push(("BURROW_CRED_GCLOUD_WHY", why.clone())),
         None => {}
     }
     // The access level comes back with each Google Cloud token, so the
     // runner's guard doesn't rest on a variable the agent could change.
     if let Some(level) = creds.gcloud_level {
-        out.push(("HOLLOW_CRED_GCLOUD_LEVEL", level.as_str().to_string()));
+        out.push(("BURROW_CRED_GCLOUD_LEVEL", level.as_str().to_string()));
     }
     out
 }

@@ -1,4 +1,4 @@
-//! The agent work outbox (X1): the tracker writes Hollow makes for tracked
+//! The agent work outbox (X1): the tracker writes Burrow makes for tracked
 //! agent work, journaled in the sync ledger (`.tracker-sync.json`, field
 //! `work`) beside the edit outbox, and sent by the sync pass that already
 //! holds the tracker lock, the process lock and the History lease.
@@ -12,11 +12,11 @@
 //! moved elsewhere (the tracker wins).
 //!
 //! Caps (X0 section 4): at most 4 sends a pass, 30 tracking comments an
-//! hour across Hollow and 4 an issue (the rest wait), one progress comment
+//! hour across Burrow and 4 an issue (the rest wait), one progress comment
 //! an issue every 15 minutes (notes in between fold into it), and a low rate
 //! budget pauses tracking first. Writes go to the configured team only, and
 //! only while Settings' "Track agent work" is on. Never Done from here, but
-//! for T3b's close of the issue Hollow created for a Waiting on you item.
+//! for T3b's close of the issue Burrow created for a Waiting on you item.
 
 use super::work::{self, PendingEvent, WorkEvent};
 use super::{IssuePatch, NewIssue, StateKind, TrackerAdapter, TrackerError, TrackerIssue};
@@ -51,7 +51,7 @@ pub(crate) enum OpKind {
     Comment,
     /// Backlog or unstarted to the team's first started state.
     MoveStarted,
-    /// From Hollow's started state to the next started state (In Review).
+    /// From Burrow's started state to the next started state (In Review).
     MoveReview,
     /// T3b: a Waiting on you item's own issue to the team's completed
     /// state, once its item is answered, dismissed or done. Never another.
@@ -321,10 +321,10 @@ impl WorkJournal {
             .max()
     }
 
-    /// Hollow made the issue's last change: its newest confirmed move set the
-    /// state the mirror shows, and the mirror changed no later than Hollow's
-    /// newest confirmed write there. Returns the state Hollow set.
-    pub fn hollow_moved_last(&self, issue: &TrackerIssue) -> Option<(OpKind, String)> {
+    /// Burrow made the issue's last change: its newest confirmed move set the
+    /// state the mirror shows, and the mirror changed no later than Burrow's
+    /// newest confirmed write there. Returns the state Burrow set.
+    pub fn burrow_moved_last(&self, issue: &TrackerIssue) -> Option<(OpKind, String)> {
         let ours: Vec<&WorkOp> = self
             .entries
             .values()
@@ -359,7 +359,7 @@ impl WorkJournal {
             }
             OpKind::MoveReview => {
                 matches!(
-                    self.hollow_moved_last(issue),
+                    self.burrow_moved_last(issue),
                     Some((OpKind::MoveStarted, _))
                 ) && op.state_id.as_deref() != Some(issue.state.id.as_str())
             }
@@ -949,10 +949,10 @@ async fn intake(
                     &comment.id,
                 ));
                 state.work.enqueue(&key(event.id, "a-comment"), comment)?;
-                // In Review only on success, only when Hollow made the last
+                // In Review only on success, only when Burrow made the last
                 // move (to started), and never Done. Rechecked before sending.
                 if status == "success" {
-                    if let Some((OpKind::MoveStarted, from)) = state.work.hollow_moved_last(&issue)
+                    if let Some((OpKind::MoveStarted, from)) = state.work.burrow_moved_last(&issue)
                     {
                         if let Some(next) = started.iter().skip_while(|s| s.id != from).nth(1) {
                             let mut review = op(event, &scope, &issue.id, OpKind::MoveReview);
@@ -962,7 +962,7 @@ async fn intake(
                     }
                 }
             }
-            // T3b and T3e: only the issue Hollow created for this Waiting on
+            // T3b and T3e: only the issue Burrow created for this Waiting on
             // you item or commitment, and only while it is open; never
             // another issue.
             WorkEvent::Resolved { .. } => {
@@ -981,7 +981,7 @@ async fn intake(
                                 action: "update",
                                 outcome: "skipped",
                                 request_key: Some(&format!("fact-{}-no-completed-state", event.id)),
-                                detail: Some("The issue's team has no completed state Hollow can close it in, so the close waits.".into()),
+                                detail: Some("The issue's team has no completed state Burrow can close it in, so the close waits.".into()),
                                 ..work::TrackerWrite::default()
                             },
                         );
@@ -1248,7 +1248,7 @@ async fn create(
             if entry.issue.is_none() && !entry.attempted && entry.error.is_some() {
                 if entry.resends >= WAITING_RESENDS {
                     let why = format!(
-                        "A copy's create (Waiting on you or a commitment) did not reach the tracker after {WAITING_RESENDS} more tries; Hollow gave up on it. Last error: {}",
+                        "A copy's create (Waiting on you or a commitment) did not reach the tracker after {WAITING_RESENDS} more tries; Burrow gave up on it. Last error: {}",
                         entry.error.clone().unwrap_or_default()
                     );
                     work::record_tracker_write(

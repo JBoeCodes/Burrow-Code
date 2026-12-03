@@ -129,17 +129,17 @@ export function fieldEdit(issue: TrackerIssue, field: TrackerField, value: unkno
 export function fieldLock(detail: TrackerIssueDetail, field: TrackerField): string | null {
   if (detail.issue.archivedAt || detail.issue.trashed) return 'Archived in the tracker. Restore it there to edit it.';
   if (detail.lock && detail.lock.kind !== 'linked') return LOCK_WORDS[detail.lock.kind];
-  if (!detail.writableFields.includes(field)) return 'The tracker owns this field; it can’t be changed from Hollow.';
+  if (!detail.writableFields.includes(field)) return 'The tracker owns this field; it can’t be changed from Burrow.';
   if (detail.pending.includes(field)) return 'An earlier edit to this field is still waiting to send.';
   return null;
 }
 
 const LOCK_WORDS: Record<Exclude<NonNullable<TrackerIssueDetail['lock']>['kind'], 'linked'>, string> = {
   remoteMissing: 'The tracker no longer has this issue. Its last values stay in your vault.',
-  moved: 'This issue moved out of the team Hollow syncs, so sync stopped for it.',
-  unreadable: 'Hollow can’t read this issue’s file. Fix the file, then sync.',
+  moved: 'This issue moved out of the team Burrow syncs, so sync stopped for it.',
+  unreadable: 'Burrow can’t read this issue’s file. Fix the file, then sync.',
   staleRelations: 'Its relations changed in the tracker; sync to read them again.',
-  outOfScope: 'This issue belongs to another team. Hollow never writes outside its team.',
+  outOfScope: 'This issue belongs to another team. Burrow never writes outside its team.',
 };
 
 /** Options for the detail's pickers, from the team's metadata. */

@@ -470,7 +470,7 @@ fn an_openai_entry_never_serves_openais_own_ids() {
     assert!(catalog_ids(b"not json").is_empty());
 }
 
-/// Q3 review: Hollow remembers an entry's window and effort levels by served
+/// Q3 review: Burrow remembers an entry's window and effort levels by served
 /// id, so an id Claude Code uses for its own models would change ordinary
 /// Claude runs.
 #[test]
@@ -1102,7 +1102,7 @@ async fn switching_off_or_removing_during_a_test_ends_it() {
     }
 }
 
-/// Q4 review: every change and Test answers Hollow's main window only.
+/// Q4 review: every change and Test answers Burrow's main window only.
 #[test]
 fn changes_and_test_answer_the_main_window_only() {
     let source = include_str!("commands/self_hosted_api.rs");

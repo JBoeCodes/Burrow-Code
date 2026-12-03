@@ -38,9 +38,9 @@ It runs only on click. See [Meeting prep packs and recaps](PREP_PACKS.md).
   - **Last night:** pull requests, commits and failures from `overnight_summary`, shown after a night with runs, or
     when it couldn't be read (with the reason and Retry).
 - **Footer:** when it was written, **Write it again**, **Open as a note**. When the facts' fingerprint
-  (`briefFingerprint`, kept in localStorage `hollow.todayBrief.facts`) no longer matches the one the brief was written
+  (`briefFingerprint`, kept in localStorage `burrow.todayBrief.facts`) no longer matches the one the brief was written
   from, it says "Facts changed since h:mm" instead (P1-12). The automatic write is held while the window is away
-  (Hollow not the app in front, `autoWriteStep`); when it is back, every source is read again (`refreshAll`) and then
+  (Burrow not the app in front, `autoWriteStep`); when it is back, every source is read again (`refreshAll`) and then
   the brief is written, so a Today left open overnight covers the night instead of the 00:01 read.
 - **Cards:** each recommendation is `components/Recommendation.tsx`, the same card as the Weekly review's priorities.
 - **Open or finished:** one rule, `isOpenTask` in `taskStatus.ts`, for Today, the Agenda, Tasks (scopes, the tick, bulk

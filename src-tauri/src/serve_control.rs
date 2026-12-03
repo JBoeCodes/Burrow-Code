@@ -1,6 +1,6 @@
-//! `hollow serve`'s commands and its control socket (M1 PR 3).
+//! `burrow serve`'s commands and its control socket (M1 PR 3).
 //!
-//! A headless Hollow has no window, so the Settings clicks it still needs
+//! A headless Burrow has no window, so the Settings clicks it still needs
 //! are commands run by the person at the serving Mac's terminal:
 //!
 //! - `secret-set <key>` reads a value from stdin (a prompt with echo off at
@@ -59,7 +59,7 @@ const VALUE_MAX: u64 = 64 * 1024;
 
 const EXIT_FAILED: i32 = 1;
 
-/// `hollow serve`'s commands, as `serve::main` dispatches them.
+/// `burrow serve`'s commands, as `serve::main` dispatches them.
 pub(crate) const COMMANDS: &[&str] = &[
     "secret-set",
     "secret-list",
@@ -384,25 +384,25 @@ async fn answer_one(mut stream: tokio::net::UnixStream, handler: Handler) -> std
 /// Send `request` to the serve whose socket is at `path`.
 pub(crate) fn ask(path: &Path, request: &Request) -> Result<Answer, String> {
     let mut stream = std::os::unix::net::UnixStream::connect(path)
-        .map_err(|e| format!("could not reach hollow serve at {}: {e}", path.display()))?;
+        .map_err(|e| format!("could not reach burrow serve at {}: {e}", path.display()))?;
     let _ = stream.set_read_timeout(Some(ANSWER_WAIT));
     let _ = stream.set_write_timeout(Some(ANSWER_WAIT));
     let mut text = serde_json::to_string(request).map_err(|e| e.to_string())?;
     text.push('\n');
     stream
         .write_all(text.as_bytes())
-        .map_err(|e| format!("hollow serve: {e}"))?;
+        .map_err(|e| format!("burrow serve: {e}"))?;
     let mut reply = String::new();
     std::io::BufReader::new(stream)
         .take(REQUEST_MAX * 4)
         .read_line(&mut reply)
-        .map_err(|e| format!("hollow serve did not answer: {e}"))?;
-    serde_json::from_str(reply.trim()).map_err(|_| "hollow serve's answer was not readable".into())
+        .map_err(|e| format!("burrow serve did not answer: {e}"))?;
+    serde_json::from_str(reply.trim()).map_err(|_| "burrow serve's answer was not readable".into())
 }
 
 // ── The commands ─────────────────────────────────────────────────────────
 
-/// A command line after `hollow serve <command>`.
+/// A command line after `burrow serve <command>`.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct Command {
     pub data_dir: Option<PathBuf>,
@@ -419,9 +419,9 @@ pub(crate) enum What {
     Phone(Request),
 }
 
-/// Parse `hollow serve <command> <args>`.
+/// Parse `burrow serve <command> <args>`.
 pub(crate) fn parse(command: &str, args: &[String]) -> Result<Command, String> {
-    let usage = |text: &str| format!("hollow serve {command}: {text}. Run `hollow serve --help`.");
+    let usage = |text: &str| format!("burrow serve {command}: {text}. Run `burrow serve --help`.");
     let mut data_dir = None;
     let mut agent = None;
     let mut machine = false;
@@ -500,7 +500,7 @@ pub(crate) fn parse(command: &str, args: &[String]) -> Result<Command, String> {
                 .map_err(|e| usage(e.trim_end_matches('.')))?;
             What::Phone(Request::SetDefaultMode { mode, agent })
         }
-        other => return Err(format!("hollow serve: unknown command `{other}`.")),
+        other => return Err(format!("burrow serve: unknown command `{other}`.")),
     };
     Ok(Command {
         data_dir,
@@ -509,7 +509,7 @@ pub(crate) fn parse(command: &str, args: &[String]) -> Result<Command, String> {
     })
 }
 
-/// A secret's key: printable ASCII without spaces, as Hollow names them
+/// A secret's key: printable ASCII without spaces, as Burrow names them
 /// (`claude:<account id>`, `tracker:<provider>`, `runner.github.token`).
 fn checked_key(key: &str) -> Result<String, String> {
     if key.is_empty() || key.len() > 200 || !key.bytes().all(|b| b.is_ascii_graphic()) {
@@ -518,7 +518,7 @@ fn checked_key(key: &str) -> Result<String, String> {
     Ok(key.to_string())
 }
 
-/// `hollow serve <command> <args>`: the exit status.
+/// `burrow serve <command> <args>`: the exit status.
 pub(crate) fn main(command: &str, args: &[String]) -> i32 {
     let parsed = match parse(command, args) {
         Ok(parsed) => parsed,
@@ -529,13 +529,13 @@ pub(crate) fn main(command: &str, args: &[String]) -> i32 {
     };
     // The same folders serve uses with the same flag (`serve::main`).
     if let Some(dir) = &parsed.data_dir {
-        std::env::set_var("HOLLOW_APP_DATA_DIR", dir);
+        std::env::set_var("BURROW_APP_DATA_DIR", dir);
         crate::instance::isolate_under(dir);
     }
     let dir = match crate::agent_settings::app_data_dir() {
         Ok(dir) => dir,
         Err(why) => {
-            elog(&format!("hollow serve: no app data folder: {why}"));
+            elog(&format!("burrow serve: no app data folder: {why}"));
             return crate::serve::EXIT_CONFIG;
         }
     };
@@ -560,11 +560,11 @@ pub(crate) fn main(command: &str, args: &[String]) -> i32 {
     match result {
         Ok(()) => 0,
         Err(Failure::Busy(message)) => {
-            elog(&format!("hollow serve {command}: {message}"));
+            elog(&format!("burrow serve {command}: {message}"));
             crate::serve::EXIT_BUSY
         }
         Err(Failure::Failed(message)) => {
-            elog(&format!("hollow serve {command}: {message}"));
+            elog(&format!("burrow serve {command}: {message}"));
             EXIT_FAILED
         }
     }
@@ -740,7 +740,7 @@ impl Drop for EchoOff {
 /// The folder's `gui.lock` decides, not the marker: free means nothing runs
 /// there whatever a stale `serve.json` says (the lock is then held for the
 /// edit, so nothing starts meanwhile); held with a live serve's marker
-/// means that serve; held without one means the app (or another Hollow).
+/// means that serve; held without one means the app (or another Burrow).
 fn phone(
     dir: &Path,
     request: &Request,
@@ -752,12 +752,12 @@ fn phone(
         crate::launch::Acquire::Running => {
             if let Some(pid) = crate::serve::running_in(dir) {
                 let answer = ask(&socket_path(dir), request).map_err(|e| {
-                    Failure::Failed(format!("hollow serve (pid {pid}) runs here, but {e}"))
+                    Failure::Failed(format!("burrow serve (pid {pid}) runs here, but {e}"))
                 })?;
                 return print_answer_as(request, &answer, json, out);
             }
             return Err(Failure::Busy(format!(
-                "another Hollow process holds the folder {} (the app, or a hollow serve that is starting or stopping); try again in a moment, or change this in the app's Settings (Devices, Companion devices, iPhone app)",
+                "another Burrow process holds the folder {} (the app, or a burrow serve that is starting or stopping); try again in a moment, or change this in the app's Settings (Devices, Companion devices, iPhone app)",
                 dir.display()
             )));
         }
@@ -765,7 +765,7 @@ fn phone(
     };
     if matches!(request, Request::Pair { .. }) {
         return Err(Failure::Failed(format!(
-            "hollow serve is not running on {}; pairing needs it (start it, then run this again)",
+            "burrow serve is not running on {}; pairing needs it (start it, then run this again)",
             dir.display()
         )));
     }
@@ -776,7 +776,7 @@ fn phone(
             say(
                 out,
                 &format!(
-                    "The phone API is {}; hollow serve {} it when it starts.",
+                    "The phone API is {}; burrow serve {} it when it starts.",
                     if on { "on" } else { "off" },
                     if on { "starts" } else { "leaves" }
                 ),
@@ -804,7 +804,7 @@ pub(crate) fn runner_offline(
             say(
                 out,
                 &format!(
-                    "The runner COO is {}; hollow serve {} when it starts.",
+                    "The runner COO is {}; burrow serve {} when it starts.",
                     if on { "on" } else { "off" },
                     if on { "runs it" } else { "leaves it off" }
                 ),
@@ -814,13 +814,13 @@ pub(crate) fn runner_offline(
             Ok(record) => say(
                 out,
                 &format!(
-                    "Runner COO: {} (hollow serve is not running here).",
+                    "Runner COO: {} (burrow serve is not running here).",
                     if record.on { "on" } else { "off" }
                 ),
             ),
             Err(error) => say(
                 out,
-                &format!("Runner COO: off, {error}; `runner-coo on` or `off` rewrites it (hollow serve is not running here)."),
+                &format!("Runner COO: off, {error}; `runner-coo on` or `off` rewrites it (burrow serve is not running here)."),
             ),
         },
     }
@@ -893,7 +893,7 @@ pub(crate) fn print_answer_as(
             answer
                 .error
                 .clone()
-                .unwrap_or_else(|| "hollow serve refused that".into()),
+                .unwrap_or_else(|| "burrow serve refused that".into()),
         ));
     }
     match request {
@@ -901,10 +901,10 @@ pub(crate) fn print_answer_as(
             let code = answer
                 .code
                 .as_deref()
-                .ok_or_else(|| Failure::Failed("hollow serve sent no code".into()))?;
+                .ok_or_else(|| Failure::Failed("burrow serve sent no code".into()))?;
             if *machine && !answer.machine {
                 return Err(Failure::Failed(
-                    "the running hollow serve opened no machine window (it is older than the peer protocol); update it, then run this again".into(),
+                    "the running burrow serve opened no machine window (it is older than the peer protocol); update it, then run this again".into(),
                 ));
             }
             if json {

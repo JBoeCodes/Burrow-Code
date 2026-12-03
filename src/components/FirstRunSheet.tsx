@@ -126,7 +126,7 @@ function AgentsStep(props: { onOpenAccounts: () => void }) {
       <button type="button" class="btn small ghost" onClick={props.onOpenAccounts}>Open Accounts</button>
       <button type="button" class="btn small ghost" disabled={checking()} onClick={() => void refresh()}>Check again</button>
     </div>
-    <p class="settings-row-v">Browse the ACP registry. Hollow lists its supported agents above; manage installation and sign-in in Accounts.</p>
+    <p class="settings-row-v">Browse the ACP registry. Burrow lists its supported agents above; manage installation and sign-in in Accounts.</p>
   </div>;
 }
 

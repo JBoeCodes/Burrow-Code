@@ -11,7 +11,7 @@ const binding = (over: Partial<SourcesBinding> = {}): SourcesBinding => ({
 
 const plan = (over: Partial<SourcesMigrationPlan> = {}): SourcesMigrationPlan => ({
   target: { workspace: null, to: 'vault' }, from: 'tracker', nothingToDo: false, refused: null, files: [], configChange: null,
-  generationFrom: 1, generationTo: 2, storedInHollowAfter: true, queuedEdits: 0, heldEdits: 0, conflicts: 0, mirroredTasks: 0, mirroredProjects: 0,
+  generationFrom: 1, generationTo: 2, storedInBurrowAfter: true, queuedEdits: 0, heldEdits: 0, conflicts: 0, mirroredTasks: 0, mirroredProjects: 0,
   trackerWrites: 0, notes: [], ...over,
 });
 

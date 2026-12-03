@@ -31,7 +31,7 @@ export default function CalendarSource() {
   const [pick, setPick] = createSignal(false);
   const summary = (v: CalendarSourceStatus) => v.settings.calendarIds === null ? 'All calendars' : `${v.settings.calendarIds.length} of ${v.calendars.length} calendars`;
   return <section class="cx-block cx-calendar" aria-label="Agenda calendar settings" tabIndex={-1}>
-    <div class="cx-block-head"><div><h3>Agenda calendar</h3><p>Read meetings for meeting prep and for agents. Hollow never changes calendar events.</p></div>
+    <div class="cx-block-head"><div><h3>Agenda calendar</h3><p>Read meetings for meeting prep and for agents. Burrow never changes calendar events.</p></div>
       <div class="cx-calendar-row">
         <Show when={view()}>{v =>
           <>
@@ -52,7 +52,7 @@ export default function CalendarSource() {
       <Show when={v().error}>{e => <ErrorText class="work-error" text={e()}/>}</Show>
       <Show when={v().settings.source === 'mac'}>
         <Show when={v().permission !== 'granted'}>
-          <div class="cx-banner cx-calendar-access" role="status"><span>Calendar access is {['notDetermined', 'writeOnly'].includes(v().permission) ? 'not granted for reading yet' : v().permission}. Allow Hollow to read calendars, then refresh here.</span>
+          <div class="cx-banner cx-calendar-access" role="status"><span>Calendar access is {['notDetermined', 'writeOnly'].includes(v().permission) ? 'not granted for reading yet' : v().permission}. Allow Burrow to read calendars, then refresh here.</span>
           <Show when={['notDetermined', 'writeOnly'].includes(v().permission)}><button class="btn small" disabled={busy()} onClick={() => void load(v().settings, true)}>Allow calendar access</button></Show>
           <button class="btn small" onClick={() => void api.openCalendarSettings().catch(e => setError(String(e)))}>Open System Settings</button></div>
         </Show>
@@ -66,7 +66,7 @@ export default function CalendarSource() {
           </SettingsSheet>
         </Show>
       </Show>
-      <Show when={v().settings.source === 'microsoft'}><p>Uses Hollow’s Microsoft 365 sign-in below.</p></Show>
+      <Show when={v().settings.source === 'microsoft'}><p>Uses Burrow’s Microsoft 365 sign-in below.</p></Show>
       <Show when={v().settingsValid !== false && v().settings.source === 'off'}><p role="status">Calendar is off. Tasks and local focus blocks stay available.</p></Show>
     </>}</Show>
   </section>;

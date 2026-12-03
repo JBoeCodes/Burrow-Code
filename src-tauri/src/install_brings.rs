@@ -8,8 +8,8 @@
 //! (`verified`, `healthy`, `running-mismatch`, as `install_targets` reads
 //! them); else this binary's own build identity.
 //!
-//! **Repository.** `hollow_repo::for_this_mac`: the last install receipt's
-//! build workspace repository, else the build workspaces' Hollow checkouts
+//! **Repository.** `burrow_repo::for_this_mac`: the last install receipt's
+//! build workspace repository, else the build workspaces' Burrow checkouts
 //! (live, newest, holding the installed commit first). `repoSource` says
 //! which; when that checkout's `origin/main` lacks the installed commit, or
 //! the installed commit is unknown, the note says so.
@@ -62,7 +62,7 @@ pub struct Report {
     pub repo: Option<String>,
     /// How `repo` was found (`installReceipt` | `buildWorkspace`).
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub repo_source: Option<crate::hollow_repo::RepoSource>,
+    pub repo_source: Option<crate::burrow_repo::RepoSource>,
     pub target: String,
     pub target_commit: Option<String>,
     /// When the local `origin/main` was last fetched (its reflog), if known.
@@ -285,7 +285,7 @@ fn report_target(
         note: None,
     };
     let Some(repo) = repo else {
-        r.note = Some("No Hollow checkout is known (no build workspace was cut from one), so nothing can be compared.".into());
+        r.note = Some("No Burrow checkout is known (no build workspace was cut from one), so nothing can be compared.".into());
         return r;
     };
     let Some(installed) = installed else {
@@ -462,7 +462,7 @@ fn report_for_receipt(receipt: &crate::self_install::BuildReceipt, label: &str) 
 /// This Mac's installed commit: the newest finished installer journal, else
 /// this binary's build identity. `(commit, journal | binary | binary (dirty))`.
 pub(crate) fn installed_on_this_mac() -> (Option<String>, &'static str) {
-    let journals = dirs::data_dir().map(|d| d.join("com.hollow.app/installer/journal"));
+    let journals = dirs::data_dir().map(|d| d.join("com.burrow.app/installer/journal"));
     match journals.as_deref().and_then(installed_from_journals) {
         Some(c) => (Some(c), "journal"),
         None => {
@@ -475,10 +475,10 @@ pub(crate) fn installed_on_this_mac() -> (Option<String>, &'static str) {
     }
 }
 
-/// The report against `found` (see [`crate::hollow_repo`]): its source, and
+/// The report against `found` (see [`crate::burrow_repo`]): its source, and
 /// its warning appended to the note.
 pub(crate) fn report_for_repo(
-    found: Option<&crate::hollow_repo::HollowRepo>,
+    found: Option<&crate::burrow_repo::BurrowRepo>,
     installed: Option<String>,
     installed_from: &str,
 ) -> Report {
@@ -495,10 +495,10 @@ pub(crate) fn report_for_repo(
     r
 }
 
-/// `build.install_brings`: this Mac's installed commit against its Hollow checkout.
+/// `build.install_brings`: this Mac's installed commit against its Burrow checkout.
 pub fn for_this_mac(vault: &Path) -> Report {
     let (installed, from) = installed_on_this_mac();
-    let found = crate::hollow_repo::for_this_mac(vault, installed.as_deref());
+    let found = crate::burrow_repo::for_this_mac(vault, installed.as_deref());
     report_for_repo(found.as_ref(), installed, from)
 }
 
@@ -723,25 +723,25 @@ mod tests {
             "journal",
         );
         assert!(off.note.unwrap().contains("isn't on origin/main"));
-        // Through hollow_repo: its source, and a checkout lacking the
+        // Through burrow_repo: its source, and a checkout lacking the
         // installed commit said in the note (fix chat 10-20).
-        let found = crate::hollow_repo::HollowRepo {
+        let found = crate::burrow_repo::BurrowRepo {
             path: d.to_path_buf(),
-            source: crate::hollow_repo::RepoSource::InstallReceipt,
+            source: crate::burrow_repo::RepoSource::InstallReceipt,
             warning: None,
             installed_unknown: false,
         };
         let r = report_for_repo(Some(&found), Some(installed.clone()), "journal");
         assert_eq!(
             r.repo_source,
-            Some(crate::hollow_repo::RepoSource::InstallReceipt)
+            Some(crate::burrow_repo::RepoSource::InstallReceipt)
         );
         assert_eq!(r.pull_requests.len(), 1);
         assert_eq!(
             serde_json::to_value(&r).unwrap()["repoSource"],
             "installReceipt"
         );
-        let warned = crate::hollow_repo::HollowRepo {
+        let warned = crate::burrow_repo::BurrowRepo {
             warning: Some("W: may not be the repo this app was built from.".into()),
             ..found
         };
@@ -764,7 +764,7 @@ mod tests {
         assert!(report(None, Some(installed), "journal")
             .note
             .unwrap()
-            .contains("No Hollow checkout"));
+            .contains("No Burrow checkout"));
         assert!(report(Some(d), None, "binary")
             .note
             .unwrap()

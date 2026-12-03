@@ -81,7 +81,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-@container hollow-window (max-width: 53.75em) {
+@container burrow-window (max-width: 53.75em) {
   .review-permission-row { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -289,7 +289,7 @@
   word-break: break-word;
 }
 
-@container hollow-window (max-width: 53.75em) {
+@container burrow-window (max-width: 53.75em) {
   .history-layout,
   .history-preview-grid { grid-template-columns: 1fr; }
   .history-run-list { max-height: 230px; }

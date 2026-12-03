@@ -57,7 +57,7 @@ describe('keyboard shortcuts card (overnight F4)', () => {
     expect(s.find(x => x.title === 'Annotate')!.rows.some(r => r.keys.includes('←'))).toBe(true);
   });
 
-  it('every page-key section is on the card (cross-PR review S2: Ask Hollow\'s rows had no section)', () => {
+  it('every page-key section is on the card (cross-PR review S2: Ask Burrow\'s rows had no section)', () => {
     const titles = new Set(keymapSections([], pageKeys('⌘'), true).map(x => x.title));
     for (const k of pageKeys('⌘')) expect(titles.has(k.section), k.section).toBe(true);
   });

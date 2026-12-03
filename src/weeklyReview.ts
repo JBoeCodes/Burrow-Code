@@ -111,7 +111,7 @@ export function factsDigest(r: WeeklyReview, nextWeekCalendar: readonly string[]
     block('Commitments kept', r.kept, 8),
     block('Commitments overdue', r.overdue, 8),
     block('Due next week', r.nextWeek),
-    // A calendar Hollow couldn't read is unknown, never "none" (P0-04).
+    // A calendar Burrow couldn't read is unknown, never "none" (P0-04).
     calendar.state === 'unavailable' || calendar.state === 'not-connected' || calendar.state === 'loading' ? `Next week on the calendar: unknown (${calendar.reason})`
       : block(calendar.state === 'partial' ? `Next week on the calendar (partial read: ${calendar.reason})` : 'Next week on the calendar', nextWeekCalendar, 20),
   ].join('\n\n');

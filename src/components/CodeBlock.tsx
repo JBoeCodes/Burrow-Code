@@ -5,7 +5,7 @@ import { Highlight } from './Highlight';
 // Wrap long lines (overnight 11-07, D1): one setting for every block, kept per
 // machine. It lives here, not in `store/prefs.ts`, so the launch chunk (which
 // has under 1 KB left of its budget) doesn't grow for a setting only a reply reads.
-const WRAP_KEY = 'hollow.codeWrap';
+const WRAP_KEY = 'burrow.codeWrap';
 const [wrapped, setWrappedSignal] = createSignal((() => { try { return localStorage.getItem(WRAP_KEY) === '1'; } catch { return false; } })());
 function setWrapped(on: boolean) {
   setWrappedSignal(on);

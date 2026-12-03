@@ -1,4 +1,4 @@
-// The R2 layout of the `hollow-updates` bucket and the names that may appear
+// The R2 layout of the `burrow-updates` bucket and the names that may appear
 // in it (updates design section 4). Pure: no I/O. The Worker, the release
 // builder (U2) and promotion (U8) all build keys from these helpers, so a key
 // is never assembled from request text.
@@ -13,12 +13,12 @@ export const VERSION_RE = /^0\.6\.(?:0|[1-9][0-9]{0,8})$/;
 
 /** The updater archive, its minisign signature, the notarized disk image and
  *  the release notes, in upload order (artifacts first, notes last). */
-export const BUILD_FILES = Object.freeze(['Hollow.app.tar.gz', 'Hollow.app.tar.gz.sig', 'Hollow.dmg', 'notes.json']);
+export const BUILD_FILES = Object.freeze(['Burrow.app.tar.gz', 'Burrow.app.tar.gz.sig', 'Burrow.dmg', 'notes.json']);
 
 /** What a channel manifest needs in the bucket before it may be served. The
  *  DMG is not on this list: the updater never reads it, the install page
  *  checks it on its own. */
-export const MANIFEST_PREREQUISITES = Object.freeze(['Hollow.app.tar.gz', 'Hollow.app.tar.gz.sig', 'notes.json']);
+export const MANIFEST_PREREQUISITES = Object.freeze(['Burrow.app.tar.gz', 'Burrow.app.tar.gz.sig', 'notes.json']);
 
 /** The platform key of the Tauri static updater manifest. Apple silicon only
  *  (design section 13, default 10). */

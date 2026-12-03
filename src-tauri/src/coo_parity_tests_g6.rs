@@ -48,7 +48,7 @@ const ACTIONS_G6: &[(&str, &str, Tier, &str)] = &[
         "system",
     ),
     (
-        "system.quit_hollow",
+        "system.quit_burrow",
         "resolve_quit",
         Tier::Confirm,
         "system",
@@ -165,7 +165,7 @@ fn the_g6_actions_take_no_secret_and_the_icon_read_cannot_ask_for_the_original()
 
 #[test]
 fn a_call_with_wrong_arguments_is_refused_by_validation() {
-    let quit = find("system.quit_hollow").unwrap();
+    let quit = find("system.quit_burrow").unwrap();
     assert!(validate(quit, &json!({ "choice": "cancel" })).is_err());
     assert!(validate(quit, &json!({})).is_err());
     assert!(validate(quit, &json!({ "choice": "tray" })).is_ok());
@@ -241,7 +241,7 @@ fn settings_export_never_carries_a_secret_key_and_its_result_has_no_values() {
     let secret = secrets[0];
     let mut settings = serde_json::Map::new();
     settings.insert(secret.to_string(), json!("sk-live-123"));
-    let file = json!({ "hollowSettings": 1, "settings": settings });
+    let file = json!({ "burrowSettings": 1, "settings": settings });
     let preview = crate::settings_transfer::plan(&file, &serde_json::Map::new(), &[]).unwrap();
     assert!(preview.changes.is_empty());
     assert_eq!(preview.ignored.len(), 1);
@@ -308,7 +308,7 @@ fn the_cards_of_the_limit_changes_show_old_to_new_and_refuse_a_no_op() {
     };
     let limits = card_text("settings.set_chat_limits", json!({ "chatsAtOnce": 20 })).unwrap();
     assert!(
-        limits.contains("Chats at once across Hollow: 10 → 20"),
+        limits.contains("Chats at once across Burrow: 10 → 20"),
         "{limits}"
     );
     assert!(limits.contains("more memory"), "{limits}");
@@ -373,7 +373,7 @@ fn the_cards_of_the_limit_changes_show_old_to_new_and_refuse_a_no_op() {
 fn the_quit_card_says_it_ends_every_turn_and_a_tray_choice_says_it_does_not() {
     let (_dir, app) = bed();
     let cx = cx(&app);
-    let action = find("system.quit_hollow").unwrap();
+    let action = find("system.quit_burrow").unwrap();
     let quit = validate(action, &json!({ "choice": "quit" })).unwrap();
     let card = crate::app_actions::card_for(action, &cx, &quit)
         .unwrap()
@@ -522,7 +522,7 @@ fn an_agents_import_preview_redacts_a_nested_api_key() {
     let new_key = "sk-ant-api03-NewSecretValue0123456789";
     let old_key = "sk-old-OldSecretValue0123456789";
     let file = json!({
-        "hollowSettings": 1,
+        "burrowSettings": 1,
         "settings": { "heartbeat.config": { "workHoursStart": 9, "apiKey": new_key } },
     });
     let mut current = serde_json::Map::new();

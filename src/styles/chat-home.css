@@ -22,5 +22,5 @@
 .home-project-filters .work-search { flex:1; }
 .home-project-error { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); padding:var(--sp-3); color:var(--error); font-size:var(--fs-meta); }
 .home-view-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; padding:var(--sp-2) var(--sp-4); }
-@container hollow-window (max-width: 53.75em) { .chat-home { padding:var(--sp-4); } }
+@container burrow-window (max-width: 53.75em) { .chat-home { padding:var(--sp-4); } }
 }

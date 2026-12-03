@@ -63,7 +63,7 @@ beforeEach(() => {
 });
 
 // Run 15 P4 removed the Claude history tab. A Claude Code transcript left
-// open from it (a native id, no Hollow key, nothing on screen) can't be
+// open from it (a native id, no Burrow key, nothing on screen) can't be
 // shown any more; its id must not ride along on the next send (review).
 describe('a Claude history selection left from before run 15 P4', () => {
   it('is retired: its native id is cleared and the draft stays', () => {
@@ -72,7 +72,7 @@ describe('a Claude history selection left from before run 15 P4', () => {
     expect(state.sessionId).toBeNull();
     expect(state.draft).toBe('kept draft');
   });
-  it('leaves a Hollow conversation, a conversation on screen and a running turn alone', () => {
+  it('leaves a Burrow conversation, a conversation on screen and a running turn alone', () => {
     state.key = 's-1'; state.sessionId = 'h-1'; state.turns.length = 0;
     expect(retireLegacyHistorySelection()).toBe(false);
     expect(state.sessionId).toBe('h-1');

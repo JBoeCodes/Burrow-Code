@@ -31,7 +31,7 @@ AGENTS.md asks.
 
 ## Automation — background runner, routines, and the heartbeat
 
-Hollow runs as a resident background coworker. Settings → Background work
+Burrow runs as a resident background coworker. Settings → Background work
 (startup, run queue, heartbeat) and the Automations page are the control
 surfaces.
 
@@ -175,7 +175,7 @@ stable id:
   own switch and time, apart from the project's trigger, so the editor's
   Turn off leaves it and it takes only issues created after it was turned
   on): an unattended turn in the lead's current conversation quoting the issue's
-  key, title, Hollow note and link, `host_asker` `hollow:event`. It queues
+  key, title, Burrow note and link, `host_asker` `burrow:event`. It queues
   behind an open question card and never closes one; the pump's CFO budget
   check holds it like any unattended turn. A busy lead or a passing failure
   keeps the wake pending (several issues join one turn); a wake pending 6
@@ -201,7 +201,7 @@ conversation instead of a new chat:
 - **How it runs:** the run is admitted, stamped and budgeted like any run, then
   queues one chat turn and ends (`workflows::execute`'s first branch). The turn
   is the prompt under the line "Scheduled run of the automation “Title”.", sent
-  as Hollow's own unattended turn (`asked_by` `hollow:automation`), by the
+  as Burrow's own unattended turn (`asked_by` `burrow:automation`), by the
   chat's own agent and model in the chat's own last mode, lowered when the
   automation's file names a weaker mode, acceptEdits included; a file naming
   none never lowers it (`automation_in_chat::turn_mode`, `named_mode`; capped
@@ -211,16 +211,16 @@ conversation instead of a new chat:
   `{{workspace_title}}` and `{{trigger_reason}}` expand before the turn is queued,
   with the same `template_vars` and `compose_prompt` a normal run uses
   (`automation_in_chat::expand_prompt`), so the turn reads like an unbound run's
-  prompt. Outside text is tagged `<hollow-var>` and the one-line data note follows
+  prompt. Outside text is tagged `<burrow-var>` and the one-line data note follows
   the prompt. A message that waits keeps the text it was queued with.
-- **Behind a card or a turn:** being Hollow's turn it never closes an open
+- **Behind a card or a turn:** being Burrow's turn it never closes an open
   question card; the pump holds it behind one (E1). A chat with a turn queued
   or running keeps the message pending in `<support>/AutomationChats/` and the
   minute pass sends it when that turn ends; one pending per automation (a newer
   run replaces it), dropped after 6 hours. A budget hold's notice is kept with
   it and is the reason it drops with; a database read that fails (busy,
   unreadable) keeps it for the next minute. A new run whose chat read fails
-  the same way parks its message pending too (run log: "Waiting: Hollow
+  the same way parks its message pending too (run log: "Waiting: Burrow
   couldn't read the chat ..."), instead of failing as a never-retried
   Prepare failure (2026-11-13).
 - **Fails visibly:** a chat that was deleted or archived, or that sits in a
@@ -238,7 +238,7 @@ conversation instead of a new chat:
 - **Never twice:** each send carries its run's id as the chat row's
   `clientTurnId` (`auto-<run id>`), which the row keeps after its turn ends
   (`run_queue`'s terminal update keeps it beside `unattended` for `auto-` ids
-  only), so a waiting message whose entry outlived its send (Hollow stopped in
+  only), so a waiting message whose entry outlived its send (Burrow stopped in
   between) is recognised and dropped, not resent, even once that turn finished.
   The check searches every chat row since the message started waiting
   (`run_queue::chat_row_with_turn_id`), so a send whose chat handed over since is
@@ -308,7 +308,7 @@ doesn't send them. `runs_counted:` (runs finished since the rule was set) and
 
 `runs_on:` names the one Mac whose scheduler fires an automation, so a
 `workflows/` folder synced to two Macs never runs one twice (`runs_on.rs`): a
-machine id (`m-` and 16 hex, stable; what Hollow writes) or a machine slug
+machine id (`m-` and 16 hex, stable; what Burrow writes) or a machine slug
 (`machine.json`'s `slug`, which a person can rename). The rule
 (`runs_on::decide`):
 
@@ -336,9 +336,9 @@ machine id (`m-` and 16 hex, stable; what Hollow writes) or a machine slug
    automations never touch a claim; claim files for deleted, owned or manual
    automations, or unrenewed for 3 days, are pruned.
 
-The automations a scheduler pass newly finds in cases 3 and 4 are one Hollow
+The automations a scheduler pass newly finds in cases 3 and 4 are one Burrow
 notification for the pass ("N automations won't run on any Mac"); each is
-reported once per run of Hollow (not across restarts). `Workflow.runsOn` is
+reported once per run of Burrow (not across restarts). `Workflow.runsOn` is
 on the wire; the editor and the list show it (below).
 
 - **Checked by** `enqueue_due` and the startup repair (they list only
@@ -361,7 +361,7 @@ on the wire; the editor and the list show it (below).
   permission stamp (`PermissionFields::runs_on`, omitted when unset so older
   stamps keep their digest): a hand or synced edit to it is held for review
   like any stamped change, and gaining or changing an owner counts as an
-  escalation. A save through Hollow re-stamps it, and the save card shows
+  escalation. A save through Burrow re-stamps it, and the save card shows
   Runs on.
 - **Save:** `save_automation` takes `runsOn` (omitted keeps it, empty
   removes it, `"this"` is this Mac's id (its slug when it has no id), else a
@@ -436,7 +436,7 @@ the earlier list and its existing refresh notice.
 ### Scheduled routines (reuse the workflow scheduler)
 
 Routines (morning brief, plan or close the day) are ordinary automations the
-user makes; a workflow may carry a `routine:` frontmatter marker, and Hollow
+user makes; a workflow may carry a `routine:` frontmatter marker, and Burrow
 seeds none. `vault_workflows::set_schedule` line-patches `schedule` and
 `next_run_at`.
 
@@ -540,7 +540,7 @@ workflow-specific ordering does not extend CFO allocation to other launch paths.
   app-data folder; the COO changes them with `settings.set_chat_limits`, a
   confirm action: `chatsAtOnce`, `chatsPerWorkspace`, `subagentsPerChat`):
   **Chats running at
-  once** (1-25, default 10) across Hollow, and **Chats at once in one
+  once** (1-25, default 10) across Burrow, and **Chats at once in one
   workspace** (1-10, default 5) for shared turns in one workspace's own
   folder (the ceilings rose from 10 and 5 on 2026-11-07; the defaults and the
   memory floor did not move: `chat_limits.rs` `MAX_*` against `DEFAULT_*`,
@@ -597,7 +597,7 @@ workflow-specific ordering does not extend CFO allocation to other launch paths.
   start while `node` processes reach `CLAUDE_NODE_PROC_LIMIT` (default 60) or
   macOS memory pressure is at warning or worse.
 - **Only one process owns the queue** (the pump-owner lock); startup ends
-  what a dead Hollow's runs left and recovers their rows.
+  what a dead Burrow's runs left and recovers their rows.
 - **UI:** `list_run_queue` / `cancel_queued_run`, `run-queue-event`, the
   dock's `Queued (n)` chip, Settings → Background work → Run queue.
 - **Why a queued row waits** (`run_pump::waiting_reason`, overnight A2): when
@@ -609,7 +609,7 @@ workflow-specific ordering does not extend CFO allocation to other launch paths.
   swarm is at its limit of 6 parts at once (Settings → Background work → Swarm
   parts at once)", "a free subagent slot: this chat is at its limit of 6
   subagents at once (Settings → Chat → Chats at once)", "a free chat slot:
-  Hollow is at its limit of 10 chats at once (…)" (the limit, not a count: a
+  Burrow is at its limit of 10 chats at once (…)" (the limit, not a count: a
   lowered limit can sit under what still runs), the vault lane's running row, "<automation> to start first" (fairness); a retry time; not
   the automation gap), and
   `SendAccepted.waitingFor` falls back to it, so a queued turn reads
@@ -630,7 +630,7 @@ workflow-specific ordering does not extend CFO allocation to other launch paths.
   wait is `queued` (`phone_access::routes::QueueView`, `accepted_state`). In a
   process that doesn't run the vault's queue (`QueueState::OwnedElsewhere` or
   `NotStarted`) a queued row is never Working: it waits for
-  `OWNED_ELSEWHERE_WAIT` ("the Hollow process that runs this vault's queue")
+  `OWNED_ELSEWHERE_WAIT` ("the Burrow process that runs this vault's queue")
   or `QUEUE_NOT_STARTED_WAIT`. A chat row with a permission `held_reason`
   reads paused in the composer in the dock's words (`queuedTurnLabel`,
   `heldLine`; the working line says Paused), never Preparing.
@@ -654,8 +654,8 @@ changed since the last successful run (every doubt runs it). A transient
 failure of a cron or trigger run gets ONE bounded retry a minute later
 (`workflow_retry.rs`); refusals and denials are never retried, and neither is
 a run whose receipt shows it may have acted outside its files or ran calls
-Hollow can't see into (plan completion L2). The run review's "Run again
-without repeating" is the guarded manual retry: Hollow's own executors refuse
+Burrow can't see into (plan completion L2). The run review's "Run again
+without repeating" is the guarded manual retry: Burrow's own executors refuse
 the exact calls the failed run already made. See
 [AUTOMATION_RECOVERY.md](../AUTOMATION_RECOVERY.md).
 
@@ -706,10 +706,10 @@ no budget is touched.
   another file, and an edit between the hash check and the exec. A panic in the
   precheck thread settles as a failure, and the child's PID is cleared once it is
   reaped so a late stop cannot signal a reused PID.
-- **Limits.** Hollow has no per-command tier or sandbox for a shell outside an
+- **Limits.** Burrow has no per-command tier or sandbox for a shell outside an
   agent turn, so this is not a sandbox. It runs `/bin/sh -c` as the person's
   user with a scrubbed environment (`PATH`, `HOME`, `LANG` only: no keys, no
-  proxy or `HOLLOW_*` variables), the automation's working folder as cwd, no
+  proxy or `BURROW_*` variables), the automation's working folder as cwd, no
   stdin, its own process group ended on exit, timeout or stop, and output read
   dropped (stdout and stderr go to null; never stored). It has its own bounded
   runner (`workflow_precheck::run_with`, 50 ms poll, cancel flag, published PID).

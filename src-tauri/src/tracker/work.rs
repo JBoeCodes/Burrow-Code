@@ -29,7 +29,7 @@ use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-/// Hollow tracks agent work in this team only (team ENG).
+/// Burrow tracks agent work in this team only (team ENG).
 pub(crate) const AI_TEAM_ID: &str = "11111111-1111-4111-8111-111111111111";
 pub(crate) const AI_TEAM_KEY: &str = "ENG";
 /// A title match needs a token-set Jaccard of at least this.
@@ -91,7 +91,7 @@ pub(crate) mod linked_by {
     /// `commitment:<id>`, never a run.
     pub const COMMITMENT: &str = "commitment";
 
-    /// A copy Hollow files and closes on its own (T3b, T3e), not a run.
+    /// A copy Burrow files and closes on its own (T3b, T3e), not a run.
     pub fn is_copy(linked_by: &str) -> bool {
         linked_by == WAITING || linked_by == COMMITMENT
     }
@@ -291,7 +291,7 @@ pub(crate) fn record_sent(
     );
 }
 
-/// One tracker write Hollow made or refused for agent work, for the audit.
+/// One tracker write Burrow made or refused for agent work, for the audit.
 #[derive(Default)]
 pub(crate) struct TrackerWrite<'a> {
     pub session_key: &'a str,
@@ -312,7 +312,7 @@ pub(crate) struct TrackerWrite<'a> {
 /// Append the write's audit row (`tracker_write`, or `tracker_write_failed`
 /// for a refused, failed or unconfirmed one). Called after every agent-work
 /// tracker write and refusal. Never fails the caller. The run's session is
-/// who asked: Hollow writes for it.
+/// who asked: Burrow writes for it.
 pub(crate) fn record_tracker_write(root: &Path, write: &TrackerWrite<'_>) {
     let (outcome, detail) = match write.outcome {
         "unconfirmed" => (
@@ -535,7 +535,7 @@ pub(crate) enum WorkEvent {
         title: String,
         description: String,
         /// The team it goes to (T3a): none for team ENG, as before; team
-        /// HOL's id for Hollow-only work, created with its `agent` label.
+        /// HOL's id for Burrow-only work, created with its `agent` label.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         team_id: Option<String>,
         /// Label names it is created with (T3b: `needs-review`), made in
@@ -600,7 +600,7 @@ pub(crate) enum WorkEvent {
     },
     /// A Waiting on you item was answered, dismissed or done (T3b): one
     /// comment saying how, then the issue to the team's completed state.
-    /// Only for an issue Hollow created for that item.
+    /// Only for an issue Burrow created for that item.
     #[serde(rename_all = "camelCase")]
     Resolved {
         /// Short host copy, already redacted.
@@ -890,7 +890,7 @@ pub(crate) enum Place {
     Untracked,
 }
 
-/// The issues Hollow mirrors for the scoped team.
+/// The issues Burrow mirrors for the scoped team.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Mirror {
     pub issues: Vec<TrackerIssue>,
@@ -1042,7 +1042,7 @@ pub(crate) fn create_key(facts: &StartFacts, project: &str) -> String {
 }
 
 /// X0 section 3, pure: which issue a start ties to. `Err` refuses the start
-/// (a named issue Hollow can't use). `task_ids` are the `tracker_id`s of the
+/// (a named issue Burrow can't use). `task_ids` are the `tracker_id`s of the
 /// packet's source tasks, in source order.
 pub(crate) fn resolve(
     mirror: Option<&Mirror>,
@@ -1101,7 +1101,7 @@ pub(crate) fn resolve(
     if let Some(issue) = best_match(mirror, project, &facts.title) {
         return Ok(link(issue, linked_by::MATCHED));
     }
-    // Never from an automation, and only when the switch lets Hollow write.
+    // Never from an automation, and only when the switch lets Burrow write.
     if facts.automation || !track {
         return Ok(Resolution::None);
     }
@@ -1171,7 +1171,7 @@ pub(crate) fn prepare(config: &Config, facts: StartFacts) -> Result<Prepared, St
     ) {
         Ok(resolution) => resolution,
         Err(reason) => {
-            // X2: a named issue Hollow can't use (outside team ENG, unknown,
+            // X2: a named issue Burrow can't use (outside team ENG, unknown,
             // or an untracked place): refused before anything is sent.
             crate::audit::tracker_write(
                 vault,
@@ -1196,7 +1196,7 @@ pub(crate) fn prepare(config: &Config, facts: StartFacts) -> Result<Prepared, St
     })
 }
 
-/// The quoted request a created issue carries, with Hollow's notes.
+/// The quoted request a created issue carries, with Burrow's notes.
 fn create_description(facts: &StartFacts) -> String {
     let request: String = crate::claude_runner::redact(facts.prompt.trim())
         .chars()
@@ -1204,7 +1204,7 @@ fn create_description(facts: &StartFacts) -> String {
         .collect();
     let quoted: Vec<String> = request.lines().map(|l| format!("> {l}")).collect();
     format!(
-        "{}\n\n+++ Agent notes\n\nCreated by Hollow for delegated agent work (asked by {}). Hollow posts the run's Started and Outcome comments here.\n\n+++",
+        "{}\n\n+++ Agent notes\n\nCreated by Burrow for delegated agent work (asked by {}). Burrow posts the run's Started and Outcome comments here.\n\n+++",
         quoted.join("\n"),
         clip(&facts.asked_by, 80)
     )
@@ -1226,7 +1226,7 @@ pub(crate) fn begin(vault: &Path, session_key: &str, prepared: Prepared) {
 }
 
 /// How a create's link and fact read (T3a): its `linked_by`, its team (HOL's
-/// id for Hollow-only work; none for team ENG) and its description (none:
+/// id for Burrow-only work; none for team ENG) and its description (none:
 /// the delegated-work one quoting the start's task).
 pub(crate) struct Created {
     pub by: &'static str,
@@ -1630,7 +1630,7 @@ pub(crate) fn after_turn(
             }
         }
     }
-    // Linear's copy equals Hollow's record: the numbers are the audit's
+    // Linear's copy equals Burrow's record: the numbers are the audit's
     // `run_ended` rows of the run and its helpers, summed (the live totals
     // only when the audit couldn't be written).
     let keys = with_helpers(vault, session_key);
@@ -1739,7 +1739,7 @@ pub(crate) fn dry_run_build_log(
             outcome: "skipped",
             request_key: Some(&key),
             detail: Some(format!(
-                "Dry run: Hollow would post {what} on {}; nothing was sent.",
+                "Dry run: Burrow would post {what} on {}; nothing was sent.",
                 link.issue_key.as_deref().unwrap_or(issue_id)
             )),
             ..TrackerWrite::default()
@@ -1824,7 +1824,7 @@ const RUNNER_WRAPPERS: [&str; 9] = [
     "nice",
     "npx",
     "bunx",
-    "hollow-slot",
+    "burrow-slot",
     "with-redis",
     "with-docker",
     "exec",
@@ -1993,7 +1993,7 @@ pub(crate) fn report_progress(
     Ok(json!({
         "recorded": true,
         "issue": work.issue_key,
-        "note": format!("Recorded. Hollow posts it in the issue's next progress comment (at most one every {PROGRESS_MINUTES} minutes; notes in between fold into it).")
+        "note": format!("Recorded. Burrow posts it in the issue's next progress comment (at most one every {PROGRESS_MINUTES} minutes; notes in between fold into it).")
     }))
 }
 
@@ -2013,7 +2013,7 @@ pub(crate) fn clip(text: &str, chars: usize) -> String {
 
 /// Redacted, capped at [`COMMENT_MAX_BYTES`] with the record line kept.
 fn finish_body(head: &str, lines: &[String], session_key: &str, record_id: &str) -> String {
-    let tail = format!("\n\nSession: {session_key}\nHollow record {record_id}");
+    let tail = format!("\n\nSession: {session_key}\nBurrow record {record_id}");
     let mut text = format!("{head}\n");
     for line in lines {
         text.push('\n');
@@ -2045,7 +2045,7 @@ pub(crate) fn render_started(event: &WorkEvent, session_key: &str, record_id: &s
         return String::new();
     };
     finish_body(
-        "Hollow: agent work started",
+        "Burrow: agent work started",
         &[
             format!("Title: {}", clip(title, 200)),
             format!("Asked by: {}", clip(asked_by, 80)),
@@ -2265,7 +2265,7 @@ pub(crate) fn render_decision(
 
 /// The newest run linked to the issue `key` (`ENG-12`, any case) that may
 /// carry a comment for it: not a helper, not a copy. None: the issue is not
-/// one Hollow has work on, so a decision naming it makes nothing (DR1b).
+/// one Burrow has work on, so a decision naming it makes nothing (DR1b).
 pub(crate) fn link_for_issue_key(vault: &Path, key: &str) -> Option<WorkLink> {
     session_store::with_read(vault, |conn| {
         conn.query_row(
@@ -2291,15 +2291,15 @@ pub(crate) fn render_resolved(event: &WorkEvent, linked_by: &str, record_id: &st
         return String::new();
     };
     let (head, what) = if linked_by == linked_by::COMMITMENT {
-        ("Hollow: commitment closed", "commitment")
+        ("Burrow: commitment closed", "commitment")
     } else {
-        ("Hollow: no longer waiting on you", "item")
+        ("Burrow: no longer waiting on you", "item")
     };
     let text = crate::claude_runner::redact(&format!(
-        "{head}\n\n{}\n\nThis issue was Hollow's copy of the {what}; Hollow closes it now.",
+        "{head}\n\n{}\n\nThis issue was Burrow's copy of the {what}; Burrow closes it now.",
         clip(answer, 300)
     ));
-    format!("{text}\n\nHollow record {record_id}")
+    format!("{text}\n\nBurrow record {record_id}")
 }
 
 /// One progress note for [`render_progress`]: its line, link and checks.
@@ -2387,7 +2387,7 @@ pub struct WorkRun {
     pub accepted: bool,
 }
 
-/// `tracker_issue_work`: the runs tied to an issue and its Hollow audit
+/// `tracker_issue_work`: the runs tied to an issue and its Burrow audit
 /// record (newest first).
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]

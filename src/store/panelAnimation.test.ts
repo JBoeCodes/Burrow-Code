@@ -9,7 +9,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 async function load(opts: { saved?: string; reducedAttr?: boolean; systemReduced?: boolean } = {}) {
   vi.resetModules();
-  const saved = new Map<string, string>(opts.saved === undefined ? [] : [['hollow.studio.panelAnimationMs', opts.saved]]);
+  const saved = new Map<string, string>(opts.saved === undefined ? [] : [['burrow.studio.panelAnimationMs', opts.saved]]);
   vi.stubGlobal('localStorage', { getItem: (k: string) => saved.get(k) ?? null, setItem: (k: string, v: string) => saved.set(k, v) });
   const props: Record<string, string> = {}; const attrs = new Set<string>();
   vi.stubGlobal('document', { documentElement: {
@@ -33,7 +33,7 @@ describe('panel animation setting', () => {
     expect(mod.normalizePanelDuration('abc')).toBe(0);
     expect(mod.normalizePanelDuration(149.6)).toBe(150);
     mod.setPanelAnimationMs(250);
-    expect(saved.get('hollow.studio.panelAnimationMs')).toBe('250');
+    expect(saved.get('burrow.studio.panelAnimationMs')).toBe('250');
     expect(props['--panel-duration-user']).toBe('250ms');
     const again = await load({ saved: '250' });
     expect(again.mod.panelAnimationMs()).toBe(250);

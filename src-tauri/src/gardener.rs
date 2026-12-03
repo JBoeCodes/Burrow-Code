@@ -17,7 +17,7 @@
 //!   day old (10-11 B1);
 //! - a learning whose statement exactly repeats an older one → move the newer
 //!   copy to the vault trash;
-//! - a local task titled `[Hollow test]…` (the live checks' throwaways) → move
+//! - a local task titled `[Burrow test]…` (the live checks' throwaways) → move
 //!   it to the trash. A tracker-linked one is listed for the person to
 //!   remove in the tracker by hand: the gardener never touches the tracker;
 //! - an iCloud/Finder conflict copy beside its original (overnight A10) →
@@ -45,7 +45,7 @@ pub(crate) const WORKSPACE_IDLE_DAYS: i64 = 30;
 /// A clean, pushed worktree idle this long is offered for removal.
 pub(crate) const WORKTREE_IDLE_DAYS: i64 = 7;
 /// The title prefix of the live checks' throwaway pages and tasks.
-pub(crate) const TEST_PREFIX: &str = "[hollow test]";
+pub(crate) const TEST_PREFIX: &str = "[burrow test]";
 const REPORT_DIR: &str = "workspaces/main/outputs/gardener";
 
 /// What applying a line does.
@@ -300,11 +300,11 @@ fn git_head(dir: &Path) -> Option<String> {
     (out.status.success() && !head.is_empty()).then_some(head)
 }
 
-/// The scan's git in `dir`: Hollow's hardened helper
+/// The scan's git in `dir`: Burrow's hardened helper
 /// ([`crate::build_workspaces::git_command`]: `GIT_*` stripped, no prompts,
 /// the pinned `SUBMODULE_SAFE` flags, a linked worktree pinned from its
 /// `.git` file), so a planted submodule entry and decoy in an idle worktree
-/// run nothing in Hollow's process (Q-R7, 2026-11-13). Read-only, no index
+/// run nothing in Burrow's process (Q-R7, 2026-11-13). Read-only, no index
 /// lock (the scan may run beside a build).
 fn scan_git(dir: &Path) -> std::process::Command {
     let mut cmd = crate::build_workspaces::git_command(dir).into_std();
@@ -342,10 +342,10 @@ const REBUILDABLE: &[&str] = &[
     ".playwright-cli",
 ];
 
-/// Hollow's own ignored output, by full path (overnight S5: without these
-/// every Hollow worktree read as holding work). Anchored, so a `models/` or
+/// Burrow's own ignored output, by full path (overnight S5: without these
+/// every Burrow worktree read as holding work). Anchored, so a `models/` or
 /// `gen/` in another repository still counts as work.
-const HOLLOW_OUTPUT: &[&str] = &[
+const BURROW_OUTPUT: &[&str] = &[
     "src-tauri/gen",
     "src-tauri/models",
     "src-tauri/binaries",
@@ -370,7 +370,7 @@ pub(crate) fn rebuildable(path: &str) -> bool {
     let first = path.split('/').next().unwrap_or("");
     REBUILDABLE.contains(&first)
         || REBUILDABLE.contains(&last)
-        || HOLLOW_OUTPUT
+        || BURROW_OUTPUT
             .iter()
             .any(|p| path == *p || path.starts_with(&format!("{p}/")))
 }
@@ -588,7 +588,7 @@ pub struct ApplyReport {
 }
 
 /// Apply the ticked lines `ids` that a fresh scan still finds, each through
-/// its existing writer. `caller` is a Hollow app caller's run id (its lease
+/// its existing writer. `caller` is a Burrow app caller's run id (its lease
 /// lets the worktree removal run inside it). Never deletes; a manual line is
 /// never applied. A worktree's holds are read again right before it is
 /// removed (overnight R2).
@@ -634,7 +634,7 @@ async fn apply_scan(
     {
         let done = match item.action {
             GardenAction::Manual => {
-                Err("Yours to do by hand; Hollow never changes the tracker's copy.".to_string())
+                Err("Yours to do by hand; Burrow never changes the tracker's copy.".to_string())
             }
             GardenAction::Resolve => Err(
                 "Yours to resolve in Bell → Needs you → See all → Decisions: keep one of the two there.".to_string(),
@@ -838,7 +838,7 @@ pub async fn gardener_scan(
 mod tests {
     use super::*;
 
-    /// What a real Hollow worktree ignores is output; secrets and local
+    /// What a real Burrow worktree ignores is output; secrets and local
     /// data are not (overnight S5).
     #[test]
     fn rebuildable_output_is_told_from_kept_files() {
@@ -1215,13 +1215,13 @@ mod tests {
             ],
             &[
                 TaskFacts {
-                    path: "tasks/hollow-test-1.md".into(),
-                    title: "[Hollow test] throwaway".into(),
+                    path: "tasks/burrow-test-1.md".into(),
+                    title: "[Burrow test] throwaway".into(),
                     notion: false,
                 },
                 TaskFacts {
                     path: "tasks/renamed.md".into(),
-                    title: "[Hollow test] TASK-186".into(),
+                    title: "[Burrow test] TASK-186".into(),
                     notion: true,
                 },
                 TaskFacts {
@@ -1239,7 +1239,7 @@ mod tests {
             ids,
             vec![
                 ("duplicate-learning:learnings/b.md", GardenAction::Trash),
-                ("test-task:tasks/hollow-test-1.md", GardenAction::Trash),
+                ("test-task:tasks/burrow-test-1.md", GardenAction::Trash),
                 ("test-task:tasks/renamed.md", GardenAction::Manual),
             ]
         );
@@ -1259,11 +1259,11 @@ mod tests {
     fn applying_a_subset_trashes_only_the_ticked_lines_and_nothing_is_deleted() {
         let dir = tempfile::Builder::new().prefix("vault-").tempdir().unwrap();
         let v = dir.path();
-        task_file(v, "t1", "[Hollow test] one");
-        task_file(v, "t2", "[Hollow test] two");
+        task_file(v, "t1", "[Burrow test] one");
+        task_file(v, "t2", "[Burrow test] two");
         std::fs::write(
             v.join("tasks/t0-tracked-3dbb.md"),
-            "---\ntitle: \"[Hollow test] in the tracker\"\nstatus: To do\ntracker: linear\ntracker_id: i-3dbb\n---\n\nBody\n",
+            "---\ntitle: \"[Burrow test] in the tracker\"\nstatus: To do\ntracker: linear\ntracker_id: i-3dbb\n---\n\nBody\n",
         )
         .unwrap();
         let scan = scan(v, Utc::now()).unwrap();
@@ -1315,7 +1315,7 @@ mod tests {
     fn a_do_it_that_tidies_nothing_leaves_the_card_open() {
         let dir = tempfile::Builder::new().prefix("vault-").tempdir().unwrap();
         let v = dir.path();
-        task_file(v, "gone", "[Hollow test] gone");
+        task_file(v, "gone", "[Burrow test] gone");
         post(v, &scan(v, Utc::now()).unwrap()).unwrap();
         let card = crate::review_queue::list(v, Some(REVIEW_KIND))
             .unwrap()
@@ -1337,10 +1337,10 @@ mod tests {
     fn the_card_is_one_live_item_that_follows_the_latest_scan() {
         let dir = tempfile::Builder::new().prefix("vault-").tempdir().unwrap();
         let v = dir.path();
-        task_file(v, "t1", "[Hollow test] one");
+        task_file(v, "t1", "[Burrow test] one");
         let first = scan(v, Utc::now()).unwrap();
         post(v, &first).unwrap();
-        task_file(v, "t2", "[Hollow test] two");
+        task_file(v, "t2", "[Burrow test] two");
         let second = scan(v, Utc::now()).unwrap();
         post(v, &second).unwrap();
         let live: Vec<_> = crate::review_queue::list(v, Some(REVIEW_KIND))
@@ -1394,7 +1394,7 @@ mod tests {
 
     /// Q-R7 (2026-11-13): the scan's git is the hardened helper, so a
     /// planted submodule entry for a decoy with a `core.fsmonitor` payload in
-    /// an idle worktree runs nothing in Hollow's process. Real git.
+    /// an idle worktree runs nothing in Burrow's process. Real git.
     #[test]
     fn the_scan_runs_no_planted_submodule_payload() {
         let git = |dir: &Path, args: &[&str]| {

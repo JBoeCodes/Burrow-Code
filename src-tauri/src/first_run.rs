@@ -10,7 +10,7 @@
 //! (`directory_connections::connect_locked`) writes [`fresh_block`] only when
 //! the config had neither `vaultPath` nor `setup`, so the sheet opens after
 //! that restart. A config with no `setup` block is complete: people who set
-//! Hollow up before H6 see nothing new. Run setup again (Settings, Sources)
+//! Burrow up before H6 see nothing new. Run setup again (Settings, Sources)
 //! writes a fresh block through [`reopen`].
 //!
 //! The commands are UI plumbing (the sheet's own progress), never actions:

@@ -19,11 +19,11 @@ export interface RouteReceipt {
   to: 'coo' | 'lead';
 }
 
-/** Whether a tool call is Hollow's `run_action` with the routing action
- *  (Claude names it `mcp__hollow_app__run_action`). */
+/** Whether a tool call is Burrow's `run_action` with the routing action
+ *  (Claude names it `mcp__burrow_app__run_action`). */
 export function isRouteCall(name: string, input: unknown): boolean {
   const parts = name.split('__');
-  if (parts[0] !== 'mcp' || parts[1] !== 'hollow_app' || parts[parts.length - 1] !== 'run_action') return false;
+  if (parts[0] !== 'mcp' || parts[1] !== 'burrow_app' || parts[parts.length - 1] !== 'run_action') return false;
   return !!input && typeof input === 'object' && (input as Record<string, unknown>).id === ROUTE_ACTION;
 }
 

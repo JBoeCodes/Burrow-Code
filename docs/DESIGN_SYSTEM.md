@@ -1,4 +1,4 @@
-# Hollow design system 3.0
+# Burrow design system 3.0
 
 ## Factual utility surfaces
 
@@ -160,7 +160,7 @@ owner only after a11y checks; fallback is a plain doorway. App/system reduced
 motion, reduced transparency, increased contrast and forced colors suppress
 decoration directly in CSS too. The static field does no hidden/idle work.
 Settings > General offers Full / Quiet / Off texture and a live shared-art
-preview. `hollow.studio.texture` stores the level; missing or invalid values
+preview. `burrow.studio.texture` stores the level; missing or invalid values
 default Full. Quiet thins identity glyphs and the shared canvas tile; Off keeps
 plain drawings and disables canvas texture. Functional geometry stays exact.
 The root `data-texture-level` is presentation-only, with accessibility above it.
@@ -301,7 +301,7 @@ derived colors, so their specular edge chooses the matching theme strength.
 ## Experimental visuals
 
 Settings > General > Ambient motion (formerly Experimental visuals) is on by default and stored as
-`hollow.studio.experimentalVisuals` (`on`/`off`). `experimentalActive` in
+`burrow.studio.experimentalVisuals` (`on`/`off`). `experimentalActive` in
 `store/studio.ts` starts false; the lazy controller alone updates it and
 `html[data-experimental-active="true"]` after checking app/system Reduced
 motion, windowAway, document focus/visibility, increased contrast, forced

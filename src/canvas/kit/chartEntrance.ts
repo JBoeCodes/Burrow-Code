@@ -5,7 +5,7 @@
 import { uid } from './registry';
 
 export function motionAllowed(): boolean {
-  const api = (window as unknown as { hollowCanvas?: { init: unknown } }).hollowCanvas;
+  const api = (window as unknown as { burrowCanvas?: { init: unknown } }).burrowCanvas;
   return !(api && !api.init) && document.documentElement.dataset.hcMotion !== 'reduce'
     && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 }

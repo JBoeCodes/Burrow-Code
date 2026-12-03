@@ -155,10 +155,10 @@ export interface BuildStatus {
 /** What `build_diff` returns: redacted unified diff text, capped. */
 export interface BuildDiff { diff: string; truncated: boolean; truncatedFiles: string[] }
 
-/** An app build from a Hollow worktree (Rust `self_install::AppBuildStatus`, Build PR B5). */
+/** An app build from a Burrow worktree (Rust `self_install::AppBuildStatus`, Build PR B5). */
 export interface AppBuildStatus {
   blocked: string | null;
-  workspaceId: string; isHollow: boolean;
+  workspaceId: string; isBurrow: boolean;
   state: 'idle' | 'building' | 'built' | 'failed';
   /** Another workspace's build holds the build slot. */
   otherJob: string | null;
@@ -174,7 +174,7 @@ export interface RunningWork { key: string; name: string }
 /** Read-only comparison from install_brings.rs; a note explains empty/partial lists. */
 export interface InstallBringsReport {
   installed: string | null; installedFrom: string; repo: string | null;
-  /** How `repo` was found (Rust `hollow_repo::RepoSource`); absent from a receipt comparison. */
+  /** How `repo` was found (Rust `burrow_repo::RepoSource`); absent from a receipt comparison. */
   repoSource?: 'installReceipt' | 'buildWorkspace'; target: string;
   targetCommit: string | null; fetchedAt: string | null; buildId?: string;
   missing: number; note: string | null;

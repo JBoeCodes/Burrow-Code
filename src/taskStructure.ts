@@ -59,7 +59,7 @@ export function wouldCycle(tasks: readonly BlockerTask[], selfUrl: string, candi
 /** Why a picker candidate is sorted last, or null. */
 export function blockerCandidateNote(t: BlockerTask): string | null {
   if (isCancelledStatus(t.status)) return 'cancelled: would never resolve';
-  if (t.recurrence) return 'repeats: Hollow rolls it forward, so it never finishes';
+  if (t.recurrence) return 'repeats: Burrow rolls it forward, so it never finishes';
   return null;
 }
 
@@ -112,7 +112,7 @@ export function blockerWarningText(warning: BlockerWarningLike, name: string): s
     case 'cancelled':
       return `${name} is cancelled, so this blocker will never resolve.`;
     case 'recurring':
-      return `${name} repeats: Hollow rolls it forward instead of finishing it, so this blocker never resolves on its own.`;
+      return `${name} repeats: Burrow rolls it forward instead of finishing it, so this blocker never resolves on its own.`;
     case 'cycle':
       return `${name} waits on this task, directly or through others, so neither can start.`;
   }

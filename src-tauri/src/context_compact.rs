@@ -34,7 +34,7 @@
 //! write fails or conflicts, the archive is put back. So entries are never
 //! only in History, and a concurrent edit loses nothing.
 //!
-//! **Who runs it.** Since V5a (2026-11-15) the hollow_app action
+//! **Who runs it.** Since V5a (2026-11-15) the burrow_app action
 //! `workspaces.archive_shared_docs` (the `archive_shared_docs` command) and
 //! the workspace menu's "Archive older entries…". One doc at a time,
 //! WORKSPACE.md (older dated Current context entries) or PLAN.md (sections
@@ -1578,15 +1578,15 @@ mod tests {
         );
     }
 
-    /// The hollow brief's shape: bold-date paragraphs (some with bullet
+    /// The burrow brief's shape: bold-date paragraphs (some with bullet
     /// lines inside), a `**Next:**` paragraph with bullets, and a closing
     /// paragraph naming dates mid-line.
-    const HOLLOW: &str = "# h\n\n## Outcome\n\nX.\n\n## Current context\n\n**2026-10-10 overnight: B1 merged.** Text.\n- a sub-point\n\n**2026-10-09 19:22 EDT: built.** More.\n\n**2026-10-05: old one.** Older.\n- its own bullet\n\n**2026-10-04: older.** Text.\n\n**Next:**\n- do this\n- and that\n\nCI is advisory since #329. Older context entries (2026-10-01 to 10-04) are in [archive](outputs/a.md).\n\n## Decisions\n\n- keep\n";
+    const BURROW: &str = "# h\n\n## Outcome\n\nX.\n\n## Current context\n\n**2026-10-10 overnight: B1 merged.** Text.\n- a sub-point\n\n**2026-10-09 19:22 EDT: built.** More.\n\n**2026-10-05: old one.** Older.\n- its own bullet\n\n**2026-10-04: older.** Text.\n\n**Next:**\n- do this\n- and that\n\nCI is advisory since #329. Older context entries (2026-10-01 to 10-04) are in [archive](outputs/a.md).\n\n## Decisions\n\n- keep\n";
 
     #[test]
     fn bold_paragraphs_move_whole_and_the_rest_stays_byte_for_byte() {
         let today = d("2026-10-10");
-        let plan = compact(HOLLOW, today, 1, 2, "outputs/workspace-archive/y.md").unwrap();
+        let plan = compact(BURROW, today, 1, 2, "outputs/workspace-archive/y.md").unwrap();
         assert_eq!(plan.moved.len(), 2, "{:?}", plan.moved);
         assert_eq!(
             plan.archive,
@@ -1917,7 +1917,7 @@ mod tests {
         let today = d("2026-10-20");
         let briefs = [
             MAIN.to_string(),
-            HOLLOW.to_string(),
+            BURROW.to_string(),
             fixture("WORKSPACE.md"),
             long_brief(12),
         ];
@@ -2638,12 +2638,12 @@ mod tests {
         assert!(!is_lossless("a\n", "a\n", "a\n"), "a duplicated line");
     }
 
-    /// Dry numbers for the PR, from copies only: `HOLLOW_ARCHIVE_DRY=<dir>`
+    /// Dry numbers for the PR, from copies only: `BURROW_ARCHIVE_DRY=<dir>`
     /// holding `<ws>/WORKSPACE.md` and `<ws>/PLAN.md` copies.
     #[test]
-    #[ignore = "a dry-run report, not a test: HOLLOW_ARCHIVE_DRY=<folder of copied briefs and plans> prints what Archive older entries would offer"]
+    #[ignore = "a dry-run report, not a test: BURROW_ARCHIVE_DRY=<folder of copied briefs and plans> prints what Archive older entries would offer"]
     fn dry_numbers_from_copies() {
-        let Some(root) = std::env::var_os("HOLLOW_ARCHIVE_DRY") else {
+        let Some(root) = std::env::var_os("BURROW_ARCHIVE_DRY") else {
             return;
         };
         let today = chrono::Local::now().date_naive();

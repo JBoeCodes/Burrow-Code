@@ -1,4 +1,4 @@
-//! Read-only external projects, with Hollow-owned workspaces in the vault.
+//! Read-only external projects, with Burrow-owned workspaces in the vault.
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
@@ -12,8 +12,8 @@ use std::{
 /// Where the project index lived before 2026-09-26: the vault root. It is a
 /// derived cache (every connected project's file inventory, several MB on a
 /// real Projects folder, rewritten on each refresh), so it now lives outside
-/// the vault beside Hollow's other per-vault stores; see [`manifest_path`].
-const LEGACY_MANIFEST: &str = ".hollow-directories.json";
+/// the vault beside Burrow's other per-vault stores; see [`manifest_path`].
+const LEGACY_MANIFEST: &str = ".burrow-directories.json";
 /// Hard safety bound on the listed inventory (next-level P07; 20,000 before).
 /// Past it, supported files are still counted (`Coverage::omitted`) but not
 /// listed, and the coverage line says so: nothing is dropped silently.
@@ -47,7 +47,7 @@ const INDEX_NEWEST: usize = 20;
 /// changed keeps its recorded size and time (the incremental part of a
 /// refresh). Every folder is still listed, so ignore rules apply exactly.
 const FULL_STAT_SECS: i64 = 600;
-/// Largest inventory store Hollow will load.
+/// Largest inventory store Burrow will load.
 const MAX_INVENTORY_BYTES: u64 = 128 * 1024 * 1024;
 static UPDATE: Mutex<()> = Mutex::new(());
 #[cfg(test)]
@@ -89,8 +89,8 @@ pub struct Connection {
     pub version: u32,
     #[serde(default)]
     pub pending_restart: bool,
-    /// The one Hollow folder holding `Projects/` and `Vault/`. Read from
-    /// config (`hollowHome`) at status time; empty for installs that still
+    /// The one Burrow folder holding `Projects/` and `Vault/`. Read from
+    /// config (`burrowHome`) at status time; empty for installs that still
     /// use two separately chosen folders.
     #[serde(default)]
     pub home_path: String,
@@ -108,7 +108,7 @@ pub struct Connection {
     pub warnings: Vec<String>,
     /// Structured coverage behind the warnings (audit H03): which projects
     /// hit their share, whether the whole scan stopped early, and the
-    /// folders Hollow itself was told to leave out.
+    /// folders Burrow itself was told to leave out.
     #[serde(default)]
     pub coverage: Coverage,
     /// Folder modification times seen by the scan (absolute path → ns).
@@ -130,7 +130,7 @@ pub struct Coverage {
     pub scan_limited: bool,
     pub max_files: usize,
     pub max_project_files: usize,
-    /// Folders (relative to the Projects folder) Hollow leaves out. Stored
+    /// Folders (relative to the Projects folder) Burrow leaves out. Stored
     /// beside the manifest, never as a file inside the user's project.
     pub excluded: Vec<String>,
     /// Supported files listed in the inventory (P07).
@@ -149,7 +149,7 @@ pub struct Coverage {
     /// Listed images: they need a reader or a text export.
     #[serde(default)]
     pub needs_reader: usize,
-    /// Listed PDF and Office files: Hollow reads their text (`doc_text`).
+    /// Listed PDF and Office files: Burrow reads their text (`doc_text`).
     #[serde(default)]
     pub extracted: usize,
     /// The listed inventory reached [`MAX_FILES`].
@@ -210,7 +210,7 @@ pub struct Source {
     #[serde(default)]
     pub modified: u64,
 }
-/// What Hollow can do with a listed file's contents.
+/// What Burrow can do with a listed file's contents.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum FileState {
@@ -221,7 +221,7 @@ pub enum FileState {
     TooLarge,
     /// An image: catalogued, needs a reader or a text export.
     NeedsReader,
-    /// PDF, Word, PowerPoint or Excel: Hollow reads the text itself
+    /// PDF, Word, PowerPoint or Excel: Burrow reads the text itself
     /// (`doc_text`, repo features R14a). In memory and on the wire only:
     /// the inventory store keeps writing 2 for these files, and loading maps
     /// a stored 2 back by extension ([`stored_state`]), so a rollback build
@@ -275,7 +275,7 @@ struct StoredInventory {
     /// Project ids; each file names its project by index here.
     projects: Vec<String>,
     /// `[relative, project index, size, modified ms, state]`, state 0 text,
-    /// 1 too large, 2 a reader format (needs a reader, or read by Hollow:
+    /// 1 too large, 2 a reader format (needs a reader, or read by Burrow:
     /// [`stored_state`]).
     files: Vec<(String, u32, u64, u64, u8)>,
     /// `[relative folder, mtime ns]`.
@@ -335,7 +335,7 @@ pub struct Passage {
 fn manifest_root() -> Option<PathBuf> {
     #[cfg(test)]
     {
-        Some(crate::test_temp::process_dir("hollow-test-directories-"))
+        Some(crate::test_temp::process_dir("burrow-test-directories-"))
     }
     #[cfg(not(test))]
     {
@@ -343,7 +343,7 @@ fn manifest_root() -> Option<PathBuf> {
     }
 }
 
-/// The project index for `vault`: `{data dir}/Hollow/Directories/{vault
+/// The project index for `vault`: `{data dir}/Burrow/Directories/{vault
 /// stem}.json`, outside the vault so a multi-MB derived cache is not synced,
 /// indexed or agent-writable with the notes. A file left at the legacy vault
 /// path is adopted once (copied, then removed) the first time it is needed.
@@ -360,7 +360,7 @@ pub(crate) fn manifest_path(vault: &Path) -> PathBuf {
     path
 }
 
-/// Hollow-side folder exclusions for `vault`, beside its manifest. A list
+/// Burrow-side folder exclusions for `vault`, beside its manifest. A list
 /// of paths relative to the Projects folder; the project folders themselves
 /// are never written.
 fn exclusions_path(vault: &Path) -> PathBuf {
@@ -678,7 +678,7 @@ pub fn set_exclusion(vault: &Path, relative: &str, exclude: bool) -> Result<Conn
 fn adopt_legacy_manifest(vault: &Path, path: &Path) {
     let legacy = vault.join(LEGACY_MANIFEST);
     // symlink_metadata: a symlink planted at the legacy path is never followed
-    // or removed, only a regular file Hollow wrote.
+    // or removed, only a regular file Burrow wrote.
     match fs::symlink_metadata(&legacy) {
         Ok(meta) if meta.is_file() => {}
         _ => return,
@@ -938,9 +938,9 @@ fn project(path: &Path) -> Project {
     }
 }
 /// One walk of the Projects folder with every filter a full scan applies:
-/// ignore files (`.gitignore`, `.ignore`, `.hollowignore`, nested, parents,
+/// ignore files (`.gitignore`, `.ignore`, `.burrowignore`, nested, parents,
 /// global), hidden paths, secrets, build folders, symlinks, linked worktrees
-/// and Hollow-side exclusions. `keep` prunes further, so a membership check
+/// and Burrow-side exclusions. `keep` prunes further, so a membership check
 /// ([`confirm`]) visits only its targets' ancestor folders.
 // The filter reads as a list of exclusions; clippy's De Morgan rewrite is harder to follow.
 #[allow(clippy::nonminimal_bool)]
@@ -955,7 +955,7 @@ fn walker(
     builder
         .require_git(false)
         .follow_links(false)
-        .add_custom_ignore_filename(".hollowignore")
+        .add_custom_ignore_filename(".burrowignore")
         .sort_by_file_path(|a, b| a.cmp(b));
     builder.filter_entry(move |entry| {
         let path = entry.path();
@@ -1327,7 +1327,7 @@ pub(crate) fn twin_project(vault: &Path, notion_title: &str) -> Option<String> {
 }
 
 fn project_goal(p: &Project) -> String {
-    format!("Work with the existing project at {}. Original files stay there. Hollow keeps briefs, plans, conversations and Results in this vault workspace. Connected evidence is retrieved for each request; cite the original path and line.", p.path)
+    format!("Work with the existing project at {}. Original files stay there. Burrow keeps briefs, plans, conversations and Results in this vault workspace. Connected evidence is retrieved for each request; cite the original path and line.", p.path)
 }
 
 /// Whether connecting makes `p` a workspace (overnight 10-11 Y1). The first
@@ -1415,11 +1415,11 @@ pub(crate) fn open_project_workspace_with(
     }
     Ok(p.id.clone())
 }
-/// Folder names inside the Hollow folder.
+/// Folder names inside the Burrow folder.
 pub const HOME_PROJECTS: &str = "Projects";
 pub const HOME_VAULT: &str = "Vault";
 
-/// What preparing one slot of the Hollow folder will do.
+/// What preparing one slot of the Burrow folder will do.
 #[derive(Debug, PartialEq)]
 enum Slot {
     /// `home/<name>` already resolves to the folder to use.
@@ -1430,11 +1430,11 @@ enum Slot {
     Link(PathBuf),
 }
 
-/// Resolve the Hollow folder, which may not exist yet (its parent must).
+/// Resolve the Burrow folder, which may not exist yet (its parent must).
 /// Returns the canonical path it has or will have.
 fn home_path(input: &str) -> Result<PathBuf, String> {
     if input.trim().is_empty() {
-        return Err("Choose a folder for Hollow".into());
+        return Err("Choose a folder for Burrow".into());
     }
     let path = crate::setup::expand_tilde(input.trim());
     if !path.is_absolute() {
@@ -1451,7 +1451,7 @@ fn home_path(input: &str) -> Result<PathBuf, String> {
     };
     if !parent.is_dir() {
         return Err(format!(
-            "The folder that would contain Hollow does not exist: {}",
+            "The folder that would contain Burrow does not exist: {}",
             parent.display()
         ));
     }
@@ -1477,7 +1477,7 @@ fn plan_slot(home: &Path, name: &str, existing: &str) -> Result<(Slot, PathBuf),
     let source = directory(existing)?;
     if home.starts_with(&source) {
         return Err(format!(
-            "The Hollow folder can't be inside the folder you're bringing in ({}). Choose a Hollow folder somewhere else, such as ~/Hollow.",
+            "The Burrow folder can't be inside the folder you're bringing in ({}). Choose a Burrow folder somewhere else, such as ~/Burrow.",
             source.display()
         ));
     }
@@ -1488,13 +1488,13 @@ fn plan_slot(home: &Path, name: &str, existing: &str) -> Result<(Slot, PathBuf),
         return Ok((Slot::Use, source));
     }
     Err(format!(
-        "{} already exists and is a different folder. Leave the existing-folder field empty to use it, or choose another Hollow folder.",
+        "{} already exists and is a different folder. Leave the existing-folder field empty to use it, or choose another Burrow folder.",
         target.display()
     ))
 }
 
-/// One Hollow folder for everything: `home/Projects` holds repositories and
-/// project folders, `home/Vault` holds Hollow's workspaces, plans, notes and
+/// One Burrow folder for everything: `home/Projects` holds repositories and
+/// project folders, `home/Vault` holds Burrow's workspaces, plans, notes and
 /// outputs. An existing Projects or Vault folder is linked in as a symlink,
 /// never moved or copied. Everything is validated before anything is made.
 pub fn connect_home(
@@ -1599,10 +1599,10 @@ fn connect_locked(
     map.insert("projectsPath".into(), serde_json::json!(root));
     match home {
         Some(home) => {
-            map.insert("hollowHome".into(), serde_json::json!(home));
+            map.insert("burrowHome".into(), serde_json::json!(home));
         }
         None => {
-            map.remove("hollowHome");
+            map.remove("burrowHome");
         }
     }
     crate::setup::publish_config(config, &map)?;
@@ -2312,7 +2312,7 @@ pub fn context_passages(vault: &Path, cwd: &Path, query: &str) -> (Vec<Passage>,
 /// (`retrieval_broker::resolve_scope`: from the workspace record, a build
 /// workspace's repository or the folder's place, never its name); `None`:
 /// every connected project. The one rule for automatic retrieval and
-/// `search_vault` (`HOLLOW_VAULT_SCOPE`, `vault_mcp::server_entry`), so the
+/// `search_vault` (`BURROW_VAULT_SCOPE`, `vault_mcp::server_entry`), so the
 /// two never disagree; the vault itself is never scoped.
 #[cfg(test)]
 pub fn retrieval_scope(vault: &Path, cwd: &Path) -> Option<String> {
@@ -2803,7 +2803,7 @@ mod tests {
         let (_t, p, v, c) = fixture();
         assert!(connect("", v.to_str().unwrap(), &c).is_err());
         assert!(connect("relative", v.to_str().unwrap(), &c).is_err());
-        assert!(connect("/missing-hollow-folder", v.to_str().unwrap(), &c).is_err());
+        assert!(connect("/missing-burrow-folder", v.to_str().unwrap(), &c).is_err());
         assert!(connect(p.to_str().unwrap(), p.to_str().unwrap(), &c).is_err());
         let nested = p.join("nested");
         fs::create_dir(&nested).unwrap();
@@ -2828,7 +2828,7 @@ mod tests {
         let (_t, p, v, c) = fixture();
         put(&p, "repo/.git/HEAD", "ref: main");
         put(&p, "repo/.gitignore", "ignored/\n*.log\n");
-        put(&p, "repo/.hollowignore", "private.md\n");
+        put(&p, "repo/.burrowignore", "private.md\n");
         for path in [
             "repo/README.md",
             "repo/ignored/secret.md",
@@ -2874,10 +2874,10 @@ mod tests {
         fs::remove_file(p.join("A/readme.md")).unwrap();
         assert!(read(&v, p.join("A/readme.md").to_str().unwrap()).is_err());
         assert_eq!(refresh(&v).unwrap().files.len(), 1);
-        put(&p, ".hollowignore", "B/\n");
+        put(&p, ".burrowignore", "B/\n");
         assert!(read(&v, p.join("B/notes.md").to_str().unwrap()).is_err());
         assert!(refresh(&v).unwrap().files.is_empty());
-        // Historical workspaces remain; deletion never removes authored Hollow records.
+        // Historical workspaces remain; deletion never removes authored Burrow records.
         assert!(crate::workspaces::read(&v, &first.projects[0].id).is_ok());
     }
     #[test]
@@ -2921,7 +2921,7 @@ mod tests {
     #[test]
     fn binary_and_large_sources_have_explicit_coverage() {
         let (_t, p, v, c) = fixture();
-        // Named .pdf but not one: Hollow tries to read it (R14a) and says why
+        // Named .pdf but not one: Burrow tries to read it (R14a) and says why
         // it can't, instead of refusing every PDF.
         put(&p, "Docs/report.pdf", "binary fixture");
         put(&p, "Docs/photo.png", "binary fixture");
@@ -3247,7 +3247,7 @@ mod tests {
         // intent block, then the user's words.
         let page = "The user is on the Tasks tab. Visible: overdue items, upcoming milestones, recurring chores, weekly planning board, pinned filters, saved views, quick capture, priority labels.";
         let payload = format!(
-            "<page-context>\n{page}\n\n(This context is auto-injected from the user's current Hollow tab. Use it only if relevant to their message; do not echo it back.)\n</page-context>\n\n<hollow-chat-intent>\nInfer the appropriate approach from the user's current request: answer, act, review, or automate as needed. Adapt as the conversation changes. Previous UI mode selections are historical and do not constrain this request. Respect configured permissions and confirmation requirements.\n</hollow-chat-intent>\n\nWhen is Zephyr delivery?"
+            "<page-context>\n{page}\n\n(This context is auto-injected from the user's current Burrow tab. Use it only if relevant to their message; do not echo it back.)\n</page-context>\n\n<burrow-chat-intent>\nInfer the appropriate approach from the user's current request: answer, act, review, or automate as needed. Adapt as the conversation changes. Previous UI mode selections are historical and do not constrain this request. Respect configured permissions and confirmation requirements.\n</burrow-chat-intent>\n\nWhen is Zephyr delivery?"
         );
         // Root cause: the boilerplate alone fills the 16-term budget.
         let raw_terms = retrieval_terms(&payload);
@@ -3535,7 +3535,7 @@ mod tests {
         // The raw ChatBody payload, as chat::accept_turn receives it. context() must
         // strip it itself, so the evidence is right even if a caller passes
         // the payload instead of the stripped request.
-        let payload = "<page-context>\nThe user is on the Tasks tab. Visible: overdue items, upcoming milestones, recurring chores, weekly planning board, pinned filters, saved views, quick capture, priority labels.\n\n(This context is auto-injected from the user's current Hollow tab. Use it only if relevant to their message; do not echo it back.)\n</page-context>\n\n<hollow-chat-intent>\nInfer the appropriate approach from the user's current request: answer, act, review, or automate as needed. Adapt as the conversation changes. Previous UI mode selections are historical and do not constrain this request. Respect configured permissions and confirmation requirements.\n</hollow-chat-intent>\n\nWhen is Zephyr delivery?";
+        let payload = "<page-context>\nThe user is on the Tasks tab. Visible: overdue items, upcoming milestones, recurring chores, weekly planning board, pinned filters, saved views, quick capture, priority labels.\n\n(This context is auto-injected from the user's current Burrow tab. Use it only if relevant to their message; do not echo it back.)\n</page-context>\n\n<burrow-chat-intent>\nInfer the appropriate approach from the user's current request: answer, act, review, or automate as needed. Adapt as the conversation changes. Previous UI mode selections are historical and do not constrain this request. Respect configured permissions and confirmation requirements.\n</burrow-chat-intent>\n\nWhen is Zephyr delivery?";
         let envelope = context(&v, &v, payload);
         assert!(envelope.contains("notes/zephyr.md"), "{envelope}");
         assert!(
@@ -3634,10 +3634,10 @@ mod tests {
     }
 
     #[test]
-    fn hollow_home_creates_one_folder_with_projects_and_vault() {
+    fn burrow_home_creates_one_folder_with_projects_and_vault() {
         let t = tempfile::tempdir().unwrap();
         let c = t.path().join("config.json");
-        let home = t.path().join("Hollow");
+        let home = t.path().join("Burrow");
         let first = connect_home(home.to_str().unwrap(), "", "", &c).unwrap();
         let home = home.canonicalize().unwrap();
         assert!(home.join("Projects").is_dir());
@@ -3645,7 +3645,7 @@ mod tests {
         assert_eq!(first.home_path, home.to_string_lossy());
         assert_eq!(first.projects_path, home.join("Projects").to_string_lossy());
         let config = crate::setup::load_config_map(&c).unwrap();
-        assert_eq!(config["hollowHome"], home.to_string_lossy().as_ref());
+        assert_eq!(config["burrowHome"], home.to_string_lossy().as_ref());
         assert_eq!(
             config["vaultPath"],
             home.join("Vault").to_string_lossy().as_ref()
@@ -3660,11 +3660,11 @@ mod tests {
         assert_eq!(again.projects.len(), 1);
     }
     #[test]
-    fn hollow_home_links_existing_folders_without_moving_them() {
+    fn burrow_home_links_existing_folders_without_moving_them() {
         let (t, p, v, c) = fixture();
         put(&p, "repo/.git/HEAD", "ref: refs/heads/main");
         put(&v, "notes/old.md", "Keep this exact note");
-        let home = t.path().join("Hollow");
+        let home = t.path().join("Burrow");
         let c1 = connect_home(
             home.to_str().unwrap(),
             p.to_str().unwrap(),
@@ -3698,10 +3698,10 @@ mod tests {
         .unwrap();
     }
     #[test]
-    fn hollow_home_refuses_conflicts_before_creating_anything() {
+    fn burrow_home_refuses_conflicts_before_creating_anything() {
         let (t, p, v, c) = fixture();
         // The home can't sit inside a folder being brought in.
-        let inside = p.join("Hollow");
+        let inside = p.join("Burrow");
         assert!(connect_home(inside.to_str().unwrap(), p.to_str().unwrap(), "", &c).is_err());
         assert!(!inside.exists());
         // A different folder already at home/Projects is never replaced.
@@ -3729,8 +3729,8 @@ mod tests {
         .is_err());
         assert!(!other.exists());
         // Missing parent, relative path, bad config.
-        assert!(connect_home("/no/such/parent/Hollow", "", "", &c).is_err());
-        assert!(connect_home("Hollow", "", "", &c).is_err());
+        assert!(connect_home("/no/such/parent/Burrow", "", "", &c).is_err());
+        assert!(connect_home("Burrow", "", "", &c).is_err());
         fs::write(&c, "not valid JSON").unwrap();
         let fresh = t.path().join("Fresh");
         assert!(connect_home(fresh.to_str().unwrap(), "", v.to_str().unwrap(), &c).is_err());
@@ -3998,7 +3998,7 @@ mod tests {
         put(&p, "A/private.md", "Cobalt private detail.\n");
         setup(&p, &v, &c);
         // Ignored after the last refresh: never served from the inventory.
-        put(&p, "A/.hollowignore", "private.md\n");
+        put(&p, "A/.burrowignore", "private.md\n");
         let (passages, _) = retrieve(&v, "cobalt", None, None);
         assert!(passages.iter().any(|x| x.path.ends_with("A/plan.md")));
         assert!(!passages.iter().any(|x| x.path.ends_with("A/private.md")));
@@ -4208,7 +4208,7 @@ mod tests {
     }
 
     #[test]
-    fn hollow_side_exclusions_leave_folders_out_without_touching_them() {
+    fn burrow_side_exclusions_leave_folders_out_without_touching_them() {
         let (_t, p, v, c) = fixture();
         put(&p, "repo/.git/HEAD", "ref: refs/heads/main");
         put(&p, "repo/README.md", "keep");
@@ -4225,7 +4225,7 @@ mod tests {
         );
         assert_eq!(conn.coverage.excluded, vec!["repo/generated".to_string()]);
         // The project folder is unchanged: no ignore file was written there.
-        assert!(!p.join("repo/.hollowignore").exists());
+        assert!(!p.join("repo/.burrowignore").exists());
         assert!(p.join("repo/generated/a.md").exists());
         // Persisted across a plain refresh, and reversible.
         assert_eq!(refresh(&v).unwrap().files.len(), 1);

@@ -8,8 +8,8 @@ same file lives in both repositories (`docs/phone-api/search.md`), with the same
 
 The route needs the bearer token and passes the same Host and Tailscale checks as v1 (Who may call, and Deviations 2
 in [../PHONE_CHAT_API.md](../PHONE_CHAT_API.md)). **Nothing here writes a file or a chat**; the Mac brings its derived
-search index up to date before it reads ([../CHAT_SEARCH.md](../CHAT_SEARCH.md)). A Hollow without this route answers
-404 `not_found`; the app then shows "Update Hollow on your Mac to use this".
+search index up to date before it reads ([../CHAT_SEARCH.md](../CHAT_SEARCH.md)). A Burrow without this route answers
+404 `not_found`; the app then shows "Update Burrow on your Mac to use this".
 
 ## `GET /v1/search?q=<words>[&limit=<n>][&cursor=<cursor>]`
 
@@ -19,7 +19,7 @@ search index up to date before it reads ([../CHAT_SEARCH.md](../CHAT_SEARCH.md))
   Case is ignored in titles, turns and workspace text ("москва" finds "Москва", "grösse" finds "GRÖSSE"). 400
   `bad_request` when `q` is missing, blank or too long.
 - `limit`: chats per page, 1 to 50, default 20. 400 `bad_request` otherwise.
-- `cursor`: the `nextCursor` of the previous response, opaque. 400 `bad_request` when it is not one Hollow gave.
+- `cursor`: the `nextCursor` of the previous response, opaque. 400 `bad_request` when it is not one Burrow gave.
 
 200 (fixtures `search/results.json`, `search/results-more.json`):
 
@@ -28,12 +28,12 @@ search index up to date before it reads ([../CHAT_SEARCH.md](../CHAT_SEARCH.md))
   "query": "release notes",
   "workspaces": [Card],
   "workspacesTotal": 1,
-  "chats": [{"session": Session, "workspaceId": "hollow-companion-app-cdc399a4852fa14c", "snippet": null}],
+  "chats": [{"session": Session, "workspaceId": "burrow-companion-app-cdc399a4852fa14c", "snippet": null}],
   "nextCursor": "WyIyMDI2LTExLTAzVDE0OjIwOjQxKzAwOjAwIiwicy0yMDI2MTEwMy05MWFiMDdkZSJd"
 }
 ```
 
-- `query`: the words as Hollow read them (whitespace folded).
+- `query`: the words as Burrow read them (whitespace folded).
 - `workspaces`: each a Card as in [workspaces.md](workspaces.md): every workspace that is not in the trash, archived
   ones included (their `status` says so), the chat folders and the Main agent left out, whose title, status, brief
   Outcome and Next step together hold every word (a word may sit in a different field than another). The ones whose

@@ -5,7 +5,7 @@ use sha2::{Digest, Sha256};
 use std::path::Path;
 
 /// Shared by global and project main agents; factual questions stay in place.
-pub(crate) const WORKER_GUIDANCE: &str = "Create Hollow workers only when the person requests workers/subagents or asks you to execute a batch of tasks. 'Do 5 Portal tasks' means choose five distinct authorized tasks and call hollow_app run_action sessions.start_workers with count 5 and five task entries in Portal's workspace. Use one worker per task, with a clear title, scope and done condition; do not substitute provider-native subagents or invisible consultations. If the tasks are ambiguous, read the project's task list first and ask only for missing scope. 'Where are my projects?', status questions and ordinary conversation need a direct answer, no workers. Report the returned worker chats and any failures, distinguish queued from running, then end your turn. Read their results with read_session on follow-up; never claim a worker exists before the tool returns its session key.";
+pub(crate) const WORKER_GUIDANCE: &str = "Create Burrow workers only when the person requests workers/subagents or asks you to execute a batch of tasks. 'Do 5 Portal tasks' means choose five distinct authorized tasks and call burrow_app run_action sessions.start_workers with count 5 and five task entries in Portal's workspace. Use one worker per task, with a clear title, scope and done condition; do not substitute provider-native subagents or invisible consultations. If the tasks are ambiguous, read the project's task list first and ask only for missing scope. 'Where are my projects?', status questions and ordinary conversation need a direct answer, no workers. Report the returned worker chats and any failures, distinguish queued from running, then end your turn. Read their results with read_session on follow-up; never claim a worker exists before the tool returns its session key.";
 
 pub(crate) fn key(id: &str) -> Option<String> {
     if workspaces::is_builtin(id) {
@@ -18,7 +18,7 @@ pub(crate) fn key(id: &str) -> Option<String> {
 }
 
 /// Every lead key project `id` has had: its current id's first, then one
-/// per older id a Move Hollow home re-keyed it from (`workspace_aliases`).
+/// per older id a Move Burrow home re-keyed it from (`workspace_aliases`).
 /// A lead's key is a hash of the id its project had when the lead started,
 /// and the move rewrites ids, not session keys, so a moved project's lead
 /// keeps its old key (2026-11-14: atlas2.0's lead after the home move).
@@ -118,7 +118,7 @@ pub(crate) fn validate(vault: &Path, cwd: &Path, session: &str) -> Result<(), St
         return Ok(());
     }
     let all = workspaces::list(vault)?;
-    // A project re-keyed by Move Hollow home still owns the lead it started
+    // A project re-keyed by Move Burrow home still owns the lead it started
     // under its old id ([`keys_for`]).
     let project = project_of(vault, &all, session)
         .filter(|w| Path::new(&w.cwd) == cwd)
@@ -162,7 +162,7 @@ pub(crate) fn lead_project(vault: &Path, session: &str) -> Option<workspaces::Wo
 /// ([`lead_denied_tools`]); on the others this text is the policy.
 pub(crate) fn context(vault: &Path, session: &str) -> Option<String> {
     crate::chat_chain::is_lead_conversation(vault, session).then(|| format!(
-        "\n\nYou are this project's lead: the person's one conversation for it, available for prompts, conversations and questions. Answer directly what a few reads answer. Building, research, planning and deliverables go to subagents, split by real dependencies with independent parts started at once: hollow_app start_session in this project's workspace with a task packet, then end your turn; never wait in it. {FOLLOW_UP_RULE} Overnight: the orchestrator is your subagent, its lanes its subagents. Hollow wakes you once when every subagent you started in a turn has ended, or one fails. You are the one writer of this project's notes (WORKSPACE.md Decisions, AGENTS.md, PLAN.md, SOURCES.md): when a subagent ends, read its result, record its decisions and outcomes there, and say so in one line starting \"Updated my notes\". Keep no task history in them: search your subagents' chats instead. Your own tools: reads, every Hollow action, questions and tasks; no shell, and edits only to those notes. {WORKER_GUIDANCE} Preserve the person's chosen model and permissions.",
+        "\n\nYou are this project's lead: the person's one conversation for it, available for prompts, conversations and questions. Answer directly what a few reads answer. Building, research, planning and deliverables go to subagents, split by real dependencies with independent parts started at once: burrow_app start_session in this project's workspace with a task packet, then end your turn; never wait in it. {FOLLOW_UP_RULE} Overnight: the orchestrator is your subagent, its lanes its subagents. Burrow wakes you once when every subagent you started in a turn has ended, or one fails. You are the one writer of this project's notes (WORKSPACE.md Decisions, AGENTS.md, PLAN.md, SOURCES.md): when a subagent ends, read its result, record its decisions and outcomes there, and say so in one line starting \"Updated my notes\". Keep no task history in them: search your subagents' chats instead. Your own tools: reads, every Burrow action, questions and tasks; no shell, and edits only to those notes. {WORKER_GUIDANCE} Preserve the person's chosen model and permissions.",
         FOLLOW_UP_RULE = crate::fresh_brief::FOLLOW_UP_RULE,
     ))
 }
@@ -358,7 +358,7 @@ mod tests {
         assert_eq!(kept.cwd, b.cwd);
     }
 
-    /// 2026-11-14: Move Hollow home re-keyed atlas2.0 from one `local-` id
+    /// 2026-11-14: Move Burrow home re-keyed atlas2.0 from one `local-` id
     /// to another (`workspace_aliases`) but kept its lead's session key, a
     /// hash of the old id, so Main's send was refused as "another project"
     /// and the project page showed no lead.

@@ -78,10 +78,10 @@ test('click-only: without a Plaud sign-in, Recordings says so and opens Settings
   await expect(page.getByText(/Sign in to Plaud for Recordings in Settings → Connectors/)).toBeVisible();
   // The button goes where the sentence says (it opened Settings' first section before),
   // and is reachable in a 720 × 480 window (the reader covered it before). Since P1-20 it
-  // lands on the Recordings in Hollow sign-in's Connect.
+  // lands on the Recordings in Burrow sign-in's Connect.
   await page.getByRole('button', { name: 'Sign in to Plaud for Recordings', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Connectors', level: 2 }).first()).toBeVisible();
   // Scoped to the row: other rows in Connectors have a Connect of their own.
-  const plaudRow = page.locator('.settings-row').filter({ has: page.locator('.settings-row-k', { hasText: /^Recordings in Hollow$/ }) });
+  const plaudRow = page.locator('.settings-row').filter({ has: page.locator('.settings-row-k', { hasText: /^Recordings in Burrow$/ }) });
   await expect(plaudRow.getByRole('button', { name: 'Connect', exact: true })).toBeFocused();
 });

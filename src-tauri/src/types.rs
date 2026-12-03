@@ -61,7 +61,7 @@ pub struct Task {
     #[cfg_attr(test, ts(optional))]
     pub tracker: Option<crate::tracker::ipc::TrackerTaskMeta>,
     /// Where the task lives, in words computed by `sources::label` (H4b):
-    /// "Tracked in Linear", "Stored in Hollow", "Linear unreachable since
+    /// "Tracked in Linear", "Stored in Burrow", "Linear unreachable since
     /// 9:40 AM". Filled by list readers that know the settings (the Tasks
     /// list, the phone's `/v1/tasks`); absent elsewhere.
     #[serde(default, skip_deserializing, skip_serializing_if = "Option::is_none")]
@@ -87,7 +87,7 @@ pub struct Task {
     #[serde(default, skip_deserializing)]
     pub activity: Option<String>,
     /// The tasks this one waits on: `vault:tasks/…md` URLs from the
-    /// `blocked_by:` frontmatter (Paperclip PR 11b). Hollow-only; never
+    /// `blocked_by:` frontmatter (Paperclip PR 11b). Burrow-only; never
     /// mapped to a tracker.
     #[serde(default)]
     pub blocked_by: Vec<String>,
@@ -119,7 +119,7 @@ pub struct BlockerWarning {
     /// The `blocked_by` entry as stored.
     pub url: String,
     /// `missing` (no task at that path: renamed, moved, archived or deleted),
-    /// `cancelled` (its status is cancelled / won't do), `recurring` (Hollow
+    /// `cancelled` (its status is cancelled / won't do), `recurring` (Burrow
     /// rolls a recurring task forward instead of completing it) or `cycle`
     /// (the blocker waits, directly or through others, on this task).
     #[cfg_attr(test, ts(as = "crate::ts_bindings::BlockerWarningKind"))]
@@ -168,7 +168,7 @@ pub struct Project {
     pub non_goals: Option<String>,
     #[serde(default)]
     pub success_evidence: Option<String>,
-    /// Stable vault URLs of the goals this project serves. Hollow-local even
+    /// Stable vault URLs of the goals this project serves. Burrow-local even
     /// when Notion owns the rest of the project mirror.
     #[serde(default)]
     pub goal_urls: Vec<String>,
@@ -368,7 +368,7 @@ pub struct Diagnostics {
     /// PATH shadowing issue is what's breaking chat / sync.
     pub claude_binary: Option<String>,
     pub debug_log_dir: String,
-    /// Reflects the `HOLLOW_DEBUG_LOG` env var observed at launch.
+    /// Reflects the `BURROW_DEBUG_LOG` env var observed at launch.
     pub debug_log_enabled: bool,
     /// How many `.log` files currently live in the debug log dir.
     pub debug_log_files: usize,
@@ -769,7 +769,7 @@ pub struct RunLogEntry {
     /// a hidden marker on the run-log line. None for successes + legacy rows.
     pub error_tail: Option<String>,
     /// How the run ended beyond its status, from the hidden
-    /// `<!-- hollow-exit: … -->` marker (Paperclip PR 8b). Only `budget` is
+    /// `<!-- burrow-exit: … -->` marker (Paperclip PR 8b). Only `budget` is
     /// written: a run a usage budget ended (the guard's kill, or Claude's
     /// spending backstop). It keeps `status: error`; this is what tells it
     /// apart from an ordinary failure (the failure streak and retries skip
@@ -927,11 +927,11 @@ pub struct ChatPreviewFile {
     pub truncated: bool,
 }
 
-// ── Agent sessions (Hollow-owned session identity) ────────────────────────────
+// ── Agent sessions (Burrow-owned session identity) ────────────────────────────
 //
 // `AgentSessionSummary`, `HarnessStint`, `SessionRecordTurn` and
 // `AgentSessionDetail` are generated into `src/generated/ipc.ts` (see
-// `ts_bindings`); the rest are mirrored in `src/types.ts`. Hollow mints the
+// `ts_bindings`); the rest are mirrored in `src/types.ts`. Burrow mints the
 // session key; the harness's own id is per-stint metadata and may be absent
 // entirely (Antigravity discards it and resumes with `--continue`), which is
 // why every id field is optional.
@@ -975,7 +975,7 @@ pub struct AgentSessionSummary {
     #[cfg_attr(test, ts(as = "crate::ts_bindings::SessionResumability"))]
     pub resumable: String,
     /// Where an imported conversation came from (H5a, `session_import`);
-    /// absent for a chat started in Hollow. An imported record is read-only.
+    /// absent for a chat started in Burrow. An imported record is read-only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(test, ts(optional))]
     pub imported: Option<ImportedProvenance>,

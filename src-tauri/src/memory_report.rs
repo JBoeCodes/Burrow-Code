@@ -7,12 +7,12 @@
 //! `updated` and `removed` (a candidate that rewords or takes out a saved
 //! memory; capture makes none today, memory maintenance and later rows do),
 //! and `skipped`, each with a [`Reason`] code. A near-duplicate is skipped
-//! with the memory it resembles, never merged into it: Hollow does not merge
+//! with the memory it resembles, never merged into it: Burrow does not merge
 //! two memories on similarity alone (only a person's Save of a proposal that
 //! names the note it edits changes a saved memory).
 //!
 //! Reports are one JSON object per line in
-//! `.hollow/memory-reports/<UTC day>.jsonl`, appended through an atomic
+//! `.burrow/memory-reports/<UTC day>.jsonl`, appended through an atomic
 //! rewrite of that day's file, kept [`KEEP_DAYS`] days. Statements are capped
 //! and any text the memory safety scan flags is withheld (`text` absent), so
 //! a refused secret never reaches the report.
@@ -25,7 +25,7 @@ use std::sync::Mutex;
 use crate::vault_learning::LearningProposalPayload;
 
 /// Where the reports live, relative to the vault root.
-pub const REPORTS_DIR: &str = ".hollow/memory-reports";
+pub const REPORTS_DIR: &str = ".burrow/memory-reports";
 /// Day files older than this are removed when a new report is written.
 pub const KEEP_DAYS: i64 = 30;
 /// Report format version.
@@ -65,7 +65,7 @@ pub enum Reason {
     /// Automatic capture keeps one lesson per run; this was not the first.
     OnePerCapture,
     /// It touches a sensitive topic (health, religion, ...) and the person
-    /// did not ask Hollow to remember it (ND7); `detail` names the class.
+    /// did not ask Burrow to remember it (ND7); `detail` names the class.
     Sensitive,
     /// Seen once (ND7): a tentative sighting, saved only when a second
     /// message of the person repeats it.
@@ -311,7 +311,7 @@ mod tests {
             None,
         );
         let path = report.write_at(dir.path(), now).unwrap();
-        assert!(path.ends_with(".hollow/memory-reports/2026-11-18.jsonl"));
+        assert!(path.ends_with(".burrow/memory-reports/2026-11-18.jsonl"));
         let mut second = ChangeReport::new("capture", Some("run-2"), None);
         second.write_at(dir.path(), now).unwrap();
         let read = read_day(dir.path(), now.date_naive());

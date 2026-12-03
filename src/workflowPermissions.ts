@@ -32,7 +32,7 @@ const RUN_FLAG_LABELS: Record<RunFlag['kind'], string> = {
   operatorProfile: 'Operator profile',
   agentInstructions: 'Agent instructions',
   agentConfig: 'Agent configuration',
-  stateFile: 'Hollow state file',
+  stateFile: 'Burrow state file',
   historyManifest: 'History record',
   sharedDoc: 'Shared workspace file',
 };
@@ -58,7 +58,7 @@ export function runFlagLine(flag: RunFlag): string {
   return parts.join(' · ');
 }
 
-/** Status chip text. A rejection Hollow made because the subject changed again
+/** Status chip text. A rejection Burrow made because the subject changed again
  *  reads 'superseded', never as the user's own rejection. */
 export function reviewStatusLabel(item: Pick<ReviewInboxItem, 'status' | 'error'>): string {
   if (item.status === 'pending') return 'Suggested';
@@ -139,7 +139,7 @@ export function permissionConfirmBody(payload: WorkflowPermissionReviewPayload):
   if (payload.escalation) {
     lines.push('', 'This grants the automation more access than it had.');
   }
-  lines.push('', 'Hollow will run the automation with these settings from now on.');
+  lines.push('', 'Burrow will run the automation with these settings from now on.');
   return lines.join('\n');
 }
 

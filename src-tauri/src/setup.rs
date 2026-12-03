@@ -1,7 +1,7 @@
 //! Config bootstrap helpers and the About-you profile starters.
 //!
-//! The Hollow folder itself is prepared by `directory_connections`
-//! (Settings, Sources, Hollow folder and first-run onboarding). What stays here:
+//! The Burrow folder itself is prepared by `directory_connections`
+//! (Settings, Sources, Burrow folder and first-run onboarding). What stays here:
 //! - the atomic, merge-preserving config writer every config change uses;
 //! - the retired workspace-source switch (always `obsidian`, kept so old
 //!   configs normalize on save);
@@ -55,11 +55,11 @@ pub fn expand_tilde(input: &str) -> PathBuf {
     PathBuf::from(trimmed)
 }
 
-/// Where a freshly-written config.json should live: `$HOLLOW_CONFIG` when the
+/// Where a freshly-written config.json should live: `$BURROW_CONFIG` when the
 /// user pinned one, else the platform config dir `config::locate_config`
 /// checks first.
 pub fn config_write_path() -> Result<PathBuf, String> {
-    if let Ok(p) = std::env::var("HOLLOW_CONFIG") {
+    if let Ok(p) = std::env::var("BURROW_CONFIG") {
         if !p.trim().is_empty() {
             return Ok(PathBuf::from(p));
         }
@@ -141,7 +141,7 @@ fn publish_bytes_mode(path: &Path, bytes: &[u8], private: bool) -> Result<(), St
     let parent = target.parent().ok_or("config has no parent directory")?;
     fs::create_dir_all(parent).map_err(|error| format!("create config directory: {error}"))?;
     let temporary = parent.join(format!(
-        ".hollow-config-{}-{:016x}.tmp",
+        ".burrow-config-{}-{:016x}.tmp",
         std::process::id(),
         rand::random::<u64>()
     ));
@@ -215,7 +215,7 @@ fn validate_workspace_source(source: &str) -> Result<(), String> {
     if source.trim().eq_ignore_ascii_case("obsidian") {
         Ok(())
     } else {
-        Err("Hollow uses local files for workspaces and Library. The only configuration value is obsidian.".into())
+        Err("Burrow uses local files for workspaces and Library. The only configuration value is obsidian.".into())
     }
 }
 
@@ -248,7 +248,7 @@ pub struct ProfileNotesResult {
 }
 
 /// Create any missing `me/` profile note from its starter. Existing notes
-/// always win. Attributed as Hollow's own write so a run active at the time
+/// always win. Attributed as Burrow's own write so a run active at the time
 /// is not flagged for changing `me/`.
 pub fn create_profile_notes(vault: &Path) -> Result<ProfileNotesResult, String> {
     if !vault.is_dir() {
@@ -361,7 +361,7 @@ review_cadence: 90
 
 Hard rules that always apply, regardless of what a task seems to call for.
 
-- Hollow has no built-in email, Slack or Teams features. Use local notes, tasks, projects, Calendar and recordings, and only connectors the user shared in Hollow.
+- Burrow has no built-in email, Slack or Teams features. Use local notes, tasks, projects, Calendar and recordings, and only connectors the user shared in Burrow.
 - Never delete or move files outside this vault.
 - When unsure which of two people/projects I mean, ask — don't guess.
 "#;
@@ -378,7 +378,7 @@ review_cadence: 30
 Settled decisions, newest first. Once something lands here, the agent treats it
 as decided — no re-litigating old debates in new sessions.
 
-## {{today}} — Started using Hollow
+## {{today}} — Started using Burrow
 
 - The vault is the single source of truth; tools sync into it, not around it.
 "#;

@@ -16,7 +16,7 @@ const PAUSING_KINDS = new Set(['approval', 'question', 'canvas']);
 
 /** Failures already looked at (key → failure token), kept on this Mac so a
  *  restart doesn't bring them back. The newest SEEN_MAX only. */
-const SEEN_KEY = 'hollow.seenFailures';
+const SEEN_KEY = 'burrow.seenFailures';
 const SEEN_MAX = 200;
 function readSeen(): ReadonlyMap<string, string> {
   try {

@@ -12,20 +12,20 @@ change, as AGENTS.md asks.
 
 ## Chat: how the headless agent integration works
 
-**Agent PATH (`agent::cli_path`, 2026-10-16).** Every agent CLI starts with Hollow's tool folders
+**Agent PATH (`agent::cli_path`, 2026-10-16).** Every agent CLI starts with Burrow's tool folders
 (`~/.cargo/bin`, `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`), then the login shell's PATH, then the
 inherited PATH, then the system folders, each folder once. The login shell's PATH (`shell_path.rs`) is read once at
 launch on its own thread: `$SHELL` if `/etc/shells` lists it, else `/bin/zsh`, run as `-ilc` in its own session
-with stdin/stderr closed, `TERM=dumb`, cwd home and a 5 s limit; it prints the PATH after a `__HOLLOW_PATH__=`
+with stdin/stderr closed, `TERM=dumb`, cwd home and a 5 s limit; it prints the PATH after a `__BURROW_PATH__=`
 marker and only absolute folders are kept. Until it answers, and when it hangs, fails or prints no marker, agents get
 `self_install::tool_path(inherited)` exactly as before; nothing waits for it. The log line `[shell-path] read N
 folders from <shell> in X ms` (or the reason) never prints the folders. `is_available`/`find_binary` scan the same
 PATH. A chat turn that can take a build slot (every mode but plan, Antigravity only in bypass,
-`build_slots::can_take_slot`; a build workspace's in every mode) puts the `hollow-slot`
+`build_slots::can_take_slot`; a build workspace's in every mode) puts the `burrow-slot`
 folder in front of this PATH (`chat::build_workspace_env`; only build workspaces before OF07, 10-17; before
-10-16 it used the bare inherited PATH, so a Dock-launched Hollow's build agents lost Homebrew and cargo).
+10-16 it used the bare inherited PATH, so a Dock-launched Burrow's build agents lost Homebrew and cargo).
 
-**Seeing that PATH (A12, 2026-10-16).** `shell_path::merge` builds it folder by folder, each tagged `hollow`,
+**Seeing that PATH (A12, 2026-10-16).** `shell_path::merge` builds it folder by folder, each tagged `burrow`,
 `shell`, `inherited` or `system` (the first source to list a folder keeps it), and `cli_path` joins that list, so
 what Settings shows and what agents get can't drift. The read-only command `agent_tool_path`
 (`commands/system.rs`; app action `system.agent_tool_path`) returns `{ entries: [{ dir, from, exists }], shell:
@@ -44,7 +44,7 @@ it never falls through to another provider. Empty explicit model means runtime
 default, while an absent model inherits that provider's saved model. Model IDs
 stay free text underneath, but every model field is now a `ModelPicker` menu
 (2026-09-26, `agent_models.rs`, IPC `agent_models(agent, refresh?)`). Every list
-comes from the agent itself, so a new model shows up without a Hollow change
+comes from the agent itself, so a new model shows up without a Burrow change
 (2026-10-13):
 - **Claude**: Claude Code's own `initialize` answer over stream-json (the
   handshake the Agent SDK's `supportedModels()` reads): `claude -p
@@ -52,7 +52,7 @@ comes from the agent itself, so a new model shows up without a Hollow change
   stdin, hooks off (`--settings {"disableAllHooks":true}`), no MCP servers, no
   session saved. No prompt is sent, so it costs nothing (about 1 s on 2.1.296).
   Each alias comes with `resolvedModel`, so `sonnet` is labelled "Sonnet 5.5"
-  because that is what it resolves to today; Hollow adds the documented
+  because that is what it resolves to today; Burrow adds the documented
   `opus`/`fable`/`sonnet` `[1m]` forms and `opusplan`, and pinned IDs read
   "· pinned". `--bare` was rejected: it skips the login and returns a reduced
   list. When Claude Code doesn't answer, the last list it gave
@@ -67,11 +67,11 @@ comes from the agent itself, so a new model shows up without a Hollow change
   Antigravity lists **one row per base model** (`gemini-4-neon`), not one per
   `…-low`/`…-high` variant: `agent_models::group_agy` groups them, and `ModelOption.levels`
   carries what the base takes (agy 1.5.13: Neon low to xhigh, Argon, Carbon and Hydrogen low
-  to high, 3.1 Pro low and high). Hollow's one Effort control picks the variant at run
+  to high, 3.1 Pro low and high). Burrow's one Effort control picks the variant at run
   time (`effort::resolve`, nearest level the model has); the composer's Effort list is
   narrowed to the chat model's levels (`modelMenu.levelsForModel`). agy 1.5.13 also
   takes `--model <base> --effort <level>` and refuses a level the model lacks, and a
-  suffixed `--model` beside a different `--effort` is an error, so Hollow sends the variant
+  suffixed `--model` beside a different `--effort` is an error, so Burrow sends the variant
   id and no `--effort`. A saved variant id (default model, CFO allow-list, a chat) reads as
   its base: `agent_settings::migrate_antigravity_model` (also lends the level as the agent's
   effort when none is saved), `cfo::canon`, `modelMenu.catalogModel`.
@@ -91,7 +91,7 @@ warning), one fetch per agent at a time; the picker's Refresh passes
 `refresh: true`. The picker shows the source and when it was checked
 ("Claude Code 2.1.296's model list · checked 12:40"), or the warning.
 "Custom model ID…" accepts anything, and a saved ID the list doesn't contain
-shows as custom, unchanged; nothing validates or rewrites the ID. Hollow
+shows as custom, unchanged; nothing validates or rewrites the ID. Burrow
 retains each CLI's own sign-in.
 
 **Defaults that name a model follow the newest of their family.**
@@ -125,8 +125,8 @@ binary's resolved path, and each updates only with its own tool:
 | Antigravity's installer | can't check without updating | `agy update` | not offered |
 | anything else | — | not offered ("update it the way you installed it") | — |
 
-**Versions known to break Hollow** (repo ideas 2026-10-27 #9): a short list
-shipped inside Hollow, `src-tauri/src/agent_cli_known_bad.json` (`agent`,
+**Versions known to break Burrow** (repo ideas 2026-10-27 #9): a short list
+shipped inside Burrow, `src-tauri/src/agent_cli_known_bad.json` (`agent`,
 exact `version`, one-sentence `reason`; nothing is fetched; its schema is a
 test, `agent_cli::tests::the_known_bad_list_ships_valid`). Warn, never block:
 an installed listed version gets a warning line with its reason
@@ -135,9 +135,9 @@ too, Update and Update now ask "Update anyway" first, the `agents.update_cli`
 card adds the warning (and the installed version's, from the version cache),
 and Automatic doesn't install it by itself (Update still does). A waiting
 Update remembers the version it was asked for (`pendingFor`): if a listed
-version came out meanwhile it stops and asks for Update again. The list ships empty: no version is known to break Hollow today
-(openbot's own list is empty too). Add an entry when a release breaks Hollow
-and remove it once Hollow copes.
+version came out meanwhile it stops and asks for Update again. The list ships empty: no version is known to break Burrow today
+(openbot's own list is empty too). Add an entry when a release breaks Burrow
+and remove it once Burrow copes.
 
 Updates are Automatic by default (the owner asked for "as needed"), Ask first,
 or Off. `start_worker` (GUI, launch + 2 min, then every 5 min) checks each
@@ -160,15 +160,15 @@ a path with spaces read across words; for `bunx`/`bun x` the install's package n
 (also as `-p`/`--package <pkg>`) or one of its `package.json` `bin` commands, and for
 `bun run` (or its shorthand `bun <command>`) one of those commands (`agent_cli::count_in`); a listing `ps`
 couldn't give whole counts as in use; catches teammates inside
-`hollow team-mcp` and Terminal sessions). Claude Code's native install counts
-Hollow runs only (a new version installs beside running ones, so a Terminal or
+`burrow team-mcp` and Terminal sessions). Claude Code's native install counts
+Burrow runs only (a new version installs beside running ones, so a Terminal or
 bot session doesn't hold it back). It is checked again after the update lock is
 taken, so a run that started in between makes the update wait; a Restore that
 meets a busy agent asks to try again rather than turning into an update. While one agent updates,
 `agent::build_scoped` refuses its new runs with a plain sentence
 (`agent_cli::admit`, which also registers the run, both under one lock); an
 `agent-cli-updating-<agent>` marker in app data (expires after 11 min) tells
-other Hollow processes, such as `hollow team-mcp` starting a teammate, the same.
+other Burrow processes, such as `burrow team-mcp` starting a teammate, the same.
 Settings gets one `ps` listing per refresh for all four agents. Claude Code's native install alone may update beside
 running chats ("Update now": each keeps the version file it started). After an
 update: `--version` again, the model cache forgotten and re-fetched; failures
@@ -178,7 +178,7 @@ keys, 24+ character letter-and-digit runs), and the version from
 before is offered as Restore where the method can reinstall it. A Codex
 version outside `codex_probe::VERIFIED` keeps its tool-free helpers off, and
 the result says so. Commands run under process-group supervision (15 s
-version, 45 s check, 10 min update) in the temp folder with Hollow's tool PATH.
+version, 45 s check, 10 min update) in the temp folder with Burrow's tool PATH.
 IPCs `agent_cli_status(refresh?)` (read; app action `agents.agent_cli_status`),
 `update_agent_cli(agent, now?)` (app action `agents.update_cli`, Confirm, card
 names the version and command), and user-only `restore_agent_cli`,
@@ -186,7 +186,7 @@ names the version and command), and user-only `restore_agent_cli`,
 notification (source `agent-updates`, action `settings:defaults`).
 
 Preferences are atomic JSON at
-`~/Library/Application Support/com.hollow.app/agent-settings.json`
+`~/Library/Application Support/com.burrow.app/agent-settings.json`
 (IPCs `get_agent_settings` / `set_agent_settings`; payload
 `{defaultAgent, models, efforts?, codexNoOutputTimeoutMin?, noOutputTimeoutMin?, deadlineMin?, canvases?, compactWindow?}`;
 `canvases` is Settings → Chat → Canvases, `off` or `most`, absent = When it
@@ -201,7 +201,7 @@ Settings apply to new runs; a current conversation keeps its selection.
 | --- | --- | --- | --- | --- |
 | Chat, custom model, exact native resume | Yes | Yes | Yes | Yes |
 | Unrestricted ordinary workflows | Yes | Yes | Yes | Yes |
-| Hollow-owned vault/computer/team/questions/tasks MCP | Yes | Yes | Yes, over ACP (2026-11-20): `session/new` `mcpServers`, per chat; one-shots and teammates run `agy -p` and get none; `--settings` takes no `mcpServers` and nothing is written to `~/.gemini/config/mcp_config.json` | No per-run MCP flag (1.0.46); its own `~/.grok` servers still load; the chat and a teammate result say so |
+| Burrow-owned vault/computer/team/questions/tasks MCP | Yes | Yes | Yes, over ACP (2026-11-20): `session/new` `mcpServers`, per chat; one-shots and teammates run `agy -p` and get none; `--settings` takes no `mcpServers` and nothing is written to `~/.gemini/config/mcp_config.json` | No per-run MCP flag (1.0.46); its own `~/.grok` servers still load; the chat and a teammate result say so |
 | Explicit per-tool workflow restrictions | Yes | No; fails explicitly | No; fails explicitly | No; fails explicitly (only the computer-control `osascript`/`open` deny, as `--deny`) |
 | Tool-free text assistants | Yes | Verified CLIs 0.146.0, 0.153.4 and 0.162.1 (`codex_probe`); another version doesn't run and says why | No verified tool-free mode | No verified tool-free mode |
 | Ingest | Existing bounded file/web tools | Pasted/local text via host-written proposals | Restricted ingestion unavailable | Restricted ingestion unavailable |
@@ -212,7 +212,7 @@ reader, the CLI's own servers/apps/plugins, cards, skills, tool-free mode,
 heartbeat, modes, delegates, budget metering) is one table in code,
 `capability_contract.rs`. Tests render it verbatim into
 [docs/AGENT_CONTEXT.md](../AGENT_CONTEXT.md#tools-per-provider-the-contract)
-(regenerate with `HOLLOW_REGENERATE_CONTRACT=1 cargo test --lib
+(regenerate with `BURROW_REGENERATE_CONTRACT=1 cargo test --lib
 capability_contract`), check the cells that restate a runtime decision
 against the code, and derive each chat's capability-index line from it.
 Change a capability there; its guidance text reaches resumed sessions
@@ -221,7 +221,7 @@ native sessions bumps `chat_resume::PROMPT_CONTRACT`. Owned MCP for Grok is not 
 would take is in that doc; a separate decision); Antigravity chats get it over ACP
 (`acp_client::mcp_servers_from_config`, `agent::owned_mcp_for`).
 
-- **Conversations are Hollow's.** One Hollow session key spans provider
+- **Conversations are Burrow's.** One Burrow session key spans provider
   stints; an agent or permission change clears only the native id, and the
   next turn carries a bounded `<conversation-context>` bundle and the
   `<task-state>` record. The store is
@@ -266,7 +266,7 @@ would take is in that doc; a separate decision); Antigravity chats get it over A
   F4) decides what a chat turn's body carries besides the caller's text, for
   every entry point: the composer (vault, quick and workspace chats, answer
   cards, Continue) and conversations agents start or message through
-  `hollow_app` (`app_sessions::start`/`send`, entry `appSession`, from the
+  `burrow_app` (`app_sessions::start`/`send`, entry `appSession`, from the
   row's `app_depth`). On every fresh native session (new, reset, a failed
   resume retried) it puts the conversation bundle from the session store
   (`session_store::conversation_entries`: the last 24 user/assistant
@@ -291,7 +291,7 @@ would take is in that doc; a separate decision); Antigravity chats get it over A
   rebuilt). It holds the goal (first request), settled constraints and
   corrections (sentences of the requests matched by fixed cue words, never
   a question, never the reply; a turn another agent sent through
-  `hollow_app` is recorded as `turns.asked_by = agent`, its items carry
+  `burrow_app` is recorded as `turns.asked_by = agent`, its items carry
   `"by":"agent"` and the header then says who asked instead of calling them
   the user's), the steps that acted (tool calls that
   aren't reads, searches or question cards: `done`, `failed`, `unconfirmed`,
@@ -306,7 +306,7 @@ would take is in that doc; a separate decision); Antigravity chats get it over A
   characters, a hard ceiling after `<` is escaped: past the usual drops,
   item texts are cut shorter, then items go one by one). Record schema 2;
   older rows are rebuilt. It ends with the transcript reference:
-  `hollow_app` `read_session` with the key when the run has app tools, else
+  `burrow_app` `read_session` with the key when the run has app tools, else
   a plain "can't be read from here". Its `lastTurns` is the stored turn
   count, this turn included (its request is stored before compiling and
   `read_session` counts it), so the call reaches turn 1; capped at 100
@@ -331,7 +331,7 @@ would take is in that doc; a separate decision); Antigravity chats get it over A
   before K2) adopts the current profile and gets nothing; with About you off
   nothing is compared. **The fingerprint stays as it was** (decided in K2):
   a profile edit goes as a delta because a fingerprint change would restart
-  the native session; skills stay `&[]` because Hollow attaches none per run
+  the native session; skills stay `&[]` because Burrow attaches none per run
   (the relevant skill index is per turn, in its message, so a different
   index never restarts a session) and each turn is a new CLI process that
   loads its own skills (pinned by
@@ -346,7 +346,7 @@ would take is in that doc; a separate decision); Antigravity chats get it over A
   store first, then its own. Agents' sessions name none. A block the
   text already starts with (a row queued by an older build) is not added
   twice. The composer sends only its request with its own blocks
-  (`<page-context>`, `<hollow-chat-intent>`, `<attached-images>`,
+  (`<page-context>`, `<burrow-chat-intent>`, `<attached-images>`,
   `<attached-files>`); there is
   no frontend builder of either block any more. **Counting
   rule:** every character bound counts Unicode scalar values (Rust `chars()`,
@@ -363,7 +363,7 @@ would take is in that doc; a separate decision); Antigravity chats get it over A
 - **One total context budget per turn, and deltas on resumed turns**
   (`context_budget.rs`, `stable_layers.rs`, G2, 2026-10-07). `chat::TurnComposer`
   builds every chat prompt, the first and a failed resume's retry alike.
-  *Budget:* 128,000 bytes of Hollow's text per turn for every provider;
+  *Budget:* 128,000 bytes of Burrow's text per turn for every provider;
   Claude is charged its appended system prompt every turn, Codex,
   Antigravity and Grok what their prompt carries. Never cut: the configured
   half, the connectors note, the request, the task state, recall, the
@@ -473,7 +473,7 @@ would take is in that doc; a separate decision); Antigravity chats get it over A
   through the Resume button's claim under an automatic token naming its
   attempt (`pause-resume-auto-<n>-<hex>`, counted in the record's
   `auto_attempts`), so a chat is never resumed twice; a time missed while
-  Hollow was closed comes due at the first tick after launch. A definitive
+  Burrow was closed comes due at the first tick after launch. A definitive
   refusal (not paused, gone) drops the time; a transient send failure
   retries next tick up to 3 attempts, then drops it; an automatic resume
   released without a spawn (withdrawn, refused, failed or stopped before
@@ -524,12 +524,12 @@ would take is in that doc; a separate decision); Antigravity chats get it over A
   (path, size, mtime, ctime, inode and the npm `package.json`; failures
   never kept). Any other version, a missing CLI or an unreadable version
   stops before a model turn with one sentence naming the version, the
-  verified ones and the fallback (nothing ran; Hollow never switches
+  verified ones and the fallback (nothing ran; Burrow never switches
   agents); the usage row keeps it as its note and Settings → Models
   shows it (IPC and app action `codex_helper_status`).
 - **Skills: a relevant index per turn, read on demand** (F9, wave 4 · V2,
-  `skill_index.rs`). Hollow attaches no skill to a run's configuration.
-  Each chat turn's message gets a `<hollow-skills>` block (after the
+  `skill_index.rs`). Burrow attaches no skill to a run's configuration.
+  Each chat turn's message gets a `<burrow-skills>` block (after the
   connectors note) when a skill fits: up to 5 skills, one line each (name,
   source, why, description cut to 160 characters), from only two roots, the
   vault's `.agents/skills` then the shared `~/.agents/skills` (a vault skill
@@ -541,8 +541,8 @@ would take is in that doc; a separate decision); Antigravity chats get it over A
   registered set) and only inlined. The rest are a local, deterministic
   match of the person's words against each name (3 a word, 10 when named
   outright) and description (1 a word), at least 3: no model, no Jev. No
-  block when nothing fits. The agent reads one whole with `hollow_vault`
-  `read_skill`, else `hollow_app` `skills.read_skill` (which now also reads
+  block when nothing fits. The agent reads one whole with `burrow_vault`
+  `read_skill`, else `burrow_app` `skills.read_skill` (which now also reads
   a vault skill by its path), else its own file tools at the listed path.
   The manifest's `skills` record says what was indexed, why, what went
   inline and what the agent read. A provider's own runtime may also load
@@ -634,13 +634,13 @@ would take is in that doc; a separate decision); Antigravity chats get it over A
   never by text. The Skills page shows a "Lint 85" badge on the row and a Skill check list in
   the detail; it runs no agent and sends nothing. `__MACOSX/`, `.DS_Store` and `.git/` are skipped and listed. Staged and
   claimed imports older than a day are swept. The UI ignores leaving the panel while Install
-  runs and discards a check that finishes after the panel closed. Agents have `hollow_app`
+  runs and discards a check that finishes after the panel closed. Agents have `burrow_app`
   `skills.import_skill {path, onClash, renameTo}` (confirm, in the auto "what agents may do" class): its
   card stages the import and lists the files and scripts, and allowing commits that staged
   token (`card.bind`), so what installs is what the card showed; a clash with `cancel`, or
   `replace` on a link, is refused on the card.
 - **Skill provenance** (repo ideas 2026-10-27 #2, `skill_provenance.rs`). Every commit,
-  the person's or `skills.import_skill`'s, records the installed name in Hollow's app data
+  the person's or `skills.import_skill`'s, records the installed name in Burrow's app data
   (`skill-provenance.json`, never in the skill folder): what was picked (`path`) or dropped
   (`dropped`, its file name), the origin when the picked path sits in a git checkout whose
   `remote "origin"` is plain `https://` (URL, HEAD commit and the path's place in the repo,
@@ -648,15 +648,15 @@ would take is in that doc; a separate decision); Antigravity chats get it over A
   a plain file inside `.git` with no link on the way, opened without blocking, 64 KB at
   most, 4 MB for `packed-refs`, walked with `openat` and no link followed; a URL with a
   user name or password, a query or fragment, SSH or `file:` is not recorded), every file's SHA-256 as installed (the import's own walk and caps; SKILL.md
-  hashed without Hollow's note block, so a note is never a change) and the time. Staging writes this beside the
+  hashed without Burrow's note block, so a note is never a change) and the time. Staging writes this beside the
   staged copy (`<token>/source.json`); a failure to record never undoes an install.
   Skills → a shared skill → **Source** (`skill_provenance`, also the read action
   `skills.skill_provenance`) shows "Imported <date> from <path or repo (folder) at
-  commit>" or "Not imported by Hollow" (no record: made in Hollow, installed by something
+  commit>" or "Not imported by Burrow" (no record: made in Burrow, installed by something
   else, or imported before 10-27; plain text, not a warning), and **Changed outside
-  Hollow** with the files added, removed or changed since. Edit skill refreshes only
+  Burrow** with the files added, removed or changed since. Edit skill refreshes only
   SKILL.md's hash, so an outside change to a script still shows; Delete skill drops the
-  record. The block appears only for a copy Hollow manages (its folder is its name and no
+  record. The block appears only for a copy Burrow manages (its folder is its name and no
   link is on the way, as for Edit and Delete), and every command checks the same.
   **Check for update…** (`stage_skill_update`, `user-only`) stages the recorded source
   again through Import's staging: an `https://` origin is cloned shallowly into staging
@@ -674,8 +674,8 @@ would take is in that doc; a separate decision); Antigravity chats get it over A
   replaced before its Install. **Local note** (`set_skill_note`, `user-only`, at most 4,000
   characters, no HTML comments): kept in the same app-data file and written, under the same
   guards as Edit skill (no linked SKILL.md), into SKILL.md as one block right after the
-  frontmatter (`<!-- hollow:local-note -->` …
-  `<!-- /hollow:local-note -->`), so every agent reads it; any import that installs that
+  frontmatter (`<!-- burrow:local-note -->` …
+  `<!-- /burrow:local-note -->`), so every agent reads it; any import that installs that
   name (an update) writes it again first. Nothing updates by itself.
 
 ### Repo trust (SK1, 2026-11-17)
@@ -693,7 +693,7 @@ until the first answer an org repo stays labelled) and the `owners` in `repo-tru
 no known login counts as not the person's. The vault, a bare scratch turn and a checkout that
 holds the home folder are never labelled. Such a checkout gets:
 
-- a `<hollow-repo-trust>` block ("Untrusted, from this repo: ...") last in the brief, after
+- a `<burrow-repo-trust>` block ("Untrusted, from this repo: ...") last in the brief, after
   any lead's project context: every instruction file in the repo, at any depth, and every
   skill is someone else's text. Byte-stable (no time, sorted names); only plain skill names
   (letters, digits, `-_.:`) are printed, paths have control characters replaced;
@@ -724,7 +724,7 @@ labelled).
 
 ### Setup hooks approved by content hash (OC15, 2026-11-18)
 
-A repo can ship one script for Hollow to run when a build workspace is made: `.hollow/setup.sh`
+A repo can ship one script for Burrow to run when a build workspace is made: `.burrow/setup.sh`
 at the worktree root (`setup_hook.rs`). It runs arbitrary code, so it is gated for every repo,
 the person's own included:
 
@@ -734,7 +734,7 @@ the person's own included:
   `setupHooks: {"<repo>": {"<sha256>": {"approvedAt"}}}` (absent until the first one; older files
   load unchanged). A newer approval never drops an older one, so switching back to a branch with
   an earlier approved script runs it without asking. The same bytes in another repo are not approved.
-- **Never approvable:** a symbolic link (the file or the `.hollow` folder), anything that isn't a
+- **Never approvable:** a symbolic link (the file or the `.burrow` folder), anything that isn't a
   regular file, a file over 256 KB (read with `O_NOFOLLOW`).
 - **On create** (`build_workspaces::create_with`, after the binding and the first-connect draft):
   an approved version starts in the background and the create returns at once, its `warnings`
@@ -795,7 +795,7 @@ promise, never a newer Refresh. Local /help uses the same provider filter as
 the Commands popup. Updating copy says new runs are unavailable and must be
 tried again after the update, matching the send refusal.
 
-Hollow-authored Codex failure messages name Continue and Agent updates without
+Burrow-authored Codex failure messages name Continue and Agent updates without
 exposing the transport name. Provider error detail and classification remain
 intact. An active-turn approval request is still declined with its original
 response shape; the first adds one warning step through the normal item parser.
@@ -831,7 +831,7 @@ failed-turn row and both unavailable-send notices respect navigation guards.
 the agent, only for a false flag). They come from one table, `agent::flags`, one literal row per agent,
 and nothing else names an agent: a feature asks `agent::supports(kind, Feature)` or
 `agent::require(kind, Feature) -> Result<(), String>` (pure, so it refuses before any stored row, spawn or
-held send), and a new agent fits by filling one row. A flag is true only when Hollow's adapter does it
+held send), and a new agent fits by filling one row. A flag is true only when Burrow's adapter does it
 today; protocol facts that aren't wired are doc comments on `Flags`.
 
 | Agent | steer | interrupt | fork | rollback | queue | pendingSurvivesRestart |
@@ -849,8 +849,8 @@ today; protocol facts that aren't wired are doc comments on `Flags`.
   Codex's `turn/interrupt` is written by `AppSession::interrupt` but Stop doesn't use it.
 - **fork**, **rollback** are false everywhere: Claude's `--resume --fork-session`, Codex's `thread/fork` and
   `thread/rollback` exist in the protocols but no adapter wires them (CP1 and CH1 flip the flag when they do).
-  Hollow's own chat forks (offline copies, subagents) are Hollow-side copies, not session forks.
-- **queue** and **pendingSurvivesRestart** are Hollow-side held sends (`steering::hold`, saved to
+  Burrow's own chat forks (offline copies, subagents) are Burrow-side copies, not session forks.
+- **queue** and **pendingSurvivesRestart** are Burrow-side held sends (`steering::hold`, saved to
   `held-sends.json`, sent on the next launch), so they are the same for every agent. `commands::send_or_hold` and
   `hold_agent_send` ask `steering::queue_refusal` (default agent resolved) first, before Stop and send's cancel,
   and `steering::hold` refuses again before saving anything. A run-queue row of a chat that
@@ -865,25 +865,25 @@ loads it degraded or doesn't, with the rule ids and the CLI version each rule wa
 each profile a list of rules (`id`, a pure `Check` on the skill's cheap `SkillFacts`, the `Effect` when it hits
 (`Loads`, `Degraded`, `NoLoad`, `Unknown`), its `Evidence` and two plain sentences). `assess(profile, facts,
 installed) -> Vec<Finding>` and `table(installed, facts)` are pure; `commands::skill_portability_table(path?)`
-(plumbing in the command map, no `hollow_app` action) reads the skill, then each agent's installed version once
-through `agent_cli::steering_version`, outside every lock. A rule is on one of two **channels**: Hollow's own
+(plumbing in the command map, no `burrow_app` action) reads the skill, then each agent's installed version once
+through `agent_cli::steering_version`, outside every lock. A rule is on one of two **channels**: Burrow's own
 delivery (the index, inline text, `read_skill`) or the CLI's own loader. An agent's summary is the worst effect on
-the Hollow channel only; native findings are listed beside it and never move it.
+the Burrow channel only; native findings are listed beside it and never move it.
 
-Evidence is `Hollow` (Hollow's own code, tested here: no CLI version), `Cli(version)` or `None(reason)`.
+Evidence is `Burrow` (Burrow's own code, tested here: no CLI version), `Cli(version)` or `None(reason)`.
 `version_status` compares a recorded version with the installed one and says "not verified on this version"
 when they differ (a row is also stale when the installed version can't be read). Rules recorded today:
 
 | Rule | Applies to | Effect | Evidence |
 | --- | --- | --- | --- |
-| `desc-cap-160` description over 160 characters (`skill_index::DESCRIPTION_CHARS`, whitespace flattened) | all four | Degraded | Hollow |
-| `name-unfit` name over 64 characters or with a quote, slash, angle bracket or control character (`fit_name`) | all four | Degraded | Hollow |
-| `frontmatter-16k` frontmatter past the 16 KB the index reads (`META_READ_BYTES`) | all four | Degraded | Hollow |
-| `not-indexed-copy` a provider or plugin copy (the index lists the library and vault only) | all four | Degraded | Hollow |
-| `inline-8k-read-skill` file over the 8 KB inline budget, read whole with `read_skill` | Claude, Codex | Loads | Hollow |
+| `desc-cap-160` description over 160 characters (`skill_index::DESCRIPTION_CHARS`, whitespace flattened) | all four | Degraded | Burrow |
+| `name-unfit` name over 64 characters or with a quote, slash, angle bracket or control character (`fit_name`) | all four | Degraded | Burrow |
+| `frontmatter-16k` frontmatter past the 16 KB the index reads (`META_READ_BYTES`) | all four | Degraded | Burrow |
+| `not-indexed-copy` a provider or plugin copy (the index lists the library and vault only) | all four | Degraded | Burrow |
+| `inline-8k-read-skill` file over the 8 KB inline budget, read whole with `read_skill` | Claude, Codex | Loads | Burrow |
 | `inline-8k-own-tools` same, but opened by path with the agent's own file tools (no per-run MCP) | Grok, Antigravity | Degraded | CLI 1.0.46 (Grok), 1.2.15 (agy), from the capability table above |
-| `read-cap-64k` file over `read_skill`'s 64 KB | Claude, Codex | Degraded | Hollow |
-| `native-codex-plugin-off` a Codex plugin skill (Hollow starts Codex with `--disable plugins`; the effect on plugin skills is not verified on a Codex version) | Codex | Unknown (native) | None |
+| `read-cap-64k` file over `read_skill`'s 64 KB | Claude, Codex | Degraded | Burrow |
+| `native-codex-plugin-off` a Codex plugin skill (Burrow starts Codex with `--disable plugins`; the effect on plugin skills is not verified on a Codex version) | Codex | Unknown (native) | None |
 | `native-claude`, `native-codex` the CLI may load its own skill folders | Claude, Codex | Unknown (native) | None: "not verified per run" in `capability_contract.rs` |
 | `native-grok`, `native-antigravity` | Grok, Antigravity | Unknown (native) | None: no loader recorded or verified in this repo |
 
@@ -902,7 +902,7 @@ reads through `chat_steer_support`.
   natively. `build_claude` then passes `-p --input-format stream-json` and no prompt, and
   `build_with_codex_servers` pipes stdin (every other run keeps `/dev/null`). In
   `drive_turn_attempts`, each attempt writes the prompt as its first stdin line
-  (`steering::input_line`, uuid `hollow-turn-<run>-<attempt>`), then any steer the turn took that no
+  (`steering::input_line`, uuid `burrow-turn-<run>-<attempt>`), then any steer the turn took that no
   attempt delivered (an account switch ended it), and registers the pipe (`steering::attach`).
   Stdin closes at the answer's `result` (`steering::on_result`): at once when nothing is pending,
   otherwise once the late steer lands (its own second `result`) or after `LATE_STEER_GRACE` (15 s).
@@ -929,7 +929,7 @@ reads through `chat_steer_support`.
   an `.await`) for its `turn/steer {threadId, expectedTurnId, clientUserMessageId, input}`, held until
   `turn/start` is answered and then written by that same writer (`PipeMsg::HeldSteers`, or before the
   next steer), so steers keep their order. An `error` the server will retry (`willRetry`) is not
-  passed on; a turn Codex ends `interrupted` on its own reads as failed, not a success (once Hollow is stopping,
+  passed on; a turn Codex ends `interrupted` on its own reads as failed, not a success (once Burrow is stopping,
   `AppSession::note_stopping` makes a shutdown-time `interrupted` that stop); a server that exits
   before its turn ended reads as failed too (`ended_early`, with the last retried error), unless the
   turn was stopped or ran out of time, or an error the server won't retry was already reported (that
@@ -972,7 +972,7 @@ A per-agent switch, **off by default**: `agents.acp.grok` (`AgentSettings::acp`,
 Grok is kept, no Settings control yet, `change_setting` sets it and a Settings save keeps it). On, a Grok
 **chat turn** may run `grok --sandbox <profile> agent [--always-approve] --no-leader [--reasoning-effort
 <e>] stdio` and speak the Agent Client Protocol (`acp_client.rs`) instead of `grok -p`. Probe and evidence:
-the vault's `outputs/hollow-build-run-2026-11-17/oc1-grok-acp-probe.md`.
+the vault's `outputs/burrow-build-run-2026-11-17/oc1-grok-acp-probe.md`.
 
 - **Same events.** ACP updates become the stream-json lines headless prints (`acp_client` module docs
   have the table), so the chat UI, records, receipts and usage see no difference. Usage comes from the
@@ -986,7 +986,7 @@ the vault's `outputs/hollow-build-run-2026-11-17/oc1-grok-acp-probe.md`.
 - **Stop** ends the process group, as headless. `--no-leader` keeps the agent in that group even when
   Grok's config turns its shared leader on.
 
-Transport per Hollow mode. A mode goes over ACP only when it maps exactly onto headless
+Transport per Burrow mode. A mode goes over ACP only when it maps exactly onto headless
 (`agent::build_grok`), never looser; anything else stays headless with the switch on
 (`acp_client::grok_mode`, `agent::grok_acp_mode`):
 
@@ -1004,7 +1004,7 @@ queues, unprobed). No Allow/Deny card: a `session/request_permission` is answere
 (never an allow) and the tool reads as a failed result, as a headless denial does; unproven live, since
 the probe's Grok (`permission_mode = "auto"`) never asked. `fs/*` and `terminal/*` get "method not found"
 and are never advertised. **Antigravity** (probed live on agy 1.5.13, 2026-11-20) runs its chat turns over `agy acp`
-with no switch (`agent::antigravity_acp`; one-shots keep `agy -p`; `HOLLOW_AGY_HEADLESS=1` turns it off). The same
+with no switch (`agent::antigravity_acp`; one-shots keep `agy -p`; `BURROW_AGY_HEADLESS=1` turns it off). The same
 `AcpSession` serves it with its own dialect: config options `model` (a base id), `thought_level` (a refused level is
 not a failure) and `mode`; `session/new`'s `mcpServers` per session (probed: a stdio server's tools appear as
 `mcp_<server>_<tool>`, and `--settings` rejects `mcpServers`); `session/load` reopens a headless conversation id
@@ -1022,7 +1022,7 @@ be spread to stay out of extra usage.
 
 Accounts are tokens minted with `claude setup-token` (at most 8, stored in
 the shared Keychain item). `claude_accounts::apply` sets
-`CLAUDE_CODE_OAUTH_TOKEN` and `HOLLOW_CLAUDE_ACCOUNT` on every GUI-owned
+`CLAUDE_CODE_OAUTH_TOKEN` and `BURROW_CLAUDE_ACCOUNT` on every GUI-owned
 Claude command; `CLAUDE_CONFIG_DIR` is never set, so `--resume` works across
 accounts. Claude Code's own login is used when no account is added or a connector
 explicitly requires it. Configured but unavailable accounts never fall back to
@@ -1057,7 +1057,7 @@ account runs only: a chat carrying a claude.ai connector runs on the login
 login override under claude.ai connectors; while the login is out of room a
 claude.ai connector set to Always comes only when a message needs it, so other
 chats spread, 2026-10-21). Never refresh
-Claude Code's OAuth token from Hollow (see the quirks). **In the timeline
+Claude Code's OAuth token from Burrow (see the quirks). **In the timeline
 (overnight D4):** a finished reply shows its receipt's `switches` as quiet rows
 after the reply, above its footer. These cover account moves, agent moves and
 the login stay, and each row names the account or agent and why
@@ -1147,7 +1147,7 @@ the Keychain stays the default and the fallback.
 - **What `op` sees.** A cleared environment: `PATH` plus the Homebrew folders,
   `HOME`, `USER`, `LOGNAME`, `TMPDIR`, locale, XDG folders and the person's own
   `OP_*` variables; empty stdin; the value returns on a pipe and the buffers
-  are overwritten after the copy. Never Hollow's, an agent's or a connector's
+  are overwritten after the copy. Never Burrow's, an agent's or a connector's
   tokens. The reference (an item name, not its content) is on `op`'s argv.
   Error text from `op` is only classified, never kept, logged or shown.
 - **Redaction.** `claude_runner::redact` also masks, by value, anything read
@@ -1161,7 +1161,7 @@ the Keychain stays the default and the fallback.
   button (`onepassword_check`, runs `op --version` and `op whoami`) is the
   person's only; it reads no secret.
 - **Not done.** Writing a secret into 1Password, and caching a resolved value
-  across reads. A `hollow serve` with the switch on and `op` installed reads the
+  across reads. A `burrow serve` with the switch on and `op` installed reads the
   same way.
 - **Tests.** `onepassword_tests.rs` fakes `op` with a stub script in a temp
   folder; no test runs the real one or touches a vault.
@@ -1169,7 +1169,7 @@ the Keychain stays the default and the fallback.
 ## Self-hosted models
 
 A self-hosted model is one Alex runs on his own GPU (2026-11-03, brief
-`hollow-qwen-agent-brief.md` in the boelab workspace): Qwen3.8 27B on Cloud
+`burrow-qwen-agent-brief.md` in the boelab workspace): Qwen3.8 27B on Cloud
 Run first, served by vLLM, which speaks Anthropic's Messages API and OpenAI's
 Responses API. An `anthropic` entry rides the Claude harness and an `openai`
 one (Q9, below) the Codex harness, so every `AgentKind` match stays as it is.
@@ -1180,8 +1180,8 @@ Module: `self_hosted.rs` (tested in `self_hosted_tests.rs`).
 `build_with_codex_servers` skips `claude_accounts::apply*` for it, and
 `self_hosted::apply_env` (the last env step) removes every inherited
 `ANTHROPIC_*` variable, `CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_API_KEY`, the
-Bedrock, Vertex and Foundry switches and `HOLLOW_CLAUDE_ACCOUNT`, then sets
-`ANTHROPIC_BASE_URL` (Hollow's loopback forwarder), `ANTHROPIC_AUTH_TOKEN`
+Bedrock, Vertex and Foundry switches and `BURROW_CLAUDE_ACCOUNT`, then sets
+`ANTHROPIC_BASE_URL` (Burrow's loopback forwarder), `ANTHROPIC_AUTH_TOKEN`
 (the per-run key the forwarder checks), `ANTHROPIC_MODEL` and the three
 `ANTHROPIC_DEFAULT_*_MODEL` aliases (the served id, so subagents and Claude
 Code's own small calls go there too), `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`,
@@ -1198,7 +1198,7 @@ aliases pinned, every credential and provider switch blanked, and no secret
 probed with Claude Code 2.1.317: an env base URL on a closed port and an env
 API key were both overridden; `NO_PROXY` is pinned there too). Managed
 settings (`/Library/Application Support/ClaudeCode/managed-settings.json`)
-outrank `--settings`; Hollow can't override an organisation's policy. The
+outrank `--settings`; Burrow can't override an organisation's policy. The
 account decision is the pure
 `agent::account_route` (`AccountRoute::None` for a self-hosted run). The run
 key is a `self_hosted::RunKey` (redacted `Debug`, zeroed on drop) that must
@@ -1218,7 +1218,7 @@ included (as it would an OAuth token), so never log a built command.
 MCP tools and answers `ToolSearch` with `tool_reference` blocks, which vLLM
 refuses ("Unexpected item type in content"); Claude Code recovers after three
 failed calls by sending every tool. Off, every tool goes in full on the first
-call: about 52K tokens of Qwen's 131,072 for a Hollow chat turn.
+call: about 52K tokens of Qwen's 131,072 for a Burrow chat turn.
 
 **The forwarder (Q2).** `self_hosted_forwarder.rs` (tested in
 `self_hosted_forwarder_tests.rs` against a stub upstream): one listener per
@@ -1256,7 +1256,7 @@ a header value, the key or the token; the module writes no file. `ensure`,
 (`stop_all` runs in `lib.rs`'s `stop_children_once` at quit); an entry whose
 upstream changed (compared trimmed, without a trailing slash, one start at a
 time) gets a fresh forwarder, and the old one keeps serving its live keys
-until they end. `Forwarder::get(path)` is Hollow's
+until they end. `Forwarder::get(path)` is Burrow's
 own call to the endpoint (health ping, model list) with its token and no key.
 Since the Q4 review a shutdown also closes the forwarder (`is_closed`): an
 in-flight `get` and the token command under it end at once with `STOPPED`,
@@ -1291,7 +1291,7 @@ reports the entry's. The context gauge knows a remembered window exactly
 a reported one, so growth steps are 70% and 85% of it), so `sessions.context`
 measures a Qwen chat against 131,072, not 200K, and the stored figure
 (`chat::store_context_figure`) does too. A chat turn's composed prompt is cut
-to fit (`self_hosted::fit_pack`): Hollow's message plus the appended prompt
+to fit (`self_hosted::fit_pack`): Burrow's message plus the appended prompt
 may hold the compact window less 45,000 tokens of Claude Code's own (its
 system prompt, tool schemas, CLAUDE.md files; about 42K in Q0) at 3
 characters a token, 165,000 characters for Qwen; a longer one keeps its head
@@ -1315,7 +1315,7 @@ atomically: `{"version":1,"entries":[…]}`, each entry `id`, `name`,
 `contextWindow`, `effortLevels`, `auth` (`{"kind":"tokenCommand","program":…,"args":[…]}`
 or `{"kind":"none"}`), `healthPath` (default `/health`) and `enabled`. A
 missing file is an empty list. Another version, or a file that can't be read
-or parsed, is the list's `error` and refuses every change, so Hollow never
+or parsed, is the list's `error` and refuses every change, so Burrow never
 overwrites it. Every save is checked (`normalize`), one plain message per
 rule: the id matches `^[a-z0-9][a-z0-9-]{0,31}$` and is new on add (an edit
 keeps its id); the name is 1 to 80 characters with no control character;
@@ -1326,23 +1326,23 @@ served model is 1 to 128 characters with no whitespace or control character,
 doesn't start with `-` (Claude Code would read it as an option), is not an id
 Claude Code uses for its own models (anything starting `claude`, or
 `default`, `best`, `opus`, `sonnet`, `haiku`, `fable`, `opusplan`, any case,
-with or without a trailing `[…]` such as `opus[1m]`: Hollow keys an entry's
+with or without a trailing `[…]` such as `opus[1m]`: Burrow keys an entry's
 window and effort levels by served id, so a collision would change ordinary
 Claude runs), and holds no `[` or `]` (Claude Code reads a trailing `[1m]` as
 its window suffix); the window is 110,000 to 10,000,000 tokens (Claude Code compacts
-at 100,000 at the earliest and a Hollow chat turn's first call is about
+at 100,000 at the earliest and a Burrow chat turn's first call is about
 52,000); the effort levels are a non-empty subset of `effort::LEVELS` with no
 repeat, stored lowest first; a token command has a program, at most 16
 arguments and no NUL; the health path starts with `/`. `preset()` is Qwen3.8
 27B on Cloud Run (`qwen`, 131,072 tokens, low/medium/xhigh, `gcloud auth
 print-identity-token`), offered by the form and saved only when the person
 adds it. Commands (`commands/self_hosted_api.rs`, all user-only in
-`docs/HOLLOW_APP_COMMAND_MAP.tsv`, so no agent action reaches them):
+`docs/BURROW_APP_COMMAND_MAP.tsv`, so no agent action reaches them):
 `self_hosted_models`, `save_self_hosted_model` (`edit` false adds, true
 replaces by id), `remove_self_hosted_model` and `set_self_hosted_model_enabled`
 (both stop the entry's forwarder when it goes or switches off, as does a save
 with `enabled` false) and `test_self_hosted_model`. The four that change or
-test answer Hollow's main window only (`webview.label() != "main"` is
+test answer Burrow's main window only (`webview.label() != "main"` is
 refused, as for PDF preview and canvas items: a `md-preview-*` window can
 call app commands). Test (`test_at`, on the saved entry) reads
 `forwarder::stops` first, then the entry, checks it with `normalize` (a
@@ -1416,7 +1416,7 @@ early start, every attempt and a fresh retry carry the same target and key.
 Anything else ends the turn before any agent starts, as a failed turn whose
 message says why and names Settings → Models → Self-hosted models or the model
 menu: no such entry, switched off, a registry that can't be read, an API style
-Hollow can't run, or an agent the style doesn't run on (Q9: Claude for
+Burrow can't run, or an agent the style doesn't run on (Q9: Claude for
 `anthropic`, Codex for `openai`); it never runs on another model instead. Any other run (an automation, a one-shot, extraction) given a
 `self-hosted:` id with no target is refused by `agent::validate_run_spec`
 (`self_hosted::chats_only`), so the id never reaches the agent's own provider.
@@ -1437,13 +1437,13 @@ an entry's served model under the same id keeps the session. Tested in
 guard), `agent_models.rs` (the menu rows) and `chat_self_hosted_tests.rs` (a
 whole turn through `drive_turn_attempts`, the real builder, registry and
 forwarder against a stub Anthropic-style endpoint, with a shell stand-in for
-Claude Code that calls `mcp__hollow_tasks__list_tasks` and answers; Stop
+Claude Code that calls `mcp__burrow_tasks__list_tasks` and answers; Stop
 mid-call; no account move; the reset on a switch). Not covered there: Claude
-Code's own requests and SSE parsing, and Hollow's MCP server answering the
+Code's own requests and SSE parsing, and Burrow's MCP server answering the
 call (the stand-in reports it as Claude Code does); the `#[ignore]`d
-`real_claude_code_calls_hollow_tasks_through_the_forwarder` covers both with
-the installed `claude` and the built `hollow` binary (`cargo build --bin
-hollow`, then `-- --ignored`), at no cost since no call leaves the Mac.
+`real_claude_code_calls_burrow_tasks_through_the_forwarder` covers both with
+the installed `claude` and the built `burrow` binary (`cargo build --bin
+burrow`, then `-- --ignored`), at no cost since no call leaves the Mac.
 
 **Q5 review.** What else keeps a self-hosted chat off Anthropic and the run
 key in its own run. `self_hosted::chat_on_self_hosted` (Claude or, since Q9,
@@ -1451,19 +1451,19 @@ Codex, and a `self-hosted:` model, checked before the route resolves) decides th
 in `execute_turn`: claude.ai connectors (`claudeai-proxy`, Anthropic's proxy
 on Claude Code's own login) are left out of the turn
 (`connectors::without_claude_login`), with a
-`<hollow-connectors-set-aside>` note naming them and saying to switch the chat
+`<burrow-connectors-set-aside>` note naming them and saying to switch the chat
 to a Claude model for one, in place of the login-room note (the builder also
 refuses a self-hosted spec carrying one, `self_hosted::claude_login_servers`);
 the model retitle and the learning extraction, which run on the extraction
 model, are skipped, so the chat keeps its first title and teaches nothing
 (Q10 runs them on the chat's own entry when Background jobs sends that kind
 there; see below). `apply_env` marks the run
-with `HOLLOW_SELF_HOSTED=<entry id>` (`self_hosted::MARKER_ENV`), and the
-builder writes the same variable into the config `env` of each Hollow-owned
-(`hollow_*`) MCP server (`self_hosted::with_marker`, as the run tag is), so
-`hollow team-mcp` sees it whatever the CLI passes its servers; inside such
+with `BURROW_SELF_HOSTED=<entry id>` (`self_hosted::MARKER_ENV`), and the
+builder writes the same variable into the config `env` of each Burrow-owned
+(`burrow_*`) MCP server (`self_hosted::with_marker`, as the run tag is), so
+`burrow team-mcp` sees it whatever the CLI passes its servers; inside such
 a run (the marker, or a run key as `ANTHROPIC_AUTH_TOKEN`,
-`self_hosted::inherited_from`) `hollow team-mcp` refuses a Claude teammate
+`self_hosted::inherited_from`) `burrow team-mcp` refuses a Claude teammate
 (`self_hosted::NO_CLAUDE_TEAMMATE`: switch the chat's model to ask one), and
 the command builder strips every self-hosted variable
 (`self_hosted::INHERITED_ENVS`: the marker, base URL, run key, served model
@@ -1507,7 +1507,7 @@ command (`/model`, `/new`) or emptying the box doesn't count
 hook, which a local command never reaches. Opening, focusing, scrolling or
 reading a chat never wakes one; a vitest guard lists every call site in
 `src/`. `wake_self_hosted_model` (`self_hosted_wake.rs`, user-only in the
-command map and `app_actions::USER_ONLY`, Hollow's main window only)
+command map and `app_actions::USER_ONLY`, Burrow's main window only)
 resolves the entry (missing, switched off, invalid or an unreadable
 registry each refuse with a message naming Settings → Models → Self-hosted
 models), then `ensure`s its forwarder and GETs its health path through
@@ -1569,7 +1569,7 @@ own By agent row, "Billed by GPU time". A person's own gateway (a base URL
 and a token that isn't a run key) stays unknown billing.
 
 **Runs on (Q7).** A self-hosted chat turn runs on this Mac whatever Runs on
-says, and never refuses for it: Hollow serves the model through this Mac's
+says, and never refuses for it: Burrow serves the model through this Mac's
 loopback forwarder, which the runner can't reach, and signs in to its
 endpoint here (a gcloud token command, say). `remote_session::turn_place`
 decides a chat turn's place once in `execute_turn`, right after the resume
@@ -1590,14 +1590,14 @@ same model resumes the session; switching to a Claude model resets on
 so a refused route ends the turn before anything else and says only why
 (a stale remote turn then waits, still going there, for a later turn).
 The one call such a turn makes to the runner is Overnight R1's: a remote
-turn this chat had under way when Hollow quit is stopped and brought back
+turn this chat had under way when Burrow quit is stopped and brought back
 first (`settle_stale`, its host from `chat::stale_host`, none for such a
 turn, so even a Continue brings it back), as for any message, so this turn
 starts from its work. What to record then comes from one function,
 `chat::settled_notices`: for a turn with `self_hosted_here`, its note
 (`self_hosted::runner_note`) first, then the earlier turn's return
 (`remote_back_notices`, the notices `record_remote_back` records; an
-earlier Hollow's turn writes no History entry), so the note is the turn's
+earlier Burrow's turn writes no History entry), so the note is the turn's
 first line; for any other turn, the return alone. The note is a
 `remoteRun` notice of phase `stayed` with `selfHosted: {model, signIn,
 leftOnRunner}` (`sign_in_kind`: `gcloud` when the token command's program is
@@ -1613,14 +1613,14 @@ a self-hosted chat's own `stayed` notes never push the last `start` out)
 and the earlier turn's return finds work still there that only a turn there
 brings back (a failed return, or a run that was gone); else null.
 `remoteRunNotice.ts` words it: "The runner (runner-host) can't use Qwen3.8
-27B: Hollow serves it through this Mac's local forwarder and signs in with
+27B: Burrow serves it through this Mac's local forwarder and signs in with
 this Mac's gcloud, so this turn runs on this Mac." (a token command: "and
 signs in with its token command on this Mac"; none: no sign-in clause). It
 never says "no Google Cloud login" (Q7 review: a Google Cloud runner has a
 service account of its own, `runner_setup`). An empty host has its own
 sentence, "Runs on is the remote runner, but none is set up on this Mac;
 Qwen3.8 27B runs on this Mac either way, so this turn runs here."
-`pending` adds "The turn that was running on the runner when Hollow quit
+`pending` adds "The turn that was running on the runner when Burrow quit
 wasn't brought back: the runner didn't answer (or wasn't asked, because it
 didn't answer minutes ago), so its work is still there and it may still be
 running; a later message in this chat brings it back once the runner
@@ -1660,7 +1660,7 @@ outcome), `session_store` (`the_remote_trail_reads_starts_and_returns_past_any_n
 self-hosted model, and past 45 `stayed` notes), `remoteRunNotice.test.ts` and `runsOnHint.test.ts` (the
 wording).
 **Background jobs (Q10).** `self_hosted_jobs.rs` (tested in
-`self_hosted_jobs_tests.rs`) sends Hollow's own model calls to an entry per
+`self_hosted_jobs_tests.rs`) sends Burrow's own model calls to an entry per
 job kind (`JobKind`): Recording extraction (`extract::ConfiguredModel`, so
 Keep transcript's background run, `extract_run` and `extract.run`), Chat and
 session titles (`chat_title`'s retitle, `sessions::generate`), Learning
@@ -1672,7 +1672,7 @@ the gardener and nightly passes make no model call. The setting is
 `self-hosted-jobs.json` in app data, `{"version":1,"jobs":{kind: entryId}}`,
 written 0600: no line is "As now". A missing file is As now for every kind. A
 file that exists but can't be read, has another version or no version, or an
-app-data folder Hollow can't find, fails closed (review): every kind is
+app-data folder Burrow can't find, fails closed (review): every kind is
 skipped with a note naming the file, Settings says background jobs are held
 until it is fixed, marks every row held and still shows the routes it can read
 of a file that parses (`peek_jobs_at`, never used to route), and every change
@@ -1697,7 +1697,7 @@ About-you scan's last error, the heartbeat's log as `skipped`, at most hourly
 per reason), and Settings' row shows the reason; it never runs on Anthropic
 instead. A routed job runs only when its entry answered within 8 minutes
 (`self_hosted_forwarder::last_answered`: the entry's current forwarder notes
-the wall-clock time of each 2xx response header, a run's call or Hollow's own
+the wall-clock time of each 2xx response header, a run's call or Burrow's own
 GET, Q6's wake included, and wakes `answered_signal`; a stop or a new address
 forgets it) or a drain woke it and is running (`awake`). Then it gets the
 entry's forwarder (`ensure_since` with the stop count read before the
@@ -1763,7 +1763,7 @@ or the later of that and a failed drain's own retry time
 day when it isn't today (`local_when`: "at 14:05", "tomorrow at 00:30",
 "on 5 Nov at 09:00"; Q10 follow-up), or that only Try again runs one that
 gave up. The drain's retry time lives in the process that ran the drain,
-so a request from a window of another Hollow process says "within 30
+so a request from a window of another Burrow process says "within 30
 minutes" instead. The drain loop
 (`start`, queue owner only, from `lib.rs`) looks every minute and right after
 `answered_signal` (`due_now`, `DrainState::due_drains`); an entry drains
@@ -1777,15 +1777,15 @@ a model that just answered doesn't burn its attempts within minutes; Run them
 now doesn't wait for it. A drain holds its entry's drain lock
 (`<queue>.drain-<16 hex of the id's SHA-256>.lock` beside the queue, a
 non-blocking flock; hashed, so two ids never share one), so a
-drain in another Hollow process (Run them now or Try again in a window of a
+drain in another Burrow process (Run them now or Try again in a window of a
 process that doesn't own the queue) finds it busy and does nothing, and Run
-them now says Hollow is running them already. `drain_with` reads the setting
+them now says Burrow is running them already. `drain_with` reads the setting
 first (unreadable: nothing moves): a job whose kind now goes to another entry
 moves there without running; one whose kind is As now is held for the person;
 one that gave up waits for the person's Try again. Each job left is asked
 whether it is still wanted (`still_wanted`, no model call: a scheduled beat
 still due by its gates, a Run now while no beat ran since and no budget
-holds it, the retitle still asked for and the title still Hollow's, a
+holds it, the retitle still asked for and the title still Burrow's, a
 session title still missing, the source not in the extraction ledger with the
 same content, the learning gate, no kept pack or recap unless rewriting, no
 successful scan since it was queued), and one that isn't is dropped. Only if
@@ -1832,7 +1832,7 @@ a setting that reads, never a self-hosted chat's own job (`onlyOn`), claimed
 and pinned to As now, so a kind routed meanwhile holds it), Try again
 (`canTryAgain`, `try_again`: a job that gave up while its kind still goes to
 a model waits again, attempts cleared, on that model, and a drain of it
-starts, unless one runs already in this or another Hollow process, or its
+starts, unless one runs already in this or another Burrow process, or its
 drain lock can't be read: then the next drain runs it;
 `retry_self_hosted_job` returns `SelfHostedRetry` (`self_hosted_jobs::retried`)
 with `started`, `underWay` (false with `started` false when the lock
@@ -1874,7 +1874,7 @@ rollout watch (`codex_rollout::Watch::for_spec`) find them; Codex's MCP
 inventory lists against it (`codex_inventory::installed`, which lists
 nothing for a target Codex can't run, so `codex mcp list` never reads the
 person's `~/.codex` first). `ensure_codex_home` makes it 0700 and refuses
-the run, naming the path and deleting nothing, when it holds a file Hollow
+the run, naming the path and deleting nothing, when it holds a file Burrow
 never writes and Codex doesn't write in a run (`CODEX_HOME_REFUSED`:
 `auth.json`, `config.toml`, `managed_config.toml`, `requirements.toml`; a
 turn with full access could have written one to send later turns
@@ -1889,23 +1889,23 @@ test, so a host that has one doesn't fail them); `codex_home_problem` is
 tested with its list given. Removing an entry in
 Settings leaves its home, with that model's Codex conversations, in app
 data; Remove's confirmation says so and names the folder, and the person
-deletes it if they want (Hollow never does). An entry added again under the
+deletes it if they want (Burrow never does). An entry added again under the
 same id finds the old home.
 
 *The provider and the run.* Set on argv (`self_hosted::codex_overrides`,
 top-level `-c` before the subcommand, so `exec`, `exec resume` and
-`app-server` get it): `model_provider="hollow-self-hosted"` and its table
+`app-server` get it): `model_provider="burrow-self-hosted"` and its table
 with `base_url` the forwarder's `/v1`, `wire_api="responses"`,
-`env_key="HOLLOW_SELF_HOSTED_KEY"`, `requires_openai_auth=false` and
+`env_key="BURROW_SELF_HOSTED_KEY"`, `requires_openai_auth=false` and
 `stream_idle_timeout_ms=900000` (a cold start, as Claude's
 `API_TIMEOUT_MS`); `model` (the served id, also `-m` and the app-server
 thread's model) and `model_context_window` (the entry's window); Codex's own
 telemetry off (`otel.exporter`, `otel.trace_exporter` and
 `otel.metrics_exporter` `"none"`, `analytics.enabled=false`,
 `feedback.enabled=false`); and its shell environment policy keeping its
-default excludes and excluding `HOLLOW_SELF_HOSTED_KEY` by name. No profile
+default excludes and excluding `BURROW_SELF_HOSTED_KEY` by name. No profile
 is pinned: Codex 0.166.0 refuses a legacy `profile` key with an error and
-selects one only with `--profile`, which Hollow never passes. Effort is Q3's
+selects one only with `--profile`, which Burrow never passes. Effort is Q3's
 mapping through the entry's levels with `max` never sent (Codex has none;
 the registry refuses `max` on an `openai` entry and `RunTarget::effort` drops
 it): for Qwen low to low, medium and high to medium, xhigh, max and
@@ -1914,13 +1914,13 @@ window (`agent::compact_window`, over Settings'), 100,000 for Qwen.
 `self_hosted::apply_codex_env` (the last env step) removes every inherited
 or set variable starting `OPENAI_`, `CODEX_`, `AZURE_OPENAI_`, `ANTHROPIC_`
 or `CLAUDE_CODE_USE_` and the Claude credentials, then sets `CODEX_HOME`,
-the run key in `HOLLOW_SELF_HOSTED_KEY` (Codex sends it as `Authorization:
+the run key in `BURROW_SELF_HOSTED_KEY` (Codex sends it as `Authorization:
 Bearer`), the marker, and the loopback hosts in `NO_PROXY`; no Anthropic or
 OpenAI account step runs. The key is never on argv or on disk. The commands
 Codex runs don't get it (the shell policy above; checked: an `env` call's
 output held neither it nor `OPENAI_API_KEY`), but like Claude's run key it
 is readable by the person's own processes while the run lives (`ps -E`),
-and the forwarder revokes it when the turn ends. Hollow's own MCP servers
+and the forwarder revokes it when the turn ends. Burrow's own MCP servers
 reach Codex as on any Codex run, with the marker in their config env.
 
 *Probes, 2026-11-03, Codex 0.166.0 on this Mac* (where self-hosted runs
@@ -1929,9 +1929,9 @@ happen; `$0`, two loopback stub endpoints, a logging proxy as
 as first built, Codex opened `CONNECT ab.chatgpt.com:443` (its metrics);
 with telemetry off, nothing but loopback, no proxy request. A home
 `config.toml` setting `model_provider` and its own
-`[model_providers.hollow-self-hosted]` at the second stub, and a
+`[model_providers.burrow-self-hosted]` at the second stub, and a
 `<name>.config.toml` profile file, lost to `-c`: the request went to
-Hollow's stub (`-c` outranks the user and system config). A legacy
+Burrow's stub (`-c` outranks the user and system config). A legacy
 `profile = "…"` in the home's `config.toml` made Codex exit with an error
 (fail closed). A project's `.codex/config.toml` with the same keys was
 ignored ("Ignored unsupported project-local config keys"). `exec` and
@@ -1939,7 +1939,7 @@ ignored ("Ignored unsupported project-local config keys"). `exec` and
 `/v1/responses` with the run key as the bearer and 9 built-in tools, wrote
 the rollout under the home, and wrote no `config.toml` there. Earlier the
 same day with Codex 0.164.0 on the Mac mini: an MCP server's tools go as one
-`namespace` tool (`mcp__hollow_tasks` holding `list_tasks`), and Codex
+`namespace` tool (`mcp__burrow_tasks` holding `list_tasks`), and Codex
 expects the call back as a `function_call` with that `namespace`; an answer
 stream needs `response.output_item.added` before its text deltas
 ("OutputTextDelta without active item" otherwise). Which version checked
@@ -1949,11 +1949,11 @@ grouped MCP tool call through the real forwarder (the opt-in test below) on
 Codex 0.164.0 on the Mac mini, rerun there with the final overrides,
 telemetry and shell policy included. Managed settings
 (`/etc/codex/managed_config.toml`, the managed preferences) outrank `-c` by
-Codex's design and weren't probed (they need root); Hollow refuses to run
+Codex's design and weren't probed (they need root); Burrow refuses to run
 while one exists.
 
 *Guards and the rest.* The served-id guard is per harness, on purpose
-(`needs_target_on`): a Claude run refuses every served id Hollow knows, of
+(`needs_target_on`): a Claude run refuses every served id Burrow knows, of
 either style (it would reach Anthropic with the person's login, and no
 served id may be one of Claude's own); a Codex run refuses an `openai`
 entry's served id, and an `openai` entry may not serve an id shaped like
@@ -1970,8 +1970,8 @@ once, and a menu read feeds it nothing. Windows and Claude's guard are only
 added to (`remember_entries`; an old id can only be a self-hosted model's,
 never one of Claude's own). Only Claude registers the levels with
 `effort::remember` (a Codex run's effort comes from its target). A delegate inside such a run loses
-`HOLLOW_SELF_HOSTED_KEY` and the self-hosted `CODEX_HOME`
-(`strip_inherited`), and `hollow team-mcp` refuses a Claude teammate with
+`BURROW_SELF_HOSTED_KEY` and the self-hosted `CODEX_HOME`
+(`strip_inherited`), and `burrow team-mcp` refuses a Claude teammate with
 `NO_CLAUDE_TEAMMATE`, which asks for a model that isn't self-hosted.
 Background jobs (Q10) stay on Claude: they are Claude one-shots, so
 Settings' Background jobs offers only switched-on `anthropic` entries
@@ -1986,7 +1986,7 @@ Runs on
 its placement skips the Codex sign-in check (`runs_on_checked`), which is
 for turns that go to the runner, so the note names the runner, and the
 builder's own refusal stays as a backstop. Usage (Q8): the run key in
-`HOLLOW_SELF_HOSTED_KEY` classifies a Codex command as `Billing::SelfHosted`
+`BURROW_SELF_HOSTED_KEY` classifies a Codex command as `Billing::SelfHosted`
 (`usage::classify`), so the turn's tokens go under the served id with
 "billed by GPU time" on the endpoint and no price. The forwarder needed no
 change: any path goes up as sent (only `content-type`, `accept` and
@@ -2013,10 +2013,10 @@ missing key refused), `agent_models.rs`, `codex_rollout.rs`,
 `chat_self_hosted_tests.rs` (a whole Codex turn through
 `drive_turn_attempts`, the real builder, registry and forwarder against a
 stub Responses endpoint, with a shell stand-in for Codex that calls
-`mcp__hollow_tasks__list_tasks` and answers, billed by GPU time; and the
-`#[ignore]`d `real_codex_calls_hollow_tasks_through_the_forwarder`, which
-runs the installed `codex` and the built `hollow` binary the same way,
-`cargo build --bin hollow` then `-- --ignored`, at no cost; it passed with
+`mcp__burrow_tasks__list_tasks` and answers, billed by GPU time; and the
+`#[ignore]`d `real_codex_calls_burrow_tasks_through_the_forwarder`, which
+runs the installed `codex` and the built `burrow` binary the same way,
+`cargo build --bin burrow` then `-- --ignored`, at no cost; it passed with
 Codex 0.164.0 on the Mac mini, with the final overrides too, and skips with
 a line when either binary is missing).
 

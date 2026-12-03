@@ -1,10 +1,10 @@
-//! Move Hollow home: pure-function pins and real-folder fixture tests.
+//! Move Burrow home: pure-function pins and real-folder fixture tests.
 //!
 //! Every fixture lives in its own `tempfile::TempDir` (canonical path), with
 //! a fake `$HOME`, fake app support and app data folders, a vault in a
 //! `Documents/projects` folder (R2) and a Projects folder whose name holds a
-//! space and a curly apostrophe (R1), `~/Hollow/Vault` and
-//! `~/Hollow/Projects` as symlinks, a Sessions database with Hollow's real
+//! space and a curly apostrophe (R1), `~/Burrow/Vault` and
+//! `~/Burrow/Projects` as symlinks, a Sessions database with Burrow's real
 //! schema in WAL mode, a git repository with linked worktrees, Claude, Codex
 //! and launchd files. Each test asserts its roots are under its temp folder
 //! before doing anything. Only the iCloud flag reader and the system probes
@@ -24,11 +24,11 @@ use std::sync::Mutex;
 #[test]
 fn move_home_stem_and_id_pins() {
     assert_eq!(
-        rekey::stem_for(Path::new("/Users/dev/Documents/projects/hollow-vault")),
-        "hollow-vault-07f17664ad977f68"
+        rekey::stem_for(Path::new("/Users/dev/Documents/projects/burrow-vault")),
+        "burrow-vault-07f17664ad977f68"
     );
     assert_eq!(
-        rekey::stem_for(Path::new("/Users/dev/Hollow/Vault")),
+        rekey::stem_for(Path::new("/Users/dev/Burrow/Vault")),
         "Vault-8362d56ddf96b4b1"
     );
     assert_eq!(
@@ -66,8 +66,8 @@ fn move_home_claude_dir_encoding() {
         "-Users-dev-Documents-Documents---Alex-s-MacBook-Pro-projects"
     );
     assert_eq!(
-        rekey::claude_dir_name("/Users/dev/Documents/projects/hollow-vault/workspaces/quick-chats"),
-        "-Users-dev-Documents-projects-hollow-vault-workspaces-quick-chats"
+        rekey::claude_dir_name("/Users/dev/Documents/projects/burrow-vault/workspaces/quick-chats"),
+        "-Users-dev-Documents-projects-burrow-vault-workspaces-quick-chats"
     );
     assert_eq!(
         rekey::claude_dir_name("/a/bench.nosync/x_y"),
@@ -89,47 +89,47 @@ fn maps(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
 #[test]
 fn move_home_rewrite_paths_is_segment_aware_longest_first_single_pass() {
     let m = maps(&[
-        ("/h/Docs/projects/hollow-vault", "/h/Hollow/Vault"),
-        ("/h/R1", "/h/Hollow/Projects"),
-        ("/h/R1/personal", "/h/Hollow/Projects/Personal"),
+        ("/h/Docs/projects/burrow-vault", "/h/Burrow/Vault"),
+        ("/h/R1", "/h/Burrow/Projects"),
+        ("/h/R1/personal", "/h/Burrow/Projects/Personal"),
     ]);
     let r = |t: &str| rekey::rewrite_paths(t, &m).0;
-    assert_eq!(r("/h/Docs/projects/hollow-vault"), "/h/Hollow/Vault");
+    assert_eq!(r("/h/Docs/projects/burrow-vault"), "/h/Burrow/Vault");
     assert_eq!(
-        r("/h/Docs/projects/hollow-vault/workspaces/x"),
-        "/h/Hollow/Vault/workspaces/x"
+        r("/h/Docs/projects/burrow-vault/workspaces/x"),
+        "/h/Burrow/Vault/workspaces/x"
     );
     assert_eq!(
-        r("/h/Docs/projects/hollow-vault2/x"),
-        "/h/Docs/projects/hollow-vault2/x"
+        r("/h/Docs/projects/burrow-vault2/x"),
+        "/h/Docs/projects/burrow-vault2/x"
     );
     assert_eq!(
-        r("/h/Docs/projects/hollow-vault.bak"),
-        "/h/Docs/projects/hollow-vault.bak"
+        r("/h/Docs/projects/burrow-vault.bak"),
+        "/h/Docs/projects/burrow-vault.bak"
     );
     assert_eq!(
-        r("/h/Docs/projects/hollow-vault-old"),
-        "/h/Docs/projects/hollow-vault-old"
+        r("/h/Docs/projects/burrow-vault-old"),
+        "/h/Docs/projects/burrow-vault-old"
     );
     assert_eq!(
-        r("/x/h/Docs/projects/hollow-vault"),
-        "/x/h/Docs/projects/hollow-vault"
+        r("/x/h/Docs/projects/burrow-vault"),
+        "/x/h/Docs/projects/burrow-vault"
     );
     assert_eq!(
         r("Work at /h/R1/3dprint. Original files stay."),
-        "Work at /h/Hollow/Projects/3dprint. Original files stay."
+        "Work at /h/Burrow/Projects/3dprint. Original files stay."
     );
     assert_eq!(
         r("cwd: /h/R1/personal/runescape"),
-        "cwd: /h/Hollow/Projects/Personal/runescape"
+        "cwd: /h/Burrow/Projects/Personal/runescape"
     );
     assert_eq!(
         r("{\"p\":\"/h/R1\",\"q\":\"/h/R1/a\"}"),
-        "{\"p\":\"/h/Hollow/Projects\",\"q\":\"/h/Hollow/Projects/a\"}"
+        "{\"p\":\"/h/Burrow/Projects\",\"q\":\"/h/Burrow/Projects/a\"}"
     );
     assert_eq!(
         r("`/h/R1`, (/h/R1)"),
-        "`/h/Hollow/Projects`, (/h/Hollow/Projects)"
+        "`/h/Burrow/Projects`, (/h/Burrow/Projects)"
     );
     assert_eq!(r("/h/R1x /h/R12"), "/h/R1x /h/R12");
     // Output is never rescanned: a chain a->b, b->c rewrites a to b only, and
@@ -140,10 +140,10 @@ fn move_home_rewrite_paths_is_segment_aware_longest_first_single_pass() {
     assert_eq!(rekey::rewrite_paths("/a/x", &grow).0, "/a/b/x");
     assert_eq!(rekey::rewrite_paths("/a/x", &grow).1, 1);
     // Unicode survives, and the curly apostrophe path matches exactly.
-    let curly = maps(&[("/h/Docs - J\u{2019}s/projects", "/h/Hollow/Projects")]);
+    let curly = maps(&[("/h/Docs - J\u{2019}s/projects", "/h/Burrow/Projects")]);
     assert_eq!(
         rekey::rewrite_paths("caf\u{e9} /h/Docs - J\u{2019}s/projects/a", &curly).0,
-        "caf\u{e9} /h/Hollow/Projects/a"
+        "caf\u{e9} /h/Burrow/Projects/a"
     );
 }
 
@@ -169,12 +169,12 @@ fn move_home_rewrite_ids_exact_tokens_only() {
 #[test]
 fn move_home_json_rewrite_keeps_every_untouched_byte() {
     let text = "{\n  \"vault\" :\"/h/v\",\n\t\"list\": [\"/h/v/a\", 1, \"\\u00e9/h/v\"],\n  \"/h/v\": {\"k\": \"keep\"}\n}\n";
-    let m = maps(&[("/h/v", "/h/Hollow/Vault")]);
+    let m = maps(&[("/h/v", "/h/Burrow/Vault")]);
     let (out, n) = rekey::rewrite_json_paths(text, &m).unwrap();
     assert_eq!(n, 3);
     assert_eq!(
         out,
-        "{\n  \"vault\" :\"/h/Hollow/Vault\",\n\t\"list\": [\"/h/Hollow/Vault/a\", 1, \"\\u00e9/h/v\"],\n  \"/h/Hollow/Vault\": {\"k\": \"keep\"}\n}\n"
+        "{\n  \"vault\" :\"/h/Burrow/Vault\",\n\t\"list\": [\"/h/Burrow/Vault/a\", 1, \"\\u00e9/h/v\"],\n  \"/h/Burrow/Vault\": {\"k\": \"keep\"}\n}\n"
     );
     // A store: a value equal to the old stem becomes the new one; a longer
     // string containing it does not.
@@ -189,41 +189,41 @@ fn move_home_json_rewrite_keeps_every_untouched_byte() {
     .unwrap();
     assert_eq!(
         out,
-        "{\"vaults\":{\"Vault-fedcba9876543210\":{\"repo\":\"/h/Hollow/Vault/r\"}},\"x\":\"old-0123456789abcdef-suffix\"}"
+        "{\"vaults\":{\"Vault-fedcba9876543210\":{\"repo\":\"/h/Burrow/Vault/r\"}},\"x\":\"old-0123456789abcdef-suffix\"}"
     );
 }
 
 #[test]
 fn move_home_claude_json_and_codex_rewrite_keys_only() {
-    let m = maps(&[("/h/R1", "/h/Hollow/Projects")]);
-    let text = r#"{"projects":{"/h/R1/a":{"allowedTools":[],"note":"/h/R1/a"},"/h/R1/b":{},"/h/Hollow/Projects/b":{"kept":true}},"other":"/h/R1/a"}"#;
+    let m = maps(&[("/h/R1", "/h/Burrow/Projects")]);
+    let text = r#"{"projects":{"/h/R1/a":{"allowedTools":[],"note":"/h/R1/a"},"/h/R1/b":{},"/h/Burrow/Projects/b":{"kept":true}},"other":"/h/R1/a"}"#;
     let (out, n, taken) = rekey::rewrite_claude_json(text, &m).unwrap();
     assert_eq!(n, 1);
     assert_eq!(taken, vec!["/h/R1/b".to_string()]);
     assert_eq!(
         out,
-        r#"{"projects":{"/h/Hollow/Projects/a":{"allowedTools":[],"note":"/h/R1/a"},"/h/R1/b":{},"/h/Hollow/Projects/b":{"kept":true}},"other":"/h/R1/a"}"#
+        r#"{"projects":{"/h/Burrow/Projects/a":{"allowedTools":[],"note":"/h/R1/a"},"/h/R1/b":{},"/h/Burrow/Projects/b":{"kept":true}},"other":"/h/R1/a"}"#
     );
-    let toml = "model = \"x\"\nsource = \"/h/R1/a\"\n[projects.\"/h/R1/a\"]\ntrust_level = \"trusted\"\n\n  [projects.\"/h/R1/b\"]\n[projects.\"/h/Hollow/Projects/b\"]\n";
+    let toml = "model = \"x\"\nsource = \"/h/R1/a\"\n[projects.\"/h/R1/a\"]\ntrust_level = \"trusted\"\n\n  [projects.\"/h/R1/b\"]\n[projects.\"/h/Burrow/Projects/b\"]\n";
     let (out, n, taken) = rekey::rewrite_codex_headers(toml, &m);
     assert_eq!(n, 1);
     assert_eq!(taken, vec!["/h/R1/b".to_string()]);
     assert_eq!(
         out,
-        "model = \"x\"\nsource = \"/h/R1/a\"\n[projects.\"/h/Hollow/Projects/a\"]\ntrust_level = \"trusted\"\n\n  [projects.\"/h/R1/b\"]\n[projects.\"/h/Hollow/Projects/b\"]\n"
+        "model = \"x\"\nsource = \"/h/R1/a\"\n[projects.\"/h/Burrow/Projects/a\"]\ntrust_level = \"trusted\"\n\n  [projects.\"/h/R1/b\"]\n[projects.\"/h/Burrow/Projects/b\"]\n"
     );
     assert!(toml::from_str::<toml::Value>(&out).is_ok());
 }
 
 #[test]
 fn move_home_home_forms_and_moved_names() {
-    let m = maps(&[("/u/me/Documents/projects/v", "/u/me/Hollow/Vault")]);
+    let m = maps(&[("/u/me/Documents/projects/v", "/u/me/Burrow/Vault")]);
     let forms = rekey::home_forms(&m, Path::new("/u/me"));
     let (t, n) = rekey::rewrite_paths("DEST=\"$HOME/Documents/projects/v/out\" ~/Documents/projects/v/ ${HOME}/Documents/projects/v", &forms);
     assert_eq!(n, 3);
     assert_eq!(
         t,
-        "DEST=\"$HOME/Hollow/Vault/out\" ~/Hollow/Vault/ ${HOME}/Hollow/Vault"
+        "DEST=\"$HOME/Burrow/Vault/out\" ~/Burrow/Vault/ ${HOME}/Burrow/Vault"
     );
     assert_eq!(rekey::moved_name("MEMORY.md", 1), "MEMORY.moved-1.md");
     assert_eq!(rekey::moved_name("README", 2), "README.moved-2");
@@ -306,7 +306,7 @@ struct Fx {
     r1: PathBuf,
     r2: PathBuf,
     vault: PathBuf,
-    hollow: PathBuf,
+    burrow: PathBuf,
     stem: String,
 }
 
@@ -355,7 +355,7 @@ fn id(p: &Path) -> String {
     rekey::workspace_id(p)
 }
 
-/// Sessions DB with Hollow's real schema in WAL mode, left with frames in
+/// Sessions DB with Burrow's real schema in WAL mode, left with frames in
 /// its `-wal` (copied while a writer was open, as after a crash).
 fn make_sessions_db(db: &Path, fill: impl FnOnce(&Connection)) {
     std::fs::create_dir_all(db.parent().unwrap()).unwrap();
@@ -402,16 +402,16 @@ impl Fx {
         let r1 = home.join("Documents/Documents - Alex\u{2019}s MacBook Pro/projects");
         let r2 = home.join("Documents/projects");
         let vault = if vault_home {
-            home.join("Hollow/Vault")
+            home.join("Burrow/Vault")
         } else {
-            r2.join("hollow-vault")
+            r2.join("burrow-vault")
         };
-        let hollow = home.join("Hollow");
-        let support = home.join("Library/Application Support/Hollow");
-        let app_data = home.join("Library/Application Support/com.hollow.app");
-        let config = home.join(".config/Hollow/config.json");
+        let burrow = home.join("Burrow");
+        let support = home.join("Library/Application Support/Burrow");
+        let app_data = home.join("Library/Application Support/com.burrow.app");
+        let config = home.join(".config/Burrow/config.json");
         for p in [
-            &home, &r1, &r2, &vault, &hollow, &support, &app_data, &config,
+            &home, &r1, &r2, &vault, &burrow, &support, &app_data, &config,
         ] {
             assert!(
                 p.starts_with(&root),
@@ -433,10 +433,10 @@ impl Fx {
             .unwrap()
             .set_modified(old)
             .unwrap();
-        // R1's stale vault copy (a Hollow vault: workspaces + AGENTS.md).
-        w(&r1.join("hollow-vault/AGENTS.md"), "stale\n");
+        // R1's stale vault copy (a Burrow vault: workspaces + AGENTS.md).
+        w(&r1.join("burrow-vault/AGENTS.md"), "stale\n");
         w(
-            &r1.join("hollow-vault/workspaces/main/WORKSPACE.md"),
+            &r1.join("burrow-vault/workspaces/main/WORKSPACE.md"),
             "stale\n",
         );
         // A git repo in R1 with a worktree outside it and one inside.
@@ -445,7 +445,7 @@ impl Fx {
         git(&app, &home, &["init", "-q", "-b", "main"]);
         git(&app, &home, &["add", "README.md"]);
         git(&app, &home, &["commit", "-q", "-m", "init"]);
-        let wt1 = hollow.join("Worktrees/app/wt1");
+        let wt1 = burrow.join("Worktrees/app/wt1");
         std::fs::create_dir_all(wt1.parent().unwrap()).unwrap();
         git(
             &app,
@@ -469,7 +469,7 @@ impl Fx {
             &format!(
                 "- Code lives in {} and {}.\n",
                 r1.display(),
-                hollow.join("Repositories").display()
+                burrow.join("Repositories").display()
             ),
         );
         w(
@@ -512,21 +512,21 @@ impl Fx {
         w(&r2.join("dynamic-pricing/poc/app.py"), "newer copy\n");
         w(&r2.join("portal-wip/x.txt"), "wip\n");
 
-        // ~/Hollow: links to the two roots, real Repositories and Worktrees.
+        // ~/Burrow: links to the two roots, real Repositories and Worktrees.
         if !vault_home {
-            sym(&vault, &hollow.join("Vault"));
+            sym(&vault, &burrow.join("Vault"));
         }
         // A Finder-style copy beside the Projects folder: `projects 2`.
         let r1_copy = PathBuf::from(format!("{} 2", r1.display()));
         w(&r1_copy.join("notes/x.txt"), "copy\n");
-        sym(&r1, &hollow.join("Projects"));
-        std::fs::create_dir_all(hollow.join("Repositories/other")).unwrap();
+        sym(&r1, &burrow.join("Projects"));
+        std::fs::create_dir_all(burrow.join("Repositories/other")).unwrap();
 
         // Config (0600, with a secret-looking key that must survive).
         w(
             &config,
             &serde_json::to_string_pretty(&serde_json::json!({
-                "vaultPath": vault, "projectsPath": r1, "hollowHome": hollow,
+                "vaultPath": vault, "projectsPath": r1, "burrowHome": burrow,
                 "claudeProjectsPath": home.join(".claude/projects"), "notionToken": "keep-me"
             }))
             .unwrap(),
@@ -660,7 +660,7 @@ impl Fx {
             &claude_proj.join(&enc_3d).join("memory/MEMORY.md"),
             "old memory\n",
         );
-        let enc_new_3d = rekey::claude_dir_name(&hollow.join("Projects/3dprint").to_string_lossy());
+        let enc_new_3d = rekey::claude_dir_name(&burrow.join("Projects/3dprint").to_string_lossy());
         w(
             &claude_proj.join(&enc_new_3d).join("memory/MEMORY.md"),
             "new memory\n",
@@ -722,21 +722,21 @@ impl Fx {
         );
         w(
             &home.join(".local/bin/mini-pull"),
-            "#!/bin/sh\nDEST=\"$HOME/Documents/projects/hollow-vault/workspaces/main/outputs\"\n",
+            "#!/bin/sh\nDEST=\"$HOME/Documents/projects/burrow-vault/workspaces/main/outputs\"\n",
         );
         w(
             &home.join(".local/bin/api-token.env"),
             "SECRET=never-read\n",
         );
 
-        let roots = Roots::with(&home, &config, &support, &app_data, "Hollow").unwrap();
+        let roots = Roots::with(&home, &config, &support, &app_data, "Burrow").unwrap();
         for p in [
             &roots.home,
             &roots.config_path,
             &roots.support,
             &roots.app_data,
             &roots.vault,
-            &roots.hollow_home_path(),
+            &roots.burrow_home_path(),
         ] {
             assert!(
                 p.starts_with(&root),
@@ -753,7 +753,7 @@ impl Fx {
             r1,
             r2,
             vault,
-            hollow,
+            burrow,
             stem,
         }
     }
@@ -763,7 +763,7 @@ impl Fx {
     }
 
     fn backups(&self) -> PathBuf {
-        self.hollow.join("Backups")
+        self.burrow.join("Backups")
     }
 
     /// path -> (kind, mode, content hash or link target), without the
@@ -858,12 +858,12 @@ fn move_home_dry_run_reports_and_changes_nothing() {
     );
     let kinds: Vec<(MoveKind, String)> =
         plan.moves.iter().map(|m| (m.kind, m.to.clone())).collect();
-    let h = fx.hollow.to_string_lossy().into_owned();
+    let h = fx.burrow.to_string_lossy().into_owned();
     assert_eq!(kinds[0], (MoveKind::Vault, format!("{h}/Vault")));
     assert_eq!(kinds[1], (MoveKind::ProjectsRoot, format!("{h}/Projects")));
     assert!(kinds.contains(&(MoveKind::Personal, format!("{h}/Projects/Personal"))));
     assert!(
-        kinds.contains(&(MoveKind::Archive, format!("{h}/Archive/hollow-vault"))),
+        kinds.contains(&(MoveKind::Archive, format!("{h}/Archive/burrow-vault"))),
         "{kinds:?}"
     );
     assert_eq!(
@@ -887,7 +887,7 @@ fn move_home_dry_run_reports_and_changes_nothing() {
     );
     // Stores, Sessions columns, ids, files, repos, agents, dataless.
     assert_eq!(plan.old_stem, fx.stem);
-    assert_eq!(plan.new_stem, rekey::stem_for(&fx.hollow.join("Vault")));
+    assert_eq!(plan.new_stem, rekey::stem_for(&fx.burrow.join("Vault")));
     assert!(plan.stores.iter().any(|s| s.what == mp::WHAT_SESSIONS));
     assert!(plan
         .stores
@@ -960,7 +960,7 @@ fn move_home_full_run_rekeys_everything_then_rolls_back_byte_for_byte() {
         "{out:?}\n{}",
         read(&plan_file.with_file_name("journal.jsonl"))
     );
-    let h = &fx.hollow;
+    let h = &fx.burrow;
     let p3d_new = h.join("Projects/3dprint");
     // Layout.
     assert!(h.join("Vault/AGENTS.md").is_file());
@@ -972,7 +972,7 @@ fn move_home_full_run_rekeys_everything_then_rolls_back_byte_for_byte() {
         .is_symlink());
     assert!(h.join("Projects/Personal/runescape/notes.md").is_file());
     assert!(h.join("Projects/Personal/portal-wip/x.txt").is_file());
-    assert!(h.join("Archive/hollow-vault/AGENTS.md").is_file());
+    assert!(h.join("Archive/burrow-vault/AGENTS.md").is_file());
     assert_eq!(
         read(&h.join("Projects/dynamic-pricing/poc/app.py")),
         "newer copy\n"
@@ -1176,7 +1176,7 @@ fn move_home_full_run_rekeys_everything_then_rolls_back_byte_for_byte() {
             .contains(&*h.join("Projects/dynamic-pricing/poc").to_string_lossy())
     );
     assert!(read(&fx.home.join(".local/bin/mini-pull"))
-        .contains("$HOME/Hollow/Vault/workspaces/main/outputs"));
+        .contains("$HOME/Burrow/Vault/workspaces/main/outputs"));
     let calls = fake.calls.lock().unwrap().clone();
     assert_eq!(
         calls.first().map(String::as_str),
@@ -1211,14 +1211,14 @@ fn move_home_full_run_rekeys_everything_then_rolls_back_byte_for_byte() {
 }
 
 impl Fx {
-    /// The roots Hollow reads after the move (config rewritten).
+    /// The roots Burrow reads after the move (config rewritten).
     fn roots_after(&self) -> Roots {
         Roots::with(
             &self.home,
             &self.roots.config_path,
             &self.roots.support,
             &self.roots.app_data,
-            "Hollow",
+            "Burrow",
         )
         .unwrap()
     }
@@ -1325,7 +1325,7 @@ fn move_home_failing_step_rolls_back_by_itself() {
 fn move_home_stem_collision_and_taken_target_block() {
     let fx = Fx::new();
     let fake = Fake::default();
-    let new_stem = rekey::stem_for(&fx.hollow.join("Vault"));
+    let new_stem = rekey::stem_for(&fx.burrow.join("Vault"));
     w(
         &fx.roots
             .support
@@ -1343,8 +1343,8 @@ fn move_home_stem_collision_and_taken_target_block() {
     assert!(!fx.backups().exists(), "nothing staged");
 
     let fx = Fx::new();
-    std::fs::remove_file(fx.hollow.join("Projects")).unwrap();
-    w(&fx.hollow.join("Projects/someone-else/x"), "x");
+    std::fs::remove_file(fx.burrow.join("Projects")).unwrap();
+    w(&fx.burrow.join("Projects/someone-else/x"), "x");
     let plan = fx.plan(&Options::default(), &fake);
     assert!(!plan.ready);
     assert!(plan.collisions.iter().any(|c| c.kind == "targetExists"));
@@ -1395,7 +1395,7 @@ fn move_home_rollback_refused_after_new_work() {
     move_home::run_with(&plan_file, &fake, None, &RunHooks::default()).unwrap();
     let after = fx.roots_after();
     assert!(move_home::status(&after).can_roll_back);
-    let new_db = mp::sessions_db(&after, &rekey::stem_for(&fx.hollow.join("Vault")));
+    let new_db = mp::sessions_db(&after, &rekey::stem_for(&fx.burrow.join("Vault")));
     {
         let c = Connection::open(&new_db).unwrap();
         c.execute(
@@ -1414,7 +1414,7 @@ fn move_home_rollback_refused_after_new_work() {
     assert!(mr::check_rollback(&after, None).is_err());
     assert!(move_home::rollback_with(plan_file.parent().unwrap(), &fake, None).is_err());
     assert!(
-        fx.hollow.join("Vault/AGENTS.md").is_file(),
+        fx.burrow.join("Vault/AGENTS.md").is_file(),
         "nothing was rolled back"
     );
 }
@@ -1440,10 +1440,10 @@ fn move_home_dataless_files_are_moved_but_never_read() {
     fake2.dataless.insert(note.clone());
     fake2
         .dataless
-        .insert(fx.hollow.join("Vault/workflows/herald.md"));
+        .insert(fx.burrow.join("Vault/workflows/herald.md"));
     move_home::run_with(&plan_file, &fake2, None, &RunHooks::default()).unwrap();
     assert_eq!(
-        read(&fx.hollow.join("Vault/workflows/herald.md")),
+        read(&fx.burrow.join("Vault/workflows/herald.md")),
         before,
         "an evicted file is moved, never rewritten"
     );
@@ -1474,7 +1474,7 @@ fn move_home_fresh_install_has_nothing_to_move() {
     let tmp = tempfile::TempDir::new().unwrap();
     let root = std::fs::canonicalize(tmp.path()).unwrap();
     let home = root.join("u");
-    let hollow = home.join("Hollow");
+    let burrow = home.join("Burrow");
     for d in [
         "Vault/workspaces",
         "Projects",
@@ -1482,15 +1482,15 @@ fn move_home_fresh_install_has_nothing_to_move() {
         "Worktrees",
         "Archive",
     ] {
-        std::fs::create_dir_all(hollow.join(d)).unwrap();
+        std::fs::create_dir_all(burrow.join(d)).unwrap();
     }
-    let config = home.join(".config/Hollow/config.json");
-    w(&config, &serde_json::json!({"vaultPath": hollow.join("Vault"), "projectsPath": hollow.join("Projects"), "hollowHome": hollow}).to_string());
-    let support = home.join("Library/Application Support/Hollow");
-    let app_data = home.join("Library/Application Support/com.hollow.app");
+    let config = home.join(".config/Burrow/config.json");
+    w(&config, &serde_json::json!({"vaultPath": burrow.join("Vault"), "projectsPath": burrow.join("Projects"), "burrowHome": burrow}).to_string());
+    let support = home.join("Library/Application Support/Burrow");
+    let app_data = home.join("Library/Application Support/com.burrow.app");
     std::fs::create_dir_all(&support).unwrap();
     std::fs::create_dir_all(&app_data).unwrap();
-    let roots = Roots::with(&home, &config, &support, &app_data, "Hollow").unwrap();
+    let roots = Roots::with(&home, &config, &support, &app_data, "Burrow").unwrap();
     for p in [&roots.home, &roots.vault, &roots.support, &roots.app_data] {
         assert!(p.starts_with(&root));
     }
@@ -1514,7 +1514,7 @@ fn move_home_outside_home_is_refused_unless_allowed() {
     let fx = Fx::new();
     let fake = Fake::default();
     let mut roots = fx.roots.clone();
-    roots.hollow_home = Some(fx.root.join("elsewhere/Hollow"));
+    roots.burrow_home = Some(fx.root.join("elsewhere/Burrow"));
     std::fs::create_dir_all(fx.root.join("elsewhere")).unwrap();
     let plan = mp::plan_with(&roots, &Options::default(), None, &fake).unwrap();
     assert!(plan
@@ -1578,18 +1578,18 @@ fn move_home_nothing_from_the_developers_home_leaks() {
 // ── Review fixes (2026-11-12) ─────────────────────────────────────────────
 
 /// Item 4: in free text a space never ends a moved path (Finder's
-/// `projects 2`, `hollow-vault copy`); whole values match only exactly or
+/// `projects 2`, `burrow-vault copy`); whole values match only exactly or
 /// with `/` after.
 #[test]
 fn move_home_a_space_never_ends_a_moved_path() {
     let m = maps(&[
         ("/x/projects", "/h/Projects"),
-        ("/x/hollow-vault", "/h/Vault"),
+        ("/x/burrow-vault", "/h/Vault"),
     ]);
     let r = |t: &str| rekey::rewrite_paths(t, &m).0;
     assert_eq!(r("see /x/projects 2/a"), "see /x/projects 2/a");
-    assert_eq!(r("/x/hollow-vault copy"), "/x/hollow-vault copy");
-    assert_eq!(r("/x/projects:/x/hollow-vault"), "/h/Projects:/h/Vault");
+    assert_eq!(r("/x/burrow-vault copy"), "/x/burrow-vault copy");
+    assert_eq!(r("/x/projects:/x/burrow-vault"), "/h/Projects:/h/Vault");
     assert_eq!(r("at /x/projects/a. Next"), "at /h/Projects/a. Next");
     assert_eq!(
         r("/x/projects\n/x/projects/b"),
@@ -1606,7 +1606,7 @@ fn move_home_a_space_never_ends_a_moved_path() {
         Some("/h/Projects/a b")
     );
     assert_eq!(
-        rekey::rewrite_json_value("/x/hollow-vault copy/x", &m),
+        rekey::rewrite_json_value("/x/burrow-vault copy/x", &m),
         None
     );
     assert_eq!(
@@ -1653,7 +1653,7 @@ fn move_home_vault_already_home_still_rewrites_sessions() {
     let before = fx.tree();
     let r = move_home::run_with(&plan_file, &fake, None, &RunHooks::default());
     assert!(r.is_ok(), "{r:?}");
-    let h = &fx.hollow;
+    let h = &fx.burrow;
     let new3d = rekey::workspace_id(&h.join("Projects/3dprint"));
     let db = mp::sessions_db(&fx.roots, &fx.stem);
     let conn = mp::open_read_only(&db).unwrap();
@@ -1714,7 +1714,7 @@ fn move_home_rollback_killed_before_restore_finishes_on_retry() {
 }
 
 /// Item 3: a failed undo is a half state: status `failed`, the launch guard
-/// stops on it and the helper doesn't open Hollow. A refused rollback
+/// stops on it and the helper doesn't open Burrow. A refused rollback
 /// changes nothing and the move stays done.
 #[test]
 fn move_home_half_states_block_launch_and_relaunch() {
@@ -1728,7 +1728,7 @@ fn move_home_half_states_block_launch_and_relaunch() {
     // Refused (new work): the move stands.
     let new_db = mp::sessions_db(
         &fx.roots_after(),
-        &rekey::stem_for(&fx.hollow.join("Vault")),
+        &rekey::stem_for(&fx.burrow.join("Vault")),
     );
     let c = Connection::open(&new_db).unwrap();
     c.execute(
@@ -1745,7 +1745,7 @@ fn move_home_half_states_block_launch_and_relaunch() {
     // An undo that fails partway: the old workspace folder is back.
     let old3d = rekey::workspace_id(&fx.r1.join("3dprint"));
     w(
-        &fx.hollow.join("Vault/workspaces").join(&old3d).join("x.md"),
+        &fx.burrow.join("Vault/workspaces").join(&old3d).join("x.md"),
         "x",
     );
     let r = move_home::rollback_with(&dir, &fake, None);
@@ -1796,7 +1796,7 @@ fn move_home_agent_settings_written_after_snapshot_are_rewritten() {
     std::fs::write(&cj_path, serde_json::to_string_pretty(&cj).unwrap()).unwrap();
     move_home::run_with(&plan_file, &fake, None, &RunHooks::default()).unwrap();
     let cj: serde_json::Value = serde_json::from_str(&read(&cj_path)).unwrap();
-    let new_app = fx.hollow.join("Projects/app");
+    let new_app = fx.burrow.join("Projects/app");
     assert_eq!(
         cj["projects"][new_app.to_string_lossy().as_ref()]["late"],
         true,
@@ -1807,7 +1807,7 @@ fn move_home_agent_settings_written_after_snapshot_are_rewritten() {
         .is_none());
 }
 
-/// Item 5: a Claude or Codex CLI running outside Hollow is a warning in the
+/// Item 5: a Claude or Codex CLI running outside Burrow is a warning in the
 /// dry run and stops the run before any change.
 #[test]
 fn move_home_agent_cli_running_refuses_the_run() {
@@ -1877,7 +1877,7 @@ fn move_home_rollback_maps_back_files_changed_since() {
         .is_some());
     assert!(cj["projects"]
         .get(
-            fx.hollow
+            fx.burrow
                 .join("Projects/3dprint")
                 .to_string_lossy()
                 .as_ref()
@@ -1915,7 +1915,7 @@ fn move_home_killed_mid_sessions_swap_resumes() {
     assert!(r.is_ok(), "{r:?}");
     let st = move_home::status(&fx.roots_after());
     assert!(st.checks.iter().all(|c| c.ok), "{:#?}", st.checks);
-    let new_db = mp::sessions_db(&fx.roots, &rekey::stem_for(&fx.hollow.join("Vault")));
+    let new_db = mp::sessions_db(&fx.roots, &rekey::stem_for(&fx.burrow.join("Vault")));
     let n: i64 = mp::open_read_only(&new_db)
         .unwrap()
         .query_row("SELECT count(*) FROM sessions", [], |r| r.get(0))
@@ -1965,7 +1965,7 @@ fn move_home_claude_dirs_without_a_transcript_are_rebuilt_from_disk() {
         && s.to
             == cp
                 .join(rekey::claude_dir_name(
-                    &fx.hollow
+                    &fx.burrow
                         .join("Projects/Personal/runescape")
                         .to_string_lossy()
                 ))
@@ -2164,7 +2164,7 @@ fn move_home_same_stem_swap_killed_after_the_first_original() {
         .unwrap()
         .query_row("SELECT cwd FROM sessions WHERE key='k1'", [], |r| r.get(0))
         .unwrap();
-    let new3d = rekey::workspace_id(&fx.hollow.join("Projects/3dprint"));
+    let new3d = rekey::workspace_id(&fx.burrow.join("Projects/3dprint"));
     assert!(cwd.ends_with(&new3d), "{cwd}");
     assert!(move_home::status(&fx.roots_after())
         .checks
@@ -2184,7 +2184,7 @@ fn move_home_same_stem_swap_killed_after_the_first_original() {
 }
 
 /// E: a failed run stopped before its automatic rollback began is half done:
-/// the launch rolls it back first and the helper doesn't open Hollow.
+/// the launch rolls it back first and the helper doesn't open Burrow.
 #[test]
 fn move_home_failed_run_stopped_before_its_rollback_is_unfinished() {
     let fx = Fx::new();
@@ -2248,13 +2248,13 @@ fn move_home_free_text_boundaries_and_json_values_with_spaces() {
 /// check by hand: `cargo test --lib move_home_real_dry_run -- --ignored
 /// --nocapture`. It reads only: no write, no download of evicted files.
 #[test]
-#[ignore = "reads this Mac's real Hollow config and folders (read-only); run by hand: cargo test --lib move_home_real_dry_run -- --ignored --nocapture"]
+#[ignore = "reads this Mac's real Burrow config and folders (read-only); run by hand: cargo test --lib move_home_real_dry_run -- --ignored --nocapture"]
 fn move_home_real_dry_run() {
     let home = dirs::home_dir().unwrap();
-    let config = home.join(".config/Hollow/config.json");
-    let support = home.join("Library/Application Support/Hollow");
-    let app_data = home.join("Library/Application Support/com.hollow.app");
-    let roots = Roots::with(&home, &config, &support, &app_data, "Hollow").unwrap();
+    let config = home.join(".config/Burrow/config.json");
+    let support = home.join("Library/Application Support/Burrow");
+    let app_data = home.join("Library/Application Support/com.burrow.app");
+    let roots = Roots::with(&home, &config, &support, &app_data, "Burrow").unwrap();
     let options = Options {
         budget_secs: Some(90),
         ..Default::default()
@@ -2277,7 +2277,7 @@ fn move_home_rollback_killed_between_copy_sidecars_and_main_resumes() {
     let dir = plan_file.parent().unwrap().to_path_buf();
     let before = fx.tree();
     move_home::run_with(&plan_file, &fake, None, &RunHooks::default()).unwrap();
-    // The copy as Hollow left it: its own `-wal` and `-shm` beside it.
+    // The copy as Burrow left it: its own `-wal` and `-shm` beside it.
     let db = mp::sessions_db(&fx.roots, &fx.stem);
     std::fs::write(mp::sidecar(&db, "-wal"), b"the copy's wal").unwrap();
     std::fs::write(mp::sidecar(&db, "-shm"), b"the copy's shm").unwrap();
@@ -2375,7 +2375,7 @@ fn move_home_icloud_run_copies_keeps_originals_until_the_end_and_rolls_back() {
     let out = move_home::run_with(&plan_file, &fake, None, &RunHooks::default());
     let journal = read(&plan_file.with_file_name("journal.jsonl"));
     assert!(out.is_ok(), "{out:?}\n{journal}");
-    let h = &fx.hollow;
+    let h = &fx.burrow;
     assert!(h.join("Vault/AGENTS.md").is_file());
     assert!(h.join("Projects/Personal/runescape/notes.md").is_file());
     // The originals are gone and links stay at the old paths.
@@ -2491,7 +2491,7 @@ fn move_home_icloud_failed_checks_keep_the_originals() {
         .unwrap()
         .file_type()
         .is_symlink());
-    assert!(fx.hollow.join("Vault/AGENTS.md").is_file());
+    assert!(fx.burrow.join("Vault/AGENTS.md").is_file());
     let journal = read(&plan_file.with_file_name("journal.jsonl"));
     assert!(journal.contains("the checks failed"), "{journal}");
     let rb = move_home::rollback_with(plan_file.parent().unwrap(), &fake, None);
@@ -2574,7 +2574,7 @@ fn move_home_icloud_copy_pieces() {
     std::fs::create_dir(&dest_dir).unwrap();
     assert!(ic::clone_probe(&src, &dest_dir, "t").is_ok());
     assert_eq!(std::fs::read_dir(&dest_dir).unwrap().count(), 0);
-    assert!(!src.join(".hollow-move-probe-t").exists());
+    assert!(!src.join(".burrow-move-probe-t").exists());
     // Estimates and text.
     assert!(ic::download_secs(150_100, 0) > ic::download_secs(1, 0));
     assert_eq!(ic::download_secs(12, 0), 1);
@@ -2614,22 +2614,22 @@ fn move_home_icloud_download_reads_evicted_files_and_counts_them() {
 }
 
 /// Real iCloud behaviour, run by hand on a Mac with Desktop & Documents in
-/// iCloud: `HOLLOW_ICLOUD_TEST_SRC` is a scratch folder inside `~/Documents`
-/// (a tree of files is made in it), `HOLLOW_ICLOUD_TEST_DEST` a folder
+/// iCloud: `BURROW_ICLOUD_TEST_SRC` is a scratch folder inside `~/Documents`
+/// (a tree of files is made in it), `BURROW_ICLOUD_TEST_DEST` a folder
 /// outside iCloud on the same volume. Clones the tree out, compares, probes,
 /// removes the original, and prints the timings.
 #[test]
-#[ignore = "needs a real iCloud folder: HOLLOW_ICLOUD_TEST_SRC and HOLLOW_ICLOUD_TEST_DEST"]
+#[ignore = "needs a real iCloud folder: BURROW_ICLOUD_TEST_SRC and BURROW_ICLOUD_TEST_DEST"]
 fn move_home_icloud_real_folder() {
     use crate::move_home_icloud as ic;
     let (Ok(src), Ok(dest)) = (
-        std::env::var("HOLLOW_ICLOUD_TEST_SRC"),
-        std::env::var("HOLLOW_ICLOUD_TEST_DEST"),
+        std::env::var("BURROW_ICLOUD_TEST_SRC"),
+        std::env::var("BURROW_ICLOUD_TEST_DEST"),
     ) else {
-        panic!("set HOLLOW_ICLOUD_TEST_SRC and HOLLOW_ICLOUD_TEST_DEST");
+        panic!("set BURROW_ICLOUD_TEST_SRC and BURROW_ICLOUD_TEST_DEST");
     };
     let (src, dest) = (PathBuf::from(src), PathBuf::from(dest));
-    let n: usize = std::env::var("HOLLOW_ICLOUD_TEST_FILES")
+    let n: usize = std::env::var("BURROW_ICLOUD_TEST_FILES")
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(30_000);
@@ -2735,7 +2735,7 @@ fn move_home_icloud_rollback_never_deletes_something_else_at_the_old_path() {
     assert!(r.as_ref().is_err_and(|e| e.contains("in the way")), "{r:?}");
     assert_eq!(read(&fx.vault.join("mine.txt")), "not part of the move");
     assert!(
-        fx.hollow.join("Vault/AGENTS.md").is_file(),
+        fx.burrow.join("Vault/AGENTS.md").is_file(),
         "the copy stays until the path is free"
     );
     std::fs::remove_dir_all(&fx.vault).unwrap();
@@ -2779,7 +2779,7 @@ fn move_home_icloud_original_written_after_the_copy_is_kept_with_a_warning() {
         .unwrap()
         .file_type()
         .is_symlink());
-    assert!(fx.hollow.join("Vault/AGENTS.md").is_file());
+    assert!(fx.burrow.join("Vault/AGENTS.md").is_file());
     assert_eq!(move_home::status(&fx.roots_after()).state, "done");
     // Rolling back removes the copy and keeps the later note.
     let r = move_home::rollback_with(&dir, &fake, None);
@@ -2833,12 +2833,12 @@ fn move_home_icloud_a_failed_retire_is_a_warning_and_a_rollback_rebuilds_the_ori
         }
     };
     assert!(msg.contains("Warning"), "{msg}");
-    assert!(fx.hollow.join("Vault/AGENTS.md").is_file());
+    assert!(fx.burrow.join("Vault/AGENTS.md").is_file());
     // The rollback can't delete the leftover while it is locked, and says so
     // without touching the copy.
     let r = move_home::rollback_with(&dir, &fake, None);
     assert!(r.is_err(), "{r:?}");
-    assert!(fx.hollow.join("Vault/AGENTS.md").is_file());
+    assert!(fx.burrow.join("Vault/AGENTS.md").is_file());
     unlock();
     let r = move_home::rollback_with(&dir, &fake, None);
     assert!(r.is_ok(), "{r:?}");
@@ -2897,9 +2897,9 @@ fn move_home_icloud_a_kept_original_means_a_rollback_parks_later_work_instead_of
     w(&fx.r1.join("late.md"), "written to the old Projects folder");
     let msg = move_home::run_with(&plan_file, &fake, None, &RunHooks::default()).unwrap();
     assert!(msg.contains("Warning") && msg.contains("late.md"), "{msg}");
-    // Hollow runs on the copy for a while.
+    // Burrow runs on the copy for a while.
     std::thread::sleep(std::time::Duration::from_millis(50));
-    let work = fx.hollow.join("Projects/3dprint/new-work.txt");
+    let work = fx.burrow.join("Projects/3dprint/new-work.txt");
     w(&work, "written after the move");
     let r = move_home::rollback_with(&dir, &fake, None);
     let out = r.unwrap_or_else(|e| panic!("a rollback must not be refused for this: {e}"));
@@ -2925,8 +2925,8 @@ fn move_home_icloud_a_kept_original_means_a_rollback_parks_later_work_instead_of
         "written to the old Projects folder"
     );
     assert!(
-        !fx.hollow.join("Projects/3dprint").exists()
-            || std::fs::symlink_metadata(fx.hollow.join("Projects"))
+        !fx.burrow.join("Projects/3dprint").exists()
+            || std::fs::symlink_metadata(fx.burrow.join("Projects"))
                 .unwrap()
                 .file_type()
                 .is_symlink()

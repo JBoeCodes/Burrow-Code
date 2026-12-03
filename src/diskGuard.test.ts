@@ -6,26 +6,26 @@ const GB = 1024 ** 3;
 
 describe('disk space words', () => {
   it('says how much is free against the threshold, and when it is low', () => {
-    expect(diskSummary({ freeBytes: 74 * GB, thresholdGb: 50, low: false, folders: [], cleanup: [] })).toBe('74 GB free · Hollow warns under 50 GB');
-    expect(diskSummary({ freeBytes: 40 * GB, thresholdGb: 50, low: true, folders: [], cleanup: [] })).toBe('40 GB free: under the 50 GB Hollow warns at');
+    expect(diskSummary({ freeBytes: 74 * GB, thresholdGb: 50, low: false, folders: [], cleanup: [] })).toBe('74 GB free · Burrow warns under 50 GB');
+    expect(diskSummary({ freeBytes: 40 * GB, thresholdGb: 50, low: true, folders: [], cleanup: [] })).toBe('40 GB free: under the 50 GB Burrow warns at');
     expect(diskSummary({ freeBytes: null, thresholdGb: 50, low: false, folders: [], cleanup: [] })).toContain("couldn't be read");
   });
 
   it('names the vault\'s volume when it is another one (morning N6)', () => {
     const base = { thresholdGb: 50, folders: [], cleanup: [] };
     expect(diskSummary({ ...base, freeBytes: 400 * GB, low: true, vault: { path: '/Volumes/Ext', freeBytes: 9 * GB, low: true } }))
-      .toBe("400 GB free; the vault's volume has 9 GB free: the vault's volume is under the 50 GB Hollow warns at");
+      .toBe("400 GB free; the vault's volume has 9 GB free: the vault's volume is under the 50 GB Burrow warns at");
     expect(diskSummary({ ...base, freeBytes: 40 * GB, low: true, vault: { path: '/Volumes/Ext', freeBytes: 9 * GB, low: true } }))
-      .toBe("40 GB free; the vault's volume has 9 GB free: both drives are under the 50 GB Hollow warns at");
+      .toBe("40 GB free; the vault's volume has 9 GB free: both drives are under the 50 GB Burrow warns at");
     expect(diskSummary({ ...base, freeBytes: 40 * GB, low: true, vault: { path: '/Volumes/Ext', freeBytes: 90 * GB, low: false } }))
-      .toBe("40 GB free; the vault's volume has 90 GB free: your home drive is under the 50 GB Hollow warns at");
+      .toBe("40 GB free; the vault's volume has 90 GB free: your home drive is under the 50 GB Burrow warns at");
     expect(diskSummary({ ...base, freeBytes: null, low: true, vault: { path: '/Volumes/Ext', freeBytes: 9 * GB, low: true } }))
-      .toBe("Free space couldn't be read; the vault's volume has 9 GB free: the vault's volume is under the 50 GB Hollow warns at");
+      .toBe("Free space couldn't be read; the vault's volume has 9 GB free: the vault's volume is under the 50 GB Burrow warns at");
     // A new threshold applies to the last measure without measuring again.
     const r = withThreshold({ ...base, freeBytes: 74 * GB, low: false, vault: { path: '/V', freeBytes: 90 * GB, low: false } }, 80);
     expect([r.thresholdGb, r.low, r.vault?.low]).toEqual([80, true, false]);
     expect(diskSummary({ ...base, freeBytes: 74 * GB, low: false, vault: { path: '/Volumes/Ext', freeBytes: 300 * GB, low: false } }))
-      .toBe("74 GB free; the vault's volume has 300 GB free · Hollow warns under 50 GB");
+      .toBe("74 GB free; the vault's volume has 300 GB free · Burrow warns under 50 GB");
   });
 
   it('accepts a whole number of GB from 1 to 10,000 as the threshold', () => {
@@ -47,18 +47,18 @@ describe('disk space words', () => {
 // Overnight H20: the words of the two cleanups' confirm dialogs.
 describe('disk space cleanups', () => {
   const measured: DiskReport = { freeBytes: 40 * GB, thresholdGb: 50, low: true, folders: [
-    { path: '/C/hollow-install-target-a', kind: 'cargo-target', bytes: 12 * GB },
-    { path: '/C/hollow-install-target-b', kind: 'cargo-target', bytes: null },
+    { path: '/C/burrow-install-target-a', kind: 'cargo-target', bytes: 12 * GB },
+    { path: '/C/burrow-install-target-b', kind: 'cargo-target', bytes: null },
     { path: '/W/done', kind: 'worktree', bytes: 6 * GB },
   ], cleanup: [] };
   const plan: InstallTargetsPlan = {
     targets: [
-      { path: '/C/hollow-install-target-main', name: 'hollow-install-target-main', lastUsed: '2026-10-14T21:10:00Z', keep: 'built the installed app' },
-      { path: '/C/hollow-install-target-a', name: 'hollow-install-target-a', lastUsed: '2026-10-03T18:00:00Z', keep: null },
-      { path: '/C/hollow-install-target-b', name: 'hollow-install-target-b', lastUsed: null, keep: null },
+      { path: '/C/burrow-install-target-main', name: 'burrow-install-target-main', lastUsed: '2026-10-14T21:10:00Z', keep: 'built the installed app' },
+      { path: '/C/burrow-install-target-a', name: 'burrow-install-target-a', lastUsed: '2026-10-03T18:00:00Z', keep: null },
+      { path: '/C/burrow-install-target-b', name: 'burrow-install-target-b', lastUsed: null, keep: null },
     ],
-    remove: ['/C/hollow-install-target-a', '/C/hollow-install-target-b', '/C/hollow-install-target-x.deleting'],
-    keepNewest: 2, hash: 'h', notes: ['No installer journal names the rollback copy.'], leftovers: ['/C/hollow-install-target-x.deleting'],
+    remove: ['/C/burrow-install-target-a', '/C/burrow-install-target-b', '/C/burrow-install-target-x.deleting'],
+    keepNewest: 2, hash: 'h', notes: ['No installer journal names the rollback copy.'], leftovers: ['/C/burrow-install-target-x.deleting'],
   };
 
   it('lists every install build folder that goes, with measured sizes, and every one that stays and why', () => {
@@ -66,10 +66,10 @@ describe('disk space cleanups', () => {
     const body = pruneConfirmBody(plan, measured).split('\n');
     expect(body[0]).toContain('Deletes 3 install build folders in ~/Library/Caches, at least 12 GB as last measured.');
     expect(body[0]).toContain('The apps in /Applications are not touched.');
-    expect(body).toContain('• hollow-install-target-a, last used 2026-10-03 · 12 GB');
-    expect(body).toContain('• hollow-install-target-b');
-    expect(body).toContain('• hollow-install-target-x.deleting (left by an interrupted delete)');
-    expect(body).toContain('• hollow-install-target-main (built the installed app, last used 2026-10-14)');
+    expect(body).toContain('• burrow-install-target-a, last used 2026-10-03 · 12 GB');
+    expect(body).toContain('• burrow-install-target-b');
+    expect(body).toContain('• burrow-install-target-x.deleting (left by an interrupted delete)');
+    expect(body).toContain('• burrow-install-target-main (built the installed app, last used 2026-10-14)');
     expect(body).toContain('No installer journal names the rollback copy.');
     expect(body.at(-1)).toBe('If this list changes before you confirm, nothing is deleted.');
     expect(body).not.toContain(SIZES_UNKNOWN);
@@ -97,11 +97,11 @@ describe('disk space cleanups', () => {
     expect(body.at(-1)).toBe('If this list changes before you confirm, nothing is removed.');
     expect(body).not.toContain(SIZES_UNKNOWN);
     expect(cleanConfirmBody(r, null).split('\n')).toContain(SIZES_UNKNOWN);
-    expect(cleanConfirmBody({ ...r, inUseUnknown: true }, null)).toMatch(/^Hollow couldn't read which programs are running, so no worktree is removed\./);
+    expect(cleanConfirmBody({ ...r, inUseUnknown: true }, null)).toMatch(/^Burrow couldn't read which programs are running, so no worktree is removed\./);
     // Running programs unreadable: the list is always empty, so no dialog
     // opens; the status line says why instead of "nothing to remove".
     const unread = { ...r, remove: [], inUseUnknown: true };
-    expect(nothingToCleanText(unread)).toBe("Hollow couldn't read which programs are running, so no worktree is removed. Nothing changed.");
+    expect(nothingToCleanText(unread)).toBe("Burrow couldn't read which programs are running, so no worktree is removed. Nothing changed.");
     expect(nothingToCleanText({ ...unread, inUseUnknown: false })).toBe(NOTHING_TO_CLEAN);
   });
 

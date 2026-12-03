@@ -1,9 +1,9 @@
 //! Workspace id aliases: which `local-*` workspace id a moved project had
-//! before (Move Hollow home, 2026-11-13).
+//! before (Move Burrow home, 2026-11-13).
 //!
 //! A connected project's id is `local-` + sha256(its absolute path)[..24]
 //! (`directory_connections::project`), so moving the folder gives it a new
-//! id. Move Hollow home rewrites every mutable id column in the Sessions
+//! id. Move Burrow home rewrites every mutable id column in the Sessions
 //! database, but `audit_log` is append-only and hash-chained (`audit`): its
 //! rows keep the id they were written with, forever. This table records each
 //! old id and the id it became, so every reader that looks up audit, usage
@@ -41,7 +41,7 @@ use rusqlite::{params, Connection};
 use std::collections::BTreeMap;
 
 /// The table, its index and the append-only triggers. `session_store`'s
-/// `apply_schema` runs it; Move Hollow home runs it on its copy too.
+/// `apply_schema` runs it; Move Burrow home runs it on its copy too.
 pub(crate) const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS workspace_aliases( \
    old_id TEXT NOT NULL, \
    new_id TEXT NOT NULL, \

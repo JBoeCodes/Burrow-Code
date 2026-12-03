@@ -1,4 +1,4 @@
-/** Hollow Canvas Kit, ask inputs (kit@1, Canvas C4 A1). Bundled by
+/** Burrow Canvas Kit, ask inputs (kit@1, Canvas C4 A1). Bundled by
  *  `scripts/build-canvas-kit.mjs` into `generated/kit-ask.min.js`, which the
  *  host inlines only into ask-canvases, after the display kit. Registration
  *  order follows `KIT_ASK_COMPONENTS`. */
@@ -32,7 +32,7 @@ for (const name of KIT_ASK_COMPONENTS) define(name, ELEMENTS[name]);
 // The host's init carries the canvas's saved state: drawn fields show the
 // answers the person chose before this load (P1-33). The display kit's own
 // restore skips them (each bundle has its own element base).
-addEventListener('hollow-init', () => {
+addEventListener('burrow-init', () => {
   for (const el of Array.from(document.querySelectorAll<AskField>(KIT_ASK_FIELDS.join(',')))) if (el.hasAttribute('data-hc-ready')) el._restore();
 });
 

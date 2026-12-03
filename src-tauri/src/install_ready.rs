@@ -5,7 +5,7 @@
 //!   cargo build (the crate's build script runs the same script) writes
 //!   `src-tauri/build-provenance.json` in its checkout: the commit, whether
 //!   the tree was dirty, and a fingerprint of the build inputs
-//!   (`scripts/source-provenance.mjs`). Among the Hollow checkout and its
+//!   (`scripts/source-provenance.mjs`). Among the Burrow checkout and its
 //!   worktrees, the newest provenance naming `origin/main`'s commit is
 //!   checked: clean, and its fingerprint equal to one recomputed from
 //!   `origin/main`'s own tree (the same inputs and hash, read from git). That
@@ -13,7 +13,7 @@
 //!   whole gate passed (the file is written when the build starts).
 //! - **Gate records** (overnight 10-12/13, S12). A passing `npm run gate`
 //!   ends with `scripts/gate-record.mjs`, which keeps the provenance in
-//!   `<git common dir>/hollow-gate-records/<fingerprint>.json`: shared by the
+//!   `<git common dir>/burrow-gate-records/<fingerprint>.json`: shared by the
 //!   worktrees, never committed, and still there once the gated worktree is
 //!   removed. Looked up by origin/main's own fingerprint, so a gated branch
 //!   counts for the merge commit that carries exactly its files, and it
@@ -33,9 +33,9 @@
 //!   or skipped counts as not passed. A read request to GitHub, nothing more.
 //!   CI is advisory for this repository, so a failure is reported, not a veto.
 //!
-//! **Repository** (fix chat 10-20). `hollow_repo::for_this_mac`: the last
+//! **Repository** (fix chat 10-20). `burrow_repo::for_this_mac`: the last
 //! install receipt's build workspace repository, else the build workspaces'
-//! Hollow checkouts (live, newest, holding the installed commit first);
+//! Burrow checkouts (live, newest, holding the installed commit first);
 //! `repo` and `repoSource` name it. When its `origin/main` doesn't contain the
 //! installed commit (the newest finished installer journal, else this
 //! binary's), that is a reason and `ready` is false: it may be another
@@ -66,13 +66,13 @@ pub struct Provenance {
 }
 
 /// Where passing gates are recorded, inside the common git directory.
-pub(crate) const RECORDS_DIR: &str = "hollow-gate-records";
+pub(crate) const RECORDS_DIR: &str = "burrow-gate-records";
 
 fn is_fingerprint(s: &str) -> bool {
     s.len() == 64 && s.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
-/// `<git common dir>/hollow-gate-records` for `repo` (any of its worktrees).
+/// `<git common dir>/burrow-gate-records` for `repo` (any of its worktrees).
 pub(crate) fn records_dir(repo: &Path) -> Option<PathBuf> {
     let common = git(repo, &["rev-parse", "--git-common-dir"])?;
     Some(repo.join(common).join(RECORDS_DIR))
@@ -154,12 +154,12 @@ pub struct CiRun {
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Report {
-    /// The Hollow checkout read (see [`crate::hollow_repo`]).
+    /// The Burrow checkout read (see [`crate::burrow_repo`]).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub repo: Option<String>,
     /// How `repo` was found (`installReceipt` | `buildWorkspace`).
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub repo_source: Option<crate::hollow_repo::RepoSource>,
+    pub repo_source: Option<crate::burrow_repo::RepoSource>,
     pub target: String,
     pub target_commit: Option<String>,
     pub provenance: Option<Provenance>,
@@ -177,12 +177,12 @@ fn is_input(path: &str) -> bool {
     use once_cell::sync::Lazy;
     use regex::Regex;
     static INPUT: Lazy<Regex> = Lazy::new(|| {
-        Regex::new(r"^(src/|src-tauri/src/|scripts/|public/|package(-lock)?\.json$|index\.html$|vite\.config\.ts$|tsconfig\.json$|rust-toolchain\.toml$|docs/(WHATS_NEW\.md|HOLLOW_APP_COMMAND_MAP\.tsv)$|src-tauri/(Cargo\.(toml|lock)|tauri(\.[a-z-]+)?\.conf\.json|build\.rs|capabilities/|icons/))").unwrap()
+        Regex::new(r"^(src/|src-tauri/src/|scripts/|public/|package(-lock)?\.json$|index\.html$|vite\.config\.ts$|tsconfig\.json$|rust-toolchain\.toml$|docs/(WHATS_NEW\.md|BURROW_APP_COMMAND_MAP\.tsv)$|src-tauri/(Cargo\.(toml|lock)|tauri(\.[a-z-]+)?\.conf\.json|build\.rs|capabilities/|icons/))").unwrap()
     });
     INPUT.is_match(path)
 }
 
-/// Hollow's hardened git ([`crate::build_workspaces::git_command`]: `-C
+/// Burrow's hardened git ([`crate::build_workspaces::git_command`]: `-C
 /// repo`, `GIT_*` stripped, the pinned `SUBMODULE_SAFE` flags, a linked
 /// worktree pinned from its `.git` file). The checkout read here comes from
 /// `src-tauri/build-provenance.json`, which an agent can write, so a planted
@@ -388,7 +388,7 @@ pub fn report(repo: Option<&Path>, node: NodeRunner, ci: CiAsker) -> Report {
     };
     let Some(repo) = repo else {
         r.reasons
-            .push("No Hollow checkout is known (no build workspace was cut from one).".into());
+            .push("No Burrow checkout is known (no build workspace was cut from one).".into());
         return r;
     };
     let Some(commit) = git(repo, &["rev-parse", "--verify", "origin/main"]) else {
@@ -568,12 +568,12 @@ fn run_bounded(cmd: &mut std::process::Command, limit: Duration) -> Result<(bool
     Ok((status.success(), text))
 }
 
-/// The report against `found` (see [`crate::hollow_repo`]): its source, and
+/// The report against `found` (see [`crate::burrow_repo`]): its source, and
 /// its warning the first reason. One saying origin/main lacks the installed
 /// commit keeps `ready` false; one saying the installed commit is unknown
 /// doesn't.
 pub fn report_for_repo(
-    found: Option<&crate::hollow_repo::HollowRepo>,
+    found: Option<&crate::burrow_repo::BurrowRepo>,
     node: NodeRunner,
     ci: CiAsker,
 ) -> Report {
@@ -593,9 +593,9 @@ pub fn report_for_repo(
 /// `build.install_ready` on this Mac.
 pub fn for_this_mac(vault: &Path) -> Report {
     let (installed, _) = crate::install_brings::installed_on_this_mac();
-    let found = crate::hollow_repo::for_this_mac(vault, installed.as_deref());
+    let found = crate::burrow_repo::for_this_mac(vault, installed.as_deref());
     let node = |checkout: &Path, script: &str| -> Result<(bool, String), String> {
-        let bin = tool("node").ok_or("node isn't installed where Hollow looks")?;
+        let bin = tool("node").ok_or("node isn't installed where Burrow looks")?;
         run_bounded(
             std::process::Command::new(bin)
                 .arg(script)
@@ -683,7 +683,7 @@ mod tests {
                 "remote",
                 "add",
                 "origin",
-                "git@github.com:example-org/hollow-code.git",
+                "git@github.com:example-org/burrow-code.git",
             ],
         );
         (dir, head)
@@ -721,7 +721,7 @@ mod tests {
         assert!(is_input("src-tauri/tauri.conf.json") && is_input("src-tauri/capabilities/x.json"));
         assert!(is_input("rust-toolchain.toml"));
         assert!(is_input("docs/WHATS_NEW.md"));
-        assert!(is_input("docs/HOLLOW_APP_COMMAND_MAP.tsv"));
+        assert!(is_input("docs/BURROW_APP_COMMAND_MAP.tsv"));
         assert!(!is_input("docs/BUILD_LOG.md") && !is_input("src-tauri/target/x"));
     }
 
@@ -732,7 +732,7 @@ mod tests {
         let fp = fingerprint_of(d, &head).unwrap();
         let pass = |_: &Path, s: &str| Ok((true, format!("{s}: ok")));
         let ci_ok = |slug: &str, _: &str| {
-            assert_eq!(slug, "example-org/hollow-code");
+            assert_eq!(slug, "example-org/burrow-code");
             Ok(vec![CiRun {
                 name: "gate".into(),
                 status: "completed".into(),
@@ -981,7 +981,7 @@ mod tests {
         assert!(!p.dirty && p.fingerprint_matches, "{p:?}");
     }
 
-    // Fix chat 10-20: the checkout comes from hollow_repo, is named, and a
+    // Fix chat 10-20: the checkout comes from burrow_repo, is named, and a
     // checkout whose origin/main lacks the installed commit is never ready.
     #[test]
     fn a_checkout_without_the_installed_commit_is_named_and_never_ready() {
@@ -990,11 +990,11 @@ mod tests {
         std::fs::create_dir_all(d.join("src-tauri")).unwrap();
         std::fs::write(
             d.join("src-tauri/tauri.conf.json"),
-            r#"{"identifier":"com.hollow.app"}"#,
+            r#"{"identifier":"com.burrow.app"}"#,
         )
         .unwrap();
         sh(d, &["add", "."]);
-        sh(d, &["commit", "-qm", "hollow"]);
+        sh(d, &["commit", "-qm", "burrow"]);
         let head = sh(d, &["rev-parse", "HEAD"]);
         sh(d, &["update-ref", "refs/remotes/origin/main", &head]);
         let fp = fingerprint_of(d, &head).unwrap();
@@ -1006,19 +1006,19 @@ mod tests {
         let ci_ok = |_: &str, _: &str| Ok(Vec::new());
         let canon = d.canonicalize().unwrap().to_string_lossy().to_string();
         // The installed commit is on this origin/main: ready, and named.
-        let found = crate::hollow_repo::hollow_repo_in(vault.path(), None, Some(&head));
+        let found = crate::burrow_repo::burrow_repo_in(vault.path(), None, Some(&head));
         let r = report_for_repo(found.as_ref(), &pass, &ci_ok);
         assert!(r.ready, "{:?}", r.reasons);
         assert_eq!(r.repo.as_deref(), Some(canon.as_str()));
         assert_eq!(
             r.repo_source,
-            Some(crate::hollow_repo::RepoSource::BuildWorkspace)
+            Some(crate::burrow_repo::RepoSource::BuildWorkspace)
         );
         let json = serde_json::to_value(&r).unwrap();
         assert_eq!(json["repoSource"], "buildWorkspace");
         // It isn't: the warning leads the reasons and ready is false.
         let other = "1".repeat(40);
-        let found = crate::hollow_repo::hollow_repo_in(vault.path(), None, Some(&other));
+        let found = crate::burrow_repo::burrow_repo_in(vault.path(), None, Some(&other));
         let r = report_for_repo(found.as_ref(), &pass, &ci_ok);
         assert!(!r.ready);
         assert!(
@@ -1029,10 +1029,10 @@ mod tests {
             r.reasons
         );
         // The installed commit unknown: said first, but still ready.
-        let found = crate::hollow_repo::hollow_repo_in(vault.path(), None, None);
+        let found = crate::burrow_repo::burrow_repo_in(vault.path(), None, None);
         let r = report_for_repo(found.as_ref(), &pass, &ci_ok);
         assert!(r.ready, "{:?}", r.reasons);
-        assert_eq!(r.reasons, [crate::hollow_repo::UNKNOWN_INSTALLED]);
+        assert_eq!(r.reasons, [crate::burrow_repo::UNKNOWN_INSTALLED]);
         // No checkout known: no repo field.
         let r = report_for_repo(None, &pass, &ci_ok);
         assert!(r.repo.is_none() && serde_json::to_value(&r).unwrap().get("repo").is_none());
@@ -1041,12 +1041,12 @@ mod tests {
     #[test]
     fn github_remotes_name_their_repository() {
         assert_eq!(
-            github_slug("git@github.com:example-org/hollow-code.git").as_deref(),
-            Some("example-org/hollow-code")
+            github_slug("git@github.com:example-org/burrow-code.git").as_deref(),
+            Some("example-org/burrow-code")
         );
         assert_eq!(
-            github_slug("https://github.com/example-org/hollow-code").as_deref(),
-            Some("example-org/hollow-code")
+            github_slug("https://github.com/example-org/burrow-code").as_deref(),
+            Some("example-org/burrow-code")
         );
         assert_eq!(github_slug("https://gitlab.com/x/y.git"), None);
     }

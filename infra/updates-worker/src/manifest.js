@@ -1,5 +1,5 @@
 // Channel manifests (design sections 2, 4 and 9). A manifest is Tauri's
-// static updater JSON plus Hollow's own fields; the full format is in the
+// static updater JSON plus Burrow's own fields; the full format is in the
 // README. The Worker serves one only when it parses, names the channel it was
 // read from, points at its own version's archive, and every build file it
 // needs is in the bucket with the signature it claims. Anything else is
@@ -57,7 +57,7 @@ export function parseManifest(text, channel) {
 }
 
 /**
- * True when `url` (absolute, or a path) names `/builds/<version>/Hollow.app.tar.gz`
+ * True when `url` (absolute, or a path) names `/builds/<version>/Burrow.app.tar.gz`
  * with no query or fragment. The host is not trusted: the Worker rewrites it.
  * @param {string} url @param {string} version
  */
@@ -69,7 +69,7 @@ export function pointsAtOwnArchive(url, version) {
     return false;
   }
   if (parsed.protocol !== 'https:' || parsed.search !== '' || parsed.hash !== '') return false;
-  return parsed.pathname === buildPath(version, 'Hollow.app.tar.gz');
+  return parsed.pathname === buildPath(version, 'Burrow.app.tar.gz');
 }
 
 /**
@@ -85,7 +85,7 @@ export function servedManifest(manifest, origin) {
   const served = {
     version: manifest.version,
     channel: manifest.channel,
-    platforms: { [PLATFORM]: { signature: entry.signature, url: `${origin}${buildPath(manifest.version, 'Hollow.app.tar.gz')}` } },
+    platforms: { [PLATFORM]: { signature: entry.signature, url: `${origin}${buildPath(manifest.version, 'Burrow.app.tar.gz')}` } },
   };
   // Only fields parseManifest checked; anything else in the stored JSON is dropped.
   if (manifest.notes !== undefined) served.notes = manifest.notes;
@@ -110,11 +110,11 @@ export async function completeManifest(bucket, channel) {
   const manifest = parseManifest(await object.text(), channel);
   if (!manifest) return null;
   for (const file of MANIFEST_PREREQUISITES) {
-    if (file === 'Hollow.app.tar.gz.sig') continue;
+    if (file === 'Burrow.app.tar.gz.sig') continue;
     const head = await bucket.head(buildKey(manifest.version, file));
     if (!head || !(head.size > 0)) return null;
   }
-  const sig = await bucket.get(buildKey(manifest.version, 'Hollow.app.tar.gz.sig'));
+  const sig = await bucket.get(buildKey(manifest.version, 'Burrow.app.tar.gz.sig'));
   if (!sig) return null;
   if ((await sig.text()).trim() !== manifest.platforms[PLATFORM].signature.trim()) return null;
   return manifest;

@@ -11,7 +11,7 @@
 //! written by `usage_ledger::UsageRun`). Its rows are pruned only after
 //! [`KEEP_USAGE_DAYS`], and never while `running`.
 //!
-//! **More than one process writes this database.** `hollow team-mcp`
+//! **More than one process writes this database.** `burrow team-mcp`
 //! subprocesses record their delegations' usage rows here too. [`open`] sets a
 //! busy timeout before anything else, and every read-then-write transaction
 //! goes through [`with_write`] (`BEGIN IMMEDIATE`): in WAL mode a DEFERRED
@@ -79,7 +79,7 @@ use crate::types::{
 
 /// Serializes this process's writers (one user, low volume: a single lock is
 /// simpler than a connection pool and cannot deadlock against itself). It does
-/// NOT cover other processes: `hollow team-mcp` writes usage rows from its own
+/// NOT cover other processes: `burrow team-mcp` writes usage rows from its own
 /// process, so cross-process safety comes from the busy timeout in [`open`]
 /// plus IMMEDIATE transactions ([`with_write`]). Never hold it while taking
 /// the history lease, the permission write guard or the review queue lock; it
@@ -119,7 +119,7 @@ const EVENT_PAYLOAD_CHARS: usize = 8_000;
 const ASSISTANT_CHARS: usize = 64_000;
 const MAX_TRANSCRIPT_TOOLS: usize = 200;
 
-/// Chat history belongs to Hollow. CLI-native ids are resume metadata, never
+/// Chat history belongs to Burrow. CLI-native ids are resume metadata, never
 /// the identity or source of the transcript shown in the app.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -198,7 +198,7 @@ pub struct ConversationTurn {
 }
 
 /// A file a saved user turn carried: its readable name, the path of its
-/// saved copy in the chat folder's `.hollow-attachments/`, and its size
+/// saved copy in the chat folder's `.burrow-attachments/`, and its size
 /// when the turn started.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -322,7 +322,7 @@ fn store_root() -> Option<PathBuf> {
 
 #[cfg(test)]
 fn store_root() -> Option<PathBuf> {
-    Some(crate::test_temp::process_dir("hollow-test-sessions-"))
+    Some(crate::test_temp::process_dir("burrow-test-sessions-"))
 }
 
 /// `{vault folder name}-{sha256(canonical vault path)[..16]}`: the per-vault
@@ -759,7 +759,7 @@ pub(crate) fn apply_schema(conn: &Connection) -> Result<(), String> {
     // older stints, whose reset names `unknown`.
     ensure_column(conn, "stints", "config_parts", "config_parts TEXT")?;
     // 2026-09-28: the permission mode each chat turn ran with, so a turn a
-    // `hollow_app` agent sends to another conversation never runs stronger
+    // `burrow_app` agent sends to another conversation never runs stronger
     // than that conversation last did. NULL on older turns (unknown).
     ensure_column(conn, "turns", "permission_mode", "permission_mode TEXT")?;
     // L1 (2026-11-10): the reasoning effort each chat turn ran with (a level,
@@ -767,7 +767,7 @@ pub(crate) fn apply_schema(conn: &Connection) -> Result<(), String> {
     // a follow-up keeps it and the Subagents list shows it.
     ensure_column(conn, "turns", "effort", "effort TEXT")?;
     // 2026-10-07: who asked a chat turn: `agent` when another agent sent it
-    // through `hollow_app` (`start_session` / `send_to_session`), NULL when
+    // through `burrow_app` (`start_session` / `send_to_session`), NULL when
     // the user did (and on older turns). The task-state record says who
     // settled a constraint (agent effectiveness F4, K2 follow-up).
     ensure_column(conn, "turns", "asked_by", "asked_by TEXT")?;
@@ -785,7 +785,7 @@ pub(crate) fn apply_schema(conn: &Connection) -> Result<(), String> {
     // 2026-11-07 (phone API v1.2): the files a turn's prompt carried in its
     // trailing `<attached-images>` / `<attached-files>` blocks, a JSON array
     // `phone_access::attachments` writes and reads (file names inside the
-    // chat folder's `.hollow-attachments/`, never paths). NULL on turns with
+    // chat folder's `.burrow-attachments/`, never paths). NULL on turns with
     // none and on older turns.
     ensure_column(conn, "turns", "attachments", "attachments TEXT")?;
     // 2026-10-08, run ledger v2 (master plan F2): who paid for a run and
@@ -828,7 +828,7 @@ pub(crate) fn apply_schema(conn: &Connection) -> Result<(), String> {
     // 2026-11-10: the audit record (COO rebuild X2, `audit`), append-only.
     conn.execute_batch(crate::audit::SCHEMA)
         .map_err(|e| format!("audit schema: {e}"))?;
-    // 2026-11-13: old-to-new workspace ids after Move Hollow home
+    // 2026-11-13: old-to-new workspace ids after Move Burrow home
     // (`workspace_aliases`), append-only; audit, usage and history readers
     // resolve through it.
     conn.execute_batch(crate::workspace_aliases::SCHEMA)
@@ -851,7 +851,7 @@ pub(crate) fn apply_schema(conn: &Connection) -> Result<(), String> {
     fulltext::schema(conn)?;
     // L1 (2026-11-10): subagents started before their parent was recorded.
     backfill_subagent_parents(conn)?;
-    crate::hollow_databases::stamp_schema_version(conn, SCHEMA_VERSION)
+    crate::burrow_databases::stamp_schema_version(conn, SCHEMA_VERSION)
 }
 
 /// `sessions.fork_kind` of a conversation another conversation started as
@@ -1128,14 +1128,14 @@ pub fn session_cwds(vault: &Path) -> Result<Vec<(String, String)>, String> {
 }
 
 /// The run-queue owner lock (Paperclip PR 7): beside this vault's session
-/// database, so exactly one Hollow process owns (recovers and drains) a
+/// database, so exactly one Burrow process owns (recovers and drains) a
 /// vault's queue. Outside the vault, never watched or captured.
 pub(crate) fn pump_lock_path(vault: &Path) -> Option<PathBuf> {
     db_path_for(vault).map(|db| db.with_extension("pump.lock"))
 }
 
 /// [`pump_lock_path`] under another support folder: the app's own, for a
-/// `hollow serve --data-dir` whose stores live elsewhere (`serve.rs`).
+/// `burrow serve --data-dir` whose stores live elsewhere (`serve.rs`).
 pub(crate) fn pump_lock_path_under(support: &Path, vault: &Path) -> PathBuf {
     support
         .join("Sessions")
@@ -1418,7 +1418,7 @@ pub(crate) struct ImportedTurn<'a> {
 }
 
 /// Write imported turn `ord` of conversation `key` (H5a): a finished
-/// `turns` row with no run (a run id names a Hollow run) and its transcript
+/// `turns` row with no run (a run id names a Burrow run) and its transcript
 /// in the normalized payload every chat uses. Inside the import's own
 /// transaction.
 pub(crate) fn write_imported_turn(
@@ -1523,7 +1523,7 @@ fn start_turn_in(
     run_id: &str,
     asked: &str,
 ) -> Result<i64, String> {
-    // H5a: an imported record is read-only; Continue in Hollow carries it on.
+    // H5a: an imported record is read-only; Continue in Burrow carries it on.
     if crate::session_import::is_imported(conn, key) {
         return Err(crate::session_import::READ_ONLY.to_string());
     }
@@ -1952,7 +1952,7 @@ pub struct TaskTurn {
     /// or private model entry. The CLI agent alone cannot prove this scope.
     pub capture_scope: Option<String>,
     pub asked: String,
-    /// `agent` when another agent sent this turn through `hollow_app`;
+    /// `agent` when another agent sent this turn through `burrow_app`;
     /// `None` when the user did (or the turn predates the column).
     pub asked_by: Option<String>,
     /// The constraints the turn's leading task packet carried (RF-797-F3),
@@ -2270,7 +2270,7 @@ const DELEGATIONS_KEPT_DAYS: i64 = 90;
 /// Record one delegation (`delegation::store`) the run `run_id` made: its
 /// manifest record as JSON. At most `per_run` rows per run (`Ok(false)`
 /// past that, nothing written); rows older than 90 days go at each write.
-/// Written by the GUI (a child task) and by `hollow team-mcp` (a
+/// Written by the GUI (a child task) and by `burrow team-mcp` (a
 /// consultation), never into the vault. Tests only since OF04: production
 /// writes go through [`insert_delegation`].
 #[cfg(test)]
@@ -2459,7 +2459,7 @@ pub fn delegations_for_cwd(
 }
 
 /// [`delegations_for_cwd`] with the asking turn's run id too (overnight
-/// 10-11 A1: whether the person or Hollow asked for the chat).
+/// 10-11 A1: whether the person or Burrow asked for the chat).
 pub fn delegation_runs_for_cwd(
     vault: &Path,
     cwd: &str,
@@ -2495,32 +2495,32 @@ pub fn delegation_runs_for_cwd(
 
 /// What the turns of conversations in folder `cwd` that started at or after
 /// `since` cost, with their consultations and helpers, split by who asked
-/// (overnight 10-11 A1): `(hollow, person)`, where Hollow's turns are those
-/// whose message starts with `hollow_prefix` (the Main agent's wakes and
+/// (overnight 10-11 A1): `(burrow, person)`, where Burrow's turns are those
+/// whose message starts with `burrow_prefix` (the Main agent's wakes and
 /// check-ins). Unknown costs add nothing. Runs already charged to a durable
 /// child chain are excluded, retaining their root attribution.
 pub fn cost_for_cwd_since_split(
     vault: &Path,
     cwd: &str,
     since: DateTime<Utc>,
-    hollow_prefix: &str,
+    burrow_prefix: &str,
     excluded_runs: &std::collections::HashSet<String>,
 ) -> Result<(f64, f64), String> {
     let since = db_time(since);
     with_read(vault, |conn| {
         let mut stmt = conn
             .prepare(
-                "SELECT r.run_id, r.hollow, COALESCE(SUM(u.cost_usd), 0) \
+                "SELECT r.run_id, r.burrow, COALESCE(SUM(u.cost_usd), 0) \
              FROM usage_ledger u JOIN ( \
                  SELECT t.run_id AS run_id, \
-                        MAX(substr(COALESCE(t.asked, ''), 1, length(?3)) = ?3) AS hollow \
+                        MAX(substr(COALESCE(t.asked, ''), 1, length(?3)) = ?3) AS burrow \
                  FROM turns t JOIN sessions s ON s.key = t.session_key \
                  WHERE s.cwd = ?1 AND t.started_at >= ?2 AND t.run_id IS NOT NULL \
-                 GROUP BY t.run_id) r ON r.run_id = u.run_id GROUP BY r.run_id, r.hollow",
+                 GROUP BY t.run_id) r ON r.run_id = u.run_id GROUP BY r.run_id, r.burrow",
             )
             .map_err(|e| format!("cost for a folder: {e}"))?;
         let rows = stmt
-            .query_map(params![cwd, since, hollow_prefix], |row| {
+            .query_map(params![cwd, since, burrow_prefix], |row| {
                 Ok((
                     row.get::<_, String>(0)?,
                     row.get::<_, bool>(1)?,
@@ -2530,9 +2530,9 @@ pub fn cost_for_cwd_since_split(
             .map_err(|e| format!("cost for a folder: {e}"))?;
         let mut totals = (0.0, 0.0);
         for row in rows {
-            let (run, hollow, cost) = row.map_err(|e| format!("cost for a folder: {e}"))?;
+            let (run, burrow, cost) = row.map_err(|e| format!("cost for a folder: {e}"))?;
             if !excluded_runs.contains(&run) {
-                if hollow {
+                if burrow {
                     totals.0 += cost;
                 } else {
                     totals.1 += cost;
@@ -2767,7 +2767,7 @@ pub fn deliver_to_root(
 /// How a child task's finished turn (its run-queue row `queue_id`) was
 /// first reported to the conversation that started it (F10, D2): `via`
 /// `wait` (`wait_for_session` returned it) or `note` (a
-/// `<hollow-child-finished>` note in that conversation's turn `turn_ord`).
+/// `<burrow-child-finished>` note in that conversation's turn `turn_ord`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChildDelivery {
     pub via: String,
@@ -3371,7 +3371,7 @@ pub fn inherit_chat_effort(vault: &Path, from: &str, to: &str) -> Result<(), Str
 }
 
 /// Record that an agent, not the user, asked turn `turn_ord` (a turn
-/// another agent sent through `hollow_app`). Best effort, like every trace
+/// another agent sent through `burrow_app`). Best effort, like every trace
 /// write.
 pub fn record_turn_asker(
     vault: &Path,
@@ -3912,7 +3912,7 @@ const INTERRUPT_RUNNING: &str =
 /// Close stray `running` rows as `interrupted`: partial when a checkpoint
 /// recorded tokens, unknown otherwise. `delegate_run_id` narrows it to one
 /// parent run's delegate rows. Without it every running row is closed except
-/// those of `except_run` (Paperclip PR 18: the run another live Hollow
+/// those of `except_run` (Paperclip PR 18: the run another live Burrow
 /// process holds the lease for, and its delegates, which carry its run id).
 pub fn interrupt_running_usage(
     vault: &Path,
@@ -4352,13 +4352,13 @@ const SEARCH_SNIPPET_LEAD: usize = 40;
 const SEARCH_SNIPPET_SNAP: usize = 16;
 
 /// The turns `t` whose `asked` the person wrote: not another agent's
-/// (`asked_by` `agent`), not a request Hollow wrote for them (`hollow:*`),
-/// and not one of Hollow's own messages (a wake, check-in, night-queue item
-/// or runbook run: they open with "⟲ Hollow", as `chat_title` reads them).
+/// (`asked_by` `agent`), not a request Burrow wrote for them (`burrow:*`),
+/// and not one of Burrow's own messages (a wake, check-in, night-queue item
+/// or runbook run: they open with "⟲ Burrow", as `chat_title` reads them).
 /// Turns from before `asked_by` (2026-10-07) have none and count as the
 /// person's.
 const SEARCH_PERSON_TURN: &str = "t.asked_by IS NULL AND t.asked IS NOT NULL \
-     AND ltrim(substr(t.asked, 1, 64), ' ' || char(9, 10, 13)) NOT LIKE '⟲ Hollow%'";
+     AND ltrim(substr(t.asked, 1, 64), ' ' || char(9, 10, 13)) NOT LIKE '⟲ Burrow%'";
 
 /// Titles that Rust's folding could match where SQLite's `lower()` can't,
 /// for a word with a character outside ASCII: any title with one.
@@ -5083,7 +5083,7 @@ pub fn latest_asks(vault: &Path, key: &str, limit: usize) -> Result<Vec<(i64, St
 }
 
 /// Conversation `key`'s latest `limit` requests that a person or an agent
-/// asked, newest first: never Hollow's own (`asked_by` `hollow:*`, or a
+/// asked, newest first: never Burrow's own (`asked_by` `burrow:*`, or a
 /// wake or check-in, `main_agent::is_wake_message`). The first 4,000
 /// characters of each, which hold the 16 terms retrieval reads. What a
 /// short follow-up borrows its topic from (overnight OB25); modelled on
@@ -5092,7 +5092,7 @@ pub fn person_asks(vault: &Path, key: &str, limit: usize) -> Result<Vec<String>,
     if !is_safe_session_key(key) || limit == 0 {
         return Ok(Vec::new());
     }
-    // Hollow's messages are left out in SQL too (a Main agent thread is
+    // Burrow's messages are left out in SQL too (a Main agent thread is
     // mostly wakes), except the two that open a conversation as its task.
     let wake = format!("{}%", crate::main_agent::WAKE_PREFIX);
     let retry = format!("{}%", crate::step_spine::RETRY_OPEN);
@@ -5102,7 +5102,7 @@ pub fn person_asks(vault: &Path, key: &str, limit: usize) -> Result<Vec<String>,
             .prepare(
                 "SELECT substr(asked, 1, 4000) FROM turns WHERE session_key = ?1 \
                  AND asked IS NOT NULL AND trim(asked) != '' \
-                 AND (asked_by IS NULL OR asked_by NOT LIKE 'hollow:%') \
+                 AND (asked_by IS NULL OR asked_by NOT LIKE 'burrow:%') \
                  AND (asked NOT LIKE ?2 OR asked LIKE ?3 OR asked LIKE ?4) ORDER BY ord DESC",
             )
             .map_err(|e| format!("person asks of {key}: {e}"))?;
@@ -5126,7 +5126,7 @@ pub fn person_asks(vault: &Path, key: &str, limit: usize) -> Result<Vec<String>,
 /// The turn numbers (`ord`) of conversation `key`'s latest `limit` requests
 /// a person or an agent asked, newest first: the turns [`person_asks`]
 /// reads. What a task packet takes its settled constraints from (overnight
-/// 9 A1): a rule said 20 messages ago, or once in a request Hollow wrote,
+/// 9 A1): a rule said 20 messages ago, or once in a request Burrow wrote,
 /// doesn't bind the work an agent hands on today.
 pub fn person_ask_ords(vault: &Path, key: &str, limit: usize) -> Result<Vec<i64>, String> {
     if !is_safe_session_key(key) || limit == 0 {
@@ -5140,7 +5140,7 @@ pub fn person_ask_ords(vault: &Path, key: &str, limit: usize) -> Result<Vec<i64>
             .prepare(
                 "SELECT ord, substr(asked, 1, 400) FROM turns WHERE session_key = ?1 \
                  AND asked IS NOT NULL AND trim(asked) != '' \
-                 AND (asked_by IS NULL OR asked_by NOT LIKE 'hollow:%') \
+                 AND (asked_by IS NULL OR asked_by NOT LIKE 'burrow:%') \
                  AND (asked NOT LIKE ?2 OR asked LIKE ?3 OR asked LIKE ?4) ORDER BY ord DESC",
             )
             .map_err(|e| format!("person ask turns of {key}: {e}"))?;
@@ -5346,7 +5346,7 @@ pub fn first_request(vault: &Path, key: &str) -> Result<Option<FirstRequest>, St
 }
 
 /// Set a conversation's title only while it is still `expected` (the title
-/// Hollow gave it): a person's rename in between wins. Whether it changed.
+/// Burrow gave it): a person's rename in between wins. Whether it changed.
 pub fn retitle_if(vault: &Path, key: &str, expected: &str, title: &str) -> Result<bool, String> {
     with_write(vault, "session retitle", |tx| {
         tx.execute(
@@ -5463,7 +5463,7 @@ pub struct SessionMove {
 /// between). Moving into the workspace it is already in is a no-op success.
 ///
 /// Takes no lease itself: the rail's command wraps it in the workspace edit
-/// lease ([`move_agent_session_with`]); a Hollow app tool runs it inside the
+/// lease ([`move_agent_session_with`]); a Burrow app tool runs it inside the
 /// calling run's own lease, so the record move lands in that run's History.
 pub fn move_agent_session(
     vault: &Path,
@@ -5689,7 +5689,7 @@ pub(crate) const WIRE_RESULT_CHARS: usize = 1_200;
 pub(crate) const WIRE_PREVIEW_CHARS: usize = 400;
 
 /// Results a collapsed row reads whole, kept whole: a call with no id (it
-/// could not be read back), Hollow's subagent and route calls (their JSON
+/// could not be read back), Burrow's subagent and route calls (their JSON
 /// gives the subagent row its key and the route chip its Mac), question
 /// cards ("Posted ..."), and `gh pr create` output (the PR link), as the
 /// window finds them (`subagentsModel.ts`, `routeReceipt.ts`, `runFold.ts`,
@@ -5699,13 +5699,13 @@ fn keeps_whole(tool: &ConversationTool) -> bool {
         return true;
     }
     let name = tool.name.as_str();
-    if let Some(verb) = name.strip_prefix("mcp__hollow_app__") {
+    if let Some(verb) = name.strip_prefix("mcp__burrow_app__") {
         let action = tool.input.get("id").and_then(Value::as_str);
         return matches!(verb, "start_session" | "send_to_session")
             || (verb == "run_action"
                 && matches!(action, Some("sessions.start" | "sessions.route_to_runner")));
     }
-    if name.contains("ask_user_questions") || name.contains("hollow_questions") {
+    if name.contains("ask_user_questions") || name.contains("burrow_questions") {
         return true;
     }
     let command = ["command", "cmd"]
@@ -6205,7 +6205,7 @@ pub(crate) mod tests {
         let dir = tempfile::Builder::new().prefix("vault-").tempdir().unwrap();
         let v = dir.path();
         let key = "s-20261005-asks";
-        let asked = "Answered canvas \"a\":\n- Pick: A\n\n```hollow-canvas-answer\n{\"canvasId\":\"a\",\"revision\":1,\"answers\":{\"pick\":\"A\"}}\n```";
+        let asked = "Answered canvas \"a\":\n- Pick: A\n\n```burrow-canvas-answer\n{\"canvasId\":\"a\",\"revision\":1,\"answers\":{\"pick\":\"A\"}}\n```";
         start_turn(v, key, "claude", "/tmp", "run-a1", asked).unwrap();
         assert_eq!(
             recent_asks(v, 5).unwrap(),
@@ -6579,7 +6579,7 @@ pub(crate) mod tests {
         assert_eq!(outcome("u-closed"), "success");
     }
 
-    /// A second connection holds the write lock the way a `hollow team-mcp`
+    /// A second connection holds the write lock the way a `burrow team-mcp`
     /// delegate's usage write does. Every read-then-write waits for it
     /// instead of failing.
     #[test]
@@ -6752,7 +6752,7 @@ pub(crate) mod tests {
     }
 
     fn temp_vault(name: &str) -> PathBuf {
-        let dir = crate::test_temp::process_dir("hollow-sessionstore-vault-").join(name);
+        let dir = crate::test_temp::process_dir("burrow-sessionstore-vault-").join(name);
         std::fs::create_dir_all(&dir).expect("temp vault");
         dir
     }
@@ -6766,7 +6766,7 @@ pub(crate) mod tests {
         );
         if let Some(real) = dirs::data_dir() {
             assert!(
-                !db.starts_with(real.join("Hollow")),
+                !db.starts_with(real.join("Burrow")),
                 "test db path must not sit under the live app data dir, got {db:?}"
             );
         }
@@ -6984,7 +6984,7 @@ pub(crate) mod tests {
         let vault = temp_vault("antigravity");
         let key = "s-20260811-aaaa0003";
         let ord = start_turn(&vault, key, "antigravity", "/vault", "run-x", "hi").expect("turn");
-        // Older Hollow builds stamped the provider label as an id; it never
+        // Older Burrow builds stamped the provider label as an id; it never
         // identifies a native conversation and must remain brief-only.
         record_harness_id(&vault, key, "antigravity").expect("id");
         finish_turn(&vault, key, ord, "success").expect("finish");
@@ -7986,8 +7986,8 @@ pub(crate) mod tests {
     }
 
     /// Review of `b36e5aed`: only the person's own messages are searched,
-    /// not a request another agent sent, one Hollow wrote for them, or
-    /// Hollow's own wake, check-in or night-queue message.
+    /// not a request another agent sent, one Burrow wrote for them, or
+    /// Burrow's own wake, check-in or night-queue message.
     #[test]
     fn search_reads_only_the_persons_own_messages() {
         let vault = temp_vault("search-person");
@@ -8001,13 +8001,13 @@ pub(crate) mod tests {
                 "Plan the garage lease renewal",
                 "Check the budget forecast",
                 "Make a canvas view of the budget",
-                "⟲ Hollow: check-in at 10:00. The budget review is due.",
-                "  ⟲ Hollow (night queue): item 3, the budget sweep",
+                "⟲ Burrow: check-in at 10:00. The budget review is due.",
+                "  ⟲ Burrow (night queue): item 3, the budget sweep",
             ],
             "2026-11-04T10:00:00+00:00",
         );
         record_turn_asker(v, key, 2, "agent").unwrap();
-        record_turn_asker(v, key, 3, "hollow:canvas").unwrap();
+        record_turn_asker(v, key, 3, "burrow:canvas").unwrap();
         let find = |query: &str| found(v, query, MessageText::AsWritten);
         assert_eq!(
             find("garage"),

@@ -83,7 +83,7 @@ fn reply(req: &stub::StubRequest, remote: &mut Remote) -> StubReply {
         }
         Some("IssueCreate") => {
             let input = &req.variables()["input"];
-            // The id Hollow chose (Q-R22).
+            // The id Burrow chose (Q-R22).
             let id = input["id"].as_str().unwrap_or("i-created");
             let mut issue = stub::issue_node(id, "ENG-50", TEAM, T0);
             issue["title"] = input["title"].clone();
@@ -299,9 +299,9 @@ async fn the_switch_off_sends_nothing_while_links_still_record() {
 
 /// Started: one move to the first started state, only from backlog or
 /// unstarted, then the Started comment. Outcome on success moves to In
-/// Review only when Hollow made the last move; never Done.
+/// Review only when Burrow made the last move; never Done.
 #[tokio::test]
-async fn status_moves_from_backlog_only_and_in_review_only_when_hollow_moved_last() {
+async fn status_moves_from_backlog_only_and_in_review_only_when_burrow_moved_last() {
     let mut f = fixture(
         true,
         &[
@@ -336,9 +336,9 @@ async fn status_moves_from_backlog_only_and_in_review_only_when_hollow_moved_las
     assert!(f
         .comments()
         .iter()
-        .all(|b| b.starts_with("Hollow: agent work started")));
+        .all(|b| b.starts_with("Burrow: agent work started")));
 
-    // The mirror shows Hollow's move: In Review after a successful outcome.
+    // The mirror shows Burrow's move: In Review after a successful outcome.
     let moved = |f: &mut Fixture, updated: &str| {
         let issue = f
             .state
@@ -382,7 +382,7 @@ async fn status_moves_from_backlog_only_and_in_review_only_when_hollow_moved_las
     );
     assert_eq!(f.sent("IssueUpdate"), 2);
 
-    // A person moved it since (the mirror changed after Hollow's last write):
+    // A person moved it since (the mirror changed after Burrow's last write):
     // the comment posts, the status stays.
     let mut g = fixture(
         true,
@@ -397,7 +397,7 @@ async fn status_moves_from_backlog_only_and_in_review_only_when_hollow_moved_las
     moved(&mut g, "2026-11-10T15:00:00.000Z");
     work::add_event(g.root(), "s-20261110-run00003", &outcome("success")).unwrap();
     g.pass().await;
-    assert_eq!(g.sent("IssueUpdate"), 1, "only Hollow's first move");
+    assert_eq!(g.sent("IssueUpdate"), 1, "only Burrow's first move");
     assert_eq!(g.sent("CommentCreate"), 2);
     // A failed run comments and never moves.
     work::add_event(g.root(), "s-20261110-run00003", &outcome("error")).unwrap();
@@ -427,7 +427,7 @@ async fn a_retried_start_creates_once() {
     f.pass().await;
     f.pass().await;
     assert_eq!(f.sent("IssueCreate"), 1);
-    // Sent with a UUID v4 of Hollow's own (Q-R22), so recovery reads it back.
+    // Sent with a UUID v4 of Burrow's own (Q-R22), so recovery reads it back.
     let create = f
         .server
         .requests()
@@ -454,7 +454,7 @@ async fn a_retried_start_creates_once() {
 }
 
 /// At most 4 tracking comments an issue an hour (the rest wait), 30 across
-/// Hollow, 4 sends a pass, and a low rate budget pauses tracking.
+/// Burrow, 4 sends a pass, and a low rate budget pauses tracking.
 #[tokio::test]
 async fn comment_caps_and_a_low_rate_budget_hold_writes_back() {
     let mut f = fixture(
@@ -474,7 +474,7 @@ async fn comment_caps_and_a_low_rate_budget_hold_writes_back() {
     f.start("s-20261110-cap00010", f.facts("Two"));
     f.pass().await;
     assert_eq!(f.sent("CommentCreate"), 5, "another issue still has room");
-    // 30 across Hollow: nothing more goes this hour.
+    // 30 across Burrow: nothing more goes this hour.
     let now = now();
     for n in 0..30 {
         let mut op = op(
@@ -616,7 +616,7 @@ async fn a_crash_between_persist_and_send_never_double_posts() {
     let events = work::pending_events(g.root(), 10).unwrap();
     let mut comment = op(&events[0], TEAM, "i1", OpKind::Comment);
     comment.body = Some(format!(
-        "Hollow: agent work started\n\nHollow record {}",
+        "Burrow: agent work started\n\nBurrow record {}",
         comment.id
     ));
     comment.delivery = Delivery::Unconfirmed;
@@ -760,7 +760,7 @@ async fn a_failed_reread_backs_off_and_sends_nothing() {
 async fn the_switch_off_lets_waiting_writes_and_facts_go() {
     let mut f = fixture(false, &[("i1", "ENG-1", "One", "state-progress")]).await;
     let mut comment = op(&fact(1), TEAM, "i1", OpKind::Comment);
-    comment.body = Some(format!("Hollow: progress\n\nHollow record {}", comment.id));
+    comment.body = Some(format!("Burrow: progress\n\nBurrow record {}", comment.id));
     f.state.work.enqueue("ev1-progress", comment).unwrap();
     work::add_event(f.root(), "s-20261110-fixture1", &fact(1).event).unwrap();
     f.pass().await;
@@ -777,7 +777,7 @@ async fn the_switch_off_lets_waiting_writes_and_facts_go() {
 async fn uncertain_writes_settle_after_three_rechecks_and_a_full_journal_never_fails() {
     let mut f = fixture(true, &[("i1", "ENG-1", "One", "state-progress")]).await;
     let mut comment = op(&fact(1), TEAM, "i1", OpKind::Comment);
-    comment.body = Some(format!("Hollow: progress\n\nHollow record {}", comment.id));
+    comment.body = Some(format!("Burrow: progress\n\nBurrow record {}", comment.id));
     comment.delivery = Delivery::Unconfirmed;
     comment.sent_at = Some(now());
     f.state.work.enqueue("lost", comment).unwrap();
@@ -849,7 +849,7 @@ async fn a_queued_move_skips_a_persons_backlog_to_todo_move() {
 async fn the_switch_off_cancel_is_saved_before_any_remote_call() {
     let mut f = fixture(false, &[("i1", "ENG-1", "One", "state-progress")]).await;
     let mut comment = op(&fact(1), TEAM, "i1", OpKind::Comment);
-    comment.body = Some(format!("Hollow: progress\n\nHollow record {}", comment.id));
+    comment.body = Some(format!("Burrow: progress\n\nBurrow record {}", comment.id));
     f.state.work.enqueue("ev1-progress", comment).unwrap();
     work::add_event(f.root(), "s-20261110-fixture1", &fact(1).event).unwrap();
     assert!(cancel_if_off(&f.config, &mut f.state).unwrap());
@@ -904,7 +904,7 @@ async fn a_create_that_never_landed_is_resent_with_its_saved_id() {
 
 /// T3a: a person's build chat in a tracked project, with Track agent work
 /// on, is filed once in team ENG through this outbox (In Progress from
-/// Hollow's Started move); a retried turn makes no second issue, and a quick
+/// Burrow's Started move); a retried turn makes no second issue, and a quick
 /// question makes none.
 #[tokio::test]
 async fn a_real_work_chat_is_filed_once_and_a_quick_question_never() {
@@ -915,7 +915,7 @@ async fn a_real_work_chat_is_filed_once_and_a_quick_question_never() {
     let root = f.root().to_path_buf();
     std::fs::write(
         root.join("workspaces/proj/WORKSPACE.md"),
-        "---\nhollow_workspace: 1\ntitle: Proj\n---\n",
+        "---\nburrow_workspace: 1\ntitle: Proj\n---\n",
     )
     .unwrap();
     chat_work::set_running(
@@ -1016,7 +1016,7 @@ async fn a_failed_chat_create_is_not_retried_every_turn() {
     let root = f.root().to_path_buf();
     std::fs::write(
         root.join("workspaces/proj/WORKSPACE.md"),
-        "---\nhollow_workspace: 1\ntitle: Proj\n---\n",
+        "---\nburrow_workspace: 1\ntitle: Proj\n---\n",
     )
     .unwrap();
     chat_work::set_running(
@@ -1048,7 +1048,7 @@ async fn a_failed_chat_create_is_not_retried_every_turn() {
 
 /// T3b: a Waiting on you item in a tracked project lands in team ENG,
 /// assigned to the signed-in user with `needs-review` (made once when the
-/// team lacks it); answered in Hollow, it gets one comment and is closed.
+/// team lacks it); answered in Burrow, it gets one comment and is closed.
 #[tokio::test]
 async fn a_waiting_copy_is_created_assigned_labelled_and_closed_on_answer() {
     use crate::tracker::chat_work::Running;
@@ -1116,7 +1116,7 @@ async fn a_waiting_copy_is_created_assigned_labelled_and_closed_on_answer() {
     // No Started move or comment: a copy is not a run.
     assert_eq!(f.sent("IssueUpdate"), 0);
     assert!(f.comments().is_empty());
-    // Answered in Hollow (absent on two complete passes): one comment
+    // Answered in Burrow (absent on two complete passes): one comment
     // saying so, then Done; once.
     for minutes in [1, 3, 5] {
         let at = later + chrono::Duration::minutes(minutes);
@@ -1127,7 +1127,7 @@ async fn a_waiting_copy_is_created_assigned_labelled_and_closed_on_answer() {
     let comments = f.comments();
     assert_eq!(comments.len(), 1);
     assert!(
-        comments[0].contains("Resolved in Hollow."),
+        comments[0].contains("Resolved in Burrow."),
         "{}",
         comments[0]
     );
@@ -1145,7 +1145,7 @@ async fn a_waiting_copy_is_created_assigned_labelled_and_closed_on_answer() {
 
 /// T3e: a commitment he owes in a tracked project is created in team ENG,
 /// assigned to the signed-in user with `commitment` and its due date;
-/// marked done in Hollow, it gets one comment and is closed.
+/// marked done in Burrow, it gets one comment and is closed.
 #[tokio::test]
 async fn a_commitment_copy_is_created_assigned_with_its_due_date_and_closed_when_done() {
     use crate::tracker::chat_work::Running;
@@ -1217,7 +1217,7 @@ async fn a_commitment_copy_is_created_assigned_with_its_due_date_and_closed_when
     assert_eq!(link.issue_key.as_deref(), Some("ENG-50"));
     assert_eq!(f.sent("IssueUpdate"), 0);
     assert!(f.comments().is_empty());
-    // Marked done in Hollow: one comment saying so, then Done; once.
+    // Marked done in Burrow: one comment saying so, then Done; once.
     crate::vault_commitments::set_status(&root, &c.url, "fulfilled").unwrap();
     assert_eq!(pass(later + chrono::Duration::minutes(1)).closed, 1);
     assert_eq!(pass(later + chrono::Duration::minutes(2)).closed, 0);
@@ -1226,8 +1226,8 @@ async fn a_commitment_copy_is_created_assigned_with_its_due_date_and_closed_when
     let comments = f.comments();
     assert_eq!(comments.len(), 1);
     assert!(
-        comments[0].contains("Hollow: commitment closed")
-            && comments[0].contains("Marked done in Hollow."),
+        comments[0].contains("Burrow: commitment closed")
+            && comments[0].contains("Marked done in Burrow."),
         "{}",
         comments[0]
     );
@@ -1237,7 +1237,7 @@ async fn a_commitment_copy_is_created_assigned_with_its_due_date_and_closed_when
     assert_eq!(issue["state"]["id"], json!("state-done"));
 }
 
-/// T3b: the close never touches an issue Hollow did not create for the
+/// T3b: the close never touches an issue Burrow did not create for the
 /// item, and a person who already closed it wins.
 #[tokio::test]
 async fn a_waiting_close_never_touches_another_issue() {
@@ -1260,7 +1260,7 @@ async fn a_waiting_close_never_touches_another_issue() {
             title: None,
         },
         &[WorkEvent::Resolved {
-            answer: "Resolved in Hollow.".into(),
+            answer: "Resolved in Burrow.".into(),
         }],
     )
     .unwrap();
@@ -1332,7 +1332,7 @@ async fn a_waiting_create_that_never_landed_is_sent_again_and_a_close_waits_for_
         &root,
         key,
         &WorkEvent::Resolved {
-            answer: "Resolved in Hollow.".into(),
+            answer: "Resolved in Burrow.".into(),
         },
     )
     .unwrap();
@@ -1524,7 +1524,7 @@ async fn a_chat_and_its_subagent_each_leave_a_dated_build_log_comment() {
         Some(&receipt_with_checks(
             "r-chat",
             &[
-                "cd src-tauri && cargo test --manifest-path ~/Hollow/Projects/Client-Foo/Cargo.toml",
+                "cd src-tauri && cargo test --manifest-path ~/Burrow/Projects/Client-Foo/Cargo.toml",
                 "pytest tests/test_acme_payroll_dispute.py",
             ],
         )),
@@ -1561,7 +1561,7 @@ async fn a_chat_and_its_subagent_each_leave_a_dated_build_log_comment() {
             "Renamed later",
             "test_acme_payroll_dispute.py",
             "pytest tests/",
-            "cargo test --manifest-path ~/Hollow/Projects/Client-Foo/Cargo.toml",
+            "cargo test --manifest-path ~/Burrow/Projects/Client-Foo/Cargo.toml",
             "Client-Foo",
             "acme.example",
             "--token",
@@ -1598,7 +1598,7 @@ fn a_check_command_shows_only_its_runner() {
     let cases = [
         ("pytest tests/test_acme_payroll_dispute.py", Some("pytest")),
         (
-            "cargo test --manifest-path ~/Hollow/Projects/Client-Foo/Cargo.toml",
+            "cargo test --manifest-path ~/Burrow/Projects/Client-Foo/Cargo.toml",
             Some("cargo test"),
         ),
         (
@@ -1606,7 +1606,7 @@ fn a_check_command_shows_only_its_runner() {
             Some("cargo clippy"),
         ),
         (
-            "hollow-slot --on runner-host-lan npm run gate",
+            "burrow-slot --on runner-host-lan npm run gate",
             Some("npm run gate"),
         ),
         ("npm run deploy-acme-site", Some("npm run")),
@@ -1662,7 +1662,7 @@ async fn a_dry_run_audits_build_log_comments_folded_and_sends_nothing() {
     assert_eq!(got[0].outcome.as_deref(), Some("skipped"));
     assert_eq!(got[0].request_key.as_deref(), Some("build-log-r-dry"));
     assert!(got[0].detail.as_deref().unwrap().starts_with(
-        "Dry run: Hollow would post this run's build log comment (its outcome) on ENG-1"
+        "Dry run: Burrow would post this run's build log comment (its outcome) on ENG-1"
     ));
     // Later turns with no receipt: progress, keyed by the turn count.
     let link = work::link_for(f.root(), key).unwrap();
@@ -1803,7 +1803,7 @@ async fn a_decision_dry_run_audits_once_and_posts_nothing() {
         .detail
         .as_deref()
         .unwrap()
-        .starts_with("Dry run: Hollow would post a decision build log comment on ENG-1"));
+        .starts_with("Dry run: Burrow would post a decision build log comment on ENG-1"));
     assert!(work::pending_events(f.root(), 10).unwrap().is_empty());
     f.pass().await;
     assert_eq!(f.sent("CommentCreate"), 0);

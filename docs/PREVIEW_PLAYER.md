@@ -16,7 +16,7 @@ name participates in the path.
 The native browser owns the short-lived marker coordinates and share identity.
 The main window receives a `browser-inspection` invalidation with tab, navigation
 generation and sequence, never page text. The optional `cursor` presentation
-argument on `browser_show` carries the effective panel duration and Hollow's
+argument on `browser_show` carries the effective panel duration and Burrow's
 primary, surface and ink colours. No cursor argument means clear the marker.
 The native renderer rechecks the original share and navigation before drawing.
 

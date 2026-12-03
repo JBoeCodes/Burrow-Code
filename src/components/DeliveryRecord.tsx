@@ -14,7 +14,7 @@ import type { AppBuildStatus, BuildStatus, SelfInstallReceipt, WorkWorkspace } f
  * scheduled → installed, each with the evidence that backs it. Remote
  * publication, the built candidate and the installed app stay distinct;
  * nothing here acts, it only reports. The app build is the Changes pane's
- * one signal (P1-46), so this and the Hollow app section never disagree; a
+ * one signal (P1-46), so this and the Burrow app section never disagree; a
  * receipt that can't be read is "unknown" with Retry.
  */
 export function DeliveryRecord(props: { workspace: WorkWorkspace; status: BuildStatus | null; build: AppBuildStatus | null }) {

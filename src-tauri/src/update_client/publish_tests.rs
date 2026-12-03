@@ -393,7 +393,7 @@ fn the_runners_stderr_is_redacted_before_it_reaches_the_card() {
     });
     let s = publish_status(&publisher(), Some(&runner), &[], None);
     let why = s.unavailable_reason.unwrap();
-    assert!(why.contains("said nothing Hollow could read"), "{why}");
+    assert!(why.contains("said nothing Burrow could read"), "{why}");
     assert!(!why.contains(&token), "{why}");
 }
 
@@ -403,7 +403,7 @@ fn a_failed_fetch_on_the_runner_stops_the_call_and_says_so() {
     // clone's origin doesn't exist: the fetch fails at once (no network).
     let home = tempfile::tempdir().unwrap();
     let repo = home.path().join("repo");
-    std::fs::create_dir_all(home.path().join(".config/hollow-nightly")).unwrap();
+    std::fs::create_dir_all(home.path().join(".config/burrow-nightly")).unwrap();
     let git = |args: &[&str]| {
         assert!(std::process::Command::new("git")
             .arg("-C")
@@ -423,8 +423,8 @@ fn a_failed_fetch_on_the_runner_stops_the_call_and_says_so() {
         home.path().join("missing").to_str().unwrap(),
     ]);
     std::fs::write(
-        home.path().join(".config/hollow-nightly/env"),
-        format!("HOLLOW_NIGHTLY_REPO={}\n", repo.display()),
+        home.path().join(".config/burrow-nightly/env"),
+        format!("BURROW_NIGHTLY_REPO={}\n", repo.display()),
     )
     .unwrap();
     let out = std::process::Command::new("/bin/sh")
@@ -455,13 +455,13 @@ fn a_failed_fetch_on_the_runner_stops_the_call_and_says_so() {
 fn the_remote_command_quotes_every_argument_and_holds_no_secret() {
     let cmd = remote_command(&["promote".into(), "0.6.1'; touch /tmp/x; '".into()]);
     assert!(cmd.contains("'0.6.1'\\''; touch /tmp/x; '\\'''"), "{cmd}");
-    assert!(cmd.contains(".config/hollow-nightly/env"));
+    assert!(cmd.contains(".config/burrow-nightly/env"));
     assert!(cmd.contains("archive refs/remotes/origin/main scripts/release"));
     assert!(
         cmd.contains("( sleep 60; kill $p )"),
         "the fetch has a deadline"
     );
-    assert!(!cmd.contains("HOLLOW_R2_SECRET"));
+    assert!(!cmd.contains("BURROW_R2_SECRET"));
     let out = RunnerOutput {
         code: Some(127),
         stdout: String::new(),
@@ -636,7 +636,7 @@ fn the_card_names_the_build_and_binds_its_commit() {
     let card = publish_card_for(&status, "0.6.30").unwrap();
     let text = card.text();
     assert!(
-        text.contains("Publish Hollow 0.6.30 (commit 333333333333) to Main"),
+        text.contains("Publish Burrow 0.6.30 (commit 333333333333) to Main"),
         "{text}"
     );
     assert!(text.contains("Main now serves 0.6.10."));
@@ -688,7 +688,7 @@ fn the_card_names_the_build_and_binds_its_commit() {
 }
 
 /// Publishing to Main asks on its card in every mode, Bypass included, like
-/// installing Hollow (design section 10: only his click publishes).
+/// installing Burrow (design section 10: only his click publishes).
 #[test]
 fn publishing_to_main_asks_in_every_mode_bypass_included() {
     let none = Args(serde_json::Map::new());

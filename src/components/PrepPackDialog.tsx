@@ -12,7 +12,7 @@ import { runGoTarget } from '../goTo';
 import { createExitPhase } from './exit';
 import { NoteRenderer } from './NoteRenderer';
 import { Icon } from '../icons';
-import '../styles/ask-hollow.css';
+import '../styles/ask-burrow.css';
 import { ErrorText } from './ui';
 
 export function PrepPackDialog() {

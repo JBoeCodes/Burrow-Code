@@ -30,7 +30,7 @@ src/                       frontend (SolidJS + TypeScript)
 │                          search (lazy: palette and Settings only). New control: label
 │                          in the index, words in SETTINGS_KEYWORDS
 ├── modals/, editor/       TaskModal / AddModal (also quick capture, Import a source); CodeMirror editor
-├── canvas/                Hollow Canvas: fence.ts is the pure hollow-canvas fence
+├── canvas/                Burrow Canvas: fence.ts is the pure burrow-canvas fence
 │                          parser (Canvas C3; fence.golden.json), names.ts its
 │                          names for the App chunk; chatCanvas.ts the chat side
 │                          (streaming view, Ask to fix, saving; lazy chunk);
@@ -46,7 +46,7 @@ src/                       frontend (SolidJS + TypeScript)
 │                          canvas_answers.rs since A3; hiddenFences.golden.json,
 │                          shared with next_step.rs, C6); bridgeRefusals.ts
 │                          logs refused bridge messages (C6 P1)
-├── canvas/kit/            Hollow Canvas Kit (kit@1): kit.css + custom elements;
+├── canvas/kit/            Burrow Canvas Kit (kit@1): kit.css + custom elements;
 │                          ask/ the ask-canvas inputs (C4); generated/ is built
 │                          by scripts/build-canvas-kit.mjs
 ├── styles.css, styles/    @layer order, tokens.css, foundations.css, ui.css, page CSS

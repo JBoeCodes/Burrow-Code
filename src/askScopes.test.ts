@@ -66,7 +66,7 @@ describe('the command bar’s Ask row and Ask anything… (overnight 10-11 A2; O
     // Its hint names the place, a quick chat's project included (askPlaceLabel).
     expect(paletteSource).toContain('hint: askPlaceLabel()');
     expect(paletteSource).not.toContain("'ask:vault'");
-    expect(paletteSource).not.toMatch(/openAskHollow|openAskVault/);
+    expect(paletteSource).not.toMatch(/openAskBurrow|openAskVault/);
   });
 
   it('Ask anything… and g v open Work’s Ask field, keeping Ask your vault’s ids', () => {
@@ -74,7 +74,7 @@ describe('the command bar’s Ask row and Ask anything… (overnight 10-11 A2; O
     expect(def?.id).toBe('ask-vault');
     expect(ACTION_BY_GO['ask-vault']).toBe(def);
     expect(def.route).toBe('ask.scoped');
-    expect(ACTION_BY_PALETTE['act:ask-hollow']).toBeUndefined();
+    expect(ACTION_BY_PALETTE['act:ask-burrow']).toBeUndefined();
     // What was typed comes along when it reads as a sentence (paletteOwn).
     expect(def.paletteOwn).toMatch(/sentence/);
     expect(paletteSource).toContain("'act:ask-vault': { run: () => { const q = query().trim(); openHomeAsk(looksLikeSentence(q) ? q : ''); } }");

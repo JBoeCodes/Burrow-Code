@@ -85,7 +85,7 @@ test('a paired iPhone sits in the one device list and Revoke asks first', async 
 
 test('a taken port, missing Tailscale and a refused click say why in words', async ({ page }) => {
   const section = await open(page, {
-    enabled: true, listening: false, bindError: 'Port 47680 is in use by another app, so Hollow can’t listen for the iPhone app. Quit that app, then turn the switch off and on.',
+    enabled: true, listening: false, bindError: 'Port 47680 is in use by another app, so Burrow can’t listen for the iPhone app. Quit that app, then turn the switch off and on.',
     tailscale: { installed: false, running: false, dnsName: null, login: null },
     baseUrl: null,
   });
@@ -95,10 +95,10 @@ test('a taken port, missing Tailscale and a refused click say why in words', asy
   await expect(section.getByRole('button', { name: 'Publish on Tailscale' })).toBeDisabled();
   await expect(section.getByText('Install Tailscale first.')).toBeVisible();
 
-  // A click Hollow refuses keeps the section and shows Hollow's sentence.
+  // A click Burrow refuses keeps the section and shows Burrow's sentence.
   await page.evaluate(() => {
     const saved = JSON.parse(localStorage.getItem('mockPhoneAccess') ?? '{}');
-    localStorage.setItem('mockPhoneAccess', JSON.stringify({ ...saved, fail: 'Hollow couldn’t save the iPhone app’s record: disk full.' }));
+    localStorage.setItem('mockPhoneAccess', JSON.stringify({ ...saved, fail: 'Burrow couldn’t save the iPhone app’s record: disk full.' }));
   });
   await section.getByRole('switch', { name: 'Serve the iPhone app' }).click();
   await expect(section.getByRole('alert')).toContainText('disk full');
@@ -106,13 +106,13 @@ test('a taken port, missing Tailscale and a refused click say why in words', asy
 });
 
 // Second review (2026-11-04): a raw TCP forward (`tailscale serve --tcp`) to
-// Hollow's port passes on nothing of who is calling, so Settings shows it as
+// Burrow's port passes on nothing of who is calling, so Settings shows it as
 // a problem until Stop publishing removes it.
-test('a raw TCP forward to Hollow shows as a problem until Stop publishing removes it', async ({ page }) => {
+test('a raw TCP forward to Burrow shows as a problem until Stop publishing removes it', async ({ page }) => {
   const section = await open(page, { enabled: true, listening: true, tailscale: { published: true, tcpForwards: [8443] } });
   const chip = section.locator('.companion-connection-state');
   await expect(chip).toHaveText('Needs attention');
-  const warning = section.getByText('Tailscale forwards tailnet port 8443 straight to Hollow with --tcp', { exact: false });
+  const warning = section.getByText('Tailscale forwards tailnet port 8443 straight to Burrow with --tcp', { exact: false });
   await expect(warning).toBeVisible();
   await section.getByRole('button', { name: 'Stop publishing' }).click();
   await expect(chip).toHaveText('Not published');
@@ -124,16 +124,16 @@ test('a raw TCP forward to Hollow shows as a problem until Stop publishing remov
 // Tailscale service holds outlives Stop publishing. Settings says how to stop
 // each and offers no button that can't.
 test('a forward Stop publishing can not reach says how to stop it', async ({ page }) => {
-  const stop = 'tailscale serve --service=svc:hollow --tcp=7000 off';
+  const stop = 'tailscale serve --service=svc:burrow --tcp=7000 off';
   const section = await open(page, {
     enabled: true, listening: true,
-    tailscale: { published: true, tcpForwards: [9000], foregroundForwards: [10000], serviceForwards: [{ service: 'svc:hollow', port: 7000, stop }] },
+    tailscale: { published: true, tcpForwards: [9000], foregroundForwards: [10000], serviceForwards: [{ service: 'svc:burrow', port: 7000, stop }] },
   });
   const chip = section.locator('.companion-connection-state');
   await expect(chip).toHaveText('Needs attention');
-  const saved = section.getByText('Tailscale forwards tailnet port 9000 straight to Hollow with --tcp', { exact: false });
+  const saved = section.getByText('Tailscale forwards tailnet port 9000 straight to Burrow with --tcp', { exact: false });
   const terminal = section.getByText('A tailscale serve command still running in a terminal (started without --bg) forwards tailnet port 10000', { exact: false });
-  const service = section.getByText('Tailscale service svc:hollow forwards tailnet port 7000', { exact: false });
+  const service = section.getByText('Tailscale service svc:burrow forwards tailnet port 7000', { exact: false });
   await expect(saved).toBeVisible();
   await expect(terminal).toContainText('press Control-C in that terminal');
   await expect(service).toBeVisible();
@@ -159,11 +159,11 @@ test("Stop publishing leaves another app's 8443 alone", async ({ page }) => {
   });
   const chip = section.locator('.companion-connection-state');
   await expect(chip).toHaveText('Needs attention');
-  const forward = section.getByText('Tailscale forwards tailnet port 9000 straight to Hollow with --tcp', { exact: false });
+  const forward = section.getByText('Tailscale forwards tailnet port 9000 straight to Burrow with --tcp', { exact: false });
   await expect(forward).toBeVisible();
   await section.getByRole('button', { name: 'Stop publishing' }).click();
   await expect(forward).toHaveCount(0);
-  await expect(section.getByText("Tailscale already serves http://127.0.0.1:3000 on port 8443, open to the internet with Tailscale Funnel. Hollow won't replace or change it; stop that first.")).toBeVisible();
+  await expect(section.getByText("Tailscale already serves http://127.0.0.1:3000 on port 8443, open to the internet with Tailscale Funnel. Burrow won't replace or change it; stop that first.")).toBeVisible();
   await expect(chip).toHaveText('Not published');
   await expect(section.getByRole('button', { name: 'Stop publishing' })).toHaveCount(0);
   await expect(section.getByRole('button', { name: 'Publish on Tailscale' })).toBeDisabled();

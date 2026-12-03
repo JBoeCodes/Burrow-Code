@@ -15,17 +15,17 @@ use std::path::{Path, PathBuf};
 
 const COMMIT: &str = "abc123def4567890abc123def4567890abc12345";
 
-/// A built `Hollow.app` (Info.plist at `version`, provenance naming
+/// A built `Burrow.app` (Info.plist at `version`, provenance naming
 /// `COMMIT`) under `root`, and its receipt.
 fn built(root: &Path, version: &str) -> (PathBuf, BuildReceipt) {
     use std::os::unix::fs::PermissionsExt;
     let bundle = root
-        .join("hollow-install-target-ws")
-        .join("release/bundle/macos/Hollow.app");
+        .join("burrow-install-target-ws")
+        .join("release/bundle/macos/Burrow.app");
     std::fs::create_dir_all(bundle.join("Contents/MacOS")).unwrap();
     std::fs::create_dir_all(bundle.join("Contents/Resources")).unwrap();
     std::fs::write(bundle.join("Contents/Info.plist"), info_plist(version)).unwrap();
-    let exe = bundle.join("Contents/MacOS/hollow");
+    let exe = bundle.join("Contents/MacOS/burrow");
     std::fs::write(&exe, "#!/bin/sh\necho built\n").unwrap();
     std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).unwrap();
     std::fs::write(
@@ -63,7 +63,7 @@ fn the_team_is_the_bundles_own_only_when_it_is_the_configured_one() {
     // A Developer ID local build of our team: checked as that team (and its
     // Developer ID requirement).
     assert_eq!(local::expected_team(Some("TEAM000000"), Some(&ours)), ours);
-    // "Hollow Dev Signing" (no team) or ad hoc: ad hoc.
+    // "Burrow Dev Signing" (no team) or ad hoc: ad hoc.
     assert_eq!(local::expected_team(None, Some(&ours)), Team::AdHoc);
     // Another team: ad hoc is expected, which that signature then fails.
     assert_eq!(
@@ -170,7 +170,7 @@ fn a_local_build_is_offered_installed_by_the_helper_and_recorded() {
         .root
         .join("data/updates/local")
         .join(&receipt.build_id)
-        .join("Hollow.app");
+        .join("Burrow.app");
     assert_eq!(flag("--staged"), copy.to_string_lossy());
     assert_ne!(copy, bundle);
     assert_eq!(flag("--expected-version"), "0.5.15");
@@ -299,7 +299,7 @@ fn update_when_chats_finish_waits_for_a_local_build_and_a_withdraw_ends_it() {
 fn a_local_build_whose_bytes_changed_is_refused_before_and_at_install() {
     let r = rig(Setup::default());
     let (bundle, receipt) = built(&r.root, "0.5.15");
-    let exe = bundle.join("Contents/MacOS/hollow");
+    let exe = bundle.join("Contents/MacOS/burrow");
     std::fs::write(&exe, "#!/bin/sh\necho swapped\n").unwrap();
     assert_eq!(
         r.client.offer_local(offer(&receipt, true)).unwrap_err(),
@@ -312,9 +312,9 @@ fn a_local_build_whose_bytes_changed_is_refused_before_and_at_install() {
     r.client.offer_local(offer(&receipt, true)).unwrap();
     // The copy itself swapped while it waited: the install refuses, starts
     // nothing and drops the copy.
-    let copy = local_root.join(&receipt.build_id).join("Hollow.app");
+    let copy = local_root.join(&receipt.build_id).join("Burrow.app");
     std::fs::write(
-        copy.join("Contents/MacOS/hollow"),
+        copy.join("Contents/MacOS/burrow"),
         "#!/bin/sh\necho swapped\n",
     )
     .unwrap();
@@ -334,7 +334,7 @@ fn the_installer_gets_the_copy_made_when_the_build_was_offered() {
     let (bundle, receipt) = built(&r.root, "0.5.15");
     r.client.offer_local(offer(&receipt, true)).unwrap();
     std::fs::write(
-        bundle.join("Contents/MacOS/hollow"),
+        bundle.join("Contents/MacOS/burrow"),
         "#!/bin/sh\necho rebuilt\n",
     )
     .unwrap();
@@ -346,9 +346,9 @@ fn the_installer_gets_the_copy_made_when_the_build_was_offered() {
         .root
         .join("data/updates/local")
         .join(&receipt.build_id)
-        .join("Hollow.app");
+        .join("Burrow.app");
     assert_eq!(
-        std::fs::read_to_string(copy.join("Contents/MacOS/hollow")).unwrap(),
+        std::fs::read_to_string(copy.join("Contents/MacOS/burrow")).unwrap(),
         "#!/bin/sh\necho built\n"
     );
     assert_eq!(
@@ -710,7 +710,7 @@ fn a_local_build_being_installed_stays_put() {
         .root
         .join("data/updates/local")
         .join(&receipt.build_id)
-        .join("Hollow.app")
+        .join("Burrow.app")
         .is_dir());
     let source = include_str!("../self_install.rs");
     let guard = source.find("installing_local_build()").unwrap();

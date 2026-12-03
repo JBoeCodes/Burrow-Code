@@ -215,7 +215,7 @@ test('a missing people.json is created only by init or add --init, and never ove
     const bucket = fakeBucket(null);
     const r = await cli(argv, { bucket, readStdin: async () => HASH_A, now: () => NOW, randomId: () => 'p-0000000000a1' });
     assert.equal(r.code, 1, argv.join(' '));
-    assert.match(r.err, /not in the bucket; check HOLLOW_R2_BUCKET/);
+    assert.match(r.err, /not in the bucket; check BURROW_R2_BUCKET/);
     assert.equal(bucket.puts.length, 0);
   }
   const bucket = fakeBucket(null);

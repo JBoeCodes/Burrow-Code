@@ -904,7 +904,7 @@ test('the tool pass over two transcripts gives the hand-computed numbers', async
       turnsWithShare: 0.3333,
       // tu1 selects two, tu5 one plus an entry that is no tool name (counted
       // as `other`, its text dropped); tu8's keyword query is never split.
-      selectedByTool: { mcp__hollow_app__wait_for_session: 2, mcp__hollow_tasks__list_tasks: 1, other: 1 },
+      selectedByTool: { mcp__burrow_app__wait_for_session: 2, mcp__burrow_tasks__list_tasks: 1, other: 1 },
     });
     // run_action T2, list_sessions T4, read_session U1, start_session T3,
     // send_to_session T4, describe_action none; one of the six: T2, T3, T4, U1.
@@ -1063,7 +1063,7 @@ function anatomyTranscripts(dir) {
     result('19:01:30Z', 'tu-b', [{ type: 'text', text: SECRET('FILE', 2000) }]),
     call('c3', '19:02:00Z', [1, 200, 7300, 30], 0, [bash('tu-c', "python3 -c 'from pathlib import Path; Path(1).write_text(2)'", 300)]),
     result('19:02:30Z', 'tu-c', SECRET('PYOUT', 400)),
-    call('c4', '19:03:00Z', [1, 100, 7500, 10], null, [{ type: 'tool_use', id: 'tu-d', name: 'mcp__hollow_app__wait_for_session', input: { key: SECRET('KEY', 50) } }]),
+    call('c4', '19:03:00Z', [1, 100, 7500, 10], null, [{ type: 'tool_use', id: 'tu-d', name: 'mcp__burrow_app__wait_for_session', input: { key: SECRET('KEY', 50) } }]),
     result('19:04:00Z', 'tu-d', wait),
     prompt('21:00:01Z', SECRET('PROMPT2', 600)),
     call('c5', '21:00:10Z', [2, 8000, 0, 10], 8000, [bash('tu-e', 'rg -n failed docs', 100)]),
@@ -1180,7 +1180,7 @@ test('the context anatomy over two transcripts, a subagent and a workflow agent 
     assert.deepEqual(ca.toolResultsByTool, {
       Read: { tokens: 2000, share: 0.0345 },
       Bash: { tokens: 1725, share: 0.0298 },
-      mcp__hollow_app__wait_for_session: { tokens: 50, share: 0.0009 },
+      mcp__burrow_app__wait_for_session: { tokens: 50, share: 0.0009 },
     });
     // c3's script, carried by c4, c5, c6: 300 × 3 → 225.
     assert.deepEqual(ca.pythonEditScripts, { tokens: 225, share: 0.0039 });
@@ -1199,7 +1199,7 @@ test('the context anatomy over two transcripts, a subagent and a workflow agent 
     });
     // Bash results 1000, 400, 200, 300, 160, 200 (main thread only).
     assert.deepEqual(t.bashResultBytes, { n: 6, p50: 200, p95: 1000, p99: 1000, total: 2260 });
-    assert.deepEqual(Object.keys(t.toolResultBytes.byTool), ['Bash', 'Read', 'mcp__hollow_app__wait_for_session']);
+    assert.deepEqual(Object.keys(t.toolResultBytes.byTool), ['Bash', 'Read', 'mcp__burrow_app__wait_for_session']);
     assert.deepEqual(t.toolResultBytes.byTool.Read, { n: 1, p50: 2000, p95: 2000, p99: 2000, total: 2000 });
     assert.equal(t.costShareAtLarge, 0);
     // The workflow agent's w1 and w2 (w3 is the next day): weights 2000 × 2
@@ -1291,7 +1291,7 @@ test('a check is decided by a segment head, not by a runner name anywhere in the
     'pnpm lint',
     'yarn typecheck',
     'bun test',
-    'cargo test -p hollow',
+    'cargo test -p burrow',
     'cargo +nightly clippy',
     'node --test scripts/x.test.mjs',
     'npx playwright test e2e',
@@ -1352,7 +1352,7 @@ test('the Python-edit and poll classifiers are shared with the morning report', 
   assert.equal(morningReport.isPoll, isPoll);
   assert.equal(morningReport.isPollOnly, isPollOnly);
   assert.equal(isPoll('Bash', 'sleep 30; gh pr checks 1'), true);
-  assert.equal(isPoll('mcp__hollow_app__wait_for_session', null), true);
+  assert.equal(isPoll('mcp__burrow_app__wait_for_session', null), true);
   // A wait behind shell setup still opens the command.
   assert.equal(isPoll('Bash', 'cd /r/wt && sleep 60; gh pr checks 731'), true);
   assert.equal(isPoll('Bash', 'cd "/r/a b"; set -e; export GH_PAGER=; sleep 90 && gh run list'), true);
@@ -1559,7 +1559,7 @@ const WHITELIST = new Set([
  *  memory as a poll, a Python edit script or a check run, and dropped); R8
  *  adds Read's numbers `offset` and `limit` and Grep's `pattern` (classified
  *  in memory as definition-shaped, and dropped). */
-const INPUT_FIELD = { ToolSearch: 'query', Read: ['file_path', 'offset', 'limit'], Grep: 'pattern', Edit: 'file_path', Write: 'file_path', MultiEdit: 'file_path', Bash: 'command', mcp__hollow_app__run_action: 'id' };
+const INPUT_FIELD = { ToolSearch: 'query', Read: ['file_path', 'offset', 'limit'], Grep: 'pattern', Edit: 'file_path', Write: 'file_path', MultiEdit: 'file_path', Bash: 'command', mcp__burrow_app__run_action: 'id' };
 const TOOL_PASS_FIELDS = INPUT_FIELD;
 /** The fields before R8, to show the new reads are exactly R8's. */
 const PRE_R8_FIELDS = { ...INPUT_FIELD, Read: 'file_path', Grep: [] };
@@ -1600,7 +1600,7 @@ function toolIndex(files) {
  *  as a poison object that records any use. `fields` is the input field
  *  each tool may have read; `measured` adds the anatomy's MEASURED paths. */
 function guardedParse(tools, violations, fields = INPUT_FIELD, { measured = false } = {}) {
-  const isWait = (t) => t.name === 'mcp__hollow_app__wait_for_session' || (t.name === 'mcp__hollow_app__run_action' && t.input?.id === 'sessions.wait');
+  const isWait = (t) => t.name === 'mcp__burrow_app__wait_for_session' || (t.name === 'mcp__burrow_app__run_action' && t.input?.id === 'sessions.wait');
   const textOk = (part) => {
     const t = part?.type === 'tool_result' ? tools.get(part.tool_use_id) : null;
     return !!t && (t.name === 'Bash' || (isWait(t) && part.is_error !== true));
@@ -1934,7 +1934,7 @@ const outcomeRows = (db) => {
   turn.run('so', 6, 'run-O6', D10 + '04:00:30Z', D10 + '04:01:00Z', 'success', 'bypassPermissions', 'agent');
 };
 
-test('S08: a cancel re-asked 40 s or exactly 120 s later is a re-ask, at 130 s, a negative gap or by a hollow: wake it is not, an interrupted turn is never stopped; stopped turns and tool failures per turn', async () => {
+test('S08: a cancel re-asked 40 s or exactly 120 s later is a re-ask, at 130 s, a negative gap or by a burrow: wake it is not, an interrupted turn is never stopped; stopped turns and tool failures per turn', async () => {
   assert.equal(REASK_MS, 120_000);
   await withScorecard((s) => {
     // 12 turns: the base six (success) and O1–O6, all finished.
@@ -1974,10 +1974,10 @@ test('S08: a cancel re-asked 40 s or exactly 120 s later is a re-ask, at 130 s, 
   await withScorecard((s) => {
     assert.deepEqual(s.outcomes.reaskWithin120s, { turns: 0, n: 1, share: 0 });
   }, [], { extra: reaskRows(-10) });
-  // Hollow's own wake 40 s later (`hollow:wake`): not the person, no re-ask.
+  // Burrow's own wake 40 s later (`burrow:wake`): not the person, no re-ask.
   await withScorecard((s) => {
     assert.deepEqual(s.outcomes.reaskWithin120s, { turns: 0, n: 1, share: 0 });
-  }, [], { extra: reaskRows(40, { by: 'hollow:wake' }) });
+  }, [], { extra: reaskRows(40, { by: 'burrow:wake' }) });
   // An interrupted turn (the restart reconciler's ended_at) is finished but
   // never stopped: no cancel, no stopped-before-text, no re-ask.
   await withScorecard((s) => {
@@ -1998,12 +1998,12 @@ test('S08: a cancel re-asked 40 s or exactly 120 s later is a re-ask, at 130 s, 
 
 // ── SC4 · OF23: the Main agent's own turns ───────────────────────────────
 //
-// Main agent chat `sm` on 10-10: two wakes and a check-in Hollow asked
-// (`hollow:wake`, `hollow:checkin`), and one turn the person asked.
+// Main agent chat `sm` on 10-10: two wakes and a check-in Burrow asked
+// (`burrow:wake`, `burrow:checkin`), and one turn the person asked.
 //   W1 wake    $0.40   steps: read_session ×2, a failed Bash, a refused run_action   answer: text (SECRET)
 //   W2 wake    $0.20   steps: read_session                                          answer: "  PULSE_OK\n"
 //   K1 checkin unknown no steps                                                     answer: "PULSE_OK. …" (not exact)
-//   P1 person  $5.00   steps: read_session ×3                                       answer: "PULSE_OK" (not Hollow's)
+//   P1 person  $5.00   steps: read_session ×3                                       answer: "PULSE_OK" (not Burrow's)
 // W1 also has a $9 ask_agent row: a delegate, not the turn's own cost.
 
 const REFUSED = rust('main_agent.rs').match(/const REFUSED: &str = "([^"]+)";/)[1];
@@ -2013,9 +2013,9 @@ const mainAgentRows = (db) => {
   const step = db.prepare("insert into steps (session_key, turn_ord, seq, run_id, kind, name, started_at, status, checkpoint) values (?,?,?,?,'tool',?,?,?,?)");
   const stored = db.prepare('insert into transcripts (session_key, turn_ord, payload) values (?,?,?)');
   const rows = [
-    [1, 'run-W1', '05', 'hollow:wake', 0.4, 'SECRET-WAKE-ANSWER: two chats need you'],
-    [2, 'run-W2', '06', 'hollow:wake', 0.2, '  PULSE_OK\n'],
-    [3, 'run-K1', '07', 'hollow:checkin', null, 'PULSE_OK. SECRET-CHECKIN-TAIL'],
+    [1, 'run-W1', '05', 'burrow:wake', 0.4, 'SECRET-WAKE-ANSWER: two chats need you'],
+    [2, 'run-W2', '06', 'burrow:wake', 0.2, '  PULSE_OK\n'],
+    [3, 'run-K1', '07', 'burrow:checkin', null, 'PULSE_OK. SECRET-CHECKIN-TAIL'],
     [4, 'run-P1', '08', null, 5, 'PULSE_OK'],
   ];
   for (const [ord, run, hh, by, cost, text] of rows) {
@@ -2027,14 +2027,14 @@ const mainAgentRows = (db) => {
   const cp = (result) => JSON.stringify({ tool: 'x', input: '{}', result, status: 'error' });
   let seq = 0;
   for (const [ord, run, name, status, checkpoint] of [
-    [1, 'run-W1', 'mcp__hollow_app__read_session', 'ok', null],
-    [1, 'run-W1', 'mcp__hollow_app__read_session', 'ok', null],
+    [1, 'run-W1', 'mcp__burrow_app__read_session', 'ok', null],
+    [1, 'run-W1', 'mcp__burrow_app__read_session', 'ok', null],
     [1, 'run-W1', 'Bash', 'error', cp(`Exit code 1\n${SECRET('BASH', 30)}`)],
-    [1, 'run-W1', 'mcp__hollow_app__run_action', 'error', cp(REFUSED)],
-    [2, 'run-W2', 'mcp__hollow_app__read_session', 'ok', null],
-    [4, 'run-P1', 'mcp__hollow_app__read_session', 'ok', null],
-    [4, 'run-P1', 'mcp__hollow_app__read_session', 'ok', null],
-    [4, 'run-P1', 'mcp__hollow_app__read_session', 'ok', null],
+    [1, 'run-W1', 'mcp__burrow_app__run_action', 'error', cp(REFUSED)],
+    [2, 'run-W2', 'mcp__burrow_app__read_session', 'ok', null],
+    [4, 'run-P1', 'mcp__burrow_app__read_session', 'ok', null],
+    [4, 'run-P1', 'mcp__burrow_app__read_session', 'ok', null],
+    [4, 'run-P1', 'mcp__burrow_app__read_session', 'ok', null],
   ]) step.run('sm', ord, ++seq, run, name, `${D10}0${4 + ord}:00:30Z`, status, checkpoint);
 };
 
@@ -2100,14 +2100,14 @@ test('OF23: two tagged wakes and a check-in give the hand-computed mainAgent blo
       suggestions: { days: 30, answered: 3, done: 1, not_now: 1, never: 1, other: 0, takenShare: 0.3333 },
     });
     const md = renderSummary(s);
-    assert.match(md, /- Main agent \(hollow: turns\): checkin 1 turns, cost p50 — \/ sum unknown \(1 without a cost\), tools\/turn 0, read_session\/turn 0, refusals 0, PULSE_OK 0\.0% \(0\/1\); wake 2 turns, cost p50 \$0\.20 \/ sum \$0\.60, tools\/turn 2\.5, read_session\/turn 1\.5, refusals 1, PULSE_OK 50\.0% \(1\/2\); suggestions over 30 days: done 1, not now 1, never 1 \(taken 33\.3% \(1\/3\)\)\./);
+    assert.match(md, /- Main agent \(burrow: turns\): checkin 1 turns, cost p50 — \/ sum unknown \(1 without a cost\), tools\/turn 0, read_session\/turn 0, refusals 0, PULSE_OK 0\.0% \(0\/1\); wake 2 turns, cost p50 \$0\.20 \/ sum \$0\.60, tools\/turn 2\.5, read_session\/turn 1\.5, refusals 1, PULSE_OK 50\.0% \(1\/2\); suggestions over 30 days: done 1, not now 1, never 1 \(taken 33\.3% \(1\/3\)\)\./);
     assert.ok(!/SECRET/.test(JSON.stringify(s) + md), 'an answer, suggestion or step result reached the report');
     // Some turns of unknown cost: the known sum renders as a floor.
     const partial = structuredClone(s);
     partial.mainAgent.byKind = { all: s.mainAgent.all };
     assert.match(renderSummary(partial), /all 3 turns, cost p50 \$0\.20 \/ sum ≥ \$0\.60 \(1 without a cost\),/);
   }, [], { extra: mainAgentRows, suggestions });
-  // No turn carries a hollow: tag (the live store before OB20): untagged, zeroed.
+  // No turn carries a burrow: tag (the live store before OB20): untagged, zeroed.
   await withScorecard((s) => {
     assert.deepEqual(s.mainAgent, {
       status: 'untagged',
@@ -2116,10 +2116,10 @@ test('OF23: two tagged wakes and a check-in give the hand-computed mainAgent blo
       byKind: {},
       suggestions: null,
     });
-    assert.match(renderSummary(s), /- Main agent \(hollow: turns\): untagged \(no turn carries a hollow: tag\)\./);
+    assert.match(renderSummary(s), /- Main agent \(burrow: turns\): untagged \(no turn carries a burrow: tag\)\./);
   }, []);
   // The log's place beside a live store, and none beside a test database.
-  assert.equal(suggestionsFileFor('/s/Hollow/Sessions/vault-0123.db'), '/s/Hollow/MainAgent/vault-0123-suggestions.json');
+  assert.equal(suggestionsFileFor('/s/Burrow/Sessions/vault-0123.db'), '/s/Burrow/MainAgent/vault-0123-suggestions.json');
   assert.equal(suggestionsFileFor('/tmp/x/sessions.db'), null);
 });
 
@@ -2396,7 +2396,7 @@ test('the CLI writes JSON and refuses bad arguments', async (t) => {
     const out = join(dir, 'a.json');
     assert.equal(await main(['summary', '--vault', vault, '--db', dbFile, '--transcripts', transcripts, '--since', '2026-10-10T00:00:00Z', '--until', '2026-10-11T00:00:00Z', '--json', out]), 0);
     const s = JSON.parse(readFileSync(out, 'utf8'));
-    assert.equal(s.kind, 'hollow-scorecard');
+    assert.equal(s.kind, 'burrow-scorecard');
     assert.equal(s.groups['chat/claude'].runs, 7);
     writeFileSync(join(dir, 'b.json'), JSON.stringify(s));
     assert.equal(await main(['compare', out, join(dir, 'b.json'), '--json', join(dir, 'c.json')]), 0);

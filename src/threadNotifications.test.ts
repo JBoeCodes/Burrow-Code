@@ -32,7 +32,7 @@ describe('shouldAnnounce quiet rules', () => {
   const e = { key: 'a', kind: 'finished' as const };
   it('is off with the switch off', () => expect(shouldAnnounce(e, ctx({ enabled: false }))).toBe(false));
   it('never announces a subagent', () => expect(shouldAnnounce(e, ctx({ isSubagent: () => true }))).toBe(false));
-  it('skips the chat on screen while Hollow is focused, not when it is in the background', () => {
+  it('skips the chat on screen while Burrow is focused, not when it is in the background', () => {
     expect(shouldAnnounce(e, ctx({ focused: true, onScreenKey: 'a' }))).toBe(false);
     expect(shouldAnnounce(e, ctx({ focused: false, onScreenKey: 'a' }))).toBe(true);
     expect(shouldAnnounce(e, ctx({ focused: true, onScreenKey: 'b' }))).toBe(true);

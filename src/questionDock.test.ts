@@ -107,7 +107,7 @@ describe('which card the dock shows (review fixes)', () => {
 });
 
 describe('ask-canvas Send (2026-10-14)', () => {
-  it('names Hollow\'s Send button from the form, as plain text', () => {
+  it('names Burrow\'s Send button from the form, as plain text', () => {
     expect(askSendLabel('<hc-ask title="T" send="Use these answers">')).toBe('Use these answers');
     expect(askSendLabel("<hc-ask send='Go &amp; send'>")).toBe('Go & send');
     expect(askSendLabel('<hc-ask title="No send">')).toBe('Send answers');
@@ -160,10 +160,10 @@ describe('ask-canvas Send (2026-10-14)', () => {
   });
 
   it('sends an answers message that came back unsent to its canvas, never the box; other text is not one (P1-33)', () => {
-    const text = 'Answered canvas "c":\n- Q: A\n\n```hollow-canvas-answer\n{"canvasId":"c","revision":2,"answers":{"q":"A"}}\n```';
+    const text = 'Answered canvas "c":\n- Q: A\n\n```burrow-canvas-answer\n{"canvasId":"c","revision":2,"answers":{"q":"A"}}\n```';
     expect(answeredRevision(text)).toBe('c@2');
     expect(answeredRevision('Fix the parser')).toBeNull();
-    expect(answeredRevision('```hollow-canvas-answer\n{"canvasId":3}\n```')).toBeNull();
+    expect(answeredRevision('```burrow-canvas-answer\n{"canvasId":3}\n```')).toBeNull();
     expect(answersBack('s-9', 'Fix the parser')).toBe(false);
     expect(answersBack('s-9', text)).toBe(true);
     expect(askHold(holdKey('s-9', 'c@2'))).toEqual({ kind: 'not-sent', text });

@@ -94,7 +94,7 @@
 .cx-secret-field > label { justify-self:stretch; }
 .cx-secret-field > small { color:var(--muted); }
 .cx-form input:not([type="checkbox"]):not([type="radio"]), .cx-form textarea { background:var(--canvas); color:var(--ink); border:1px solid var(--hairline); border-radius:var(--r-sm); padding:8px; font:inherit; font-weight:400; }
-/* "Sign in with Hollow" (five asks B2): box, label, then its hint below. */
+/* "Sign in with Burrow" (five asks B2): box, label, then its hint below. */
 .cx-form label.cx-check { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; column-gap:8px; }
 .cx-form label.cx-check small { grid-column:2; font-weight:400; color:var(--muted); }
 .cx-secrets { border:1px solid var(--hairline); border-radius:var(--r-md); padding:10px; display:grid; gap:8px; }
@@ -102,21 +102,21 @@
 .cx-secret-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto; gap:6px; }
 
 /* On/off switch */
-.hollow-switch { flex:none; position:relative; width:34px; height:20px; border-radius:var(--r-pill); border:0; padding:0; cursor:pointer;
+.burrow-switch { flex:none; position:relative; width:34px; height:20px; border-radius:var(--r-pill); border:0; padding:0; cursor:pointer;
   background:color-mix(in srgb, var(--muted) 35%, transparent); transition:background var(--t-fast, 120ms) var(--ease, ease); }
-.hollow-switch[aria-checked="true"] { background:var(--primary); }
-.hollow-switch:disabled { opacity:.5; cursor:default; }
-.hollow-switch-knob { position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:var(--white);
+.burrow-switch[aria-checked="true"] { background:var(--primary); }
+.burrow-switch:disabled { opacity:.5; cursor:default; }
+.burrow-switch-knob { position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:var(--white);
   box-shadow:var(--elev-1); transition:transform var(--t-med) var(--ease-spring), width var(--t-fast) var(--ease); }
-.hollow-switch[aria-checked="true"] .hollow-switch-knob { transform:translateX(14px); }
+.burrow-switch[aria-checked="true"] .burrow-switch-knob { transform:translateX(14px); }
 /* Pressed, the knob stretches toward where it will go (overnight 10-11 B1);
    only with both motion gates open. */
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="reduced"]) .hollow-switch:active:not(:disabled) .hollow-switch-knob { width:20px; }
-  :root:not([data-motion="reduced"]) .hollow-switch[aria-checked="true"]:active:not(:disabled) .hollow-switch-knob { transform:translateX(10px); }
+  :root:not([data-motion="reduced"]) .burrow-switch:active:not(:disabled) .burrow-switch-knob { width:20px; }
+  :root:not([data-motion="reduced"]) .burrow-switch[aria-checked="true"]:active:not(:disabled) .burrow-switch-knob { transform:translateX(10px); }
 }
 
-/* Built-in tools and Hollow's own sources (Settings.tsx) */
+/* Built-in tools and Burrow's own sources (Settings.tsx) */
 .cx-tools { display:grid; border-block:1px solid var(--hairline); margin:0 0 var(--sp-3); }
 .cx-tool { display:flex; align-items:center; gap:12px; padding:11px 12px; }
 .cx-tool + .cx-tool { border-top:1px solid var(--hairline); }
@@ -124,7 +124,7 @@
 .cx-tool .cx-row-text { flex:1; }
 .cx-tool .cx-row-text small { white-space:normal; }
 
-@container hollow-window (max-width: 53.75em) {
+@container burrow-window (max-width: 53.75em) {
   .cx { padding:var(--sp-1) 0 var(--sp-3); }
   .cx-detail { padding:4px 12px 14px; }
   .cx-row-main { flex-wrap:wrap; }
@@ -182,7 +182,7 @@
 .companion-phone-lines li { overflow-wrap: anywhere; }
 .companion-phone-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-block: var(--sp-2); }
 .companion-phone-lines li.is-warning { color: var(--ink); border-left: 2px solid var(--warning); padding-left: var(--sp-2); }
-/* Keep Hollow running with the lid closed (2026-11-05, settings/PhoneLidClosed.tsx). */
+/* Keep Burrow running with the lid closed (2026-11-05, settings/PhoneLidClosed.tsx). */
 .companion-phone-lid { margin-top: var(--sp-3); }
 .companion-phone-lid-battery { display: inline-flex; align-items: center; gap: var(--sp-1); color: var(--ink); }
 .companion-phone-pairing { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: flex-start; margin-block: var(--sp-3); padding: var(--sp-3);

@@ -26,8 +26,8 @@
 //! A checkout with no commit, or whose overlay would be most of the
 //! repository, reads CC2's full index ([`super::ensure_with`]) instead.
 //!
-//! The Mac mini builds a base with `hollow code-context build-base` and
-//! this Mac takes it in with `hollow code-context import-base`
+//! The Mac mini builds a base with `burrow code-context build-base` and
+//! this Mac takes it in with `burrow code-context import-base`
 //! ([`cli_build_base`], [`cli_import_base`]; docs/CODE_CONTEXT.md).
 
 use super::{
@@ -182,7 +182,7 @@ pub(crate) fn base_path(dir: &Path, key: &str, commit: &str) -> PathBuf {
     dir.join(format!("base-{key}-{commit}.sqlite"))
 }
 
-/// A whole base of `commit` this Hollow can read.
+/// A whole base of `commit` this Burrow can read.
 fn base_ok(path: &Path, commit: &str) -> bool {
     let Ok(index) = store::Index::open(path) else {
         return false;
@@ -830,10 +830,10 @@ fn flags<'a>(args: &'a [String], known: &[&str]) -> Result<HashMap<&'a str, &'a 
 }
 
 const BUILD_USAGE: &str =
-    "usage: hollow code-context build-base --repo <path> --commit <sha> --out <file>\n";
-const IMPORT_USAGE: &str = "usage: hollow code-context import-base <file>\n";
+    "usage: burrow code-context build-base --repo <path> --commit <sha> --out <file>\n";
+const IMPORT_USAGE: &str = "usage: burrow code-context import-base <file>\n";
 
-/// `hollow code-context build-base --repo <path> --commit <sha> --out
+/// `burrow code-context build-base --repo <path> --commit <sha> --out
 /// <file>`: index that commit's blobs into `<file>` (a pure function of the
 /// commit) and print a one-line JSON receipt. Exit 0, 1 refused, 2 usage.
 /// `vault`: a repository that is the home folder or holds or sits inside
@@ -914,9 +914,9 @@ fn build_base_cli(
     }))
 }
 
-/// `hollow code-context import-base <file>`: take a base built elsewhere
+/// `burrow code-context import-base <file>`: take a base built elsewhere
 /// (the Mac mini) into this Mac's index folder for the checkout `root`'s
-/// repository, after checking its meta: a base, this Hollow's schema and
+/// repository, after checking its meta: a base, this Burrow's schema and
 /// parser versions, and a commit this repository has. Copied in by atomic
 /// rename. Exit 0, 1 refused, 2 usage. A root that is the home folder or
 /// holds or sits inside `vault` is refused, as the tools refuse it.
@@ -1041,7 +1041,7 @@ fn copy_in(file: &Path, tmp: &Path) -> Result<(), String> {
 /// The checks of an imported base (`file`, a private copy): exactly a
 /// base's tables and consistent ids ([`store::check_base_tables`], with
 /// views and triggers refused before anything reads it), SQLite's check, a
-/// base, this Hollow's schema and parsers, a commit `git`'s repository has,
+/// base, this Burrow's schema and parsers, a commit `git`'s repository has,
 /// and exactly that commit's code files (each path readable, of its
 /// language and size). Returns the commit.
 fn check_import(file: &Path, git: &Git) -> Result<String, String> {
@@ -1055,14 +1055,14 @@ fn check_import(file: &Path, git: &Git) -> Result<String, String> {
     let schema = get("schema");
     if schema != store::SCHEMA_VERSION.to_string() {
         return Err(format!(
-            "it was built with index schema `{schema}` and this Hollow reads schema {}",
+            "it was built with index schema `{schema}` and this Burrow reads schema {}",
             store::SCHEMA_VERSION
         ));
     }
     let parsers = get("parsers");
     if parsers != parse::PARSERS {
         return Err(format!(
-            "it was built with parsers `{parsers}` and this Hollow has `{}`",
+            "it was built with parsers `{parsers}` and this Burrow has `{}`",
             parse::PARSERS
         ));
     }
@@ -1078,7 +1078,7 @@ fn check_import(file: &Path, git: &Git) -> Result<String, String> {
         let lang_ok = Lang::of(&f.path).is_some_and(|l| Lang::from_str(&f.lang) == Some(l));
         if !readable_path(&f.path) || !lang_ok {
             return Err(format!(
-                "it names a file this Hollow would never index (`{}`)",
+                "it names a file this Burrow would never index (`{}`)",
                 f.path.escape_debug()
             ));
         }

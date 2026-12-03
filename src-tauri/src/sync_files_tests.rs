@@ -50,9 +50,9 @@ fn copyable_takes_binaries_and_big_files_and_never_text_or_private_folders() {
         ("learnings/x.png", 10),
         ("home/x.png", 10),
         ("tasks/x.png", 10),
-        (".hollow-history/x.png", 10),
-        ("workspaces/w/.hollow-attachments/x.png", 10),
-        ("workspaces/w/.shot.png.hollow-part", 10),
+        (".burrow-history/x.png", 10),
+        ("workspaces/w/.burrow-attachments/x.png", 10),
+        ("workspaces/w/.shot.png.burrow-part", 10),
         ("workspaces/w/node_modules/x.png", 10),
         ("workspaces/w/target/debug/x.bin", 10),
         ("workspaces/w/test-results/x.png", 10),
@@ -195,9 +195,9 @@ fn ssh_argv_is_batch_mode_with_a_connect_timeout_and_no_forwarding() {
 
 #[test]
 fn remote_command_quotes_every_argument() {
-    let cmd = remote_command("recv", "Hollow/It's a vault", &["a b/c'd.png".to_string()]);
+    let cmd = remote_command("recv", "Burrow/It's a vault", &["a b/c'd.png".to_string()]);
     assert!(cmd.starts_with("perl -e '"));
-    assert!(cmd.ends_with(" -- 'recv' 'Hollow/It'\\''s a vault' 'a b/c'\\''d.png'"));
+    assert!(cmd.ends_with(" -- 'recv' 'Burrow/It'\\''s a vault' 'a b/c'\\''d.png'"));
     assert!(cmd.contains("node_modules,__pycache__"));
     assert!(!cmd.contains("__NEVER__"));
 }
@@ -213,17 +213,17 @@ fn parse_listing_reads_host_and_filters() {
 
 #[test]
 fn remote_vault_paths() {
-    assert!(valid_remote_vault("Hollow/Vault"));
-    assert!(valid_remote_vault("/Users/x/Hollow/Vault"));
-    for bad in ["", "/", "../x", "Hollow/../x", "a\nb", "a//b"] {
+    assert!(valid_remote_vault("Burrow/Vault"));
+    assert!(valid_remote_vault("/Users/x/Burrow/Vault"));
+    for bad in ["", "/", "../x", "Burrow/../x", "a\nb", "a//b"] {
         assert!(!valid_remote_vault(bad), "{bad:?}");
     }
     assert_eq!(
         default_remote_vault(
-            Path::new("/Users/j/Hollow/Vault"),
+            Path::new("/Users/j/Burrow/Vault"),
             Some(Path::new("/Users/j"))
         ),
-        Some("Hollow/Vault".into())
+        Some("Burrow/Vault".into())
     );
     assert_eq!(
         default_remote_vault(Path::new("/Volumes/v"), Some(Path::new("/Users/j"))),
@@ -403,8 +403,8 @@ fn a_round_trip_copies_binaries_both_ways_and_nothing_else() {
         assert!(read(root, rel).is_none(), "{rel} must not be copied");
     }
     // No part files left behind.
-    assert!(read(&rig.there, "workspaces/w/outputs/.shot.png.hollow-part").is_none());
-    assert!(read(&rig.here, "workspaces/w/recordings/.call.m4a.hollow-part").is_none());
+    assert!(read(&rig.there, "workspaces/w/outputs/.shot.png.burrow-part").is_none());
+    assert!(read(&rig.here, "workspaces/w/recordings/.call.m4a.burrow-part").is_none());
 
     // Second cycle: the other side has everything; nothing moves.
     let r = rig.cycle();
@@ -491,7 +491,7 @@ fn an_interrupted_push_resumes_from_its_part() {
     put(&rig.here, rel, &body, 1_700_000_000);
     put(
         &rig.there,
-        "workspaces/w/outputs/.big.mov.hollow-part",
+        "workspaces/w/outputs/.big.mov.burrow-part",
         &body[..120_000],
         1,
     );
@@ -499,7 +499,7 @@ fn an_interrupted_push_resumes_from_its_part() {
     assert!(r.errors.is_empty(), "{r:?}");
     assert_eq!(r.resumed, vec![(rel.to_string(), 120_000)]);
     assert_eq!(read(&rig.there, rel).unwrap(), body);
-    assert!(read(&rig.there, "workspaces/w/outputs/.big.mov.hollow-part").is_none());
+    assert!(read(&rig.there, "workspaces/w/outputs/.big.mov.burrow-part").is_none());
 }
 
 #[test]
@@ -510,7 +510,7 @@ fn an_interrupted_pull_resumes_and_a_bad_part_starts_over() {
     put(&rig.there, rel, &body, 1_700_000_000);
     put(
         &rig.here,
-        "workspaces/w/recordings/.talk.m4a.hollow-part",
+        "workspaces/w/recordings/.talk.m4a.burrow-part",
         &body[..50_000],
         1,
     );
@@ -525,14 +525,14 @@ fn an_interrupted_pull_resumes_and_a_bad_part_starts_over() {
     put(&rig.there, rel2, &body, 1_700_000_000);
     put(
         &rig.here,
-        "workspaces/w/recordings/.other.m4a.hollow-part",
+        "workspaces/w/recordings/.other.m4a.burrow-part",
         &[7u8; 1000],
         1,
     );
     let r = rig.cycle();
     assert_eq!(r.errors.len(), 1, "{r:?}");
     assert!(read(&rig.here, rel2).is_none());
-    assert!(read(&rig.here, "workspaces/w/recordings/.other.m4a.hollow-part").is_none());
+    assert!(read(&rig.here, "workspaces/w/recordings/.other.m4a.burrow-part").is_none());
     let r = rig.cycle();
     assert!(r.errors.is_empty(), "{r:?}");
     assert_eq!(read(&rig.here, rel2).unwrap(), body);
@@ -629,7 +629,7 @@ fn copy_names_are_taken_in_any_case() {
 
 #[test]
 fn a_trailing_slash_in_the_remote_vault_changes_nothing() {
-    assert_eq!(normalize_remote_vault(" Hollow/Vault// "), "Hollow/Vault");
+    assert_eq!(normalize_remote_vault(" Burrow/Vault// "), "Burrow/Vault");
     assert_eq!(normalize_remote_vault("///"), "/");
     assert!(!valid_remote_vault(&normalize_remote_vault("///")));
     for slashes in ["/", "//"] {
@@ -827,7 +827,7 @@ fn the_peer_rehashes_the_target_before_a_replace() {
     let res = peer.receive(rel, 0, &entry, Some(&wrong), &mut &b"new"[..]);
     assert!(matches!(res, Err(PeerError::Failed(_))), "{res:?}");
     assert_eq!(read(&rig.there, rel).unwrap(), b"old");
-    assert!(read(&rig.there, "w/.a.png.hollow-part").is_none());
+    assert!(read(&rig.there, "w/.a.png.burrow-part").is_none());
     let right = Entry {
         hash: Some(hash_reader(&mut &b"old"[..]).unwrap()),
         ..wrong
@@ -908,7 +908,7 @@ fn fetch_brings_one_file_and_nothing_else() {
     );
     assert!(!rig
         .here
-        .join("workspaces/w/outputs/.a.png.hollow-part")
+        .join("workspaces/w/outputs/.a.png.burrow-part")
         .exists());
     assert_eq!(
         read(&rig.there, "workspaces/w/outputs/a.png").unwrap(),
@@ -1027,7 +1027,7 @@ fn an_interrupted_fetch_resumes_from_its_part() {
     put(&rig.there, "captures/big.mov", &body, 1_700_000_000);
     fs::create_dir_all(rig.here.join("captures")).unwrap();
     fs::write(
-        rig.here.join("captures/.big.mov.hollow-part"),
+        rig.here.join("captures/.big.mov.burrow-part"),
         &body[..7000],
     )
     .unwrap();
@@ -1035,7 +1035,7 @@ fn an_interrupted_fetch_resumes_from_its_part() {
     let got = fetch_one(&rig.here, &mut peer, "captures/big.mov").unwrap();
     assert_eq!((got.state.as_str(), got.resumed_from), ("fetched", 7000));
     assert_eq!(read(&rig.here, "captures/big.mov").unwrap(), body);
-    assert!(!rig.here.join("captures/.big.mov.hollow-part").exists());
+    assert!(!rig.here.join("captures/.big.mov.burrow-part").exists());
 }
 
 #[test]
@@ -1060,7 +1060,7 @@ fn a_part_linked_elsewhere_starts_over_and_leaves_that_file_alone() {
     put(&rig.here, "captures/moved.mov", b"the full", 1_600_000_000);
     fs::hard_link(
         rig.here.join("captures/moved.mov"),
-        rig.here.join("captures/.big.mov.hollow-part"),
+        rig.here.join("captures/.big.mov.burrow-part"),
     )
     .unwrap();
     let mut peer = rig.peer();

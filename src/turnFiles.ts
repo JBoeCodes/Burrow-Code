@@ -32,8 +32,8 @@ export function turnFilesField(atts: readonly { file?: boolean; name: string; pa
 // text only: words typed to look like one stay words.
 const SAVED_FILES = /(?:^|\n\n)<attached-files count="(\d+)">\nThe user attached \d+ files? to this message\. Each line gives the file's original name, then the absolute path of its saved copy\. Open (?:them|it) with your file-reading tools:\n((?:\d+\. [^\n]*\n)+)<\/attached-files>\s*$/;
 // One line: a cleaned name (`promptFileName`: no slashes) and a saved copy
-// in a chat folder's `.hollow-attachments/`, never a path that climbs out.
-const SAVED_LINE = /^\d+\. ([^/\n]+) at (\/(?:[^/\n]+\/)*\.hollow-attachments\/[^/\n]+)$/;
+// in a chat folder's `.burrow-attachments/`, never a path that climbs out.
+const SAVED_LINE = /^\d+\. ([^/\n]+) at (\/(?:[^/\n]+\/)*\.burrow-attachments\/[^/\n]+)$/;
 
 /** A saved user turn's words without its trailing `<attached-files>` block,
  *  and that block's files as chips (size unknown), so a chat reloaded from

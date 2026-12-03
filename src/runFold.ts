@@ -110,16 +110,16 @@ function hasShownText(text: string): boolean {
  *  with no result text still counts: older transcripts stored only the name. */
 function postedAsk(tool: { status?: string; name?: string; result?: string; isError?: boolean }): boolean {
   const name = tool.name ?? '';
-  if (!name.includes('ask_user_questions') && !name.includes('hollow_questions')) return false;
+  if (!name.includes('ask_user_questions') && !name.includes('burrow_questions')) return false;
   if (tool.isError || tool.status === 'error') return false;
   if (tool.result != null && tool.result !== '' && !tool.result.startsWith('Posted ')) return false;
   return true;
 }
 
-/** A question card: a posted hollow_questions tool, or a fenced hollow-questions block. */
+/** A question card: a posted burrow_questions tool, or a fenced burrow-questions block. */
 function asksCard(turn: FoldableTurn): boolean {
   if (turn.tools.some(postedAsk)) return true;
-  return /```hollow-questions\b/.test(turn.text);
+  return /```burrow-questions\b/.test(turn.text);
 }
 
 /** The last rendered assistant text at or before the reply's last card,

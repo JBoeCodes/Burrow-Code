@@ -6,7 +6,7 @@
  *
  * Two sources, the agent's own first:
  *  - The agent's guess (2026-10-01). Every chat turn's prompt asks the agent
- *    to end its reply with a fenced `hollow-next` block of one to three
+ *    to end its reply with a fenced `burrow-next` block of one to three
  *    messages the user is likely to send next (src-tauri/src/next_step.rs);
  *    it knows the request, the workspace brief and plan, and what it just
  *    did. The transcript hides the block (src/chatSegments.ts).
@@ -15,7 +15,7 @@
  *    names one (`PR #12`, a GitHub `/pull/12` link) counts as open unless the
  *    same reply merged it (`gh pr merge`, "merged") or set it aside (closed,
  *    superseded). Install vs deploy follows what the reply talks about (inline
- *    code doesn't count); install only in a Hollow build workspace; with
+ *    code doesn't count); install only in a Burrow build workspace; with
  *    neither, only Merge is offered. They still catch a reply from an agent
  *    that left the block out.
  *
@@ -38,7 +38,7 @@ export interface ShipAction {
   /** A ship offer's id, or `next-<n>` for the agent's n-th suggestion. */
   id: ShipActionId | `next-${number}`;
   label: string;
-  /** What the offer rests on (next-level P20): the PR state Hollow checked on
+  /** What the offer rests on (next-level P20): the PR state Burrow checked on
    *  GitHub (`checked`), only the reply's words (`reply`), or the agent's
    *  own suggestion (`agent`). */
   basis?: 'checked' | 'reply' | 'agent';
@@ -170,21 +170,21 @@ function mergedPullRequests(text: string, tools: readonly ShipTool[]): { numbers
 
 /** Which buttons a finished reply earns, most likely first. Inline code
  *  (`npm install`, a `deploy` script) is a command name, not a plan to
- *  install or deploy (P0-01). `hollow`: the install variants are Hollow's own
- *  self-install, offered only in a Hollow build workspace; elsewhere an open
+ *  install or deploy (P0-01). `burrow`: the install variants are Burrow's own
+ *  self-install, offered only in a Burrow build workspace; elsewhere an open
  *  PR gets Merge. */
-export function shipActionsFor(text: string, tools: readonly ShipTool[] = [], hollow = false): ShipAction[] {
+export function shipActionsFor(text: string, tools: readonly ShipTool[] = [], burrow = false): ShipAction[] {
   const prose = text.replace(/```[\s\S]*?```/g, ' ').replace(/`[^`\n]*`/g, ' ');
   if (openPullRequests(text, tools).length === 0) {
     // Merged in this reply, with the install or deploy still to do.
     if (!mergedPullRequests(text, tools).any) return [];
     const after: ShipAction[] = [];
-    if (hollow && NOT_INSTALLED.test(prose)) after.push(SHIP_ACTIONS.install);
+    if (burrow && NOT_INSTALLED.test(prose)) after.push(SHIP_ACTIONS.install);
     if (NOT_DEPLOYED.test(prose)) after.push(SHIP_ACTIONS.deploy);
     return after;
   }
   const out: ShipAction[] = [];
-  if (hollow && INSTALL.test(prose)) out.push(SHIP_ACTIONS['merge-install']);
+  if (burrow && INSTALL.test(prose)) out.push(SHIP_ACTIONS['merge-install']);
   if (DEPLOY.test(prose)) out.push(SHIP_ACTIONS['merge-deploy']);
   return out.length ? out : [SHIP_ACTIONS.merge];
 }
@@ -196,7 +196,7 @@ const NEXT_MAX = 120;
 const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/;
 
 /** The agent's suggested next messages: the lines of the reply's last
- *  `hollow-next` block, at most three, without list markers or quotes. */
+ *  `burrow-next` block, at most three, without list markers or quotes. */
 export function nextSteps(text: string): ShipAction[] {
   const { blocks } = splitNextFence(text);
   const lines = blocks.at(-1) ?? [];
@@ -218,13 +218,13 @@ export function nextSteps(text: string): ShipAction[] {
 /** What kind of outside content a tool call brought into the turn, if any.
  *  Classes, not one provider's names, so Claude, Codex and the rest match:
  *  - `connector`: any MCP tool (`mcp__<server>__<tool>`, the form every
- *    provider's calls are normalized to) on a server that isn't Hollow's own;
+ *    provider's calls are normalized to) on a server that isn't Burrow's own;
  *  - `browser`: a browser or page tool (the in-app browser, Chrome,
- *    Playwright, Hollow's own `browser_*` tab readers);
+ *    Playwright, Burrow's own `browser_*` tab readers);
  *  - `web`: a web fetch or search tool, or a shell `curl`/`wget` of a URL.
- *  Hollow's own servers (`hollow_tasks`, `hollow_app`, `hollow_vault`,
- *  `hollow_questions`, `hollow_team`, and `hollow_computer` apart from its
- *  browser readers) return Hollow's or the user's own data and don't count. */
+ *  Burrow's own servers (`burrow_tasks`, `burrow_app`, `burrow_vault`,
+ *  `burrow_questions`, `burrow_team`, and `burrow_computer` apart from its
+ *  browser readers) return Burrow's or the user's own data and don't count. */
 export type OutsideClass = 'web' | 'browser' | 'connector';
 const BROWSER = /browser|chrome|playwright|puppeteer|bookmark|navigate|screenshot_page|read_page/i;
 const WEB = /web[_-]?(?:fetch|search)|^fetch(?:_url)?$|^search_web$|url_context/i;
@@ -234,7 +234,7 @@ export function outsideClass(tool: ShipTool): OutsideClass | null {
   const mcp = /^mcp__(.+?)__(.+)$/.exec(name);
   if (mcp) {
     const [, server, inner] = mcp;
-    if (/^hollow_/i.test(server)) return BROWSER.test(inner) ? 'browser' : null;
+    if (/^burrow_/i.test(server)) return BROWSER.test(inner) ? 'browser' : null;
     return BROWSER.test(server) || BROWSER.test(inner) ? 'browser' : 'connector';
   }
   if (WEB.test(name)) return 'web';
@@ -258,19 +258,19 @@ function sameStep(s: string): string {
  *  idle, nothing is queued, and the last reply finished with no message
  *  after it. Restored-history notices are skipped; any other notice (a stop,
  *  an error) ends the offer. */
-/** The PR state Hollow itself checked for this workspace (rail git state). */
+/** The PR state Burrow itself checked for this workspace (rail git state). */
 export interface CheckedPr { state: string | null; number: number | null }
 
 /** A suggested line that merges, installs, deploys or otherwise ships: it
  *  waits for a second Enter wherever it came from (P0-01). */
 const SHIPS = /\b(?:merg(?:e|es|ed|ing)|(?:re)?install\w*|(?:re)?deploy\w*|ship(?:s|ping)?|land|release|publish)\b/i;
 
-/** `isHollow`: this chat runs in a Hollow build workspace, the only place the
+/** `isBurrow`: this chat runs in a Burrow build workspace, the only place the
  *  install offers apply. Every ship offer carries `review` (P0-01), and so
  *  does every agent line when the reply earned a ship offer (a "Yes, go
  *  ahead" there is a merge too) or when the line itself ships: one Enter or a
  *  click on Send places it in the box; only a second Enter sends it. */
-export function shipOffer(turns: readonly ShipTurn[], state: ShipState, checked?: CheckedPr | null, isHollow = false): ShipAction[] {
+export function shipOffer(turns: readonly ShipTurn[], state: ShipState, checked?: CheckedPr | null, isBurrow = false): ShipAction[] {
   if (state.busy || state.queued) return [];
   let end = turns.length - 1;
   while (end >= 0 && turns[end].role === 'system' && turns[end].hydratedNotice) end--;
@@ -285,7 +285,7 @@ export function shipOffer(turns: readonly ShipTurn[], state: ShipState, checked?
     tools.unshift(...(turns[i].tools ?? []));
   }
   const text = parts.join('\n\n');
-  const offers = shipActionsFor(text, tools, isHollow);
+  const offers = shipActionsFor(text, tools, isBurrow);
   // Structured state wins over prose (next-level P20) when it is about the
   // PR the reply names: one GitHub reports merged or closed gets no merge
   // offer whatever the reply says; one it reports open is offered as

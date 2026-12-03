@@ -1,7 +1,7 @@
 # Chat search
 
 Search chats (the top bar's icon or ⌘⇧K, shown in the sidebar), the command palette, `sessions.search_sessions` and the
-phone's `GET /v1/search` share the derived `chat_search_fts` index in Hollow's
+phone's `GET /v1/search` share the derived `chat_search_fts` index in Burrow's
 session database. It holds one document per chat title and one per turn: the
 person's own message, the assistant reply, errors and short tool result
 summaries. Tool inputs are excluded. Secrets are redacted before a document

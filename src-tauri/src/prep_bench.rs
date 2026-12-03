@@ -4,9 +4,9 @@
 //!
 //! ```text
 //! cd src-tauri
-//! export TMPDIR=/tmp HOLLOW_PREP_BENCH_OUT=/tmp/hollow-prep-bench
+//! export TMPDIR=/tmp BURROW_PREP_BENCH_OUT=/tmp/burrow-prep-bench
 //! cargo test --lib prep_bench -- --ignored --nocapture
-//! node ../scripts/agent-eval/prep-bench.mjs /tmp/hollow-prep-bench
+//! node ../scripts/agent-eval/prep-bench.mjs /tmp/burrow-prep-bench
 //! ```
 //!
 //! It generates a vault (deterministic notes, approved learnings, a `me/`
@@ -51,10 +51,10 @@
 //! generated note shares the request's words, so the linear scan would read
 //! them all.
 //!
-//! Environment: `HOLLOW_PREP_BENCH_OUT` (default `$TMPDIR/hollow-prep-bench`),
-//! `HOLLOW_PREP_BENCH_RUNS` (samples per mode, default 20),
-//! `HOLLOW_PREP_BENCH_MODES` (default every mode above),
-//! `HOLLOW_PREP_BENCH_NOTES` (generated notes, default 600, half the ~1,200
+//! Environment: `BURROW_PREP_BENCH_OUT` (default `$TMPDIR/burrow-prep-bench`),
+//! `BURROW_PREP_BENCH_RUNS` (samples per mode, default 20),
+//! `BURROW_PREP_BENCH_MODES` (default every mode above),
+//! `BURROW_PREP_BENCH_NOTES` (generated notes, default 600, half the ~1,200
 //! eligible notes of the vault OB12 measured; pass 1500 to exceed it).
 use crate::agent::{self, AgentKind};
 use crate::context_rank::ConnectorCandidate;
@@ -70,7 +70,7 @@ use std::time::{Duration, Instant};
 const REQUEST: &str =
     "Summarise the kestrel sensor calibration notes and the budget ceiling for the pilot sites";
 /// The placeholder bearer the loopback fake ignores.
-const KEY: &str = "hollow-prep-bench-loopback";
+const KEY: &str = "burrow-prep-bench-loopback";
 const CONNECTORS: usize = 30;
 
 const WORDS: [&str; 24] = [
@@ -450,19 +450,19 @@ fn env_or<T: std::str::FromStr>(name: &str, default: T) -> T {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "the preparation baseline: run on purpose (see the module doc)"]
 async fn preparation_baseline() {
-    let out = std::env::var_os("HOLLOW_PREP_BENCH_OUT")
+    let out = std::env::var_os("BURROW_PREP_BENCH_OUT")
         .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::temp_dir().join("hollow-prep-bench"));
+        .unwrap_or_else(|| std::env::temp_dir().join("burrow-prep-bench"));
     std::fs::create_dir_all(&out).unwrap();
-    let runs: usize = env_or("HOLLOW_PREP_BENCH_RUNS", 20);
-    let notes: usize = env_or("HOLLOW_PREP_BENCH_NOTES", 600);
-    let modes = std::env::var("HOLLOW_PREP_BENCH_MODES").unwrap_or_else(|_| {
+    let runs: usize = env_or("BURROW_PREP_BENCH_RUNS", 20);
+    let notes: usize = env_or("BURROW_PREP_BENCH_NOTES", 600);
+    let modes = std::env::var("BURROW_PREP_BENCH_MODES").unwrap_or_else(|_| {
         "off,score,timeout,malformed,score-shared,timeout-shared,semantic-slow,codex,codex-cached"
             .into()
     });
     // Not `.tmp…`: the vault walk skips hidden folders, the root included.
     let dir = tempfile::Builder::new()
-        .prefix("hollow-prep-bench-")
+        .prefix("burrow-prep-bench-")
         .tempdir()
         .unwrap();
     let vault = dir.path().canonicalize().unwrap();
@@ -476,7 +476,7 @@ async fn preparation_baseline() {
     // node wrapper starting a native child) when node is on the app's PATH,
     // else a shell script. Its own CODEX_HOME, outside the vault.
     let codex_tmp = tempfile::Builder::new()
-        .prefix("hollow-prep-bench-codex-")
+        .prefix("burrow-prep-bench-codex-")
         .tempdir()
         .unwrap();
     let codex_dir = codex_tmp.path().canonicalize().unwrap();
@@ -544,7 +544,7 @@ async fn preparation_baseline() {
         }
         let mode = name;
         let report = json!({
-            "kind": "hollow-prep-bench",
+            "kind": "burrow-prep-bench",
             "schema": 1,
             "mode": mode,
             "runs": runs,
@@ -564,7 +564,7 @@ async fn preparation_baseline() {
 fn small_vault() -> (tempfile::TempDir, PathBuf, PathBuf) {
     // Not `.tmp…`: the vault walk skips hidden folders, the root included.
     let dir = tempfile::Builder::new()
-        .prefix("hollow-prep-deadline-")
+        .prefix("burrow-prep-deadline-")
         .tempdir()
         .unwrap();
     let vault = dir.path().canonicalize().unwrap();

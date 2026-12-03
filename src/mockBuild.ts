@@ -8,7 +8,7 @@ interface MockBuild { files: BuildChangedFile[]; commits: { sha: string; subject
 
 const DIFFS: Record<string, string> = {
   'README.md': 'diff --git a/README.md b/README.md\nindex 1111111..2222222 100644\n--- a/README.md\n+++ b/README.md\n@@ -1,4 +1,6 @@ # Site\n # Site\n-Old intro.\n+A clearer intro.\n+\n+See the About page.\n \n Contact us.\n',
-  'src/about.ts': 'diff --git a/src/about.ts b/src/about.ts\nnew file mode 100644\n--- /dev/null\n+++ b/src/about.ts\n@@ -0,0 +1,2 @@\n+export const about = "Hollow";\n+export const year = 2026;\n\\ No newline at end of file\n',
+  'src/about.ts': 'diff --git a/src/about.ts b/src/about.ts\nnew file mode 100644\n--- /dev/null\n+++ b/src/about.ts\n@@ -0,0 +1,2 @@\n+export const about = "Burrow";\n+export const year = 2026;\n\\ No newline at end of file\n',
 };
 
 function initial(): MockBuild {
@@ -22,7 +22,7 @@ function initial(): MockBuild {
   };
 }
 
-/** Install from Hollow (Build PR B5): `mockAppBuild:<id>` holds the state;
+/** Install from Burrow (Build PR B5): `mockAppBuild:<id>` holds the state;
  *  `mockAppBuildInstant` makes a build finish at once; `mockSelfInstallResult`
  *  is what the "relaunched" app reports. P1-46: `mockAppBuildStatusError` and
  *  `mockSelfInstallReceiptError` make those reads fail with their text. */
@@ -38,7 +38,7 @@ function appBuildFixture(command: string, args: Record<string, unknown> | undefi
   const id = String(args?.id ?? '');
   const key = `mockAppBuild:${id}`;
   const workspace = (JSON.parse(localStorage.getItem('mockWorkspaces') ?? '[]') as { id: string; build?: { repo: string; branch: string } }[]).find(w => w.id === id);
-  const idle = { workspaceId: id, isHollow: !!workspace?.build?.repo.endsWith('/hollow'), state: 'idle', otherJob: null, log: null, logTail: '', startedAt: null, finishedAt: null, error: null, commit: null, branch: null };
+  const idle = { workspaceId: id, isBurrow: !!workspace?.build?.repo.endsWith('/burrow'), state: 'idle', otherJob: null, log: null, logTail: '', startedAt: null, finishedAt: null, error: null, commit: null, branch: null };
   const current = { ...idle, ...JSON.parse(localStorage.getItem(key) ?? '{}') };
   const save = (patch: Record<string, unknown>) => { const next = { ...current, ...patch }; localStorage.setItem(key, JSON.stringify(next)); const log = JSON.parse(localStorage.getItem('mockBuildLog') ?? '[]'); log.push({ command, args }); localStorage.setItem('mockBuildLog', JSON.stringify(log)); return { value: next }; };
   switch (command) {
@@ -54,9 +54,9 @@ function appBuildFixture(command: string, args: Record<string, unknown> | undefi
         missing: 2, note: null, commits: [], pullRequests: [{ number: 771, title: 'Name the installed release', merge: 'abc12345', mergedAt: '', untested: ['Not checked by hand in the native app.'], entryFound: true }] } };
     }
     case 'start_app_build': {
-      if (!current.isHollow) throw "This worktree is not Hollow's repository";
+      if (!current.isBurrow) throw "This worktree is not Burrow's repository";
       const done = localStorage.getItem('mockAppBuildInstant') === '1';
-      return save({ state: done ? 'built' : 'building', receipt: done ? { buildId: crypto.randomUUID(), workspaceId: id, worktree: '/fixture/work', bundle: '/fixture/Hollow.app', bundleDigest: 'fixture', sourceFingerprint: 'fixture', commit: 'b5b5b5b5b5b5', dirty: false, baseCommit: 'base', recordedAt: '' } : null, branch: workspace?.build?.branch ?? 'hollow/work', commit: 'b5b5b5b5b5b5', log: '/Users/fixture/Library/Logs/Hollow/self-install/build.log', logTail: done ? '[self-install] built Hollow.app' : '[self-install] npm run tauri:bundle\n   Compiling hollow v0.5.3', error: null });
+      return save({ state: done ? 'built' : 'building', receipt: done ? { buildId: crypto.randomUUID(), workspaceId: id, worktree: '/fixture/work', bundle: '/fixture/Burrow.app', bundleDigest: 'fixture', sourceFingerprint: 'fixture', commit: 'b5b5b5b5b5b5', dirty: false, baseCommit: 'base', recordedAt: '' } : null, branch: workspace?.build?.branch ?? 'burrow/work', commit: 'b5b5b5b5b5b5', log: '/Users/fixture/Library/Logs/Burrow/self-install/build.log', logTail: done ? '[self-install] built Burrow.app' : '[self-install] npm run tauri:bundle\n   Compiling burrow v0.5.3', error: null });
     }
     case 'cancel_app_build': {
       if (current.state !== 'building') throw 'No app build is running for this workspace';
@@ -96,7 +96,7 @@ export function buildFixture(command: string, args: Record<string, unknown> | un
   const workspace = (JSON.parse(localStorage.getItem('mockWorkspaces') ?? '[]') as { id: string; title: string; build?: { branch: string; base: string; worktree: string } }[]).find(w => w.id === id);
   const status = (b: MockBuild): BuildStatus => ({
     blocked: localStorage.getItem('mockBuildBlocked'),
-    worktree: workspace?.build?.worktree ?? '/Users/fixture/Hollow/Worktrees/site/work', branch: workspace?.build?.branch ?? 'hollow/work', base: workspace?.build?.base ?? 'origin/main',
+    worktree: workspace?.build?.worktree ?? '/Users/fixture/Burrow/Worktrees/site/work', branch: workspace?.build?.branch ?? 'burrow/work', base: workspace?.build?.base ?? 'origin/main',
     head: b.commits[0]?.sha ?? '0000000', ahead: b.commits.length, behind: b.behind ?? 0, upstream: b.upstream, unpushed: b.unpushed,
     files: b.files, moreFiles: 0, commits: b.commits, pr: b.pr, goal: 'Fix the About page layout.',
   });

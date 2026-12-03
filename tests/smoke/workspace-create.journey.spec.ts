@@ -92,12 +92,12 @@ test('Create and start sends exactly the goal in the created workspace (P1-36)',
   await expect.poll(()=>page.evaluate(()=>window.__mockApiCalls?.create_workspace??0)).toBe(1);
   await page.evaluate(()=>{
     const made=JSON.parse(localStorage.getItem('mockWorkspaces')??'[]').find((w:{title:string})=>w.title==='Plan comparison');
-    localStorage.setItem(`hollow.draft.${made.id}`,'Keep this separate draft');
+    localStorage.setItem(`burrow.draft.${made.id}`,'Keep this separate draft');
     (window as unknown as { releaseCreate:()=>void }).releaseCreate();
   });
   await expect.poll(() => page.evaluate(() => window.__mockApiCalls?.chat_send ?? 0)).toBe(1);
   const result = await page.evaluate(() => ({ args: JSON.parse(localStorage.getItem('mockLastChatArgs') ?? '{}'), workspaces: JSON.parse(localStorage.getItem('mockWorkspaces') ?? '[]') }));
-  expect(result.args.prompt.split('</hollow-chat-intent>\n\n')[1]).toBe(goal);
+  expect(result.args.prompt.split('</burrow-chat-intent>\n\n')[1]).toBe(goal);
   expect(result.args.cwd).toBe(result.workspaces.find((w: {title: string}) => w.title === 'Plan comparison').cwd);
   expect(await page.evaluate(() => window.__mockApiCalls?.create_workspace ?? 0)).toBe(1);
   // A legacy new-chat draft stays in its own slot; the main agent sends only the goal.

@@ -11,21 +11,21 @@
 //!   interrupted turn does. Once the chat moved, its new home gets one
 //!   continuation turn ([`chat_move_send::continue_there`], a
 //!   `clientMessageId` made from the move id, so a retry runs it once).
-//! - **The sleep notice** (macOS): Hollow registers for system power
+//! - **The sleep notice** (macOS): Burrow registers for system power
 //!   (`IORegisterForSystemPower` on its own thread and run loop) and, on
 //!   `kIOMessageSystemWillSleep`, moves every running chat of the person's
 //!   to the paired runner within [`SLEEP_BUDGET`], then allows the sleep (the
 //!   system waits up to 30 seconds, Apple QA1340; the network is still up).
 //!   A safe point rarely comes that soon, so a sleep usually stops the turn
 //!   outright. Idle sleep's `kIOMessageCanSystemSleep` is never vetoed. With
-//!   Keep Hollow running with the lid closed on (`phone_access::lid`),
+//!   Keep Burrow running with the lid closed on (`phone_access::lid`),
 //!   system sleep is off and no notice comes: nothing moves. A Mac that
 //!   loses power sends nothing; its chats resume here after a restart.
 //! - **The setting** (`AgentSettings::move_on_sleep`, Settings' control is
 //!   the UI PR's): absent is off, and a read error is off; on, it acts only
 //!   while the runner (the paired Mac whose aliases include
-//!   `~/.config/hollow/slot-remote`'s, [`pick_runner`]) is paired and answers
-//!   within [`ANSWER_WITHIN`]. Never in `hollow serve` (the runner itself) or
+//!   `~/.config/burrow/slot-remote`'s, [`pick_runner`]) is paired and answers
+//!   within [`ANSWER_WITHIN`]. Never in `burrow serve` (the runner itself) or
 //!   a candidate build ([`starts_here`]).
 //! - **Move to runner** (`commands::chat_move_api`): the person's own move of
 //!   one chat, running or not; a chat that was only waiting moves with no
@@ -439,7 +439,7 @@ async fn send_one(
             key,
             MoveOutcome::Waiting,
             Some(to),
-            format!("{to} hasn't answered ({why}). The chat runs on neither Mac until it does; Hollow tries again every minute."),
+            format!("{to} hasn't answered ({why}). The chat runs on neither Mac until it does; Burrow tries again every minute."),
         ),
     };
     if result.outcome == MoveOutcome::Moved {
@@ -557,7 +557,7 @@ fn stale() -> Placed {
 /// The result's sentence when only part of an offline chat's turns synced.
 fn rest_message(to: &str, moving: bool, why: &str) -> String {
     if moving {
-        format!("Part of its offline turns synced to {to}; the rest is on its way ({why}). The chat runs on neither Mac until {to} answers; Hollow tries again every minute.")
+        format!("Part of its offline turns synced to {to}; the rest is on its way ({why}). The chat runs on neither Mac until {to} answers; Burrow tries again every minute.")
     } else {
         format!("Part of its offline turns synced to {to}; the rest follows on the next contact ({why}). It stays on this Mac until then.")
     }
@@ -800,7 +800,7 @@ fn report_once(vault: &Path, move_id: &str, kind: &'static str, title: &str, bod
     false
 }
 
-/// Post a warning in Hollow's notifications; false when it failed.
+/// Post a warning in Burrow's notifications; false when it failed.
 pub(crate) fn notify(vault: &Path, title: &str, body: String) -> bool {
     let input = crate::notifications::NotificationInput {
         title: title.to_string(),
@@ -957,7 +957,7 @@ pub(crate) fn move_on_sleep(settings: &crate::agent_settings::AgentSettings) -> 
 }
 
 /// Whether a sleep moves anything: the setting read and on (a read error is
-/// off), and a runner named (`~/.config/hollow/slot-remote`) that is one of
+/// off), and a runner named (`~/.config/burrow/slot-remote`) that is one of
 /// the paired Macs.
 pub(crate) fn sleep_moves(
     settings: Result<crate::agent_settings::AgentSettings, String>,
@@ -969,7 +969,7 @@ pub(crate) fn sleep_moves(
 
 /// The paired Mac a sleep moves chats to: only the runner, the paired Mac
 /// whose ssh aliases include this Mac's runner alias
-/// (`~/.config/hollow/slot-remote`). Any other paired Mac never takes a chat
+/// (`~/.config/burrow/slot-remote`). Any other paired Mac never takes a chat
 /// the person didn't move.
 pub(crate) fn pick_runner<'a>(
     records: &'a [MachineRecord],
@@ -1051,7 +1051,7 @@ pub(crate) async fn link_for(
     within: Option<Duration>,
 ) -> Result<PeerLink, String> {
     let client = hub.move_client(machine_id).await.map_err(|e| e.message)?;
-    let link = PeerLink::new(client).ok_or("That Mac isn't paired with this Hollow.")?;
+    let link = PeerLink::new(client).ok_or("That Mac isn't paired with this Burrow.")?;
     if let Some(within) = within {
         let info = tokio::time::timeout(within, link.client().machine())
             .await
@@ -1059,7 +1059,7 @@ pub(crate) async fn link_for(
             .map_err(|e| e.message().to_string())?;
         if !info.capabilities.iter().any(|c| c == "moves") {
             return Err(format!(
-                "{}'s Hollow can't take chats yet. Update Hollow there.",
+                "{}'s Burrow can't take chats yet. Update Burrow there.",
                 link.client().name()
             ));
         }
@@ -1083,7 +1083,7 @@ pub(crate) async fn vault_now() -> Result<PathBuf, String> {
         .await
         .ok()
         .flatten()
-        .ok_or_else(|| "Hollow can't find its vault on this Mac.".into())
+        .ok_or_else(|| "Burrow can't find its vault on this Mac.".into())
 }
 
 /// The app's mover.
@@ -1216,7 +1216,7 @@ async fn takes_appends(link: &PeerLink) -> bool {
 }
 
 /// Whether this process starts the trigger: the app with its window (never
-/// `hollow serve`, the runner itself: a runner that sleeps must not move its
+/// `burrow serve`, the runner itself: a runner that sleeps must not move its
 /// chats away), the run queue's owner, never a candidate build (even one
 /// allowed background work), and only once configured.
 pub(crate) fn starts_here(gui: bool, queue_owned: bool, candidate: bool, configured: bool) -> bool {
@@ -1318,7 +1318,7 @@ mod power {
             return;
         }
         let spawned = std::thread::Builder::new()
-            .name("hollow-power".into())
+            .name("burrow-power".into())
             .spawn(|| {
                 let mut port: *mut c_void = std::ptr::null_mut();
                 let mut notifier: u32 = 0;

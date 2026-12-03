@@ -1,8 +1,8 @@
 //! M5 PR2 (2026-11-15): the person's own chat moves, user-only Tauri
 //! commands (never app actions, agent tools, phone or peer routes, or
-//! `hollow serve`): Move to runner, Keep it here, Release here, and Forget
+//! `burrow serve`): Move to runner, Keep it here, Release here, and Forget
 //! this Mac, which also releases the chats moved to that Mac. Each answers
-//! Hollow's main window only. The controls are the UI PR's (the M5 plan,
+//! Burrow's main window only. The controls are the UI PR's (the M5 plan,
 //! PR2's UI follow-up); `docs/reference/peers.md` lists the commands.
 //!
 //! **Releasing** ([`chat_move::force_release`]) is the one step that can

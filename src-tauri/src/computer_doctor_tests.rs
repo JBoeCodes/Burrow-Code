@@ -38,7 +38,7 @@ fn sandbox_pin(dir: &Path, key: &Path) {
 }
 
 #[test]
-fn nothing_is_set_up_on_a_fresh_hollow_and_each_failure_has_its_fix() {
+fn nothing_is_set_up_on_a_fresh_burrow_and_each_failure_has_its_fix() {
     let dir = tempfile::tempdir().unwrap();
     let list = run(dir.path(), false, false, Some(GOOD), true);
     for id in ["switch", "broker", "pin"] {

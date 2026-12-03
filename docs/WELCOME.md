@@ -35,7 +35,7 @@ disclosures, imports and reopen; browser execution belongs to the end suite.
 Pi folders are discovered at `~/.pi/agent/sessions`. Look stages JSONL
 conversations through the existing import walker; commit uses the existing
 transaction, hash dedupe and provenance. Pi is recorded as `imported`, with
-no native resume identity. Continue in Hollow uses the normal quoted-history
+no native resume identity. Continue in Burrow uses the normal quoted-history
 handoff. The source is never edited and tool calls remain historical excerpts.
 
 `session_import/pi.rs` reads a bounded 64 MB snapshot, at most 100,000 tree

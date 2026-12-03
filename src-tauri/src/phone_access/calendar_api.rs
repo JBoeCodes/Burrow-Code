@@ -54,7 +54,7 @@ pub(crate) struct CalendarBody {
     /// False when the companion's "include work data" is off: nothing was
     /// read and `events` is empty by design, not because the day is free.
     pub enabled: bool,
-    /// Hollow has a calendar source it could read (a Microsoft sign-in, or
+    /// Burrow has a calendar source it could read (a Microsoft sign-in, or
     /// the Mac's permission); false says to connect one on the Mac.
     pub connected: bool,
     /// The read covered the whole window; false, with the reason in

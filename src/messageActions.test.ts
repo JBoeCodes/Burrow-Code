@@ -46,7 +46,7 @@ describe('which messages Retry and Edit can send again (C3 review)', () => {
   const canvas = user(canvasAnswerText({ canvasId: 'release-choices', revision: 1, answers: {} }, 'Ship day: Friday'));
   const image = user('What is wrong here?', { images: ['data:image/png;base64,AAAA'] });
   const page = user('Summarize this page', { sharedPage: true });
-  const file = user('Check this sheet', { files: [{ name: 'q3.xlsx', path: '/tmp/.hollow-attachments/q3.xlsx' }] });
+  const file = user('Check this sheet', { files: [{ name: 'q3.xlsx', path: '/tmp/.burrow-attachments/q3.xlsx' }] });
   const plain = user('Draft the release notes.');
   // The continuation on another agent, as `agent_out::continue_prompt`
   // words it: its message, and the clause that says when the agent has room.
@@ -67,7 +67,7 @@ describe('which messages Retry and Edit can send again (C3 review)', () => {
     expect(hostWrittenTurn(user('Claude ran out of usage again. Can Codex continue that request here?'))).toBe(false);
   });
 
-  it('knows the messages Hollow wrote', () => {
+  it('knows the messages Burrow wrote', () => {
     for (const t of [wake, cont, card, canvas, handoff]) expect(hostWrittenTurn(t), t.text).toBe(true);
     expect(hostWrittenTurn(user('Answered questions'))).toBe(true);
     for (const t of [plain, image, page, file, user('Answered questions about the launch, please')]) expect(hostWrittenTurn(t), t.text).toBe(false);
@@ -180,7 +180,7 @@ describe('Up-arrow recall (overnight 2026-11-07, D1)', () => {
     expect(recallList([], [])).toEqual([]);
   });
 
-  it('skips what Hollow wrote, system notices, empty messages and a message that holds an attachment block', () => {
+  it('skips what Burrow wrote, system notices, empty messages and a message that holds an attachment block', () => {
     const turns = [
       ask('mine'),
       { role: 'system', text: 'Switched account' },

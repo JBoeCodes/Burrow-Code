@@ -190,7 +190,7 @@ fn bad_values_are_ignored_with_a_problem_line_and_never_echo_a_secret() {
         ),
         (
             json!({"knowledge": {"owner": "notion"}}),
-            "always lives in your Hollow folder",
+            "always lives in your Burrow folder",
         ),
         (json!({"personal": {"owner": "notion"}}), "Personal context"),
         (
@@ -371,7 +371,7 @@ fn an_override_cannot_widen_scope() {
 }
 
 #[test]
-fn a_vault_override_keeps_a_personal_workspace_in_hollow() {
+fn a_vault_override_keeps_a_personal_workspace_in_burrow() {
     let bed = Bed::tracked();
     bed.write(
         "workspaces/personal/WORKSPACE.md",
@@ -383,7 +383,7 @@ fn a_vault_override_keeps_a_personal_workspace_in_hollow() {
         (b.owner, b.inherited, b.chosen),
         (OwnerKind::Vault, false, true)
     );
-    assert_eq!(label(&b, &ItemFacts::default()).text, "Stored in Hollow");
+    assert_eq!(label(&b, &ItemFacts::default()).text, "Stored in Burrow");
     let tracked = resolve(&c, bed.vault(), Some("proj-a"));
     assert_eq!(
         (tracked.owner, tracked.inherited),
@@ -423,7 +423,7 @@ fn owner_of_is_the_engines_field_split() {
     for (kind, name) in [(ItemKind::Task, "task"), (ItemKind::Project, "project")] {
         for key in &keys {
             let owned = tracker_sync::owned_field(name, key);
-            // The engine's field maps admit exactly the keys Hollow sends.
+            // The engine's field maps admit exactly the keys Burrow sends.
             assert_eq!(sends(&tracked, kind, key), owned, "{name}.{key}");
             if owned {
                 assert_eq!(
@@ -506,7 +506,7 @@ fn labels_say_where_an_item_lives_and_lost_access_never_says_stored() {
     );
     assert_eq!(
         (plain.kind, plain.text.as_str()),
-        (LabelKind::Stored, "Stored in Hollow")
+        (LabelKind::Stored, "Stored in Burrow")
     );
     let reference = Binding::reference(
         &Reference {
@@ -542,7 +542,7 @@ fn labels_say_where_an_item_lives_and_lost_access_never_says_stored() {
             l.text
         );
         assert_eq!(l.since.as_deref(), Some("2026-11-18T14:40:00Z"));
-        assert_ne!(l.text, "Stored in Hollow");
+        assert_ne!(l.text, "Stored in Burrow");
     }
     // The tracker block removed under a mirror: still unreachable, not stored.
     let gone = Bed::new(json!({}));
@@ -551,7 +551,7 @@ fn labels_say_where_an_item_lives_and_lost_access_never_says_stored() {
         (l.kind, l.text.as_str()),
         (LabelKind::Unreachable, "Linear unreachable")
     );
-    // Chosen: stored in Hollow, with where it was tracked.
+    // Chosen: stored in Burrow, with where it was tracked.
     let chosen =
         Bed::new(json!({ "tracker": tracker_block(), "sources": {"tasks": {"owner": "vault"}} }));
     let l = label(&resolve(&chosen.ctx(), chosen.vault(), None), &mirrored);
@@ -589,7 +589,7 @@ fn status_has_three_role_rows_and_flags_a_reference_missing_from_the_library() {
     assert_eq!(s.rows[0].label.text, "Tracked in Linear");
     assert_eq!(s.rows[0].last_read.as_deref(), Some("2026-11-18T14:40:00Z"));
     assert_eq!(s.rows[1].binding.owner, OwnerKind::Vault);
-    assert_eq!(s.rows[2].label.text, "Stored in Hollow");
+    assert_eq!(s.rows[2].label.text, "Stored in Burrow");
     assert_eq!(s.references[0].label.text, "Read-only from Notion");
     assert!(!s.references[1].in_library);
     assert!(s
@@ -598,7 +598,7 @@ fn status_has_three_role_rows_and_flags_a_reference_missing_from_the_library() {
         .any(|p| p.starts_with("gone isn't in the connectors library")));
     let ids: Vec<&str> = s.workspaces.iter().map(|w| w.id.as_str()).collect();
     assert_eq!(ids, vec!["personal", "proj-a"]);
-    assert_eq!(s.workspaces[0].label.text, "Stored in Hollow");
+    assert_eq!(s.workspaces[0].label.text, "Stored in Burrow");
     assert_eq!(s.workspaces[1].label.text, "Tracked in Linear");
     // The keys editors hold come from the same rule.
     assert!(s.tracker_task_keys.iter().any(|k| k == "title"));
@@ -658,7 +658,7 @@ async fn a_switch_is_refused_while_a_queued_edit_or_conflict_is_open() {
 }
 
 #[tokio::test]
-async fn a_switch_to_hollow_keeps_mirrors_marks_the_workspace_and_rolls_back_byte_exact() {
+async fn a_switch_to_burrow_keeps_mirrors_marks_the_workspace_and_rolls_back_byte_exact() {
     let bed = Bed::tracked();
     let before = migration::tree(bed.vault());
     let config = bed.config();
@@ -693,9 +693,9 @@ async fn a_switch_to_hollow_keeps_mirrors_marks_the_workspace_and_rolls_back_byt
     assert_eq!(bed.read("tasks/tracker-i1.md"), TASK);
     let project = bed.read("workspaces/proj-a/PROJECT.md");
     assert!(project.starts_with(PROJECT));
-    assert!(project.contains("Was tracked in Linear: [P-ENG-1](https://linear.app/example/project/p1) <!-- hollow:was-tracked -->"));
+    assert!(project.contains("Was tracked in Linear: [P-ENG-1](https://linear.app/example/project/p1) <!-- burrow:was-tracked -->"));
     let ledger = bed.ledger();
-    assert_eq!((ledger.generation, ledger.stored_in_hollow), (1, true));
+    assert_eq!((ledger.generation, ledger.stored_in_burrow), (1, true));
     assert_eq!(ledger.records.len(), 2, "no record dropped");
     let c = bed.ctx();
     assert!(c.sources.tasks_set);
@@ -763,7 +763,7 @@ async fn an_interrupted_apply_resumes_and_still_rolls_back_byte_exact() {
         );
         let ledger = bed.ledger();
         assert_eq!(
-            (ledger.generation, ledger.stored_in_hollow),
+            (ledger.generation, ledger.stored_in_burrow),
             (1, true),
             "{stop:?}"
         );
@@ -830,7 +830,7 @@ async fn one_workspace_switches_and_a_tracked_project_alone_is_refused() {
         1,
         "every switch is a new generation"
     );
-    assert!(!bed.ledger().stored_in_hollow, "the rest stay tracked");
+    assert!(!bed.ledger().stored_in_burrow, "the rest stay tracked");
     let b = resolve(&bed.ctx(), bed.vault(), Some("personal"));
     assert_eq!((b.owner, b.inherited), (OwnerKind::Vault, false));
     // And back: the override goes and it inherits Linear again.
@@ -857,7 +857,7 @@ async fn one_workspace_switches_and_a_tracked_project_alone_is_refused() {
         .as_deref()
         .is_some_and(|r| r.contains("mirrors a Linear project")));
     assert!(migration::apply(&bed.env, &alone).await.is_err());
-    // Nor can one workspace be tracked while Settings keeps tasks in Hollow.
+    // Nor can one workspace be tracked while Settings keeps tasks in Burrow.
     let vault_bed =
         Bed::new(json!({ "tracker": tracker_block(), "sources": {"tasks": {"owner": "vault"}} }));
     vault_bed.write("workspaces/w/WORKSPACE.md", "---\ntitle: \"W\"\n---\n");

@@ -1,11 +1,11 @@
 //! Commitments as tracker issues (two-Macs T3e, 2026-11-15; decision c5 of
-//! `workspaces/main/outputs/hollow-next-build-decisions-2026-11-14.md`).
+//! `workspaces/main/outputs/burrow-next-build-decisions-2026-11-14.md`).
 //!
 //! A commitment the person owes ([`crate::vault_commitments`], direction
 //! `owed_by_me`, open, not snoozed) that appeared after the current "Track
 //! agent work" mode began gets one issue: assigned to the signed-in user,
 //! labelled `commitment`, due on the commitment's own due date (none when
-//! it has none). When it is marked done or dropped in Hollow the issue gets
+//! it has none). When it is marked done or dropped in Burrow the issue gets
 //! one comment saying so and moves to its team's completed state.
 //!
 //! The machinery is T3b's ([`super::waiting_work`]): the same mode clock,
@@ -234,7 +234,7 @@ fn workspace_of(vault: &Path, c: &Commitment) -> Option<String> {
 /// source.
 pub(crate) fn description(workspace: Option<&str>) -> String {
     format!(
-        "A commitment you made is kept in Hollow ({}). Mark it done there; this issue closes on its own when it is marked done or dropped.\n\n+++ Agent notes\n\nCreated by Hollow as a copy of a commitment in its ledger (Settings, Track agent work). Hollow stays where it is kept; it comments how it ended here and closes this issue.\n\n+++",
+        "A commitment you made is kept in Burrow ({}). Mark it done there; this issue closes on its own when it is marked done or dropped.\n\n+++ Agent notes\n\nCreated by Burrow as a copy of a commitment in its ledger (Settings, Track agent work). Burrow stays where it is kept; it comments how it ended here and closes this issue.\n\n+++",
         workspace.map_or_else(|| "no workspace".to_string(), |id| format!("workspace {id}")),
     )
 }
@@ -244,11 +244,11 @@ pub(crate) fn description(workspace: Option<&str>) -> String {
 /// is open (snoozed or reopened included) or its note didn't parse.
 pub(crate) fn ended_of(c: Option<&Commitment>, present: bool) -> Option<Ended> {
     match c.map(|c| c.status.as_str()) {
-        Some("fulfilled") => waiting_work::ended("Marked done in Hollow.", true),
-        Some("cancelled") => waiting_work::ended("Dropped in Hollow.", true),
+        Some("fulfilled") => waiting_work::ended("Marked done in Burrow.", true),
+        Some("cancelled") => waiting_work::ended("Dropped in Burrow.", true),
         Some(_) => None,
         None if present => None,
-        None => waiting_work::ended("Removed from Hollow's commitments.", false),
+        None => waiting_work::ended("Removed from Burrow's commitments.", false),
     }
 }
 

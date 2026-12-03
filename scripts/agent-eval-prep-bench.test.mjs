@@ -59,7 +59,7 @@ test('bench files group by mode and manifests by kind; old manifests are skipped
   const dir = mkdtempSync(join(tmpdir(), 'prep-bench-'));
   try {
     const sample = (ms, outcome) => ({ timeline: timeline({ admission: [0, 10], connectors: [10, ms] }), jev: [{ use: 'connectors', outcome, items: 24 }], sizes: { pool: 24, kept: 8 } });
-    writeFileSync(join(dir, 'timeout.json'), JSON.stringify({ kind: 'hollow-prep-bench', mode: 'timeout', samples: [sample(4003, 'timeout'), sample(4005, 'timeout')] }));
+    writeFileSync(join(dir, 'timeout.json'), JSON.stringify({ kind: 'burrow-prep-bench', mode: 'timeout', samples: [sample(4003, 'timeout'), sample(4005, 'timeout')] }));
     writeFileSync(join(dir, 'run-a.json'), JSON.stringify({ schemaVersion: 1, runId: 'run-a', layers: [], preparation: { retrievalMs: 3, timeline: timeline({ admission: [0, 5], spawn: [40, 2] }, 42) } }));
     writeFileSync(join(dir, 'run-b.json'), JSON.stringify({ runId: 'run-b', manifest: { schemaVersion: 1, runId: 'run-b', layers: [], preparation: { timeline: timeline({ admission: [0, 7] }, 50) } } }));
     writeFileSync(join(dir, 'run-old.json'), JSON.stringify({ schemaVersion: 1, runId: 'run-old', layers: [], preparation: { retrievalMs: 3 } }));
@@ -85,7 +85,7 @@ test('bench files group by mode and manifests by kind; old manifests are skipped
 
 test('the bench writes what the report reads, and only to a loopback fake', () => {
   const bench = rust('prep_bench.rs');
-  assert.match(bench, /"kind": "hollow-prep-bench"/);
+  assert.match(bench, /"kind": "burrow-prep-bench"/);
   assert.match(bench, /"mode": mode/);
   assert.match(bench, /json!\(\{ "timeline": timeline, "jev": uses, "sizes": sizes, "deadline": deadline, "semantic": stats\.semantic, "codexInventory": manifest\.preparation\.codex_inventory \}\)/);
   for (const mode of ['off', 'score', 'timeout', 'malformed', 'score-shared', 'timeout-shared', 'semantic-slow', 'codex', 'codex-cached']) assert.ok(bench.includes(`"${mode}"`), mode);
@@ -111,7 +111,7 @@ test('O2: the stage is retrieval and connectors together, and the deadline line 
   try {
     const cut = { budgetMs: 3000, cut: ['retrievalJev', 'connectorsJev'] };
     const sample = (ms, deadline) => ({ timeline: timeline({ admission: [0, 10], retrieval: [12, 60], connectors: [12, ms] }), jev: [{ use: 'connectors', outcome: deadline.cut.length ? 'deadline' : 'circuit-open', items: 24 }], deadline });
-    writeFileSync(join(dir, 'timeout-shared.json'), JSON.stringify({ kind: 'hollow-prep-bench', mode: 'timeout-shared', samples: [sample(3003, cut), sample(3005, cut), sample(2, { budgetMs: 3000, cut: [] })] }));
+    writeFileSync(join(dir, 'timeout-shared.json'), JSON.stringify({ kind: 'burrow-prep-bench', mode: 'timeout-shared', samples: [sample(3003, cut), sample(3005, cut), sample(2, { budgetMs: 3000, cut: [] })] }));
     writeFileSync(join(dir, 'run-a.json'), JSON.stringify({ schemaVersion: 1, runId: 'run-a', layers: [], jev: [{ use: 'connectors', outcome: 'cached', items: 24 }], preparation: { timeline: timeline({ retrieval: [5, 40], connectors: [5, 3] }, 90), deadline: { budgetMs: 3000, cut: [] } } }));
     const r = report([dir]);
     assert.deepEqual(r.groups['timeout-shared'].summary.stage, { ran: 3, p50: 3003, p95: 3005, max: 3005 });
@@ -131,8 +131,8 @@ test('O3: the Codex inventory line counts how each Codex run was served', () => 
   const dir = mkdtempSync(join(tmpdir(), 'prep-bench-'));
   try {
     const sample = (served) => ({ timeline: timeline({ admission: [0, 10], command: [20, served === 'listed' ? 47 : 0], codexInventory: [20, served === 'listed' ? 47 : 0] }), jev: [], codexInventory: served });
-    writeFileSync(join(dir, 'codex-cached.json'), JSON.stringify({ kind: 'hollow-prep-bench', mode: 'codex-cached', samples: [sample('listed'), sample('cached'), sample('cached')] }));
-    writeFileSync(join(dir, 'off.json'), JSON.stringify({ kind: 'hollow-prep-bench', mode: 'off', samples: [{ timeline: timeline({ admission: [0, 10] }), jev: [], codexInventory: null }] }));
+    writeFileSync(join(dir, 'codex-cached.json'), JSON.stringify({ kind: 'burrow-prep-bench', mode: 'codex-cached', samples: [sample('listed'), sample('cached'), sample('cached')] }));
+    writeFileSync(join(dir, 'off.json'), JSON.stringify({ kind: 'burrow-prep-bench', mode: 'off', samples: [{ timeline: timeline({ admission: [0, 10] }), jev: [], codexInventory: null }] }));
     writeFileSync(join(dir, 'run-c.json'), JSON.stringify({ schemaVersion: 1, runId: 'run-c', layers: [], jev: [], preparation: { timeline: timeline({ codexInventory: [5, 0] }, 9), codexInventory: 'cached' } }));
     const r = report([dir]);
     assert.equal(r.groups['codex-cached'].codexInventory, 'listed×1, cached×2');

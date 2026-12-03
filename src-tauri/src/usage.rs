@@ -1,5 +1,5 @@
 //! Usage capture: what each agent CLI reports about tokens and cost, and how
-//! Hollow turns that into one honest figure per invocation (Paperclip PR 6).
+//! Burrow turns that into one honest figure per invocation (Paperclip PR 6).
 //!
 //! Pure except for the billing probe, which reads a few local config files and
 //! keeps only booleans. The ledger that stores the result is
@@ -46,7 +46,7 @@
 //!   `output_tokens` including `thinking_tokens`; `total_tokens` = input +
 //!   output). The `result` carries the SAME shape but session-cumulative on
 //!   `--conversation`, so a turn is the sum of its own steps
-//!   ([`antigravity_turn_usage`]). No cost: Hollow prices it from the
+//!   ([`antigravity_turn_usage`]). No cost: Burrow prices it from the
 //!   published Gemini rates (`usage_prices`), `estimated`.
 
 use crate::agent::{AgentEvent, AgentKind};
@@ -202,7 +202,7 @@ impl ReportedUsage {
     }
 }
 
-/// Hollow's own price for one `modelUsage` entry the CLI couldn't price
+/// Burrow's own price for one `modelUsage` entry the CLI couldn't price
 /// (`costBasis: "unknown"`): for `claude-haiku-5-5` on Claude Code 2.1.286
 /// the CLI's fallback estimate was about 40× too high (2026-10-07). The
 /// rates come from the one dated price table (`usage_prices`, master plan
@@ -286,7 +286,7 @@ pub fn claude_result_usage(evt: &Value) -> ReportedUsage {
     }
     ReportedUsage {
         tokens: model_sum.or(main_usage),
-        // A model Hollow priced itself makes the sum the total: the CLI's
+        // A model Burrow priced itself makes the sum the total: the CLI's
         // own total carries its fallback estimate for it.
         cost_usd: if repriced {
             summed_cost
@@ -1081,7 +1081,7 @@ pub enum CostStatus {
     /// The agent reported a cost and the account bills by API key.
     Reported,
     /// The agent reported a cost, but it is a list-price estimate (a
-    /// subscription login, or billing Hollow could not determine).
+    /// subscription login, or billing Burrow could not determine).
     Estimated,
     /// Complete token counts, no price (Codex always).
     Unpriced,
@@ -1353,7 +1353,7 @@ fn codex_foreign_provider(path: &Path) -> bool {
 /// Read only the named fields, drop every value at once, and keep booleans.
 /// `user_config_applies` is false for runs that pass `--ignore-user-config`
 /// (the Codex transform); for Claude it is currently always true, because
-/// Claude loads project and local settings natively. If Hollow ever passes
+/// Claude loads project and local settings natively. If Burrow ever passes
 /// `--setting-sources user` for unattended Claude runs (a PR 5 backlog item),
 /// stop reading the project and local scopes for those runs here.
 pub fn probe_from(
@@ -1395,7 +1395,7 @@ pub fn probe_from(
                         .map(|billing| billing.trim().ends_with("_subscription"))
                 })
                 .unwrap_or(false);
-            // A `claude setup-token` credential (Hollow's extra accounts)
+            // A `claude setup-token` credential (Burrow's extra accounts)
             // exists only for plan subscriptions.
             probe.claude_subscription |= set(crate::claude_accounts::TOKEN_ENV);
         }
@@ -1483,7 +1483,7 @@ pub fn classify_with(kind: AgentKind, probe: &BillingProbe) -> Billing {
 }
 
 /// The environment a spawned child sees: the command's explicit overrides win
-/// (a removal reads as absent), then Hollow's own environment.
+/// (a removal reads as absent), then Burrow's own environment.
 pub(crate) fn command_env(cmd: &tokio::process::Command) -> impl Fn(&str) -> Option<String> {
     let overrides: HashMap<String, Option<String>> = cmd
         .as_std()
@@ -1521,7 +1521,7 @@ pub fn classify(
     user_config_applies: bool,
 ) -> Billing {
     let env = command_env(cmd);
-    // A self-hosted run (Q8): its credential is a Hollow run key, in
+    // A self-hosted run (Q8): its credential is a Burrow run key, in
     // Claude Code's token variable or (Q9) the one Codex's provider reads.
     let run_key = |name: &str| env(name).is_some_and(|key| crate::self_hosted::is_run_key(&key));
     let self_hosted = match kind {
@@ -1537,7 +1537,7 @@ pub fn classify(
     classify_with(kind, &probe_from(kind, &env, &roots, user_config_applies))
 }
 
-/// Classify from Hollow's own environment (a runner whose command is built
+/// Classify from Burrow's own environment (a runner whose command is built
 /// later, like the Codex transform).
 pub fn classify_process_env(kind: AgentKind, user_config_applies: bool) -> Billing {
     let env = |key: &str| std::env::var(key).ok();
@@ -2489,7 +2489,7 @@ pub(crate) mod tests {
 
     #[test]
     fn billing_probe_holds_no_secret_values() {
-        let secret = "sk-hollow-secret-test";
+        let secret = "sk-burrow-secret-test";
         let env = |key: &str| {
             matches!(
                 key,
@@ -2515,7 +2515,7 @@ pub(crate) mod tests {
     }
 
     /// 2026-10-07: Claude Code 2.1.286 can't price `claude-haiku-5-5`
-    /// (`costBasis: "unknown"`) and estimated about 40× too high; Hollow
+    /// (`costBasis: "unknown"`) and estimated about 40× too high; Burrow
     /// prices it from the tokens at one rate, so resumed turns' differences
     /// stay right.
     #[test]

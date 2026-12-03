@@ -1,8 +1,8 @@
 //! The live buffer and the event streams.
 //!
-//! **The live buffer.** Hollow stores an answer's prose only when its turn
+//! **The live buffer.** Burrow stores an answer's prose only when its turn
 //! ends, so a phone following a running turn reads it from here: per running
-//! turn, the answer text Hollow's window shows so far and the tool calls
+//! turn, the answer text Burrow's window shows so far and the tool calls
 //! seen. Every `chat-event` reaches [`tap`] from `chat::emit_event` (the one
 //! place they leave Rust, in the order each thread emits them), and
 //! [`Fold`] applies them the way the window's reducer does
@@ -440,7 +440,7 @@ impl LiveTurn {
     }
 }
 
-// ── What the hub reads from Hollow ───────────────────────────────────────
+// ── What the hub reads from Burrow ───────────────────────────────────────
 
 /// The newest turn of a chat as the session store records it.
 #[derive(Clone, Debug, PartialEq)]
@@ -453,7 +453,7 @@ pub(crate) struct TurnRecord {
 /// One list row's comparable parts.
 pub(crate) type RowDigest = (String, String);
 
-/// Reads the hub needs from Hollow, behind a trait so tests can stand in.
+/// Reads the hub needs from Burrow, behind a trait so tests can stand in.
 pub(crate) trait Lookup: Send + Sync + 'static {
     /// The chat's newest turn.
     fn newest_turn(&self, key: &str) -> Option<TurnRecord>;

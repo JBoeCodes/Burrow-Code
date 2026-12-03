@@ -4,7 +4,7 @@ import { composerPlaceholder } from './composerChip';
 describe('composer placeholder says where the message goes', () => {
   it('names the project in a project chat', () => {
     expect(composerPlaceholder('Claude', { kind: 'project', title: 'Q3 regional operations review' })).toBe('Message Claude in Q3 regional operations review…');
-    expect(composerPlaceholder('Codex', { kind: 'project', title: '  hollow ' })).toBe('Message Codex in hollow…');
+    expect(composerPlaceholder('Codex', { kind: 'project', title: '  burrow ' })).toBe('Message Codex in burrow…');
   });
   it('falls back to the agent alone without a project title', () => {
     expect(composerPlaceholder('Claude', { kind: 'project', title: '' })).toBe('Message Claude…');

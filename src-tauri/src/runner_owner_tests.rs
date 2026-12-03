@@ -126,7 +126,7 @@ fn fingerprints_and_ids_are_checked_for_shape() {
     assert!(!valid_install_id("short"));
 }
 
-/// Only this Mac's key, recorded by this Hollow: nothing to say.
+/// Only this Mac's key, recorded by this Burrow: nothing to say.
 #[test]
 fn an_owned_runner_with_only_its_key_is_quiet() {
     let o = judge(
@@ -178,10 +178,10 @@ fn every_key_this_mac_offers_is_its_own() {
     assert!(o.warnings.is_empty() && !o.key_changed, "{:?}", o.warnings);
 }
 
-/// An owner record another Hollow wrote: its key counts as allowed (it is
+/// An owner record another Burrow wrote: its key counts as allowed (it is
 /// the owner's), and the record itself is the warning.
 #[test]
-fn another_hollows_record_is_named() {
+fn another_burrows_record_is_named() {
     let o = judge(
         &probe(
             json!({ "installId": THEM, "key": B, "at": "2026-10-01T08:00:00Z" }),
@@ -194,12 +194,12 @@ fn another_hollows_record_is_named() {
     assert_eq!(o.other_keys, Some(0));
     assert_eq!(o.warnings.len(), 1);
     assert!(
-        o.warnings[0].contains("Another Hollow recorded itself")
+        o.warnings[0].contains("Another Burrow recorded itself")
             && o.warnings[0].contains("(2026-10-01)")
     );
 }
 
-/// Another install id with this Mac's own key is another Hollow on this
+/// Another install id with this Mac's own key is another Burrow on this
 /// Mac (a candidate or review build keeps its own app data): still you.
 #[test]
 fn another_instance_on_this_mac_is_still_you() {
@@ -295,9 +295,9 @@ fn the_keys_this_mac_offers_come_from_ssh_g() {
     assert!(key_fingerprints(&rig.ssh(), "-oProxyCommand=x").is_empty());
 }
 
-/// Recording writes owner.json there (0600) with this Hollow's id and the
+/// Recording writes owner.json there (0600) with this Burrow's id and the
 /// key the runner account lets in (the second this Mac offers here), and
-/// the status probe then reads this Hollow as the owner.
+/// the status probe then reads this Burrow as the owner.
 #[test]
 fn recording_the_owner_writes_one_private_file() {
     let rig = Rig::new();
@@ -344,10 +344,10 @@ fn recording_says_why_it_failed() {
     );
     let bad = record_owner(&rig.ssh(), "-oProxyCommand=x").unwrap_err();
     assert!(bad.contains("is not an SSH host name"), "{bad}");
-    std::fs::write(rig.home().join("hollow-remote"), "a file, not a folder").unwrap();
+    std::fs::write(rig.home().join("burrow-remote"), "a file, not a folder").unwrap();
     let blocked = record_owner(&rig.ssh(), "fake").unwrap_err();
     assert!(
-        blocked.starts_with("fake couldn't write ~/hollow-remote/owner.json"),
+        blocked.starts_with("fake couldn't write ~/burrow-remote/owner.json"),
         "{blocked}"
     );
 }
@@ -355,10 +355,10 @@ fn recording_says_why_it_failed() {
 #[test]
 fn naming_and_turning_off_the_runner_writes_slot_remote() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("hollow").join("slot-remote");
+    let path = dir.path().join("burrow").join("slot-remote");
     set_runner_at(&path, Some(" my-runner "), None).unwrap();
     let on = std::fs::read_to_string(&path).unwrap();
-    assert!(on.starts_with("# Hollow's remote runner"), "{on}");
+    assert!(on.starts_with("# Burrow's remote runner"), "{on}");
     let first = on
         .lines()
         .map(|l| l.split('#').next().unwrap().trim())

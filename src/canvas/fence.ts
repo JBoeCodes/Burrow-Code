@@ -1,5 +1,5 @@
 /**
- * The `hollow-canvas` fence parser (Canvas C3 foundations, plan §4).
+ * The `burrow-canvas` fence parser (Canvas C3 foundations, plan §4).
  *
  * A fence body is one root element and nothing else:
  *
@@ -34,7 +34,7 @@
  *   `ask`: boolean; bare, `ask=""` or `ask="ask"`. Any other value is refused
  *   so `ask="false"` can't silently mean yes. `height`: optional whole pixels,
  *   80–1600, with or without a `px` suffix. A repeated attribute is refused.
- * - **Unknown root attributes are ignored**, not refused: an older Hollow can
+ * - **Unknown root attributes are ignored**, not refused: an older Burrow can
  *   still show a canvas from a newer agent prompt, and the host reads only the
  *   attributes above. The optional texture request only affects presentation;
  *   it adds no validation rule. All attributes still count toward the caps.
@@ -427,7 +427,7 @@ function rootOpenAt(t: string, at: number): 'yes' | 'partial' | 'no' {
 }
 
 /**
- * Classify a `hollow-canvas` fence body. `fenceClosed` is whether the closing
+ * Classify a `burrow-canvas` fence body. `fenceClosed` is whether the closing
  * fence line has arrived; until then the reply is still streaming.
  */
 export function parseCanvasFence(body: string, fenceClosed: boolean): CanvasParse {

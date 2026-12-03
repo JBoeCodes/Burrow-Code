@@ -15,7 +15,7 @@
 //! watched state file; the sidecar is not).
 //!
 //! **Hashes and metadata only.** Layer sizes and SHA-256s, vault-relative
-//! paths, scores, Hollow's own reasons and notices: never the text of the
+//! paths, scores, Burrow's own reasons and notices: never the text of the
 //! prompt, the request, a passage or a Jev request. There is no raw-text
 //! switch: a diagnostic that needs the text can read the run's own
 //! transcript, which already holds it, so a second copy here would only be
@@ -31,11 +31,11 @@
 //!   effectiveness F3 part 2): the 24 KB budget and what was used, the
 //!   reader the agent has, each file's coverage, size and included bytes
 //!   (hashed), and one decision per kept or matching chunk: path, line
-//!   range, score, kept or omitted, bytes and Hollow's reason (a matching
+//!   range, score, kept or omitted, bytes and Burrow's reason (a matching
 //!   chunk below OF06's relevance floor says so) ([`AttachedSourcesRecord`]).
 //! - `lifecycle`: how the one lifecycle policy (agent effectiveness F7,
 //!   `note_lifecycle`) treated remembered notes in recall and retrieval:
-//!   whether the request asked about the past (and which of Hollow's cue
+//!   whether the request asked about the past (and which of Burrow's cue
 //!   words said so), and per note its route, path, status (`superseded`,
 //!   `current`, `duplicate`, `unapproved`), action and reason
 //!   ([`LifecycleRecord`]).
@@ -45,7 +45,7 @@
 //! - `jev`: each Jev use that ran or would have run, its outcome and latency
 //!   and a cost that is always `null` (TypeSafe reports none: unknown, never
 //!   0) ([`JevUse`]).
-//! - `capabilities`: the Hollow-owned MCP servers and library connectors the
+//! - `capabilities`: the Burrow-owned MCP servers and library connectors the
 //!   run was given, and Claude's inline Bash output cap (OB23,
 //!   `bashOutputMaxChars`) when its command carried one.
 //! - `fallbacks`: every place preparation fell back (Jev failed, a fresh
@@ -63,9 +63,9 @@
 //!   revision delta ([`ProfileDeltaRecord`]) ([`CompilerRecord`]).
 //!   Its `visualGuide` says how the body got the visual guide (agent
 //!   effectiveness F6, G1): in the prompt, in this turn, given earlier in
-//!   the session or left to the file, the cue (Hollow's own word) and the
+//!   the session or left to the file, the cue (Burrow's own word) and the
 //!   guide's size and hash ([`VisualGuideRecord`]).
-//! - `nativeMemory`: what Claude Code loads by itself, which Hollow neither
+//! - `nativeMemory`: what Claude Code loads by itself, which Burrow neither
 //!   assembles nor sees in the prompt (S13): the CLAUDE.md files, the
 //!   auto-memory folder for the run's project and the user skill listing, by
 //!   path and size ([`NativeMemoryRecord`]). Claude runs only.
@@ -131,9 +131,9 @@ pub struct RunManifest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(test, ts(optional))]
     pub compiler: Option<CompilerRecord>,
-    /// The agent's own reads through Hollow's vault server during the run
+    /// The agent's own reads through Burrow's vault server during the run
     /// (F3: agent rereads are measured): counted from the run's tool calls
-    /// when the receipt is written. Present when `hollow_vault` was
+    /// when the receipt is written. Present when `burrow_vault` was
     /// attached (zero included) or was called; absent otherwise and on
     /// manifests from before 2026-10-07.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -148,13 +148,13 @@ pub struct RunManifest {
     #[cfg_attr(test, ts(as = "Option<Vec<crate::jev_decide::Report>>", optional))]
     pub dedup: Vec<crate::jev_decide::Report>,
     /// A chat turn's relevant skill index (F9, wave 4 · V2): which skills
-    /// its `<hollow-skills>` block listed and why, which went inline, and
+    /// its `<burrow-skills>` block listed and why, which went inline, and
     /// which the agent read. Absent when no skill fit and none was
     /// selected, and on manifests from before 2026-10-07.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(test, ts(optional))]
     pub skills: Option<SkillsRecord>,
-    /// What Claude Code loads by itself into the run, outside Hollow's
+    /// What Claude Code loads by itself into the run, outside Burrow's
     /// envelope (S13): its CLAUDE.md files, the auto-memory folder for the
     /// run's project (repository root) and its user skill listing. Paths
     /// and sizes only. Claude runs only; absent for every other agent and
@@ -202,7 +202,7 @@ pub struct VisualGuideRecord {
     /// `onDemand` (not sent; the capability index names the file), or `off`
     /// (Canvases off: there is no guide).
     pub delivery: String,
-    /// Why the request looked visual, in Hollow's own words (a cue word,
+    /// Why the request looked visual, in Burrow's own words (a cue word,
     /// `numbers` or `data file`); never the request's text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(test, ts(optional))]
@@ -214,7 +214,7 @@ pub struct VisualGuideRecord {
     pub sha256: String,
 }
 
-/// How often the agent asked `hollow_vault` for more during one run.
+/// How often the agent asked `burrow_vault` for more during one run.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 #[cfg_attr(test, ts(rename = "ManifestAgentReads"))]
@@ -246,11 +246,11 @@ pub const MAX_NOTES_OPENED: usize = 32;
 
 /// The vault server's tool names as the run reports them (Claude's own,
 /// and Codex's after `agent::parse_codex` normalises them).
-pub const READ_SOURCE_TOOL: &str = "mcp__hollow_vault__read_source";
-pub const SEARCH_VAULT_TOOL: &str = "mcp__hollow_vault__search_vault";
-pub const READ_SKILL_TOOL: &str = "mcp__hollow_vault__read_skill";
+pub const READ_SOURCE_TOOL: &str = "mcp__burrow_vault__read_source";
+pub const SEARCH_VAULT_TOOL: &str = "mcp__burrow_vault__search_vault";
+pub const READ_SKILL_TOOL: &str = "mcp__burrow_vault__read_skill";
 /// The app server's catalog runner (`skills.read_skill` is one of its ids).
-pub const RUN_ACTION_TOOL: &str = "mcp__hollow_app__run_action";
+pub const RUN_ACTION_TOOL: &str = "mcp__burrow_app__run_action";
 
 /// One chat turn's relevant skill index (`skill_index::for_turn`, F9 wave
 /// 4 · V2). Names, sizes and reasons only.
@@ -260,7 +260,7 @@ pub const RUN_ACTION_TOOL: &str = "mcp__hollow_app__run_action";
 #[serde(rename_all = "camelCase")]
 pub struct SkillsRecord {
     /// How the block told the agent to read a skill whole: `readSkill`
-    /// (`hollow_vault`), `appAction` (`hollow_app` `skills.read_skill`) or
+    /// (`burrow_vault`), `appAction` (`burrow_app` `skills.read_skill`) or
     /// `ownTools`.
     pub reader: String,
     /// Skills in the two roots (the vault's `.agents/skills`, then
@@ -270,7 +270,7 @@ pub struct SkillsRecord {
     pub indexed: Vec<SkillIndexed>,
     /// Matching skills the index's cap (5) left out.
     pub left_out: u32,
-    /// Selected skills Hollow found nowhere (named in the block, not here).
+    /// Selected skills Burrow found nowhere (named in the block, not here).
     pub selected_missing: u32,
     /// The agent's skill reads during the run, counted from its tool calls
     /// when the receipt is written.
@@ -376,12 +376,12 @@ impl SkillsRecord {
 }
 
 /// What Claude Code loads by itself into a Claude run (S13), found the way
-/// it finds it. Hollow passes Claude no `--setting-sources` and never
+/// it finds it. Burrow passes Claude no `--setting-sources` and never
 /// overrides `HOME` or `CLAUDE_CONFIG_DIR` (`agent::isolate_claude` adds
 /// only the MCP config and the appended prompt; `claude_accounts` keeps the
 /// config folder shared across accounts), so the user file, every
 /// ancestor's project files, the auto memory and the user skills all load.
-/// Hollow's own `autoMemoryDirectory` (CX4b, a local turn with a personal
+/// Burrow's own `autoMemoryDirectory` (CX4b, a local turn with a personal
 /// context root) is followed by `set_native_memory`. Not modelled: a
 /// person's own `autoMemoryDirectory` and `CLAUDE_CODE_REMOTE_MEMORY_DIR`,
 /// which move the auto-memory folder, and the settings that turn auto
@@ -756,10 +756,10 @@ fn skill_listing(root: &Path) -> SkillListingRecord {
 #[serde(rename_all = "camelCase")]
 pub struct CompilerRecord {
     /// `composer` (a UI chat: vault, quick or workspace) or `appSession` (a
-    /// conversation an agent started or messaged through `hollow_app`).
+    /// conversation an agent started or messaged through `burrow_app`).
     pub entry: String,
     /// The native session the body was compiled for: `new`, `resume`,
-    /// `reset` (Hollow moved the conversation to a fresh one) or `retry` (a
+    /// `reset` (Burrow moved the conversation to a fresh one) or `retry` (a
     /// failed resume retried fresh inside the turn).
     pub session: String,
     /// A reset's reason (`chat_resume::ResetReason::wire`).
@@ -902,7 +902,7 @@ pub struct TaskStateRecord {
     /// Why a resumed session got the block again (repo features R1):
     /// `compacted` (its agent reported compacting its history since the
     /// last turn that finished) or `refresh` (the resumed turn after 8
-    /// resumed turns of deltas, for an agent whose compaction Hollow can't
+    /// resumed turns of deltas, for an agent whose compaction Burrow can't
     /// see). Absent otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(test, ts(optional))]
@@ -985,8 +985,8 @@ pub struct ContinuityRecord {
 /// `visualPrompt`, `environmentBrief` and `policy` (the appended system
 /// prompt, in that order), `workspace` (the workspace envelope: brief, plan
 /// and attached sources), `operatorProfile`, `recall`, `clock`,
-/// `contextNote` (the turn's `<hollow-context>` line, repo features R2b),
-/// `permissionMode` (the turn's `<hollow-mode>` line, HB01; not `chatMode`,
+/// `contextNote` (the turn's `<burrow-context>` line, repo features R2b),
+/// `permissionMode` (the turn's `<burrow-mode>` line, HB01; not `chatMode`,
 /// the composer's intent), `connectorsNote`,
 /// `retrievalEvidence`, and from the composed message `conversationContext`,
 /// `taskState` and `operatorUpdate` (the context compiler's, F4 K2),
@@ -1032,7 +1032,7 @@ pub struct RetrievalRecord {
     /// semantic blended); `kept` marks what reached the prompt.
     pub candidates: Vec<RetrievalCandidate>,
     /// Coverage notices (connection state, scan budgets, what Jev left out,
-    /// what the evidence budget left out), Hollow's own words, at most 12.
+    /// what the evidence budget left out), Burrow's own words, at most 12.
     pub notices: Vec<String>,
     /// What the broker scanned and how long it took (agent effectiveness
     /// F3). Absent in manifests written before 2026-10-06.
@@ -1237,7 +1237,7 @@ pub struct AttachedSourcesRecord {
     pub budget: u64,
     /// Bytes of attached text it carried.
     pub used: u64,
-    /// How the agent can read the rest: `read_source` (hollow_vault is
+    /// How the agent can read the rest: `read_source` (burrow_vault is
     /// attached) or `own-tools` (its own file tools, with the path).
     pub reader: String,
     /// Search terms the request gave (their count; never the words).
@@ -1314,7 +1314,7 @@ pub struct LifecycleRecord {
     /// The request asks about the past: superseded notes were kept, labelled
     /// historical, behind their current versions.
     pub history: bool,
-    /// What made it historical: a word from Hollow's fixed list (`before`,
+    /// What made it historical: a word from Burrow's fixed list (`before`,
     /// `used to`, `history`, `changed`, …) or `a past date`. Never the
     /// request's text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1327,7 +1327,7 @@ pub struct LifecycleRecord {
 }
 
 /// One lifecycle decision: which route, which note, its status, what was
-/// done and Hollow's reason.
+/// done and Burrow's reason.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 #[cfg_attr(test, ts(rename = "ManifestLifecycleDecision"))]
@@ -1467,7 +1467,7 @@ impl JevUse {
 #[cfg_attr(test, ts(rename = "ManifestCapabilities"))]
 #[serde(rename_all = "camelCase")]
 pub struct Capabilities {
-    /// Hollow-owned MCP servers (`mcp_attach`), by name.
+    /// Burrow-owned MCP servers (`mcp_attach`), by name.
     pub owned_servers: Vec<String>,
     /// Library connectors attached ("always" and the relevant ones), by id.
     pub connectors: Vec<String>,
@@ -1494,7 +1494,7 @@ pub struct Capabilities {
 }
 
 /// One place preparation fell back: `stage` (`passages`, `connectors`,
-/// `session`) and Hollow's own description.
+/// `session`) and Burrow's own description.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 #[cfg_attr(test, ts(rename = "ManifestFallback"))]
@@ -1626,7 +1626,7 @@ pub struct RunContextView {
 
 /// A run's cost with its descendants' (agent effectiveness F10, wave 4 ·
 /// D2): its own agent invocations, each bounded consultation
-/// (`hollow_team`), each durable child task it started (that turn's whole
+/// (`burrow_team`), each durable child task it started (that turn's whole
 /// cost, its own descendants included) and each helper one-shot run for it
 /// (the learning check). A cost nobody reported stays `null`, never 0, and
 /// a sum with an unknown part is `null` too; `knownUsd` adds only what is
@@ -1711,8 +1711,8 @@ pub struct Descendant {
 }
 
 /// One delegation a run made (agent effectiveness F10, wave 4 · D1): a
-/// bounded consultation (`hollow_team` `ask_agent`) or a durable child
-/// task (`hollow_app` `start_session` / `send_to_session`), with its task
+/// bounded consultation (`burrow_team` `ask_agent`) or a durable child
+/// task (`burrow_app` `start_session` / `send_to_session`), with its task
 /// packet's size and SHA-256 (never its text) and its budget. Kept in the
 /// session store (`delegation::store`), outside the vault, and listed by
 /// the run's manifest view.
@@ -1755,8 +1755,8 @@ pub struct DelegationRecord {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(test, ts(optional))]
     pub budget_usd: Option<f64>,
-    /// What Hollow enforces: a consultation's run deadline in seconds.
-    /// Absent for a child task (Hollow doesn't stop it at its budget).
+    /// What Burrow enforces: a consultation's run deadline in seconds.
+    /// Absent for a child task (Burrow doesn't stop it at its budget).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(test, ts(optional))]
     pub deadline_seconds: Option<u64>,
@@ -2096,11 +2096,11 @@ const COMPOSER_TAGS: [(&str, &str); 13] = [
     ("task-state", "taskState"),
     ("operator-context", "operatorProfile"),
     ("operator-update", "operatorUpdate"),
-    ("hollow-visual-guide", "visualGuide"),
+    ("burrow-visual-guide", "visualGuide"),
     ("page-context", "pageContext"),
     ("shared-page", "sharedPage"),
-    ("hollow-chat-mode", "chatMode"),
-    ("hollow-chat-intent", "chatIntent"),
+    ("burrow-chat-mode", "chatMode"),
+    ("burrow-chat-intent", "chatIntent"),
 ];
 
 /// The layers of a composed chat message (`body`, what the turn wraps):
@@ -2328,7 +2328,7 @@ mod tests {
 
     #[test]
     fn composer_layers_split_the_blocks_and_keep_no_text() {
-        let body = "<operator-context>\nprofile, with </operator-context> inside\n</operator-context>\n\n<page-context>\npage\n</page-context>\n<hollow-chat-intent>\nintent\n</hollow-chat-intent>\n\nDraft the zircon kestrel memo\n<attached-images count=\"1\">\n/a.png\n</attached-images>";
+        let body = "<operator-context>\nprofile, with </operator-context> inside\n</operator-context>\n\n<page-context>\npage\n</page-context>\n<burrow-chat-intent>\nintent\n</burrow-chat-intent>\n\nDraft the zircon kestrel memo\n<attached-images count=\"1\">\n/a.png\n</attached-images>";
         let layers = composer_layers(body);
         let names: Vec<&str> = layers.iter().map(|l| l.name.as_str()).collect();
         assert_eq!(
@@ -2365,7 +2365,7 @@ mod tests {
         assert_eq!(names, ["request", "attachedImages", "attachedFiles"]);
         assert_eq!(bare[0].name, "request");
         // Repo ideas 2026-10-27 #3: a shared page is its own layer, by size.
-        let shared = composer_layers("<shared-page>\n{\"text\":\"vendor totals\"}\n</shared-page>\n\n<hollow-chat-intent>\nintent\n</hollow-chat-intent>\n\nSum it");
+        let shared = composer_layers("<shared-page>\n{\"text\":\"vendor totals\"}\n</shared-page>\n\n<burrow-chat-intent>\nintent\n</burrow-chat-intent>\n\nSum it");
         let names: Vec<&str> = shared.iter().map(|l| l.name.as_str()).collect();
         assert_eq!(names, ["sharedPage", "chatIntent", "request"]);
         assert!(!serde_json::to_string(&shared).unwrap().contains("vendor"));
@@ -2408,10 +2408,10 @@ mod tests {
         assert_eq!(json["bashOutputMaxChars"], 16_000, "{json}");
         let none = serde_json::to_value(Capabilities::default()).unwrap();
         assert!(none.get("bashOutputMaxChars").is_none(), "{none}");
-        let older = r#"{"ownedServers":["hollow_vault"],"connectors":[]}"#;
+        let older = r#"{"ownedServers":["burrow_vault"],"connectors":[]}"#;
         let older: Capabilities = serde_json::from_str(older).unwrap();
         assert_eq!(older.bash_output_max_chars, None);
-        assert_eq!(older.owned_servers, ["hollow_vault"]);
+        assert_eq!(older.owned_servers, ["burrow_vault"]);
     }
 
     /// S26: a reply cites a note by its path or, at 4 characters or more,
@@ -2778,8 +2778,8 @@ mod tests {
     #[test]
     fn native_memory_is_claude_only_and_slugs_like_claude_code() {
         assert_eq!(
-            claude_project_slug(Path::new("/Users/dev/Documents/projects/hollow-vault")),
-            "-Users-dev-Documents-projects-hollow-vault"
+            claude_project_slug(Path::new("/Users/dev/Documents/projects/burrow-vault")),
+            "-Users-dev-Documents-projects-burrow-vault"
         );
         assert_eq!(
             claude_project_slug(Path::new(

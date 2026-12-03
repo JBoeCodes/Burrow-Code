@@ -6,7 +6,7 @@
 //
 // Each <path> is a file or a folder of `.json` files of either kind:
 // - the deterministic bench's output (`src-tauri/src/prep_bench.rs`, kind
-//   `hollow-prep-bench`, one file per Jev mode: off, score, timeout,
+//   `burrow-prep-bench`, one file per Jev mode: off, score, timeout,
 //   malformed), grouped by mode;
 // - run manifests (a vault's `.evidence-manifests/<runId>.json`, or a
 //   `run_context_manifest` answer, a RunContextView), grouped as
@@ -134,7 +134,7 @@ export function loadInputs(paths) {
       skipped.push({ file, reason: 'not JSON' });
       continue;
     }
-    if (value?.kind === 'hollow-prep-bench') {
+    if (value?.kind === 'burrow-prep-bench') {
       for (const sample of value.samples ?? []) add(value.mode, sample.timeline, sample);
       continue;
     }

@@ -180,7 +180,7 @@ pub(crate) fn walk_pruned(
         .map_err(|_| format!("There is no folder at {}.", root.display()))?;
     if meta.file_type().is_symlink() {
         return Err(format!(
-            "{} is a link to another folder; Hollow reads only the folder itself.",
+            "{} is a link to another folder; Burrow reads only the folder itself.",
             root.display()
         ));
     }

@@ -36,7 +36,7 @@ const ID_PREFIX: &str = "logo:";
 pub struct LogoOptions {
     /// The agent that drew them (`codex`, `claude`, ...).
     pub agent: String,
-    /// Up to four SVG documents, each one a static SVG Hollow can save.
+    /// Up to four SVG documents, each one a static SVG Burrow can save.
     pub options: Vec<String>,
 }
 
@@ -88,13 +88,13 @@ impl Drawer for AgentDrawer {
     }
 }
 
-/// The prompt: what to draw and the SVG subset Hollow's icon check accepts.
+/// The prompt: what to draw and the SVG subset Burrow's icon check accepts.
 pub(crate) fn prompt(target: &str, request: &str) -> String {
     let request: String = request.trim().chars().take(MAX_REQUEST).collect();
     let subject = if target == "mainAgent" {
-        "the COO, a person's chief-of-staff agent inside the Hollow app"
+        "the COO, a person's chief-of-staff agent inside the Burrow app"
     } else {
-        "Hollow, a quiet Mac app where a person works with AI agents"
+        "Burrow, a quiet Mac app where a person works with AI agents"
     };
     let ask = if request.is_empty() {
         String::new()
@@ -175,7 +175,7 @@ pub(crate) async fn generate<D: Drawer>(
     let options = options(&reply);
     if options.is_empty() {
         return Err(format!(
-            "{} drew no logo Hollow can use. Try again, or upload an icon.",
+            "{} drew no logo Burrow can use. Try again, or upload an icon.",
             kind.label()
         ));
     }

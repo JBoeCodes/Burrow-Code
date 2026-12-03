@@ -65,11 +65,11 @@
 //! Every decision goes to the run manifest as path, line range, score, kept
 //! or omitted and bytes ([`crate::run_manifest::ChunkDecision`]); never text.
 //!
-//! **The reader** ([`read_source`], `hollow_vault`'s `read_source` tool):
+//! **The reader** ([`read_source`], `burrow_vault`'s `read_source` tool):
 //! numbered lines of one file, at most [`READ_MAX_LINES`] lines and
 //! [`READ_MAX_BYTES`] bytes per call, so an agent reads the rest of an
 //! attached or retrieved file instead of guessing. It reads only what
-//! Hollow could already put in front of this run: the run's own workspace
+//! Burrow could already put in front of this run: the run's own workspace
 //! folder, vault notes retrieval may cite (`retrieval_broker::
 //! vault_eligible`: not `me/`, `sessions/`, `workflows/` or other
 //! workspaces' files except their `outputs/`), and connected project files
@@ -83,8 +83,8 @@
 //! `query` instead of a range: [`select`]'s best-matching line ranges of the
 //! whole file within [`QUERY_BUDGET`], its last lines, and the query terms no
 //! line holds. The reader also reads the run's scratch folder
-//! (`HOLLOW_SCRATCH_DIR`, validated by `scratch::inherited`) by absolute
-//! path or as `$HOLLOW_SCRATCH_DIR/…`, redacted, so an agent saves a long
+//! (`BURROW_SCRATCH_DIR`, validated by `scratch::inherited`) by absolute
+//! path or as `$BURROW_SCRATCH_DIR/…`, redacted, so an agent saves a long
 //! build log there and asks it for the failure.
 
 use crate::run_manifest::ChunkDecision;
@@ -1066,10 +1066,10 @@ pub fn select(query: &str, files: &[SourceInput], budget: usize) -> Selection {
 // ── The reader ──────────────────────────────────────────────────────────
 
 /// What one reader serves: the vault, the run's workspace and its
-/// connected project (`HOLLOW_VAULT_WORKSPACE`, `HOLLOW_VAULT_SCOPE`), and
-/// the run's scratch folder (`HOLLOW_SCRATCH_DIR`, once
+/// connected project (`BURROW_VAULT_WORKSPACE`, `BURROW_VAULT_SCOPE`), and
+/// the run's scratch folder (`BURROW_SCRATCH_DIR`, once
 /// `scratch::inherited` has validated it against its marker and
-/// `HOLLOW_RUN_ID`; repo features R3).
+/// `BURROW_RUN_ID`; repo features R3).
 pub struct ReadScope<'a> {
     pub vault: &'a Path,
     pub workspace: Option<&'a str>,
@@ -1077,7 +1077,7 @@ pub struct ReadScope<'a> {
     pub scratch: Option<&'a Path>,
 }
 
-const REFUSED: &str = "Refused: read_source reads only this conversation's workspace, vault notes Hollow may cite (not me/, sessions/, workflows/ or other workspaces' files outside their outputs/), connected project files in this conversation's scope, and this run's scratch folder; never hidden or secret-looking files, and never through a link out of the vault.";
+const REFUSED: &str = "Refused: read_source reads only this conversation's workspace, vault notes Burrow may cite (not me/, sessions/, workflows/ or other workspaces' files outside their outputs/), connected project files in this conversation's scope, and this run's scratch folder; never hidden or secret-looking files, and never through a link out of the vault.";
 
 /// Bytes of matching file text one `read_source` query returns.
 pub const QUERY_BUDGET: usize = 8_000;
@@ -1101,7 +1101,7 @@ const QUERY_DROPPED_NAMED: usize = 8;
 /// Lines of a PEM block masked after its BEGIN line when no END line comes.
 const PEM_MAX_LINES: usize = 100;
 /// How a path names the scratch folder without expanding the variable.
-const SCRATCH_PREFIXES: [&str; 2] = ["$HOLLOW_SCRATCH_DIR", "${HOLLOW_SCRATCH_DIR}"];
+const SCRATCH_PREFIXES: [&str; 2] = ["$BURROW_SCRATCH_DIR", "${BURROW_SCRATCH_DIR}"];
 
 /// A path component no reader may open: hidden, or named like a secret.
 /// `media::admit` applies it to a video's folders.
@@ -1378,13 +1378,13 @@ fn tail_block(text: &str, n: usize, shown_to: usize) -> String {
 
 /// The file `path` names and its text, by the reader's policy (see the
 /// module doc and [`read_source`]); the display path is vault-relative for
-/// a vault file, `$HOLLOW_SCRATCH_DIR/…` for a scratch one.
+/// a vault file, `$BURROW_SCRATCH_DIR/…` for a scratch one.
 fn resolve(scope: &ReadScope, path: &str) -> Result<(String, String), String> {
     let path = path.trim();
     if path.is_empty() {
         return Err("`path` is required: a vault-relative path, a sources/… path from the workspace context, or a connected project file's absolute path.".into());
     }
-    // `$HOLLOW_SCRATCH_DIR/out.log` as the agent's shell wrote it.
+    // `$BURROW_SCRATCH_DIR/out.log` as the agent's shell wrote it.
     let expanded = SCRATCH_PREFIXES.iter().find_map(|prefix| {
         let rest = path.strip_prefix(prefix)?;
         (rest.is_empty() || rest.starts_with('/')).then_some(rest)
@@ -1403,7 +1403,7 @@ fn resolve(scope: &ReadScope, path: &str) -> Result<(String, String), String> {
     let vault = scope
         .vault
         .canonicalize()
-        .map_err(|_| "Hollow's vault is unavailable to this server.".to_string())?;
+        .map_err(|_| "Burrow's vault is unavailable to this server.".to_string())?;
     let literal = Path::new(path);
     if literal.is_absolute() {
         let inside = literal
@@ -1425,7 +1425,7 @@ fn resolve(scope: &ReadScope, path: &str) -> Result<(String, String), String> {
 /// An absolute `path` inside the run's scratch folder, or `None` when it
 /// isn't one (the caller tries a project file). It must resolve inside the
 /// canonical folder, and every component below it, as written and as
-/// resolved, must pass [`forbidden_component`]: the `.hollow-scratch`
+/// resolved, must pass [`forbidden_component`]: the `.burrow-scratch`
 /// marker, hidden files and links out stay refused, and so does a file with
 /// a second hard link (one into `me/` would otherwise read as scratch). Its
 /// text is redacted ([`redact_log`]), since a command's log can hold a token.
@@ -1458,7 +1458,7 @@ fn read_scratch(dir: &Path, path: &str) -> Option<Result<(String, String), Strin
     if below.as_os_str().is_empty() || refused(below) {
         return Some(Err(REFUSED.into()));
     }
-    let display = format!("$HOLLOW_SCRATCH_DIR/{}", below.to_string_lossy());
+    let display = format!("$BURROW_SCRATCH_DIR/{}", below.to_string_lossy());
     Some(read_file(&canon, &display, true).map(|text| (display, redact_log(&text))))
 }
 
@@ -2667,7 +2667,7 @@ mod tests {
             .unwrap();
         let base = std::fs::canonicalize(tmp.path())
             .unwrap()
-            .join("hollow-run");
+            .join("burrow-run");
         let folder =
             crate::scratch::create_in(&base, "run-x", "R-x", std::process::id() as i32).unwrap();
         let key = "sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123";

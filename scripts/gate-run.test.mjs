@@ -1,6 +1,6 @@
 // Gate telemetry (overnight 10-17, OF11): `npm run gate` runs its chain
 // through scripts/gate-run.mjs, which tees the output and records every run,
-// failed ones too, in `<git common dir>/hollow-gate-runs/`.
+// failed ones too, in `<git common dir>/burrow-gate-runs/`.
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -42,7 +42,7 @@ const killQuietly = pid => {
 function gateRunLive(chain, common, env = {}) {
   const child = spawn(process.execPath, [join(root, 'scripts/gate-run.mjs'), chain], {
     cwd: root,
-    env: { ...process.env, npm_lifecycle_event: 'gate', HOLLOW_GATE_COMMON_DIR: common, ...env },
+    env: { ...process.env, npm_lifecycle_event: 'gate', BURROW_GATE_COMMON_DIR: common, ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   const out = { stdout: '', stderr: '' };
@@ -64,7 +64,7 @@ const theRun = common => {
 function gateRun(chain, prepare = () => {}) {
   const common = mkdtempSync(join(tmpdir(), 'gate-run-'));
   prepare(common);
-  const env = { ...process.env, npm_lifecycle_event: 'gate', HOLLOW_GATE_COMMON_DIR: common };
+  const env = { ...process.env, npm_lifecycle_event: 'gate', BURROW_GATE_COMMON_DIR: common };
   const r = spawnSync(process.execPath, [join(root, 'scripts/gate-run.mjs'), chain], { cwd: root, encoding: 'utf8', env });
   const dir = join(common, RUNS_DIR);
   const names = readdirSync(dir).filter(n => n.endsWith('.json'));
@@ -74,7 +74,7 @@ function gateRun(chain, prepare = () => {}) {
   return { r, run, name: names[0] };
 }
 
-const header = name => `echo '> hollow@0.0.0 ${name}'`;
+const header = name => `echo '> burrow@0.0.0 ${name}'`;
 
 test('a TMPDIR the gate cannot use is named, a short neutral one is kept (overnight 9 A12)', () => {
   assert.equal(tmpdirProblem(undefined, root), null, 'unset: /tmp');
@@ -83,13 +83,13 @@ test('a TMPDIR the gate cannot use is named, a short neutral one is kept (overni
   assert.match(tmpdirProblem('/var/folders/xy/abcdefgh/T/', root), /longer than 16/);
   assert.equal(tmpdirProblem(join(root, 'tmp'), root), 'inside the checkout');
   assert.equal(tmpdirProblem(root, root), 'inside the checkout');
-  assert.match(tmpdirProblem('/tmp/hollow-run-1/x', root), /Hollow run/);
+  assert.match(tmpdirProblem('/tmp/burrow-run-1/x', root), /Burrow run/);
 });
 
 test('the chain gets a fresh short TMPDIR for a long or in-checkout one, recorded and removed at exit (A12)', () => {
   for (const [given, replaced] of [[join(root, 'node_modules', '.gate-tmp'), true], ['/tmp', false]]) {
     const common = mkdtempSync(join(tmpdir(), 'gate-run-'));
-    const env = { ...process.env, npm_lifecycle_event: 'gate', HOLLOW_GATE_COMMON_DIR: common, TMPDIR: given };
+    const env = { ...process.env, npm_lifecycle_event: 'gate', BURROW_GATE_COMMON_DIR: common, TMPDIR: given };
     const r = spawnSync(process.execPath, [join(root, 'scripts/gate-run.mjs'), 'echo "T=$TMPDIR"; test -d "$TMPDIR"'], { cwd: root, encoding: 'utf8', env });
     const dir = join(common, RUNS_DIR);
     const run = JSON.parse(readFileSync(join(dir, readdirSync(dir).find(n => n.endsWith('.json'))), 'utf8'));
@@ -125,7 +125,7 @@ test('a gate failing at step 3 is recorded with the step, the failing test and t
   assert.match(r.stdout, /event=gate/, 'npm_lifecycle_event reaches the steps, so gate-record still records');
   assert.match(r.stdout, /^test result: FAILED\. 1 passed; 1 failed/m);
   assert.match(r.stderr, /oops/);
-  assert.doesNotMatch(r.stdout, /hollow@0\.0\.0 four/);
+  assert.doesNotMatch(r.stdout, /burrow@0\.0\.0 four/);
   assert.equal(run.exitCode, 7);
   assert.equal(run.ok, false);
   assert.equal(run.failedStep, 'three');
@@ -155,7 +155,7 @@ test('a passing gate exits 0, sums every libtest "finished in", and sees another
   ].join(' && ');
   let lane = null;
   const { r, run } = gateRun(chain, common => {
-    const starts = join(common, 'hollow-gate-records', 'start');
+    const starts = join(common, 'burrow-gate-records', 'start');
     mkdirSync(starts, { recursive: true });
     lane = join(common, 'other-lane');
     mkdirSync(lane);
@@ -210,7 +210,7 @@ test('a leftover process holding stdout does not hold the record: the exit code 
   const pidFile = join(common, 'leftover.pid');
   // As a Rust test's `/bin/sleep 60` child does: it inherits the step's stdout and outlives it.
   const chain = `${header('one')} && { sleep 30 & echo $! > "${pidFile}"; } && echo done`;
-  const { child, out, exited } = gateRunLive(chain, common, { HOLLOW_GATE_CLOSE_WAIT_MS: '300' });
+  const { child, out, exited } = gateRunLive(chain, common, { BURROW_GATE_CLOSE_WAIT_MS: '300' });
   try {
     const res = await exited(4000);
     assert.ok(res, `the wrapper exited without waiting for the leftover: ${out.stderr}`);
@@ -251,16 +251,16 @@ test('a caller that stops reading (| head -1) gets no EPIPE crash: the chain run
 
 test('a refused CARGO_TARGET_DIR or node_modules is its own failed step, not cargo fmt', () => {
   const rust = new GateLog(0);
-  rust.line('> hollow@0.5.15 gate:rust', 1000);
+  rust.line('> burrow@0.5.15 gate:rust', 1000);
   rust.line('check-cargo-target: CARGO_TARGET_DIR is "target": a relative path lands wherever cargo runs.', 1100);
   assert.equal(rust.summary(2000, 1).failedStep, 'check-cargo-target');
   const frontend = new GateLog(0);
-  frontend.line('> hollow@0.5.15 gate:frontend', 1000);
+  frontend.line('> burrow@0.5.15 gate:frontend', 1000);
   frontend.line('check-installed-lock: node_modules differs from package-lock.json (CI\'s npm ci would install something else):', 1100);
   assert.equal(frontend.summary(2000, 1).failedStep, 'check-installed-lock');
   // A silent check that passed: fmt still starts at the banner.
   const ok = new GateLog(0);
-  ok.line('> hollow@0.5.15 gate:rust', 1000);
+  ok.line('> burrow@0.5.15 gate:rust', 1000);
   ok.line('Diff in /w/src-tauri/src/lib.rs:12:', 1500);
   assert.equal(ok.summary(2000, 1).failedStep, 'cargo fmt');
 });
@@ -278,14 +278,14 @@ test('a multibyte character split across chunks still parses', () => {
 test('the log parser reads each tool line it times', () => {
   const log = new GateLog(0);
   const lines = [
-    '> hollow@0.5.15 gate:frontend',
-    '> hollow@0.5.15 test',
+    '> burrow@0.5.15 gate:frontend',
+    '> burrow@0.5.15 test',
     '\x1b[2m   Duration \x1b[22m 11.72s (transform 3.46s, setup 0ms)',
     ' FAIL  src/palette.test.ts > palette > names an action',
     ' FAIL  src/palette.test.ts > palette > names an action',
-    '> hollow@0.5.15 test:scripts',
+    '> burrow@0.5.15 test:scripts',
     'ℹ duration_ms 6212.900375',
-    '> hollow@0.5.15 build',
+    '> burrow@0.5.15 build',
     '✓ built in 4.28s',
     '[gate-record] not recorded: the tree has uncommitted changes: commit, then run the gate.',
   ];
@@ -319,19 +319,19 @@ test('npm run gate is the same chain, run through gate-run', () => {
   assert.equal(m[1], 'node scripts/gate-record.mjs --start && npm run gate:frontend && npm run gate:rust && node scripts/gate-record.mjs');
 });
 
-test('a run names its machine, and one hollow-slot --remote started records the caller HEAD; the chain never sees those variables', () => {
+test('a run names its machine, and one burrow-slot --remote started records the caller HEAD; the chain never sees those variables', () => {
   const snap = { commit: 'a'.repeat(40), dirty: false };
   assert.deepEqual(runOrigin(snap, {}, 'dev-mac.local'), { commit: snap.commit, dirty: false, host: 'dev-mac', remote: false });
   const head = 'b'.repeat(40);
-  assert.deepEqual(runOrigin(snap, { HOLLOW_REMOTE_HEAD: head, HOLLOW_REMOTE_DIRTY: '1' }, 'build-mac'), { commit: head, dirty: true, host: 'build-mac', remote: true });
-  assert.deepEqual(runOrigin(snap, { HOLLOW_REMOTE_HEAD: head, HOLLOW_REMOTE_DIRTY: '0' }, 'build-mac'), { commit: head, dirty: false, host: 'build-mac', remote: true });
-  assert.equal(runOrigin(snap, { HOLLOW_REMOTE_HEAD: 'not a sha' }, 'x').commit, snap.commit, 'a bad value is ignored');
+  assert.deepEqual(runOrigin(snap, { BURROW_REMOTE_HEAD: head, BURROW_REMOTE_DIRTY: '1' }, 'build-mac'), { commit: head, dirty: true, host: 'build-mac', remote: true });
+  assert.deepEqual(runOrigin(snap, { BURROW_REMOTE_HEAD: head, BURROW_REMOTE_DIRTY: '0' }, 'build-mac'), { commit: head, dirty: false, host: 'build-mac', remote: true });
+  assert.equal(runOrigin(snap, { BURROW_REMOTE_HEAD: 'not a sha' }, 'x').commit, snap.commit, 'a bad value is ignored');
   assert.equal(runOrigin(snap, {}, '').host, null);
 
   const common = mkdtempSync(join(tmpdir(), 'gate-run-'));
   try {
-    const env = { ...process.env, npm_lifecycle_event: 'gate', HOLLOW_GATE_COMMON_DIR: common, HOLLOW_REMOTE_HEAD: head, HOLLOW_REMOTE_DIRTY: '1' };
-    const r = spawnSync(process.execPath, [join(root, 'scripts/gate-run.mjs'), 'echo "head=${HOLLOW_REMOTE_HEAD:-none} dirty=${HOLLOW_REMOTE_DIRTY:-none}"'], { cwd: root, encoding: 'utf8', env });
+    const env = { ...process.env, npm_lifecycle_event: 'gate', BURROW_GATE_COMMON_DIR: common, BURROW_REMOTE_HEAD: head, BURROW_REMOTE_DIRTY: '1' };
+    const r = spawnSync(process.execPath, [join(root, 'scripts/gate-run.mjs'), 'echo "head=${BURROW_REMOTE_HEAD:-none} dirty=${BURROW_REMOTE_DIRTY:-none}"'], { cwd: root, encoding: 'utf8', env });
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /^head=none dirty=none$/m);
     const dir = join(common, RUNS_DIR);

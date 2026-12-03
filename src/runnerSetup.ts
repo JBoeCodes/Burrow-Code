@@ -27,7 +27,7 @@ export interface RunnerSetupParams {
   serviceAccount: string;
 }
 
-export type RunnerSetupOn = 'local' | 'admin' | 'runner' | 'gcloud' | 'hollow';
+export type RunnerSetupOn = 'local' | 'admin' | 'runner' | 'gcloud' | 'burrow';
 
 export interface RunnerSetupCmd {
   on: RunnerSetupOn;
@@ -143,7 +143,7 @@ export function onLabel(cmd: RunnerSetupCmd): string {
   switch (cmd.on) {
     case 'local': return 'On this Mac';
     case 'gcloud': return 'gcloud, on this Mac';
-    case 'hollow': return 'Hollow itself';
+    case 'burrow': return 'Burrow itself';
     default: return `On ${cmd.who}`;
   }
 }
@@ -195,7 +195,7 @@ export const WHAT_RUNS_THERE: readonly { id: RunsThereChoice; label: string; det
   { id: 'unattended', label: 'Overnight and worker chats', detail: 'Night-queue items and unattended chats in build workspaces, when the runner answers.' },
   { id: 'builds', label: 'Build and test commands', detail: 'Auto: gates, Rust builds and whole test suites go there; quick checks stay here.' },
   { id: 'chats', label: 'Chats in build workspaces', detail: "Claude and Codex turns in build workspaces that follow Settings' Runs on." },
-  { id: 'appBuilds', label: 'App builds', detail: 'Build app compiles Hollow there and signs it here.' },
+  { id: 'appBuilds', label: 'App builds', detail: 'Build app compiles Burrow there and signs it here.' },
 ];
 
 /** The settings the ticked choices save: only those, each as its runner

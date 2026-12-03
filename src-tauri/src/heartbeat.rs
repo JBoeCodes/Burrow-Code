@@ -19,7 +19,7 @@
 //! enable kill switch. Every beat is audited to
 //! `vault/.heartbeat-log.jsonl` (dot-prefixed → ignored by the watcher);
 //! dedup/budget state lives OUTSIDE the vault since Paperclip PR 8
-//! (`{data dir}/Hollow/Heartbeat/{vault stem}.json`, see [`state_path`]), so
+//! (`{data dir}/Burrow/Heartbeat/{vault stem}.json`, see [`state_path`]), so
 //! the agent cannot reset its own counter. A usage budget
 //! ([`crate::budgets`]) that holds the heartbeat skips a beat before it is
 //! charged.
@@ -49,7 +49,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
 /// Where heartbeat state lived before Paperclip PR 8 moved it out of the
-/// vault ([`state_path`]). Hollow only ever READS it now (a one-time import
+/// vault ([`state_path`]). Burrow only ever READS it now (a one-time import
 /// when the new file is missing) and never writes or deletes it, so it stays
 /// in `run_guard::WATCHED_STATE_FILES` as a tripwire: any write to it during
 /// an automated run is flagged.
@@ -165,12 +165,12 @@ struct State {
 
 /// Where heartbeat state lives (Paperclip PR 8): OUTSIDE the vault, so a
 /// heartbeat agent with Write cannot reset its own daily budget. Production:
-/// `{data dir}/Hollow/Heartbeat/`; test builds: a per-process temp folder,
+/// `{data dir}/Burrow/Heartbeat/`; test builds: a per-process temp folder,
 /// with per-vault file names keeping parallel tests apart.
 fn heartbeat_state_root() -> Option<PathBuf> {
     #[cfg(test)]
     {
-        Some(crate::test_temp::process_dir("hollow-test-heartbeat-"))
+        Some(crate::test_temp::process_dir("burrow-test-heartbeat-"))
     }
     #[cfg(not(test))]
     {
@@ -322,7 +322,7 @@ pub struct ProposedTask {
     /// Vault-relative path of the workspace note it was extracted from.
     #[serde(default)]
     pub source_vault_path: Option<String>,
-    /// Set only by Hollow after the optional Jev duplicate check
+    /// Set only by Burrow after the optional Jev duplicate check
     /// (`jev_decide`): the title of the task this may repeat, shown on the
     /// approval card. Anything the agent writes here is cleared first.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -485,7 +485,7 @@ pub(crate) fn create_approved_task(
 ) -> Result<crate::vault_tasks::CreatedTaskFile, String> {
     let now = Utc::now().to_rfc3339();
     // Body: the agent's WHY + provenance link, so the created task carries why
-    // Hollow surfaced it.
+    // Burrow surfaced it.
     let mut body = String::new();
     if let Some(note) = t.note.as_deref().filter(|s| !s.is_empty()) {
         body.push_str(note);
@@ -745,11 +745,11 @@ fn should_beat(vault: &Path, state: &State) -> Option<String> {
 
 fn base_prompt() -> String {
     format!(
-        r#"You are Hollow's background heartbeat — a silent check-in that runs periodically with NO user present. Use today's date (you have it). Your job: review what's happening in the user's vault and decide whether anything deserves their attention or a small, safe action. Most beats should do little or nothing — silence is correct when nothing is time-sensitive.
+        r#"You are Burrow's background heartbeat — a silent check-in that runs periodically with NO user present. Use today's date (you have it). Your job: review what's happening in the user's vault and decide whether anything deserves their attention or a small, safe action. Most beats should do little or nothing — silence is correct when nothing is time-sensitive.
 
 You're running in the user's Obsidian vault (cwd = vault root). Review this workspace context:
 - tasks/*.md — open tasks (frontmatter: status, due, priority)
-- workspaces/*/: each outcome's WORKSPACE.md (brief), PLAN.md, tracked PROJECT.md and any retained legacy NOTION.md. Tracked work uses the configured tracker team; status and anything for the person also appears in Hollow.
+- workspaces/*/: each outcome's WORKSPACE.md (brief), PLAN.md, tracked PROJECT.md and any retained legacy NOTION.md. Tracked work uses the configured tracker team; status and anything for the person also appears in Burrow.
 - library/**, me/** — reference notes and the user's profile
 - recordings stay in Plaud; calendar comes from its own source
 
@@ -1831,7 +1831,7 @@ pub(crate) async fn run_beat(
             vault,
             NotificationInput {
                 title: format!(
-                    "Hollow extracted {n} task{} to review",
+                    "Burrow extracted {n} task{} to review",
                     if n == 1 { "" } else { "s" }
                 ),
                 body: "Review and approve to add them — nothing is created without you.".into(),
@@ -2043,7 +2043,7 @@ mod tests {
     #[test]
     fn bounded_snapshot_reads_only_supported_local_context() {
         let vault = tempfile::Builder::new()
-            .prefix("hollow-heartbeat-snapshot-")
+            .prefix("burrow-heartbeat-snapshot-")
             .tempdir()
             .unwrap();
         for (path, text) in [
@@ -2358,7 +2358,7 @@ mod tests {
         assert!(!state_path(v).starts_with(v), "outside the vault");
         assert!(
             !v.join(LEGACY_STATE_FILE).exists(),
-            "Hollow never writes the legacy vault file"
+            "Burrow never writes the legacy vault file"
         );
         append_task_actions(
             v,
@@ -2835,7 +2835,7 @@ mod tests {
             Err(error) => error,
             Ok(_) => panic!("a held lease refuses the manual beat"),
         };
-        assert!(error.starts_with("Hollow is busy"), "{error}");
+        assert!(error.starts_with("Burrow is busy"), "{error}");
         assert!(error.contains("workflow `x`"), "{error}");
         assert!(!state_path(v).exists());
         finish_run(v, workflow, "success").unwrap();

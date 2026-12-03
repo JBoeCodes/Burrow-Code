@@ -200,7 +200,7 @@ where
 /// The stub's scope check: an `issues` or `comments` query must name `team_id`
 /// in its variables or its text. Returns the refusal to send when it doesn't.
 pub fn unscoped(req: &StubRequest, team_id: &str) -> Option<StubReply> {
-    // A create's read-back by Hollow's own id (Q-R22) names no team on
+    // A create's read-back by Burrow's own id (Q-R22) names no team on
     // purpose and selects only the id and the team id.
     if req.operation().as_deref() == Some("IssueLanding") {
         return None;

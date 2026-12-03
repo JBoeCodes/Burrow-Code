@@ -52,11 +52,11 @@
  * (`srcdocMode`).
  *
  * App theme tokens are exposed one-way as `--app-*` CSS variables so artifacts
- * match Hollow without being able to mutate it, and are kept current over the
+ * match Burrow without being able to mutate it, and are kept current over the
  * canvas bridge (`watchFrameTheme`, `src/canvasBridge.ts`). Canvas C2 widened
  * the set from 9 tokens to the full colour palette (`THEME_TOKENS`).
  *
- * Canvas C2 (kit@1): every artifact document also inlines the Hollow Canvas
+ * Canvas C2 (kit@1): every artifact document also inlines the Burrow Canvas
  * Kit (`src/canvas/kit/`, built into `generated/` by
  * `scripts/build-canvas-kit.mjs`): its stylesheet, and its script after the
  * runtime. In Canvas and Interactive the kit script runs under

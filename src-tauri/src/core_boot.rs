@@ -1,6 +1,6 @@
-//! Core startup (M1 PR 2): the services Hollow's core runs, started the same
+//! Core startup (M1 PR 2): the services Burrow's core runs, started the same
 //! way and in the same order by both hosts, the GUI's Tauri `.setup` and
-//! `hollow serve` (`serve.rs`), which runs the core with no window server.
+//! `burrow serve` (`serve.rs`), which runs the core with no window server.
 //!
 //! The GUI's setup calls the three phases with its window, tray, menu and
 //! shortcut steps in between ([`process_services`], then
@@ -57,7 +57,7 @@ pub(crate) fn process_services(core: &Core, configured: bool) {
     // write, once); errors are logged and retried next launch, never fatal.
     crate::agent_settings::freeze_runner_defaults_at_launch();
     // The login shell's PATH for agent CLIs (B03), on its own thread:
-    // nothing waits for it, and agents use Hollow's own PATH until then.
+    // nothing waits for it, and agents use Burrow's own PATH until then.
     shell_path::start();
     // The org context clone stays current on its own thread (CX5).
     context_layers::spawn_pull_timer();
@@ -92,7 +92,7 @@ pub(crate) fn account_services(boot_at: chrono::DateTime<chrono::Utc>) {
     if instance::may_change_shared_setup() {
         agent_cli::start_worker();
     }
-    // Install from Hollow (Build PR B5): the result the detached
+    // Install from Burrow (Build PR B5): the result the detached
     // installer helper left, until the user acknowledges it.
     self_install::load_result_at_startup();
     // A finished app build survives a restart (an install approved
@@ -100,7 +100,7 @@ pub(crate) fn account_services(boot_at: chrono::DateTime<chrono::Utc>) {
     self_install::restore_finished_build();
 
     // Per-run scratch space (Paperclip PR 15a): remove folders under
-    // `scratch::base()` left by Hollow processes that are gone, off
+    // `scratch::base()` left by Burrow processes that are gone, off
     // the main thread. Not vault-gated (scratch lives outside the
     // vault); folders of a live process, this one's included, stay.
     std::thread::spawn(move || {
@@ -143,7 +143,7 @@ pub(crate) fn vault_services(
             // cwd (Paperclip PR 6). Before anything can run one.
             usage_ledger::set_root(&vault_path);
             // Task tools (Paperclip PR 12): the persisted switch,
-            // then the broker socket `hollow tasks-mcp` forwards
+            // then the broker socket `burrow tasks-mcp` forwards
             // writes to. Before the run-queue pump starts below, so
             // an automation admitted before the webview boots
             // already sees the user's choice.
@@ -153,12 +153,12 @@ pub(crate) fn vault_services(
                 tracker::work::register_running(&state.config);
                 task_broker::start(core.clone(), vault_path.clone());
                 // Companion apps (T0): signed device ops from
-                // `.hollow-sync/inbox/`, applied as the person's edits.
+                // `.burrow-sync/inbox/`, applied as the person's edits.
                 companion_inbox::start(core.clone(), vault_path.clone());
                 // Companion apps (W1): the same ops from the backend
-                // (`hollow-companiond`), when one is set in Settings.
+                // (`burrow-companiond`), when one is set in Settings.
                 companion_bridge::start(core.clone(), vault_path.clone());
-                // Hollow app tools (PR A1): the same, for `hollow app-mcp`.
+                // Burrow app tools (PR A1): the same, for `burrow app-mcp`.
                 // Serve answers each call with a refusal for now (the
                 // actions read the GUI's managed state).
                 app_broker::load_settings();
@@ -167,7 +167,7 @@ pub(crate) fn vault_services(
                 // nothing until an engine is pinned.
                 crate::computer_broker::start(vault_path.clone());
                 // Services that outlive a turn (Build PR B6): stop what a
-                // previous Hollow left running, then serve the broker.
+                // previous Burrow left running, then serve the broker.
                 services::start(core.clone(), vault_path.clone());
                 crate::shared_mcp_host::start(core.clone(), vault_path.clone());
             }
@@ -187,11 +187,11 @@ pub(crate) fn vault_services(
                     workflow_permissions::report_unavailable(&vault_path, &error);
                 }
             }
-            // Remove Hollow's own retired state files (old migration
+            // Remove Burrow's own retired state files (old migration
             // markers, dead caches) before anything reads the vault.
             vault_hygiene::retire_legacy_state(&vault_path);
             directory_connections::start(core.clone(), vault_path.clone());
-            // Exactly one Hollow process owns a vault's run queue
+            // Exactly one Burrow process owns a vault's run queue
             // (Paperclip PR 7): the one holding the flock beside its
             // session database. Only the owner marks another
             // process's in-flight work interrupted (the usage ledger
@@ -199,7 +199,7 @@ pub(crate) fn vault_services(
             // runs the enqueuers; a second process (a dev build
             // beside the installed app) leaves all of it alone.
             let queue = run_pump::claim_ownership(&vault_path);
-            // Paperclip PR 18: a run another live Hollow process
+            // Paperclip PR 18: a run another live Burrow process
             // holds the lease for (its lease lock is held) is spared
             // by both reconciles below: its manifest stays running,
             // its lease stays, and its usage rows stay `running`.
@@ -211,7 +211,7 @@ pub(crate) fn vault_services(
             // any scheduler starts a new automated run, preserving the
             // interrupted change set and keeping restore semantics sound.
             // Gated on the queue owner lock, taken just above: a
-            // second Hollow process must never finalize the owner's
+            // second Burrow process must never finalize the owner's
             // live run as interrupted and delete its lease file (that
             // let a second run take the vault mid-run). Skipped only
             // when another process provably owns the vault; a vault
@@ -358,7 +358,7 @@ pub(crate) fn vault_services(
             }
             // About you builder: "Keep learning" re-reads what the
             // user's agents know at most every 12 h, when it changed.
-            // Queue owner only, so two Hollow processes never both scan.
+            // Queue owner only, so two Burrow processes never both scan.
             // A candidate build only when asked (instance.rs).
             if queue.owned() && instance::background_agents_allowed() {
                 commands::profile_builder_api::start_background(core.clone(), vault_path.clone());
@@ -373,7 +373,7 @@ pub(crate) fn vault_services(
             // Self-hosted models Q10: background jobs that wait for
             // an asleep self-hosted model drain here (a look every
             // minute and after the model answers). Queue owner only,
-            // so two Hollow processes never both wake it.
+            // so two Burrow processes never both wake it.
             if queue.owned() {
                 self_hosted_jobs::start(core.clone());
             }

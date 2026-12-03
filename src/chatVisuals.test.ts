@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { canvasVisualKey, collectVisuals, finishedCanvasTitle, htmlVisualTitle, pickVisual, visualsInText } from './chatVisuals';
 import { canvasRootId, canvasTurnIndex } from './canvasTurn';
 
-const board = (title: string) => '```hollow-whiteboard\n' + JSON.stringify({
+const board = (title: string) => '```burrow-whiteboard\n' + JSON.stringify({
   version: 1, title, layout: 'auto', nodes: [{ id: 'a', label: 'A' }], edges: [], steps: [],
 }) + '\n```';
 const html = (body: string) => '```html\n' + body + '\n```';
 const preview = (title: string) => html(`<title>${title}</title><p>x</p>`);
-const canvas = (id: string, title: string) => '```hollow-canvas\n' + `<hc-canvas id="${id}" title="${title}"><p>x</p></hc-canvas>` + '\n```';
+const canvas = (id: string, title: string) => '```burrow-canvas\n' + `<hc-canvas id="${id}" title="${title}"><p>x</p></hc-canvas>` + '\n```';
 
 describe('chat visuals', () => {
   it('finds html previews, not code, prose or an old whiteboard fence (removed 2026-10-07)', () => {
@@ -43,7 +43,7 @@ describe('chat visuals', () => {
     const found = visualsInText(`Status.\n\n${canvas('release-status', 'Release status')}\n\n${canvas('Bad Id', 'Broken')}`);
     expect(found.map(v => [v.kind, v.title])).toEqual([['canvas', 'Release status']]);
     expect(found[0].key).toBe(canvasVisualKey(found[0].code));
-    expect(visualsInText('```hollow-canvas\n<hc-canvas id="a" title="A">')).toEqual([]);
+    expect(visualsInText('```burrow-canvas\n<hc-canvas id="a" title="A">')).toEqual([]);
   });
 
   it('reads a finished canvas title lightly, without the full parser', () => {
@@ -63,13 +63,13 @@ describe('chat visuals', () => {
 });
 
 describe('canvasTurnIndex (Canvas C4 A3: "waiting on you" reopens a conversation at its canvas)', () => {
-  const fence = (id: string, extra = '') => `\`\`\`hollow-canvas\n<hc-canvas id="${id}" title="T"${extra}>\n<p>x</p>\n</hc-canvas>\n\`\`\``;
+  const fence = (id: string, extra = '') => `\`\`\`burrow-canvas\n<hc-canvas id="${id}" title="T"${extra}>\n<p>x</p>\n</hc-canvas>\n\`\`\``;
   const turns = [
     { role: 'user', text: 'Plan it' },
     { role: 'assistant', text: `First.\n\n${fence('release-choices', ' ask')}` },
     { role: 'user', text: fence('release-choices', ' ask') },
     { role: 'assistant', text: `Again.\n\n${fence('other')}\n\n${fence('release-choices', ' ask')}` },
-    { role: 'assistant', text: `Unfinished:\n\n\`\`\`hollow-canvas\n<hc-canvas id="late" title="T">` },
+    { role: 'assistant', text: `Unfinished:\n\n\`\`\`burrow-canvas\n<hc-canvas id="late" title="T">` },
     { role: 'assistant', text: '```html\n<hc-canvas id="html-only" title="T"></hc-canvas>\n```' },
   ];
 

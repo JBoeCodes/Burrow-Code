@@ -1,10 +1,10 @@
 //! The lease lock (Paperclip PR 18): kernel evidence that a full-vault lease
 //! holder is still alive.
 //!
-//! The lease file (`.hollow-history/active-run.nosync`, `active-run` before night ST6) lives in the vault, where an
+//! The lease file (`.burrow-history/active-run.nosync`, `active-run` before night ST6) lives in the vault, where an
 //! agent can rewrite it, so the pid it records is never trusted alone. While a
-//! Hollow process holds the lease it also holds an exclusive `flock` on
-//! `{data_dir}/Hollow/Leases/{vault-stem}.lock` (outside the vault, keyed by
+//! Burrow process holds the lease it also holds an exclusive `flock` on
+//! `{data_dir}/Burrow/Leases/{vault-stem}.lock` (outside the vault, keyed by
 //! the canonical vault path like the session database). The lock is released
 //! when its [`HeldLock`] drops (an explicit unlock, so a child mid-spawn
 //! holding a copy of the descriptor cannot keep it) or the process dies, so
@@ -38,17 +38,17 @@ pub(crate) enum LockProbe {
 
 /// Where the lease locks live: under the app data dir, outside the vault.
 /// Test builds get a per-process temp dir (the `run_permit::permits_dir`
-/// pattern), so a test can never touch a lock an installed Hollow holds.
+/// pattern), so a test can never touch a lock an installed Burrow holds.
 #[cfg(not(test))]
 pub(crate) fn leases_dir() -> PathBuf {
     crate::instance::support_dir()
         .map(|dir| dir.join("Leases"))
-        .unwrap_or_else(|| std::env::temp_dir().join("hollow-leases"))
+        .unwrap_or_else(|| std::env::temp_dir().join("burrow-leases"))
 }
 
 #[cfg(test)]
 pub(crate) fn leases_dir() -> PathBuf {
-    crate::test_temp::process_dir("hollow-test-leases-")
+    crate::test_temp::process_dir("burrow-test-leases-")
 }
 
 /// The lock file for `vault`: `{vault folder}-{sha256(canonical)[..16]}.lock`.
@@ -206,7 +206,7 @@ mod tests {
         assert!(path.starts_with(std::env::temp_dir()), "{path:?}");
         assert!(!path.starts_with(vault.path()), "{path:?}");
         if let Some(real) = dirs::data_dir() {
-            assert!(!path.starts_with(real.join("Hollow")), "{path:?}");
+            assert!(!path.starts_with(real.join("Burrow")), "{path:?}");
         }
     }
 }

@@ -3,7 +3,7 @@ import { attachedFilesBlock } from './composerFiles';
 import { savedTurnFiles } from './turnFiles';
 import { turnsFromConversation } from './chatHydrate';
 
-const at = '/Users/j/vault/workspaces/a/.hollow-attachments';
+const at = '/Users/j/vault/workspaces/a/.burrow-attachments';
 
 describe('savedTurnFiles (B1a, ENG-104)', () => {
   it('rebuilds the chips from the block the composer wrote and drops it from the words', () => {

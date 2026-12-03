@@ -118,7 +118,7 @@ function callOf(b, i) {
   const path = typeof input.file_path === 'string' ? input.file_path : typeof input.path === 'string' ? input.path : null;
   if (appTool(name) === 'describe_action' || appTool(name) === 'run_action') call.action = typeof input.id === 'string' ? input.id : null;
   if (name === 'Skill') call.skill = typeof input.skill === 'string' ? input.skill : typeof input.name === 'string' ? input.name : null;
-  // A SKILL.md read: Read, hollow_vault read_skill, skills.read_skill, or a shell reader.
+  // A SKILL.md read: Read, burrow_vault read_skill, skills.read_skill, or a shell reader.
   const skillPath = name === 'Read' || tool === 'read_skill' ? path : appTool(name) === 'run_action' && input.id === 'skills.read_skill' ? input.args?.path : null;
   if (typeof skillPath === 'string') {
     const m = /(?:^|\/)([\w.@+-]+)\/SKILL\.md$/.exec(skillPath);
@@ -294,7 +294,7 @@ export async function main(argv) {
   }
   const results = await traceFiles(files, { skills: o.skills, exempt: o.exempt });
   const summary = summarizeTraces(results.map((r) => r.result));
-  if (o.json) writeFileSync(o.json, `${JSON.stringify({ kind: 'hollow-trace-assert', schema: 1, summary, runs: results }, null, 2)}\n`);
+  if (o.json) writeFileSync(o.json, `${JSON.stringify({ kind: 'burrow-trace-assert', schema: 1, summary, runs: results }, null, 2)}\n`);
   console.log(renderFlags(results, summary));
   return 0;
 }

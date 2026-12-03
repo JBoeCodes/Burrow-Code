@@ -97,7 +97,7 @@ function item(el: El): Item[] {
       if (!rows.length) return [];
       return [
         { kind: 'heading', level: 3, text: label || 'Chart' },
-        { kind: 'paragraph', text: `${t === 'hc-bars' ? 'Bars' : `A ${at(el, 'type') || 'line'} chart`} in Hollow; its data:` },
+        { kind: 'paragraph', text: `${t === 'hc-bars' ? 'Bars' : `A ${at(el, 'type') || 'line'} chart`} in Burrow; its data:` },
         { kind: 'table', label: '', header: true, rows: [head, ...rows] },
       ];
     }

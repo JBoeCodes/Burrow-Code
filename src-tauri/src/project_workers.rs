@@ -227,7 +227,7 @@ fn report(count: usize, results: &[Value]) -> Value {
         .count();
     json!({
         "requested": count, "queued": queued, "failed": count - queued, "workers": results,
-        "note": "Local Hollow worker chats; queued does not mean running. Existing chat, build and resource limits still apply. Report each returned chat and any failures, then end your turn. Read results with read_session on follow-up; do not start replacements for a repeated call.",
+        "note": "Local Burrow worker chats; queued does not mean running. Existing chat, build and resource limits still apply. Report each returned chat and any failures, then end your turn. Read results with read_session on follow-up; do not start replacements for a repeated call.",
     })
 }
 

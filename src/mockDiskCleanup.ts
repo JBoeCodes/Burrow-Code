@@ -10,7 +10,7 @@
 // Setting `mockDiskPruned` / `mockDiskCleaned` while a dialog is open makes
 // its list stale. Nothing on disk is touched: these are fixtures.
 //
-// Repo features R7b: `hollow_databases` (Settings, Advanced, Hollow's
+// Repo features R7b: `burrow_databases` (Settings, Advanced, Burrow's
 // databases) and Disk space's third cleanup, `stale_indexes` /
 // `remove_stale_indexes` (Remove old indexes…), the same way:
 // `mockDiskIndexesRemoved` keeps the removal, deletes are recorded in
@@ -18,13 +18,13 @@
 // Check integrity unable to open the companion ledger (A4), as the backend
 // reports it: `error` set, no `quickCheck`.
 
-import type { DiskReport, HollowDatabases, HollowDbFile, InstallTargetsPlan, InstallTargetsPruned, StaleIndexesPlan, StaleIndexesRemoved, WorktreeHygieneReport, WorktreesCleaned } from './types';
+import type { DiskReport, BurrowDatabases, BurrowDbFile, InstallTargetsPlan, InstallTargetsPruned, StaleIndexesPlan, StaleIndexesRemoved, WorktreeHygieneReport, WorktreesCleaned } from './types';
 
 const GB = 1024 ** 3;
 const CACHES = '/Users/mock/Library/Caches';
-const OLD_TARGETS = [`${CACHES}/hollow-install-target-old-lane`, `${CACHES}/hollow-install-target-spike`];
-const WORKTREE = '/Users/mock/Hollow/Worktrees/Hollow/finished-lane';
-const TILDE = '/Users/mock/Hollow/Worktrees/Hollow/finished-lane/src-tauri/~';
+const OLD_TARGETS = [`${CACHES}/burrow-install-target-old-lane`, `${CACHES}/burrow-install-target-spike`];
+const WORKTREE = '/Users/mock/Burrow/Worktrees/Burrow/finished-lane';
+const TILDE = '/Users/mock/Burrow/Worktrees/Burrow/finished-lane/src-tauri/~';
 const pruned = () => localStorage.getItem('mockDiskPruned') === '1';
 const cleaned = () => localStorage.getItem('mockDiskCleaned') === '1';
 /** `mockDiskInUseUnknown=1`: as if lsof failed, so every worktree and "~"
@@ -40,7 +40,7 @@ export function mockDiskGuard(): DiskReport {
   const threshold = Number(localStorage.getItem('mockDiskThreshold') ?? 50);
   const free = 120 + (pruned() ? 20 : 0) + (cleaned() ? 6 : 0);
   const folders: DiskReport['folders'] = [
-    { path: `${CACHES}/hollow-install-target-main`, kind: 'cargo-target', bytes: 14 * GB },
+    { path: `${CACHES}/burrow-install-target-main`, kind: 'cargo-target', bytes: 14 * GB },
     ...(pruned() ? [] : [
       { path: OLD_TARGETS[0], kind: 'cargo-target' as const, bytes: 12 * GB },
       { path: OLD_TARGETS[1], kind: 'cargo-target' as const, bytes: 8 * GB },
@@ -58,12 +58,12 @@ export function mockDiskGuard(): DiskReport {
 
 export function mockInstallTargets(): InstallTargetsPlan {
   const kept = [
-    { path: `${CACHES}/hollow-install-target-main`, name: 'hollow-install-target-main', lastUsed: '2026-10-14T21:10:00Z', keep: 'built the installed app' },
-    { path: `${CACHES}/hollow-install-target-rollback`, name: 'hollow-install-target-rollback', lastUsed: '2026-10-12T09:00:00Z', keep: 'built the rollback copy' },
+    { path: `${CACHES}/burrow-install-target-main`, name: 'burrow-install-target-main', lastUsed: '2026-10-14T21:10:00Z', keep: 'built the installed app' },
+    { path: `${CACHES}/burrow-install-target-rollback`, name: 'burrow-install-target-rollback', lastUsed: '2026-10-12T09:00:00Z', keep: 'built the rollback copy' },
   ];
   const old = pruned() ? [] : [
-    { path: OLD_TARGETS[0], name: 'hollow-install-target-old-lane', lastUsed: '2026-10-03T18:00:00Z', keep: null },
-    { path: OLD_TARGETS[1], name: 'hollow-install-target-spike', lastUsed: '2026-09-28T11:30:00Z', keep: null },
+    { path: OLD_TARGETS[0], name: 'burrow-install-target-old-lane', lastUsed: '2026-10-03T18:00:00Z', keep: null },
+    { path: OLD_TARGETS[1], name: 'burrow-install-target-spike', lastUsed: '2026-09-28T11:30:00Z', keep: null },
   ];
   return { targets: [...kept, ...old], remove: old.map(t => t.path), keepNewest: 2, hash: pruned() ? 'mock-targets-empty' : 'mock-targets-2', notes: [], leftovers: [] };
 }
@@ -82,12 +82,12 @@ export function mockWorktreeHygiene(): WorktreeHygieneReport {
   const goes = !done && !unknown;
   return {
     repos: [{
-      repo: '/Users/mock/Projects/Hollow', defaultBranch: 'origin/main',
+      repo: '/Users/mock/Projects/Burrow', defaultBranch: 'origin/main',
       worktrees: [
         ...(done ? [] : [{ path: WORKTREE, branch: 'n15/finished-lane', workspace: 'build-finished-lane', merged: true, clean: true, unpushed: 0,
           ignored: ['node_modules', 'dist'], ignoredCount: 2, inUse: false, removable: !unknown,
           reason: unknown ? "couldn't read what is running, so nothing is removed" : null }]),
-        { path: '/Users/mock/Hollow/Worktrees/Hollow/open-lane', branch: 'n15/open-lane', workspace: null, merged: false, clean: false, unpushed: 3,
+        { path: '/Users/mock/Burrow/Worktrees/Burrow/open-lane', branch: 'n15/open-lane', workspace: null, merged: false, clean: false, unpushed: 3,
           ignored: [], ignoredCount: 0, inUse: true, removable: false, reason: 'not merged' },
       ],
       localOnlyBranches: [{ name: 'spike/notes', commits: 2, lastCommit: '2026-10-10T12:00:00Z' }],
@@ -110,11 +110,11 @@ export function mockCleanWorktrees(args?: Record<string, unknown>): WorktreesCle
 }
 
 const MB = 1024 ** 2;
-const SUPPORT = '/Users/mock/Library/Application Support/Hollow';
+const SUPPORT = '/Users/mock/Library/Application Support/Burrow';
 const indexesRemoved = () => localStorage.getItem('mockDiskIndexesRemoved') === '1';
-type Db = Pick<HollowDbFile, 'kind' | 'stem' | 'owner' | 'ownerName' | 'bytes' | 'walBytes' | 'schemaVersion'> & { rows: Array<[string, number]> };
-const FOLDER: Record<HollowDbFile['kind'], string> = { sessions: 'Sessions', searchIndex: 'SearchIndex', embedIndex: 'EmbedIndex', companion: 'Companion', projectIndex: 'SearchIndex' };
-const THIS = 'hollow-vault-1d1d4c39cd10e040';
+type Db = Pick<BurrowDbFile, 'kind' | 'stem' | 'owner' | 'ownerName' | 'bytes' | 'walBytes' | 'schemaVersion'> & { rows: Array<[string, number]> };
+const FOLDER: Record<BurrowDbFile['kind'], string> = { sessions: 'Sessions', searchIndex: 'SearchIndex', embedIndex: 'EmbedIndex', companion: 'Companion', projectIndex: 'SearchIndex' };
+const THIS = 'burrow-vault-1d1d4c39cd10e040';
 const OTHER = 'Second-brain-20f08a1b2c3d4e5f';
 const STALE: Db[] = [
   { kind: 'searchIndex', stem: OTHER, owner: 'otherVault', ownerName: 'Second-brain', bytes: 120 * MB, walBytes: 0, schemaVersion: 2, rows: [['notes', 2_400]] },
@@ -123,7 +123,7 @@ const STALE: Db[] = [
 ];
 const dbPath = (d: Pick<Db, 'kind' | 'stem'>) => `${SUPPORT}/${FOLDER[d.kind]}/${d.stem}.db`;
 
-export function mockHollowDatabases(args?: Record<string, unknown>): HollowDatabases {
+export function mockBurrowDatabases(args?: Record<string, unknown>): BurrowDatabases {
   const check = args?.check === true;
   const dbs: Db[] = [
     { kind: 'sessions', stem: THIS, owner: 'thisVault', ownerName: null, bytes: 439 * MB, walBytes: 0, schemaVersion: 0, rows: [['sessions', 3_120], ['turns', 41_000]] },

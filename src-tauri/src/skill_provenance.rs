@@ -1,5 +1,5 @@
-//! Where each shared skill Hollow imported came from (repo ideas 2026-10-27
-//! #2), kept in Hollow's app data (`skill-provenance.json`), never inside the
+//! Where each shared skill Burrow imported came from (repo ideas 2026-10-27
+//! #2), kept in Burrow's app data (`skill-provenance.json`), never inside the
 //! skill's folder.
 //!
 //! - **The record.** [`crate::skill_import`]'s commit writes one per installed
@@ -7,12 +7,12 @@
 //!   the importer gave one (a picked folder or file inside a git checkout
 //!   whose `origin` remote is plain `https://`: its URL, HEAD commit and the
 //!   folder's place in the repo, read from `.git` files; git never runs), the
-//!   SHA-256 of every file as installed, and the time. Skills Hollow didn't
+//!   SHA-256 of every file as installed, and the time. Skills Burrow didn't
 //!   import (or imported before 10-27) have none: the Skills page says "Not
-//!   imported by Hollow", which is not a warning.
-//! - **Changed outside Hollow.** [`view`] hashes the installed folder again
+//!   imported by Burrow", which is not a warning.
+//! - **Changed outside Burrow.** [`view`] hashes the installed folder again
 //!   (within the import caps) and lists what differs from the record.
-//!   Hollow's own writes (Edit skill, the local note) refresh the record, so
+//!   Burrow's own writes (Edit skill, the local note) refresh the record, so
 //!   only other writers show.
 //! - **Check for update…** [`stage_update`] stages a new copy through Import's
 //!   own staging, from the recorded `https://` origin (a shallow `git clone`
@@ -35,14 +35,14 @@ use std::time::Duration;
 const FILE: &str = "skill-provenance.json";
 /// The longest local note, in characters.
 pub(crate) const MAX_NOTE_CHARS: usize = 4_000;
-const NOTE_START: &str = "<!-- hollow:local-note -->";
-const NOTE_END: &str = "<!-- /hollow:local-note -->";
-const NOTE_HEADING: &str = "## Local note (kept by Hollow through updates)";
+const NOTE_START: &str = "<!-- burrow:local-note -->";
+const NOTE_END: &str = "<!-- /burrow:local-note -->";
+const NOTE_HEADING: &str = "## Local note (kept by Burrow through updates)";
 /// How long a Check for update clone may take.
 const CLONE_TIMEOUT: Duration = Duration::from_secs(120);
 /// Parent folders searched for a `.git` above a picked path.
 const MAX_GIT_DEPTH: usize = 12;
-/// The most a `.git` file Hollow reads may hold: `config`, `HEAD`, a loose
+/// The most a `.git` file Burrow reads may hold: `config`, `HEAD`, a loose
 /// ref, and `packed-refs` (which can list many refs).
 const GIT_FILE_MAX: u64 = 64 * 1024;
 const PACKED_REFS_MAX: u64 = 4 * 1024 * 1024;
@@ -127,7 +127,7 @@ impl Changes {
 #[serde(rename_all = "camelCase")]
 pub struct View {
     pub name: String,
-    /// The record, or None: "Not imported by Hollow".
+    /// The record, or None: "Not imported by Burrow".
     pub record: Option<Record>,
     /// Differences from the record (None without one, or when the folder
     /// couldn't be read: `error` says why).
@@ -160,7 +160,7 @@ fn save(path: &Path, store: &Store) -> Result<(), String> {
 
 /// The physical shared-skill folder `name`, under the same guard as Edit and
 /// Delete skill (no linked `.agents`, `skills` or skill folder), so a record,
-/// an update or a note can only ever touch a skill Hollow manages.
+/// an update or a note can only ever touch a skill Burrow manages.
 fn skill_dir(home: &Path, name: &str) -> Result<PathBuf, String> {
     if !crate::skills::valid_skill_name(name) {
         return Err(format!("Not a skill name: {name:?}"));
@@ -181,7 +181,7 @@ pub struct UpdateDiff {
 }
 
 /// Path → SHA-256 of every file in `dir`, within the import caps, with
-/// SKILL.md hashed without Hollow's own note block or trailing line breaks:
+/// SKILL.md hashed without Burrow's own note block or trailing line breaks:
 /// writing, changing or removing a note is never a change, so the baseline
 /// never has to move for it (review of #1050: it used to, which hid outside
 /// changes).
@@ -215,7 +215,7 @@ fn read_skill_md(path: &Path) -> Result<String, String> {
         .map_err(|e| format!("read SKILL.md: {e}"))?;
     let meta = file.metadata().map_err(|e| format!("read SKILL.md: {e}"))?;
     if !meta.is_file() || meta.len() > crate::skill_import::MAX_TOTAL_BYTES {
-        return Err("SKILL.md isn't a plain file Hollow can read.".into());
+        return Err("SKILL.md isn't a plain file Burrow can read.".into());
     }
     let mut text = String::new();
     file.take(crate::skill_import::MAX_TOTAL_BYTES)
@@ -403,7 +403,7 @@ fn read_git_file(git: &Path, rel: &str, max: u64) -> Option<String> {
 /// change that turns `skills/` into a link can't reach outside the clone
 /// (which also checks links out as plain files). A known limit: the import
 /// that follows reads by path, so a process running as the person that
-/// swaps a folder in Hollow's private staging clone between this check and
+/// swaps a folder in Burrow's private staging clone between this check and
 /// that read isn't defended against; such a process could write the skill
 /// folder itself.
 fn contained(root: &Path, rel: &str) -> Result<PathBuf, String> {
@@ -469,8 +469,8 @@ pub(crate) fn record_install_at(
     save(store, &data)
 }
 
-/// Hollow itself changed the skill (Edit skill, which writes SKILL.md only):
-/// take SKILL.md as it is now, so it doesn't read as changed outside Hollow.
+/// Burrow itself changed the skill (Edit skill, which writes SKILL.md only):
+/// take SKILL.md as it is now, so it doesn't read as changed outside Burrow.
 /// Every other file keeps its recorded hash, so an outside change to a
 /// script still shows (review of #1050). Nothing without a record.
 pub(crate) fn refresh_after_edit(home: &Path, name: &str) -> Result<(), String> {
@@ -491,7 +491,7 @@ fn refresh_at(store: &Path, home: &Path, name: &str) -> Result<(), String> {
     save(store, &data)
 }
 
-/// The skill was deleted in Hollow: drop its record and note.
+/// The skill was deleted in Burrow: drop its record and note.
 pub(crate) fn forget(name: &str) -> Result<(), String> {
     forget_at(&store_path()?, name)
 }
@@ -555,7 +555,7 @@ pub(crate) fn stage_update_at(
     clone: impl Fn(&str, &Path) -> Result<(), String>,
 ) -> Result<crate::skill_import::ImportPreview, String> {
     let record = load(store).skills.get(name).cloned().ok_or_else(|| {
-        format!("Hollow has no import record for {name}; import the new version with Import skill.")
+        format!("Burrow has no import record for {name}; import the new version with Import skill.")
     })?;
     let installed = hashes(&skill_dir(home, name)?)?;
     let mut preview = if let Some(origin) = &record.origin {
@@ -604,7 +604,7 @@ pub(crate) fn stage_update_at(
             preview.name
         ));
     }
-    // Both sides hashed alike: SKILL.md without Hollow's note, which is no change.
+    // Both sides hashed alike: SKILL.md without Burrow's note, which is no change.
     let staged = hashes(&crate::skill_import::staged_skill_dir(
         home,
         &preview.token,
@@ -659,7 +659,7 @@ pub struct FileDiff {
     pub listed_only: bool,
 }
 
-/// `path` under `dir` as text (SKILL.md without Hollow's note when `bare`),
+/// `path` under `dir` as text (SKILL.md without Burrow's note when `bare`),
 /// or None when it isn't readable text within [`DIFF_SOURCE_MAX`].
 fn diff_text(dir: &Path, path: &str, bare: bool) -> Option<String> {
     use std::io::Read;
@@ -825,7 +825,7 @@ fn fetch_failure(stderr: &str) -> &'static str {
         || e.contains(" 401")
         || e.contains(" 403")
     {
-        "it asks for a sign-in, which Hollow never gives git"
+        "it asks for a sign-in, which Burrow never gives git"
     } else if e.contains("resolve host")
         || e.contains("connect")
         || e.contains("timed out")
@@ -881,7 +881,7 @@ pub(crate) fn set_note_at(
     save(store, &data)
 }
 
-/// SKILL.md's text without Hollow's note block: exactly the text
+/// SKILL.md's text without Burrow's note block: exactly the text
 /// [`with_note`] was given.
 pub(crate) fn without_note(text: &str) -> String {
     match (text.find(NOTE_START), text.find(NOTE_END)) {
@@ -967,7 +967,7 @@ mod tests {
     }
 
     #[test]
-    fn a_record_lists_installed_hashes_and_later_changes_read_as_changed_outside_hollow() {
+    fn a_record_lists_installed_hashes_and_later_changes_read_as_changed_outside_burrow() {
         let temp = tempfile::tempdir().unwrap();
         let (home, store) = (temp.path(), temp.path().join("records.json"));
         let dir = install(
@@ -996,7 +996,7 @@ mod tests {
                 modified: vec!["scripts/fill.py".into()]
             }
         );
-        // Hollow's own edit (Edit skill writes SKILL.md) is taken as the new
+        // Burrow's own edit (Edit skill writes SKILL.md) is taken as the new
         // baseline for SKILL.md only: the outside changes still show.
         fs::write(dir.join("SKILL.md"), SKILL.replace("Use", "Then use")).unwrap();
         refresh_at(&store, home, "pdf-tools").unwrap();
@@ -1101,7 +1101,7 @@ mod tests {
         )
         .unwrap();
         let text = fs::read_to_string(dir.join("SKILL.md")).unwrap();
-        assert!(text.starts_with("---\nname: pdf-tools\ndescription: Read PDFs.\n---\n<!-- hollow:local-note -->\n## Local note"));
+        assert!(text.starts_with("---\nname: pdf-tools\ndescription: Read PDFs.\n---\n<!-- burrow:local-note -->\n## Local note"));
         assert!(text.contains("Pinned to 0.8.169") && text.ends_with("Use scripts/fill.py.\n"));
         assert_eq!(without_note(&text), SKILL);
         // Saving it again doesn't stack a second block.
@@ -1110,7 +1110,7 @@ mod tests {
         assert_eq!(text.matches(NOTE_START).count(), 1);
         assert!(!text.contains("Pinned"));
         // An import that replaces the folder writes it again, and the record
-        // counts the note as Hollow's own.
+        // counts the note as Burrow's own.
         fs::write(
             dir.join("SKILL.md"),
             SKILL.replace("Read PDFs.", "Read PDFs, v2."),
@@ -1246,7 +1246,7 @@ mod tests {
             fetch_failure(
                 "fatal: could not read Username for 'https://h': terminal prompts disabled"
             ),
-            "it asks for a sign-in, which Hollow never gives git"
+            "it asks for a sign-in, which Burrow never gives git"
         );
         assert_eq!(
             fetch_failure("fatal: unable to access: Could not resolve host: h"),
@@ -1394,11 +1394,11 @@ mod tests {
         let text = "---\nname: x\n---";
         let with = with_note(text, Some("Note"));
         assert!(
-            with.starts_with("---\nname: x\n---\n<!-- hollow:local-note -->"),
+            with.starts_with("---\nname: x\n---\n<!-- burrow:local-note -->"),
             "{with}"
         );
         assert_eq!(without_note(&with), format!("{text}\n"));
-        // The line break that stays is no change outside Hollow.
+        // The line break that stays is no change outside Burrow.
         let temp = tempfile::tempdir().unwrap();
         let (home, store) = (temp.path(), temp.path().join("records.json"));
         install(home, "x", &[("SKILL.md", text)]);

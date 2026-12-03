@@ -28,10 +28,10 @@
 use serde_json::Value;
 use std::path::Path;
 
-/// The person's lists, in Hollow's support folder.
+/// The person's lists, in Burrow's support folder.
 pub(crate) const SCOPE_FILE: &str = "host-scope.json";
 
-/// The agent's own deny entries, in Hollow's support folder.
+/// The agent's own deny entries, in Burrow's support folder.
 pub(crate) const AGENT_DENY_FILE: &str = "host-scope-agent-deny.json";
 
 /// Most entries an agent may add. Entries are never removed by an agent.
@@ -596,8 +596,8 @@ const SHARED_SUFFIXES: &[&str] = &[
 ];
 
 /// Serializes read-modify-write of the agent file: a mutex in this process
-/// and, on unix, an exclusive `flock` on a sidecar file for other Hollow
-/// processes (`hollow serve`) sharing the support folder.
+/// and, on unix, an exclusive `flock` on a sidecar file for other Burrow
+/// processes (`burrow serve`) sharing the support folder.
 struct AgentDenyLock {
     _guard: std::sync::MutexGuard<'static, ()>,
     #[cfg(unix)]

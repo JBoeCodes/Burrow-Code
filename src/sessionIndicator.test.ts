@@ -37,9 +37,9 @@ describe('session indicator states (asks 10-11 A2)', () => {
   });
 
   it('interrupted says what happened and what to do (P1-40), not "failed"', () => {
-    expect(sessionStateLabel('interrupted')).toBe('Interrupted. Hollow quit before this turn finished. Open it and press Continue.');
-    expect(sessionStateLabel('interrupted', 'Claude')).toBe('Interrupted · Claude. Hollow quit before this turn finished. Open it and press Continue.');
-    expect(INTERRUPTED_HINT).toBe('Hollow quit before this turn finished. Open it and press Continue.');
+    expect(sessionStateLabel('interrupted')).toBe('Interrupted. Burrow quit before this turn finished. Open it and press Continue.');
+    expect(sessionStateLabel('interrupted', 'Claude')).toBe('Interrupted · Claude. Burrow quit before this turn finished. Open it and press Continue.');
+    expect(INTERRUPTED_HINT).toBe('Burrow quit before this turn finished. Open it and press Continue.');
     expect(badge).toContain("props.state === 'interrupted'");
     expect(css).toContain('.session-indicator[data-state="interrupted"]');
   });
@@ -130,7 +130,7 @@ describe('every conversation’s state from live evidence', () => {
     expect(sessionStateIndex(evidence({ queue: [row(1, 'a', 'interrupted'), row(2, 'a', 'running')] })).states.get('a')).toBe('running');
     expect(sessionStateIndex(evidence({ queue: [row(1, 'a', 'interrupted'), row(2, 'a', 'failed')] })).states.get('a')).toBe('failed');
     // Its row aged out of the queue's short history: the quit's own words still say interrupted.
-    const feed = { a: { running: false, error: 'Hollow stopped before this run finished', finishedAt: 9, queueId: 3 }, b: { running: false, error: 'rate limit', finishedAt: 9, queueId: 4 } };
+    const feed = { a: { running: false, error: 'Burrow stopped before this run finished', finishedAt: 9, queueId: 3 }, b: { running: false, error: 'rate limit', finishedAt: 9, queueId: 4 } };
     const aged = sessionStateIndex(evidence({ feed }));
     expect(aged.states.get('a')).toBe('interrupted');
     expect(aged.states.get('b')).toBe('failed');
@@ -200,7 +200,7 @@ describe('one component everywhere', () => {
     expect(work).toContain('<Show when={state()}>{r =>');
     expect(states).toContain("const onScreen = (activePage() === 'today' && !!workspaceId()) || conversationHistoryShown();");
     // Seen failures survive a restart.
-    expect(states).toContain("const SEEN_KEY = 'hollow.seenFailures';");
+    expect(states).toContain("const SEEN_KEY = 'burrow.seenFailures';");
   });
 
   it('only the running arc moves, gated by both reduced-motion switches and paused while the window is away', () => {

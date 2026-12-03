@@ -184,7 +184,7 @@ html[data-glass] .mc-card { background: var(--surface-card); }
 .mc-done-meta { color: var(--muted); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; }
 .mc-quiet { margin: 0; color: var(--muted); font-size: var(--fs-meta); }
 
-@container hollow-window (max-width: 68.75em) {
+@container burrow-window (max-width: 68.75em) {
   .mc-orbit-view { grid-template-columns: minmax(0, 1fr); }
 }
 @media (forced-colors: active) {
@@ -231,6 +231,6 @@ html[data-glass] .mc-card { background: var(--surface-card); }
   :root:not([data-motion="reduced"]) .mc-track-spark { animation: mc-track-travel 2.4s linear infinite; animation-play-state: paused; }
   :root:not([data-motion="reduced"]) .mc-track-segment[data-visible="true"] .mc-track-spark { animation-play-state: var(--ambient-play, running); }
 }
-@container hollow-window (max-width: 68.75em) { .mc-tracks-view { grid-template-columns: minmax(0, 1fr); } }
+@container burrow-window (max-width: 68.75em) { .mc-tracks-view { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) { .mc-track-block, .mc-track-wire, .mc-track-check { stroke: CanvasText; } .mc-track-spark, .mc-cost-known { fill: Highlight; } .mc-track-segment[aria-current="true"] { outline: 2px solid Highlight; } }
 }

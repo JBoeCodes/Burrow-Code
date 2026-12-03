@@ -4,7 +4,7 @@
  * `update_workspace`, which is compare-and-swap on the brief. The sidebar's
  * Pinned group, Home's rows and filter and the workspace menus all use this.
  *
- * It replaces the window-local `hollow.studio.pins` list Home kept before; a
+ * It replaces the window-local `burrow.studio.pins` list Home kept before; a
  * list left from then is moved into the briefs once ([`adoptLegacyPins`]).
  */
 import { api } from '../api';
@@ -50,7 +50,7 @@ export function toggleWorkspacePin(w: WorkWorkspace) {
   return isPinnedWorkspace(w.id) ? unpinWorkspace(w) : pinWorkspace(w);
 }
 
-const LEGACY_KEY = 'hollow.studio.pins';
+const LEGACY_KEY = 'burrow.studio.pins';
 let adopting = false;
 /** Pins Home kept in this window before they moved into the briefs: pin each
  *  (in its order, after any already pinned) and drop the list once every

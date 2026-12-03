@@ -42,7 +42,7 @@ test('Set it up for me opens a card that creates nothing', async ({ page }) => {
 
   const card = row.getByRole('region', { name: 'Set up a private repo' });
   await expect(card).toBeVisible();
-  await expect(card).toContainText('Hollow doesn’t create the repo; you run this once.');
+  await expect(card).toContainText('Burrow doesn’t create the repo; you run this once.');
   await expect(card).toContainText('Private, always');
   const name = card.getByLabel('Repo name', { exact: true });
   await expect(name).toBeFocused();

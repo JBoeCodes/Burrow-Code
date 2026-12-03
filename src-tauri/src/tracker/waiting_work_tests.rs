@@ -41,7 +41,7 @@ fn vault() -> Vault {
         std::fs::create_dir_all(&folder).unwrap();
         std::fs::write(
             folder.join("WORKSPACE.md"),
-            format!("---\nhollow_workspace: 1\ntitle: {id}\n---\n"),
+            format!("---\nburrow_workspace: 1\ntitle: {id}\n---\n"),
         )
         .unwrap();
         std::fs::write(
@@ -161,14 +161,14 @@ fn an_item_that_waited_is_filed_once_in_hol_with_the_label_and_the_viewer() {
     assert_eq!(*due, None);
     // HOL is the person's own team: the item's own title.
     assert_eq!(title, "Which venue for the offsite?");
-    assert!(description.contains("A question is waiting on you in Hollow (workspace notes)"));
+    assert!(description.contains("A question is waiting on you in Burrow (workspace notes)"));
     assert!(!description.contains("Private detail"));
     let link = work::link_for(&v.root, "waiting:question:q1").unwrap();
     assert_eq!(
         (link.linked_by.as_str(), link.created_issue, link.issue_id),
         ("waiting", true, None)
     );
-    // Approvals, failures and the restart offer stay in Hollow only.
+    // Approvals, failures and the restart offer stay in Burrow only.
     let other = [
         item("approval", "a1", "Run it?", None),
         item("failure", "n1", "Sync failed", None),
@@ -246,7 +246,7 @@ fn a_team_item_in_ai_carries_nothing_of_the_items_words() {
     assert_eq!(
         shared,
         Ended {
-            text: "Answered in Hollow.".into(),
+            text: "Answered in Burrow.".into(),
             positive: true
         }
     );
@@ -258,7 +258,7 @@ fn a_team_item_in_ai_carries_nothing_of_the_items_words() {
     let key = link_key(&ask.id);
     work::fill_created(&v.root, &key, "i-raise", "ENG-7").unwrap();
     let link = work::link_for(&v.root, &key).unwrap();
-    assert!(close(&v.root, &link, "Answered in Hollow.".into()));
+    assert!(close(&v.root, &link, "Answered in Burrow.".into()));
     let comment = work::render_resolved(
         &v.events().last().unwrap().1,
         work::linked_by::WAITING,
@@ -316,7 +316,7 @@ fn a_dry_run_records_once_off_nothing_and_a_refusal_files_once_hol_is_set_up() {
     let rows = v.writes(&key);
     assert_eq!(rows.len(), 1);
     assert!(rows[0].detail.as_deref().unwrap().starts_with(
-        "Dry run: Hollow would file this waiting review item as an issue in team PER"
+        "Dry run: Burrow would file this waiting review item as an issue in team PER"
     ));
     assert!(v.events().is_empty() && work::link_for(&v.root, &key).is_none());
     // Off: nothing at all.
@@ -483,7 +483,7 @@ fn closes_need_a_positive_signal_or_two_absent_passes_and_a_completed_state() {
     assert_eq!(
         done[0].1,
         WorkEvent::Resolved {
-            answer: "Resolved in Hollow.".into()
+            answer: "Resolved in Burrow.".into()
         }
     );
     // Rejected: its store says so, so it closes at once.
@@ -492,7 +492,7 @@ fn closes_need_a_positive_signal_or_two_absent_passes_and_a_completed_state() {
     v.pass(&on, &[], true, 40);
     assert!(closes(&v).iter().any(|(k, e)| k == &link_key(&review.id)
         && e == &WorkEvent::Resolved {
-            answer: "Rejected in Hollow.".into()
+            answer: "Rejected in Burrow.".into()
         }));
     // A reappearing item never makes a second issue.
     v.pass(&on, &[conflict], true, 50);
@@ -506,7 +506,7 @@ fn closes_need_a_positive_signal_or_two_absent_passes_and_a_completed_state() {
 }
 
 #[test]
-fn a_link_hollow_did_not_create_is_never_closed() {
+fn a_link_burrow_did_not_create_is_never_closed() {
     let v = vault();
     let key = link_key("conflict:tracker:i1:title");
     work::insert_link(
@@ -543,14 +543,14 @@ fn a_question_answer_is_summarised_without_the_persons_own_words() {
     let written = json!({"answers": {"venue": {"other": "my sister's flat, code 4412"}}});
     assert_eq!(
         answer_summary(&request, Some(&written)),
-        "a written answer (kept in Hollow)"
+        "a written answer (kept in Burrow)"
     );
     assert_eq!(
         answer_summary(
             &json!({}),
             Some(&json!({"accepted": false, "note": "not now"}))
         ),
-        "no; a written answer (kept in Hollow)"
+        "no; a written answer (kept in Burrow)"
     );
     assert_eq!(answer_summary(&json!({}), None), "an answer");
     // A planted secret in an item's title is masked before it is filed.
@@ -628,7 +628,7 @@ fn two_absent_passes_must_be_a_minute_apart_and_anything_else_starts_over() {
 fn a_missing_tracker_scope_never_restarts_the_clock_and_old_changed_results_are_backlog() {
     let v = vault();
     let on = running(AgentWork::On, true);
-    // The first pass sees a result that changed before Hollow ever looked:
+    // The first pass sees a result that changed before Burrow ever looked:
     // backlog, even though its file time (here) looks new.
     let touched = NeedsYouItem {
         state: "changed".into(),

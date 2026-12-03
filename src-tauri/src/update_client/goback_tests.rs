@@ -168,9 +168,9 @@ fn info_plist(version: &str) -> String {
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>com.hollow.app</string>
+<key>CFBundleIdentifier</key><string>com.burrow.app</string>
 <key>CFBundleShortVersionString</key><string>{version}</string>
-<key>CFBundleExecutable</key><string>hollow</string>
+<key>CFBundleExecutable</key><string>burrow</string>
 </dict></plist>"#
     )
 }
@@ -179,7 +179,7 @@ fn make_bundle(at: &Path, version: &str) {
     std::fs::create_dir_all(at.join("Contents/MacOS")).unwrap();
     std::fs::write(at.join("Contents/Info.plist"), info_plist(version)).unwrap();
     std::fs::write(
-        at.join("Contents/MacOS/hollow"),
+        at.join("Contents/MacOS/burrow"),
         format!("binary {version}"),
     )
     .unwrap();
@@ -217,7 +217,7 @@ impl Mac {
     fn new(previous: bool) -> Self {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().canonicalize().unwrap();
-        let app = root.join("Applications").join("Hollow.app");
+        let app = root.join("Applications").join("Burrow.app");
         make_bundle(&app, RUNNING);
         if previous {
             make_bundle(&Layout::for_app(&app).previous, PREVIOUS);
@@ -336,7 +336,7 @@ fn a_fresh_mac_or_a_dev_run_cannot_go_back_and_says_why() {
     // Not in an Applications folder.
     let plan = goback::plan(&goback::PlanInputs {
         running_version: RUNNING,
-        installed_app: Some(Path::new("/tmp/build/Hollow.app")),
+        installed_app: Some(Path::new("/tmp/build/Burrow.app")),
         state_dir: Some(&fresh.state),
         support: None,
         review_copy: false,
@@ -351,7 +351,7 @@ fn a_fresh_mac_or_a_dev_run_cannot_go_back_and_says_why() {
     );
     // An install starting, or another installer holding the lock.
     let mac = Mac::new(true);
-    let app = mac.root.join("Applications/Hollow.app");
+    let app = mac.root.join("Applications/Burrow.app");
     let mut inputs = goback::PlanInputs {
         running_version: RUNNING,
         installed_app: Some(&app),
@@ -636,7 +636,7 @@ fn go_back_clones_this_app_for_the_helper_skips_this_version_and_quits() {
     );
     let args = mac.args();
     assert_eq!(args[0], "--go-back");
-    let app = mac.root.join("Applications/Hollow.app");
+    let app = mac.root.join("Applications/Burrow.app");
     assert!(args
         .windows(2)
         .any(|w| w[0] == "--app" && Path::new(&w[1]) == app));

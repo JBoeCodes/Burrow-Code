@@ -1,7 +1,7 @@
-//! Companion apps, phase W1: Hollow as the *applier* client of the backend
-//! (`hollow-companiond`, in the separate `hollow-companion` repo; contract in
+//! Companion apps, phase W1: Burrow as the *applier* client of the backend
+//! (`burrow-companiond`, in the separate `burrow-companion` repo; contract in
 //! that repo's `docs/BACKEND_API.md`). The second road for device ops, next
-//! to the `.hollow-sync/inbox/` files of [`companion_inbox`].
+//! to the `.burrow-sync/inbox/` files of [`companion_inbox`].
 //!
 //! - Long-polls the backend for ops and pairing requests. Each op's exact
 //!   envelope text goes through [`companion_inbox::deliver`]: the same
@@ -9,7 +9,7 @@
 //!   an op that arrives on both roads applies once. Receipts go back to the
 //!   backend (not into the vault).
 //! - Decides backend pairing requests with the same in-memory code as the
-//!   inbox road ([`companion_inbox::decide_remote_pairing`]); Hollow stays
+//!   inbox road ([`companion_inbox::decide_remote_pairing`]); Burrow stays
 //!   the trust root and pushes the paired-device list to the backend.
 //! - Pushes a read-only mirror: task files under `tasks/` (path, hash, bytes
 //!   and the devices' parse) and project titles/status. Nothing else from
@@ -17,7 +17,7 @@
 //!   too).
 //!
 //! - Bridge generation 2 (overnight 10-12/13): every call says
-//!   `X-Hollow-Bridge: 2` and `X-Hollow-Kinds` (exactly the op kinds
+//!   `X-Burrow-Bridge: 2` and `X-Burrow-Kinds` (exactly the op kinds
 //!   [`companion_inbox::APPLIED_KINDS`] applies; the daemon hands no other),
 //!   and a separate loop copies the documents [`companion_docs`] allows
 //!   (scope personal by default) to `/api/v2/applier/docs`, incrementally by
@@ -57,9 +57,9 @@ const BUSY_RETRY: Duration = Duration::from_secs(5);
 const SESSION_HEALTHY: Duration = Duration::from_secs(60);
 /// Mirror request size; the daemon refuses bodies over 2 MiB.
 const MIRROR_BATCH_BYTES: usize = 1024 * 1024;
-/// The most Hollow reads of one backend answer.
+/// The most Burrow reads of one backend answer.
 const MAX_ANSWER_BYTES: usize = 16 * 1024 * 1024;
-/// The generation this bridge declares (`X-Hollow-Bridge`).
+/// The generation this bridge declares (`X-Burrow-Bridge`).
 const BRIDGE_GENERATION: &str = "2";
 /// How often the documents are re-scanned (the task mirror is every 5 s).
 const DOCS_EVERY: Duration = Duration::from_secs(15);
@@ -144,14 +144,14 @@ pub(crate) fn save_config(store: &Store, url: &str, token: &str) -> Result<(), S
     if url.trim().is_empty() {
         if let Err(e) = store.forget_backend() {
             return Err(format!(
-                "Couldn't remove the backend. Nothing changed. Hollow couldn't clear the replies it still owes that backend: {e}"
+                "Couldn't remove the backend. Nothing changed. Burrow couldn't clear the replies it still owes that backend: {e}"
             ));
         }
         return match std::fs::remove_file(&path) {
             Ok(()) => Ok(()),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
             Err(e) => Err(format!(
-                "Hollow cleared the replies it owed the backend, but couldn't delete the backend's settings file. Choose Turn off again: {e}"
+                "Burrow cleared the replies it owed the backend, but couldn't delete the backend's settings file. Choose Turn off again: {e}"
             )),
         };
     }
@@ -160,7 +160,7 @@ pub(crate) fn save_config(store: &Store, url: &str, token: &str) -> Result<(), S
         store,
         &url,
         token,
-        "Paste the backend's applier token (hollow-companiond --data <dir> token).",
+        "Paste the backend's applier token (burrow-companiond --data <dir> token).",
     )?;
     std::fs::create_dir_all(store.root()).map_err(|e| format!("companion store: {e}"))?;
     let text = serde_json::to_string_pretty(&BackendConfig { url, token }).unwrap();
@@ -184,7 +184,7 @@ fn resolve_token(store: &Store, url: &str, token: &str, missing: &str) -> Result
     }
 }
 
-/// This Hollow's id towards the backend, which lets one Hollow at a time be
+/// This Burrow's id towards the backend, which lets one Burrow at a time be
 /// its applier (a dev build pointed at the same daemon is refused).
 pub(crate) fn applier_id(store: &Store) -> Result<String, String> {
     let path = store.root().join(APPLIER_ID_FILE);
@@ -349,9 +349,9 @@ impl Client {
     async fn send(&self, req: reqwest::RequestBuilder) -> Result<Value, CallError> {
         let mut resp = req
             .bearer_auth(&self.token)
-            .header("X-Hollow-Applier", &self.applier_id)
-            .header("X-Hollow-Bridge", BRIDGE_GENERATION)
-            .header("X-Hollow-Kinds", companion_inbox::APPLIED_KINDS.join(","))
+            .header("X-Burrow-Applier", &self.applier_id)
+            .header("X-Burrow-Bridge", BRIDGE_GENERATION)
+            .header("X-Burrow-Kinds", companion_inbox::APPLIED_KINDS.join(","))
             .send()
             .await
             .map_err(|e| CallError {
@@ -362,7 +362,7 @@ impl Client {
                 ),
             })?;
         let status = resp.status();
-        // A bounded read: a compromised or broken backend can't make Hollow
+        // A bounded read: a compromised or broken backend can't make Burrow
         // buffer an endless answer (a full poll is ~6.4 MB at most).
         let mut bytes: Vec<u8> = Vec::new();
         let mut broken: Option<String> = None;
@@ -457,7 +457,7 @@ impl Client {
         serde_json::from_value(body).map_err(|e| format!("The backend's poll answer: {e}"))
     }
 
-    /// Hollow's decision on the request it saw. A request that is gone or
+    /// Burrow's decision on the request it saw. A request that is gone or
     /// was replaced (404/409) is skipped: the next poll shows what's pending.
     async fn post_pair(
         &self,
@@ -1151,7 +1151,7 @@ struct CycleOutcome {
 }
 
 /// One poll and what follows it, after the receipts owed from decided old
-/// ops. `notify(review_changed, changed)` reports a change to Hollow's UI.
+/// ops. `notify(review_changed, changed)` reports a change to Burrow's UI.
 async fn cycle(
     client: &Client,
     vault: &Path,
@@ -1212,7 +1212,7 @@ async fn cycle(
 
 /// One whole bridge pass without waiting: devices, a full mirror, every
 /// pending pairing request and op, then the mirror again. For the debug
-/// `hollow companion-bridge-once` and tests (debug builds only, like that
+/// `burrow companion-bridge-once` and tests (debug builds only, like that
 /// command).
 #[cfg(debug_assertions)]
 pub(crate) async fn run_once(
@@ -1247,10 +1247,10 @@ pub(crate) async fn run_once(
     )
 }
 
-// ── running inside Hollow ────────────────────────────────────────────────
+// ── running inside Burrow ────────────────────────────────────────────────
 
 /// Start the bridge: idle until a backend is configured, then poll, apply
-/// and push until Hollow quits. Reconnects with back-off on any error.
+/// and push until Burrow quits. Reconnects with back-off on any error.
 pub(crate) fn start(app: impl Into<crate::core_host::Core>, vault: PathBuf) {
     let app = app.into();
     let Some(store) = Store::for_app() else {
@@ -1407,7 +1407,7 @@ async fn session(
 // what the COO gets back masks it (`agent_*` below).
 
 fn app_store() -> Result<Store, String> {
-    Store::for_app().ok_or_else(|| "Hollow's support folder is unavailable.".into())
+    Store::for_app().ok_or_else(|| "Burrow's support folder is unavailable.".into())
 }
 
 pub(crate) fn backend_status() -> Result<BackendStatus, String> {
@@ -1591,7 +1591,7 @@ pub(crate) fn test_target(store: &Store, url: &str, token: &str) -> Result<Backe
 
 /// The most a test reads of one answer (the daemon's health and status are
 /// a few fields); a bounded read like [`Client::send`]'s, so a wrong address
-/// that streams can't make Hollow buffer it.
+/// that streams can't make Burrow buffer it.
 const TEST_ANSWER_BYTES: usize = 64 * 1024;
 
 /// A small JSON answer: its status, and its body or Null when it isn't
@@ -1737,7 +1737,7 @@ pub(crate) fn unreachable_words(host: &str, kind: Unreachable) -> String {
             "{host} didn't answer within {secs} seconds. Check that the backend is running and this Mac can reach it."
         ),
         Unreachable::Connect | Unreachable::Other => format!(
-            "Hollow couldn't reach {host}. Check the address, that the backend is running and that this Mac can reach it."
+            "Burrow couldn't reach {host}. Check the address, that the backend is running and that this Mac can reach it."
         ),
         // It did answer, so Tailscale being off isn't the cause. Settings
         // shows "Backend needs attention" for this, not "Can't reach".
@@ -1746,17 +1746,17 @@ pub(crate) fn unreachable_words(host: &str, kind: Unreachable) -> String {
             // only there is "use http://" a way out.
             return if is_this_mac(host) {
                 format!(
-                    "Hollow reached {host} but it didn't answer over HTTPS. If the backend serves plain HTTP, check whether the address should start with http:// instead."
+                    "Burrow reached {host} but it didn't answer over HTTPS. If the backend serves plain HTTP, check whether the address should start with http:// instead."
                 )
             } else {
                 format!(
-                    "Hollow reached {host} but it didn't answer over HTTPS. Hollow uses plain HTTP only to this Mac, so the backend needs to serve HTTPS (for example through tailscale serve or a reverse proxy)."
+                    "Burrow reached {host} but it didn't answer over HTTPS. Burrow uses plain HTTP only to this Mac, so the backend needs to serve HTTPS (for example through tailscale serve or a reverse proxy)."
                 )
             };
         }
         Unreachable::Certificate => {
             let mut words = format!(
-                "Hollow reached {host} but couldn't verify its secure connection (certificate). Check the backend's HTTPS certificate, or the address."
+                "Burrow reached {host} but couldn't verify its secure connection (certificate). Check the backend's HTTPS certificate, or the address."
             );
             if host.trim_end_matches('.').to_ascii_lowercase().ends_with(".ts.net") {
                 words.push_str(
@@ -1778,7 +1778,7 @@ pub(crate) fn unreachable_words(host: &str, kind: Unreachable) -> String {
 /// status: its health page (is anything there, and is it a companion
 /// backend?), then its applier status with the token (does it take it?).
 /// The second call is what the bridge itself sends every poll: with a good
-/// token it claims or renews this Hollow's applier lease on that backend
+/// token it claims or renews this Burrow's applier lease on that backend
 /// (90 s), as connecting would. A refused token stops before the lease.
 pub(crate) async fn test_backend(config: &BackendConfig, applier_id: &str) -> BackendTest {
     let fail = |message: String| BackendTest {
@@ -1794,7 +1794,7 @@ pub(crate) async fn test_backend(config: &BackendConfig, applier_id: &str) -> Ba
         .build()
     {
         Ok(http) => http,
-        Err(e) => return fail(format!("Hollow couldn't start the test: {e}")),
+        Err(e) => return fail(format!("Burrow couldn't start the test: {e}")),
     };
     let (status, health) = match http
         .get(format!("{}/api/v1/health", config.url))
@@ -1817,7 +1817,7 @@ pub(crate) async fn test_backend(config: &BackendConfig, applier_id: &str) -> Ba
     }
     if health.get("ok").and_then(Value::as_bool) != Some(true) {
         return fail(format!(
-            "{host} answered, but not as a Hollow companion backend. Check the address."
+            "{host} answered, but not as a Burrow companion backend. Check the address."
         ));
     }
     let version = health
@@ -1827,9 +1827,9 @@ pub(crate) async fn test_backend(config: &BackendConfig, applier_id: &str) -> Ba
     let (status, body) = match http
         .get(format!("{}/api/v1/applier/status", config.url))
         .bearer_auth(&config.token)
-        .header("X-Hollow-Applier", applier_id)
-        .header("X-Hollow-Bridge", BRIDGE_GENERATION)
-        .header("X-Hollow-Kinds", companion_inbox::APPLIED_KINDS.join(","))
+        .header("X-Burrow-Applier", applier_id)
+        .header("X-Burrow-Bridge", BRIDGE_GENERATION)
+        .header("X-Burrow-Kinds", companion_inbox::APPLIED_KINDS.join(","))
         .send()
         .await
     {
@@ -1959,7 +1959,7 @@ pub async fn companion_scope_set(
 
 // ── The COO's actions (L13) ──────────────────────────────────────────────
 //
-// The applier token lets a client act as this Hollow, and a claim code
+// The applier token lets a client act as this Burrow, and a claim code
 // buys one, so both go in only (`Kind::Secret` on the action) and nothing
 // the COO gets back holds them: `BackendStatus` never carries the token,
 // and these mask it (and a claim code) even where a backend's answer
@@ -2046,7 +2046,7 @@ pub(crate) fn agent_claim_error(error: &str) -> String {
     if CLAIM_SAFE_ERRORS.contains(&error) {
         return format!("{error} Nothing was saved.");
     }
-    "The backend didn't trade that claim code for a token, or Hollow couldn't save it (claim-failed); nothing was saved. Check that the code is still current on the backend's setup page and that this Mac can reach the address. Connecting from Hollow's Settings shows the backend's own reason.".into()
+    "The backend didn't trade that claim code for a token, or Burrow couldn't save it (claim-failed); nothing was saved. Check that the code is still current on the backend's setup page and that this Mac can reach the address. Connecting from Burrow's Settings shows the backend's own reason.".into()
 }
 
 /// Trade a claim code for the applier token from the COO (after the
@@ -2154,7 +2154,7 @@ pub(crate) fn scope_change_lines(
     lines
 }
 
-/// `hollow companion-bridge-once <temp vault> <store> <url> <token> [CODE]`
+/// `burrow companion-bridge-once <temp vault> <store> <url> <token> [CODE]`
 /// (debug builds only): one bridge pass against a backend, for the
 /// companion apps' end-to-end tests. Refuses any vault outside the temp
 /// folder, like `companion-apply`.
@@ -2381,7 +2381,7 @@ mod tests {
         let card = cards(&vault.0, companion_inbox::OLD_OP_KIND).remove(0);
         companion_inbox::accept_old_op(&vault.0, &store, &card, now).unwrap();
         assert_eq!(comments(&vault.0), 1);
-        let receipts = vault.0.join(".hollow-sync/receipts");
+        let receipts = vault.0.join(".burrow-sync/receipts");
         assert!(!receipts.exists(), "its receipt goes to the backend");
         // Owed to the daemon, which may have expired the op meanwhile and
         // would never hand it out again.
@@ -2404,7 +2404,7 @@ mod tests {
         std::fs::create_dir_all(support.0.join("applied.db")).unwrap();
         let err = save_config(&store, "", "").unwrap_err();
         assert!(
-            err.starts_with("Couldn't remove the backend. Nothing changed. Hollow couldn't clear the replies it still owes that backend: "),
+            err.starts_with("Couldn't remove the backend. Nothing changed. Burrow couldn't clear the replies it still owes that backend: "),
             "{err}"
         );
         assert!(
@@ -2425,7 +2425,7 @@ mod tests {
         std::fs::create_dir_all(config_path(&store).join("stuck")).unwrap();
         let err = save_config(&store, "", "").unwrap_err();
         assert!(
-            err.starts_with("Hollow cleared the replies it owed the backend, but couldn't delete the backend's settings file. Choose Turn off again: "),
+            err.starts_with("Burrow cleared the replies it owed the backend, but couldn't delete the backend's settings file. Choose Turn off again: "),
             "{err}"
         );
         // Trying again once the file can go finishes the job.
@@ -2441,12 +2441,12 @@ mod tests {
         for host in ["x.tail1234.ts.net", "100.101.1.2", "100.64.0.1"] {
             assert_eq!(
                 unreachable_words(host, Unreachable::Connect),
-                format!("Hollow couldn't reach {host}. {reach}{tailscale}")
+                format!("Burrow couldn't reach {host}. {reach}{tailscale}")
             );
         }
         // Outside 100.64.0.0/10 on either side, a LAN address and a public name.
         for host in ["100.128.0.1", "100.0.0.1", "192.168.0.20", "example.com"] {
-            let plain = format!("Hollow couldn't reach {host}. {reach}");
+            let plain = format!("Burrow couldn't reach {host}. {reach}");
             assert_eq!(unreachable_words(host, Unreachable::Connect), plain);
             assert_eq!(unreachable_words(host, Unreachable::Other), plain);
         }
@@ -2484,7 +2484,7 @@ mod tests {
         for host in ["homelab.tail1234.ts.net", "192.168.0.20"] {
             let words = unreachable_words(host, Unreachable::NotHttps);
             assert!(
-                words.starts_with(&format!("Hollow reached {host} but")),
+                words.starts_with(&format!("Burrow reached {host} but")),
                 "{words}"
             );
             // Away from this Mac plain http is refused (`normalize_url`), so
@@ -2599,7 +2599,7 @@ mod tests {
             let words = unreachable_words(host, Unreachable::Certificate);
             assert_eq!(
                 words,
-                format!("Hollow reached {host} {unverified} {checked}")
+                format!("Burrow reached {host} {unverified} {checked}")
             );
             assert!(!words.contains("Tailscale is running"), "{words}");
         }
@@ -2607,11 +2607,11 @@ mod tests {
         let words = unreachable_words(host, Unreachable::Certificate);
         assert_eq!(
             words,
-            format!("Hollow reached {host} {unverified} {checked} {serve}")
+            format!("Burrow reached {host} {unverified} {checked} {serve}")
         );
         assert!(!words.contains("Tailscale is running"), "{words}");
         // Settings' "Can't reach the backend" badge keys on these openings.
-        assert!(!words.starts_with("Hollow couldn't reach"));
+        assert!(!words.starts_with("Burrow couldn't reach"));
         assert!(!words.contains("didn't answer within"));
     }
 
@@ -2630,7 +2630,7 @@ mod tests {
         let err = client.poll(5, 0).await.unwrap_err();
         assert_eq!(
             err,
-            "Hollow couldn't reach 127.0.0.1. Check the address, that the backend is running and that this Mac can reach it."
+            "Burrow couldn't reach 127.0.0.1. Check the address, that the backend is running and that this Mac can reach it."
         );
     }
 
@@ -2666,7 +2666,7 @@ mod tests {
     }
 
     #[test]
-    fn backend_pairing_uses_the_code_open_in_hollow() {
+    fn backend_pairing_uses_the_code_open_in_burrow() {
         let _serial = companion_inbox::pairing_test_lock();
         let (_vault, _s, store, _) = setup("pair");
         let (_, public_key) = test_key();
@@ -2857,10 +2857,10 @@ mod tests {
             "http://127.0.0.1:8787"
         );
         assert!(normalize_url("http://localhost:8787").is_ok());
-        assert!(normalize_url("https://hollow.tail1234.ts.net").is_ok());
+        assert!(normalize_url("https://burrow.tail1234.ts.net").is_ok());
         for bad in [
             "http://192.168.0.20:8787",
-            "http://hollow.example.com",
+            "http://burrow.example.com",
             "ftp://127.0.0.1",
             "https://user:pw@host",
             "https://host/?token=x",
@@ -2954,21 +2954,21 @@ mod tests {
         };
         write("notes/a.md", "a");
         write("notes/b.md", "b");
-        write("workspaces/hollow-1/PLAN.md", "plan");
+        write("workspaces/burrow-1/PLAN.md", "plan");
         write("me/Identity.md", "never");
         let scope = companion_docs::Scope {
             include_work_data: false,
-            personal_workspaces: vec!["hollow-1".into()],
+            personal_workspaces: vec!["burrow-1".into()],
             seeded_at: None,
         };
         let mut cache = HashCache::default();
-        let personal = vec!["hollow-1".to_string()];
+        let personal = vec!["burrow-1".to_string()];
         let local = companion_docs::collect(v, &scope, &mut cache).0;
         let mut pushed: HashMap<String, String> = HashMap::new();
         let batches = docs_batches(v, &local, &pushed, "personal", &personal, false);
         assert_eq!(batches.len(), 1);
         assert_eq!(batches[0]["scope"], "personal");
-        assert_eq!(batches[0]["personalWorkspaces"], json!(["hollow-1"]));
+        assert_eq!(batches[0]["personalWorkspaces"], json!(["burrow-1"]));
         let paths: Vec<&str> = batches[0]["docs"]
             .as_array()
             .unwrap()
@@ -2977,7 +2977,7 @@ mod tests {
             .collect();
         assert_eq!(
             paths,
-            vec!["notes/a.md", "notes/b.md", "workspaces/hollow-1/PLAN.md"]
+            vec!["notes/a.md", "notes/b.md", "workspaces/burrow-1/PLAN.md"]
         );
         note_docs_pushed(&mut pushed, &batches[0]);
         // Nothing changed: nothing to send.
@@ -3001,7 +3001,7 @@ mod tests {
         assert_eq!(last["complete"], true);
         assert_eq!(
             last["keep"],
-            json!(["notes/a.md", "workspaces/hollow-1/PLAN.md"])
+            json!(["notes/a.md", "workspaces/burrow-1/PLAN.md"])
         );
         // Work scope never sends a personal list.
         let batches = docs_batches(v, &local, &HashMap::new(), "work", &personal, false);
@@ -3144,9 +3144,9 @@ mod tests {
         let status = requests[1].to_ascii_lowercase();
         assert!(status.starts_with("get /api/v1/applier/status "));
         assert!(status.contains("authorization: bearer tok-123"));
-        assert!(status.contains("x-hollow-applier: applier-abcdef12"));
-        assert!(status.contains(&format!("x-hollow-bridge: {BRIDGE_GENERATION}")));
-        assert!(status.contains("x-hollow-kinds: "));
+        assert!(status.contains("x-burrow-applier: applier-abcdef12"));
+        assert!(status.contains(&format!("x-burrow-bridge: {BRIDGE_GENERATION}")));
+        assert!(status.contains("x-burrow-kinds: "));
     }
 
     #[tokio::test]
@@ -3184,13 +3184,13 @@ mod tests {
             refused.message
         );
 
-        let busy = r#"{"error":"Another Hollow is this backend's applier. Quit it (or turn its backend off), then wait 90 seconds."}"#;
+        let busy = r#"{"error":"Another Burrow is this backend's applier. Quit it (or turn its backend off), then wait 90 seconds."}"#;
         let (base, _) = serve(vec![answer("200 OK", HEALTH), answer("409 Conflict", busy)]);
         let other = test_backend(&config(&base), "applier-abcdef12").await;
         assert!(!other.ok);
         assert!(other
             .message
-            .starts_with("Another Hollow is this backend's applier."));
+            .starts_with("Another Burrow is this backend's applier."));
 
         // Something else answers there (a web page, not the daemon).
         let page = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: 15\r\nConnection: close\r\n\r\n<html></html>\r\n".to_string();
@@ -3199,7 +3199,7 @@ mod tests {
         assert!(!wrong.ok);
         assert_eq!(
             wrong.message,
-            "127.0.0.1 answered, but not as a Hollow companion backend. Check the address."
+            "127.0.0.1 answered, but not as a Burrow companion backend. Check the address."
         );
         assert_eq!(
             requests.lock().unwrap().len(),
@@ -3232,7 +3232,7 @@ mod tests {
         assert!(
             result
                 .message
-                .starts_with("Hollow couldn't reach 127.0.0.1."),
+                .starts_with("Burrow couldn't reach 127.0.0.1."),
             "{}",
             result.message
         );

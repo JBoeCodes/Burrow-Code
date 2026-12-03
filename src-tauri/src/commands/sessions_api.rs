@@ -13,7 +13,7 @@ use tauri::State;
 /// list is the primary way to find a past conversation.
 const DEFAULT_LIMIT: usize = 200;
 
-/// The chats Hollow's last quit interrupted mid-turn that this launch offers
+/// The chats Burrow's last quit interrupted mid-turn that this launch offers
 /// to resume (overnight A1, `restart_resume`), newest first, then the chats
 /// an agent started that it stopped (`agentStarted`, to open only; P1-40).
 /// The person's card, and since L13 the COO's
@@ -137,7 +137,7 @@ pub(crate) fn resume_interrupted_card(
     let offered = crate::restart_resume::listed(&cx.vault(), chrono::Utc::now())?;
     let first = "Each chat below gets Continue as a new turn, as Resume ticked would.";
     let mut card =
-        crate::app_actions::Card::new("Hollow app tools: resume interrupted chats").line(first);
+        crate::app_actions::Card::new("Burrow app tools: resume interrupted chats").line(first);
     let mut any = false;
     for request in resume_requests(&keys) {
         let Some(chat) = offered

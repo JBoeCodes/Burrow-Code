@@ -101,36 +101,36 @@ impl std::fmt::Display for ArchiveError {
         match self {
             ArchiveError::Unreadable(why) => write!(f, "This export can't be read: {why}."),
             ArchiveError::TooManyEntries(n) => {
-                write!(f, "This export holds more than {n} files; Hollow won't open it.")
+                write!(f, "This export holds more than {n} files; Burrow won't open it.")
             }
             ArchiveError::UnsafePath(name) => write!(
                 f,
-                "This export has a file named {name:?} that could land outside its folder; Hollow won't open it."
+                "This export has a file named {name:?} that could land outside its folder; Burrow won't open it."
             ),
             ArchiveError::Symlink(name) => write!(
                 f,
-                "This export holds a link ({name:?}); exports don't, so Hollow won't open it."
+                "This export holds a link ({name:?}); exports don't, so Burrow won't open it."
             ),
             ArchiveError::Special(name) => write!(
                 f,
-                "This export holds a special file ({name:?}); Hollow won't open it."
+                "This export holds a special file ({name:?}); Burrow won't open it."
             ),
             ArchiveError::Duplicate(name) => write!(
                 f,
-                "This export lists {name:?} twice; Hollow won't open it."
+                "This export lists {name:?} twice; Burrow won't open it."
             ),
             ArchiveError::Encrypted(name) => write!(
                 f,
-                "This export has a password-protected file ({name:?}); Hollow can't read it."
+                "This export has a password-protected file ({name:?}); Burrow can't read it."
             ),
             ArchiveError::Nested(name) => write!(
                 f,
-                "This export holds another archive ({name:?}); Hollow won't open it."
+                "This export holds another archive ({name:?}); Burrow won't open it."
             ),
             ArchiveError::TooLarge(what) => write!(f, "This export is too large: {what}."),
             ArchiveError::Ratio(name) => write!(
                 f,
-                "{name:?} expands far more than a real export does; Hollow stopped reading it."
+                "{name:?} expands far more than a real export does; Burrow stopped reading it."
             ),
             ArchiveError::Missing(name) => write!(f, "{name:?} isn't in this export."),
         }

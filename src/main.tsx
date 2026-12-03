@@ -21,10 +21,10 @@ import { normalizeTexture } from './experimentalVisuals';
 // without this they'd render the stock-light tokens forever. The main
 // window's store re-applies (and may layer a custom theme) right after.
 try {
-  document.documentElement.dataset.motion = localStorage.getItem('hollow.studio.motion') === 'reduced' ? 'reduced' : 'full';
-  document.documentElement.dataset.density = localStorage.getItem('hollow.studio.density') === 'compact' ? 'compact' : 'comfortable';
-  document.documentElement.dataset.textScale = normalizeTextScale(localStorage.getItem('hollow.studio.textScale'));
-  document.documentElement.dataset.textureLevel = normalizeTexture(localStorage.getItem('hollow.studio.texture'));
+  document.documentElement.dataset.motion = localStorage.getItem('burrow.studio.motion') === 'reduced' ? 'reduced' : 'full';
+  document.documentElement.dataset.density = localStorage.getItem('burrow.studio.density') === 'compact' ? 'compact' : 'comfortable';
+  document.documentElement.dataset.textScale = normalizeTextScale(localStorage.getItem('burrow.studio.textScale'));
+  document.documentElement.dataset.textureLevel = normalizeTexture(localStorage.getItem('burrow.studio.texture'));
   const saved = localStorage.getItem('theme');
   document.documentElement.dataset.theme =
     saved === 'light' || saved === 'dark'

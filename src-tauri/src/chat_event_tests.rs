@@ -93,7 +93,7 @@ fn samples() -> Vec<ChatEventEnvelope> {
         }),
         ChatEvent::Panel(PanelEvent {
             session_key: s("s-20261118-abc"),
-            panel: s("hollow:context"),
+            panel: s("burrow:context"),
             snapshot: json!({ "message": "Started fresh." }),
         }),
         ChatEvent::Interaction(InteractionEvent {
@@ -337,9 +337,9 @@ fn builders_write_the_old_bytes() {
         build::login_low("k", "m"),
     );
     same(
-        json!({ "type": "panel", "sessionKey": "k", "panel": "hollow:context",
+        json!({ "type": "panel", "sessionKey": "k", "panel": "burrow:context",
             "snapshot": { "message": "m" } }),
-        build::panel("k", "hollow:context", json!({ "message": "m" })),
+        build::panel("k", "burrow:context", json!({ "message": "m" })),
     );
     same(
         json!({ "type": "cancelled", "stop": "verified" }),

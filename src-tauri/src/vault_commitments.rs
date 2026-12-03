@@ -589,7 +589,7 @@ pub fn resolve_proposal(
         )?,
     };
     if payload.direction == UNKNOWN_DIRECTION {
-        return Err("Choose who owes whom first (I owe, or owed to me): the source didn't say, and Hollow doesn't guess.".into());
+        return Err("Choose who owes whom first (I owe, or owed to me): the source didn't say, and Burrow doesn't guess.".into());
     }
     let approved =
         serde_json::to_value(&payload).map_err(|e| format!("encode commitment proposal: {e}"))?;

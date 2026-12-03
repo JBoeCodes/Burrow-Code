@@ -1,7 +1,7 @@
-//! Handing a verified staged build to `hollow install-update`, and "Update
+//! Handing a verified staged build to `burrow install-update`, and "Update
 //! when chats finish": a wait with **no expiry** (design section 7). Local
 //! builds use it too since row U10, which removed the old 30-minute waiter.
-//! The wait lives in memory only: if Hollow quits, it is gone.
+//! The wait lives in memory only: if Burrow quits, it is gone.
 
 use crate::update_install::verify::Team;
 use serde::Serialize;
@@ -29,7 +29,7 @@ pub struct UpdateWork {
 #[cfg_attr(test, derive(ts_rs::TS))]
 #[serde(tag = "outcome", rename_all = "camelCase")]
 pub enum UpdateInstallOutcome {
-    /// The installer started; Hollow quits in a moment and reopens updated.
+    /// The installer started; Burrow quits in a moment and reopens updated.
     Started { version: String },
     /// Something runs (and no confirmed list was given): nothing happened.
     WorkRunning { work: Vec<UpdateWork> },
@@ -77,7 +77,7 @@ pub(crate) fn helper_args(a: &HelperArgs) -> Vec<OsString> {
     out
 }
 
-/// `/…/Hollow.app` when `exe` is `/…/Hollow.app/Contents/MacOS/<name>`.
+/// `/…/Burrow.app` when `exe` is `/…/Burrow.app/Contents/MacOS/<name>`.
 pub(crate) fn bundle_of(exe: &Path) -> Option<PathBuf> {
     let macos = exe.parent()?;
     let contents = macos.parent()?;

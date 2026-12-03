@@ -63,17 +63,17 @@ describe('manual Continue (Paperclip PR 14b)', () => {
 
   it('announces a fresh native session neutrally, naming the agent', () => {
     expect(sessionResetNotice('resumeFailed', 'Claude')).toBe(
-      'The previous Claude session could not be resumed, so Hollow started a fresh one with the recent conversation.',
+      'The previous Claude session could not be resumed, so Burrow started a fresh one with the recent conversation.',
     );
     expect(sessionResetNotice('configChanged', 'Codex')).toBe(
-      "This conversation's agent settings changed, so Hollow started a fresh Codex session with the recent conversation.",
+      "This conversation's agent settings changed, so Burrow started a fresh Codex session with the recent conversation.",
     );
     expect(sessionResetNotice('moved', 'Claude')).toBe(
-      'This conversation moved to another workspace, so Hollow started a fresh Claude session there with the recent conversation.',
+      'This conversation moved to another workspace, so Burrow started a fresh Claude session there with the recent conversation.',
     );
     // Review finding A·R10: a refused resume id is said out loud, never silent.
     expect(sessionResetNotice('invalidId', 'Grok')).toBe(
-      'Hollow couldn’t safely pick up the saved Grok conversation, so it started a fresh one with the recent conversation.',
+      'Burrow couldn’t safely pick up the saved Grok conversation, so it started a fresh one with the recent conversation.',
     );
     for (const reason of ['resumeFailed', 'configChanged', 'moved', 'invalidId']) {
       expect(sessionResetNotice(reason, 'Claude')).not.toMatch(/[—<>]/);
@@ -83,15 +83,15 @@ describe('manual Continue (Paperclip PR 14b)', () => {
   // OF03: a config-changed reset says what changed (the event's `changed`,
   // OB03's `chat_resume::PARTS`), in plain words.
   it('names each changed part of a config-changed reset in plain words', () => {
-    const fresh = ', so Hollow started a fresh Claude session with the recent conversation.';
+    const fresh = ', so Burrow started a fresh Claude session with the recent conversation.';
     const cases: Array<[string, string]> = [
-      ['contract', "Hollow's guidance for the agent was updated"],
+      ['contract', "Burrow's guidance for the agent was updated"],
       ['agent', 'The agent changed'],
       ['model', 'The model changed'],
       ['mode', 'The permission mode changed'],
       ['cwd', 'The working folder changed'],
-      ['mcp', "Hollow's tools for the agent changed"],
-      ['caps', "Hollow's tools for the agent changed"],
+      ['mcp', "Burrow's tools for the agent changed"],
+      ['caps', "Burrow's tools for the agent changed"],
       ['canvases', 'The Canvases setting changed'],
       ['workspace', 'The kind of conversation changed'],
       ['skills', 'The skills changed'],
@@ -105,41 +105,41 @@ describe('manual Continue (Paperclip PR 14b)', () => {
 
   it('joins several changed parts naturally, in a fixed order', () => {
     expect(sessionResetNotice('configChanged', 'Codex', ['mode', 'model'])).toBe(
-      'The model and the permission mode changed, so Hollow started a fresh Codex session with the recent conversation.',
+      'The model and the permission mode changed, so Burrow started a fresh Codex session with the recent conversation.',
     );
     expect(sessionResetNotice('configChanged', 'Claude', ['canvases', 'cwd', 'model'])).toBe(
-      'The model, the working folder and the Canvases setting changed, so Hollow started a fresh Claude session with the recent conversation.',
+      'The model, the working folder and the Canvases setting changed, so Burrow started a fresh Claude session with the recent conversation.',
     );
     expect(sessionResetNotice('configChanged', 'Claude', ['contract', 'mcp'])).toBe(
-      "Hollow's tools for the agent changed and Hollow's guidance for the agent was updated, so Hollow started a fresh Claude session with the recent conversation.",
+      "Burrow's tools for the agent changed and Burrow's guidance for the agent was updated, so Burrow started a fresh Claude session with the recent conversation.",
     );
     expect(sessionResetNotice('configChanged', 'Claude', ['workspace', 'cwd'])).toBe(
-      'The working folder and the kind of conversation changed, so Hollow started a fresh Claude session with the recent conversation.',
+      'The working folder and the kind of conversation changed, so Burrow started a fresh Claude session with the recent conversation.',
     );
     // A repeated or unrecognised name beside a known one is left out.
     expect(sessionResetNotice('configChanged', 'Claude', ['model', 'model', 'unknown', 'shiny'])).toBe(
-      'The model changed, so Hollow started a fresh Claude session with the recent conversation.',
+      'The model changed, so Burrow started a fresh Claude session with the recent conversation.',
     );
   });
 
   it('says the tools once for mcp and caps, and leaves caps out beside an agent change', () => {
-    const fresh = ', so Hollow started a fresh Claude session with the recent conversation.';
-    expect(sessionResetNotice('configChanged', 'Claude', ['mcp', 'caps'])).toBe("Hollow's tools for the agent changed" + fresh);
+    const fresh = ', so Burrow started a fresh Claude session with the recent conversation.';
+    expect(sessionResetNotice('configChanged', 'Claude', ['mcp', 'caps'])).toBe("Burrow's tools for the agent changed" + fresh);
     expect(sessionResetNotice('configChanged', 'Claude', ['caps', 'model'])).toBe(
-      "The model and Hollow's tools for the agent changed" + fresh,
+      "The model and Burrow's tools for the agent changed" + fresh,
     );
     // An agent change always changes caps: only the agent is named.
     expect(sessionResetNotice('configChanged', 'Claude', ['agent', 'caps'])).toBe('The agent changed' + fresh);
     expect(sessionResetNotice('configChanged', 'Claude', ['caps', 'agent', 'model'])).toBe('The agent and the model changed' + fresh);
     // ...but an mcp change beside it still is.
     expect(sessionResetNotice('configChanged', 'Claude', ['agent', 'caps', 'mcp'])).toBe(
-      "The agent and Hollow's tools for the agent changed" + fresh,
+      "The agent and Burrow's tools for the agent changed" + fresh,
     );
   });
 
   it('gives the drawer the same clause, and none for other reasons', () => {
     expect(configResetClause('configChanged', ['mode', 'model'])).toBe('The model and the permission mode changed');
-    expect(configResetClause('configChanged', ['contract'])).toBe("Hollow's guidance for the agent was updated");
+    expect(configResetClause('configChanged', ['contract'])).toBe("Burrow's guidance for the agent was updated");
     expect(configResetClause('configChanged', ['unknown'])).toBeNull();
     expect(configResetClause('configChanged', [])).toBeNull();
     expect(configResetClause('configChanged', null)).toBeNull();
@@ -148,7 +148,7 @@ describe('manual Continue (Paperclip PR 14b)', () => {
   });
 
   it("keeps today's wording when the reset names nothing it knows", () => {
-    const today = "This conversation's agent settings changed, so Hollow started a fresh Claude session with the recent conversation.";
+    const today = "This conversation's agent settings changed, so Burrow started a fresh Claude session with the recent conversation.";
     expect(sessionResetNotice('configChanged', 'Claude')).toBe(today);
     expect(sessionResetNotice('configChanged', 'Claude', null)).toBe(today);
     expect(sessionResetNotice('configChanged', 'Claude', [])).toBe(today);
@@ -156,10 +156,10 @@ describe('manual Continue (Paperclip PR 14b)', () => {
     expect(sessionResetNotice('configChanged', 'Claude', ['shiny'])).toBe(today);
     // Only a config-changed reset's wording changes.
     expect(sessionResetNotice('resumeFailed', 'Claude', ['model'])).toBe(
-      'The previous Claude session could not be resumed, so Hollow started a fresh one with the recent conversation.',
+      'The previous Claude session could not be resumed, so Burrow started a fresh one with the recent conversation.',
     );
     expect(sessionResetNotice('moved', 'Claude', ['cwd'])).toBe(
-      'This conversation moved to another workspace, so Hollow started a fresh Claude session there with the recent conversation.',
+      'This conversation moved to another workspace, so Burrow started a fresh Claude session there with the recent conversation.',
     );
   });
 });
@@ -201,7 +201,7 @@ describe('Retry under a failed last turn (P1-27)', () => {
     expect(retryIndex([ask, { role: 'assistant', text: '', status: 'error', resultKind: 'refusal' }, { role: 'system', text: 'declined', hydratedNotice: true }], free)).toBe(-1);
   });
 
-  it('never resends a message Hollow wrote (a COO wake)', () => {
+  it('never resends a message Burrow wrote (a COO wake)', () => {
     const wake = { role: 'user' as const, text: 'wake' };
     expect(retryIndex([wake, failed], free, t => t === wake)).toBe(-1);
     expect(retryIndex([ask, failed], free, t => t === wake)).toBe(0);
@@ -241,7 +241,7 @@ describe('Retry under a finished last reply (overnight 2026-11-04 C3)', () => {
     expect(regenerateIndex([ask, { role: 'assistant', text: '', status: 'success', resultKind: 'refusal' }, { role: 'system', text: 'declined', hydratedNotice: true }], free)).toBeNull();
   });
 
-  it('never resends a message Hollow wrote or one with no words', () => {
+  it('never resends a message Burrow wrote or one with no words', () => {
     const wake = { role: 'user' as const, text: 'wake' };
     expect(regenerateIndex([wake, finished], free, t => t === wake)).toBeNull();
     expect(regenerateIndex([{ role: 'user', text: '  ' }, finished], free)).toBeNull();
@@ -260,10 +260,10 @@ describe('Retry under a finished last reply (overnight 2026-11-04 C3)', () => {
 describe('a rested reset (overnight 9 A9)', () => {
   it('says how long it was away and at what size, or the plain reason without figures', () => {
     expect(sessionResetNotice('rested', 'Claude', null, 'away 3 h at 714K')).toBe(
-      'Started fresh: away 3 h at 714K. Hollow gave a new Claude session the recent conversation and its task state instead of re-reading it all.',
+      'Started fresh: away 3 h at 714K. Burrow gave a new Claude session the recent conversation and its task state instead of re-reading it all.',
     );
     expect(sessionResetNotice('rested', 'Claude')).toBe(
-      'Started fresh after more than an hour away. Hollow gave a new Claude session the recent conversation and its task state instead of re-reading it all.',
+      'Started fresh after more than an hour away. Burrow gave a new Claude session the recent conversation and its task state instead of re-reading it all.',
     );
   });
 });

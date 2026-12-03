@@ -1,17 +1,17 @@
-//! Hollow's own writes to a workspace's shared docs, and the safety net for
+//! Burrow's own writes to a workspace's shared docs, and the safety net for
 //! an update lost between parallel chats (concurrency programme PR 2,
 //! 2026-10-20).
 //!
 //! Every conversation in a workspace's own folder shares three files,
 //! [`SHARED_DOCS`]: WORKSPACE.md, PLAN.md and SOURCES.md. Agents edit them
-//! with their own tools, which take no Hollow lock. Claude Code's Edit
+//! with their own tools, which take no Burrow lock. Claude Code's Edit
 //! replaces a string in the file as it is now (and fails if the string is
 //! gone), but its Write replaces the whole file and refuses only when the
 //! file's mtime moved since the agent last read it; Codex's apply_patch is
 //! context-based. So an agent that writes a shared doc back from an earlier
 //! copy silently undoes whatever landed since. Three defences:
 //!
-//! 1. **Hollow's own writes** ([`update_doc`]: rename, status, canvas look,
+//! 1. **Burrow's own writes** ([`update_doc`]: rename, status, canvas look,
 //!    department, the gardener's archive) are compare-and-swap on the file's
 //!    revision, retried a few times and then refused with a plain message.
 //!    While any run is live in that workspace they move the mtime, so an
@@ -23,7 +23,7 @@
 //!    names the chat's own `log/<key>.md` ([`chat_log_path`]): chats append
 //!    there and write the shared docs only for workspace-wide changes.
 //!    Chats that still write the shared docs fall to defence 3.
-//! 3. **The safety net** at a scoped run's finish ([`run_finishing`]). Hollow
+//! 3. **The safety net** at a scoped run's finish ([`run_finishing`]). Burrow
 //!    keeps in memory each shared doc's text at every scoped run's start
 //!    ([`run_began`]), each finished run's before and after (while another
 //!    run there is still live) and each of its own writes' before and after,
@@ -33,7 +33,7 @@
 //!    a version published during its life whose added lines are ALL gone
 //!    from the file now (what a write from an older copy looks like) is
 //!    acted on, at most [`MAX_RECOVERIES`] per finish:
-//!    - **Hollow's own write** (certain provenance; an agent is unlikely to
+//!    - **Burrow's own write** (certain provenance; an agent is unlikely to
 //!      revert a rename on purpose) is merged back with a line-level
 //!      three-way merge (base = its before, ours = the file now, theirs = its
 //!      after) and written compare-and-swap, while the run is still live, so
@@ -43,14 +43,14 @@
 //!      is kept beside the file as `<name> (conflicted copy <stamp> <id>).md`,
 //!      which Waiting on you offers like any conflict copy (and which is in
 //!      the run's History too). A later version that already holds an
-//!      earlier one's lines covers it: one copy. A Hollow write that won't
+//!      earlier one's lines covers it: one copy. A Burrow write that won't
 //!      merge cleanly is kept the same way.
 //!
 //!    Either way the run gets a `sharedDoc` flag (`run_guard`) whose detail
 //!    says what happened, including when the copy itself couldn't be made.
 //!
 //! The compare-and-swap writes themselves catch an agent that writes between
-//! Hollow's check and its replace: on macOS the replace is an atomic swap
+//! Burrow's check and its replace: on macOS the replace is an atomic swap
 //! whose displaced file is checked (`vault::write_note_expecting`). That
 //! covers a replace-style write (Claude Code's Write) or an in-place write
 //! completed in the window, not an in-place writer that holds the old file
@@ -59,10 +59,10 @@
 //! Limits, chosen on purpose (build log 2026-10-20): a version only some of
 //! whose lines are gone is taken as a deliberate edit and left alone; a
 //! run's own mid-turn edits are never observed (only starts, finishes and
-//! Hollow's writes), so a still-running run's line lost to a peer's stale
+//! Burrow's writes), so a still-running run's line lost to a peer's stale
 //! write is caught only when the run that lost it finished first; a
 //! deliberate removal of everything another run added still gets a copy
-//! and a flag (never a rewrite); a Hollow value put back exactly on purpose
+//! and a flag (never a rewrite); a Burrow value put back exactly on purpose
 //! is merged back (flagged); pure deletions aren't detected; the journal
 //! lives in this process only.
 
@@ -120,7 +120,7 @@ pub(crate) fn chat_live(vault: &Path, id: &str) -> bool {
     !crate::automated_history::scope_holders(vault, &format!("workspaces/{id}")).is_empty()
 }
 
-/// Hollow's own change to shared doc `file` of workspace `id`: read it,
+/// Burrow's own change to shared doc `file` of workspace `id`: read it,
 /// `transform` the text, write it back only if the file is still what was
 /// read, and try again (up to [`TRIES`] times) if it changed meanwhile. The
 /// mtime moves while a run is live there and is kept otherwise (see the
@@ -148,14 +148,14 @@ pub(crate) fn update_doc(
             !live,
         )? {
             CasOutcome::Written(note) => {
-                note_hollow_write(vault, &format!("workspaces/{id}"), file, &current, &next);
+                note_burrow_write(vault, &format!("workspaces/{id}"), file, &current, &next);
                 return Ok(note);
             }
             CasOutcome::Conflict(_) => continue,
         }
     }
     Err(format!(
-        "{file} kept changing while Hollow tried to update it (a conversation in this workspace is editing it), so nothing was changed. Try again in a moment."
+        "{file} kept changing while Burrow tried to update it (a conversation in this workspace is editing it), so nothing was changed. Try again in a moment."
     ))
 }
 
@@ -182,11 +182,11 @@ struct Version {
     file: &'static str,
     before: String,
     after: String,
-    /// The run that finished with it, or [`BY_HOLLOW`].
+    /// The run that finished with it, or [`BY_BURROW`].
     by: String,
 }
 
-const BY_HOLLOW: &str = "hollow";
+const BY_BURROW: &str = "burrow";
 
 /// One workspace folder's journal: its live scoped runs (the sequence number
 /// each began at and the shared docs it began with) and the versions
@@ -315,9 +315,9 @@ pub(crate) fn run_began(vault: &Path, run_id: &str, scope: &str) {
     journal.runs.insert(run_id.to_string(), (seq, docs));
 }
 
-/// Hollow wrote `file` in `scope` from `before` to `after`: journal it while
+/// Burrow wrote `file` in `scope` from `before` to `after`: journal it while
 /// a run is live there.
-fn note_hollow_write(vault: &Path, scope: &str, file: &str, before: &str, after: &str) {
+fn note_burrow_write(vault: &Path, scope: &str, file: &str, before: &str, after: &str) {
     let Some(file) = SHARED_DOCS.iter().find(|f| **f == file) else {
         return;
     };
@@ -338,12 +338,12 @@ fn note_hollow_write(vault: &Path, scope: &str, file: &str, before: &str, after:
             file,
             before: before.to_string(),
             after: after.to_string(),
-            by: BY_HOLLOW.into(),
+            by: BY_BURROW.into(),
         },
     );
 }
 
-/// [`note_hollow_write`] for a writer that has the workspace folder's path
+/// [`note_burrow_write`] for a writer that has the workspace folder's path
 /// (attach and refresh append to SOURCES.md).
 pub(crate) fn note_folder_write(folder: &Path, file: &str, before: &str, after: &str) {
     let Some(id) = folder.file_name().and_then(|name| name.to_str()) else {
@@ -352,7 +352,7 @@ pub(crate) fn note_folder_write(folder: &Path, file: &str, before: &str, after: 
     let Some(vault) = folder.parent().and_then(Path::parent) else {
         return;
     };
-    note_hollow_write(vault, &format!("workspaces/{id}"), file, before, after);
+    note_burrow_write(vault, &format!("workspaces/{id}"), file, before, after);
 }
 
 /// Scoped run `run_id` is finishing (the public `automated_history::
@@ -425,7 +425,7 @@ pub(crate) fn run_finishing(vault: &Path, run_id: &str) {
 /// journal's budgets bound the rest.
 const MAX_RECOVERIES: usize = 8;
 
-/// The finishing run's checks, one flag per doc. Hollow's own writes first,
+/// The finishing run's checks, one flag per doc. Burrow's own writes first,
 /// oldest first (each merge builds on the last); then other runs' versions,
 /// newest first, skipping one whose added lines a version already kept
 /// holds (a later peer that saw the earlier one's lines).
@@ -437,8 +437,8 @@ fn check_versions(
 ) -> Vec<RunFlag> {
     versions.sort_by_key(|v| {
         (
-            v.by != BY_HOLLOW,
-            if v.by == BY_HOLLOW {
+            v.by != BY_BURROW,
+            if v.by == BY_BURROW {
                 v.seq as i64
             } else {
                 -(v.seq as i64)
@@ -454,7 +454,7 @@ fn check_versions(
             break;
         }
         let added = added_lines(&version.before, &version.after);
-        if version.by != BY_HOLLOW
+        if version.by != BY_BURROW
             && kept
                 .iter()
                 .any(|(file, text)| *file == version.file && all_present(&added, text))
@@ -465,7 +465,7 @@ fn check_versions(
             continue;
         };
         done += 1;
-        if version.by != BY_HOLLOW {
+        if version.by != BY_BURROW {
             kept.push((version.file, version.after.clone()));
         }
         match flags.iter_mut().find(|f| f.path == flag.path) {
@@ -520,12 +520,12 @@ fn flag(rel: &str, detail: String) -> RunFlag {
 }
 
 /// If every line `version` added (`added`) is gone from its file now, act
-/// on it; the flag that says what happened. Only Hollow's own writes are
+/// on it; the flag that says what happened. Only Burrow's own writes are
 /// merged back into the file (review 2026-10-20): their provenance is
 /// certain and an agent is unlikely to revert a rename on purpose. Another
 /// run's lost version is never written back, since this run may have
 /// removed those lines on purpose: it is kept beside the file as a conflict
-/// copy for the person to pick from, as is a Hollow write that won't merge.
+/// copy for the person to pick from, as is a Burrow write that won't merge.
 fn recover(
     vault: &Path,
     run_id: &str,
@@ -542,12 +542,12 @@ fn recover(
     if !all_gone(added, &now) {
         return None;
     }
-    let what = if version.by == BY_HOLLOW {
-        "a change Hollow made meanwhile"
+    let what = if version.by == BY_BURROW {
+        "a change Burrow made meanwhile"
     } else {
         "an edit another conversation made meanwhile"
     };
-    if version.by == BY_HOLLOW {
+    if version.by == BY_BURROW {
         let mut now = now;
         for _ in 0..TRIES {
             let Some(merged) = merge3(&version.before, &now, &version.after) else {
@@ -584,7 +584,7 @@ fn recover(
                     return Some(flag(
                         &rel,
                         format!(
-                            "{what} was written over from an older copy; Hollow merged it back"
+                            "{what} was written over from an older copy; Burrow merged it back"
                         ),
                     ))
                 }
@@ -608,7 +608,7 @@ fn recover(
         ),
         Err(error) => flag(
             &rel,
-            format!("{what} was written over from an older copy, and Hollow couldn't keep it ({error})"),
+            format!("{what} was written over from an older copy, and Burrow couldn't keep it ({error})"),
         ),
     })
 }
@@ -737,7 +737,7 @@ fn matches(a: &[&str], b: &[&str]) -> Option<Vec<Option<usize>>> {
 /// the same place keeps both, ours first (two "Current context" entries),
 /// with a line break between them even when ours ended the file without one.
 /// Lines compare exactly, so a side that rewrote the line endings conflicts.
-/// Anything else is a conflict: `None`, and Hollow doesn't guess.
+/// Anything else is a conflict: `None`, and Burrow doesn't guess.
 pub(crate) fn merge3(base: &str, ours: &str, theirs: &str) -> Option<String> {
     let b: Vec<&str> = base.split_inclusive('\n').collect();
     let o: Vec<&str> = ours.split_inclusive('\n').collect();
@@ -818,7 +818,7 @@ mod tests {
     use std::fs;
     use std::path::Path;
 
-    const BRIEF: &str = "---\nhollow_workspace: 1\ntitle: \"W\"\nstatus: active\n---\n\n# W\n\n## Current context\n\n- one\n\n## Next step\n\nShip.\n";
+    const BRIEF: &str = "---\nburrow_workspace: 1\ntitle: \"W\"\nstatus: active\n---\n\n# W\n\n## Current context\n\n- one\n\n## Next step\n\nShip.\n";
     const DOC: &str = "workspaces/w1/WORKSPACE.md";
 
     fn workspace(v: &Path) {
@@ -875,7 +875,7 @@ mod tests {
         assert_eq!(shared_doc_flags(&run), vec![DOC.to_string()]);
     }
 
-    /// Concurrency PR 1 with PR 2 (red first): the conflict copy Hollow
+    /// Concurrency PR 1 with PR 2 (red first): the conflict copy Burrow
     /// makes at a run's finish stays in that run's History but isn't
     /// credited to it, and a conversation still live in the folder doesn't
     /// get that copy in its changes (a host write); its own finish keeps a
@@ -901,7 +901,7 @@ mod tests {
         assert_eq!(copies.len(), 1, "{copies:?}");
         let copy = format!("workspaces/w1/{}", copies[0]);
         let kept = run.changes.iter().find(|c| c.vault_path == copy).unwrap();
-        assert!(kept.unattributed, "Hollow's copy, not the agent's work");
+        assert!(kept.unattributed, "Burrow's copy, not the agent's work");
         let doc = run.changes.iter().find(|c| c.vault_path == DOC).unwrap();
         assert!(!doc.unattributed, "its own write");
         // The bystander lost the peer's line too, so its own finish keeps
@@ -953,7 +953,7 @@ mod tests {
         assert_eq!(copies(v).len(), 25);
     }
 
-    /// The same line changed both ways: Hollow doesn't guess. The run's
+    /// The same line changed both ways: Burrow doesn't guess. The run's
     /// version stays, the lost one is kept beside it as a conflict copy
     /// (inside this run's History), and the run is flagged.
     #[test]
@@ -1008,7 +1008,7 @@ mod tests {
         assert!(shared_doc_flags(&run).is_empty(), "{:?}", run.flags);
     }
 
-    /// Hollow's brief writes are compare-and-swap: a change landing between
+    /// Burrow's brief writes are compare-and-swap: a change landing between
     /// the read and the write makes it read again, never overwrite.
     #[test]
     fn a_change_between_read_and_write_makes_a_rename_retry() {
@@ -1156,7 +1156,7 @@ mod tests {
         );
     }
 
-    /// An agent writing the brief after Hollow's check and before its
+    /// An agent writing the brief after Burrow's check and before its
     /// replace (the window no lock covers): the rename reads again and keeps
     /// the agent's line (review 2026-10-20).
     #[test]
@@ -1186,7 +1186,7 @@ mod tests {
     }
 
     /// The journal stays bounded however long a chat runs: past the per-doc
-    /// count Hollow stops journaling that doc (and says so in the log), and
+    /// count Burrow stops journaling that doc (and says so in the log), and
     /// a doc over the size limit is never journaled.
     #[test]
     fn the_journal_is_bounded_for_a_long_running_chat() {
@@ -1202,7 +1202,7 @@ mod tests {
         assert!(versions <= super::MAX_VERSIONS_PER_DOC, "{versions}");
         assert!(bytes <= super::MAX_JOURNAL_BYTES, "{bytes}");
         chat.finish("success").unwrap();
-        // A huge doc written by Hollow is not journaled.
+        // A huge doc written by Burrow is not journaled.
         let other = crate::workspaces::create(v, "Big one", "Ship it").unwrap();
         let big_scope = format!("workspaces/{}", other.id);
         let brief = v.join(format!("{big_scope}/WORKSPACE.md"));
@@ -1241,10 +1241,10 @@ mod tests {
         );
     }
 
-    /// Hollow's own rename lands while a chat runs; the chat then writes
+    /// Burrow's own rename lands while a chat runs; the chat then writes
     /// the brief back from its earlier copy. The rename is merged back.
     #[test]
-    fn a_hollow_rename_written_over_by_a_chat_is_merged_back() {
+    fn a_burrow_rename_written_over_by_a_chat_is_merged_back() {
         let dir = tempfile::tempdir().unwrap();
         let v = dir.path();
         let w = crate::workspaces::create(v, "Launch plan", "Ship it").unwrap();

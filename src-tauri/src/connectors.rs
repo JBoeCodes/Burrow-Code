@@ -1,9 +1,9 @@
-//! The connectors library: MCP servers added once in Hollow and shared with
+//! The connectors library: MCP servers added once in Burrow and shared with
 //! every agent that can use them (Claude Code and Codex), instead of being
 //! configured separately inside each CLI.
 //!
-//! Hollow runs Claude with `--strict-mcp-config` and switches every
-//! user-configured Codex server off, so an agent only ever sees what Hollow
+//! Burrow runs Claude with `--strict-mcp-config` and switches every
+//! user-configured Codex server off, so an agent only ever sees what Burrow
 //! attaches. This library is how a user's own connectors (a mail service, a
 //! CRM, an internal API) get attached on purpose: per connector, which
 //! agents share it, whether chats and/or automations get it, whether it is
@@ -15,7 +15,7 @@
 //! the private config publisher. Environment values and headers can hold
 //! secrets: IPC only ever returns their names. Existing definitions can be
 //! imported from `~/.claude.json` (`mcpServers`) and `~/.codex/config.toml`
-//! (`[mcp_servers.*]`); Hollow never edits those files.
+//! (`[mcp_servers.*]`); Burrow never edits those files.
 //!
 //! **claude.ai connectors** (`Transport::ClaudeAi`): the connectors the user
 //! added on claude.ai (Superhuman Mail, Microsoft 365, …) are listed from
@@ -44,8 +44,8 @@ pub enum Transport {
     Http,
     /// A connector added on claude.ai, reached through Anthropic's proxy.
     ClaudeAi,
-    /// Built into Hollow (`builtin_connectors.rs`): a hidden `hollow`
-    /// subcommand on Hollow's own sign-in.
+    /// Built into Burrow (`builtin_connectors.rs`): a hidden `burrow`
+    /// subcommand on Burrow's own sign-in.
     Builtin,
 }
 
@@ -104,20 +104,20 @@ pub struct Connector {
     pub auto_approve: bool,
     #[serde(default = "yes")]
     pub enabled: bool,
-    /// `hollow`, or `claude` / `codex` when imported from that CLI.
+    /// `burrow`, or `claude` / `codex` when imported from that CLI.
     #[serde(default)]
     pub origin: String,
     #[serde(default)]
     pub created_at: String,
     #[serde(default)]
     pub updated_at: String,
-    /// A remote server Hollow signs in to itself (`remote_auth.rs`) and
-    /// serves through `hollow remote-mcp`, so it works on every Claude
+    /// A remote server Burrow signs in to itself (`remote_auth.rs`) and
+    /// serves through `burrow remote-mcp`, so it works on every Claude
     /// account and in Codex. Remote (`Http`) connectors only.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub oauth: bool,
     /// The client id of an app the person registered with the server, for a
-    /// server that doesn't let Hollow register itself; empty otherwise.
+    /// server that doesn't let Burrow register itself; empty otherwise.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub oauth_client_id: String,
     /// That app's secret, when the server treats it as a confidential client
@@ -125,9 +125,9 @@ pub struct Connector {
     /// connector secrets, never sent to the UI or an agent; only with a client id.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub oauth_client_secret: String,
-    /// A claude.ai connector the person keeps over Hollow's own connector
-    /// for the same service ("Use Hollow's instead" off, five asks B3): it
-    /// isn't replaced, and Hollow's one is left out instead.
+    /// A claude.ai connector the person keeps over Burrow's own connector
+    /// for the same service ("Use Burrow's instead" off, five asks B3): it
+    /// isn't replaced, and Burrow's one is left out instead.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub keep_claudeai: bool,
 }
@@ -174,7 +174,7 @@ pub struct ConnectorView {
     pub oauth_client_id: String,
     /// Whether a client secret is saved (never the secret itself).
     pub oauth_client_secret_set: bool,
-    /// Hollow's own sign-in for an `oauth` remote connector (no tokens).
+    /// Burrow's own sign-in for an `oauth` remote connector (no tokens).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remote: Option<crate::remote_auth::Status>,
     pub keep_claudeai: bool,
@@ -311,7 +311,7 @@ pub struct ConnectorInput {
     /// `""` clears it.
     #[serde(default)]
     pub oauth_client_secret: Option<String>,
-    /// "Use Hollow's instead" off; left out keeps the saved choice.
+    /// "Use Burrow's instead" off; left out keeps the saved choice.
     #[serde(default)]
     pub keep_claudeai: Option<bool>,
 }
@@ -351,7 +351,7 @@ fn load_from(dir: &Path) -> Result<Vec<Connector>, String> {
 
 /// The library with every built-in connector present: one the user never
 /// changed is its default (on, chats, when relevant, Claude and Codex). A
-/// stored row for a built-in this build doesn't have (Hollow's own Notion
+/// stored row for a built-in this build doesn't have (Burrow's own Notion
 /// connector, removed 2026-11-10) is left out.
 fn with_builtins(mut all: Vec<Connector>) -> Vec<Connector> {
     all.retain(|c| {
@@ -370,7 +370,7 @@ fn with_builtins(mut all: Vec<Connector>) -> Vec<Connector> {
                 mode: Mode::Relevant,
                 auto_approve: b.auto_approve,
                 enabled: true,
-                origin: "hollow".into(),
+                origin: "burrow".into(),
                 ..Default::default()
             });
         }
@@ -386,7 +386,7 @@ fn save_to(dir: &Path, connectors: &[Connector]) -> Result<(), String> {
     .map_err(|e| e.to_string())?;
     let map: BTreeMap<String, Value> = serde_json::from_value(value).map_err(|e| e.to_string())?;
     // It holds connector secrets: 0600 on every save, not only on the first
-    // (a file an older Hollow wrote 0644 is tightened; B2, #537 review).
+    // (a file an older Burrow wrote 0644 is tightened; B2, #537 review).
     crate::setup::publish_private_config(&library_path(dir), &map)
 }
 
@@ -443,7 +443,7 @@ fn slug(name: &str) -> String {
 fn valid_id(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= 48
-        && !id.starts_with("hollow")
+        && !id.starts_with("burrow")
         && id
             .bytes()
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_')
@@ -521,7 +521,7 @@ fn validate(
                 .map(str::to_string)
                 .unwrap_or_else(|| slug(name));
             if !valid_id(&id) {
-                return Err("Use a name with letters or digits (it becomes the connector's id; ids can't start with \"hollow\")".into());
+                return Err("Use a name with letters or digits (it becomes the connector's id; ids can't start with \"burrow\")".into());
             }
             if taken.contains(&id.as_str()) {
                 return Err(format!("A connector with the id {id} already exists"));
@@ -537,7 +537,7 @@ fn validate(
     let builtin = existing.and_then(|c| crate::builtin_connectors::get(&c.id));
     if (input.transport == Transport::Builtin) != builtin.is_some() {
         return Err(
-            "Built-in connectors come with Hollow; they can't be added or turned into another kind"
+            "Built-in connectors come with Burrow; they can't be added or turned into another kind"
                 .into(),
         );
     }
@@ -599,28 +599,28 @@ fn validate(
         })
         .trim()
         .to_string();
-    // The approved mail server only on Hollow's sign-in, where its writes ask
-    // on Hollow's card (10-11 B4): never a plain URL connector beside it.
+    // The approved mail server only on Burrow's sign-in, where its writes ask
+    // on Burrow's card (10-11 B4): never a plain URL connector beside it.
     if input.transport == Transport::Http && !oauth && crate::remote_auth::approved_mail(&url) {
-        return Err("Superhuman Mail connects on Hollow's sign-in, where sending and changes ask first: tick Sign in with Hollow".into());
+        return Err("Superhuman Mail connects on Burrow's sign-in, where sending and changes ask first: tick Sign in with Burrow".into());
     }
     if oauth {
         if input.transport != Transport::Http {
-            return Err("Only a remote (URL) connector can use Hollow's sign-in".into());
+            return Err("Only a remote (URL) connector can use Burrow's sign-in".into());
         }
         if crate::remote_auth::messaging_host(&url) {
-            return Err("Hollow doesn't connect to mail, Slack or Teams".into());
+            return Err("Burrow doesn't connect to mail, Slack or Teams".into());
         }
         if crate::remote_auth::anthropic_hosted(&url) {
             return Err(
-                "This address only works through claude.ai; Hollow can't sign in to it".into(),
+                "This address only works through claude.ai; Burrow can't sign in to it".into(),
             );
         }
-        // The bridge sends only Hollow's token, so a header would be
+        // The bridge sends only Burrow's token, so a header would be
         // dropped without a word (review B2 #4).
         if !input.headers.is_empty() {
             return Err(
-                "A connector on Hollow's sign-in sends no headers of its own; remove them".into(),
+                "A connector on Burrow's sign-in sends no headers of its own; remove them".into(),
             );
         }
         if oauth_client_id.len() > 200 || !oauth_client_id.bytes().all(|b| b.is_ascii_graphic()) {
@@ -713,7 +713,7 @@ fn validate(
         enabled: input.enabled,
         origin: existing
             .map(|c| c.origin.clone())
-            .unwrap_or_else(|| "hollow".into()),
+            .unwrap_or_else(|| "burrow".into()),
         created_at: existing
             .map(|c| c.created_at.clone())
             .unwrap_or_else(|| now.clone()),
@@ -800,19 +800,19 @@ pub fn delete_in(dir: &Path, id: &str) -> Result<(), String> {
         return Err(format!("No connector {id}"));
     }
     save_to(dir, &all)?;
-    // Its Hollow sign-in goes with it (a no-op for any other kind), under
+    // Its Burrow sign-in goes with it (a no-op for any other kind), under
     // its lock so a bridge refreshing now can't write it back (review B2 #9).
     let _lock = crate::remote_auth::lock_blocking(dir, id)?;
     crate::remote_auth::delete(dir, id)
 }
 
-/// The claude.ai connector `id` as a remote connector on Hollow's own
+/// The claude.ai connector `id` as a remote connector on Burrow's own
 /// sign-in (five asks B2): the same address and switches, shared with Claude
 /// and Codex, attached only once the person signs in (and from then on it
 /// replaces the claude.ai one, see [`supersedes`]). Returns the library's
-/// existing one when it already has a Hollow sign-in for that host. Never
+/// existing one when it already has a Burrow sign-in for that host. Never
 /// for mail, Slack or Teams, or an address only Anthropic's proxy serves.
-pub fn use_hollow_sign_in_in(dir: &Path, id: &str) -> Result<ConnectorView, String> {
+pub fn use_burrow_sign_in_in(dir: &Path, id: &str) -> Result<ConnectorView, String> {
     let mut all = load_from(dir)?;
     let source = all
         .iter()
@@ -820,16 +820,16 @@ pub fn use_hollow_sign_in_in(dir: &Path, id: &str) -> Result<ConnectorView, Stri
         .ok_or_else(|| format!("No connector {id}"))?
         .clone();
     if source.transport != Transport::ClaudeAi {
-        return Err("Only a claude.ai connector can move to Hollow's sign-in".into());
+        return Err("Only a claude.ai connector can move to Burrow's sign-in".into());
     }
     if crate::remote_auth::messaging_host(&source.url) {
         return Err(
-            "Hollow doesn't connect to mail, Slack or Teams; this one stays on claude.ai".into(),
+            "Burrow doesn't connect to mail, Slack or Teams; this one stays on claude.ai".into(),
         );
     }
     if crate::remote_auth::anthropic_hosted(&source.url) {
         return Err(format!(
-            "{} is served by Anthropic for claude.ai only; Hollow can't sign in to it",
+            "{} is served by Anthropic for claude.ai only; Burrow can't sign in to it",
             source.name
         ));
     }
@@ -878,7 +878,7 @@ pub fn use_hollow_sign_in_in(dir: &Path, id: &str) -> Result<ConnectorView, Stri
         mode: source.mode,
         auto_approve: source.auto_approve,
         enabled: true,
-        origin: "hollow".into(),
+        origin: "burrow".into(),
         created_at: now.clone(),
         updated_at: now,
         oauth: true,
@@ -894,7 +894,7 @@ pub fn use_hollow_sign_in_in(dir: &Path, id: &str) -> Result<ConnectorView, Stri
 }
 
 /// Copy a server from an agent's own config into the library, shared with
-/// both agents. Hollow never edits the agent's file.
+/// both agents. Burrow never edits the agent's file.
 pub fn import_in(
     dir: &Path,
     home: &Path,
@@ -1157,7 +1157,7 @@ fn discover_raw(home: &Path, claudeai: &[ClaudeAiServer]) -> Vec<(Discovered, Co
                             .unwrap_or_default()
                     };
                     let url = get("url");
-                    // Codex runs a relative command from `cwd`; Hollow can
+                    // Codex runs a relative command from `cwd`; Burrow can
                     // only honor that when `cwd` is absolute.
                     let cwd = get("cwd");
                     let command = match get("command") {
@@ -1228,11 +1228,11 @@ fn discovered(name: &str, source: &str, c: &Connector, unsupported: Option<Strin
 /// The discovered-list note on Codex's own Computer Use app (CU9). It stays
 /// unimportable (its command is relative) and is never attached.
 pub(crate) const COMPUTER_USE_REPLACED: &str =
-    "Replaced by Computer control (Settings, Connectors, Built into Hollow)";
+    "Replaced by Computer control (Settings, Connectors, Built into Burrow)";
 
 /// The warning on a connector that runs Cua Driver (CU9), in the discovered
 /// list and as the imported connector's description.
-pub(crate) const CUA_DRIVER_WARNING: &str = "Runs Cua Driver: its tools bypass Hollow's cards, modes and audit, so Hollow never preapproves them. Computer control (Settings, Connectors, Built into Hollow) is the supported way to let agents use the desktop.";
+pub(crate) const CUA_DRIVER_WARNING: &str = "Runs Cua Driver: its tools bypass Burrow's cards, modes and audit, so Burrow never preapproves them. Computer control (Settings, Connectors, Built into Burrow) is the supported way to let agents use the desktop.";
 
 /// OpenAI's Computer Use app as Codex's config names it.
 fn codex_computer_use(c: &Connector) -> bool {
@@ -1410,7 +1410,7 @@ async fn claudeai_servers(refresh: bool) -> Result<Vec<ClaudeAiServer>, String> 
 pub struct ConnectorStatus {
     pub id: String,
     /// `connected`, `needsSignIn`, `error` (claude.ai answered with a fault),
-    /// or `unchecked`: Hollow couldn't run the check at all (no readable
+    /// or `unchecked`: Burrow couldn't run the check at all (no readable
     /// Claude Code login, no network), which says nothing about the connector.
     pub state: String,
     pub detail: Option<String>,
@@ -1459,7 +1459,7 @@ pub fn status_from(id: &str, http: u16, body: &str) -> ConnectorStatus {
 
 /// Ask Anthropic's proxy whether each claude.ai connector in the library is
 /// signed in (one MCP `initialize` each, in parallel, 10 s bound). Other
-/// connectors have no status Hollow can read without starting them. Every
+/// connectors have no status Burrow can read without starting them. Every
 /// answer carries when it ran and the login it ran as.
 pub async fn check_claudeai(connectors: &[Connector]) -> Vec<ConnectorStatus> {
     let login = claudeai_login().map(|l| l.describe());
@@ -1488,7 +1488,7 @@ async fn probe_claudeai(connectors: &[Connector]) -> Vec<ConnectorStatus> {
     if targets.is_empty() {
         return Vec::new();
     }
-    // Failing before any connector is asked is Hollow's problem, not theirs.
+    // Failing before any connector is asked is Burrow's problem, not theirs.
     let fail_all = |detail: String| {
         targets
             .iter()
@@ -1505,7 +1505,7 @@ async fn probe_claudeai(connectors: &[Connector]) -> Vec<ConnectorStatus> {
     };
     let init = json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
         "protocolVersion": "2025-06-18", "capabilities": {},
-        "clientInfo": {"name": "hollow", "version": env!("CARGO_PKG_VERSION")}}});
+        "clientInfo": {"name": "burrow", "version": env!("CARGO_PKG_VERSION")}}});
     let mut set = tokio::task::JoinSet::new();
     for (id, server_id) in targets {
         let (client, auth, body) = (client.clone(), auth.clone(), init.clone());
@@ -1581,7 +1581,7 @@ pub fn entry(c: &Connector) -> Value {
     )
 }
 
-/// The subprocess may not see HOLLOW_APP_DATA_DIR (Codex clears the
+/// The subprocess may not see BURROW_APP_DATA_DIR (Codex clears the
 /// environment), so an `oauth` connector's bridge is told where its sign-in
 /// lives.
 fn with_auth_dir(c: &Connector, mut e: Value, dir: Option<&Path>) -> Value {
@@ -1600,7 +1600,7 @@ fn relative_command(command: &str) -> bool {
     command.contains('/') && !command.starts_with('/')
 }
 
-/// `entry` with its seams. A Finder-launched Hollow inherits the bare system
+/// `entry` with its seams. A Finder-launched Burrow inherits the bare system
 /// PATH, so `uvx`, `npx` and the `node` behind a `#!/usr/bin/env node`
 /// server are all missing (blender and plaud died with ENOENT / exit 127):
 /// a stdio server gets the user's tool folders on PATH and a bare command
@@ -1629,12 +1629,12 @@ fn entry_in(c: &Connector, home: &Path, inherited: Option<&str>) -> Value {
             e.insert("env".into(), json!(env));
             Value::Object(e)
         }
-        // Hollow's own sign-in: a stdio bridge that adds the token.
+        // Burrow's own sign-in: a stdio bridge that adds the token.
         Transport::Http if c.oauth => {
             let exe = std::env::current_exe()
                 .map(|p| p.to_string_lossy().into_owned())
                 .unwrap_or_default();
-            // An approved mail connector's bridge asks on Hollow's card before
+            // An approved mail connector's bridge asks on Burrow's card before
             // a write (10-11 B4): it gets the approval broker's socket.
             let env = match crate::approvals::socket_path() {
                 Some(sock) if crate::remote_auth::approved_mail(&c.url) => {
@@ -1678,7 +1678,7 @@ fn entry_in(c: &Connector, home: &Path, inherited: Option<&str>) -> Value {
 
 /// Eligible connectors before prioritization: enabled, shared with `agent`,
 /// on for this surface. A `plan` (read-only) run gets none, since a
-/// connector's tools can act outside Hollow.
+/// connector's tools can act outside Burrow.
 pub fn eligible(
     all: &[Connector],
     agent: AgentKind,
@@ -1688,7 +1688,7 @@ pub fn eligible(
     eligible_with(all, agent, perm, automation, &signed_in)
 }
 
-/// Whether a connector that runs on Hollow's own sign-in has it now (no
+/// Whether a connector that runs on Burrow's own sign-in has it now (no
 /// network): a built-in's, or an `oauth` remote one's. True for the rest.
 fn signed_in(c: &Connector) -> bool {
     match c.transport {
@@ -1700,7 +1700,7 @@ fn signed_in(c: &Connector) -> bool {
     }
 }
 
-/// The host a ready Hollow connector takes over from claude.ai: a
+/// The host a ready Burrow connector takes over from claude.ai: a
 /// built-in's `supersedes_host`, or an `oauth` remote connector's own host.
 fn supersedes(c: &Connector) -> Option<String> {
     match c.transport {
@@ -1718,7 +1718,7 @@ fn host(url: &str) -> Option<String> {
         .and_then(|u| u.host_str().map(str::to_ascii_lowercase))
 }
 
-/// `eligible` with the sign-in check given. A connector on Hollow's own
+/// `eligible` with the sign-in check given. A connector on Burrow's own
 /// sign-in (built-in, or `oauth` remote) is eligible only while it is signed
 /// in, and a signed-in one leaves out the claude.ai connector for its
 /// service (`supersedes`), so the run isn't pinned to Claude Code's login.
@@ -1753,12 +1753,12 @@ fn eligible_with(
         .filter(|c| own_instead(all, c).is_none())
         .filter(|c| ready(c))
         .collect();
-    // "Use Hollow's instead" off on a claude.ai connector keeps it, and
-    // leaves Hollow's connector for that host out instead (five asks B3).
+    // "Use Burrow's instead" off on a claude.ai connector keeps it, and
+    // leaves Burrow's connector for that host out instead (five asks B3).
     let kept: Vec<String> = on
         .iter()
-        // Never for the approved mail server: once Hollow's is signed in, its
-        // writes go through Hollow's card, not claude.ai (10-11 B4).
+        // Never for the approved mail server: once Burrow's is signed in, its
+        // writes go through Burrow's card, not claude.ai (10-11 B4).
         .filter(|c| {
             c.transport == Transport::ClaudeAi
                 && c.keep_claudeai
@@ -1793,10 +1793,10 @@ fn own_instead<'a>(all: &'a [Connector], c: &Connector) -> Option<&'a Connector>
 
 /// What would keep a run off Claude Code's login for the claude.ai
 /// connector `c` (five asks B3), knowing the library `all`: turn "Use
-/// Hollow's instead" back on, turn on, sign in to or share Hollow's own
-/// connector for its service, or "Use Hollow's sign-in" when there is none
+/// Burrow's instead" back on, turn on, sign in to or share Burrow's own
+/// connector for its service, or "Use Burrow's sign-in" when there is none
 /// yet. Nothing for mail/Slack/Teams or an Anthropic-only address with no
-/// Hollow equivalent.
+/// Burrow equivalent.
 fn remedy_for(
     c: &Connector,
     all: &[Connector],
@@ -1807,11 +1807,11 @@ fn remedy_for(
         .iter()
         .find(|x| x.id != c.id && supersedes(x).as_deref() == Some(h.as_str()));
     match equivalent {
-        Some(_) if c.keep_claudeai => Some(format!("turn on Use Hollow's instead for {}", c.name)),
-        Some(eq) if !eq.enabled => Some(format!("turn on Hollow's {}", eq.name)),
-        Some(eq) if !ready(eq) => Some(format!("sign in to Hollow's {}", eq.name)),
+        Some(_) if c.keep_claudeai => Some(format!("turn on Use Burrow's instead for {}", c.name)),
+        Some(eq) if !eq.enabled => Some(format!("turn on Burrow's {}", eq.name)),
+        Some(eq) if !ready(eq) => Some(format!("sign in to Burrow's {}", eq.name)),
         Some(eq) => Some(format!(
-            "share Hollow's {} with Claude where this ran",
+            "share Burrow's {} with Claude where this ran",
             eq.name
         )),
         None if crate::remote_auth::messaging_host(&c.url)
@@ -1819,7 +1819,7 @@ fn remedy_for(
         {
             None
         }
-        None => Some(format!("Use Hollow's sign-in on {}", c.name)),
+        None => Some(format!("Use Burrow's sign-in on {}", c.name)),
     }
 }
 
@@ -1834,7 +1834,7 @@ pub fn login_remedy<'a>(remedies: impl IntoIterator<Item = &'a str>) -> Option<S
     }
     (!items.is_empty()).then(|| {
         format!(
-            "Hollow's own connector would avoid it: {} (Settings → Connectors).",
+            "Burrow's own connector would avoid it: {} (Settings → Connectors).",
             items.join("; ")
         )
     })
@@ -2109,7 +2109,7 @@ fn kept_demotions(
 /// relevance candidate it still comes along when the request needs it
 /// (and the run then stays on the login, as before); otherwise it steps
 /// aside and the run can use an added account. None while the login has
-/// room (Hollow can't tell from a request alone whether an Always
+/// room (Burrow can't tell from a request alone whether an Always
 /// connector is needed, so it only relaxes Always when staying costs a
 /// run its account).
 fn demoted_ids(eligible: &[Connector], login_out: bool) -> Vec<String> {
@@ -2187,7 +2187,7 @@ pub fn self_hosted_set_aside_note(names: &[String]) -> String {
     }
     let verb = if names.len() == 1 { "is" } else { "are" };
     format!(
-        "<hollow-connectors-set-aside>\n{} {verb} left out of this run: claude.ai connectors run on Claude Code's own Claude login, and this chat runs on a self-hosted model, which never uses it. If one is needed, tell the user to switch this chat to a Claude model in the model menu.\n</hollow-connectors-set-aside>\n\n",
+        "<burrow-connectors-set-aside>\n{} {verb} left out of this run: claude.ai connectors run on Claude Code's own Claude login, and this chat runs on a self-hosted model, which never uses it. If one is needed, tell the user to switch this chat to a Claude model in the model menu.\n</burrow-connectors-set-aside>\n\n",
         names.join(", "),
     )
 }
@@ -2215,7 +2215,7 @@ pub fn set_aside_note(names: &[String], why: Option<&str>) -> String {
     }
     let verb = if names.len() == 1 { "is" } else { "are" };
     format!(
-        "<hollow-connectors-set-aside>\n{} {verb} left out of this run: the request didn't seem to need {}, and {} If it turns out to be needed, tell the user to ask for it by name: that message brings it back and runs on Claude Code's login.\n</hollow-connectors-set-aside>\n\n",
+        "<burrow-connectors-set-aside>\n{} {verb} left out of this run: the request didn't seem to need {}, and {} If it turns out to be needed, tell the user to ask for it by name: that message brings it back and runs on Claude Code's login.\n</burrow-connectors-set-aside>\n\n",
         names.join(", "),
         if names.len() == 1 { "it" } else { "them" },
         why.unwrap_or("Claude Code's login, which claude.ai connectors need, is out of room, so this run uses an added account."),
@@ -2279,7 +2279,7 @@ fn prompt_note_with(
     let approval = crate::mode_contract::connector_sentence(perm, &named);
     let external = crate::mode_contract::external_confirm(automation);
     format!(
-        "<hollow-connectors>\nThe user shared these connectors with you through Hollow: {list}. Use them when they help with the request. {approval} {external}{login}\n</hollow-connectors>\n\n"
+        "<burrow-connectors>\nThe user shared these connectors with you through Burrow: {list}. Use them when they help with the request. {approval} {external}{login}\n</burrow-connectors>\n\n"
     )
 }
 
@@ -2326,15 +2326,15 @@ pub async fn delete_connector(id: String) -> Result<(), String> {
         .map_err(|e| e.to_string())?
 }
 
-/// Add Hollow's own sign-in for a claude.ai connector (five asks B2).
+/// Add Burrow's own sign-in for a claude.ai connector (five asks B2).
 #[tauri::command]
-pub async fn connector_use_hollow_sign_in(id: String) -> Result<ConnectorView, String> {
-    tokio::task::spawn_blocking(move || use_hollow_sign_in_in(&app_dir()?, &id))
+pub async fn connector_use_burrow_sign_in(id: String) -> Result<ConnectorView, String> {
+    tokio::task::spawn_blocking(move || use_burrow_sign_in_in(&app_dir()?, &id))
         .await
         .map_err(|e| e.to_string())?
 }
 
-/// Sign a remote connector in with Hollow's own sign-in, in the browser
+/// Sign a remote connector in with Burrow's own sign-in, in the browser
 /// (waits up to five minutes).
 #[tauri::command]
 pub async fn remote_connector_sign_in(id: String) -> Result<crate::remote_auth::Status, String> {
@@ -2347,7 +2347,7 @@ pub async fn remote_connector_sign_in(id: String) -> Result<crate::remote_auth::
     }
     .into_iter()
     .find(|c| c.id == id && c.transport == Transport::Http && c.oauth)
-    .ok_or_else(|| format!("{id} isn't a connector that uses Hollow's sign-in"))?;
+    .ok_or_else(|| format!("{id} isn't a connector that uses Burrow's sign-in"))?;
     let client_id = Some(c.oauth_client_id.as_str()).filter(|s| !s.is_empty());
     let client_secret = Some(c.oauth_client_secret.as_str()).filter(|s| !s.is_empty());
     let still_current = || sign_in_still_current(&dir, &c);
@@ -2375,7 +2375,7 @@ pub async fn remote_connector_sign_in(id: String) -> Result<crate::remote_auth::
 }
 
 /// Whether the connector a sign-in started with is still the one saved: same
-/// server URL and app credentials, still on Hollow's sign-in. Checked under
+/// server URL and app credentials, still on Burrow's sign-in. Checked under
 /// the token lock before the grant is saved (B2, #537 review): an edit made
 /// while the person was in the browser already forgot the old sign-in, and a
 /// late grant must not bring a removed secret back.
@@ -2399,7 +2399,7 @@ fn sign_in_still_current(dir: &Path, started: &Connector) -> Result<(), String> 
     }
 }
 
-/// Forget a remote connector's Hollow sign-in.
+/// Forget a remote connector's Burrow sign-in.
 #[tauri::command]
 pub async fn remote_connector_sign_out(id: String) -> Result<(), String> {
     crate::remote_auth::sign_out(&app_dir()?, &id).await
@@ -2545,8 +2545,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         assert!(save_in(dir.path(), &input("")).is_err());
         assert!(
-            save_in(dir.path(), &input("Hollow Vault")).is_err(),
-            "hollow ids are reserved"
+            save_in(dir.path(), &input("Burrow Vault")).is_err(),
+            "burrow ids are reserved"
         );
         let mut http = input("Remote");
         http.transport = Transport::Http;
@@ -2655,13 +2655,13 @@ mod tests {
         assert!(eligible(&all, AgentKind::Antigravity, "acceptEdits", false).is_empty());
         let home = Path::new("/nonexistent-home");
         let missing = Connector {
-            command: "hollow-test-no-such-server".into(),
+            command: "burrow-test-no-such-server".into(),
             ..c.clone()
         };
         let stdio = entry_in(&missing, home, Some("/custom"));
         assert_eq!(
             stdio["command"],
-            json!("hollow-test-no-such-server"),
+            json!("burrow-test-no-such-server"),
             "left bare when no tool folder has it"
         );
         assert_eq!(stdio["args"], json!([]));
@@ -2697,7 +2697,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let view = view_in(dir.path(), dir.path(), &[], None);
         let ids: Vec<&str> = view.connectors.iter().map(|c| c.id.as_str()).collect();
-        assert_eq!(ids, ["hollow_m365", "hollow_plaud"]);
+        assert_eq!(ids, ["burrow_m365", "burrow_plaud"]);
         assert!(view
             .connectors
             .iter()
@@ -2706,9 +2706,9 @@ mod tests {
                 && c.mode == Mode::Relevant));
         assert!(!dir.path().join(FILE).exists(), "listing writes nothing");
 
-        // Editing a switch stores it; the name stays Hollow's; it can't be removed or made.
+        // Editing a switch stores it; the name stays Burrow's; it can't be removed or made.
         let edit = ConnectorInput {
-            id: Some("hollow_m365".into()),
+            id: Some("burrow_m365".into()),
             name: "Renamed".into(),
             transport: Transport::Builtin,
             agents: vec!["claude".into()],
@@ -2728,7 +2728,7 @@ mod tests {
             1,
             "only the edited built-in is stored"
         );
-        assert!(delete_in(dir.path(), "hollow_m365")
+        assert!(delete_in(dir.path(), "burrow_m365")
             .unwrap_err()
             .contains("switch it off"));
         assert!(
@@ -2746,7 +2746,7 @@ mod tests {
             save_in(
                 dir.path(),
                 &ConnectorInput {
-                    id: Some("hollow_plaud".into()),
+                    id: Some("burrow_plaud".into()),
                     ..input("Plaud")
                 }
             )
@@ -2781,23 +2781,23 @@ mod tests {
         };
         assert_eq!(ids(&[], AgentKind::Claude), ["notion", "microsoft_365"]);
         assert_eq!(
-            ids(&["hollow_m365"], AgentKind::Claude),
-            ["notion", "hollow_m365"],
-            "Hollow's Microsoft 365 replaces claude.ai's once signed in"
+            ids(&["burrow_m365"], AgentKind::Claude),
+            ["notion", "burrow_m365"],
+            "Burrow's Microsoft 365 replaces claude.ai's once signed in"
         );
         assert_eq!(
-            ids(&["hollow_m365"], AgentKind::Codex),
-            ["hollow_m365"],
+            ids(&["burrow_m365"], AgentKind::Codex),
+            ["burrow_m365"],
             "Codex gets the built-ins"
         );
-        // A stored row for the removed `hollow_notion` built-in is left out.
+        // A stored row for the removed `burrow_notion` built-in is left out.
         let stale = with_builtins(vec![Connector {
-            id: "hollow_notion".into(),
+            id: "burrow_notion".into(),
             name: "Notion".into(),
             transport: Transport::Builtin,
             ..Default::default()
         }]);
-        assert!(stale.iter().all(|c| c.id != "hollow_notion"), "{stale:?}");
+        assert!(stale.iter().all(|c| c.id != "burrow_notion"), "{stale:?}");
         assert!(eligible_with(&all, AgentKind::Claude, "plan", false, &|_| true).is_empty());
 
         // The entry runs this binary's hidden subcommand, with no secrets in it.
@@ -2850,7 +2850,7 @@ mod tests {
         );
 
         let alone = with_builtins(vec![linear.clone(), recordings.clone()]);
-        let plaud = alone.iter().find(|c| c.id == "hollow_plaud").unwrap();
+        let plaud = alone.iter().find(|c| c.id == "burrow_plaud").unwrap();
         assert!(
             plaud.enabled && plaud.chat,
             "on by default, like the other built-ins"
@@ -2871,7 +2871,7 @@ mod tests {
         );
         let ids = |all: &[Connector], ready: bool| {
             let ready = |c: &Connector| {
-                c.transport != Transport::Builtin || (ready && c.id == "hollow_plaud")
+                c.transport != Transport::Builtin || (ready && c.id == "burrow_plaud")
             };
             eligible_with(all, AgentKind::Codex, "acceptEdits", false, &ready)
                 .into_iter()
@@ -2885,7 +2885,7 @@ mod tests {
         );
         assert_eq!(
             ids(&alone, true),
-            ["linear", "rec", "hollow_plaud"],
+            ["linear", "rec", "burrow_plaud"],
             "the plaud CLI isn't the server"
         );
 
@@ -2949,7 +2949,7 @@ mod tests {
         let with_ai = with_builtins(vec![ai]);
         let claude = |ready: bool| {
             let ready = |c: &Connector| {
-                c.transport != Transport::Builtin || (ready && c.id == "hollow_plaud")
+                c.transport != Transport::Builtin || (ready && c.id == "burrow_plaud")
             };
             eligible_with(&with_ai, AgentKind::Claude, "acceptEdits", false, &ready)
                 .into_iter()
@@ -2959,7 +2959,7 @@ mod tests {
         assert_eq!(claude(false), ["plaud_ai"]);
         assert_eq!(
             claude(true),
-            ["hollow_plaud"],
+            ["burrow_plaud"],
             "a claude.ai Plaud isn't the person's own; the built-in replaces it"
         );
 
@@ -2980,7 +2980,7 @@ mod tests {
         let row = view
             .connectors
             .iter()
-            .find(|c| c.id == "hollow_plaud")
+            .find(|c| c.id == "burrow_plaud")
             .unwrap();
         let state = row.builtin.as_ref().expect("a stand-aside state");
         assert!(!state.ready, "not offered to agents");
@@ -3067,7 +3067,7 @@ mod tests {
     }
 
     /// blender (`uvx` in ~/.local/bin) and plaud (a `#!/usr/bin/env node`
-    /// script) died at spawn because a Finder-launched Hollow passes the bare
+    /// script) died at spawn because a Finder-launched Burrow passes the bare
     /// system PATH.
     #[test]
     fn stdio_entries_get_tool_folders_and_a_resolved_command() {
@@ -3118,7 +3118,7 @@ mod tests {
 
     /// computer-use came in from `~/.codex/config.toml` as
     /// `./Codex Computer Use.app/...` with `cwd = "."` and `enabled = false`;
-    /// Hollow dropped both and every run failed to spawn it.
+    /// Burrow dropped both and every run failed to spawn it.
     /// CU9: a connector that runs Cua Driver is found by its command or an
     /// argument, any version or case, and only for stdio.
     #[test]
@@ -3580,7 +3580,7 @@ mod tests {
     fn the_agent_is_told_which_connectors_stepped_aside() {
         assert_eq!(set_aside_note(&[], Some("why")), "");
         let note = set_aside_note(&["Superhuman Mail".into()], Some("the login is at 105%."));
-        assert!(note.starts_with("<hollow-connectors-set-aside>\nSuperhuman Mail is left out of this run: the request didn't seem to need it, and the login is at 105%."));
+        assert!(note.starts_with("<burrow-connectors-set-aside>\nSuperhuman Mail is left out of this run: the request didn't seem to need it, and the login is at 105%."));
         assert!(note.contains("tell the user to ask for it by name"));
         let two = set_aside_note(&["A".into(), "B".into()], None);
         assert!(two.contains("A, B are left out of this run: the request didn't seem to need them, and Claude Code's login"));
@@ -3624,7 +3624,7 @@ mod tests {
         assert!(kept.iter().all(|a| a.entry["type"] != "claudeai-proxy"));
         assert_eq!(out, ["Superhuman Mail"]);
         let note = self_hosted_set_aside_note(&out);
-        assert!(note.starts_with("<hollow-connectors-set-aside>\nSuperhuman Mail is left out of this run: claude.ai connectors run on Claude Code's own Claude login"));
+        assert!(note.starts_with("<burrow-connectors-set-aside>\nSuperhuman Mail is left out of this run: claude.ai connectors run on Claude Code's own Claude login"));
         assert!(note.contains("switch this chat to a Claude model"));
         assert_eq!(self_hosted_set_aside_note(&[]), "");
     }
@@ -3832,7 +3832,7 @@ mod tests {
     }
 
     #[test]
-    fn a_claudeai_connector_moves_to_hollows_sign_in_once() {
+    fn a_claudeai_connector_moves_to_burrows_sign_in_once() {
         let dir = tempfile::tempdir().unwrap();
         save_to(
             dir.path(),
@@ -3861,7 +3861,7 @@ mod tests {
             ],
         )
         .unwrap();
-        let v = use_hollow_sign_in_in(dir.path(), "zoom_for_claude").unwrap();
+        let v = use_burrow_sign_in_in(dir.path(), "zoom_for_claude").unwrap();
         assert_eq!((v.id.as_str(), v.name.as_str()), ("zoom_2", "Zoom"));
         assert_eq!(v.transport, Transport::Http);
         assert!(v.oauth);
@@ -3873,29 +3873,29 @@ mod tests {
         assert_eq!(v.url, "https://mcp.zoom.us/mcp/zoom/streamable");
         // Again: the same one, not a second copy.
         assert_eq!(
-            use_hollow_sign_in_in(dir.path(), "zoom_for_claude")
+            use_burrow_sign_in_in(dir.path(), "zoom_for_claude")
                 .unwrap()
                 .id,
             "zoom_2"
         );
         assert_eq!(load_from(dir.path()).unwrap().len(), 5);
         // 10-11 B4: Superhuman Mail is an approved mail connector: it moves to
-        // Hollow's sign-in like any other, shared with Claude and Codex.
-        let mail = use_hollow_sign_in_in(dir.path(), "superhuman_mail").unwrap();
+        // Burrow's sign-in like any other, shared with Claude and Codex.
+        let mail = use_burrow_sign_in_in(dir.path(), "superhuman_mail").unwrap();
         assert_eq!(mail.url, "https://mcp.mail.superhuman.com/mcp");
         assert_eq!(mail.agents, ["claude", "codex"]);
         assert!(mail.oauth);
-        assert!(use_hollow_sign_in_in(dir.path(), "microsoft_365")
+        assert!(use_burrow_sign_in_in(dir.path(), "microsoft_365")
             .unwrap_err()
             .contains("Anthropic"));
         assert!(
-            use_hollow_sign_in_in(dir.path(), "zoom").is_err(),
+            use_burrow_sign_in_in(dir.path(), "zoom").is_err(),
             "only claude.ai rows"
         );
     }
 
     #[test]
-    fn hollow_sign_in_is_for_remote_non_messaging_servers_without_their_own_authorization() {
+    fn burrow_sign_in_is_for_remote_non_messaging_servers_without_their_own_authorization() {
         let dir = tempfile::tempdir().unwrap();
         let remote = |url: &str| ConnectorInput {
             transport: Transport::Http,
@@ -4127,7 +4127,7 @@ mod tests {
     }
 
     /// B2 (#537 review, low): the library holds secrets, so every save leaves
-    /// it owner-only, even a file an older Hollow wrote readable to others.
+    /// it owner-only, even a file an older Burrow wrote readable to others.
     #[cfg(unix)]
     #[test]
     fn the_library_is_owner_only_after_every_save() {
@@ -4181,7 +4181,7 @@ mod tests {
 
     #[test]
     fn a_signed_in_remote_connector_replaces_claudeais_and_runs_through_the_bridge() {
-        let hollow_zoom = Connector {
+        let burrow_zoom = Connector {
             id: "zoom".into(),
             name: "Zoom".into(),
             transport: Transport::Http,
@@ -4203,7 +4203,7 @@ mod tests {
                 "Wispr Flow",
                 "https://api.wisprflow.ai/connect/mcp",
             ),
-            hollow_zoom.clone(),
+            burrow_zoom.clone(),
         ];
         let ids = |signed_in: bool, agent| {
             let ready = |c: &Connector| !c.oauth || signed_in;
@@ -4219,7 +4219,7 @@ mod tests {
         assert_eq!(ids(true, AgentKind::Claude), ["wispr_flow", "zoom"]);
         assert_eq!(ids(true, AgentKind::Codex), ["zoom"]);
         assert!(ids(false, AgentKind::Codex).is_empty());
-        let e = entry_in(&hollow_zoom, Path::new("/home"), None);
+        let e = entry_in(&burrow_zoom, Path::new("/home"), None);
         assert_eq!(
             e["args"],
             json!([
@@ -4261,8 +4261,8 @@ mod tests {
     }
 
     #[test]
-    fn keeping_claudeais_connector_leaves_hollows_out_instead() {
-        let hollow_zoom = Connector {
+    fn keeping_claudeais_connector_leaves_burrows_out_instead() {
+        let burrow_zoom = Connector {
             id: "zoom".into(),
             name: "Zoom".into(),
             transport: Transport::Http,
@@ -4287,9 +4287,9 @@ mod tests {
                 .map(|c| c.id)
                 .collect::<Vec<_>>()
         };
-        let all = vec![kept.clone(), hollow_zoom.clone()];
+        let all = vec![kept.clone(), burrow_zoom.clone()];
         assert_eq!(ids(&all, AgentKind::Claude), ["zoom_for_claude"]);
-        // Codex can't take the claude.ai one, so Hollow's isn't left out there.
+        // Codex can't take the claude.ai one, so Burrow's isn't left out there.
         assert_eq!(ids(&all, AgentKind::Codex), ["zoom"]);
         // A kept connector that is switched off keeps nothing.
         let off = vec![
@@ -4297,18 +4297,18 @@ mod tests {
                 enabled: false,
                 ..kept
             },
-            hollow_zoom,
+            burrow_zoom,
         ];
         assert_eq!(ids(&off, AgentKind::Claude), ["zoom"]);
         // Notion's claude.ai connector stays: no built-in replaces it since
-        // Hollow's own was removed (2026-11-10).
+        // Burrow's own was removed (2026-11-10).
         let notion = vec![Connector {
             keep_claudeai: true,
             ..claudeai_row("notion", "Notion", "https://mcp.notion.com/mcp")
         }];
         assert_eq!(
             ids(&with_builtins(notion), AgentKind::Claude),
-            ["notion", "hollow_m365", "hollow_plaud"]
+            ["notion", "burrow_m365", "burrow_plaud"]
         );
     }
 
@@ -4368,13 +4368,13 @@ mod tests {
     }
 
     #[test]
-    fn the_login_row_names_the_hollow_connector_that_would_avoid_it() {
+    fn the_login_row_names_the_burrow_connector_that_would_avoid_it() {
         let zoom_ai = claudeai_row(
             "zoom_for_claude",
             "Zoom for Claude",
             "https://mcp.zoom.us/mcp",
         );
-        let hollow_zoom = Connector {
+        let burrow_zoom = Connector {
             id: "zoom".into(),
             name: "Zoom".into(),
             transport: Transport::Http,
@@ -4385,10 +4385,10 @@ mod tests {
         };
         let yes = |_: &Connector| true;
         let no = |_: &Connector| false;
-        // No Hollow connector yet.
+        // No Burrow connector yet.
         assert_eq!(
             remedy_for(&zoom_ai, std::slice::from_ref(&zoom_ai), &yes).as_deref(),
-            Some("Use Hollow's sign-in on Zoom for Claude")
+            Some("Use Burrow's sign-in on Zoom for Claude")
         );
         // One exists: switch kept off, switched off, not signed in, not shared.
         let kept = Connector {
@@ -4396,24 +4396,24 @@ mod tests {
             ..zoom_ai.clone()
         };
         assert_eq!(
-            remedy_for(&kept, &[kept.clone(), hollow_zoom.clone()], &yes).as_deref(),
-            Some("turn on Use Hollow's instead for Zoom for Claude")
+            remedy_for(&kept, &[kept.clone(), burrow_zoom.clone()], &yes).as_deref(),
+            Some("turn on Use Burrow's instead for Zoom for Claude")
         );
         let off = Connector {
             enabled: false,
-            ..hollow_zoom.clone()
+            ..burrow_zoom.clone()
         };
         assert_eq!(
             remedy_for(&zoom_ai, &[zoom_ai.clone(), off], &yes).as_deref(),
-            Some("turn on Hollow's Zoom")
+            Some("turn on Burrow's Zoom")
         );
         assert_eq!(
-            remedy_for(&zoom_ai, &[zoom_ai.clone(), hollow_zoom.clone()], &no).as_deref(),
-            Some("sign in to Hollow's Zoom")
+            remedy_for(&zoom_ai, &[zoom_ai.clone(), burrow_zoom.clone()], &no).as_deref(),
+            Some("sign in to Burrow's Zoom")
         );
         assert_eq!(
-            remedy_for(&zoom_ai, &[zoom_ai.clone(), hollow_zoom], &yes).as_deref(),
-            Some("share Hollow's Zoom with Claude where this ran")
+            remedy_for(&zoom_ai, &[zoom_ai.clone(), burrow_zoom], &yes).as_deref(),
+            Some("share Burrow's Zoom with Claude where this ran")
         );
         // The built-in is Microsoft 365's equivalent.
         let m365_ai = claudeai_row(
@@ -4423,7 +4423,7 @@ mod tests {
         );
         assert_eq!(
             remedy_for(&m365_ai, &with_builtins(vec![m365_ai.clone()]), &no).as_deref(),
-            Some("sign in to Hollow's Microsoft 365")
+            Some("sign in to Burrow's Microsoft 365")
         );
         // Approved mail (10-11 B4) can move; other mail, and an
         // Anthropic-only address with no equivalent: nothing.
@@ -4439,8 +4439,8 @@ mod tests {
         assert_eq!(remedy_for(&odd, std::slice::from_ref(&odd), &yes), None);
         // The sentence drops duplicates; nothing for no remedies.
         assert_eq!(
-            login_remedy(["sign in to Hollow's Zoom", "sign in to Hollow's Zoom", "Use Hollow's sign-in on Wispr Flow"]).as_deref(),
-            Some("Hollow's own connector would avoid it: sign in to Hollow's Zoom; Use Hollow's sign-in on Wispr Flow (Settings → Connectors).")
+            login_remedy(["sign in to Burrow's Zoom", "sign in to Burrow's Zoom", "Use Burrow's sign-in on Wispr Flow"]).as_deref(),
+            Some("Burrow's own connector would avoid it: sign in to Burrow's Zoom; Use Burrow's sign-in on Wispr Flow (Settings → Connectors).")
         );
         assert_eq!(login_remedy(std::iter::empty()), None);
         // attach() carries it on the claude.ai attachment only.
@@ -4457,12 +4457,12 @@ mod tests {
         );
         assert_eq!(
             attached[0].remedy.as_deref(),
-            Some("Use Hollow's sign-in on Zoom for Claude")
+            Some("Use Burrow's sign-in on Zoom for Claude")
         );
     }
 
     #[test]
-    fn moving_to_hollows_sign_in_turns_the_keep_switch_off() {
+    fn moving_to_burrows_sign_in_turns_the_keep_switch_off() {
         let dir = tempfile::tempdir().unwrap();
         let kept = Connector {
             keep_claudeai: true,
@@ -4473,7 +4473,7 @@ mod tests {
             )
         };
         save_to(dir.path(), &[kept]).unwrap();
-        use_hollow_sign_in_in(dir.path(), "zoom_for_claude").unwrap();
+        use_burrow_sign_in_in(dir.path(), "zoom_for_claude").unwrap();
         let row = load_from(dir.path())
             .unwrap()
             .into_iter()

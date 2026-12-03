@@ -20,12 +20,12 @@ async function seed(page: Page, opts: { legacyPins?: string[]; workspaces?: unkn
   await page.addInitScript(([workspaces, sessions, legacy]) => {
     if (sessionStorage.getItem('pinSeeded')) return;
     sessionStorage.setItem('pinSeeded', '1');
-    localStorage.removeItem('hollow.railCollapsed');
-    localStorage.removeItem('hollow.workspace');
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(['alpha-1', 'beta-2']));
+    localStorage.removeItem('burrow.railCollapsed');
+    localStorage.removeItem('burrow.workspace');
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(['alpha-1', 'beta-2']));
     localStorage.setItem('mockWorkspaces', JSON.stringify(workspaces));
     localStorage.setItem('mockWorkspaceSessions', JSON.stringify(sessions));
-    if (legacy) localStorage.setItem('hollow.studio.pins', JSON.stringify(legacy));
+    if (legacy) localStorage.setItem('burrow.studio.pins', JSON.stringify(legacy));
   }, [
     opts.workspaces ?? [
       workspace('alpha-1', 'Alpha'), workspace('beta-2', 'Beta'), workspace('gamma-3', 'Gamma'),
@@ -123,7 +123,7 @@ test('drag reorders Pinned; an archived workspace offers no Pin', async ({ page 
 });
 
 test('a drag counts pins hidden from the sidebar, as the backend does', async ({ page }) => {
-  await page.addInitScript(() => { if (!sessionStorage.getItem('pinSeeded')) localStorage.setItem('hollow.railHidden', JSON.stringify(['hidden-9'])); });
+  await page.addInitScript(() => { if (!sessionStorage.getItem('pinSeeded')) localStorage.setItem('burrow.railHidden', JSON.stringify(['hidden-9'])); });
   await seed(page, { workspaces: [
     workspace('alpha-1', 'Alpha', { pinned: 1 }), workspace('hidden-9', 'Hidden', { pinned: 2 }),
     workspace('beta-2', 'Beta', { pinned: 3 }), workspace('gamma-3', 'Gamma', { pinned: 4 }),
@@ -139,7 +139,7 @@ test('the collapsed sidebar shows pinned workspaces on top, and old window pins 
   await seed(page, { legacyPins: ['gamma-3', 'gone', 'old-4', 'alpha-1'] });
   // The window's old list is adopted in order (gone and archived skipped), then dropped.
   await expect.poll(() => railOrder(page)).toEqual(['pinned:Gamma', 'pinned:Alpha', 'Beta']);
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('hollow.studio.pins'))).toBeNull();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('burrow.studio.pins'))).toBeNull();
   await page.getByRole('button', { name: 'Hide sidebar' }).click();
   await expect(page.locator('.work-rail')).toHaveClass(/collapsed/);
   const mini = page.getByRole('group', { name: 'Pinned workspaces' });

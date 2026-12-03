@@ -24,7 +24,7 @@
 //! **Lifecycle.** `queued` → `claimed` (a compare-and-swap [`claim`]) →
 //! `running` ([`mark_running`], after the lease is held) → one terminal
 //! status: `done`, `failed`, `cancelled`, `skipped`, `coalesced` (absorbed into
-//! a run that consumed it) or `interrupted` (Hollow stopped). A claim that
+//! a run that consumed it) or `interrupted` (Burrow stopped). A claim that
 //! loses the lease race goes back to `queued` at the same id, so the same FIFO
 //! place, without counting an attempt ([`requeue_waiting`]); a held or retried
 //! row goes back with a `not_before` ([`defer`]). Every transition to a
@@ -79,7 +79,7 @@ pub(crate) const EVENT: &str = "run-queue-event";
 /// not.
 pub(crate) const GAP_PRIORITY: i64 = 2;
 /// A wait episode whose last touch is older than this was not being watched,
-/// so Hollow was closed or asleep rather than busy (PR 2's rule, unchanged).
+/// so Burrow was closed or asleep rather than busy (PR 2's rule, unchanged).
 pub(crate) const ABANDON_AFTER_MIN: i64 = 10;
 /// Longest merged reason kept on a row.
 pub(crate) const REASON_MAX_CHARS: usize = 500;
@@ -101,9 +101,9 @@ const CLIENT_TURN_ID: &str =
     "CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.clientTurnId') END";
 
 /// The row error for a claimed or running row found at startup.
-pub(crate) const INTERRUPTED_RUNNING: &str = "Hollow stopped before this run finished";
+pub(crate) const INTERRUPTED_RUNNING: &str = "Burrow stopped before this run finished";
 /// The row error for a previous boot's queued Run now or chat turn.
-pub(crate) const INTERRUPTED_QUEUED: &str = "Hollow stopped before this queued run started";
+pub(crate) const INTERRUPTED_QUEUED: &str = "Burrow stopped before this queued run started";
 /// The row error, and the waiter's outcome, for a row cancelled while queued.
 pub(crate) const CANCELLED_BEFORE_START: &str = "cancelled before it started";
 /// PR 2's retired episode file at the vault root, deleted at pump start.
@@ -321,10 +321,10 @@ impl WaitEpisode {
     }
 
     /// True when nothing has touched the episode for more than
-    /// [`ABANDON_AFTER_MIN`] minutes. While Hollow is open every scheduler
+    /// [`ABANDON_AFTER_MIN`] minutes. While Burrow is open every scheduler
     /// tick that finds the row still blocked refreshes it, so only a closed
     /// or sleeping app lets an episode go quiet. An unreadable stamp counts
-    /// as abandoned: nothing proves Hollow was watching.
+    /// as abandoned: nothing proves Burrow was watching.
     pub(crate) fn abandoned(&self, now: DateTime<Utc>) -> bool {
         match parse_stamp(&self.last_waited_at) {
             Some(last) => now - last > Duration::minutes(ABANDON_AFTER_MIN),
@@ -341,7 +341,7 @@ impl WaitEpisode {
 
     /// The `deferred` row a finally admitted run writes inside its own lease.
     /// When the episode went quiet first, only the wait that was actually
-    /// observed is claimed, never the time Hollow spent closed.
+    /// observed is claimed, never the time Burrow spent closed.
     pub(crate) fn started_entry(&self, now: DateTime<Utc>) -> RunLogEntry {
         let until = if self.abandoned(now) {
             parse_stamp(&self.last_waited_at).unwrap_or(now)
@@ -366,7 +366,7 @@ impl WaitEpisode {
         vault_workflows::deferral_cleared_entry(&self.holder, now)
     }
 
-    /// The `skipped` row for an episode abandoned while Hollow was closed.
+    /// The `skipped` row for an episode abandoned while Burrow was closed.
     pub(crate) fn abandoned_entry(&self, now: DateTime<Utc>) -> RunLogEntry {
         vault_workflows::abandoned_deferral_entry(&self.holder, now)
     }
@@ -717,7 +717,7 @@ fn clamp_u32(value: i64) -> u32 {
 }
 
 /// Map a row; `None` for a source or status this build does not know (a row
-/// written by a newer Hollow), which is skipped rather than failing the queue.
+/// written by a newer Burrow), which is skipped rather than failing the queue.
 fn read_row(row: &Row<'_>) -> rusqlite::Result<Option<QueueRow>> {
     let source: String = row.get(1)?;
     let status: String = row.get(6)?;
@@ -1037,7 +1037,7 @@ pub(crate) fn enqueue_in(
 
 /// The row error of a claimed or running chat row that no in-memory turn
 /// holds (Paperclip PR 7b): its terminal write failed, or its turn was lost.
-pub(crate) const CHAT_ROW_LOST: &str = "Hollow lost track of this chat turn";
+pub(crate) const CHAT_ROW_LOST: &str = "Burrow lost track of this chat turn";
 
 /// Whether a chat payload is the person's own send. Must match
 /// `ChatTurnPayload::person_sent`: depth 0, not unattended, and no host
@@ -1109,9 +1109,9 @@ pub(crate) fn enqueue_chat(
                     // card may already be answered: Send resolves it before
                     // the answer is queued. A person turn still refuses it.
                     // The pump runs one of the conversation at a time.
-                    let person_beside_hollow = payload_closes_cards(&row.payload)
+                    let person_beside_burrow = payload_closes_cards(&row.payload)
                         && !payload_closes_cards(&existing.payload);
-                    if !person_beside_hollow {
+                    if !person_beside_burrow {
                         busy = true;
                     }
                 }
@@ -1907,7 +1907,7 @@ pub(crate) fn start_waiting_episodes(
 
 /// Once per scheduler tick while `holder` has the lease: every queued, unheld
 /// row it blocks counts one wait, refreshes its clock (so it never looks
-/// abandoned while Hollow is open) and names the holder, starting an episode
+/// abandoned while Burrow is open) and names the holder, starting an episode
 /// if it had none. The same exclusions as [`start_waiting_episodes`]. Returns
 /// how many rows it touched.
 pub(crate) fn touch_waiting(
@@ -2236,7 +2236,7 @@ pub(crate) fn event(kind: &str, item: RunQueueItem) -> RunQueueEvent {
 /// (a `--hidden` login launch shows no window, and the request's permission
 /// mode and page context are stale); a chat row keeps its asked text so the
 /// composer can restore it. A claimed or running chat row whose message never
-/// reached its transcript (Hollow stopped between the claim and the turn's
+/// reached its transcript (Burrow stopped between the claim and the turn's
 /// start) is recovered the same way, as the queued turn it still was: it ends
 /// with [`INTERRUPTED_QUEUED`] and keeps its asked text (merged plan slice 3,
 /// B·F10; it used to be cleared, losing the message). Queued cron, trigger,
@@ -2332,7 +2332,7 @@ pub(crate) fn interrupted_with_leftovers() -> String {
 /// Delete PR 2's `.workflow-deferrals.json` (the queue's waiting columns
 /// replaced it) and return how many episodes it held; 0 when missing or
 /// unreadable. In-flight episodes are not migrated: installing requires
-/// quitting Hollow, so the first claim applies the honest misfire label.
+/// quitting Burrow, so the first claim applies the honest misfire label.
 /// Only safe because the file left `run_guard::WATCHED_STATE_FILES` in the
 /// same change that made the pump's startup recovery its caller: otherwise a
 /// tracked run live at that moment (an IPC-started chat turn) would be
@@ -2531,7 +2531,7 @@ mod tests {
         assert_eq!(chat_row_with_turn_id(v, "auto-r2", &since).unwrap(), None);
     }
 
-    /// Merged plan slice 3 (B·F10): Hollow stopped after the pump claimed a
+    /// Merged plan slice 3 (B·F10): Burrow stopped after the pump claimed a
     /// chat turn (or marked it running) but before the turn wrote the user's
     /// message to its transcript. Recovery used to clear the row's asked
     /// text with everything else, so the message was gone. Now the row is
@@ -2633,8 +2633,8 @@ mod tests {
         assert_eq!(
             row_for(v, rows[0]).error.as_deref(),
             Some(
-                "Hollow stopped before this run finished. An earlier turn was still running \
-                 after Hollow restarted; it was stopped."
+                "Burrow stopped before this run finished. An earlier turn was still running \
+                 after Burrow restarted; it was stopped."
             )
         );
         assert_eq!(row_for(v, rows[0]).status, RowStatus::Interrupted);
@@ -3732,7 +3732,7 @@ mod tests {
         );
         assert_eq!(
             vault_workflows::PERMISSION_RECORDS_UNAVAILABLE_REASON,
-            "automation permission records could not be read; repair or move them, then restart Hollow"
+            "automation permission records could not be read; repair or move them, then restart Burrow"
         );
     }
 
@@ -3844,7 +3844,7 @@ mod tests {
         assert!(payload_closes_cards(&Value::Null));
         assert!(!payload_closes_cards(&serde_json::json!({
             "prompt": "wake",
-            "hostAsker": "hollow:wake"
+            "hostAsker": "burrow:wake"
         })));
         assert!(!payload_closes_cards(
             &serde_json::json!({ "prompt": "pulse", "unattended": true })
@@ -3871,7 +3871,7 @@ mod tests {
                     "prompt": "<page-context>secret</page-context>",
                     "unattended": true,
                     "clientTurnId": turn,
-                    "hostAsker": "hollow:automation"
+                    "hostAsker": "burrow:automation"
                 }),
             )
         };

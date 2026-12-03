@@ -9,7 +9,7 @@ import { ErrorText } from './ui';
 
 const STATE_WORDS: Record<CapState, string> = { ok: 'Under the cap', warn: 'Near the cap', stopped: 'Stopped at the cap', unknown: 'Spend not read' };
 
-/** Settings, Usage, Budgets' fixed rows (P1-07): the caps Hollow keeps for
+/** Settings, Usage, Budgets' fixed rows (P1-07): the caps Burrow keeps for
  *  you, each with its spend, limit and state. The Main agent hard stop and the
  *  overnight cap are edited here through their own setters (this is their one
  * editor; Automation links here). */
@@ -64,7 +64,7 @@ export function BuiltInCaps() {
   }
 
   return (
-    <ul class="budgets-list budgets-fixed" aria-label="Caps Hollow keeps for you" ref={listEl}>
+    <ul class="budgets-list budgets-fixed" aria-label="Caps Burrow keeps for you" ref={listEl}>
       <For each={rows()}>
         {row => (
           <li class="budgets-fixed-row" data-cap={row.id} data-state={row.state}>

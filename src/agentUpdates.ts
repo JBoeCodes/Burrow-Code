@@ -46,13 +46,13 @@ export function updatableAgents(rows: readonly AgentCliStatus[]): AgentCliStatus
   return rows.filter(r => primaryAction(r)?.kind === 'update' && !r.latestKnownBad);
 }
 
-/** Repo ideas 2026-10-27 #9: the row's warnings from Hollow's shipped list of
+/** Repo ideas 2026-10-27 #9: the row's warnings from Burrow's shipped list of
  *  versions known to break it (Rust `agent_cli::known_bad`). Warn, never
  *  block: Update still installs a listed version once the person confirms. */
 export function knownBadLines(row: AgentCliStatus): string[] {
   const lines: string[] = [];
-  if (row.installed && row.version && row.knownBad) lines.push(`${row.label} ${row.version} is known to break Hollow: ${row.knownBad}`);
-  if (row.latest && row.latestKnownBad) lines.push(`${row.latest} is known to break Hollow: ${row.latestKnownBad} Automatic won't install it; Update asks first.`);
+  if (row.installed && row.version && row.knownBad) lines.push(`${row.label} ${row.version} is known to break Burrow: ${row.knownBad}`);
+  if (row.latest && row.latestKnownBad) lines.push(`${row.latest} is known to break Burrow: ${row.latestKnownBad} Automatic won't install it; Update asks first.`);
   return lines;
 }
 

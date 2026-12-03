@@ -1,4 +1,4 @@
-/** The built Hollow Canvas Kit as strings, for inlining into artifact
+/** The built Burrow Canvas Kit as strings, for inlining into artifact
  *  documents. Loaded lazily (`loadCanvasKit` in components/htmlSandbox.ts) so
  *  its bytes live in their own chunk instead of the launch-critical App chunk.
  *  The files are written by `scripts/build-canvas-kit.mjs`; never edit them. */

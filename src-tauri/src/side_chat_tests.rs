@@ -98,7 +98,7 @@ fn a_side_chat_is_never_stronger_than_its_parent_and_reads_only_by_default() {
     );
     assert_eq!(side_mode(Some("auto"), "default", claude), "default");
     assert_eq!(side_mode(Some("acceptEdits"), "plan", claude), "plan");
-    // An unknown name reads as Hollow's fallback, then is lowered like any.
+    // An unknown name reads as Burrow's fallback, then is lowered like any.
     assert_eq!(side_mode(Some("everything"), "plan", claude), "plan");
     // Every agent: never above the ceiling, on every pair of modes.
     for kind in [
@@ -347,7 +347,7 @@ fn admission_lowers_any_send_into_a_side_chat_and_leaves_other_chats_alone() {
         "acceptEdits",
     );
     let side = open(&v, PARENT, false, at()).unwrap();
-    // A caller naming bypass (a hollow_app send, a phone, a held send) is
+    // A caller naming bypass (a burrow_app send, a phone, a held send) is
     // lowered to the parent's mode; none asked is read only.
     assert_eq!(
         clamp_admitted(&v, &side.key, Some("bypassPermissions".into())).as_deref(),

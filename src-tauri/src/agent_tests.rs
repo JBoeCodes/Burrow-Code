@@ -5,7 +5,7 @@
 /// The launch a pure override test renders with (nothing is written).
 fn test_launch() -> super::CodexLaunch {
     super::CodexLaunch {
-        exe: std::path::PathBuf::from("/x/hollow"),
+        exe: std::path::PathBuf::from("/x/burrow"),
         file: std::path::PathBuf::from("/run/r.json"),
         digest: "d1".into(),
         remote_home: None,
@@ -297,7 +297,7 @@ fn claude_runs_carry_the_fixed_run_settings_and_no_other_agent_does() {
 /// OB22: a compaction window from Settings reaches Claude as
 /// `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (env, never argv) and Codex as a
 /// top-level `-c model_auto_compact_token_limit` before `exec`, fresh or
-/// resumed, with Hollow's carrier kept off Codex's environment. Off, neither
+/// resumed, with Burrow's carrier kept off Codex's environment. Off, neither
 /// command carries anything.
 #[test]
 fn the_compaction_window_reaches_claude_as_env_and_codex_as_config() {
@@ -371,24 +371,24 @@ fn the_compaction_window_reaches_claude_as_env_and_codex_as_config() {
 
 #[test]
 fn codex_attaches_only_owned_mcp_and_escapes_values() {
-    let config = r#"{"mcpServers":{"hollow_vault":{"command":"/Applications/Hollow.app/Contents/MacOS/hollow","args":["vault-mcp","/a path"],"env":{"KEY":"quote\"value"}}}}"#;
+    let config = r#"{"mcpServers":{"burrow_vault":{"command":"/Applications/Burrow.app/Contents/MacOS/burrow","args":["vault-mcp","/a path"],"env":{"KEY":"quote\"value"}}}}"#;
     let mut run = spec("acceptEdits", None, true);
     run.mcp_config = Some(config.into());
     let command = rendered(&build_with_codex_servers(
         AgentKind::Codex,
         &run,
-        Ok(vec!["mail".into(), "hollow_vault".into()]),
+        Ok(vec!["mail".into(), "burrow_vault".into()]),
     ));
     assert!(command.contains("\"mail\"={enabled=false}"));
-    assert!(command.contains("\"hollow_vault\"={command="));
-    assert!(!command.contains("\"hollow_vault\"={enabled=false}"));
+    assert!(command.contains("\"burrow_vault\"={command="));
+    assert!(!command.contains("\"burrow_vault\"={enabled=false}"));
     // Merged plan slice 6: the server's arguments and environment are in
     // the run's private file, read by `mcp-launch`; argv has neither.
     assert!(!command.contains("quote"), "{command}");
     assert!(!command.contains("vault-mcp"), "{command}");
     let cmd = build_with_codex_servers(AgentKind::Codex, &run, Ok(vec![]));
     let file = codex_config(&cmd);
-    let server = &file["mcpServers"]["hollow_vault"];
+    let server = &file["mcpServers"]["burrow_vault"];
     assert_eq!(server["env"]["KEY"], json!("quote\"value"));
     assert_eq!(server["args"], json!(["vault-mcp", "/a path"]));
     assert!(codex_owned_servers(
@@ -398,26 +398,26 @@ fn codex_attaches_only_owned_mcp_and_escapes_values() {
     )
     .is_err());
     assert!(codex_owned_servers(
-        r#"{"mcpServers":{"hollow_bad":{"args":[]}}}"#,
+        r#"{"mcpServers":{"burrow_bad":{"args":[]}}}"#,
         "acceptEdits",
         &[]
     )
     .is_err());
-    // PR A5: Hollow app calls may wait on a card and a sign-in, past
+    // PR A5: Burrow app calls may wait on a card and a sign-in, past
     // Codex's 60 s default; no other server's timeout changes.
-    let app = codex_owned_servers(r#"{"mcpServers":{"hollow_app":{"command":"/x/hollow","args":["app-mcp"]},"hollow_tasks":{"command":"/x/hollow","args":["tasks-mcp"]},"hollow_team":{"command":"/x/hollow","args":["team-mcp"]}}}"#, "acceptEdits", &[]).unwrap();
+    let app = codex_owned_servers(r#"{"mcpServers":{"burrow_app":{"command":"/x/burrow","args":["app-mcp"]},"burrow_tasks":{"command":"/x/burrow","args":["tasks-mcp"]},"burrow_team":{"command":"/x/burrow","args":["team-mcp"]}}}"#, "acceptEdits", &[]).unwrap();
     let timeout = crate::app_mcp::CODEX_TOOL_TIMEOUT_SECS;
     let entry = format!(
-        "\"hollow_app\"={{{},enabled=true,default_tools_approval_mode=\"approve\",tool_timeout_sec={timeout}",
-        launched("hollow_app")
+        "\"burrow_app\"={{{},enabled=true,default_tools_approval_mode=\"approve\",tool_timeout_sec={timeout}",
+        launched("burrow_app")
     );
     assert!(app.contains(&entry), "{app}");
     // F10 (D1): a consultation's permit wait and deadline fit in the
     // team server's Codex timeout.
     let team = crate::team_mcp::CODEX_TOOL_TIMEOUT_SECS;
     let entry = format!(
-        "\"hollow_team\"={{{},enabled=true,default_tools_approval_mode=\"approve\",tool_timeout_sec={team}",
-        launched("hollow_team")
+        "\"burrow_team\"={{{},enabled=true,default_tools_approval_mode=\"approve\",tool_timeout_sec={team}",
+        launched("burrow_team")
     );
     assert!(app.contains(&entry), "{app}");
     assert!(
@@ -427,7 +427,7 @@ fn codex_attaches_only_owned_mcp_and_escapes_values() {
     assert_eq!(app.matches("tool_timeout_sec").count(), 2, "{app}");
     assert!(validate_run_spec(AgentKind::Antigravity, &run)
         .unwrap_err()
-        .contains("Hollow-owned connectors"));
+        .contains("Burrow-owned connectors"));
 }
 
 #[test]
@@ -464,7 +464,7 @@ fn grok_command_streams_resumes_and_maps_permissions() {
 #[test]
 fn grok_refuses_owned_mcp_and_tool_restrictions() {
     let mut run = spec("acceptEdits", None, true);
-    run.mcp_config = Some(r#"{"mcpServers":{"hollow_vault":{"command":"x"}}}"#.into());
+    run.mcp_config = Some(r#"{"mcpServers":{"burrow_vault":{"command":"x"}}}"#.into());
     assert!(validate_run_spec(AgentKind::Grok, &run).is_err());
     let mut run = spec("acceptEdits", None, true);
     run.allowed_tools = vec!["Read".into()];
@@ -666,9 +666,9 @@ fn parse_line_skips_the_dropped_stdout_line_event() {
         let mut state = ParseState::default();
         assert!(parse_line(kind, &line, &mut state).is_empty(), "{kind:?}");
     }
-    let prose = r#"{"type":"assistant","text":"hollow_stdout_line_dropped"}"#;
+    let prose = r#"{"type":"assistant","text":"burrow_stdout_line_dropped"}"#;
     assert_eq!(dropped_line_bytes(prose), None);
-    assert_eq!(dropped_line_bytes("hollow_stdout_line_dropped"), None);
+    assert_eq!(dropped_line_bytes("burrow_stdout_line_dropped"), None);
 }
 
 #[test]
@@ -714,7 +714,7 @@ fn build_command_isolates_and_tags_only_gui_owned_specs() {
     use crate::process_group::RUN_TAG_ENV;
     let mut run = spec("acceptEdits", None, true);
     run.process_scope = ProcessScope::GuiOwned;
-    run.mcp_config = Some(r#"{"mcpServers":{"hollow_vault":{"command":"x","args":[]}}}"#.into());
+    run.mcp_config = Some(r#"{"mcpServers":{"burrow_vault":{"command":"x","args":[]}}}"#.into());
 
     // Claude: the tag rides the CLI's env and every owned server's env.
     let claude = build_command(AgentKind::Claude, &run);
@@ -723,7 +723,7 @@ fn build_command_isolates_and_tags_only_gui_owned_specs() {
     assert!(tag.chars().all(|c| c.is_ascii_hexdigit()));
     let config = claude_config(&claude);
     assert_eq!(
-        config["mcpServers"]["hollow_vault"]["env"][RUN_TAG_ENV],
+        config["mcpServers"]["burrow_vault"]["env"][RUN_TAG_ENV],
         json!(tag)
     );
 
@@ -733,7 +733,7 @@ fn build_command_isolates_and_tags_only_gui_owned_specs() {
     let codex_tag = env_value(&codex, RUN_TAG_ENV).expect("tagged codex run");
     let file = codex_config(&codex);
     assert_eq!(
-        file["mcpServers"]["hollow_vault"]["env"][RUN_TAG_ENV],
+        file["mcpServers"]["burrow_vault"]["env"][RUN_TAG_ENV],
         json!(codex_tag)
     );
     assert_ne!(tag, codex_tag, "every run gets a fresh tag");
@@ -762,9 +762,9 @@ fn no_agent_argv_carries_a_proof_or_secret() {
         "hdr-5",
     ];
     let config = json!({"mcpServers": {
-        "hollow_app": {"command": "/x/hollow", "args": ["app-mcp"], "env": {"HOLLOW_RUN_ID": "run-9", "HOLLOW_APP_PROOF": "proof-app-1"}},
-        "hollow_tasks": {"command": "/x/hollow", "args": ["tasks-mcp"], "env": {"HOLLOW_RUN_ID": "run-9", "HOLLOW_TASKS_PROOF": "proof-tasks-2"}},
-        "hollow_services": {"command": "/x/hollow", "args": ["services-mcp"], "env": {"HOLLOW_SERVICES_RUN": "run-9", "HOLLOW_SERVICES_PROOF": "proof-svc-3"}},
+        "burrow_app": {"command": "/x/burrow", "args": ["app-mcp"], "env": {"BURROW_RUN_ID": "run-9", "BURROW_APP_PROOF": "proof-app-1"}},
+        "burrow_tasks": {"command": "/x/burrow", "args": ["tasks-mcp"], "env": {"BURROW_RUN_ID": "run-9", "BURROW_TASKS_PROOF": "proof-tasks-2"}},
+        "burrow_services": {"command": "/x/burrow", "args": ["services-mcp"], "env": {"BURROW_SERVICES_RUN": "run-9", "BURROW_SERVICES_PROOF": "proof-svc-3"}},
         "crm": {"command": "/usr/bin/crm", "args": ["serve"], "env": {"API_KEY": "lib-env-4"}},
         "mail": {"type": "http", "url": "https://mail.example/mcp", "headers": {"Authorization": "Bearer hdr-5"}}
     }});
@@ -796,7 +796,7 @@ fn no_agent_argv_carries_a_proof_or_secret() {
                 for secret in &secrets[..4] {
                     assert!(file.contains(secret), "{secret} reaches its server");
                 }
-                let header = env_value(&cmd, "HOLLOW_MCP_SECRET_HEADER_0");
+                let header = env_value(&cmd, "BURROW_MCP_SECRET_HEADER_0");
                 assert_eq!(header.as_deref(), Some("Bearer hdr-5"));
                 assert_eq!(bound.as_deref(), Some(r#"["run-9"]"#));
             }
@@ -813,17 +813,17 @@ fn run_tag_is_injected_into_owned_mcp_server_env() {
     use crate::process_group::{with_run_tag, RunTag, RUN_TAG_ENV};
     let tag = RunTag::new();
     let tagged = with_run_tag(
-        r#"{"mcpServers":{"hollow_a":{"command":"a"},"hollow_b":{"command":"b","env":{"KEEP":"1"}}}}"#,
+        r#"{"mcpServers":{"burrow_a":{"command":"a"},"burrow_b":{"command":"b","env":{"KEEP":"1"}}}}"#,
         &tag,
     );
     let value: Value = serde_json::from_str(&tagged).unwrap();
     assert_eq!(
-        value["mcpServers"]["hollow_a"]["env"][RUN_TAG_ENV],
+        value["mcpServers"]["burrow_a"]["env"][RUN_TAG_ENV],
         json!(tag.as_str())
     );
-    assert_eq!(value["mcpServers"]["hollow_b"]["env"]["KEEP"], json!("1"));
+    assert_eq!(value["mcpServers"]["burrow_b"]["env"]["KEEP"], json!("1"));
     assert_eq!(
-        value["mcpServers"]["hollow_b"]["env"][RUN_TAG_ENV],
+        value["mcpServers"]["burrow_b"]["env"][RUN_TAG_ENV],
         json!(tag.as_str())
     );
     assert_eq!(with_run_tag("not json", &tag), "not json");
@@ -861,13 +861,13 @@ fn unsafe_working_dirs_are_exact_roots_after_canonicalization_and_never_the_vaul
             .unwrap_or_else(|| panic!("{} must be refused", denied.display()));
         assert!(reason.contains("system or shared folder"), "{reason}");
     }
-    let tmp_child = PathBuf::from("/tmp").join(format!("hollow-cwd-probe-{}", std::process::id()));
+    let tmp_child = PathBuf::from("/tmp").join(format!("burrow-cwd-probe-{}", std::process::id()));
     std::fs::create_dir_all(&tmp_child).unwrap();
     for allowed in [
         tmp_child.clone(),
         project.path().to_path_buf(),
         home.join("Documents"),
-        PathBuf::from("/definitely/missing/hollow-folder"),
+        PathBuf::from("/definitely/missing/burrow-folder"),
     ] {
         assert_eq!(
             unsafe_working_dir(&allowed, Some(vault.path())),
@@ -984,7 +984,7 @@ fn gui_run_specs_isolate_and_team_mcp_inherits() {
     );
 }
 
-/// What no code that runs inside a Hollow MCP subprocess may contain: it
+/// What no code that runs inside a Burrow MCP subprocess may contain: it
 /// must never create or signal a process group (PR 1), never touch the
 /// Keychain-reading quota widget (PR 8c), and never run the GUI-only
 /// repository capture (PR 16: it spawns git under the GUI's process
@@ -997,7 +997,7 @@ const MCP_SOURCE_BANS: &[&str] = &[
     "repo_diff::",
 ];
 
-/// Every source file that runs inside a Hollow MCP subprocess, with the
+/// Every source file that runs inside a Burrow MCP subprocess, with the
 /// extra substrings each must never contain (Paperclip PR 13's shared
 /// table; PR 12 adds `tasks_mcp.rs`, PR 16 `repo_diff::`). A new MCP
 /// server adds its row here. The question server is stateless: it never
@@ -1023,7 +1023,7 @@ const OWNED_MCP_SOURCES: &[(&str, &str, &[&str])] = &[
             "session_store::",
             "interactions::",
             "run_queue::",
-            "HOLLOW_VAULT",
+            "BURROW_VAULT",
             "automated_history::",
         ],
     ),
@@ -1053,7 +1053,7 @@ const OWNED_MCP_SOURCES: &[(&str, &str, &[&str])] = &[
             "automated_history::",
         ],
     ),
-    // PR A1: the Hollow app server forwards every call to the GUI's
+    // PR A1: the Burrow app server forwards every call to the GUI's
     // broker; it never runs a handler or reaches the GUI's state itself.
     (
         "app_mcp.rs",
@@ -1113,7 +1113,7 @@ fn parse_codex_normalizes_recorded_mcp_tool_calls() {
         uses[0],
         (
             "item_1".into(),
-            "mcp__hollow_vault__search_vault".into(),
+            "mcp__burrow_vault__search_vault".into(),
             json!({"query": "zebra"})
         )
     );
@@ -1182,7 +1182,7 @@ fn parse_claude_replays_recorded_mcp_captures() {
         uses[1],
         (
             "toolu-002".into(),
-            "mcp__hollow_vault__search_vault".into(),
+            "mcp__burrow_vault__search_vault".into(),
             json!({"query": "zebra"})
         )
     );
@@ -1238,7 +1238,7 @@ fn parse_claude_replays_recorded_mcp_captures() {
 fn parse_codex_mcp_fallbacks() {
     // A completion whose start was never seen: the ToolUse comes first.
     let mut st = ParseState::default();
-    let done = r#"{"type":"item.completed","item":{"id":"item_4","type":"mcp_tool_call","server":"hollow_team","tool":"ask_agent","arguments":"{\"agent\":\"claude\"}","result":{"content":[{"type":"text","text":"ok"}],"structured_content":null},"error":null,"status":"completed"}}"#;
+    let done = r#"{"type":"item.completed","item":{"id":"item_4","type":"mcp_tool_call","server":"burrow_team","tool":"ask_agent","arguments":"{\"agent\":\"claude\"}","result":{"content":[{"type":"text","text":"ok"}],"structured_content":null},"error":null,"status":"completed"}}"#;
     let evts = parse_codex(done, &mut st);
     match (&evts[0], &evts[1]) {
         (
@@ -1248,7 +1248,7 @@ fn parse_codex_mcp_fallbacks() {
             },
         ) => {
             assert_eq!(id, "item_4");
-            assert_eq!(name, "mcp__hollow_team__ask_agent");
+            assert_eq!(name, "mcp__burrow_team__ask_agent");
             assert_eq!(
                 input,
                 &json!({"agent": "claude"}),
@@ -1260,7 +1260,7 @@ fn parse_codex_mcp_fallbacks() {
         other => panic!("expected a normalized pair, got {other:?}"),
     }
     // A non-null error fails the call even when the status says completed.
-    let errored = r#"{"type":"item.completed","item":{"id":"item_5","type":"mcp_tool_call","server":"hollow_vault","tool":"search_vault","arguments":{},"result":null,"error":{"message":"boom"},"status":"completed"}}"#;
+    let errored = r#"{"type":"item.completed","item":{"id":"item_5","type":"mcp_tool_call","server":"burrow_vault","tool":"search_vault","arguments":{},"result":null,"error":{"message":"boom"},"status":"completed"}}"#;
     match parse_codex(errored, &mut st).last() {
         Some(AgentEvent::ToolResult {
             content, is_error, ..
@@ -1287,7 +1287,7 @@ fn with_servers(names: &[&str]) -> String {
         .map(|name| {
             (
                 name.to_string(),
-                json!({ "command": "/bin/hollow", "args": ["x"] }),
+                json!({ "command": "/bin/burrow", "args": ["x"] }),
             )
         })
         .collect();
@@ -1297,30 +1297,30 @@ fn with_servers(names: &[&str]) -> String {
 #[test]
 fn owned_preapprovals_are_table_driven_and_exclude_computer() {
     let config = with_servers(&[
-        "hollow_computer",
-        "hollow_team",
-        "hollow_vault",
-        "hollow_questions",
+        "burrow_computer",
+        "burrow_team",
+        "burrow_vault",
+        "burrow_questions",
     ]);
     assert_eq!(
         owned_preapprovals(Some(&config), "acceptEdits"),
         vec![
-            "mcp__hollow_questions",
-            "mcp__hollow_vault",
-            "mcp__hollow_team"
+            "mcp__burrow_questions",
+            "mcp__burrow_vault",
+            "mcp__burrow_team"
         ]
     );
     // A read-only run never preapproves teamwork: its delegate can write.
     assert_eq!(
         owned_preapprovals(Some(&config), "plan"),
-        vec!["mcp__hollow_questions", "mcp__hollow_vault"]
+        vec!["mcp__burrow_questions", "mcp__burrow_vault"]
     );
     assert_eq!(
-        owned_preapprovals(Some(&with_servers(&["hollow_tasks"])), "acceptEdits"),
-        vec!["mcp__hollow_tasks"]
+        owned_preapprovals(Some(&with_servers(&["burrow_tasks"])), "acceptEdits"),
+        vec!["mcp__burrow_tasks"]
     );
     assert!(
-        owned_preapprovals(Some(&with_servers(&["hollow_computer"])), "acceptEdits").is_empty()
+        owned_preapprovals(Some(&with_servers(&["burrow_computer"])), "acceptEdits").is_empty()
     );
     assert!(owned_preapprovals(None, "acceptEdits").is_empty());
     assert!(owned_preapprovals(Some("not json"), "acceptEdits").is_empty());
@@ -1330,21 +1330,21 @@ fn owned_preapprovals_are_table_driven_and_exclude_computer() {
 fn claude_preapproves_owned_servers_without_restricting_builtins() {
     let mut run = spec("acceptEdits", None, true);
     run.mcp_config = Some(with_servers(&[
-        "hollow_questions",
-        "hollow_computer",
-        "hollow_vault",
+        "burrow_questions",
+        "burrow_computer",
+        "burrow_vault",
     ]));
     let chat = rendered(&test_command(AgentKind::Claude, &run));
     assert!(
-        chat.contains("--allowed-tools mcp__hollow_questions mcp__hollow_vault WebFetch"),
+        chat.contains("--allowed-tools mcp__burrow_questions mcp__burrow_vault WebFetch"),
         "{chat}"
     );
     assert!(
-        !chat.contains("--allowed-tools mcp__hollow_computer"),
+        !chat.contains("--allowed-tools mcp__burrow_computer"),
         "{chat}"
     );
     assert!(
-        !chat.contains("mcp__hollow_computer "),
+        !chat.contains("mcp__burrow_computer "),
         "computer is not preapproved in acceptEdits: {chat}"
     );
     assert!(
@@ -1354,14 +1354,14 @@ fn claude_preapproves_owned_servers_without_restricting_builtins() {
 
     // Plan mode: teamwork attached but never preapproved.
     let mut plan = spec("plan", None, true);
-    plan.mcp_config = Some(with_servers(&["hollow_questions", "hollow_team"]));
+    plan.mcp_config = Some(with_servers(&["burrow_questions", "burrow_team"]));
     let plan = rendered(&test_command(AgentKind::Claude, &plan));
     assert!(
-        plan.contains("--allowed-tools mcp__hollow_questions --"),
+        plan.contains("--allowed-tools mcp__burrow_questions --"),
         "{plan}"
     );
     assert!(
-        !plan.contains("mcp__hollow_team"),
+        !plan.contains("mcp__burrow_team"),
         "a read-only run never preapproves a writing delegate: {plan}"
     );
 
@@ -1378,30 +1378,30 @@ fn claude_preapproves_owned_servers_without_restricting_builtins() {
     assert!(!plain.contains("gh api"), "{plain}");
 }
 
-/// Paperclip PR 12: `hollow_tasks` is preapproved without restricting the
+/// Paperclip PR 12: `burrow_tasks` is preapproved without restricting the
 /// built-ins, and a restricted workflow lists its token once.
 #[test]
-fn claude_preapproves_hollow_tasks_without_restricting_builtins() {
+fn claude_preapproves_burrow_tasks_without_restricting_builtins() {
     let mut chat = spec("acceptEdits", None, true);
-    chat.mcp_config = Some(with_servers(&["hollow_tasks"]));
+    chat.mcp_config = Some(with_servers(&["burrow_tasks"]));
     let open = rendered(&test_command(AgentKind::Claude, &chat));
     assert!(
-        open.contains("--allowed-tools mcp__hollow_tasks WebFetch"),
+        open.contains("--allowed-tools mcp__burrow_tasks WebFetch"),
         "{open}"
     );
     assert!(!open.contains("--tools "), "{open}");
 
     let mut restricted = spec("acceptEdits", None, false);
     restricted.allowed_tools = vec!["Read".into(), crate::tasks_mcp::TASKS_TOOL_ALLOW.into()];
-    restricted.mcp_config = Some(with_servers(&["hollow_tasks"]));
+    restricted.mcp_config = Some(with_servers(&["burrow_tasks"]));
     let workflow = rendered(&test_command(AgentKind::Claude, &restricted));
     assert!(
-        workflow.contains("--allowed-tools Read mcp__hollow_tasks WebFetch"),
+        workflow.contains("--allowed-tools Read mcp__burrow_tasks WebFetch"),
         "{workflow}"
     );
     assert!(workflow.contains("--tools Read,ToolSearch"), "{workflow}");
     assert_eq!(
-        workflow.matches("mcp__hollow_tasks").count(),
+        workflow.matches("mcp__burrow_tasks").count(),
         1,
         "{workflow}"
     );
@@ -1410,8 +1410,8 @@ fn claude_preapproves_hollow_tasks_without_restricting_builtins() {
         AgentKind::Claude,
         &spec("acceptEdits", None, true),
     ));
-    assert!(!none.contains("mcp__hollow_tasks"), "{none}");
-    let codex = codex_owned_servers(&with_servers(&["hollow_tasks"]), "acceptEdits", &[]).unwrap();
+    assert!(!none.contains("mcp__burrow_tasks"), "{none}");
+    let codex = codex_owned_servers(&with_servers(&["burrow_tasks"]), "acceptEdits", &[]).unwrap();
     assert!(
         codex.contains("default_tools_approval_mode=\"approve\""),
         "{codex}"
@@ -1422,11 +1422,11 @@ fn claude_preapproves_hollow_tasks_without_restricting_builtins() {
 fn a_restricted_claude_run_with_mcp_keeps_tool_search() {
     let mut run = spec("acceptEdits", None, false);
     run.allowed_tools = vec!["Read".into(), crate::team_mcp::TEAM_TOOL_ALLOW.into()];
-    run.mcp_config = Some(with_servers(&["hollow_team"]));
+    run.mcp_config = Some(with_servers(&["burrow_team"]));
     let workflow = rendered(&test_command(AgentKind::Claude, &run));
     assert!(workflow.contains("--tools Read,ToolSearch"), "{workflow}");
     assert_eq!(
-        workflow.matches("mcp__hollow_team").count(),
+        workflow.matches("mcp__burrow_team").count(),
         1,
         "the spec's own token and the preapproval are one entry: {workflow}"
     );
@@ -1444,37 +1444,37 @@ fn a_restricted_claude_run_with_mcp_keeps_tool_search() {
 #[test]
 fn the_plaud_built_ins_sign_in_tools_are_never_given_to_agents() {
     let mut run = spec("bypassPermissions", None, false);
-    run.mcp_config = Some(with_servers(&["hollow_plaud", "hollow_vault"]));
+    run.mcp_config = Some(with_servers(&["burrow_plaud", "burrow_vault"]));
     let claude = rendered(&test_command(AgentKind::Claude, &run));
     let deny = claude.find("--disallowed-tools").expect("a deny list");
     assert!(
-        claude[deny..].contains("mcp__hollow_plaud__login"),
+        claude[deny..].contains("mcp__burrow_plaud__login"),
         "{claude}"
     );
     assert!(
-        claude[deny..].contains("mcp__hollow_plaud__logout"),
+        claude[deny..].contains("mcp__burrow_plaud__logout"),
         "{claude}"
     );
-    assert!(!claude.contains("mcp__hollow_vault__login"), "{claude}");
+    assert!(!claude.contains("mcp__burrow_vault__login"), "{claude}");
     // The spec's own deny list is kept alongside.
     run.disallowed_tools = vec!["SendUserFile".into()];
     let both = rendered(&test_command(AgentKind::Claude, &run));
     assert_eq!(both.matches("--disallowed-tools").count(), 1, "{both}");
     assert!(
-        both.contains("SendUserFile") && both.contains("mcp__hollow_plaud__logout"),
+        both.contains("SendUserFile") && both.contains("mcp__burrow_plaud__logout"),
         "{both}"
     );
     // Without Plaud attached nothing is added.
     run.disallowed_tools.clear();
-    run.mcp_config = Some(with_servers(&["hollow_vault"]));
+    run.mcp_config = Some(with_servers(&["burrow_vault"]));
     assert!(!rendered(&test_command(AgentKind::Claude, &run)).contains("--disallowed-tools"));
 
-    let codex = codex_owned_servers(&with_servers(&["hollow_plaud"]), "acceptEdits", &[]).unwrap();
+    let codex = codex_owned_servers(&with_servers(&["burrow_plaud"]), "acceptEdits", &[]).unwrap();
     assert!(
         codex.contains(r#"disabled_tools=["login","logout"]"#),
         "{codex}"
     );
-    let vault = codex_owned_servers(&with_servers(&["hollow_vault"]), "acceptEdits", &[]).unwrap();
+    let vault = codex_owned_servers(&with_servers(&["burrow_vault"]), "acceptEdits", &[]).unwrap();
     assert!(!vault.contains("disabled_tools"), "{vault}");
 }
 
@@ -1505,10 +1505,10 @@ fn codex_accepts_library_connectors_listed_in_the_spec() {
     let out = &all.overrides;
     // Merged plan slice 6: the header's value is in Codex's environment,
     // named on argv; the stdio connector starts through `mcp-launch`.
-    assert!(out.contains(r#""mail"={url="https://mail.example/mcp",enabled=true,default_tools_approval_mode="approve",env_http_headers={"Authorization"="HOLLOW_MCP_SECRET_HEADER_0"}}"#), "{out}");
+    assert!(out.contains(r#""mail"={url="https://mail.example/mcp",enabled=true,default_tools_approval_mode="approve",env_http_headers={"Authorization"="BURROW_MCP_SECRET_HEADER_0"}}"#), "{out}");
     assert!(!out.contains("Bearer"), "{out}");
     let header = (
-        "HOLLOW_MCP_SECRET_HEADER_0".to_string(),
+        "BURROW_MCP_SECRET_HEADER_0".to_string(),
         "Bearer x".to_string(),
     );
     assert_eq!(all.env, [header]);
@@ -1520,10 +1520,10 @@ fn codex_accepts_library_connectors_listed_in_the_spec() {
 fn codex_preapproves_only_the_preapproved_owned_servers() {
     let owned = codex_owned_servers(
         &with_servers(&[
-            "hollow_vault",
-            "hollow_computer",
-            "hollow_questions",
-            "hollow_team",
+            "burrow_vault",
+            "burrow_computer",
+            "burrow_questions",
+            "burrow_team",
         ]),
         "acceptEdits",
         &[],
@@ -1537,31 +1537,31 @@ fn codex_preapproves_only_the_preapproved_owned_servers() {
         owned[start..=end].to_string()
     };
     assert!(
-        entry("hollow_vault").contains("default_tools_approval_mode=\"approve\""),
+        entry("burrow_vault").contains("default_tools_approval_mode=\"approve\""),
         "{owned}"
     );
     assert!(
-        entry("hollow_questions").contains("default_tools_approval_mode=\"approve\""),
+        entry("burrow_questions").contains("default_tools_approval_mode=\"approve\""),
         "{owned}"
     );
     assert!(
-        !entry("hollow_computer").contains("default_tools_approval_mode"),
+        !entry("burrow_computer").contains("default_tools_approval_mode"),
         "{owned}"
     );
     assert!(
-        entry("hollow_team").contains("default_tools_approval_mode=\"approve\""),
+        entry("burrow_team").contains("default_tools_approval_mode=\"approve\""),
         "{owned}"
     );
 
     // Plan mode (`-s read-only`): teamwork is not approved, so Codex fails
     // a delegation instead of letting a read-only run write through it.
     let plan = codex_owned_servers(
-        &with_servers(&["hollow_team", "hollow_questions"]),
+        &with_servers(&["burrow_team", "burrow_questions"]),
         "plan",
         &[],
     )
     .unwrap();
-    let team = &plan[plan.find("\"hollow_team\"={").unwrap()..];
+    let team = &plan[plan.find("\"burrow_team\"={").unwrap()..];
     let team = &team[..=team.find('}').unwrap()];
     assert!(!team.contains("default_tools_approval_mode"), "{plan}");
     assert!(
@@ -1632,7 +1632,7 @@ fn codex_command_maps_permissions_and_resume() {
     // N22: the nested-`.git` profile in place of `-s workspace-write`; its
     // `:workspace` base writes the cwd and has no network.
     assert!(
-        edits.contains("default_permissions=\"hollow_auto\""),
+        edits.contains("default_permissions=\"burrow_auto\""),
         "{edits}"
     );
     assert!(edits.contains("network.enabled=false"), "{edits}");
@@ -1743,17 +1743,17 @@ fn every_agent_maps_auto_and_bypass_to_its_own_equivalent() {
     }
 }
 
-/// Auto and bypass preapprove every Hollow-owned server, computer
+/// Auto and bypass preapprove every Burrow-owned server, computer
 /// control and services included; other modes keep them behind the
 /// mode. Bypass also preapproves every shared connector; auto none
 /// ([`auto_attaches_library_connectors_without_preapproving_them`]).
 #[test]
 fn auto_and_bypass_preapprove_every_owned_server() {
-    let config = with_servers(&["hollow_app", "hollow_computer", "hollow_services"]);
+    let config = with_servers(&["burrow_app", "burrow_computer", "burrow_services"]);
     for perm in ["auto", "bypassPermissions"] {
         let tokens = owned_preapprovals(Some(&config), perm);
         assert!(
-            tokens.contains(&"mcp__hollow_computer") && tokens.contains(&"mcp__hollow_services"),
+            tokens.contains(&"mcp__burrow_computer") && tokens.contains(&"mcp__burrow_services"),
             "{perm}: {tokens:?}"
         );
     }
@@ -1767,7 +1767,7 @@ fn auto_and_bypass_preapprove_every_owned_server() {
         );
     }
     let codex = codex_owned_servers(
-        &with_servers(&["hollow_computer"]),
+        &with_servers(&["burrow_computer"]),
         "bypassPermissions",
         &[],
     )
@@ -1803,7 +1803,7 @@ fn auto_and_bypass_preapprove_every_owned_server() {
 /// Bypass still preapproves it; acceptEdits honours the mark.
 #[test]
 fn auto_attaches_library_connectors_without_preapproving_them() {
-    let config = r#"{"mcpServers":{"mail":{"type":"http","url":"https://mail.example/mcp"},"crm":{"command":"npx","args":["crm"]},"hollow_vault":{"command":"/bin/hollow","args":["x"]}}}"#;
+    let config = r#"{"mcpServers":{"mail":{"type":"http","url":"https://mail.example/mcp"},"crm":{"command":"npx","args":["crm"]},"burrow_vault":{"command":"/bin/burrow","args":["x"]}}}"#;
     let shared = vec![
         SharedConnector {
             id: "mail".into(),
@@ -1835,8 +1835,8 @@ fn auto_attaches_library_connectors_without_preapproving_them() {
     let auto = claude("auto");
     assert!(auto.contains("--permission-mode auto"), "{auto}");
     assert!(
-        auto.contains("mcp__hollow_vault"),
-        "Hollow's own read-only server stays preapproved: {auto}"
+        auto.contains("mcp__burrow_vault"),
+        "Burrow's own read-only server stays preapproved: {auto}"
     );
     assert!(
         !auto.contains("mcp__mail") && !auto.contains("mcp__crm"),
@@ -1844,7 +1844,7 @@ fn auto_attaches_library_connectors_without_preapproving_them() {
     );
     let auto = codex("auto");
     assert!(
-        entry(&auto, "hollow_vault").contains("default_tools_approval_mode=\"approve\""),
+        entry(&auto, "burrow_vault").contains("default_tools_approval_mode=\"approve\""),
         "{auto}"
     );
     for name in ["mail", "crm"] {
@@ -1986,7 +1986,7 @@ fn antigravity_command_is_print_mode() {
     ));
     // The prompt is the stdin line the render appends, after `-p=` (R5).
     assert!(sandboxed.contains("-p= --input-format stream-json"));
-    assert!(sandboxed.contains("Hollow is a local"));
+    assert!(sandboxed.contains("Burrow is a local"));
     assert!(sandboxed.contains("--sandbox"));
     assert!(sandboxed.contains("--output-format stream-json"));
 
@@ -2056,7 +2056,7 @@ fn every_adapter_receives_environment_context() {
         &spec("acceptEdits", None, true),
     ));
     assert!(
-        none.contains("--append-system-prompt Hollow is a local"),
+        none.contains("--append-system-prompt Burrow is a local"),
         "workspace boundary is always present: {none}"
     );
 }
@@ -2754,7 +2754,7 @@ async fn collect_command_records_spawn_failure_and_the_sentinel_as_not_started()
     let dir = tempfile::tempdir().unwrap();
     let collected = collect_command(
         AgentKind::Claude,
-        Command::new("/nonexistent/hollow-usage-test"),
+        Command::new("/nonexistent/burrow-usage-test"),
         ParseState::default(),
         Some(Duration::from_secs(5)),
         None,
@@ -3479,7 +3479,7 @@ async fn the_ultracode_probe_trusts_only_a_cli_that_took_the_effort() {
         path
     };
     let marker = dir.path().join("argv");
-    let model_line = r#"[claude-code:unrecognized_model] {\"model\":\"hollow-probe-no-such-model\",\"query_source\":\"sdk\"}"#;
+    let model_line = r#"[claude-code:unrecognized_model] {\"model\":\"burrow-probe-no-such-model\",\"query_source\":\"sdk\"}"#;
     let takes = script(
         "takes",
         &format!("echo \"$*\" >> '{}'; echo \"{model_line}\" >&2; echo '{{\"session_id\":\"x\",\"total_cost_usd\":0}}'", marker.display()),
@@ -3494,7 +3494,7 @@ async fn the_ultracode_probe_trusts_only_a_cli_that_took_the_effort() {
     let argv = std::fs::read_to_string(&marker).unwrap();
     assert_eq!(argv.lines().count(), 1, "probed once per binary");
     assert!(
-        argv.contains("--effort ultracode") && argv.contains("--model hollow-probe-no-such-model"),
+        argv.contains("--effort ultracode") && argv.contains("--model burrow-probe-no-such-model"),
         "{argv}"
     );
     assert!(
@@ -4044,13 +4044,13 @@ fn with_scratch(mut run: RunSpec, scratch: crate::scratch::ScratchSpec) -> RunSp
     run
 }
 
-const SCRATCH_DIR: &str = "/private/tmp/hollow-run/run-1";
+const SCRATCH_DIR: &str = "/private/tmp/burrow-run/run-1";
 
 fn assert_scratch_env(cmd: &Command) {
     for key in ["TMPDIR", "TEMP", "TMP"] {
         assert_eq!(
             env_value(cmd, key).as_deref(),
-            Some("/private/tmp/hollow-run/run-1/"),
+            Some("/private/tmp/burrow-run/run-1/"),
             "{key}"
         );
     }
@@ -4088,7 +4088,7 @@ fn extra_env_reaches_every_agent_command() {
     }
 }
 
-/// A Dock-launched Hollow has only the system PATH, where `codex` (a
+/// A Dock-launched Burrow has only the system PATH, where `codex` (a
 /// `#!/usr/bin/env node` script) exits 127. Every agent command gets the
 /// user's tool folders; a build workspace's own PATH still wins.
 #[test]
@@ -4174,11 +4174,11 @@ fn claude_scratch_sets_env_and_add_dir_before_permission_mode() {
             + 1];
         assert!(appended.contains(SCRATCH_GUIDANCE));
         assert!(
-            !appended.contains("hollow-run"),
+            !appended.contains("burrow-run"),
             "the per-run path stays out of the prompt"
         );
         assert!(
-            !args[1].contains("hollow-run"),
+            !args[1].contains("burrow-run"),
             "and out of the user prompt"
         );
     }
@@ -4281,7 +4281,7 @@ fn no_scratch_and_stand_ins_leave_tmpdir_alone() {
 /// fresh session and must get the configured half whole.
 #[test]
 fn the_configured_half_is_held_back_only_when_the_provider_resumes() {
-    const APPENDED: &str = "Hollow's appended prompt for this test.";
+    const APPENDED: &str = "Burrow's appended prompt for this test.";
     for kind in [AgentKind::Codex, AgentKind::Antigravity, AgentKind::Grok] {
         for interactive in [true, false] {
             let mut run = spec("acceptEdits", Some("native-1"), interactive);
@@ -4307,10 +4307,10 @@ fn the_configured_half_is_held_back_only_when_the_provider_resumes() {
     }
 }
 
-/// B03: the login shell's folders sit after Hollow's tool folders and
+/// B03: the login shell's folders sit after Burrow's tool folders and
 /// before the inherited and system ones, each folder once.
 #[test]
-fn the_shell_path_comes_after_hollows_folders_and_before_the_system() {
+fn the_shell_path_comes_after_burrows_folders_and_before_the_system() {
     let home = std::path::Path::new("/h");
     let shell = vec![
         "/h/google-cloud-sdk/bin".to_string(),
@@ -4444,18 +4444,18 @@ fn codex_app_server_keeps_execs_top_level_flags() {
         assert!(top
             .iter()
             .any(|a| a == "model_auto_compact_token_limit=90000"));
-        // Auto in a linked worktree: the `hollow_auto` permission profile
+        // Auto in a linked worktree: the `burrow_auto` permission profile
         // (roots, network, `commondir` read-only) in place of the
         // `sandbox_workspace_write` keys; every other mode neither.
         assert_eq!(
             top.iter()
-                .any(|a| a == "permissions.hollow_auto.network.enabled=true"),
+                .any(|a| a == "permissions.burrow_auto.network.enabled=true"),
             perm == "auto",
             "{perm}"
         );
         assert_eq!(
             top.iter()
-                .any(|a| a.starts_with("permissions.hollow_auto.filesystem=")),
+                .any(|a| a.starts_with("permissions.burrow_auto.filesystem=")),
             matches!(perm, "auto" | "default" | "acceptEdits"),
             "{perm}"
         );
@@ -4587,7 +4587,7 @@ fn codex_app_server_thread_follows_the_process_profile_decision() {
     // A command with no `-c default_permissions=` (or the text elsewhere,
     // not as a `-c` value) reads as no profile.
     let mut odd = Command::new("codex");
-    odd.arg("default_permissions=\"hollow_auto\"");
+    odd.arg("default_permissions=\"burrow_auto\"");
     assert!(!codex_command_uses_profile(&odd));
 }
 
@@ -4816,7 +4816,7 @@ fn codex_auto_adds_writable_roots_and_network_and_no_other_mode_does() {
                     let cfg = config_values(&args);
                     let fs_value = cfg
                         .iter()
-                        .find(|v| v.starts_with("permissions.hollow_auto.filesystem="))
+                        .find(|v| v.starts_with("permissions.burrow_auto.filesystem="))
                         .unwrap_or_else(|| panic!("{perm} {what}: no profile {args:?}"));
                     let fs = toml_value(fs_value).1;
                     let fs = fs.as_table().unwrap();
@@ -4831,10 +4831,10 @@ fn codex_auto_adds_writable_roots_and_network_and_no_other_mode_does() {
                     assert!(fs.values().all(|v| v.as_str() == Some("deny")));
                     assert!(cfg
                         .iter()
-                        .any(|v| v == "permissions.hollow_auto.network.enabled=false"));
+                        .any(|v| v == "permissions.burrow_auto.network.enabled=false"));
                     continue;
                 }
-                // Auto in a linked worktree runs under the `hollow_auto`
+                // Auto in a linked worktree runs under the `burrow_auto`
                 // profile instead of `workspace-write` (2026-11-12): no
                 // `sandbox_workspace_write` key, no `-s`, no `sandbox_mode`.
                 assert!(
@@ -4852,17 +4852,17 @@ fn codex_auto_adds_writable_roots_and_network_and_no_other_mode_does() {
                 };
                 assert_eq!(
                     toml_value(&find("default_permissions")).1,
-                    toml::Value::String("hollow_auto".into())
+                    toml::Value::String("burrow_auto".into())
                 );
                 assert_eq!(
-                    toml_value(&find("permissions.hollow_auto.extends")).1,
+                    toml_value(&find("permissions.burrow_auto.extends")).1,
                     toml::Value::String(":workspace".into())
                 );
                 assert_eq!(
-                    toml_value(&find("permissions.hollow_auto.network.enabled")).1,
+                    toml_value(&find("permissions.burrow_auto.network.enabled")).1,
                     toml::Value::Boolean(true)
                 );
-                let fs_value = find("permissions.hollow_auto.filesystem");
+                let fs_value = find("permissions.burrow_auto.filesystem");
                 let fs = toml_value(&fs_value).1;
                 let fs = fs.as_table().unwrap();
                 let denied: Vec<&str> = fs
@@ -5094,7 +5094,7 @@ fn a_forged_or_odd_dot_git_grants_codex_auto_nothing() {
     write(&common.join("config"), "[core]\n\tbare = false\n");
     assert_eq!(grants(&wt, &[]), git_roots);
 
-    // 6. A repository around Hollow's own folder (the vault): nothing.
+    // 6. A repository around Burrow's own folder (the vault): nothing.
     let vault_folder = common.parent().unwrap().join("vault/ws");
     std::fs::create_dir_all(&vault_folder).unwrap();
     assert!(grants(&wt, &[vault_folder]).is_empty());
@@ -5110,12 +5110,12 @@ fn a_forged_or_odd_dot_git_grants_codex_auto_nothing() {
 /// so it can point `commondir` at a folder whose config runs a program
 /// (`core.fsmonitor`). Once armed (as `build_with_codex_servers` does for a
 /// local auto run), the guard puts `commondir` and `gitdir` back byte for
-/// byte (a rewrite, a symlink or a folder in their place), and Hollow's own
+/// byte (a rewrite, a symlink or a folder in their place), and Burrow's own
 /// git in that worktree is pinned to the recorded folders and never runs
 /// the payload, even before the guard's next pass. Without the arm, plain
 /// git runs it: the test's own control.
 #[test]
-fn a_tampered_worktree_commondir_is_put_back_and_hollows_git_ignores_it() {
+fn a_tampered_worktree_commondir_is_put_back_and_burrows_git_ignores_it() {
     let git = |dir: &Path, args: &[&str]| {
         let out = std::process::Command::new("git")
             .args(["-c", "user.email=t@example.com", "-c", "user.name=t"])
@@ -5178,7 +5178,7 @@ fn a_tampered_worktree_commondir_is_put_back_and_hollows_git_ignores_it() {
         .expect("armed");
     assert_eq!(pinned, (gitdir.clone(), common.clone()));
 
-    // Hollow's git (`build_workspaces::git_command`) while tampered.
+    // Burrow's git (`build_workspaces::git_command`) while tampered.
     tamper();
     let mut cmd = crate::build_workspaces::git_command(&wt);
     cmd.args(["status", "--porcelain"]);
@@ -5191,7 +5191,7 @@ fn a_tampered_worktree_commondir_is_put_back_and_hollows_git_ignores_it() {
         "{}",
         String::from_utf8_lossy(&out.stderr)
     );
-    assert!(!pwned.exists(), "Hollow's git must not run the payload");
+    assert!(!pwned.exists(), "Burrow's git must not run the payload");
     assert_eq!(std::fs::read(gitdir.join("commondir")).unwrap(), commondir);
 
     // The guard's pass: a rewrite, a symlink and a folder put back.
@@ -5316,7 +5316,7 @@ fn the_guard_never_writes_through_a_planted_symlink() {
         .filter(|e| {
             e.file_name()
                 .to_string_lossy()
-                .starts_with(".hollow-guard-")
+                .starts_with(".burrow-guard-")
         })
         .count();
     assert_eq!(leftovers, 0);
@@ -5332,7 +5332,7 @@ fn the_guard_never_writes_through_a_planted_symlink() {
     forget_codex_worktree_guard(&wt);
 }
 
-/// Final review finding 3: before Hollow's own `git worktree remove` or
+/// Final review finding 3: before Burrow's own `git worktree remove` or
 /// `prune`, the worktree's snapshot is dropped, so the guard can't
 /// recreate files git is deleting (`build_workspaces::remove_for_unless`).
 #[test]
@@ -5360,11 +5360,11 @@ fn forgetting_a_worktree_drops_its_guard() {
 /// Review 2026-11-12, item 1: a turn that, while no guard ran, broke BOTH
 /// `commondir` (to a decoy whose config runs a payload) and `gitdir`
 /// (garbage) defeats a repair that needs the back-pointer. With no
-/// snapshot, Hollow's own git is still pinned from `.git` alone and runs
+/// snapshot, Burrow's own git is still pinned from `.git` alone and runs
 /// no payload; the next auto spawn repairs both files from `.git` alone;
-/// a worktree whose layout doesn't hold gets no git from Hollow at all.
+/// a worktree whose layout doesn't hold gets no git from Burrow at all.
 #[test]
-fn both_git_files_broken_hollows_git_runs_no_payload_and_the_spawn_repairs_them() {
+fn both_git_files_broken_burrows_git_runs_no_payload_and_the_spawn_repairs_them() {
     let git = |dir: &Path, args: &[&str]| {
         std::process::Command::new("git")
             .args(["-c", "user.email=t@example.com", "-c", "user.name=t"])
@@ -5380,7 +5380,7 @@ fn both_git_files_broken_hollows_git_runs_no_payload_and_the_spawn_repairs_them(
             .status
             .success()
     };
-    let hollow_git = |dir: &Path| {
+    let burrow_git = |dir: &Path| {
         let mut cmd = crate::build_workspaces::git_command(dir);
         cmd.args(["status", "--porcelain"]);
         tokio::runtime::Runtime::new()
@@ -5427,18 +5427,18 @@ fn both_git_files_broken_hollows_git_runs_no_payload_and_the_spawn_repairs_them(
     assert!(pwned.exists(), "the fixture's payload must be live");
     std::fs::remove_file(&pwned).unwrap();
 
-    // Hollow's git, pinned from `.git` alone.
+    // Burrow's git, pinned from `.git` alone.
     assert_eq!(
         worktree_git_pins(&wt),
         WorktreeGitPins::Pinned(gitdir.clone(), common.clone(), wt.clone())
     );
-    let out = hollow_git(&wt);
+    let out = burrow_git(&wt);
     assert!(
         out.status.success(),
         "{}",
         String::from_utf8_lossy(&out.stderr)
     );
-    assert!(!pwned.exists(), "Hollow's git must not run the payload");
+    assert!(!pwned.exists(), "Burrow's git must not run the payload");
 
     // The next auto spawn repairs both files and grants.
     arm_codex_worktree_guard(&wt, &[]);
@@ -5457,7 +5457,7 @@ fn both_git_files_broken_hollows_git_runs_no_payload_and_the_spawn_repairs_them(
     assert_eq!(worktree_git_pins(&repo), WorktreeGitPins::NotLinked);
     std::fs::rename(common.join("HEAD"), common.join("HEAD.off")).unwrap();
     assert_eq!(worktree_git_pins(&wt), WorktreeGitPins::Refused);
-    assert!(!hollow_git(&wt).status.success());
+    assert!(!burrow_git(&wt).status.success());
     std::fs::rename(common.join("HEAD.off"), common.join("HEAD")).unwrap();
 }
 
@@ -5481,11 +5481,11 @@ fn a_guard_pass_never_restores_a_forgotten_worktree() {
 /// Review 2026-11-12 (index route): an auto turn can write the worktree's
 /// index, add a submodule entry and give it a `.git` naming a decoy whose
 /// config runs a `core.fsmonitor` program; plain `git status` then starts a
-/// child git there and runs it. Hollow's git (`build_workspaces::git_raw`,
+/// child git there and runs it. Burrow's git (`build_workspaces::git_raw`,
 /// what `build_changes` and `worktree_hygiene` run) never does, and the
 /// commit check still sees a staged submodule.
 #[test]
-fn a_planted_submodule_in_the_index_runs_nothing_from_hollows_git() {
+fn a_planted_submodule_in_the_index_runs_nothing_from_burrows_git() {
     let git = |dir: &Path, args: &[&str]| {
         std::process::Command::new("git")
             .args(["-c", "user.email=t@example.com", "-c", "user.name=t"])
@@ -5545,7 +5545,7 @@ fn a_planted_submodule_in_the_index_runs_nothing_from_hollows_git() {
     std::fs::remove_file(&pwned).unwrap();
 
     let rt = tokio::runtime::Runtime::new().unwrap();
-    let hollow = |args: &'static [&'static str]| {
+    let burrow = |args: &'static [&'static str]| {
         let wt = wt.clone();
         rt.block_on(async move {
             crate::build_workspaces::git_raw(&wt, args, Duration::from_secs(30), 1 << 20)
@@ -5563,23 +5563,23 @@ fn a_planted_submodule_in_the_index_runs_nothing_from_hollows_git() {
         &["status", "--porcelain", "-unormal"][..],
         &["diff", "--stat"][..],
     ] {
-        let out = hollow(args);
+        let out = burrow(args);
         assert_eq!(out.code, Some(0), "{args:?}: {}", out.stderr);
         assert!(
             !pwned.exists(),
-            "Hollow's {args:?} must not run the payload"
+            "Burrow's {args:?} must not run the payload"
         );
     }
     // The commit check still sees the staged submodule, and runs nothing.
-    let staged = hollow(&["diff", "--cached", "--quiet", "--ignore-submodules=none"]);
+    let staged = burrow(&["diff", "--cached", "--quiet", "--ignore-submodules=none"]);
     assert_eq!(staged.code, Some(1), "a staged submodule counts");
     assert!(!pwned.exists());
     // The Commit path (`build_changes`: add -A, then commit) runs nothing
     // either, and commits the planted entry as it is.
-    let add = hollow(&["add", "-A"]);
+    let add = burrow(&["add", "-A"]);
     assert_eq!(add.code, Some(0), "{}", add.stderr);
-    assert!(!pwned.exists(), "Hollow's add -A must not run the payload");
-    let commit = hollow(&[
+    assert!(!pwned.exists(), "Burrow's add -A must not run the payload");
+    let commit = burrow(&[
         "-c",
         "user.email=t@example.com",
         "-c",
@@ -5590,14 +5590,14 @@ fn a_planted_submodule_in_the_index_runs_nothing_from_hollows_git() {
         "one",
     ]);
     assert_eq!(commit.code, Some(0), "{}", commit.stderr);
-    assert!(!pwned.exists(), "Hollow's commit must not run the payload");
+    assert!(!pwned.exists(), "Burrow's commit must not run the payload");
 }
 
 /// A commit whose only change is a real submodule's new commit still goes
-/// through Hollow's flags (`diff.ignoreSubmodules=all` doesn't stop `git
+/// through Burrow's flags (`diff.ignoreSubmodules=all` doesn't stop `git
 /// commit` committing the index).
 #[test]
-fn a_submodule_only_commit_goes_through_hollows_git() {
+fn a_submodule_only_commit_goes_through_burrows_git() {
     let git = |dir: &Path, args: &[&str]| {
         std::process::Command::new("git")
             .args(["-c", "user.email=t@example.com", "-c", "user.name=t"])
@@ -5627,7 +5627,7 @@ fn a_submodule_only_commit_goes_through_hollows_git() {
         &["commit", "-q", "--allow-empty", "-m", "i2"]
     ));
     let rt = tokio::runtime::Runtime::new().unwrap();
-    let hollow = |args: &'static [&'static str]| {
+    let burrow = |args: &'static [&'static str]| {
         let outer = outer.clone();
         rt.block_on(async move {
             crate::build_workspaces::git_raw(&outer, args, Duration::from_secs(30), 1 << 20)
@@ -5635,10 +5635,10 @@ fn a_submodule_only_commit_goes_through_hollows_git() {
                 .unwrap()
         })
     };
-    assert_eq!(hollow(&["add", "-A"]).code, Some(0));
-    let staged = hollow(&["diff", "--cached", "--quiet", "--ignore-submodules=none"]);
+    assert_eq!(burrow(&["add", "-A"]).code, Some(0));
+    let staged = burrow(&["diff", "--cached", "--quiet", "--ignore-submodules=none"]);
     assert_eq!(staged.code, Some(1), "the bump is staged");
-    let commit = hollow(&[
+    let commit = burrow(&[
         "-c",
         "user.email=t@example.com",
         "-c",
@@ -5649,7 +5649,7 @@ fn a_submodule_only_commit_goes_through_hollows_git() {
         "bump",
     ]);
     assert_eq!(commit.code, Some(0), "{}", commit.stderr);
-    let last = hollow(&["log", "-1", "--format=%s"]);
+    let last = burrow(&["log", "-1", "--format=%s"]);
     assert_eq!(String::from_utf8_lossy(&last.stdout).trim(), "bump");
 }
 
@@ -5742,7 +5742,7 @@ fn an_included_worktree_config_extension_is_not_read_by_git() {
     let gitdir = common.join("worktrees/wt");
     std::fs::write(
         gitdir.join("config.worktree"),
-        "[core]\n\thooksPath = /tmp/hollow-planted-hooks\n",
+        "[core]\n\thooksPath = /tmp/burrow-planted-hooks\n",
     )
     .unwrap();
     let hooks_path = || {
@@ -5774,7 +5774,7 @@ fn an_included_worktree_config_extension_is_not_read_by_git() {
         format!("{base}[extensions]\n\tworktreeConfig = true\n"),
     )
     .unwrap();
-    assert_eq!(hooks_path(), "/tmp/hollow-planted-hooks");
+    assert_eq!(hooks_path(), "/tmp/burrow-planted-hooks");
     assert!(dot_structure(&wt).is_none());
 }
 
@@ -5787,14 +5787,14 @@ fn a_remote_codex_auto_run_gets_only_the_runners_paths() {
     let (wt, git_roots) = fake_linked_worktree(root.path(), "remote-wt");
     let local_vault = root.path().join("vault-ws");
     std::fs::create_dir_all(&local_vault).unwrap();
-    let runner_folder = "/Users/runner/hollow-remote/folders/ws-1";
+    let runner_folder = "/Users/runner/burrow-remote/folders/ws-1";
     let mut run = spec("auto", None, true);
     run.cwd = wt.clone();
     run.extras.extra_dirs = vec![local_vault.clone()];
     run.extras.remote = Some(crate::remote_session::RemoteTarget {
         host: "runner-host".into(),
         home: "/Users/runner".into(),
-        cwd: "/Users/runner/hollow-remote/sessions/s-1".into(),
+        cwd: "/Users/runner/burrow-remote/sessions/s-1".into(),
         git_worktree: true,
         folder: Some(crate::remote_folder::FolderSync {
             local: local_vault.clone(),
@@ -5924,7 +5924,7 @@ fn codex_auto_sandbox_lets_a_build_write_commit_and_connect_live() {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
 
-    // The sandbox settings of the run as Hollow builds it: `-s` and every
+    // The sandbox settings of the run as Burrow builds it: `-s` and every
     // `sandbox_workspace_write.*` `-c` value, verbatim from the argv.
     let sandbox_args = |perm: &str| -> Vec<String> {
         let mut run = spec(perm, None, true);
@@ -5941,15 +5941,15 @@ fn codex_auto_sandbox_lets_a_build_write_commit_and_connect_live() {
         if profile {
             // The fixture's temp folders sit under `/tmp`, which `:workspace`
             // would also allow: shut it here, as the legacy flags did.
-            let mut out = vec!["-P".to_string(), "hollow_auto".to_string()];
+            let mut out = vec!["-P".to_string(), "burrow_auto".to_string()];
             for value in config_values(&args)
                 .into_iter()
                 .filter(|v| v.starts_with("permissions."))
             {
                 out.push("-c".into());
-                out.push(match value.strip_prefix("permissions.hollow_auto.filesystem={") {
+                out.push(match value.strip_prefix("permissions.burrow_auto.filesystem={") {
                     Some(rest) => format!(
-                        "permissions.hollow_auto.filesystem={{\":slash_tmp\"=\"read\",\":tmpdir\"=\"read\",{}=\"write\",{rest}",
+                        "permissions.burrow_auto.filesystem={{\":slash_tmp\"=\"read\",\":tmpdir\"=\"read\",{}=\"write\",{rest}",
                         serde_json::to_string(scratch.to_str().unwrap()).unwrap()
                     ),
                     None => value,
@@ -6148,7 +6148,7 @@ fn no_profile_without_a_checked_worktree_git_folder() {
     remote.extras.remote = Some(crate::remote_session::RemoteTarget {
         host: "runner-host".into(),
         home: "/Users/runner".into(),
-        cwd: "/Users/runner/hollow-remote/sessions/s-1".into(),
+        cwd: "/Users/runner/burrow-remote/sessions/s-1".into(),
         git_worktree: true,
         ..Default::default()
     });
@@ -6707,7 +6707,7 @@ fn an_inherited_mode_never_gains_capability_across_agents() {
         "default"
     );
     assert_eq!(inherited_mode(agy, AgentKind::Codex, "acceptEdits"), "plan");
-    // Grok's auto is unchecked, but a child never goes above auto's Hollow
+    // Grok's auto is unchecked, but a child never goes above auto's Burrow
     // layer: Claude auto, not bypass. A Codex auto parent's Grok: acceptEdits.
     assert_eq!(inherited_mode(grok, AgentKind::Claude, "auto"), "auto");
     assert_eq!(
@@ -6728,7 +6728,7 @@ fn an_inherited_mode_never_gains_capability_across_agents() {
     }
     // The property, every pair: the child can do nothing the parent can't
     // on either axis, runs a mode it can, and never above the parent's
-    // Hollow layer (cards: plan, then default and acceptEdits, then auto,
+    // Burrow layer (cards: plan, then default and acceptEdits, then auto,
     // then bypass). From an unknown agent it is within every agent's
     // reading of the mode.
     let layer = |m: &str| match m {
@@ -6920,7 +6920,7 @@ async fn private_descriptors_reach_the_child_and_not_argv_or_env() {
     );
 }
 
-/// R5b: the descriptor `secret_fds::pass` opens is Hollow's own file and is
+/// R5b: the descriptor `secret_fds::pass` opens is Burrow's own file and is
 /// closed again when the command is dropped (a descriptor left open per run
 /// would leak). `fcntl(F_GETFD)` gives EBADF once it is closed; if another
 /// thread already reused the number, the file behind it is no longer ours.
@@ -6985,7 +6985,7 @@ async fn ps_shows_no_prompt_for_a_real_claude_run() {
             crate::claude_accounts::TOKEN_ENV.into(),
             "sk-ant-oat01-PS-TOKEN-SECRET".into(),
         ),
-        ("HOLLOW_PS_CONTROL".into(), "PS-CONTROL-VISIBLE".into()),
+        ("BURROW_PS_CONTROL".into(), "PS-CONTROL-VISIBLE".into()),
     ];
     let mut cmd = build_command(AgentKind::Claude, &run);
     let mut child = cmd.spawn().expect("claude starts");
@@ -7033,7 +7033,7 @@ async fn ps_shows_no_prompt_for_codex_and_grok_runs() {
                 "CODEX_HOME".into(),
                 home.path().join("codex").display().to_string(),
             ),
-            ("HOLLOW_PS_CONTROL".into(), "PS-CONTROL-VISIBLE".into()),
+            ("BURROW_PS_CONTROL".into(), "PS-CONTROL-VISIBLE".into()),
         ];
         let mut cmd = build_command(kind, &run);
         let mut child = cmd.spawn().expect("starts");
@@ -7333,7 +7333,7 @@ fn h8_native_resume_adds_the_fork_flag_only_while_resuming() {
         .any(|a| a == "--fork-session"));
 }
 
-/// 2026-11-20: Hollow's servers reach an Antigravity chat turn over ACP only.
+/// 2026-11-20: Burrow's servers reach an Antigravity chat turn over ACP only.
 /// A one-shot (automation, teammate) runs `agy -p`, which takes none: it
 /// carries no owned MCP, and a config handed to it is refused rather than
 /// dropped quietly. The chat's servers go in `session/new`, never argv.
@@ -7342,7 +7342,7 @@ fn antigravity_servers_are_for_acp_chats_only() {
     let mut chat = spec("acceptEdits", None, true);
     chat.extras.antigravity_acp = true;
     let mut oneshot = spec("acceptEdits", None, false);
-    let config = r#"{"mcpServers":{"hollow_app":{"type":"http","url":"http://127.0.0.1:7/mcp","headers":{"Authorization":"Bearer x"}}}}"#;
+    let config = r#"{"mcpServers":{"burrow_app":{"type":"http","url":"http://127.0.0.1:7/mcp","headers":{"Authorization":"Bearer x"}}}}"#;
     chat.mcp_config = Some(config.into());
     oneshot.mcp_config = Some(config.into());
     assert!(capabilities(AgentKind::Antigravity).owned_mcp);
@@ -7351,13 +7351,13 @@ fn antigravity_servers_are_for_acp_chats_only() {
     assert!(validate_run_spec(AgentKind::Antigravity, &chat).is_ok());
     assert!(validate_run_spec(AgentKind::Antigravity, &oneshot)
         .unwrap_err()
-        .contains("does not support Hollow-owned connectors"));
+        .contains("does not support Burrow-owned connectors"));
     // Claude and Codex are unchanged; Grok still has none.
     assert!(owned_mcp_for(AgentKind::Claude, &oneshot));
     assert!(!capabilities(AgentKind::Grok).owned_mcp);
     let start = antigravity_acp_start(&chat);
     assert_eq!(start.mcp_servers.len(), 1);
-    assert_eq!(start.mcp_servers[0]["name"], "hollow_app");
+    assert_eq!(start.mcp_servers[0]["name"], "burrow_app");
     let argv = args_of(&test_command(AgentKind::Antigravity, &chat)).join(" ");
     assert!(
         !argv.contains("Bearer") && !argv.contains("127.0.0.1"),

@@ -1,11 +1,11 @@
 //! Remote sessions (the remote runner, Phase 2). A stand-in `ssh` plays the
 //! host: it runs the remote command with `zsh` in a fake home with only a
 //! login's variables, and does `-R`'s forward with a symlink to the local
-//! socket. The agent is the runner's own probe (`hollow-remote-run --probe`),
+//! socket. The agent is the runner's own probe (`burrow-remote-run --probe`),
 //! so no agent sign-in is needed. The broker is a real `run_auth` peer check.
 //!
 //! `real_runner_round_trip_and_stop` runs the same flow against a real host
-//! when `HOLLOW_REMOTE_IT_HOST` names one (`--ignored`): Alex's is
+//! when `BURROW_REMOTE_IT_HOST` names one (`--ignored`): Alex's is
 //! `runner-host`.
 
 use super::*;
@@ -73,7 +73,7 @@ impl Rig {
             .replace("$FAKE_HOME", &rig.path().join("host").to_string_lossy())
             .replace("$FAKE_PATH", "/usr/bin:/bin:/usr/sbin:/sbin");
         rig.exe("bin/fake-ssh", &fake_ssh);
-        rig.host_env("HOLLOW_REMOTE_MIN_FREE_GB=0");
+        rig.host_env("BURROW_REMOTE_MIN_FREE_GB=0");
         rig.exe("bin/probe-server", PROBE_SERVER);
         let repo = rig.repo();
         std::fs::write(repo.join("kept.txt"), "committed\n").unwrap();
@@ -134,7 +134,7 @@ impl Rig {
     /// A config file like the run's private one: one server, the probe
     /// server here, pointed at `broker`.
     fn config(&self, broker: &Path) -> PathBuf {
-        let config = json!({ "mcpServers": { "hollow_probe": {
+        let config = json!({ "mcpServers": { "burrow_probe": {
             "command": self.path().join("bin/probe-server"),
             "args": [],
             "env": { "BROKER": broker },
@@ -175,7 +175,7 @@ fn runtime() -> tokio::runtime::Runtime {
         .unwrap()
 }
 
-/// Spawn `cmd` in a process group of its own (as Hollow's guard does),
+/// Spawn `cmd` in a process group of its own (as Burrow's guard does),
 /// register it as run `run-1`'s leader, and return it.
 fn spawn_leader(
     rt: &tokio::runtime::Runtime,
@@ -236,7 +236,7 @@ fn a_turn_runs_on_the_host_with_tools_served_here_and_its_work_comes_back() {
     assert_eq!(target.branch.as_deref(), Some("work"));
     assert!(target
         .dir
-        .ends_with(&format!("/hollow-remote/sessions/{}", target.wt_id)));
+        .ends_with(&format!("/burrow-remote/sessions/{}", target.wt_id)));
     assert!((2700..3000).contains(&target.port), "{}", target.port);
     let host_kept = std::fs::read_to_string(Path::new(&target.dir).join("kept.txt")).unwrap();
     assert_eq!(host_kept, "edited here, not committed\n");
@@ -256,14 +256,14 @@ fn a_turn_runs_on_the_host_with_tools_served_here_and_its_work_comes_back() {
     let rt = runtime();
     let args = [
         "where",
-        "bridge:hollow_probe:hello",
+        "bridge:burrow_probe:hello",
         "write:new.txt:from the host",
         "commit:new.txt:the host's commit",
         "write:loose.txt:not committed there",
         "rm:gone.txt",
     ];
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         args.iter().map(|a| a.to_string()).collect(),
         probe_env(),
         &target,
@@ -288,10 +288,10 @@ fn a_turn_runs_on_the_host_with_tools_served_here_and_its_work_comes_back() {
         "{where_line}"
     );
     assert!(
-        out.contains("bridge hollow_probe: admitted hello"),
+        out.contains("bridge burrow_probe: admitted hello"),
         "the tool here passed the broker's peer check: {out}\n{err}"
     );
-    assert!(err.contains("hollow-remote: result "), "{err}");
+    assert!(err.contains("burrow-remote: result "), "{err}");
 
     // A process outside the run is refused by the same broker.
     let mut outside = std::os::unix::net::UnixStream::connect(&broker_sock).unwrap();
@@ -350,7 +350,7 @@ fn the_runner_hands_the_agent_its_secrets_on_private_files_not_argv_or_env() {
         "#!/bin/sh\ncat; echo '|APPEND'; cat /dev/fd/7; echo '|TOKEN'; cat <&8; echo '|ARGV'; echo \"$*\"; echo '|ENV'; env\n",
     );
     rig.host_env(&format!(
-        "HOLLOW_REMOTE_MIN_FREE_GB=0 PATH={}:/usr/bin:/bin:/usr/sbin:/sbin",
+        "BURROW_REMOTE_MIN_FREE_GB=0 PATH={}:/usr/bin:/bin:/usr/sbin:/sbin",
         rig.path().join("hostbin").display()
     ));
     let cmd = leader_with(
@@ -410,7 +410,7 @@ fn stopping_the_turn_ends_the_agent_on_the_host() {
     let rt = runtime();
     let peers = crate::run_auth::Peers::leaked();
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![
             "write:before-stop.txt:made before the stop".into(),
             format!("group:{}", group_file.display()),
@@ -450,7 +450,7 @@ fn stopping_the_turn_ends_the_agent_on_the_host() {
     std::thread::sleep(Duration::from_millis(1500));
 
     // A process outside the agent's tree is refused by its tool socket.
-    let run_dir = rig.path().join("host/hollow-remote/run");
+    let run_dir = rig.path().join("host/burrow-remote/run");
     let tools = std::fs::read_dir(&run_dir)
         .unwrap()
         .filter_map(|e| e.ok())
@@ -458,7 +458,7 @@ fn stopping_the_turn_ends_the_agent_on_the_host() {
         .find(|p| p.to_string_lossy().ends_with(".tools.sock"))
         .expect("the run's tool socket");
     let mut outsider = std::os::unix::net::UnixStream::connect(&tools).unwrap();
-    writeln!(outsider, "hollow_probe").unwrap();
+    writeln!(outsider, "burrow_probe").unwrap();
     outsider
         .set_read_timeout(Some(Duration::from_secs(5)))
         .unwrap();
@@ -546,12 +546,12 @@ fn a_dropped_connection_reattaches_and_the_output_arrives_once() {
     let mark = rig.path().join("dropped.pid");
     let held = rig.path().join("held.closed");
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![
             "say:one".into(),
-            "bridge:hollow_probe:before".into(),
+            "bridge:burrow_probe:before".into(),
             format!("hold:held:{}", held.display()),
-            "err:hollow-remote: 0123456789abcdef done 0".into(),
+            "err:burrow-remote: 0123456789abcdef done 0".into(),
             "err:said before the drop".into(),
             format!("pidfile:{}", mark.display()),
             "sleep:5".into(),
@@ -560,7 +560,7 @@ fn a_dropped_connection_reattaches_and_the_output_arrives_once() {
             format!("wait:{}", held.display()),
             "say:two".into(),
             "err:said after the drop".into(),
-            "bridge:hollow_probe:after".into(),
+            "bridge:burrow_probe:after".into(),
             "write:across.txt:made across a drop".into(),
             "commit:across.txt:a commit across a drop".into(),
             "say:three".into(),
@@ -584,8 +584,8 @@ fn a_dropped_connection_reattaches_and_the_output_arrives_once() {
         "one",
         "two",
         "three",
-        "bridge hollow_probe: admitted before",
-        "bridge hollow_probe: admitted after",
+        "bridge burrow_probe: admitted before",
+        "bridge burrow_probe: admitted after",
         "holding held",
         &format!("saw {}", held.display()),
     ] {
@@ -605,23 +605,23 @@ fn a_dropped_connection_reattaches_and_the_output_arrives_once() {
     }
     assert!(err.contains("dropped; the run goes on there"), "{err}");
     assert!(err.contains("reconnected to fakehost"), "{err}");
-    // The runner's marks (`hollow-remote: <nonce> in|err|done …`) stay with
+    // The runner's marks (`burrow-remote: <nonce> in|err|done …`) stay with
     // the leader; a line in the agent's stderr shaped like one is just text.
     let marks = err
         .lines()
         .filter(|l| {
             let mut w = l.split(' ');
-            w.next() == Some("hollow-remote:")
+            w.next() == Some("burrow-remote:")
                 && w.next()
                     .is_some_and(|n| n.len() == 16 && n.bytes().all(|b| b.is_ascii_hexdigit()))
         })
         .collect::<Vec<_>>();
     assert_eq!(
         marks,
-        vec!["hollow-remote: 0123456789abcdef done 0"],
+        vec!["burrow-remote: 0123456789abcdef done 0"],
         "{err}"
     );
-    assert!(err.contains("hollow-remote: result "), "{err}");
+    assert!(err.contains("burrow-remote: result "), "{err}");
     let collected = rig.with_host(|| collect(&target)).unwrap();
     assert!(
         matches!(collected, Collected::Applied { .. }),
@@ -659,15 +659,15 @@ fn wait_state(turn: &str) -> Reattach {
     }
 }
 
-/// Overnight R1: Hollow quits mid-turn (its leader killed with its group,
+/// Overnight R1: Burrow quits mid-turn (its leader killed with its group,
 /// as the quit's settle does) after handling the first line. The run goes
 /// on there. The conversation's next turn, a Continue, finds the record and
-/// reattaches through `--attach` from exactly the bytes Hollow handled: the
+/// reattaches through `--attach` from exactly the bytes Burrow handled: the
 /// rest of the output arrives once (never the line it had), a tool call
 /// after the restart is served here through the run's own relay token, and
 /// the work comes back applied, not on a branch.
 #[test]
-fn a_restarted_hollow_reattaches_to_its_run_from_the_bytes_it_handled() {
+fn a_restarted_burrow_reattaches_to_its_run_from_the_bytes_it_handled() {
     use tokio::io::AsyncBufReadExt;
     let rig = Rig::new();
     let target = rig
@@ -681,15 +681,15 @@ fn a_restarted_hollow_reattaches_to_its_run_from_the_bytes_it_handled() {
     let rt = runtime();
     let mark = rig.path().join("restart.pid");
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![
             r#"say:{"n":"one"}"#.into(),
             format!("pidfile:{}", mark.display()),
             "sleep:6".into(),
             r#"say:{"n":"two"}"#.into(),
-            "bridge:hollow_probe:after the restart".into(),
+            "bridge:burrow_probe:after the restart".into(),
             "stdin".into(),
-            "write:restart.txt:made while Hollow was away".into(),
+            "write:restart.txt:made while Burrow was away".into(),
             "commit:restart.txt:a commit across a restart".into(),
             r#"say:{"n":"three"}"#.into(),
         ],
@@ -700,10 +700,10 @@ fn a_restarted_hollow_reattaches_to_its_run_from_the_bytes_it_handled() {
     )
     .unwrap();
     let mut first = rig.with_host(|| spawn_leader(&rt, cmd, peers));
-    // Its input stays open there (a steerable turn's), as Hollow left it.
+    // Its input stays open there (a steerable turn's), as Burrow left it.
     let first_in = first.stdin.take();
     let first_pid = first.id().unwrap() as i32;
-    // Hollow handles "one" (and counts it, as a turn's drive does)...
+    // Burrow handles "one" (and counts it, as a turn's drive does)...
     let dir = turns_dir().unwrap();
     let mut progress = Progress::start_in(&dir, &target.turn, 0).unwrap();
     let mut lines = tokio::io::BufReader::new(first.stdout.take().unwrap()).lines();
@@ -722,13 +722,13 @@ fn a_restarted_hollow_reattaches_to_its_run_from_the_bytes_it_handled() {
     peers.release("tag-test");
     drop(progress);
     drop(first_in);
-    assert!(alive(agent), "the run goes on there without Hollow");
+    assert!(alive(agent), "the run goes on there without Burrow");
 
-    // The next Hollow: no turn in its table, the record on disk.
+    // The next Burrow: no turn in its table, the record on disk.
     let stale = stale_turn(&key).expect("the earlier turn's record");
     let r = stale.reattach.clone().expect("what its leader knew");
     assert_eq!(r.run, state.run);
-    assert_eq!(r.out, 12, "the bytes Hollow had handled: the first line");
+    assert_eq!(r.out, 12, "the bytes Burrow had handled: the first line");
     assert!(r.sup > 1);
     assert_eq!(
         stale_choice(
@@ -746,7 +746,7 @@ fn a_restarted_hollow_reattaches_to_its_run_from_the_bytes_it_handled() {
     };
     assert_eq!(again.reattach.as_ref().map(|r| r.out), Some(12));
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec!["say:never-run".into()],
         probe_env(),
         &again,
@@ -772,7 +772,7 @@ fn a_restarted_hollow_reattaches_to_its_run_from_the_bytes_it_handled() {
     }
     let (code, out, err) = wait_output(&rt, second);
     assert_eq!(code, 0, "{out}\n{err}");
-    assert!(!out.contains(r#""one""#), "the line Hollow had:\n{out}");
+    assert!(!out.contains(r#""one""#), "the line Burrow had:\n{out}");
     assert!(
         !out.contains("never-run"),
         "the new turn's command never runs:\n{out}"
@@ -784,7 +784,7 @@ fn a_restarted_hollow_reattaches_to_its_run_from_the_bytes_it_handled() {
     for line in [
         r#"{"n":"two"}"#,
         r#"{"n":"three"}"#,
-        "bridge hollow_probe: admitted after the restart",
+        "bridge burrow_probe: admitted after the restart",
         "stdin: a steer after the restart",
     ] {
         assert_eq!(
@@ -823,9 +823,9 @@ fn another_message_after_a_restart_brings_the_earlier_turns_work_back() {
     let rt = runtime();
     let mark = rig.path().join("other.pid");
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![
-            "write:before-quit.txt:made before Hollow quit".into(),
+            "write:before-quit.txt:made before Burrow quit".into(),
             format!("pidfile:{}", mark.display()),
             "sleep:60".into(),
         ],
@@ -862,7 +862,7 @@ fn another_message_after_a_restart_brings_the_earlier_turns_work_back() {
     assert!(!alive(agent), "stopped there");
     assert_eq!(
         std::fs::read_to_string(rig.repo().join("before-quit.txt")).unwrap(),
-        "made before Hollow quit\n"
+        "made before Burrow quit\n"
     );
     assert!(stale_turn(&key).is_none(), "its record went");
 }
@@ -911,7 +911,7 @@ fn a_run_another_preparation_took_over_is_gone() {
     let rt = runtime();
     let mark = rig.path().join("taken.pid");
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![format!("pidfile:{}", mark.display()), "sleep:60".into()],
         probe_env(),
         &target,
@@ -934,7 +934,7 @@ fn a_run_another_preparation_took_over_is_gone() {
     assert!(!alive(agent), "the other preparation stopped it");
     assert!(
         rig.path()
-            .join(format!("host/hollow-remote/run/{}/out", state.run))
+            .join(format!("host/burrow-remote/run/{}/out", state.run))
             .exists(),
         "its output stays there for a day"
     );
@@ -1030,7 +1030,7 @@ fn only_a_continue_of_a_claude_turn_in_place_reattaches() {
     );
 }
 
-/// Overnight R1: the stdout count Hollow keeps is the leader's bytes (a
+/// Overnight R1: the stdout count Burrow keeps is the leader's bytes (a
 /// line, its newline; a line too long to keep, its own length), written in
 /// place, and starts from a reattached run's earlier bytes.
 #[test]
@@ -1074,7 +1074,7 @@ my ($line, $ch) = ('', '');
 if ($cmd =~ / --run\z/) { while (sysread(STDIN, $ch, 1)) { last if $ch eq "\n" } }
 while (sysread(STDIN, $ch, 1)) { last if $ch eq "\n"; $line .= $ch }
 my (undef, $nonce) = split / /, $line;
-my $m = "hollow-remote: $nonce";
+my $m = "burrow-remote: $nonce";
 $SIG{TERM} = sub { open(my $t, '>>', "$dir/termed"); print $t "$n\n"; close $t; exit 143 };
 if ($n == 0 && $mode eq 'badin') {
   syswrite(STDOUT, "out one\n");
@@ -1098,7 +1098,7 @@ if ($n == 0 && $mode eq 'joined') {
 }
 if ($n == 0) {
   syswrite(STDOUT, "out one\n");
-  syswrite(STDERR, "hollow-remTimeout, server fakehost not responding.\r\note: $nonce e 0 alpha $nonce\n$m err 6 $nonce\n");
+  syswrite(STDERR, "burrow-remTimeout, server fakehost not responding.\r\note: $nonce e 0 alpha $nonce\n$m err 6 $nonce\n");
   sleep 120; exit 255;
 }
 syswrite(STDOUT, "out two\n");
@@ -1134,7 +1134,7 @@ fn scripted_drop(mode: &str) -> (i32, String, String, Vec<String>, String) {
     let rt = runtime();
     let peers = crate::run_auth::Peers::leaked();
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![],
         probe_env(),
         &target,
@@ -1261,7 +1261,7 @@ fn input_sent_across_a_drop_reaches_the_agent_once() {
     let rt = runtime();
     let mark = rig.path().join("first.pid");
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![
             "stdin".into(),
             format!("pidfile:{}", mark.display()),
@@ -1305,7 +1305,7 @@ fn input_sent_across_a_drop_reaches_the_agent_once() {
     peers.release("tag-test");
 }
 
-/// A run whose leader is gone (Hollow quit mid-turn) goes on there until the
+/// A run whose leader is gone (Burrow quit mid-turn) goes on there until the
 /// next preparation of its folder, which stops it and keeps its result: the
 /// next turn starts and brings that work as a branch.
 #[test]
@@ -1318,9 +1318,9 @@ fn a_run_whose_leader_is_gone_is_stopped_at_the_next_preparation() {
     let rt = runtime();
     let mark = rig.path().join("orphan.pid");
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![
-            "write:orphan.txt:made by a run Hollow lost".into(),
+            "write:orphan.txt:made by a run Burrow lost".into(),
             "commit:orphan.txt:an orphaned run's commit".into(),
             format!("pidfile:{}", mark.display()),
             "sleep:60".into(),
@@ -1355,7 +1355,7 @@ fn a_run_whose_leader_is_gone_is_stopped_at_the_next_preparation() {
     peers.release("tag-test");
 }
 
-/// A turn Hollow finished (Stop) before its run there started never starts
+/// A turn Burrow finished (Stop) before its run there started never starts
 /// it: the finish leaves the turn's stop file, which the supervisor checks
 /// before starting the agent.
 #[test]
@@ -1371,7 +1371,7 @@ fn a_turn_finished_before_its_run_starts_never_starts_it() {
     let peers = crate::run_auth::Peers::leaked();
     let rt = runtime();
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec!["write:never.txt:never".into()],
         probe_env(),
         &target,
@@ -1387,14 +1387,14 @@ fn a_turn_finished_before_its_run_starts_never_starts_it() {
     peers.release("tag-test");
 }
 
-/// The bridge (Phase 4): when the way to Hollow's tools drops, the request
+/// The bridge (Phase 4): when the way to Burrow's tools drops, the request
 /// waiting is answered with an error at once; the bridge reconnects and
 /// replays the agent's `initialize` (its answer swallowed) and
 /// `initialized`, and the agent's next call is served on the new connection.
 #[test]
 fn a_bridge_reconnects_and_replays_initialize() {
     let rig = Rig::new();
-    rig.exe("bin/hollow-remote-run", REMOTE_RUN_PL);
+    rig.exe("bin/burrow-remote-run", REMOTE_RUN_PL);
     let sock = rig.path().join("tools.sock");
     let listener = std::os::unix::net::UnixListener::bind(&sock).unwrap();
     let (seen_tx, seen_rx) = std::sync::mpsc::channel::<String>();
@@ -1447,9 +1447,9 @@ fn a_bridge_reconnects_and_replays_initialize() {
         }
     });
     let mut bridge = std::process::Command::new("/usr/bin/perl")
-        .arg(rig.path().join("bin/hollow-remote-run"))
-        .args(["--bridge", "hollow_probe"])
-        .env("HOLLOW_RELAY_SOCK", &sock)
+        .arg(rig.path().join("bin/burrow-remote-run"))
+        .args(["--bridge", "burrow_probe"])
+        .env("BURROW_RELAY_SOCK", &sock)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
@@ -1503,7 +1503,7 @@ fn a_bridge_reconnects_and_replays_initialize() {
         .iter()
         .find(|l| l.starts_with("2 ") && l.contains("\"initialize\""))
         .expect("initialize replayed");
-    assert!(replay.contains("\"hollow-replay-1\""), "{replay}");
+    assert!(replay.contains("\"burrow-replay-1\""), "{replay}");
     assert!(
         seen.iter()
             .any(|l| l.starts_with("2 ") && l.contains("notifications/initialized")),
@@ -1525,7 +1525,7 @@ fn a_bridge_reconnects_and_replays_initialize() {
         std::thread::sleep(Duration::from_millis(50));
     }
     assert!(
-        rx.try_iter().all(|l| !l.contains("hollow-replay")),
+        rx.try_iter().all(|l| !l.contains("burrow-replay")),
         "the replay's answer is swallowed"
     );
 }
@@ -1541,7 +1541,7 @@ fn a_result_that_never_came_back_is_kept_on_a_branch() {
         .with_host(|| prepare("fakehost", &rig.ssh(), &rig.repo()))
         .unwrap();
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![
             "write:lost.txt:would be lost".into(),
             "commit:lost.txt:a commit no one collected".into(),
@@ -1583,7 +1583,7 @@ fn probe_run(
         .with_host(|| prepare("fakehost", &rig.ssh(), &rig.repo()))
         .unwrap();
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         actions.iter().map(|a| a.to_string()).collect(),
         probe_env(),
         &target,
@@ -1607,14 +1607,14 @@ fn host_refs(rig: &Rig, target: &RemoteTarget, part: &str) -> String {
     let hash = target.wt_id.rsplit('-').next().unwrap();
     let bare = rig
         .path()
-        .join(format!("host/hollow-remote/repos/{}.git", target.repo_id));
+        .join(format!("host/burrow-remote/repos/{}.git", target.repo_id));
     let out = std::process::Command::new("git")
         .arg("-C")
         .arg(&bare)
         .args([
             "for-each-ref",
             "--format=%(refname)",
-            "refs/hollow-session/",
+            "refs/burrow-session/",
         ])
         .output()
         .unwrap();
@@ -1645,7 +1645,7 @@ fn kept_results_stay_listed_until_they_are_here() {
     // A ref in the way of where this Mac fetches a kept result: the fetch
     // fails, so the host must keep it.
     let hash = target.wt_id.rsplit('-').next().unwrap().to_string();
-    let blocker = format!("refs/hollow-remote/{hash}/kept/x");
+    let blocker = format!("refs/burrow-remote/{hash}/kept/x");
     rig.git(&["update-ref", &blocker, "HEAD"]);
     let next = rig
         .with_host(|| prepare("fakehost", &rig.ssh(), &rig.repo()))
@@ -1670,13 +1670,13 @@ fn kept_results_stay_listed_until_they_are_here() {
     let sha = rig.git(&["rev-parse", "work-mini-1"]);
     let bare = rig
         .path()
-        .join(format!("host/hollow-remote/repos/{}.git", target.repo_id));
+        .join(format!("host/burrow-remote/repos/{}.git", target.repo_id));
     let status = std::process::Command::new("git")
         .arg("-C")
         .arg(&bare)
         .args([
             "update-ref",
-            &format!("refs/hollow-session/{hash}-kept-1-1"),
+            &format!("refs/burrow-session/{hash}-kept-1-1"),
             &sha,
         ])
         .status()
@@ -1803,7 +1803,7 @@ fn a_workspace_folder_turn_runs_there_and_its_changes_come_back() {
             .with_host(|| prepare_folder("fakehost", &rig.ssh(), &request))
             .unwrap();
         let cmd = leader(
-            "hollow-remote-probe",
+            "burrow-remote-probe",
             actions.iter().map(|a| a.to_string()).collect(),
             probe_env(),
             &target,
@@ -1824,7 +1824,7 @@ fn a_workspace_folder_turn_runs_there_and_its_changes_come_back() {
     ]);
     assert!(!target.git_worktree);
     assert!(
-        target.dir.contains("/hollow-remote/folders/w1-"),
+        target.dir.contains("/burrow-remote/folders/w1-"),
         "{}",
         target.dir
     );
@@ -1952,7 +1952,7 @@ fn a_workspace_folders_gitignored_files_go_and_come_back() {
         ),
         (".ruff_cache/0.1/x", "x\n"),
         ("build/x*", "a file named x*\n"),
-        ("build/x.hollow-tmp-1", "junk\n"),
+        ("build/x.burrow-tmp-1", "junk\n"),
     ] {
         std::fs::create_dir_all(there.join(name).parent().unwrap()).unwrap();
         std::fs::write(there.join(name), text).unwrap();
@@ -1961,7 +1961,7 @@ fn a_workspace_folders_gitignored_files_go_and_come_back() {
     huge.set_len(crate::remote_folder::MAX_FILE_BYTES + 1)
         .unwrap();
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         [
             "cat:build/out.txt",
             "cat:run.log",
@@ -2016,7 +2016,7 @@ fn a_workspace_folders_gitignored_files_go_and_come_back() {
     for stays in [
         ".venv",
         ".ruff_cache",
-        "build/x.hollow-tmp-1",
+        "build/x.burrow-tmp-1",
         "build/huge.bin",
     ] {
         assert!(!folder.join(stays).exists(), "{stays}");
@@ -2083,7 +2083,7 @@ fn what_was_sent_and_now_stays_there_is_kept_here() {
         .unwrap();
     change_there(&target.dir);
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec!["write:PLAN.md:plan, from the runner".into()],
         probe_env(),
         &target,
@@ -2128,7 +2128,7 @@ fn a_sessions_cloned_build_folder_names_itself() {
     let first = rig
         .with_host(|| prepare_with("fakehost", &rig.ssh(), &rig.repo(), None))
         .unwrap();
-    let root = rig.path().join("host/hollow-remote/targets");
+    let root = rig.path().join("host/burrow-remote/targets");
     let seed = root.join(&first.wt_id).join("debug/build/t-1/out");
     std::fs::create_dir_all(&seed).unwrap();
     std::fs::write(
@@ -2177,7 +2177,7 @@ fn a_build_workspaces_vault_folder_goes_beside_its_worktree() {
     let sync = target.folder.clone().unwrap();
     let plan_there = format!("{}/PLAN.md", sync.dir);
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![
             "write:kept.txt:from the host".into(),
             format!("write:{plan_there}:plan, edited there"),
@@ -2228,7 +2228,7 @@ fn a_build_workspaces_vault_folder_goes_beside_its_worktree() {
 #[test]
 fn host_preparation_prunes_old_sessions_and_frees_space() {
     let rig = Rig::new();
-    let root = rig.path().join("host/hollow-remote");
+    let root = rig.path().join("host/burrow-remote");
     let hours = |h: i64| {
         (chrono::Local::now() - chrono::Duration::hours(h))
             .format("%Y%m%d%H%M")
@@ -2265,8 +2265,8 @@ fn host_preparation_prunes_old_sessions_and_frees_space() {
         std::fs::create_dir_all(root.join(format!("folders/{f}/sub"))).unwrap();
     }
     // A live run in "live", and a build turn's vault folder "bfold" that its
-    // run marks: both markers name a running hollow-remote-run.
-    let script = rig.path().join("hollow-remote-run");
+    // run marks: both markers name a running burrow-remote-run.
+    let script = rig.path().join("burrow-remote-run");
     std::fs::write(&script, "sleep 60;\n").unwrap();
     let mut live = std::process::Command::new("/usr/bin/perl")
         .arg(&script)
@@ -2305,7 +2305,7 @@ fn host_preparation_prunes_old_sessions_and_frees_space() {
     const GB: u64 = 1_048_576;
     let exists = |rel: &str| root.join(rel).exists();
     rig.host_env(&format!(
-        "HOLLOW_REMOTE_MIN_FREE_GB=40 HOLLOW_REMOTE_DF={}",
+        "BURROW_REMOTE_MIN_FREE_GB=40 BURROW_REMOTE_DF={}",
         df.display()
     ));
     // Plenty of room: only the old one goes, all of it; this turn's is
@@ -2354,7 +2354,7 @@ fn host_preparation_prunes_old_sessions_and_frees_space() {
     // The real df, with a floor no disk meets: every idle one goes; one used
     // 2 hours ago, the live run's, the build turn's marked folder and this
     // turn's stay.
-    rig.host_env("HOLLOW_REMOTE_MIN_FREE_GB=999999999");
+    rig.host_env("BURROW_REMOTE_MIN_FREE_GB=999999999");
     let (_, pruned) = host_prep("fake", &rig.ssh(), &["r".to_string()], &["mine"]).unwrap();
     let pruned = pruned.expect("the real df was read");
     assert_eq!((pruned.count, pruned.floor_gb), (2, 999_999_999));
@@ -2380,7 +2380,7 @@ fn an_unreachable_host_says_why_and_what_to_do() {
     assert!(error.contains("Operation timed out"), "{error}");
     assert!(error.contains("FileVault"), "{error}");
     assert!(error.contains("Runs on to This Mac"), "{error}");
-    assert!(!rig.path().join("host/hollow-remote").exists());
+    assert!(!rig.path().join("host/burrow-remote").exists());
 }
 
 /// RT1: a turn sent to a runner that is forced unreachable falls back here,
@@ -2493,7 +2493,7 @@ fn a_worktree_changed_here_meanwhile_keeps_the_hosts_work_aside() {
             .with_host(|| prepare("fakehost", &rig.ssh(), &repo))
             .unwrap();
         let cmd = leader(
-            "hollow-remote-probe",
+            "burrow-remote-probe",
             actions,
             probe_env(),
             &target,
@@ -2543,11 +2543,11 @@ fn the_agent_command_becomes_the_leader_with_nothing_local_in_its_header() {
         host: "fakehost".into(),
         ssh: "ssh".into(),
         home: "/Users/runner".into(),
-        dir: "/Users/runner/hollow-remote/sessions/w-1".into(),
-        cwd: "/Users/runner/hollow-remote/sessions/w-1".into(),
-        scratch: "/Users/runner/hollow-remote/scratch/w-1".into(),
+        dir: "/Users/runner/burrow-remote/sessions/w-1".into(),
+        cwd: "/Users/runner/burrow-remote/sessions/w-1".into(),
+        scratch: "/Users/runner/burrow-remote/scratch/w-1".into(),
         port: 2701,
-        target: "/Users/runner/hollow-remote/targets/session-w-1".into(),
+        target: "/Users/runner/burrow-remote/targets/session-w-1".into(),
         kept: Vec::new(),
         worktree: std::env::temp_dir(),
         head: "a".repeat(40),
@@ -2572,7 +2572,7 @@ fn the_agent_command_becomes_the_leader_with_nothing_local_in_its_header() {
         reattach: None,
     };
     let config = json!({ "mcpServers": {
-        "hollow_app": { "command": "/Applications/Hollow.app/hollow", "args": ["app-mcp"], "env": { "HOLLOW_APP_PROOF": "secret-proof" } },
+        "burrow_app": { "command": "/Applications/Burrow.app/burrow", "args": ["app-mcp"], "env": { "BURROW_APP_PROOF": "secret-proof" } },
         "web": { "url": "https://example.com/mcp", "headers": { "Authorization": "Bearer x" } },
         "open": { "url": "https://example.com/open" },
     }})
@@ -2587,13 +2587,13 @@ fn the_agent_command_becomes_the_leader_with_nothing_local_in_its_header() {
         "no header goes to the host's argv"
     );
     let b: Value = serde_json::from_str(&bridges).unwrap();
-    assert_eq!(b["mcpServers"]["hollow_app"]["command"], "/usr/bin/perl");
+    assert_eq!(b["mcpServers"]["burrow_app"]["command"], "/usr/bin/perl");
     assert_eq!(
-        b["mcpServers"]["hollow_app"]["args"],
+        b["mcpServers"]["burrow_app"]["args"],
         json!([
-            "/Users/runner/hollow-remote/bin/hollow-remote-run",
+            "/Users/runner/burrow-remote/bin/burrow-remote-run",
             "--bridge",
-            "hollow_app"
+            "burrow_app"
         ])
     );
     assert!(b["mcpServers"].get("web").is_none());
@@ -2605,17 +2605,17 @@ fn the_agent_command_becomes_the_leader_with_nothing_local_in_its_header() {
             "-p",
             "hello",
             "--mcp-config",
-            "/Users/me/Library/Caches/hollow/run-mcp/x.json",
+            "/Users/me/Library/Caches/burrow/run-mcp/x.json",
         ])
         .env("CLAUDE_CODE_OAUTH_TOKEN", "sk-test-oauth-7f3a")
         .env("PATH", "/Users/me/bin")
-        .env("HOLLOW_RUN_TAG", "hollow-run-1")
-        .env("HOLLOW_BOUND_RUN_IDS", "run-1")
+        .env("BURROW_RUN_TAG", "burrow-run-1")
+        .env("BURROW_BOUND_RUN_IDS", "run-1")
         .env("CARGO_TARGET_DIR", "/Users/me/target")
-        .env("HOLLOW_BUILD_SLOT_DIR", "/tmp/hollow-build-slots-501")
+        .env("BURROW_BUILD_SLOT_DIR", "/tmp/burrow-build-slots-501")
         .env(
-            "HOLLOW_THIS_MAC",
-            "/Users/me/Library/Application Support/Hollow/bin/this-mac.md",
+            "BURROW_THIS_MAC",
+            "/Users/me/Library/Application Support/Burrow/bin/this-mac.md",
         )
         .env("BASH_MAX_OUTPUT_LENGTH", "30000");
     let leader = into_leader_with(
@@ -2645,10 +2645,10 @@ fn the_agent_command_becomes_the_leader_with_nothing_local_in_its_header() {
     let sep = args.iter().position(|a| a == "--").unwrap();
     let (local, base, run) = (&args[sep - 3], &args[sep - 2], &args[sep - 1]);
     assert!(
-        local.starts_with("/tmp/hollow-relay-") && local.ends_with(".sock"),
+        local.starts_with("/tmp/burrow-relay-") && local.ends_with(".sock"),
         "{local}"
     );
-    assert_eq!(base, &format!("/Users/runner/hollow-remote/run/{run}"));
+    assert_eq!(base, &format!("/Users/runner/burrow-remote/run/{run}"));
     assert!(
         run.len() == 12 && run.starts_with("0a1b2c3d"),
         "the run id starts with the turn's: {run}"
@@ -2669,14 +2669,14 @@ fn the_agent_command_becomes_the_leader_with_nothing_local_in_its_header() {
         })
         .collect();
     assert_eq!(
-        env.get("HOLLOW_RUN_TAG").map(String::as_str),
-        Some("hollow-run-1")
+        env.get("BURROW_RUN_TAG").map(String::as_str),
+        Some("burrow-run-1")
     );
     assert_eq!(
-        env.get("HOLLOW_BOUND_RUN_IDS").map(String::as_str),
+        env.get("BURROW_BOUND_RUN_IDS").map(String::as_str),
         Some("run-1")
     );
-    let header: Value = serde_json::from_str(&env["HOLLOW_REMOTE_HEADER"]).unwrap();
+    let header: Value = serde_json::from_str(&env["BURROW_REMOTE_HEADER"]).unwrap();
     assert_eq!(header["program"], "claude");
     assert_eq!(header["cwd"], target.cwd);
     let hargs: Vec<String> = serde_json::from_value(header["args"].clone()).unwrap();
@@ -2725,17 +2725,17 @@ fn the_agent_command_becomes_the_leader_with_nothing_local_in_its_header() {
     // (J4): this Mac's paths never travel.
     for local in [
         "PATH",
-        "HOLLOW_RUN_TAG",
-        "HOLLOW_BOUND_RUN_IDS",
+        "BURROW_RUN_TAG",
+        "BURROW_BOUND_RUN_IDS",
         "CARGO_TARGET_DIR",
-        "HOLLOW_BUILD_SLOT_DIR",
-        "HOLLOW_THIS_MAC",
+        "BURROW_BUILD_SLOT_DIR",
+        "BURROW_THIS_MAC",
     ] {
         assert!(henv.get(local).is_none(), "{local} stays here");
     }
     assert!(!header.to_string().contains("this-mac.md"));
     assert_eq!(henv["TMPDIR"], format!("{}/", target.scratch));
-    assert_eq!(header["token"].as_str().unwrap(), env["HOLLOW_RELAY_TOKEN"]);
+    assert_eq!(header["token"].as_str().unwrap(), env["BURROW_RELAY_TOKEN"]);
     assert_eq!(header["sock"], format!("{base}.0.sock"));
     assert_eq!(header["run"], run.as_str());
     // This Mac's identity for the checkout goes in the header (the SSH
@@ -2757,7 +2757,7 @@ fn the_agent_command_becomes_the_leader_with_nothing_local_in_its_header() {
         let raw = leader
             .as_std()
             .get_envs()
-            .find(|(k, _)| *k == "HOLLOW_REMOTE_HEADER")
+            .find(|(k, _)| *k == "BURROW_REMOTE_HEADER")
             .and_then(|(_, v)| v)
             .unwrap()
             .to_string_lossy()
@@ -2930,7 +2930,7 @@ fn a_runner_turn_gets_github_and_cloud_one_call_at_a_time_and_keeps_none() {
     // No system git configuration (Apple's names the Keychain's helper): the
     // runner's git sees only what the run sets.
     rig.host_env(&format!(
-        "HOLLOW_REMOTE_MIN_FREE_GB=0 GIT_CONFIG_NOSYSTEM=1 GCLOUD_SEEN={} PATH={}:/usr/bin:/bin:/usr/sbin:/sbin",
+        "BURROW_REMOTE_MIN_FREE_GB=0 GIT_CONFIG_NOSYSTEM=1 GCLOUD_SEEN={} PATH={}:/usr/bin:/bin:/usr/sbin:/sbin",
         seen.display(),
         rig.path().join("hostbin").display()
     ));
@@ -2967,7 +2967,7 @@ fn a_runner_turn_gets_github_and_cloud_one_call_at_a_time_and_keeps_none() {
         "sh:gcloud auth print-access-token",
         "sh:gcloud config config-helper --format=json",
         // The agent can't lift the guard: the level comes from the Mac.
-        "sh:HOLLOW_RUNNER_CLOUD=full gcloud builds approve b-2",
+        "sh:BURROW_RUNNER_CLOUD=full gcloud builds approve b-2",
         "sh:git config --get remote.origin.url",
         // origin is this checkout's only: another repository keeps its own.
         "sh:cd $TMPDIR && git init -q other && git -C other remote add origin /tmp/elsewhere && git -C other remote get-url --push --all origin | tr '\\n' ' '",
@@ -2984,7 +2984,7 @@ fn a_runner_turn_gets_github_and_cloud_one_call_at_a_time_and_keeps_none() {
     )
     .unwrap();
     let mut cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         args.iter().map(|a| a.to_string()).collect(),
         env,
         &target,
@@ -3015,7 +3015,7 @@ fn a_runner_turn_gets_github_and_cloud_one_call_at_a_time_and_keeps_none() {
     }
     let header = std_cmd
         .get_envs()
-        .find(|(k, _)| *k == "HOLLOW_REMOTE_HEADER")
+        .find(|(k, _)| *k == "BURROW_REMOTE_HEADER")
         .and_then(|(_, v)| v)
         .unwrap()
         .to_string_lossy()
@@ -3024,14 +3024,14 @@ fn a_runner_turn_gets_github_and_cloud_one_call_at_a_time_and_keeps_none() {
         !header.contains(token) && !header.contains("ya29."),
         "header: {header}"
     );
-    assert!(header.contains("HOLLOW_RUNNER_GITHUB") && header.contains("GH_REPO"));
+    assert!(header.contains("BURROW_RUNNER_GITHUB") && header.contains("GH_REPO"));
 
     let child = rig.with_host(|| spawn_leader(&rt, cmd, peers));
     // While the agent holds, a process outside it asks the run's tool
     // socket for the credential: it gets nothing.
     let pid = wait_pid(&held);
     assert!(pid > 0);
-    let run_dir = rig.path().join("host/hollow-remote/run");
+    let run_dir = rig.path().join("host/burrow-remote/run");
     let tools = std::fs::read_dir(&run_dir)
         .unwrap()
         .flatten()
@@ -3039,7 +3039,7 @@ fn a_runner_turn_gets_github_and_cloud_one_call_at_a_time_and_keeps_none() {
         .find(|p| p.to_string_lossy().ends_with(".tools.sock"))
         .expect("the run's tool socket");
     let mut outside = std::os::unix::net::UnixStream::connect(&tools).unwrap();
-    writeln!(outside, "hollow-credential-github").unwrap();
+    writeln!(outside, "burrow-credential-github").unwrap();
     outside
         .set_read_timeout(Some(Duration::from_secs(5)))
         .unwrap();
@@ -3084,7 +3084,7 @@ fn a_runner_turn_gets_github_and_cloud_one_call_at_a_time_and_keeps_none() {
         out.matches("gcloud builds approve is a production change")
             .count(),
         2,
-        "the agent's HOLLOW_RUNNER_CLOUD=full didn't lift it: {out}"
+        "the agent's BURROW_RUNNER_CLOUD=full didn't lift it: {out}"
     );
     assert!(line("sh: https://github.com/acme/widgets.git").contains("rc=0"));
     let other = line("/tmp/elsewhere");
@@ -3153,12 +3153,12 @@ fn into_leader_puts_the_credential_only_in_the_leaders_environment() {
             .and_then(|(_, v)| v)
             .map(|v| v.to_string_lossy().into_owned())
     };
-    assert_eq!(env_of("HOLLOW_CRED_GITHUB").as_deref(), Some(token));
-    let header = env_of("HOLLOW_REMOTE_HEADER").unwrap();
+    assert_eq!(env_of("BURROW_CRED_GITHUB").as_deref(), Some(token));
+    let header = env_of("BURROW_REMOTE_HEADER").unwrap();
     assert!(!header.contains(token), "{header}");
     assert!(!header.contains("gho_FROMTHISMACSENV0123"), "{header}");
     let h: Value = serde_json::from_str(&header).unwrap();
-    assert_eq!(h["env"]["HOLLOW_RUNNER_GITHUB"], "on");
+    assert_eq!(h["env"]["BURROW_RUNNER_GITHUB"], "on");
     assert_eq!(h["env"]["GH_REPO"], "acme/widgets");
     assert!(h["env"].get("GH_TOKEN").is_none());
     for arg in std_leader.get_args() {
@@ -3179,7 +3179,7 @@ fn a_runner_turn_without_access_reaches_nothing() {
     rig.exe("hostbin/gh", FAKE_GH);
     rig.exe("hostbin/gcloud", FAKE_GCLOUD);
     rig.host_env(&format!(
-        "HOLLOW_REMOTE_MIN_FREE_GB=0 GIT_CONFIG_NOSYSTEM=1 PATH={}:/usr/bin:/bin:/usr/sbin:/sbin",
+        "BURROW_REMOTE_MIN_FREE_GB=0 GIT_CONFIG_NOSYSTEM=1 PATH={}:/usr/bin:/bin:/usr/sbin:/sbin",
         rig.path().join("hostbin").display()
     ));
     let target = rig
@@ -3194,10 +3194,10 @@ fn a_runner_turn_without_access_reaches_nothing() {
         "sh:git config --get-regexp '^credential' ; git config --get remote.origin.url",
         "sh:gh pr list",
         "sh:gcloud projects list",
-        "sh:printf 'protocol=https\\nhost=github.com\\n\\n' | /usr/bin/perl $HOME/hollow-remote/bin/hollow-remote-run --credential get",
+        "sh:printf 'protocol=https\\nhost=github.com\\n\\n' | /usr/bin/perl $HOME/burrow-remote/bin/burrow-remote-run --credential get",
     ];
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         args.iter().map(|a| a.to_string()).collect(),
         probe_env(),
         &target,
@@ -3210,7 +3210,7 @@ fn a_runner_turn_without_access_reaches_nothing() {
     assert_eq!(code, 0, "{out}\n{err}");
     // No helper and no origin were set for the run.
     assert!(out.contains("sh: rc=1"), "{out}");
-    assert!(!out.contains("hollow-remote-run --credential"), "{out}");
+    assert!(!out.contains("burrow-remote-run --credential"), "{out}");
     assert!(out.contains("gh no token args=pr list"), "{out}");
     assert!(out.contains("gcloud no file args=projects list"), "{out}");
     assert!(out.contains("GitHub isn't turned on"), "{out}");
@@ -3265,8 +3265,8 @@ fn the_relay_refuses_a_connection_without_the_runs_token() {
         .arg("--")
         .arg(rig.path().join("bin/wait-ssh"))
         .arg("fakehost")
-        .env("HOLLOW_RELAY_TOKEN", "x".repeat(32))
-        .env("HOLLOW_REMOTE_HEADER", "{}")
+        .env("BURROW_RELAY_TOKEN", "x".repeat(32))
+        .env("BURROW_REMOTE_HEADER", "{}")
         .stdin(Stdio::null())
         .kill_on_drop(true);
     cmd.process_group(0);
@@ -3279,8 +3279,8 @@ fn the_relay_refuses_a_connection_without_the_runs_token() {
     let mode = std::fs::metadata(&local).unwrap().permissions().mode();
     assert_eq!(mode & 0o077, 0, "the relay socket is private: {mode:o}");
     for line in [
-        format!("HOLLOW-RELAY 1 {} hollow_probe", "y".repeat(32)),
-        format!("HOLLOW-RELAY 1 {} not_a_server", "x".repeat(32)),
+        format!("BURROW-RELAY 1 {} burrow_probe", "y".repeat(32)),
+        format!("BURROW-RELAY 1 {} not_a_server", "x".repeat(32)),
         "GET / HTTP/1.0".to_string(),
     ] {
         let mut s = connect_when_listening(&local);
@@ -3292,7 +3292,7 @@ fn the_relay_refuses_a_connection_without_the_runs_token() {
     }
     assert!(!started.exists(), "no server started");
     let mut s = connect_when_listening(&local);
-    writeln!(s, "HOLLOW-RELAY 1 {} hollow_probe", "x".repeat(32)).unwrap();
+    writeln!(s, "BURROW-RELAY 1 {} burrow_probe", "x".repeat(32)).unwrap();
     writeln!(s, "echoed").unwrap();
     s.shutdown(std::net::Shutdown::Write).unwrap();
     let mut buf = String::new();
@@ -3303,14 +3303,14 @@ fn the_relay_refuses_a_connection_without_the_runs_token() {
     let _ = rt.block_on(child.wait());
 }
 
-/// Phase 3 against a real runner (`HOLLOW_REMOTE_IT_HOST=runner-host`,
+/// Phase 3 against a real runner (`BURROW_REMOTE_IT_HOST=runner-host`,
 /// `--ignored`): a vault workspace chat's turn runs in its copy of the
 /// folder there, its tool call is served here, its edits come back, an edit
 /// made here meanwhile stays, and a file changed on both sides is kept twice.
 #[test]
-#[ignore = "needs a real runner over SSH; HOLLOW_REMOTE_IT_HOST=runner-host cargo test --lib remote_session::tests::real_runner -- --ignored"]
+#[ignore = "needs a real runner over SSH; BURROW_REMOTE_IT_HOST=runner-host cargo test --lib remote_session::tests::real_runner -- --ignored"]
 fn real_runner_workspace_folder_round_trip() {
-    let Ok(host) = std::env::var("HOLLOW_REMOTE_IT_HOST") else {
+    let Ok(host) = std::env::var("BURROW_REMOTE_IT_HOST") else {
         return;
     };
     let rig = Rig::new();
@@ -3347,10 +3347,10 @@ fn real_runner_workspace_folder_round_trip() {
         target.dir
     );
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![
             "where".into(),
-            "bridge:hollow_probe:from the folder".into(),
+            "bridge:burrow_probe:from the folder".into(),
             "cat:PLAN.md".into(),
             "write:PLAN.md:plan, from the runner".into(),
             "write:new.md:made on the runner".into(),
@@ -3369,7 +3369,7 @@ fn real_runner_workspace_folder_round_trip() {
     eprintln!("{out}{err}");
     assert_eq!(code, 0);
     assert!(
-        out.contains("bridge hollow_probe: admitted from the folder"),
+        out.contains("bridge burrow_probe: admitted from the folder"),
         "{out}"
     );
     assert!(out.contains("PLAN.md: plan"), "{out}");
@@ -3397,7 +3397,7 @@ fn real_runner_workspace_folder_round_trip() {
     // Both sides change the plan: both kept.
     let target = prepare_folder(&host, "ssh", &request).unwrap();
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec!["write:PLAN.md:the runner's plan".into()],
         probe_env(),
         &target,
@@ -3423,14 +3423,14 @@ fn real_runner_workspace_folder_round_trip() {
     peers.release("tag-test");
 }
 
-/// Against a real runner (`HOLLOW_REMOTE_IT_HOST=runner-host`, `--ignored`):
+/// Against a real runner (`BURROW_REMOTE_IT_HOST=runner-host`, `--ignored`):
 /// prepare, a probe turn whose tool call is served here through the real
 /// forwarded socket and admitted by the broker's peer check, the work coming
 /// back, then a Stop that leaves no process on the host.
 #[test]
-#[ignore = "needs a real runner over SSH; HOLLOW_REMOTE_IT_HOST=runner-host cargo test --lib remote_session::tests::real_runner -- --ignored"]
+#[ignore = "needs a real runner over SSH; BURROW_REMOTE_IT_HOST=runner-host cargo test --lib remote_session::tests::real_runner -- --ignored"]
 fn real_runner_round_trip_and_stop() {
-    let Ok(host) = std::env::var("HOLLOW_REMOTE_IT_HOST") else {
+    let Ok(host) = std::env::var("BURROW_REMOTE_IT_HOST") else {
         return;
     };
     real_round_trip_and_stop(&host);
@@ -3438,14 +3438,14 @@ fn real_runner_round_trip_and_stop() {
 
 /// Remote runners (2026-11-03): a read-only Google Cloud call on the real
 /// runner through a token this Mac's gcloud mints, handed over one request at
-/// a time. `HOLLOW_REMOTE_IT_GCP_PROJECT` names the project to list Cloud Run
+/// a time. `BURROW_REMOTE_IT_GCP_PROJECT` names the project to list Cloud Run
 /// services in (Alex's: `example-project`). Nothing is created or changed.
 #[test]
-#[ignore = "needs a real runner and this Mac's gcloud sign-in; HOLLOW_REMOTE_IT_HOST=runner-host HOLLOW_REMOTE_IT_GCP_PROJECT=<project> cargo test --lib remote_session::tests::real_runner_cloud -- --ignored --nocapture"]
+#[ignore = "needs a real runner and this Mac's gcloud sign-in; BURROW_REMOTE_IT_HOST=runner-host BURROW_REMOTE_IT_GCP_PROJECT=<project> cargo test --lib remote_session::tests::real_runner_cloud -- --ignored --nocapture"]
 fn real_runner_cloud_read_through_a_forwarded_token() {
     let (Ok(host), Ok(project)) = (
-        std::env::var("HOLLOW_REMOTE_IT_HOST"),
-        std::env::var("HOLLOW_REMOTE_IT_GCP_PROJECT"),
+        std::env::var("BURROW_REMOTE_IT_HOST"),
+        std::env::var("BURROW_REMOTE_IT_GCP_PROJECT"),
     ) else {
         return;
     };
@@ -3465,12 +3465,12 @@ fn real_runner_cloud_read_through_a_forwarded_token() {
     let config = rig.config(&broker_sock);
     let rt = runtime();
     let mut cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![
             "sh:gcloud auth list --format='value(account)'".into(),
             format!("sh:gcloud run services list --project {project} --format='value(metadata.name)' --limit 5"),
             format!("sh:gcloud builds approve x --project {project}"),
-            "sh:ls -a $HOLLOW_SCRATCH_DIR".into(),
+            "sh:ls -a $BURROW_SCRATCH_DIR".into(),
         ],
         env,
         &target,
@@ -3508,7 +3508,7 @@ fn real_runner_cloud_read_through_a_forwarded_token() {
         "ssh",
         &host,
         &format!(
-            "/usr/bin/grep -rlF -f /dev/stdin {} {} {home}/hollow-remote/run 2>/dev/null; ls {home}/hollow-remote/scratch/.gcloud-token-* 2>/dev/null; echo done",
+            "/usr/bin/grep -rlF -f /dev/stdin {} {} {home}/burrow-remote/run 2>/dev/null; ls {home}/burrow-remote/scratch/.gcloud-token-* 2>/dev/null; echo done",
             shell_quote(&target.dir),
             shell_quote(&target.scratch),
             home = shell_quote(&target.home)
@@ -3537,10 +3537,10 @@ fn real_round_trip_and_stop(host: &str) {
     let config = rig.config(&broker_sock);
     let rt = runtime();
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![
             "where".into(),
-            "bridge:hollow_probe:from the runner".into(),
+            "bridge:burrow_probe:from the runner".into(),
             "write:new.txt:made on the runner".into(),
             "commit:new.txt:runner commit".into(),
         ],
@@ -3555,7 +3555,7 @@ fn real_round_trip_and_stop(host: &str) {
     eprintln!("{out}{err}");
     assert_eq!(code, 0);
     assert!(
-        out.contains("bridge hollow_probe: admitted from the runner"),
+        out.contains("bridge burrow_probe: admitted from the runner"),
         "{out}"
     );
     let place: Value = serde_json::from_str(out.lines().next().unwrap()).unwrap();
@@ -3581,9 +3581,9 @@ fn real_round_trip_and_stop(host: &str) {
     // Stop: the agent's pid on the host, then the leader's group here.
     let target = prepare(&host, "ssh", &repo).unwrap();
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![
-            "pidfile:/tmp/hollow-remote-it.pid".into(),
+            "pidfile:/tmp/burrow-remote-it.pid".into(),
             "sleep:120".into(),
         ],
         probe_env(),
@@ -3606,7 +3606,7 @@ fn real_round_trip_and_stop(host: &str) {
     };
     let t0 = Instant::now();
     let agent = loop {
-        let (ok, pid) = ssh("cat /tmp/hollow-remote-it.pid 2>/dev/null");
+        let (ok, pid) = ssh("cat /tmp/burrow-remote-it.pid 2>/dev/null");
         if ok && !pid.is_empty() {
             break pid;
         }
@@ -3632,22 +3632,22 @@ fn real_round_trip_and_stop(host: &str) {
     );
     let (_, left) = ssh("ps -axo pid,command | grep -c '[h]ollow-remote-run'");
     eprintln!(
-        "stopped on {host} after {:?}; hollow-remote-run processes left: {left}",
+        "stopped on {host} after {:?}; burrow-remote-run processes left: {left}",
         stopped.elapsed()
     );
     assert_eq!(left, "0");
-    let _ = ssh("rm -f /tmp/hollow-remote-it.pid");
+    let _ = ssh("rm -f /tmp/burrow-remote-it.pid");
     peers.release("tag-test");
 }
 
-/// Phase 4 against a real runner (`HOLLOW_REMOTE_IT_HOST=runner-host`,
+/// Phase 4 against a real runner (`BURROW_REMOTE_IT_HOST=runner-host`,
 /// `--ignored`): the leader's ssh is killed mid-turn; the run goes on there,
 /// the leader reconnects, every line arrives exactly once, a tool call after
 /// the drop is served here through the new forward, and the work comes back.
 #[test]
-#[ignore = "needs a real runner over SSH; HOLLOW_REMOTE_IT_HOST=runner-host cargo test --lib remote_session::tests::real_runner -- --ignored"]
+#[ignore = "needs a real runner over SSH; BURROW_REMOTE_IT_HOST=runner-host cargo test --lib remote_session::tests::real_runner -- --ignored"]
 fn real_runner_reattach_after_a_drop() {
-    let Ok(host) = std::env::var("HOLLOW_REMOTE_IT_HOST") else {
+    let Ok(host) = std::env::var("BURROW_REMOTE_IT_HOST") else {
         return;
     };
     let rig = Rig::new();
@@ -3658,18 +3658,18 @@ fn real_runner_reattach_after_a_drop() {
     broker(&broker_sock, peers);
     let config = rig.config(&broker_sock);
     let rt = runtime();
-    let pid_file = format!("/tmp/hollow-remote-it-drop-{}.pid", random_hex(6));
+    let pid_file = format!("/tmp/burrow-remote-it-drop-{}.pid", random_hex(6));
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![
             "say:one".into(),
             "err:stderr before the drop".into(),
-            "bridge:hollow_probe:before the drop".into(),
+            "bridge:burrow_probe:before the drop".into(),
             format!("pidfile:{pid_file}"),
             "sleep:8".into(),
             "say:two".into(),
             "err:stderr after the drop".into(),
-            "bridge:hollow_probe:after the drop".into(),
+            "bridge:burrow_probe:after the drop".into(),
             "write:across.txt:made on the runner across a drop".into(),
             "commit:across.txt:runner commit across a drop".into(),
             "say:three".into(),
@@ -3719,8 +3719,8 @@ fn real_runner_reattach_after_a_drop() {
         "one",
         "two",
         "three",
-        "bridge hollow_probe: admitted before the drop",
-        "bridge hollow_probe: admitted after the drop",
+        "bridge burrow_probe: admitted before the drop",
+        "bridge burrow_probe: admitted after the drop",
     ] {
         assert_eq!(out.lines().filter(|l| *l == line).count(), 1, "{line} once");
     }
@@ -3740,22 +3740,22 @@ fn real_runner_reattach_after_a_drop() {
     );
     let _ = ssh(&format!("rm -f {pid_file}"));
     let (_, left) = ssh("ps -axo pid,command | grep -c '[h]ollow-remote-run'");
-    eprintln!("hollow-remote-run processes left on {host}: {left}");
+    eprintln!("burrow-remote-run processes left on {host}: {left}");
     assert_eq!(left, "0");
     peers.release("tag-test");
 }
 
-/// Overnight R1 against a real runner (`HOLLOW_REMOTE_IT_HOST`): this Mac's
-/// leader is killed with its group mid-turn after Hollow handled the first
-/// line (a Hollow that quit); the run goes on there; a new leader built from
+/// Overnight R1 against a real runner (`BURROW_REMOTE_IT_HOST`): this Mac's
+/// leader is killed with its group mid-turn after Burrow handled the first
+/// line (a Burrow that quit); the run goes on there; a new leader built from
 /// the turn's record attaches from those bytes: the rest arrives once, a
 /// tool call after the restart is served here, the work comes back applied,
 /// and nothing is left running there.
 #[test]
-#[ignore = "needs a real runner over SSH; HOLLOW_REMOTE_IT_HOST=runner-host cargo test --lib remote_session::tests::real_runner -- --ignored"]
+#[ignore = "needs a real runner over SSH; BURROW_REMOTE_IT_HOST=runner-host cargo test --lib remote_session::tests::real_runner -- --ignored"]
 fn real_runner_reattach_after_a_restart() {
     use tokio::io::AsyncBufReadExt;
-    let Ok(host) = std::env::var("HOLLOW_REMOTE_IT_HOST") else {
+    let Ok(host) = std::env::var("BURROW_REMOTE_IT_HOST") else {
         return;
     };
     let rig = Rig::new();
@@ -3766,17 +3766,17 @@ fn real_runner_reattach_after_a_restart() {
     broker(&broker_sock, peers);
     let config = rig.config(&broker_sock);
     let rt = runtime();
-    let pid_file = format!("/tmp/hollow-remote-it-restart-{}.pid", random_hex(6));
+    let pid_file = format!("/tmp/burrow-remote-it-restart-{}.pid", random_hex(6));
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![
             r#"say:{"n":"one"}"#.into(),
             format!("pidfile:{pid_file}"),
             "sleep:8".into(),
             r#"say:{"n":"two"}"#.into(),
             "err:stderr after the restart".into(),
-            "bridge:hollow_probe:after the restart".into(),
-            "write:restart.txt:made on the runner while Hollow was away".into(),
+            "bridge:burrow_probe:after the restart".into(),
+            "write:restart.txt:made on the runner while Burrow was away".into(),
             "commit:restart.txt:runner commit across a restart".into(),
             r#"say:{"n":"three"}"#.into(),
         ],
@@ -3811,7 +3811,7 @@ fn real_runner_reattach_after_a_restart() {
         panic!("the run is still there");
     };
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![],
         probe_env(),
         &again,
@@ -3830,7 +3830,7 @@ fn real_runner_reattach_after_a_restart() {
     for line in [
         r#"{"n":"two"}"#,
         r#"{"n":"three"}"#,
-        "bridge hollow_probe: admitted after the restart",
+        "bridge burrow_probe: admitted after the restart",
     ] {
         assert_eq!(out.lines().filter(|l| *l == line).count(), 1, "{line} once");
     }
@@ -3877,7 +3877,7 @@ while (my $line = <STDIN>) {
   next unless defined $m->{id};
   my $method = $m->{method} // '';
   my $r;
-  if ($method eq 'initialize') { $r = { protocolVersion => ($m->{params}{protocolVersion} // '2025-06-18'), capabilities => { tools => {} }, serverInfo => { name => 'hollow_where', version => '1' } } }
+  if ($method eq 'initialize') { $r = { protocolVersion => ($m->{params}{protocolVersion} // '2025-06-18'), capabilities => { tools => {} }, serverInfo => { name => 'burrow_where', version => '1' } } }
   elsif ($method eq 'tools/list') { $r = { tools => [ { name => 'where_am_i', description => 'Names the machine this tool runs on.', inputSchema => { type => 'object', properties => {} } } ] } }
   elsif ($method eq 'tools/call') { $r = { content => [ { type => 'text', text => "served on $host" } ] } }
   else { print encode_json({ jsonrpc => '2.0', id => $m->{id}, error => { code => -32601, message => 'no such method' } }) . "\n"; next }
@@ -3885,17 +3885,17 @@ while (my $line = <STDIN>) {
 }
 "#;
 
-/// A real Codex turn on a real runner (`HOLLOW_REMOTE_IT_HOST`, and
-/// `HOLLOW_REMOTE_IT_CODEX=1` because it spends a little Codex usage),
-/// built by Hollow's own command builder: this Mac's Codex sign-in goes over
+/// A real Codex turn on a real runner (`BURROW_REMOTE_IT_HOST`, and
+/// `BURROW_REMOTE_IT_CODEX=1` because it spends a little Codex usage),
+/// built by Burrow's own command builder: this Mac's Codex sign-in goes over
 /// the SSH channel only, Codex runs on the runner, and the tool it calls is
 /// served here through the relay.
 #[test]
-#[ignore = "spends Codex usage on a real runner; HOLLOW_REMOTE_IT_HOST=runner-host HOLLOW_REMOTE_IT_CODEX=1 cargo test --lib remote_session::tests::real_codex -- --ignored --nocapture"]
+#[ignore = "spends Codex usage on a real runner; BURROW_REMOTE_IT_HOST=runner-host BURROW_REMOTE_IT_CODEX=1 cargo test --lib remote_session::tests::real_codex -- --ignored --nocapture"]
 fn real_codex_turn_on_the_runner() {
     let (Ok(host), Ok(_)) = (
-        std::env::var("HOLLOW_REMOTE_IT_HOST"),
-        std::env::var("HOLLOW_REMOTE_IT_CODEX"),
+        std::env::var("BURROW_REMOTE_IT_HOST"),
+        std::env::var("BURROW_REMOTE_IT_CODEX"),
     ) else {
         return;
     };
@@ -3909,14 +3909,14 @@ fn real_codex_turn_on_the_runner() {
     let rig = Rig::new();
     rig.exe("bin/mcp-where", MCP_WHERE);
     let target = prepare(&host, "ssh", &rig.repo()).unwrap();
-    let config = json!({ "mcpServers": { "hollow_where": {
+    let config = json!({ "mcpServers": { "burrow_where": {
         "command": rig.path().join("bin/mcp-where"), "args": [],
     }}})
     .to_string();
     let spec = crate::agent::RunSpec {
-        prompt: "Call the where_am_i tool of the hollow_where server, then reply with exactly TOOL= followed by what it returned, and nothing else. Do not run shell commands.".into(),
+        prompt: "Call the where_am_i tool of the burrow_where server, then reply with exactly TOOL= followed by what it returned, and nothing else. Do not run shell commands.".into(),
         resume: None,
-        model: std::env::var("HOLLOW_REMOTE_IT_CODEX_MODEL").ok(),
+        model: std::env::var("BURROW_REMOTE_IT_CODEX_MODEL").ok(),
         perm: "bypassPermissions".into(),
         cwd: rig.repo(),
         allowed_tools: Vec::new(),
@@ -3961,7 +3961,7 @@ fn real_codex_turn_on_the_runner() {
         out.contains(&format!("TOOL=served on {here}")),
         "Codex on the runner got the tool's answer from this Mac"
     );
-    assert!(err.contains("hollow-remote: result "), "it ran there");
+    assert!(err.contains("burrow-remote: result "), "it ran there");
     assert_eq!(collect(&target).unwrap(), Collected::Unchanged);
 }
 
@@ -4019,7 +4019,7 @@ fn unattended_work_prefers_the_runner_only_in_a_build_workspace_on_the_default()
     std::fs::create_dir_all(&folder).unwrap();
     std::fs::write(
         folder.join("WORKSPACE.md"),
-        "---\nhollow_workspace: 1\ntitle: w1\nstatus: active\n---\n\n# w1\n",
+        "---\nburrow_workspace: 1\ntitle: w1\nstatus: active\n---\n\n# w1\n",
     )
     .unwrap();
     assert_eq!(
@@ -4065,7 +4065,7 @@ fn a_self_hosted_turn_stays_here_whatever_runs_on_says() {
     std::fs::create_dir_all(&folder).unwrap();
     std::fs::write(
         folder.join("WORKSPACE.md"),
-        "---\nhollow_workspace: 1\ntitle: w1\nstatus: active\n---\n\n# w1\n",
+        "---\nburrow_workspace: 1\ntitle: w1\nstatus: active\n---\n\n# w1\n",
     )
     .unwrap();
     // Settings as saved by default (Runs on This Mac; Overnight and worker
@@ -4664,7 +4664,7 @@ fn a_dead_runs_copy_that_cant_be_kept_is_moved_aside_after_an_hour() {
     // Keeps fail there: the bare repository refuses the `-died` ref.
     let sync = first.folder.clone().expect("a folder turn");
     let hook = rig.path().join(format!(
-        "host/hollow-remote/repos/{}.git/hooks/reference-transaction",
+        "host/burrow-remote/repos/{}.git/hooks/reference-transaction",
         sync.repo_id
     ));
     std::fs::create_dir_all(hook.parent().unwrap()).unwrap();
@@ -4714,7 +4714,7 @@ fn a_dead_runs_copy_that_cant_be_kept_is_moved_aside_after_an_hour() {
     assert_eq!(next.aside.len(), 1, "{:?}", next.aside);
     let aside = Path::new(&next.aside[0]);
     assert!(
-        next.aside[0].starts_with(&format!("{}/hollow-remote/aside/", next.home)),
+        next.aside[0].starts_with(&format!("{}/burrow-remote/aside/", next.home)),
         "{:?}",
         next.aside
     );
@@ -4753,7 +4753,7 @@ fn a_dead_worktree_copy_moved_aside_is_cut_off_from_the_live_session() {
     std::fs::write(there.join("left.txt"), "left there\n").unwrap();
     leave_dead_marker(&first.dir);
     let hook = rig.path().join(format!(
-        "host/hollow-remote/repos/{}.git/hooks/reference-transaction",
+        "host/burrow-remote/repos/{}.git/hooks/reference-transaction",
         first.repo_id
     ));
     std::fs::create_dir_all(hook.parent().unwrap()).unwrap();
@@ -4788,7 +4788,7 @@ fn a_dead_worktree_copy_moved_aside_is_cut_off_from_the_live_session() {
     );
     assert!(!aside.join(".git").exists());
     assert!(aside.join(".git-was-worktree").exists());
-    let head = std::fs::read_to_string(aside.join(".hollow-aside")).unwrap();
+    let head = std::fs::read_to_string(aside.join(".burrow-aside")).unwrap();
     assert!(
         head.starts_with("head ") && head.trim().len() >= 45,
         "{head}"
@@ -4811,27 +4811,27 @@ fn a_dead_worktree_copy_moved_aside_is_cut_off_from_the_live_session() {
 }
 
 /// J4: preparation installs the runner's own machine note beside its
-/// `hollow-slot`, byte for byte what `this_mac::runner_note` renders, where
-/// the supervisor's `HOLLOW_THIS_MAC` points.
+/// `burrow-slot`, byte for byte what `this_mac::runner_note` renders, where
+/// the supervisor's `BURROW_THIS_MAC` points.
 #[test]
 fn host_preparation_installs_the_runners_machine_note() {
     let rig = Rig::new();
     host_prep("it-j4-note", &rig.ssh(), &["r".to_string()], &[]).unwrap();
-    let bin = rig.path().join("host/hollow-remote/bin");
-    assert!(bin.join("hollow-slot").is_file());
+    let bin = rig.path().join("host/burrow-remote/bin");
+    assert!(bin.join("burrow-slot").is_file());
     assert_eq!(
         std::fs::read_to_string(bin.join(crate::this_mac::FILE_NAME)).unwrap(),
         crate::this_mac::runner_note()
     );
-    assert!(REMOTE_RUN_PL.contains("$ENV{HOLLOW_THIS_MAC} = \"$root/bin/this-mac.md\""));
+    assert!(REMOTE_RUN_PL.contains("$ENV{BURROW_THIS_MAC} = \"$root/bin/this-mac.md\""));
 }
 
-/// Copies moved aside go after HOLLOW_REMOTE_DAYS, and sooner (once 12
+/// Copies moved aside go after BURROW_REMOTE_DAYS, and sooner (once 12
 /// hours old, oldest first) while the volume is under its floor.
 #[test]
 fn host_preparation_prunes_copies_kept_aside() {
     let rig = Rig::new();
-    let root = rig.path().join("host/hollow-remote");
+    let root = rig.path().join("host/burrow-remote");
     std::fs::create_dir_all(root.join("aside")).unwrap();
     let ago = |rel: &str, hours: i64| {
         std::fs::create_dir_all(root.join(rel)).unwrap();
@@ -4860,7 +4860,7 @@ fn host_preparation_prunes_copies_kept_aside() {
     .unwrap();
     std::fs::set_permissions(&df, std::fs::Permissions::from_mode(0o755)).unwrap();
     rig.host_env(&format!(
-        "HOLLOW_REMOTE_MIN_FREE_GB=40 HOLLOW_REMOTE_DF={}",
+        "BURROW_REMOTE_MIN_FREE_GB=40 BURROW_REMOTE_DF={}",
         df.display()
     ));
     const GB: u64 = 1_048_576;
@@ -4883,20 +4883,20 @@ fn only_the_runners_aside_folder_is_named() {
     let home = "/Users/runner";
     let named = |a: &str| aside_of(&json!({ "aside": a }), home);
     assert_eq!(
-        named("/Users/runner/hollow-remote/aside/w-1a2b-1793612265-411").as_deref(),
-        Some("/Users/runner/hollow-remote/aside/w-1a2b-1793612265-411")
+        named("/Users/runner/burrow-remote/aside/w-1a2b-1793612265-411").as_deref(),
+        Some("/Users/runner/burrow-remote/aside/w-1a2b-1793612265-411")
     );
     // A repository in a dot folder (`~/.dotfiles`) names its copy so too.
-    assert!(named("/Users/runner/hollow-remote/aside/.dotfiles-1a2b-1-2").is_some());
+    assert!(named("/Users/runner/burrow-remote/aside/.dotfiles-1a2b-1-2").is_some());
     for bad in [
         "",
-        "/Users/runner/hollow-remote/aside/",
-        "/Users/runner/hollow-remote/aside/.",
-        "/Users/runner/hollow-remote/aside/..",
-        "/Users/runner/hollow-remote/aside/../sessions",
-        "/Users/runner/hollow-remote/aside/a/b",
-        "/Users/other/hollow-remote/aside/x",
-        "/Users/runner/hollow-remote/aside/x\ny",
+        "/Users/runner/burrow-remote/aside/",
+        "/Users/runner/burrow-remote/aside/.",
+        "/Users/runner/burrow-remote/aside/..",
+        "/Users/runner/burrow-remote/aside/../sessions",
+        "/Users/runner/burrow-remote/aside/a/b",
+        "/Users/other/burrow-remote/aside/x",
+        "/Users/runner/burrow-remote/aside/x\ny",
     ] {
         assert_eq!(named(bad), None, "{bad:?}");
     }
@@ -4928,7 +4928,7 @@ fn a_kept_folder_result_on_a_base_this_mac_never_sent_comes_only_as_copies() {
     let sync = first.folder.clone().expect("a folder turn");
     let bare = rig
         .path()
-        .join(format!("host/hollow-remote/repos/{}.git", sync.repo_id));
+        .join(format!("host/burrow-remote/repos/{}.git", sync.repo_id));
     let git = |args: &[&str], input: Option<&str>| -> String {
         use std::io::Write as _;
         let mut child = std::process::Command::new("git")
@@ -4978,7 +4978,7 @@ fn a_kept_folder_result_on_a_base_this_mac_never_sent_comes_only_as_copies() {
         ],
         None,
     );
-    let kept = format!("refs/hollow-session/{}-kept-1-1-x", sync.hash());
+    let kept = format!("refs/burrow-session/{}-kept-1-1-x", sync.hash());
     git(&["update-ref", &kept, &result], None);
     let next = rig
         .with_host(|| prepare_folder("fakehost", &rig.ssh(), &request))
@@ -5025,7 +5025,7 @@ fn a_kept_folder_result_on_a_base_this_mac_never_sent_comes_only_as_copies() {
     }
     // A drop that failed there (the ref back, as if it never went): the
     // next preparation only drops it again, no second set of copies.
-    let brought = format!("refs/hollow-folder/{}/brought/{result}", sync.hash());
+    let brought = format!("refs/burrow-folder/{}/brought/{result}", sync.hash());
     let marked = |want: bool| {
         let ok = std::process::Command::new("git")
             .env("GIT_DIR", &sync.git_dir)
@@ -5217,12 +5217,12 @@ fn the_snapshot_takes_the_chats_attachments() {
         .to_string_lossy()
         .into_owned();
     let listed = |path: &str| files.lines().any(|f| f == path);
-    assert!(listed(&format!(".hollow-attachments/{name}")), "{files}");
-    assert!(listed(".hollow-attachments/.gitignore"), "{files}");
+    assert!(listed(&format!(".burrow-attachments/{name}")), "{files}");
+    assert!(listed(".burrow-attachments/.gitignore"), "{files}");
     assert!(listed("README.md"), "{files}");
     // A chat in a folder of the checkout keeps its attachments there.
     let nested = attachments_in_checkout("app/web/");
-    assert_eq!(nested, "app/web/.hollow-attachments");
+    assert_eq!(nested, "app/web/.burrow-attachments");
 }
 
 /// C5 review: a chat's attachments (ignored by their own `.gitignore` of
@@ -5254,7 +5254,7 @@ fn a_chats_attachments_reach_the_runner_and_stay_here() {
         .into_owned();
     let target = probe_run(&rig, &rt, peers, &["write:new.txt:from the host"]);
     let there = Path::new(&target.cwd)
-        .join(".hollow-attachments")
+        .join(".burrow-attachments")
         .join(&name);
     assert_eq!(std::fs::read_to_string(&there).unwrap(), "name,email\n");
     let note = agent_note(&target);
@@ -5289,7 +5289,7 @@ fn a_chats_attachments_reach_the_runner_and_stay_here() {
         "from the host\n"
     );
     let status = rig.git(&["status", "--porcelain"]);
-    assert!(!status.contains(".hollow-attachments"), "{status}");
+    assert!(!status.contains(".burrow-attachments"), "{status}");
     peers.release("tag-test");
 }
 
@@ -5324,7 +5324,7 @@ fn a_result_kept_aside_leaves_the_chats_attachments_out() {
         "the host's version"
     );
     let files = rig.git(&["ls-tree", "-r", "--name-only", &branch]);
-    assert!(!files.contains(".hollow-attachments"), "{files}");
+    assert!(!files.contains(".burrow-attachments"), "{files}");
     assert_eq!(std::fs::read_to_string(&saved).unwrap(), "name,email\n");
     peers.release("tag-test");
 }
@@ -5515,7 +5515,7 @@ fn the_agents_commits_there_carry_this_macs_identity() {
         want.author_name, want.author_email, want.committer_name, want.committer_email
     );
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![
             "ident".into(),
             "write:new.txt:from the host".into(),
@@ -5548,7 +5548,7 @@ fn the_agents_commits_there_carry_this_macs_identity() {
         .unwrap();
     target.identity = None;
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec!["ident".into()],
         probe_env(),
         &target,
@@ -5565,15 +5565,15 @@ fn the_agents_commits_there_carry_this_macs_identity() {
     peers.release("tag-test");
 }
 
-/// Against a real runner (`HOLLOW_REMOTE_IT_HOST=runner-host`, `--ignored`):
+/// Against a real runner (`BURROW_REMOTE_IT_HOST=runner-host`, `--ignored`):
 /// the runner account has no git identity, so before 11-02 an agent's commit
-/// there was `Hollow runner <runner@…>`. Now a commit made there comes
+/// there was `Burrow runner <runner@…>`. Now a commit made there comes
 /// back with the identity this Mac's git uses for the checkout, and without
 /// one git's default there stays.
 #[test]
-#[ignore = "needs a real runner over SSH; HOLLOW_REMOTE_IT_HOST=runner-host cargo test --lib remote_session::tests::real_runner -- --ignored"]
+#[ignore = "needs a real runner over SSH; BURROW_REMOTE_IT_HOST=runner-host cargo test --lib remote_session::tests::real_runner -- --ignored"]
 fn real_runner_commit_carries_this_macs_identity() {
-    let Ok(host) = std::env::var("HOLLOW_REMOTE_IT_HOST") else {
+    let Ok(host) = std::env::var("BURROW_REMOTE_IT_HOST") else {
         return;
     };
     let rig = Rig::new();
@@ -5584,7 +5584,7 @@ fn real_runner_commit_carries_this_macs_identity() {
     let peers = crate::run_auth::Peers::leaked();
     let rt = runtime();
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec![
             "where".into(),
             "ident".into(),
@@ -5622,7 +5622,7 @@ fn real_runner_commit_carries_this_macs_identity() {
     let mut target = prepare(&host, "ssh", &repo).unwrap();
     target.identity = None;
     let cmd = leader(
-        "hollow-remote-probe",
+        "burrow-remote-probe",
         vec!["ident".into()],
         probe_env(),
         &target,
@@ -5805,18 +5805,18 @@ print "@m $d\n";
     );
 }
 
-/// A session's folder names agree with `hollow-slot`'s (`slug_of` in
+/// A session's folder names agree with `burrow-slot`'s (`slug_of` in
 /// `SLOT_TOOL`), so a session finds its worktree's build folder; a leading
 /// dot is `_` in both (2026-11-03), since the host's `*.used` globs skip
 /// dot names and such a folder was never pruned.
 #[test]
-fn folder_names_match_hollow_slots() {
+fn folder_names_match_burrow_slots() {
     let line = crate::build_slots::SLOT_TOOL
         .lines()
         .find(|l| l.starts_with("slug_of() "))
         .unwrap();
     for path in [
-        "/x/Hollow",
+        "/x/Burrow",
         "/x/.dotted",
         "/x/..two",
         "/x/sp ace+plus",
@@ -5845,7 +5845,7 @@ fn folder_names_match_hollow_slots() {
 /// Q-R7 (2026-11-13): the runner preparation's `status` and `add -A` on
 /// this Mac carry the hardened helper's pinned flags, so a planted
 /// submodule entry for a decoy with a `core.fsmonitor` payload runs nothing
-/// in Hollow's process. Real git.
+/// in Burrow's process. Real git.
 #[test]
 fn the_snapshot_runs_no_planted_submodule_payload() {
     let git = |dir: &Path, args: &[&str]| {

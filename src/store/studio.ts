@@ -7,14 +7,14 @@ function stored(key: string) { try { return localStorage.getItem(key); } catch {
 function save(key: string, value: string) { try { localStorage.setItem(key, value); } catch { /* session preference still works */ } }
 // Workspace pins moved into the briefs (store/workspacePins.ts, 2026-10-21).
 export type MotionMode = 'full' | 'reduced';
-const MOTION_KEY = 'hollow.studio.motion';
+const MOTION_KEY = 'burrow.studio.motion';
 export const [studioMotion, setMotion] = createSignal<MotionMode>(stored(MOTION_KEY) === 'reduced' ? 'reduced' : 'full');
 document.documentElement.dataset.motion = studioMotion();
 export function setStudioMotion(mode: MotionMode) {
   document.documentElement.dataset.motion = mode; setMotion(mode); save(MOTION_KEY, mode);
 }
 
-const EXPERIMENTAL_KEY = 'hollow.studio.experimentalVisuals';
+const EXPERIMENTAL_KEY = 'burrow.studio.experimentalVisuals';
 // Keep the existing key: old Off remains Off for ambient motion.
 export const [experimentalVisuals, writeExperimental] = createSignal(stored(EXPERIMENTAL_KEY) !== 'off');
 /** False until the lazy controller verifies focus, motion and accessibility. */
@@ -23,7 +23,7 @@ export function setExperimentalVisuals(enabled: boolean) {
   writeExperimental(enabled); save(EXPERIMENTAL_KEY, enabled ? 'on' : 'off');
 }
 
-const TEXTURE_KEY = 'hollow.studio.texture';
+const TEXTURE_KEY = 'burrow.studio.texture';
 export const [studioTexture, writeTexture] = createSignal<TextureLevel>(normalizeTexture(stored(TEXTURE_KEY)));
 document.documentElement.dataset.textureLevel = studioTexture();
 export function setStudioTexture(value: TextureLevel) {
@@ -36,13 +36,13 @@ export function setStudioTexture(value: TextureLevel) {
  *  the same components at tighter spacing, and every type step multiplied.
  *  main.tsx mirrors them onto <html> before first paint. */
 export type DensityMode = 'comfortable' | 'compact';
-const DENSITY_KEY = 'hollow.studio.density';
+const DENSITY_KEY = 'burrow.studio.density';
 export const [studioDensity, setDensitySignal] = createSignal<DensityMode>(stored(DENSITY_KEY) === 'compact' ? 'compact' : 'comfortable');
 document.documentElement.dataset.density = studioDensity();
 export function setStudioDensity(mode: DensityMode) {
   setDensitySignal(mode); save(DENSITY_KEY, mode); document.documentElement.dataset.density = mode;
 }
-const SCALE_KEY = 'hollow.studio.textScale';
+const SCALE_KEY = 'burrow.studio.textScale';
 const savedScale = stored(SCALE_KEY);
 export const [studioTextScale, setScaleSignal] = createSignal<TextScale>(normalizeTextScale(savedScale));
 document.documentElement.dataset.textScale = studioTextScale();

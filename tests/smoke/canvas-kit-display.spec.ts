@@ -279,7 +279,7 @@ test('steps, bars, compare and code render with words and structure, not colour 
   await expect(frame.getByRole('group', { name: 'Render' })).not.toContainText('Recommended');
 
   const code = frame.locator('pre[aria-label="Code: example.ts"]');
-  await expect(code).toHaveText('// greet the vault\nconst name = "Hollow";\nreturn 42;');
+  await expect(code).toHaveText('// greet the vault\nconst name = "Burrow";\nreturn 42;');
   await expect(code.locator('.hc-syn-keyword').first()).toHaveText('const');
   await expect(code.locator('.hc-syn-comment')).toHaveText('// greet the vault');
   await expect(code).toHaveAttribute('tabindex', '0');
@@ -290,7 +290,7 @@ test('without the kit script, display markup stays readable', async ({ page }) =
   await page.setContent(`<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="script-src 'none'">
 <style>${css}</style></head><body>${KIT_DISPLAY_FIXTURE}</body></html>`);
   await expect(page.locator('[data-hc-ready]')).toHaveCount(0);
-  for (const text of ['Lane B: 30', 'Mon: 12, 8', 'Rust | 2,077 | 12', 'First panel text.', 'Third panel text.', 'Closer to users.', 'const name = "Hollow";']) {
+  for (const text of ['Lane B: 30', 'Mon: 12, 8', 'Rust | 2,077 | 12', 'First panel text.', 'Third panel text.', 'Closer to users.', 'const name = "Burrow";']) {
     await expect(page.getByText(text)).toBeVisible();
   }
   // A table source is the fallback table itself.

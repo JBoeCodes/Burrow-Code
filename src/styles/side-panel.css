@@ -1,6 +1,6 @@
 /* The side panel's card (SidePanelCard.tsx, overnight 11-12 C4) and a
    Preview pane New tab's Tools (PanelNewTab.tsx, C5). Structure and density
-   follow his references; colour, type and spacing are Hollow's tokens. */
+   follow his references; colour, type and spacing are Burrow's tokens. */
 @layer components {
 /* The chat and composer stay full width. A transcript inset protects words
    behind the floating summary; it is not a maximum reading width. */

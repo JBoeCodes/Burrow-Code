@@ -1,9 +1,9 @@
-//! v1.1 push notifications (2026-11-05): Hollow sends straight to Apple's
+//! v1.1 push notifications (2026-11-05): Burrow sends straight to Apple's
 //! push service (APNs), with no server in between.
 //!
 //! - **The key.** A `.p8` key from Alex's Apple developer account (team
 //!   [`TEAM_ID`]), with its Key ID, imported by the person's own click in
-//!   Settings into Hollow's one Keychain item (`secret_store`, key
+//!   Settings into Burrow's one Keychain item (`secret_store`, key
 //!   [`SECRET_KEY`]). Never the vault, a log or a command line.
 //! - **Token auth.** An ES256 JWT (`ring`, P-256 with SHA-256) signed with
 //!   that key, kept in memory and made again once it is [`JWT_FOR`] old
@@ -54,7 +54,7 @@
 //!   [`LIVE_GAP`] seconds and the newest step wins; `waiting` and `end` go at
 //!   once. A step that doesn't change is sent again every [`LIVE_REFRESH`]
 //!   seconds ([`Job::LiveRefresh`]) so a healthy long step never reaches its
-//!   `stale-date`. How a turn ended is what Hollow stored for it, not what
+//!   `stale-date`. How a turn ended is what Burrow stored for it, not what
 //!   events hinted. An end Apple didn't take (no answer, a 5xx or 429, a
 //!   refused JWT) keeps its tokens and is sent again [`LIVE_END_TRIES`] more
 //!   times, [`LIVE_END_WAIT`] seconds apart. An end is only for the activities
@@ -88,16 +88,16 @@ pub(crate) const TEST: &str = "test";
 /// The pushes a phone may ask for, in the order the record keeps them.
 pub(crate) const EVENTS: [&str; 3] = [TURN_FINISHED, QUESTION, APPROVAL];
 /// The iPhone app's bundle id.
-pub(crate) const TOPIC: &str = "com.hollow.app.companion";
+pub(crate) const TOPIC: &str = "com.burrow.app.companion";
 /// v1.2 (`docs/phone-api/live-activity.md`): the topic of a Live Activity
 /// push, the bundle id with Apple's suffix.
-pub(crate) const LIVE_ACTIVITY_TOPIC: &str = "com.hollow.app.companion.push-type.liveactivity";
+pub(crate) const LIVE_ACTIVITY_TOPIC: &str = "com.burrow.app.companion.push-type.liveactivity";
 /// A phone's Live Activity gets at most one step `update` this often
 /// (seconds); the newest step wins.
 pub(crate) const LIVE_GAP: u64 = 10;
 /// A running or waiting Live Activity that nothing changed for is told again
 /// this often (seconds), half of its `stale-date` ([`live_activity::STALE_IN`]),
-/// so the lock screen never reads "Open Hollow to refresh" under a step that
+/// so the lock screen never reads "Open Burrow to refresh" under a step that
 /// is simply long.
 pub(crate) const LIVE_REFRESH: u64 = 300;
 /// An end push Apple didn't take is sent again this many more times, so a
@@ -139,7 +139,7 @@ pub(crate) const LIVE_URGENT: PushClass = PushClass {
 };
 /// Alex's Apple developer team: the default for a key's team.
 pub(crate) const TEAM_ID: &str = "TEAM000000";
-/// The key's entry in Hollow's Keychain item (`secret_store`).
+/// The key's entry in Burrow's Keychain item (`secret_store`).
 pub(crate) const SECRET_KEY: &str = "apns";
 /// A JWT is made again once it is this old by the wall clock (Apple: at
 /// most an hour old, and no new one more often than every 20 minutes).
@@ -158,15 +158,15 @@ pub(crate) const TITLE_MAX: usize = 80;
 /// v1.2 (`docs/phone-api/notification-actions.md`): the notification
 /// category of a `turnFinished` push (Reply, Open) and of a `question` push
 /// that carries a [`wire::PushCard`] for buttons.
-pub(crate) const CATEGORY_TURN: &str = "hollow.turn";
-pub(crate) const CATEGORY_QUESTION: &str = "hollow.question";
+pub(crate) const CATEGORY_TURN: &str = "burrow.turn";
+pub(crate) const CATEGORY_QUESTION: &str = "burrow.question";
 /// A card gets one button per option when its one question has this many
 /// options (iOS shows four actions on a banner).
 pub(crate) const ACTION_OPTIONS: std::ops::RangeInclusive<usize> = 2..=4;
 /// A button's label, at most this many characters (a longer one is cut with
 /// an ellipsis).
 pub(crate) const ACTION_LABEL_MAX: usize = 40;
-/// An option id longer than this (Hollow's own cap is 40) keeps a card from
+/// An option id longer than this (Burrow's own cap is 40) keeps a card from
 /// getting buttons.
 const ACTION_ID_MAX: usize = 40;
 /// One delivery, at most (curl's `--max-time`).
@@ -199,7 +199,7 @@ pub(crate) fn valid_device_token(token: &str) -> bool {
         && token.chars().all(|c| c.is_ascii_hexdigit())
 }
 
-/// The pushes a phone asked for that Hollow sends, in [`EVENTS`] order;
+/// The pushes a phone asked for that Burrow sends, in [`EVENTS`] order;
 /// none named means all of them, and an unknown name is left out.
 pub(crate) fn known_events(asked: Option<&[String]>) -> Vec<String> {
     match asked {
@@ -214,7 +214,7 @@ pub(crate) fn known_events(asked: Option<&[String]>) -> Vec<String> {
 
 // ── The key ──────────────────────────────────────────────────────────────
 
-/// The push key as Hollow keeps it in the Keychain.
+/// The push key as Burrow keeps it in the Keychain.
 #[derive(Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct PushKey {
@@ -304,12 +304,12 @@ impl PushKey {
         );
         let signature = pair
             .sign(&ring::rand::SystemRandom::new(), signing.as_bytes())
-            .map_err(|_| "Hollow couldn't sign with the push key.".to_string())?;
+            .map_err(|_| "Burrow couldn't sign with the push key.".to_string())?;
         Ok(format!("{signing}.{}", b64(signature.as_ref())))
     }
 }
 
-/// Where the key is kept: Hollow's Keychain item in the app, memory in
+/// Where the key is kept: Burrow's Keychain item in the app, memory in
 /// tests.
 pub(crate) trait KeySource: Send + Sync + 'static {
     fn load(&self) -> Result<Option<PushKey>, String>;
@@ -327,7 +327,7 @@ impl KeySource for KeychainKey {
         };
         serde_json::from_str(&raw)
             .map(Some)
-            .map_err(|_| "Hollow's saved push key can't be read. Import it again.".to_string())
+            .map_err(|_| "Burrow's saved push key can't be read. Import it again.".to_string())
     }
     fn save(&self, key: &PushKey) -> Result<(), String> {
         let raw = serde_json::to_string(key).map_err(|e| e.to_string())?;
@@ -481,12 +481,12 @@ pub(crate) async fn deliver_as(
         .stderr(std::process::Stdio::piped())
         .kill_on_drop(true)
         .spawn()
-        .map_err(|e| format!("Hollow couldn't start curl to send it ({e})"))?;
+        .map_err(|e| format!("Burrow couldn't start curl to send it ({e})"))?;
     if let Some(mut stdin) = child.stdin.take() {
         stdin
             .write_all(curl_config_for(&url, jwt, payload, class).as_bytes())
             .await
-            .map_err(|e| format!("Hollow couldn't hand the push to curl ({e})"))?;
+            .map_err(|e| format!("Burrow couldn't hand the push to curl ({e})"))?;
     }
     let output = tokio::time::timeout(
         Duration::from_secs(u64::from(SEND_SECONDS) + 10),
@@ -728,7 +728,7 @@ pub(crate) fn finished_message(vault: &Path, key: &str) -> Option<Message> {
     })
 }
 
-/// How chat `key`'s newest turn ended, by what Hollow stored for it (the
+/// How chat `key`'s newest turn ended, by what Burrow stored for it (the
 /// same status [`finished_message`] reads): `None` while the store can't say
 /// (no turn, or one still marked running). The events a turn emits can
 /// disagree with it: a refusal ends a turn as an error with no `error` event,
@@ -756,7 +756,7 @@ pub(crate) fn question_message(vault: &Path, key: &str, id: &str) -> Option<Mess
         kind: QUESTION,
         title: push_title(summary.title.as_deref()),
         body: super::routes::card_preview(&card)
-            .unwrap_or_else(|| "Hollow has a question for you.".to_string()),
+            .unwrap_or_else(|| "Burrow has a question for you.".to_string()),
         asked: false,
         card: card_actions(&card),
     })
@@ -847,7 +847,7 @@ struct KeptJwt {
     issued_at: i64,
 }
 
-/// The pushes Hollow sends: what the live worker sees, the jobs it makes,
+/// The pushes Burrow sends: what the live worker sees, the jobs it makes,
 /// and the key and JWT they're signed with.
 pub(crate) struct Pusher {
     vault: PathBuf,
@@ -1224,7 +1224,7 @@ impl Pusher {
         // it started: it has run out.
         if now < until && until - now <= JWT_INVALID_WAIT.as_secs() as i64 {
             return Err(format!(
-                "Apple called the push key's token invalid; Hollow waits {} more minutes before signing another (check the key, key ID and team ID in Settings).",
+                "Apple called the push key's token invalid; Burrow waits {} more minutes before signing another (check the key, key ID and team ID in Settings).",
                 (until - now + 59) / 60
             ));
         }
@@ -1516,7 +1516,7 @@ impl Pusher {
             .await;
     }
 
-    /// The turn ended: the chat's activities end as Hollow stored the turn
+    /// The turn ended: the chat's activities end as Burrow stored the turn
     /// (`hinted`, from the events, only when the store can't say), and the
     /// tokens that were told go (they name one running activity).
     async fn run_live_end(&self, key: &str, hinted: Phase, tries: u8, mark: u64) {
@@ -1781,14 +1781,14 @@ impl Pusher {
             .count();
         if phones == 0 {
             return Err(
-                "No paired iPhone has turned on notifications yet. Open the Hollow app on the iPhone and allow them."
+                "No paired iPhone has turned on notifications yet. Open the Burrow app on the iPhone and allow them."
                     .into(),
             );
         }
         let message = Message {
             key: None,
             kind: TEST,
-            title: "Hollow".into(),
+            title: "Burrow".into(),
             body: format!("Test notification from {mac_name}."),
             asked: false,
             card: None,

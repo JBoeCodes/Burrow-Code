@@ -193,7 +193,7 @@ const WORDS: &[&str] = &[
 /// Requests like the owner's (their words, not their text): what retrieval
 /// sees after the composer's injected context is stripped.
 const REQUESTS: &[&str] = &[
-    "why do chats take so long to start in hollow",
+    "why do chats take so long to start in burrow",
     "plan the retrieval index for workspace notes and connected projects",
     "fix the preview pane so any file I click in chat opens there",
     "summarise the monthly parking revenue variance report for the regional manager",
@@ -296,7 +296,7 @@ fn vault(root: &Path, rng: &mut Rng) {
     put(
         root,
         "workspaces/local-probe/WORKSPACE.md",
-        "---\nhollow_workspace: 1\ntitle: \"Probe\"\nstatus: active\n---\n\n# Probe\n\n## Outcome\n\nMake chats fast.\n",
+        "---\nburrow_workspace: 1\ntitle: \"Probe\"\nstatus: active\n---\n\n# Probe\n\n## Outcome\n\nMake chats fast.\n",
     );
 }
 

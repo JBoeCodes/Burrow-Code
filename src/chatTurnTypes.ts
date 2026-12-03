@@ -77,7 +77,7 @@ export interface ChatTurn {
   queueId?: number;
   /** The exact history run id of the turn this bubble belongs to (Paperclip
    *  PR 17), the identity a saved feedback vote uses. Set ONLY from exact
-   *  sources: the live `runStarted` id, the live receipt, a Hollow-store
+   *  sources: the live `runStarted` id, the live receipt, a Burrow-store
    *  reload, an artifact summary. Legacy Claude-history turns never carry it
    *  (their receipts are joined by timing, which is not identity). */
   runId?: string;

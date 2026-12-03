@@ -62,7 +62,7 @@ static NATIVE_ENABLED: AtomicBool = AtomicBool::new(true);
 /// still notify.
 static APP: OnceLock<Core> = OnceLock::new();
 
-/// Register the process's core host (the GUI's app handle, or `hollow
+/// Register the process's core host (the GUI's app handle, or `burrow
 /// serve`'s host), from `core_boot`. A second call is ignored.
 pub(crate) fn register(core: Core) {
     let _ = APP.set(core);
@@ -535,7 +535,7 @@ pub fn announce_text(title: &str, body: &str) -> (String, String) {
     let title = clean(title, 120);
     (
         if title.is_empty() {
-            "Hollow".to_string()
+            "Burrow".to_string()
         } else {
             title
         },
@@ -568,7 +568,7 @@ mod tests {
     fn announce_text_clips_and_cleans() {
         let (t, b) = announce_text("  \u{7}Build\nnotes ", "Finished.");
         assert_eq!((t.as_str(), b.as_str()), ("Buildnotes", "Finished."));
-        assert_eq!(announce_text("", "x").0, "Hollow");
+        assert_eq!(announce_text("", "x").0, "Burrow");
         assert_eq!(announce_text("a\u{202E}b\u{200B}c", "x").0, "abc");
         let (long, _) = announce_text(&"a".repeat(500), &"b".repeat(500));
         assert_eq!(long.chars().count(), 120);

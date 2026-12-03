@@ -29,7 +29,7 @@ pub(crate) fn default_root() -> Option<PathBuf> {
 
 #[cfg(test)]
 pub(crate) fn default_root() -> Option<PathBuf> {
-    Some(crate::test_temp::process_dir("hollow-test-imports-"))
+    Some(crate::test_temp::process_dir("burrow-test-imports-"))
 }
 
 /// A new staging id: `imp-<yyyymmdd>-<8 hex>`.

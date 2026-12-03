@@ -22,7 +22,7 @@ The ones that bite most often:
 
 - **Found context is accepted one item at a time** (CX20): `context_review.rs`, no batch accept, never overwrites ([surfaces](surfaces.md)).
 - **Turn checkpoints only in a chat's own worktree** (CP1, 2026-11-18): `turn_checkpoints.rs` writes
-  `refs/hollow/checkpoints/<key>/<ord>/before|after`; Restore saves `restore-<time>` first and is refused
+  `refs/burrow/checkpoints/<key>/<ord>/before|after`; Restore saves `restore-<time>` first and is refused
   in a shared folder or main checkout before any file changes. Never prune those refs by hand.
 - **Shared tab reads** (CD3, GU1): WebKit has no `responseStatus`, so `ui.read_tab` timing names only failed
   images; `ui.inspect_tab` is the selector read.
@@ -30,9 +30,9 @@ The ones that bite most often:
   previews (`resultChars`), fetched whole on expand; agents read `read_agent_conversation_full`. Budget test: `wire_tests`.
 - **Side chat** (7.6, 2026-11-20): `side_chat.rs` + `SideChatPane.tsx`, a second chat beside a chat (not the COO's). `forkKind` `side`, off every list, seeded via `continued_from`, mode capped at its parent's ([SIDE_CHAT](../SIDE_CHAT.md)).
 - **A branch shares its original's folder** (CH1, 2026-11-18): `chat_branch.rs` copies turns into a new chat
-  (`forkKind` `branch`), never writes the original, and keeps a checkpoint as `refs/hollow/branches/<key>`.
+  (`forkKind` `branch`), never writes the original, and keeps a checkpoint as `refs/burrow/branches/<key>`.
 - **Native resume of an imported Claude Code chat** (H8, 2026-11-19): `session_import/native_resume.rs` forks the source
-  session by the CLI (`--resume <id> --fork-session`, flags probed from `claude --help`, cached); Hollow never writes `~/.claude`.
+  session by the CLI (`--resume <id> --fork-session`, flags probed from `claude --help`, cached); Burrow never writes `~/.claude`.
   Offered only if the jsonl, id and cwd still match; else the handoff. [Surfaces](surfaces.md#session-import).
 - **Binaries between the Macs come over only when asked** (V4 reworked to
   N15, 2026-11-18): `sync_files.rs`; no timer copies anything. `vault.fetch_peer_file`
@@ -64,7 +64,7 @@ The ones that bite most often:
   `vault_write_note` that clashes gets both versions back to merge itself
   (`vault_clash.rs`); an item only if it gives up.
 - **Never write a watched dot-state file with `atomic_write` directly**; use
-  `run_guard::write_host_state`, and route Hollow's own writes of protected
+  `run_guard::write_host_state`, and route Burrow's own writes of protected
   vault files through `run_guard::note_host_vault_write`.
 - **State stores fail closed.** `state_file.rs` stores, permission stamps
   (deleting the store refuses every automation until restart), `budgets.json`
@@ -84,22 +84,22 @@ below.
 
 **Runs and processes**
 
-- **A Dock- or Finder-launched Hollow has launchd's bare PATH.** Agents still find Homebrew, cargo and every
+- **A Dock- or Finder-launched Burrow has launchd's bare PATH.** Agents still find Homebrew, cargo and every
   folder `~/.zshrc` adds (gcloud, bun, grok) because `agent::cli_path` folds in the login shell's PATH, read once
   at launch (`shell_path.rs`, B03, 2026-10-16). It arrives a moment after launch: a run started in the first
-  second, or on a Mac whose shell rc hangs past 5 s, gets Hollow's own folders only. Never read
+  second, or on a Mac whose shell rc hangs past 5 s, gets Burrow's own folders only. Never read
   `std::env::var("PATH")` for an agent's PATH; use `cli_path()` (B02 was a build workspace doing exactly that;
   the self-install, Plaud and install-readiness helpers still build theirs with `self_install::tool_path`).
 - **Only the lease says whether the vault is held.** Automations enqueue;
   the pump is the only automation caller of `try_begin_run`. `lease_holder`
   and `busy_reason` only name a holder (racy). A stale-looking lease is
   reclaimed only when its lock is free and its pid is gone (Paperclip PR 18);
-  otherwise restart Hollow rather than deleting `.hollow-history/active-run.nosync`.
+  otherwise restart Burrow rather than deleting `.burrow-history/active-run.nosync`.
 - **The lease file is `active-run.nosync` (night ST6, 2026-10-14).** It is
   created and removed on every run; under its old name `active-run`, iCloud
   made a conflict copy on almost every run (`active-run 2` … `active-run 71`
   by 10-12). iCloud Drive skips `.nosync` names (widely relied on, not
-  documented by Apple; check `.hollow-history/` for new copies after an
+  documented by Apple; check `.burrow-history/` for new copies after an
   install). A legacy `active-run` from an older build is busy while the
   vault's lease lock is held or its recorded pid is alive, removed only when
   the lock is free and its owner exited (or it has no pid), and spared at
@@ -112,7 +112,7 @@ below.
   build worktree or exactly `vault/workspaces/<id>` is a scoped run, tracked
   and diffed for that folder only, beside automations. Every agent turn, the
   vault lane's run and swarm parts included, counts against Settings →
-  Chat → Chats at once (default 10 across Hollow, 5 in one workspace's
+  Chat → Chats at once (default 10 across Burrow, 5 in one workspace's
   folder, settable to 25 and 10 since 2026-11-07; `run_pump::QueueFacts::hold`,
   2026-10-20), and none starts while
   macOS memory pressure is warning or worse. A build worktree takes one turn at a time (`try_begin_scoped`,
@@ -121,14 +121,14 @@ below.
   folder each diff the whole folder, so the second to finish marks the files
   both changed (`HistoryChange.also_changed_by`, `HistoryRun.overlaps`) and
   restore refuses those unless forced; every turn in a workspace's own folder
-  gets a `<hollow-workspace-shared>` note (since 2026-10-20, peer live or not),
+  gets a `<burrow-workspace-shared>` note (since 2026-10-20, peer live or not),
   and a shared doc written over from an older copy gets a conflict copy (or,
-  for Hollow's own change, a merge back) at the run's finish ([Shared docs](../WORKSPACES.md#shared-docs-while-chats-run-in-parallel)).
+  for Burrow's own change, a merge back) at the run's finish ([Shared docs](../WORKSPACES.md#shared-docs-while-chats-run-in-parallel)).
   Its agent can still write elsewhere with shell tools, unattributed. A restore
   refuses only a path inside a live scoped run's folder or in its
   `broker_changes` (`live_writer_refusal`, checked under `HISTORY_LOCK`, F5
   2026-10-20; paths compared by `disk_key`, the case-folded on-disk spelling,
-  since APFS is case-insensitive). Restore writes are attributed to Hollow
+  since APFS is case-insensitive). Restore writes are attributed to Burrow
   (`run_guard::note_host_vault_write`); a clear keeps live scoped runs' records
   and objects (`clear_all_but`) and refuses on an unreadable live pin file.
   `scoped_run_live` now only gates the install. A restore can therefore land in
@@ -137,24 +137,24 @@ below.
   peer marks the overlap from the peer's baseline, and a chat turn that shared
   its folder is credited only with the files its own structured writes named
   (`chat::finish_observed_run` → `automated_history::note_own_writes`); the
-  rest are `HistoryChange.unattributed` and `shared` on its receipt. Hollow's
+  rest are `HistoryChange.unattributed` and `shared` on its receipt. Burrow's
   session records there are `host_write`s, left out of live peers' diffs.
 - **Chat is one turn at a time per conversation, not per vault.** Leaving a
   running conversation snapshots it into the background and buffers its
   events (`src/chatRouting.ts`); reopening replays them.
 - **Process cleanup (`process_group.rs`):** a run's processes are its
   group, its descendants, what sampling recorded and what carries its
-  `HOLLOW_RUN_TAG`. Finishing a turn also ends servers the agent started, so
-  start long-running servers through `hollow_services` or outside Hollow.
-  Runs that outlive a crashed or quitting Hollow are recorded in the run
+  `BURROW_RUN_TAG`. Finishing a turn also ends servers the agent started, so
+  start long-running servers through `burrow_services` or outside Burrow.
+  Runs that outlive a crashed or quitting Burrow are recorded in the run
   ledger and ended by the boot sweep and the crash reaper
   (`process_group/orphans.rs`, `process_group/reaper.rs`). After
   `cargo test --lib`, `ps -axo pid,ppid,pgid,etime,command | grep -E
   'sleeper_helper|/bin/sleep 60' | grep -v grep` must print nothing.
-- **Hollow overrides `TMPDIR`/`TEMP`/`TMP` for agent children** (the run's
+- **Burrow overrides `TMPDIR`/`TEMP`/`TMP` for agent children** (the run's
   scratch folder, deleted when the run ends). Run `cargo test` from inside a
-  Hollow turn with `TMPDIR` set to a neutral folder.
-- **Toggling a Hollow MCP server, the model, the permission mode or the
+  Burrow turn with `TMPDIR` set to a neutral folder.
+- **Toggling a Burrow MCP server, the model, the permission mode or the
   working folder costs one fresh native session** (the configuration
   fingerprint); library connectors never do, nor does a guidance edit
   (fingerprint v3, OB04) unless it bumps `chat_resume::PROMPT_CONTRACT`. Keep
@@ -166,16 +166,16 @@ below.
   (`session_store::db_time`).
 - **Chat `401 Invalid authentication credentials` is the `claude` CLI's own
   login**: re-auth in a terminal (`claude` → `/login`); never refresh Claude
-  Code's OAuth token from Hollow (it would log the CLI out).
+  Code's OAuth token from Burrow (it would log the CLI out).
 - **`claude_runner::redact` is the only redactor**; extend it, never add a
-  second. Hollow has no session delete.
+  second. Burrow has no session delete.
 - **Every Jev request goes to `jev::endpoint()`**, never a literal URL. A
-  candidate launched with `HOLLOW_CANDIDATE_JEV_ENDPOINT=http://127.0.0.1:…`
+  candidate launched with `BURROW_CANDIDATE_JEV_ENDPOINT=http://127.0.0.1:…`
   (`instance::candidate_jev_endpoint`; the removed test bed set it) sends Jev
   requests there and never reaches TypeSafe. Only a plain-http URL to
   `127.0.0.1` or `[::1]` is honoured (not `localhost`), and the everyday app
   ignores the variable (`instance.json` records it as `jevEndpoint`).
-- **`hollow jev-study` is the one way to call Jev outside a turn, and it
+- **`burrow jev-study` is the one way to call Jev outside a turn, and it
   refuses by default** (`jev_study.rs`, agent effectiveness E3). It runs the
   judged fixtures through the production Jev paths, Jev off and on, and
   needs either `--endpoint` with the same loopback rule (sending a
@@ -199,10 +199,10 @@ below.
   CSP; `scripts/sync-sandbox-csp.mjs` keeps the runtime's and the Canvas
   Kit's hashes (exactly those two) in `tauri.conf.json`'s `script-src`, for
   the srcdoc fallback that inherits it. No artifact policy lists them.
-- **Video plays only through `hollow-media` (media.rs, 2026-10-17).** The main
+- **Video plays only through `burrow-media` (media.rs, 2026-10-17).** The main
   CSP's `media-src` is local-scheme only: never add `https:`, `data:` or
   `blob:`, and never enable `use_https_scheme` (the Windows media URL would
-  become `https://hollow-media.localhost`, which the Https and Interactive
+  become `https://burrow-media.localhost`, which the Https and Interactive
   artifact modes' `media-src https:` match). WKWebView's media loader needs
   `206` Range answers; wry hands WebKit one body per request, so each is capped
   at 2 MiB and WebKit asks again. Never answer it with a 5xx (fatal, and
@@ -255,7 +255,7 @@ below.
   document's nonce). Responses send
   `X-DNS-Prefetch-Control: off` and `Referrer-Policy: no-referrer`. srcdoc
   inherits the app CSP, so outside Tauri Canvas renders Offline and says so.
-- **The `hollow-canvas` fence has one rule set in two places (Canvas C3).**
+- **The `burrow-canvas` fence has one rule set in two places (Canvas C3).**
   `src/canvas/fence.ts` (`parseCanvasFence`: pending / drawing / ready /
   invalid, for the chat skeleton) and `canvas_fence.rs` (`validate`, which the
   canvas store calls before saving) are both tested against
@@ -267,11 +267,11 @@ below.
   status: CANVAS_C3.md.
 - **Saved canvases: the sidecar is the commit point (Canvas C3).**
   `workspace_canvases.rs` keeps `outputs/canvases/<id>.canvas.html` (the fence
-  body, a readable copy) and `<id>.canvas.json` (`hollowCanvas: 1`, `id`,
+  body, a readable copy) and `<id>.canvas.json` (`burrowCanvas: 1`, `id`,
   `title`, `kit`, `session`, `fenceSha256`, `revision`, `state` ≤16 KB,
   `revisions` ≤30, last = current; `retired` ≤500, number and hash of
   aged-out revisions); every kept body lives in the hidden
-  `.revisions/<id>/<sha256>.canvas.html`, which Hollow renders from. Outside a
+  `.revisions/<id>/<sha256>.canvas.html`, which Burrow renders from. Outside a
   workspace, `<app data>/canvases/<sessionKey>/`, with pruned conversations'
   bodies remembered in `canvases/.pruned`. Saves are compare-and-swap
   on the sidecar's SHA-256 (`CANVAS_CHANGED:`). **Re-rendering never writes:**
@@ -286,7 +286,7 @@ below.
   visible copy, so an accepted canvas reads `changed`. In the review it opens
   in Canvas mode with its version menu (`ResultCanvas`, C5b); an earlier
   revision is read-only and holds Accept, which records the current file.
-  With no store record, or a visible copy edited outside Hollow, it opens the
+  With no store record, or a visible copy edited outside Burrow, it opens the
   file in the HTML document view and says why. **The chat saves only live:** a canvas
   that becomes ready while its turn streams is recorded once
   (`resolveCanvas`, deduplicated per store and body, so the remount as the
@@ -299,7 +299,7 @@ below.
   pane's Markdown view has live boxes (`NoteRenderer`'s `tasks`): the nth box
   is the nth row of `planRowsInOrder` (`readPlan`), and only when the drawn
   boxes and the rows agree in number. A tick calls `toggle_plan_row`
-  (`plan_rows.rs`, user-only, never a `hollow_app` action) with the row's
+  (`plan_rows.rs`, user-only, never a `burrow_app` action) with the row's
   `{line, sha256}` and the SHA-256 of the text the pane drew; under the vault
   mutate lock it flips that one state byte through
   `write_note_expecting_locked`, writes nothing for the state a row already
@@ -321,7 +321,7 @@ below.
   when it names the workspace. **Nothing new is recorded**, so retention
   is the records' own (500 receipts per vault, usage 400 days, 50 review
   events per result, 30 canvas revisions, only the last install, builds
-  only while Hollow runs); `ActivityGaps` counts what aged out or couldn't
+  only while Burrow runs); `ActivityGaps` counts what aged out or couldn't
   be read and the view says it (`resultsWithoutReceipt`: once the receipt
   store is full, files changed before its oldest kept receipt; an
   unreadable store is an error in words, `receiptsError` / `reviewsError` /
@@ -352,12 +352,12 @@ below.
 - **`npm test` needs a worker floor here:** run
   `VITEST_MIN_FORKS=1 VITEST_MIN_THREADS=1 npm test`; lower the floor, never
   raise the cap.
-- **A candidate build's Keychain item prompts.** Hollow is self-signed, so a
-  rebuilt candidate's first read of its item (`com.hollow.secrets.candidate`)
+- **A candidate build's Keychain item prompts.** Burrow is self-signed, so a
+  rebuilt candidate's first read of its item (`com.burrow.secrets.candidate`)
   raises a login-password prompt, and `secret_store` holds its lock while it
   waits: every chat turn hangs (2026-10-07). Recovery: stop the candidate, then
-  `security delete-generic-password -s com.hollow.secrets.candidate -a bundle`
-  (never `com.hollow.secrets`, the everyday item).
+  `security delete-generic-password -s com.burrow.secrets.candidate -a bundle`
+  (never `com.burrow.secrets`, the everyday item).
 - **Repointing `vaultPath` at a temp dir does not sandbox a dev run**, and a
   dev build shares `localStorage` with every other `localhost:1420` run. Use
   the mock harness or isolated tests.

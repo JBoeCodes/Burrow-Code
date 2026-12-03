@@ -5,7 +5,7 @@
 //!   through the same read-only `calendarView` route as the built-in connector
 //!   (`m365_mcp::agenda_events`). Nothing here creates or changes a remote
 //!   event. Not signed in is a state, not an error.
-//! - Focus blocks are local planning: `{vault}/.hollow/focus-blocks.json`
+//! - Focus blocks are local planning: `{vault}/.burrow/focus-blocks.json`
 //!   (`schemaVersion` 1). They live in the vault, so they travel with it and
 //!   work offline, and they are never written to a calendar. Writes are
 //!   compare-and-swap on `updatedAt`.
@@ -107,7 +107,7 @@ struct Store {
 }
 
 fn store_path(vault: &Path) -> PathBuf {
-    vault.join(".hollow").join("focus-blocks.json")
+    vault.join(".burrow").join("focus-blocks.json")
 }
 
 /// The focus blocks. Only a missing file is empty: an unreadable store is an
@@ -237,7 +237,7 @@ pub fn delete(vault: &Path, id: &str) -> Result<(), String> {
 }
 
 /// Calendar events for `[from, to)` with their freshness. `connected: false`
-/// when Hollow has no Microsoft sign-in; an error from Graph is reported, not
+/// when Burrow has no Microsoft sign-in; an error from Graph is reported, not
 /// thrown, so local planning keeps working offline. `complete: false` with the
 /// reason in `partial` when the read stopped before Graph's last page (a cap,
 /// a failing later page, the deadline), so the Agenda never calls a partial
@@ -254,7 +254,7 @@ pub(crate) async fn events_with(from: &str, to: &str, reuse: Reuse) -> Value {
         crate::calendar_source::Source::Microsoft => microsoft_events_with(from, to, reuse).await,
         _ => {
             // Native reads are intentionally not cached: permission and account
-            // changes outside Hollow must be visible on the next refresh.
+            // changes outside Burrow must be visible on the next refresh.
             let (a, b, chosen) = (from.to_string(), to.to_string(), settings.clone());
             crate::vault::spawn_blocking_logged(move || {
                 crate::calendar_source::native_view(&chosen, &a, &b)
@@ -499,7 +499,7 @@ mod tests {
     fn unknown_fields_survive_and_corrupt_stores_are_moved_aside() {
         let dir = tempfile::tempdir().unwrap();
         let v = dir.path();
-        std::fs::create_dir_all(v.join(".hollow")).unwrap();
+        std::fs::create_dir_all(v.join(".burrow")).unwrap();
         std::fs::write(
             store_path(v),
             r#"{"schemaVersion":1,"blocks":[],"future":1}"#,
@@ -541,7 +541,7 @@ mod tests {
     fn an_agent_read_leaves_a_damaged_store_in_place() {
         let dir = tempfile::tempdir().unwrap();
         let v = dir.path();
-        std::fs::create_dir_all(v.join(".hollow")).unwrap();
+        std::fs::create_dir_all(v.join(".burrow")).unwrap();
         std::fs::write(store_path(v), "nope").unwrap();
         let err = list_unattended(v, "2026-11-01T00:00:00Z", "2026-11-02T00:00:00Z").unwrap_err();
         assert!(err.contains("Focus block store is damaged"), "{err}");

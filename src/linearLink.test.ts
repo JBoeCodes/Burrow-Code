@@ -42,7 +42,7 @@ describe('a Linear link opens a draft, never a send', () => {
   });
 
   it('opens the COO when the issue has no project, with the note', async () => {
-    await openLink(link({ workspaceId: null, tracked: false, draft: 'Note: Hollow doesn’t track LP-1 (Hollow tracks team AI only).\n\nx', note: 'Hollow doesn’t track LP-1 (Hollow tracks team AI only).' }));
+    await openLink(link({ workspaceId: null, tracked: false, draft: 'Note: Burrow doesn’t track LP-1 (Burrow tracks team AI only).\n\nx', note: 'Burrow doesn’t track LP-1 (Burrow tracks team AI only).' }));
     expect(h.askMainAgent).toHaveBeenCalledWith(expect.stringContaining('doesn’t track LP-1'));
     expect(h.openProjectAgent).not.toHaveBeenCalled();
     expect(h.flash).toHaveBeenCalledWith(expect.stringContaining('doesn’t track LP-1'), expect.any(Number));
@@ -61,7 +61,7 @@ describe('a Linear link opens a draft, never a send', () => {
   });
 
   it('opens nothing for a refused link and says why', async () => {
-    expect(await openLink(link({ workspaceId: null, tracked: false, draft: '', note: 'Hollow ignored a link it doesn’t recognise.' }))).toBe(false);
+    expect(await openLink(link({ workspaceId: null, tracked: false, draft: '', note: 'Burrow ignored a link it doesn’t recognise.' }))).toBe(false);
     expect(h.openProjectAgent).not.toHaveBeenCalled();
     expect(h.askMainAgent).not.toHaveBeenCalled();
     expect(h.prefill).not.toHaveBeenCalled();
@@ -146,12 +146,12 @@ describe('a Linear link opens a draft, never a send', () => {
 
 describe('the setup the person pastes into Linear', () => {
   it('is the exact Custom link, the same text in the app, the mock and the COO’s action', () => {
-    const value = 'hollow://issue?prompt={{prompt}}';
+    const value = 'burrow://issue?prompt={{prompt}}';
     expect(linkSource).toContain(`pub const SETUP_VALUE: &str = "${value}";`);
     expect((mockTrackerCommand('tracker_link_setup') as { value: string }).value).toBe(value);
   });
 
   it('is registered as a URL scheme in the bundle', () => {
-    expect(infoPlist).toMatch(/<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>hollow<\/string>/);
+    expect(infoPlist).toMatch(/<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>burrow<\/string>/);
   });
 });

@@ -21,7 +21,7 @@ links every reference doc; this one holds the subsections of CLAUDE.md's
 2026-10-13 (only relative links were re-based). Read it before changing
 permission modes, teamwork, computer control, the messaging
 policy, the vault search tools, owned MCP servers and their brokers, the task
-tools, `hollow_app` or question cards. Keep it current with the code in the
+tools, `burrow_app` or question cards. Keep it current with the code in the
 same change, as AGENTS.md asks.
 
 These subsections sat under CLAUDE.md's
@@ -39,7 +39,7 @@ that read Claude Code's own history (`list_sessions`, `read_session`,
 
 ### Agent teamwork
 
-`hollow_team` (`team_mcp.rs`) gives an owned-MCP primary `ask_agent(agent,
+`burrow_team` (`team_mcp.rs`) gives an owned-MCP primary `ask_agent(agent,
 task, cwd?, packet?)` over the other installed agents, each at its saved model with a
 180-second timeout. Delegates never get the team server (no recursion) and
 run inside the primary's process group and run tag, so the turn's stop sweep
@@ -48,10 +48,10 @@ reaches them. A teammate is capped by its parent (see Permission modes).
 **Two delegation contracts (F10, wave 4 · D1, `delegation.rs`).** Every text
 an agent reads (tool descriptions, the capability index, the "Delegating"
 guidance after the app tools) names them the same way: a **bounded
-consultation** is `ask_agent` (synchronous, nothing durable, no Hollow tools,
-profile or conversation; Hollow ends it after 180 s, or the packet's
-`budget.seconds` if lower), a **durable child task** is `hollow_app`
-`start_session` / `send_to_session` (async, its own History, Hollow's context
+consultation** is `ask_agent` (synchronous, nothing durable, no Burrow tools,
+profile or conversation; Burrow ends it after 180 s, or the packet's
+`budget.seconds` if lower), a **durable child task** is `burrow_app`
+`start_session` / `send_to_session` (async, its own History, Burrow's context
 and tools; read the answer with `read_session`). Both take a `packet`
 (`constraints`, `sources` as `{path, excerpt?}`, `expected`, `budget
 {seconds, usd}`; checked by `delegation::parse`, bad input runs nothing;
@@ -60,7 +60,7 @@ per line). The
 host adds the asking chat's settled constraints and corrections and the files
 its turns changed or its request names (`Parent::of_conversation`: the stored
 task-state record plus the unfolded turns, read only) and renders one
-`<hollow-task-packet>` block (≤ 6,000 characters, 10 constraints, 12
+`<burrow-task-packet>` block (≤ 6,000 characters, 10 constraints, 12
 sources, excerpts ≤ 600, `expected` ≤ 1,200; host items drop before the
 parent's): first in a consultation's prompt; first in a child's message body
 (after the backend's wrapper), ahead of the bundle, task state, profile
@@ -69,7 +69,7 @@ and a visual turn's guide (`context_compiler::compile_with`;
 packet). A child task's budget is advisory; a
 consultation's `usd` is too. Each delegation is a `delegations` row in the
 session store (≤ 32 per run, 90 days), listed by the run's manifest view.
-Codex gets `tool_timeout_sec=240` on `hollow_team` (its 60 s default ended
+Codex gets `tool_timeout_sec=240` on `burrow_team` (its 60 s default ended
 long consultations). The `delegate_grant` intersection is unchanged.
 
 **The handoff record (OR1, 2026-11-17).** `sessions.handover`, `sessions.start`
@@ -79,7 +79,7 @@ and `sessions.send` take an optional `handoff` argument beside `packet`
 `evidence` and `omissions` (lists, or one string a line each; at most 20 of
 500 characters; objective and next action at most 600, state 4,000). The host
 refuses, with nothing queued, a record with no next action or no state, and
-evidence that names nothing Hollow can find (`delegation::check_evidence`: an
+evidence that names nothing Burrow can find (`delegation::check_evidence`: an
 http(s) URL by form only, a session key the store has, or a relative path that
 exists under the calling chat's working folder, then the vault, a trailing
 `:line` or `:from-to` allowed). Absolute paths, `..`, NUL, `file:` forms and
@@ -89,11 +89,11 @@ is read). Refusals name the fix and classify as `INVALID_ARGUMENT`. The objectiv
 is fixed by the caller: a start or send must state one; a handover keeps one
 a validated record set (`app_sessions::predecessor_objective`: the chain's in
 the handover registry, which now keeps `objective`, or the one a
-`start_session` with a record gave, `.hollow/handoff-objectives.json`),
+`start_session` with a record gave, `.burrow/handoff-objectives.json`),
 ignoring a different one the caller passes, and otherwise takes the caller's as
 written; `handoffNote` says which. It is never derived from a first message or
 task state. The agent taking over gets the
-record as a fixed `<hollow-handoff-record>` block after any task packet and
+record as a fixed `<burrow-handoff-record>` block after any task packet and
 before the task text, naming who wrote it (a handover's "your predecessor
 <key>") and that only its shape and evidence were checked. Every `<` in its
 fields is escaped, and a handoff tag in any case or spacing in the caller's
@@ -123,8 +123,8 @@ characters; refusals use the envelope's phrases (`is required`, `must be`). A
 `rework` with no `reworkTarget` is recorded as `fail` (`submitted: "rework"`
 and a `note` say so). The first valid verdict stands (a second call is
 refused); a new `verdict: true` send starts a fresh expectation. Without owned
-MCP the child ends its answer with a fenced `hollow-verdict` JSON block (same
-fields plus the `nonce` Hollow put in its packet's `finish` line; the last such
+MCP the child ends its answer with a fenced `burrow-verdict` JSON block (same
+fields plus the `nonce` Burrow put in its packet's `finish` line; the last such
 block wins). A fenced `pass` without the nonce is refused (so text the child
 read can't forge one; the hint goes in the retry); fail, rework and human don't
 need it. **One retry:** the chat-end hook
@@ -136,7 +136,7 @@ held send is not tracked. **Reading it:** `sessions.request_status`
 (`childVerdict`, for the call that started the child) and `sessions.conversation`
 / `read_session` (`childVerdict`) return `state: recorded|expected`,
 `mergeAllowed` (true only for `pass`) and the record; a landing script can read
-`<vault>/.hollow/child-verdicts.json` (entries by child key, newest 300:
+`<vault>/.burrow/child-verdicts.json` (entries by child key, newest 300:
 resolved ones are trimmed first, never an open one; an unparsable file is
 kept as `.bak` and never overwritten, readers get `state: unknown`).
 `state: stale` (never mergeable) means the chat got a later turn since the
@@ -147,10 +147,10 @@ minutes.
 **Completion, stop and cost (F10, wave 4 · D2, `descendants.rs`).** Every
 tool that waits on a child or teammate (`delegation::WAITING_TOOLS`) ends at
 least 15 s before the caller's own tool timeout (`caller_tool_timeout`: Codex's
-`tool_timeout_sec` from `agent::codex_tool_timeout_secs`, 60 s where Hollow
+`tool_timeout_sec` from `agent::codex_tool_timeout_secs`, 60 s where Burrow
 sets none; Claude Code's is unset, so none is shorter). The team and app
 servers run tool calls as they arrive (`team_mcp::serve_lines`,
-`app_mcp::serve_lines`, a thread per `hollow_app` call), so each bound counts
+`app_mcp::serve_lines`, a thread per `burrow_app` call), so each bound counts
 from the agent's send: each used to answer one at a time, so a second
 consultation waited 210 s before its own began (past Codex's 240 s) and a
 second `wait_for_session` up to 315 s (past 480 s). A SIGTERM still drops
@@ -159,7 +159,7 @@ turn's run-queue row (`childQueueId`). Its end reaches the asking agent once
 (`session_store` `child_deliveries`, by queue row): `wait_for_session`
 returns it (at once when it ended, or when it is queued behind the vault the
 caller's own turn holds), or the asking conversation's next turn opens with a
-`<hollow-child-finished>` note (an injected block, after a packet, before the
+`<burrow-child-finished>` note (an injected block, after a packet, before the
 bundle; budget tier reserved; a retry of the same turn repeats it). The
 same note lists, under its own line, turns that ended further down the chains
 the conversation started (a child's child, a handover's successor; overnight
@@ -183,7 +183,7 @@ what is known, and a child that never ran cost 0. The receipt seals it
 
 ### Computer control (vetted desktop verbs)
 
-`hollow_computer` (`computer_mcp.rs`, chat only, Settings → Computer control)
+`burrow_computer` (`computer_mcp.rs`, chat only, Settings → Computer control)
 offers fixed, parameterized verbs and **no free-form AppleScript**. Tier 1
 (`open_url`, `search_bookmarks`, `open_app`, `list_apps`) runs without a card
 where the permission mode allows it; tier 2 (`browser_current_tab`,
@@ -196,7 +196,7 @@ LibreWolf have no AppleScript tab dictionary and aren't supported.
 
 **See and act (Cua, CU1, 2026-11-18).** `computer_broker.rs` is the GUI-side
 broker for the see-and-act tools Cua Driver (MIT) provides, per the design in
-the hollow workspace (`outputs/cua-computer-use-design-2026-11-15.md`). It
+the burrow workspace (`outputs/cua-computer-use-design-2026-11-15.md`). It
 holds an MCP stdio **client** to a pinned `cua-driver mcp` and is the only
 thing that talks to it; no agent gets the Driver's own server. It serves on a
 per-pid `computer-<pid>.sock` with a proof (`sha256(secret, "computer", run id,
@@ -207,7 +207,7 @@ version and SHA-256 (none ships; a bad pin serves nothing). The **tier map**
 refused; `install_extension`, `parse_visual_regions`, `set_config`,
 `get_config`, `check_for_update`, `install_ffmpeg`, `run_script`, `history_*`
 and recording tools are hidden; a Driver tool named like one of the seven
-verbs above keeps Hollow's meaning; `launch_app` and `kill_app` are sandbox
+verbs above keeps Burrow's meaning; `launch_app` and `kill_app` are sandbox
 only; `run_steps` runs only when every step is classified. Results are cut
 to the size caps (text, two images, nothing else). The `Target` seam is
 `ThisMac` (the standalone `CuaDriver.app`, its binary hashed before each
@@ -227,9 +227,9 @@ how the broker reaches a VM on the runner is CU5's.
 `run_steps` must be exactly `{"steps": [{"tool", "arguments"?}]}` and is
 forwarded rebuilt from the checked fields. **The link:** `server_entry(vault,
 perm, run id, scope)` puts the broker socket, run, scope, mode and proof in
-the chat server's environment (`HOLLOW_COMPUTER_SOCK` and siblings, the run
-id as `HOLLOW_RUN_ID` so `run_auth` registers it) when the
-broker listens and the mode isn't `plan`; `hollow_computer` then lists the
+the chat server's environment (`BURROW_COMPUTER_SOCK` and siblings, the run
+id as `BURROW_RUN_ID` so `run_auth` registers it) when the
+broker listens and the mode isn't `plan`; `burrow_computer` then lists the
 broker's tools after its seven verbs (dropping any named like one) and
 forwards every other name. The seven verbs never go to the broker. A
 forwarded call's vault log line keeps its argument keys and size and whether
@@ -248,7 +248,7 @@ the sandbox target waits on CU12's `computer-audit` wrapper. **Cards (CU2,
 2026-11-19):** `computer_broker::required_asks(mode, target, tier, flags,
 signed_in)` decides which cards a call needs; the broker answers `{ok:false,
 needsCard:{kind,text}}` (nothing ran, one audit row with `detail` `card
-needed`) and `hollow_computer` shows each (`ask_with_cards`, at most four per
+needed`) and `burrow_computer` shows each (`ask_with_cards`, at most four per
 call), then sends the call again with the allowed kinds in `approved`. Only
 that server speaks to the socket, behind the run proof. `default` asks once
 per chat to use the sandbox (`useSandbox`, kept per chat, cleared by Stop all
@@ -268,7 +268,7 @@ bounded (`run_manifest`: 30 minutes, 5 minutes idle, 300 acts) and the broker
 enforces it itself, plus a loop guard (the same call three times in a row, or
 five failures in a row, ends the session); CU5 and CU6 pass the manifest to
 the Driver they start. `mode_contract::computer_screen_brief` tells the
-agent what each mode does. **Settings sheet (CU7, 2026-11-19):** Settings, Connectors, Built into Hollow,
+agent what each mode does. **Settings sheet (CU7, 2026-11-19):** Settings, Connectors, Built into Burrow,
 Computer control has a "Set up…" button that opens a sheet
 (`src/settings/ComputerControlSheet.tsx`, its own lazy chunk): the Basic
 switch, **Sandbox Mac** (default on) and **This Mac's screen** (default off),
@@ -286,7 +286,7 @@ broker serves observe and act on This Mac through the standalone
 **Exactly one app is named per call** (`bundle_id`, or a name, however many
 keys repeat it; a bundle id and a name together, two different values, a
 non-string, a nested object, a process or window id, or any other key that
-looks like it aims the call is refused), so the app Hollow checked is the only
+looks like it aims the call is refused), so the app Burrow checked is the only
 one the Driver is told about. An unnamed action is refused; an unnamed
 observe is a look at the whole display (its own `display` card, **in every
 mode, bypass included**, since it can show a denied app). First use in a chat
@@ -295,14 +295,14 @@ screen); outside bypass each app is its own per-chat card (`app:<bundle id>`).
 **A default deny list** (`DENY_GROUPS`: Terminal, iTerm, Ghostty, Warp,
 Alacritty, kitty, WezTerm, Script Editor, System Settings, Keychain Access,
 Passwords, 1Password and its family, Bitwarden, LastPass, Dashlane, KeePassXC,
-Cua Driver and Hollow itself, sub bundles included) is refused in **every**
+Cua Driver and Burrow itself, sub bundles included) is refused in **every**
 mode, with no card. A value is tested as a bundle id and as a name whichever it
 was given as, and names are normalized (`.app` and spacing dropped, "1Password
 8" is 1Password). The person allows or blocks a group in Settings, Connectors,
 Computer control, Apps agents can't use on this Mac
 (`computer_denied_apps`, `computer_set_app_allowed`, webview-only, no agent
 tool): it writes `computer-this-mac.json` (`{"allowDenied": [...]}`, 0600, in
-Hollow's support folder, replaced atomically; an unreadable file or a loose
+Burrow's support folder, replaced atomically; an unreadable file or a loose
 wildcard widens nothing; a shell-capable agent in bypass could write it, the
 same trust as the engine pin). The Driver is started per run with a `bounded`
 manifest file (0600, removed with the session) naming exactly the apps and
@@ -318,8 +318,8 @@ manifest's field names and `--manifest` flag, each in one place in
 needs a process or window id, that is a decision for the install, with the
 manifest enforcing apps on the Driver's side. The first-use card says "the
 company behind the agent's model" (the request doesn't carry which agent; the
-card naming it is a follow-up). Tests use a stub Driver only. **Shell path (CU4, 2026-11-19):** `hollow computer
-tools` and `hollow computer call <tool> '<json>'` (`computer_cli.rs`, hidden, like
+card naming it is a follow-up). Tests use a stub Driver only. **Shell path (CU4, 2026-11-19):** `burrow computer
+tools` and `burrow computer call <tool> '<json>'` (`computer_cli.rs`, hidden, like
 `code-context`) run the same `computer_mcp::handle_with` the MCP server runs, over
 the same broker socket and run proof (`computer_mcp::broker_env`), so the result,
 cards, modes, limits and audit rows are identical for Claude, Codex and a shell;
@@ -328,7 +328,7 @@ images are saved to new files and their paths printed; exit 1 for a refusal, a t
 the bypass flag from the shell's environment (an agent controls that), so tier 2
 always asks there. Grok and Antigravity have no per-run MCP flag, but
 whether their sandboxes can reach the Unix socket is **unverified** (it needs one
-paid test turn, which is Alex's call), so Hollow puts the environment in no
+paid test turn, which is Alex's call), so Burrow puts the environment in no
 non-owned run and `agent::capabilities` carries `desktopUnavailable` for them
 (the picker note is CU8's). Wiring `broker_env` into their launch waits on that
 probe. **The chat's desktop (CU8, 2026-11-19):** `computer_activity.rs` keeps, in memory by chat
@@ -340,7 +340,7 @@ taken-over chat's calls are refused ("paused" / "taken over") and recorded,
 other chats are unaffected. `computer_chat_state`, `computer_chat_frame` and
 `computer_chat_control` (`pause`, `resume`, `takeover`, `handback`, `stop`) serve the
 composer chip (`ComputerChip.tsx`, shown once the chat has made a
-`hollow_computer` tool call) and the side card's Computer section
+`burrow_computer` tool call) and the side card's Computer section
 (`ComputerCard.tsx`: the frame, the actions with their tier, Pause, Take over,
 Hand back, Stop), polled every 2 seconds while visible, never before the chat
 used the desktop. Each control leaves a `computer_control` audit row. **Stop on a chat**
@@ -350,7 +350,7 @@ chat's state. The agent picker's rows say "Can't use the desktop in this chat"
 for an agent with `desktopUnavailable`. **Doctor (CU10, 2026-11-19):** `computer_doctor` (`computer_doctor.rs`) is the list under
 Settings, Connectors, Computer control, Set up, Doctor: each check has a state
 (`ok`, `warn`, `fail`, `unknown`), a line and, for a failure or warning, a
-copyable fix in words (Hollow never runs it and installs nothing). It checks the
+copyable fix in words (Burrow never runs it and installs nothing). It checks the
 switch, the broker, the engine pin (missing, invalid with its reason, or pinned),
 This Mac's Driver against its pinned SHA-256, the sandbox's key file (present,
 mode 0600) and whether its host answers on the ssh port (name lookup included, one second at most, off the main thread), free disk
@@ -370,24 +370,24 @@ its arguments and result name (`hosts`) and each the lists do not allow
 front app and shut down are refused before they are sent, in every mode, also
 inside `run_steps`. *Connector hygiene (CD1, `connector_hygiene.rs`):* a table of
 known connectors (chrome-devtools-mcp) with a version-pin and opt-out check;
-the Doctor warns per missing item. *CLI (CD5):* `hollow computer status`, and a
+the Doctor warns per missing item. *CLI (CD5):* `burrow computer status`, and a
 tool's own name works as `call`; the verbs are the broker's list, with a test
 that none shadows a subcommand. Waiting on CU0 and CU5: OC2 (observation
 shaping needs the Driver's real output), OC12 (VM capability flags need CU5).
 The shared HTTP host (`shared_mcp_host`) has no link.
 
-### Messaging is unavailable to Hollow agents (one approved mail connector)
+### Messaging is unavailable to Burrow agents (one approved mail connector)
 
-No built-in Hollow tool sends or reads messages; the built-in Microsoft 365 connector
+No built-in Burrow tool sends or reads messages; the built-in Microsoft 365 connector
 refuses mail, Teams, chat, meeting and contacts routes
 (`m365_mcp::allowed_path`). Claude runs use strict MCP configuration and Codex
 runs disable inherited servers, apps and plugins. **Exception (10-11 B4, Alex's
 call):** Superhuman Mail's MCP server is an approved mail *connector*
 (`remote_auth::APPROVED_MAIL_HOSTS`, mirrored in `src/connectorsLibrary.ts`):
-- Hollow signs in to it with OAuth (dynamic registration) and asks for `offline_access`
+- Burrow signs in to it with OAuth (dynamic registration) and asks for `offline_access`
   among the standard scopes.
 - It is shared with Claude and Codex and attached when relevant.
-- Its `hollow remote-mcp` bridge asks on Hollow's approval card before every tool that
+- Its `burrow remote-mcp` bridge asks on Burrow's approval card before every tool that
   isn't one of Superhuman's listed reads (`remote_mcp::gate`, `is_read_tool`). The gate
   is decided by the URL (https only), and a deny or timeout never reaches the server.
 - Batches and id-less `tools/call` are never forwarded. A write cancelled by its agent
@@ -396,18 +396,18 @@ call):** Superhuman Mail's MCP server is an approved mail *connector*
 - The approval socket is trusted only when the process behind it is an ancestor
   (`approvals::broker_is_ancestor`); otherwise the native dialog asks. Cards bind to the
   chat's `mcp__*superhuman*__<tool>` call.
-- A plain URL connector to the host is refused, and "Use Hollow's instead" can't keep
-  claude.ai's row over Hollow's.
+- A plain URL connector to the host is refused, and "Use Burrow's instead" can't keep
+  claude.ai's row over Burrow's.
 - **Limits:** a shell-capable agent in bypass can read `RemoteAuth/<id>.json` (a
-  plaintext refresh token, like every remote connector's). Before Hollow's connector is
-  signed in, the claude.ai Superhuman row still attaches for Claude, ungated by Hollow,
+  plaintext refresh token, like every remote connector's). Before Burrow's connector is
+  signed in, the claude.ai Superhuman row still attaches for Claude, ungated by Burrow,
   as before.
 
 It is still no inbox: no mail sync into the vault, no inbox UI, no message approvals.
 
 ### Ask your vault (read-only search and readers)
 
-`hollow_vault` (`vault_mcp.rs`, chat only) offers three read-only tools.
+`burrow_vault` (`vault_mcp.rs`, chat only) offers three read-only tools.
 `search_vault {query, limit?, kinds?}`: every word must appear, file
 name/title ranks above headings above body, plus the ranked passages
 automatic retrieval draws from, cut to `limit` instead of the 8-passage
@@ -415,20 +415,20 @@ evidence budget. Both halves come from the host retrieval broker
 (`retrieval_broker.rs`, agent effectiveness F3), which automatic retrieval and
 the `vault.vault_search`, `vault.semantic_search` and `vault.retrieve` app
 actions also call, so candidates, ranking, scope and paths can't drift. Root
-and scope are separate fields: `HOLLOW_VAULT_ROOT` is always the configured
+and scope are separate fields: `BURROW_VAULT_ROOT` is always the configured
 vault, never the chat's cwd (a workspace folder or a build worktree is not
 the vault), so the keyword half searches the whole vault;
-`HOLLOW_VAULT_SCOPE` is the conversation's connected project
+`BURROW_VAULT_SCOPE` is the conversation's connected project
 (`retrieval_broker::resolve_scope`, the rule automatic retrieval uses; empty
 for none) and limits only the connected-project half. The same note gets the
 same vault-relative path here, in the app actions and in retrieved evidence.
-The server never reads `HOLLOW_VAULT` (the other servers' cwd). It reads the
+The server never reads `BURROW_VAULT` (the other servers' cwd). It reads the
 app's FTS database read-only (never writes it; notes changed since the index
 saw them are always read). It has no semantic index or embedder, so its
 passages are lexical and its answer's `ranking` field says so; when the app
 blends semantic candidates, automatic retrieval can rank differently from
-`search_vault` for the same request. When the same run also has `hollow_app`
-(`HOLLOW_VAULT_APP=1`, set by `mcp_attach`, which attaches the app server
+`search_vault` for the same request. When the same run also has `burrow_app`
+(`BURROW_VAULT_APP=1`, set by `mcp_attach`, which attaches the app server
 first; empty otherwise), a lexical-only answer says "This search is lexical
 only" and names `run_action vault.retrieve {"query": …}` for ranking by
 meaning "when the app's semantic search is on" (S03): the app ranks lexically
@@ -443,13 +443,13 @@ learning with its current version.
 `source_evidence.rs` through the broker): numbered lines of one file, at
 most 600 lines or 24,000 bytes per call, with the line count and a "call
 with from_line N" pointer, so an agent reads the rest of an attached source
-or a retrieved file instead of guessing. It reads only what Hollow could
+or a retrieved file instead of guessing. It reads only what Burrow could
 already put in front of the run: the run's own workspace folder
-(`HOLLOW_VAULT_WORKSPACE`, from `resolve_scope`; a relative path is tried
+(`BURROW_VAULT_WORKSPACE`, from `resolve_scope`; a relative path is tried
 there first, so the envelope's `sources/…` paths work), vault notes
 retrieval may cite (`vault_eligible`: not `me/`, `sessions/`, `workflows/`,
 or other workspaces' files outside `outputs/`), and connected project files
-in `HOLLOW_VAULT_SCOPE`, or of any connected project when that is empty
+in `BURROW_VAULT_SCOPE`, or of any connected project when that is empty
 (`directory_connections::read`'s membership check); its tool description
 names whichever bound the server has.
 Hidden and secret-looking names are refused, and the policy is applied to
@@ -476,8 +476,8 @@ adds `nearest` with all five.
 
 `read_skill {name, source?, reference?}` (F9, wave 4 · V2, `skill_index::read`): one
 skill's whole `SKILL.md`, at most 64 KB, by the name a turn's
-`<hollow-skills>` block lists, from the vault's `.agents/skills` or the
-shared library `HOLLOW_VAULT_SKILLS` names (`~/.agents/skills`, passed
+`<burrow-skills>` block lists, from the vault's `.agents/skills` or the
+shared library `BURROW_VAULT_SKILLS` names (`~/.agents/skills`, passed
 explicitly because an MCP server's environment may have no home folder) and
 nothing else. `.agents` and `.agents/skills` must be real folders and a
 skill's file must resolve inside its root, so no link leads out; `source`
@@ -485,7 +485,7 @@ skill's file must resolve inside its root, so no link leads out; `source`
 folder has `references/*.md` is a kernel plus named references; the answer
 ends by naming them and `reference` (a name, without `.md`) appends exactly
 that one, at most 64 KB, a regular file directly in that folder (never a
-link). `hollow_app` `skills.read_skill {path, reference?}` does the same
+link). `burrow_app` `skills.read_skill {path, reference?}` does the same
 (`skill_index::app_answer`). A skill without references answers byte for
 byte as before.
 
@@ -561,7 +561,7 @@ the chat as "Read a source" with the file and lines.
 
 ### Look up code (read-only callers and impact, CC2)
 
-`hollow_code_context` (`code_context_mcp.rs`) gives Claude and Codex chats and
+`burrow_code_context` (`code_context_mcp.rs`) gives Claude and Codex chats and
 workflows in a git checkout outside the vault (never the home folder or a root
 that holds the vault) nine read-only tools: `map`,
 `symbols`, `callers`, `callees`, `impact`, `read`, `slice` (CC4: a symbol's
@@ -571,18 +571,18 @@ definitions, and the cargo filters and test files worth running first, with
 `cannotMap` and a measured `missRate`; never instead of the full gate). Every name match is listed
 with `resolved` and `how`, grouped by file with its hash, and the result says
 which index it read (`repo.head`, `fingerprint`, `indexedAt`, `dirtyFiles`).
-Grok and Antigravity run the same tools as `hollow code-context <tool>
+Grok and Antigravity run the same tools as `burrow code-context <tool>
 '<json>'`. Contract, index and attach rules: [CODE_CONTEXT](../CODE_CONTEXT.md).
 
 ### Owned MCP preapproval (Paperclip PR 13)
 
 Headless CLIs never prompt for an MCP tool: Claude `-p` denies an
 un-preapproved call and `codex exec` fails it. So
-`agent::OWNED_PREAPPROVED` preapproves `hollow_questions`, `hollow_tasks`,
-`hollow_app` (its broker applies each action's tier), `hollow_vault` and
-`hollow_team` (Claude `--allowed-tools mcp__<server>`, Codex
-`default_tools_approval_mode="approve"`). `hollow_computer` and
-`hollow_services` are preapproved only in `auto` and bypass. `hollow_team`
+`agent::OWNED_PREAPPROVED` preapproves `burrow_questions`, `burrow_tasks`,
+`burrow_app` (its broker applies each action's tier), `burrow_vault` and
+`burrow_team` (Claude `--allowed-tools mcp__<server>`, Codex
+`default_tools_approval_mode="approve"`). `burrow_computer` and
+`burrow_services` are preapproved only in `auto` and bypass. `burrow_team`
 never attaches in `plan`. Which servers attach per surface is
 `mcp_attach::server_map_for` (chat: team unless plan, computer, vault,
 questions, tasks, app; workflows: team unless plan, tasks, app). Library
@@ -595,10 +595,10 @@ bypass, the ones marked `autoApprove` in `acceptEdits`/`default`, none in
 On macOS any process can read any process's argv and any same-user process's
 environment. So a run's MCP config never rides on argv:
 `run_auth::write_config` writes it to
-`~/Library/Caches/hollow/run-mcp/<run tag>.json` (0700/0600); Claude gets
+`~/Library/Caches/burrow/run-mcp/<run tag>.json` (0700/0600); Claude gets
 `--mcp-config <file>`, and Codex starts each stdio server through
-`hollow mcp-launch <file> <name> <sha256>`, which refuses a file that is not
-the one Hollow wrote. The app, task and services brokers then check **who
+`burrow mcp-launch <file> <name> <sha256>`, which refuses a file that is not
+the one Burrow wrote. The app, task and services brokers then check **who
 connected** (`LOCAL_PEERPID` / `getpeereid`, `SO_PEERCRED` on Linux) and walk
 the peer up its parents to a registered run leader; a request is served only
 when that run's ids include its `runId`, before the proof check. A copied
@@ -609,7 +609,7 @@ the archive).
 **Prompts on stdin (Q-R33, 2026-11-14).** The prompt is not on argv either.
 Every local Claude and Codex run reads it from stdin (`agent::stdin_prompt`):
 Claude as `-p` with no prompt argument, Codex as `exec -` or
-`exec resume <id> -`. Hollow writes it to an unlinked private temp file
+`exec resume <id> -`. Burrow writes it to an unlinked private temp file
 (`prompt_stdin_file`) and hands that as the child's stdin, so callers need no
 change and nothing can block on a pipe. Steerable turns already wrote their
 messages to stdin. Audit `fields` mask any string under a secret-named key
@@ -621,7 +621,7 @@ whatever its shape (Q-R35).
 | What | Route now | Proof |
 |---|---|---|
 | Grok's prompt | `--prompt-file /dev/stdin`, the run's stdin file (Grok reads the file before it checks its sign-in; `-p` is only the fallback for a spec with no stdin file) | `ps -E` test |
-| Claude's appended system prompt | `--append-system-prompt-file /dev/fd/<n>`, an unlinked private file on a descriptor of 10 or more that Hollow holds open (`secret_fds::pass`); proven with a login present | `ps -E` test, fake-endpoint request with the real login present |
+| Claude's appended system prompt | `--append-system-prompt-file /dev/fd/<n>`, an unlinked private file on a descriptor of 10 or more that Burrow holds open (`secret_fds::pass`); proven with a login present | `ps -E` test, fake-endpoint request with the real login present |
 | Claude's account token | **stays in `CLAUDE_CODE_OAUTH_TOKEN`**: Claude 2.1.325 ignores `CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR` when a keychain login exists and uses the login | open until a probe passes with a login present |
 | A runner run (the Mac mini) | the leader's header carries the prompt as `stdin_text` and the appended prompt as `fds`; the runner's supervisor opens each as an unlinked private file (stdin, descriptor 7) before it `exec`s the agent, so `ps` there shows neither (the token is still in its env) | `remote_session_tests::the_runner_hands_the_agent_its_secrets_on_private_files_not_argv_or_env` |
 
@@ -630,7 +630,7 @@ Antigravity's prompt left argv on 2026-11-17 (build run R5 residual): `agy -p= -
 (`agent::antigravity_stdin_message`; a bare `-p` takes the next flag as its prompt, a non-empty `-p=` value is refused
 beside stream input, and a message without `event` or with a string `message` is rejected). Still on argv or env, and why: **the Claude account token** (env, see above), the **self-hosted run key**
 (`ANTHROPIC_AUTH_TOKEN` or Codex's key variable: a per-run key valid only at
-Hollow's own loopback forwarder, and Claude's gateway-token descriptor is not
+Burrow's own loopback forwarder, and Claude's gateway-token descriptor is not
 a drop-in for it), **Codex's API key** on a runner run (`CODEX_API_KEY`), and
 HTTP connector header values for Codex (its environment). A descriptor is shared with the
 process's own children that inherit it, so a second Claude started with the
@@ -650,8 +650,8 @@ required`, `token: String`, `--password-file ./pw`).
 
 User decision: a mode means the same thing in every agent. **`auto` approves
 everything and asks only when something truly needs the user; `bypassPermissions`
-runs everything with no prompt at all**, Hollow's own cards included. Headless
-CLIs can't prompt, so "asks" means Hollow's inline card; what a CLI would have
+runs everything with no prompt at all**, Burrow's own cards included. Headless
+CLIs can't prompt, so "asks" means Burrow's inline card; what a CLI would have
 prompted for is otherwise denied (except Grok, which runs it; its sandbox is
 the limit, see below).
 
@@ -666,7 +666,7 @@ opening, and the setter returns the reason.
 | Mode | Claude | Codex | Antigravity (`agy`) | Grok |
 |---|---|---|---|---|
 | `plan` | `--permission-mode plan` | `-s read-only` | `--sandbox --mode plan` | `--permission-mode plan --sandbox read-only` (`default` gets read-only too) |
-| `acceptEdits` | `--permission-mode acceptEdits` | `-s workspace-write` for a runner turn or a glob in the cwd; a local turn runs the `hollow_auto` profile with only the nested-`.git` deny and network off (N22, [per-agent modes](../PER_AGENT_PERMISSIONS.md)) | `--sandbox --mode accept-edits` (commands denied) | `--permission-mode acceptEdits --sandbox workspace` |
+| `acceptEdits` | `--permission-mode acceptEdits` | `-s workspace-write` for a runner turn or a glob in the cwd; a local turn runs the `burrow_auto` profile with only the nested-`.git` deny and network off (N22, [per-agent modes](../PER_AGENT_PERMISSIONS.md)) | `--sandbox --mode accept-edits` (commands denied) | `--permission-mode acceptEdits --sandbox workspace` |
 | `auto` | `--permission-mode auto` (its classifier) | `-s workspace-write -c approval_policy="on-request" -c approvals_reviewer="auto_review"` (= `--approve-for-me`) plus `-c sandbox_workspace_write.writable_roots=[chat folders, linked worktree gitdir, shared .git] -c sandbox_workspace_write.network_access=true` ([PER_AGENT_PERMISSIONS](../PER_AGENT_PERMISSIONS.md)) | **unavailable**: refused before spawn (see below) | `--permission-mode auto --sandbox off` |
 | `bypassPermissions` | `--permission-mode bypassPermissions` | `--dangerously-bypass-approvals-and-sandbox` | `--dangerously-skip-permissions` | `--permission-mode bypassPermissions --sandbox off` |
 
@@ -682,9 +682,9 @@ nearest mode there and says so in one line (`agentSwitchMode`).
 
 - **Antigravity's `auto` is its own reviewer (back 2026-11-20, agy 1.5.13).**
   It was refused while agy 1.2.15's only prompt-free sandbox left its file
-  tools unconfined. Hollow's probe, rerun on 1.5.13 (`agy -p --mode auto`, with
+  tools unconfined. Burrow's probe, rerun on 1.5.13 (`agy -p --mode auto`, with
   and without `--sandbox`, and over `agy acp`; workspace and oracle folder under
-  `~/Hollow/Worktrees`, outside the system temp tree; shell write, write tool,
+  `~/Burrow/Worktrees`, outside the system temp tree; shell write, write tool,
   edit of an existing outside file, `../` and a symlink out): every outside
   write failed (shell `operation not permitted`, write tool
   `denied_actions: [write_file]`), a write inside the folder worked, and
@@ -696,10 +696,10 @@ nearest mode there and says so in one line (`agentSwitchMode`).
   `mode_capability` still lists them read only (conservative, noted).
 - **Antigravity chats ask instead of denying (2026-11-20).** A chat turn runs
   `agy acp` (`agent::antigravity_acp`; one-shots keep `agy -p`; set
-  `HOLLOW_AGY_HEADLESS=1` to keep everything headless). Modes map to agy's own
+  `BURROW_AGY_HEADLESS=1` to keep everything headless). Modes map to agy's own
   (`antigravity_acp_mode`: plan, default, accept-edits, auto); bypass starts the
   server with `--dangerously-skip-permissions`, every other mode with
-  `--sandbox`. A `session/request_permission` is Hollow's inline approval card
+  `--sandbox`. A `session/request_permission` is Burrow's inline approval card
   (`chat::spawn_acp_card`, the AG4b card path): Allow answers `allow_once`, Deny,
   a timeout, a Stop or no app answer `reject_once`, never an allow by default.
 - **Auto preapproves no library connector** (each call goes to the agent's
@@ -708,15 +708,15 @@ nearest mode there and says so in one line (`agentSwitchMode`).
 - **Services are bounded in every mode but bypass** (decision 1,
   `services::bounded`): a bounded service runs inside the bound worktree,
   belongs to its chat and stops when that chat is archived, on stop, when the
-  worktree is removed or when Hollow quits. The grant is tied to the run,
+  worktree is removed or when Burrow quits. The grant is tied to the run,
   chat and mode by its proof, and refused once the turn ends.
-- **Hollow app cards** (`app_actions::asks_in_mode`, chats only): bypass shows
+- **Burrow app cards** (`app_actions::asks_in_mode`, chats only): bypass shows
   none; auto shows them only for external actions, the confirm actions in
   `app_actions::AUTO_ASK_CLASSES` (deletes and overwrites, secrets, accounts
-  and connectors, what agents may do, restart and the Hollow folder), sensitive `change_setting`
+  and connectors, what agents may do, restart and the Burrow folder), sensitive `change_setting`
   keys and a session started in a stronger mode
   (`every_confirm_action_is_classified_for_auto` pins the list). A skipped card
-  still binds its approval. A card that would show while Hollow's main window
+  still binds its approval. A card that would show while Burrow's main window
   is gone or closed to the tray (`lifecycle::in_tray`; minimized or hidden with
   ⌘H still counts as open) is refused at once with no card instead of waiting
   two minutes (`Asker::can_show`, S15).
@@ -736,15 +736,15 @@ nearest mode there and says so in one line (`agentSwitchMode`).
   (2026-11-13, [PER_AGENT_PERMISSIONS](../PER_AGENT_PERMISSIONS.md): a Codex
   auto parent's Grok runs acceptEdits; a `plan` or unknown parent mode
   refuses, as does a mode the teammate can't run), allowed tools intersected, denied tools accumulated,
-  and a deny always wins; never widened. A refusal starts "Hollow didn't
+  and a deny always wins; never widened. A refusal starts "Burrow didn't
   start". `a_teammate_can_do_nothing_its_parent_cannot` (a Claude parent) and
   `a_teammate_of_a_codex_parent_can_do_nothing_it_cannot` (a Codex parent in
   each sandbox setting, fresh and resumed) compare capabilities, not mode
   names.
-- **No Hollow cards for Grok and Antigravity:** neither CLI takes a per-run
+- **No Burrow cards for Grok and Antigravity:** neither CLI takes a per-run
   MCP config, so their runs have no confirm cards, question tool or app tools
-  (a fenced `hollow-questions` block at the end of a reply still becomes a
-  card). The composer and a teammate result say so (`src/hollowCards.ts`,
+  (a fenced `burrow-questions` block at the end of a reply still becomes a
+  card). The composer and a teammate result say so (`src/burrowCards.ts`,
   `team_mcp::no_cards_note`).
 - **Grok's sandbox is the limit, not its mode name:** `build_grok` passes
   `--sandbox read-only` (plan, default), `workspace` (acceptEdits) or `off`
@@ -756,8 +756,8 @@ nearest mode there and says so in one line (`agentSwitchMode`).
   (`agent::workspace_policy`); the app guidance (`app_mcp::prompt_guidance`:
   every card / the auto classes by label / none in bypass / the automation
   rule / read-only), the brief's computer line and computer control's
-  tier-2 descriptions (`ENV_BYPASS`) and the `<hollow-connectors>` note
-  follow the mode. Bypass carries no Hollow-internal confirm wording; every
+  tier-2 descriptions (`ENV_BYPASS`) and the `<burrow-connectors>` note
+  follow the mode. Bypass carries no Burrow-internal confirm wording; every
   mode keeps "ask the person before a shared connector sends, publishes,
   deletes or spends anything outside this Mac" (`EXTERNAL_CONFIRM`, in the
   note; an automation does that only when its own prompt asks for exactly
@@ -766,9 +766,9 @@ nearest mode there and says so in one line (`agentSwitchMode`).
   `mode_contract::tests` plus `chat::mode_wording_tests` pin the text to
   them. The generated text per mode is checked in at
   `tests/fixtures/prompts/mode-wording.json` (regenerate with
-  `HOLLOW_REGENERATE_PROMPTS=1 cargo test --lib mode_wording`).
+  `BURROW_REGENERATE_PROMPTS=1 cargo test --lib mode_wording`).
   Since HB01 (evening 2026-10-16) a chat says its mode per turn: the
-  `<hollow-mode>` line in its message (`mode_contract::turn_line`) carries
+  `<burrow-mode>` line in its message (`mode_contract::turn_line`) carries
   the policy, the app card sentence and the computer tier-2 sentence, and
   the chat's appended prompt and policy only point at it
   (`MODE_POINTER`, `APP_CARDS_POINTER`, `COMPUTER_POINTER`), so a mode flip
@@ -802,21 +802,21 @@ sandbox, in the order it is applied:
   root (`agent::unsafe_working_dir`, the same check agent runs get).
 - **Environment** (`terminal::scrubbed_env`): an allowlist, never inherited.
   HOME, USER, LOGNAME, LANG, LANGUAGE, LC_*, TZ, TMPDIR, PATH and
-  `__CF_USER_TEXT_ENCODING` from Hollow's own environment, plus TERM
-  (`xterm-256color`), COLORTERM, TERM_PROGRAM=Hollow and SHELL. No API key,
-  token, `HOLLOW_*` variable, run tag, broker proof or `SSH_AUTH_SOCK`. The
+  `__CF_USER_TEXT_ENCODING` from Burrow's own environment, plus TERM
+  (`xterm-256color`), COLORTERM, TERM_PROGRAM=Burrow and SHELL. No API key,
+  token, `BURROW_*` variable, run tag, broker proof or `SSH_AUTH_SOCK`. The
   shell is the person's login shell when `/etc/shells` lists it, else zsh,
   started `-l`, so it reads the person's own rc files: anything they export
-  there is theirs, and Hollow adds nothing.
+  there is theirs, and Burrow adds nothing.
 - **Ending.** Each shell leads its own session and process group (the pty
   crate calls `setsid`). Closing one, ending the chat (archive, settle,
   `sessions_api.rs` next to `services::stop_chat`), closing the Terminal tab
   (after a confirm while a shell is running), a forbidding mode and quitting
-  Hollow (`stop_children_once`) all send SIGHUP to the group, wait 1.2 s and
+  Burrow (`stop_children_once`) all send SIGHUP to the group, wait 1.2 s and
   SIGKILL what is left. A crash closes each pty's master, which hangs up the
   shells; a job that left its group with `setsid` survives that, as it does a
   terminal app's own close. At most 4 shells per chat and 12 in all.
-- **Screen.** Hollow's own VT emulator (`terminalScreen.ts`, no dependency).
+- **Screen.** Burrow's own VT emulator (`terminalScreen.ts`, no dependency).
   OSC 52 clipboard writes, OSC 8 links and mouse reporting are read and
   dropped; only the window title is honoured. Pasted text loses escape and
   control characters (`pasteBytes`), so a paste cannot close the bracketed
@@ -825,17 +825,17 @@ sandbox, in the order it is applied:
   the shell, Shift+Tab is left alone so keyboard focus can always leave, and the
   pane's close is its own button.
 - **Not built (v1):** remote machines, a terminal for a chat on a peer or the
-  runner, persisted scrollback (a terminal lives until closed or Hollow quits),
+  runner, persisted scrollback (a terminal lives until closed or Burrow quits),
   and mouse support for full-screen programs.
 - **Crate:** `portable-pty` 0.9 (MIT, wezterm's pty layer; no network or
   telemetry code). New to the lock with it: `downcast-rs`, `filedescriptor`,
   `serial2`, `shell-words`, `shared_library` (Windows only), `cfg_aliases` and
   `nix` 0.28, all MIT or Apache-2.0.
 
-### Task tools (hollow_tasks, Paperclip PR 12)
+### Task tools (burrow_tasks, Paperclip PR 12)
 
-Claude and Codex chats and automations get Hollow's task list as tools
-(`tasks_mcp.rs`, this binary re-invoked as `hollow tasks-mcp`; modeled on
+Claude and Codex chats and automations get Burrow's task list as tools
+(`tasks_mcp.rs`, this binary re-invoked as `burrow tasks-mcp`; modeled on
 Paperclip's native-runner semantic action catalog). Antigravity has no owned
 MCP and gets none.
 
@@ -848,7 +848,7 @@ for the call, as before, but snapshots only `tasks/`, `projects/` and a
 project op's own note on both sides (`with_live_run_touching`, `Touches`;
 chat concurrency F7, 2026-10-20), not the whole vault twice: about 26 ms
 against 480 ms on a 20,000-file vault in a debug build. A write whose folders
-hold a link (it could write through it), and every Hollow app action, still snapshot the whole vault; a new broker write that names its folders must list every one it can
+hold a link (it could write through it), and every Burrow app action, still snapshot the whole vault; a new broker write that names its folders must list every one it can
 change. A file its logged vault writes touch elsewhere is still recorded, with
 no earlier version (so not restorable); a delete or a plain `fs::` write
 elsewhere is not. Plan mode and
@@ -884,8 +884,8 @@ pass ([Tracker sync](../TRACKER_SYNC.md)). Since Notion two-way sync was removed
 their `notion` view. `update_task {projectUrl}` moves a task between projects.
 
 Task-project records above are separate from the sidebar's local projects.
-Use `hollow_app list_workspaces` / `read_workspace` / `create_workspace` for
-ordinary Hollow project requests. A missing legacy `projects/` directory is
+Use `burrow_app list_workspaces` / `read_workspace` / `create_workspace` for
+ordinary Burrow project requests. A missing legacy `projects/` directory is
 not proof of tracker ownership. `create_project` preserves its legacy record
 contract and points to local workspace creation when that directory is absent.
 
@@ -893,7 +893,7 @@ contract and points to local workspace creation when that directory is absent.
 
 Attempt-bound completion, a circuit breaker and a stale-base refusal
 (2026-11-17, from Orca's dispatch rules). Core only so far: the
-`hollow_tasks` tools don't pass attempt ids yet (see the end).
+`burrow_tasks` tools don't pass attempt ids yet (see the end).
 
 - **Attempt ids.** Every `claim_task` counts up `claim_attempts:` in the task
   file and returns that number as the claim's `attempt`; the key outlives the
@@ -908,7 +908,7 @@ Attempt-bound completion, a circuit breaker and a stale-base refusal
   success. It writes through `set_status_finishing`, which refuses a
   tracker-linked task (`TASK_LINKED`): a tracker task's status belongs to its
   provider, so completing one with an attempt check is not supported yet;
-  `fail_claim` does work on one (it writes only Hollow's own keys).
+  `fail_claim` does work on one (it writes only Burrow's own keys).
 - **Circuit breaker.** `vault_tasks::fail_claim(owner, attempt, reason)`
   checks the attempt the same way, ends the claim, counts `failed_attempts:`
   and keeps `last_failure:`; failures below the limit carry over from claim
@@ -929,14 +929,14 @@ Attempt-bound completion, a circuit breaker and a stale-base refusal
   into <base> first, or pass allowStaleBase`. `workspaces.create_build_workspace`
   takes `allowStaleBase` and `staleBaseLimit` (0 turns the check off). An
   explicit base is not fetched first. The friction loop's fix drafts
-  (`create_build_workspace_with`) skip the check: they can't send the override. The 20 is Orca's number; Hollow has no
+  (`create_build_workspace_with`) skip the check: they can't send the override. The 20 is Orca's number; Burrow has no
   data of its own on it yet.
 - **Not wired yet (lane M's files):** `tasks_mcp.rs` and `task_broker.rs`
   should return `attempt` from `claim_task`, accept `attempt` on `set_status`
   (routing to `complete_claim`) and add a `fail_task {ref, attempt, reason}`
   tool calling `fail_claim`.
 
-### Hollow app tools (hollow_app, PRs A1-A6)
+### Burrow app tools (burrow_app, PRs A1-A6)
 
 `run_action sessions.start_workers {workspace, count, tasks}` creates an
 explicit local batch from a global or project main conversation. Each task
@@ -954,7 +954,7 @@ runaway guard per turn. Parent stopping, result reads and next-turn completion n
 the existing durable-child machinery; no new automatic project wake is added.
 A turn stopped while its batch waits, or partway through it, queues nothing more.
 
-`hollow app-mcp` exposes 21 first-class tools (`app_mcp::FIRST_CLASS`: list,
+`burrow app-mcp` exposes 21 first-class tools (`app_mcp::FIRST_CLASS`: list,
 read, create and update workspaces; list, read, wait for, start, send to, stop
 and manage sessions; automations; settings; build status, commit and publish;
 `navigate`) plus `list_actions` / `describe_action` / `run_action` over
@@ -1001,7 +1001,7 @@ turn is one the caller caused, directly or down a handover chain, and has
 ended; a later turn it didn't cause rules it out) `lastTurns`
 defaults to 1 and `tools` to `none`; an explicit argument always wins.
 Repo features R4: `query` searches the stored conversation instead
-(`search_conversation`: the request without Hollow's injected blocks, the
+(`search_conversation`: the request without Burrow's injected blocks, the
 answer, each tool's input and result, each redacted before matching;
 `retrieval_terms`' words, ranked by distinct terms, then hits, ties to the
 newest) and returns at most 12 hits `{turn, in, tool?, toolId?, snippet}`
@@ -1024,7 +1024,7 @@ workspaces, the session lists and custom themes, and for any
 `settings.change` bumps `store/settingsRevision.ts`, so an open Settings
 reads Learning suggestions, the extraction model and Retitle new chats again
 (overnight H6).
-`docs/HOLLOW_APP_COMMAND_MAP.tsv` classifies every Tauri command, plus every
+`docs/BURROW_APP_COMMAND_MAP.tsv` classifies every Tauri command, plus every
 action with no command of its own (verbs and composites, keyed by their dotted
 id, file `app_actions.rs`; overnight D3). Tests in `app_actions.rs` keep it,
 `lib.rs` and the registry in step. The first, `registry_covers_every_command…`,
@@ -1068,10 +1068,10 @@ in (`task_state::peek`) and no continued conversation's items merged (a fresh
 session's block merges them): for an agent whose context compacted mid-turn;
 an automation caller gets `available: false`
 (see [Agent context](../AGENT_CONTEXT.md), layer 11). Whoever
-hears of the caller's ending learns the successor's key from Hollow too
+hears of the caller's ending learns the successor's key from Burrow too
 (`descendants::handed_over`, read per turn from that turn's `handover`
 record: `, handed over to <key>`, or `, its successor <key> was withdrawn`
-after a stop, on the parent's `<hollow-child-finished>` line, chain lines and
+after a stop, on the parent's `<burrow-child-finished>` line, chain lines and
 the COO's report wake; `successor`/`successorWithdrawn` in
 `wait_for_session`'s answer; morning M3). Stop cascades: the successor is
 recorded as the caller's child task (tool `handover`), so stopping the
@@ -1095,7 +1095,7 @@ due during a long turn runs once that turn ends; a `queueing` entry no send in
 this process holds, left by a quit or crash mid-send, is recovered at the next
 claim from the conversation's turns requested since `claimedAt` (else `at`):
 its woken turn found, queued; another turn the person's (or with its text
-gone), cancelled; only Hollow's own or none, pending). Its cost and its child tasks'
+gone), cancelled; only Burrow's own or none, pending). Its cost and its child tasks'
 count in the overnight scope (`wake_me::woken_runs` in
 `budgets::unattended_spend`), and when the asking turn was a durable child
 task the woken turn joins that delegation (a `wake` record for the
@@ -1139,8 +1139,8 @@ server waits 315 s for the GUI's answer to it (`app_mcp::broker_wait_secs`).
 ### Read result envelope (OB1 and TC1, 2026-11-17)
 
 `mcp_envelope.rs` holds the read results of `list_sessions`, `read_session`
-(`hollow_app`), `list_tasks`, `list_projects` (`hollow_tasks`) and
-`search_vault` (`hollow_vault`) to a text budget: 24576 bytes by default,
+(`burrow_app`), `list_tasks`, `list_projects` (`burrow_tasks`) and
+`search_vault` (`burrow_vault`) to a text budget: 24576 bytes by default,
 `maxBytes` up to 80000 (at least 4096). A result that fits is its old text,
 byte for byte. One that doesn't keeps whole items while they fit, lists the
 next ones headers only (`headerOnly: true`; the body is the tool's own reader:
@@ -1165,14 +1165,14 @@ arguments are taken out before the app broker's argument check, so
 Tests: `mcp_envelope::tests::tool_list_bytes_stay_under_their_caps` caps each
 owned server's `tools/list` bytes per access level (raise a cap in the same
 change, with the reason); `contract_is_byte_stable_across_processes` (TC1)
-runs the test binary twice with `HOLLOW_TC1_PRINT=1` and requires the same
-tool lists and guidance bytes, and a planted `HashMap` (`HOLLOW_TC1_PLANT=1`)
+runs the test binary twice with `BURROW_TC1_PRINT=1` and requires the same
+tool lists and guidance bytes, and a planted `HashMap` (`BURROW_TC1_PLANT=1`)
 must make them differ.
 
 ### Refusal codes and request ids (BI5 and OC4, 2026-11-17)
 
-Every `isError` result of `hollow_app`, `hollow_tasks`, `hollow_vault` and
-`hollow_code_context` (CC2) keeps
+Every `isError` result of `burrow_app`, `burrow_tasks`, `burrow_vault` and
+`burrow_code_context` (CC2) keeps
 its readable sentence as the first text block, as before, and ends with one more,
 `{"error":{"code":"UNKNOWN_ACTION","didYouMean":["sessions.start"],"next":"list_actions"}}`
 (keys sorted; `didYouMean` only when the sentence suggested names, at most three).
@@ -1192,14 +1192,14 @@ Nothing about what is refused, tiers, cards or access changed.
 | `NOT_FOUND` | no such session, workspace, task, file or skill | `retry`, `list_tasks`, `search_vault` (or the list the sentence names) |
 | `CONFLICT` | changed since it was read | `retry`, `get_task`, `retry` |
 | `CURSOR_INVALID` | a cursor from another query, or past the end | `retry` |
-| `UNAVAILABLE` | Hollow, a broker or the vault did not answer | `retry` |
-| `INTERNAL` | an unreadable answer from Hollow | `retry` |
+| `UNAVAILABLE` | Burrow, a broker or the vault did not answer | `retry` |
+| `INTERNAL` | an unreadable answer from Burrow | `retry` |
 | `REQUEST_ID_REUSED` | this requestId was used for a different call | `sessions.request_status` |
 | `REQUEST_PENDING` | this requestId's call started and has not finished | `sessions.request_status` |
 | `TASK_CONFLICT`, `TASK_INVALID`, `TASK_LINKED`, `TASK_CYCLE`, `TASK_BLOCKER`, `TASK_KEY`, `IDEMPOTENCY_MISMATCH`, `TASK_CLAIMED` | the task broker's own codes, unchanged | `get_task`, `retry`, `get_task`, `get_task`, `list_tasks`, `retry`, `retry`, `next_claimable` |
 | `REFUSED` | the fallback: the sentence says why | `reply` |
 
-A one-value Next is the same on every server. `hollow_code_context` (CC2)
+A one-value Next is the same on every server. `burrow_code_context` (CC2)
 shares the vault's column except `NOT_FOUND` (`symbols`) and its own two
 phrases: "no definition named" (`NOT_FOUND`) and "over the impact cap"
 (`INVALID_ARGUMENT`, next `callers`), since CC4 "this handle"
@@ -1211,7 +1211,7 @@ CC5 "over the changes cap" (`INVALID_ARGUMENT`);
 `sessions.send`) take an optional `requestId`, 8 to 64 of `A-Z a-z 0-9 _ -`.
 Before the call runs, a pending receipt is written for the caller (surface and
 scope: the chat session or the automation, so a retry from a later turn of the
-same chat counts) in `<vault>/.hollow/session-requests.json`; a result completes
+same chat counts) in `<vault>/.burrow/session-requests.json`; a result completes
 it and a refusal removes it. A repeat with the same arguments (key order does
 not matter) returns the stored result with `replayed: true`, starts or sends
 nothing and shows no card again; a repeat while pending is `REQUEST_PENDING`; the
@@ -1224,7 +1224,7 @@ restart. A store file that doesn't parse is left as it is and calls with a
 `sessions.request_status` then answers `unknown`. A refused call removes its
 receipt, so a retry runs again: a start whose turn failed to queue after its
 tracker issue was prepared leaves that issue, and the retry may create a second. `sessions.request_status` (read) answers `completed` with the result,
-`pending` (also after Hollow quit mid-call) or `absent`, and says that absent is
+`pending` (also after Burrow quit mid-call) or `absent`, and says that absent is
 not proof nothing happened. A call without `requestId` runs exactly as before
 (`app_sessions::requests`).
 
@@ -1238,9 +1238,9 @@ Tests: `mcp_envelope::tests::every_refusal_resolves_to_a_code_of_the_closed_set`
 
 Every action id has a level, shown by `describe_action` as `stability` (and, when
 it is not stable, `stabilityNote`, the reason) and in the map's sixth column,
-`stability`, in `docs/HOLLOW_APP_COMMAND_MAP.tsv`: `stable` (safe to build on; a
+`stability`, in `docs/BURROW_APP_COMMAND_MAP.tsv`: `stable` (safe to build on; a
 change is announced and the old id keeps working for a notice period),
-`experimental` (may change without notice), `internal` (Hollow's own screens and
+`experimental` (may change without notice), `internal` (Burrow's own screens and
 tools, not for a skill or an agent's own workflow) or `deprecated` (still works,
 has a replacement named in the note, and will go). The default is `stable`; the
 exceptions are `app_actions::NOT_STABLE`, sorted by id, each with its reason (for
@@ -1256,7 +1256,7 @@ not stable), so an all-stable page reads as before (C11, 2026-11-17).
 
 ### COO parity (L13, 2026-11-10)
 
-The COO can do anything the person can do in Hollow's window. Every command
+The COO can do anything the person can do in Burrow's window. Every command
 still `user-only` in the command map is in `app_actions::COO_COVERED` (an
 existing action does the same thing, named there) or `COO_EXCEPTIONS` (why it
 stays the person's), and
@@ -1311,18 +1311,18 @@ listeners whose folder is inside a build worktree (a bound workspace's, or an
 unbound `<worktrees root>/<repo>/<name>` folder). The rest are only counted
 (`unattributed`), never described. Read-only; a listener has `owner`:
 
-- `hollow-service`: its pid or process group is a `start_service` one;
-- `live-turn`: a live scoped run of this Hollow is in that workspace
+- `burrow-service`: its pid or process group is a `start_service` one;
+- `live-turn`: a live scoped run of this Burrow is in that workspace
   (`automated_history::scoped_run_ids` + `live_scope`; scopes are
   vault-relative `workspaces/<id>`, so it matches the bound workspace's id, not
   the worktree path);
-- `orphan`: bound worktree, this Hollow has no live run in it, no other Hollow
+- `orphan`: bound worktree, this Burrow has no live run in it, no other Burrow
   holds the full-vault lease, and the process's parent is launchd (pid 1). That
-  is evidence the starter is gone, not proof: another Hollow instance's scoped
+  is evidence the starter is gone, not proof: another Burrow instance's scoped
   turns need no lease and are not visible, so an orphan is a candidate a person
   confirms from the pid, command and cwd shown;
 - `unknown-owner`: everything else, never guessed: an unbound worktree, a parent
-  that is still alive (it may be your terminal), another Hollow holding the
+  that is still alive (it may be your terminal), another Burrow holding the
   full-vault lease, or a parent that couldn't be read.
 
 **Stopping.** `port_owners::check_stop_target` and `stop_orphan` signal ONE PID
@@ -1335,21 +1335,21 @@ carries pid AND start time: a listener's `startMicros` is in the listing, and
 process started at another time than the card showed. Two bindings at one path
 (a removed workspace's leaf name reused) prefer the existing folder and carry the
 other ids, so a live turn in either is `live-turn`; a working folder over 64
-components deep is not attributed; any live run holding the full-vault lease (this Hollow's own turn, project chat or overnight run, or another's; `lease_holder`) reads every in-worktree listener `unknown-owner`, never orphan; a live turn in ANY enclosing binding (outer and nested) counts; the stop path needs `confirmed_by_person: true` (a person saw pid, command, port, parent, folder) and re-reads the listing right before the signal; the removed-worktree filter compares canonical paths; a failed `lsof` (no status, exit above 1, or
+components deep is not attributed; any live run holding the full-vault lease (this Burrow's own turn, project chat or overnight run, or another's; `lease_holder`) reads every in-worktree listener `unknown-owner`, never orphan; a live turn in ANY enclosing binding (outer and nested) counts; the stop path needs `confirmed_by_person: true` (a person saw pid, command, port, parent, folder) and re-reads the listing right before the signal; the removed-worktree filter compares canonical paths; a failed `lsof` (no status, exit above 1, or
 exit 1 with only an error message) reads as unavailable, never as no ports. They are **not wired to any action**: an agent-callable stop needs its
 own confirm-tier action id (a card showing pid, command, port and worktree) and a
-`stability` row in `docs/HOLLOW_APP_COMMAND_MAP.tsv`, which the OC14 change did not
-add. `build.stop_service` is by name and cwd and cannot stop a process Hollow
-did not start. Not seen: runs of another Hollow instance, queued turns that
+`stability` row in `docs/BURROW_APP_COMMAND_MAP.tsv`, which the OC14 change did not
+add. `build.stop_service` is by name and cwd and cannot stop a process Burrow
+did not start. Not seen: runs of another Burrow instance, queued turns that
 have not started, and processes of other users (lsof shows only this user's).
 
 ### Question cards (Paperclip PR 13)
 
 An agent blocked on a decision only the user can make asks through a card, not
 prose. `AskUserQuestion` stays in `HOST_ONLY_TOOLS` (the managed build's host
-tool has no channel here); Hollow's own tool replaces it.
+tool has no channel here); Burrow's own tool replaces it.
 
-The card comes from `hollow_questions` → `ask_user_questions`
+The card comes from `burrow_questions` → `ask_user_questions`
 (`question_mcp.rs`, stateless; schema and limits in
 `interaction_schema.rs`), attached to every chat turn of an owned-MCP agent and
 never to workflows, the heartbeat or delegates. The GUI records cards in the

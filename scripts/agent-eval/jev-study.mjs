@@ -2,10 +2,10 @@
 // measure all four Jev uses). One condition per use, each with a judged
 // fixture (scripts/agent-eval/jev-fixtures/<condition>.json) and a scorer.
 // The decisions come from the production code, run by the binary's hidden
-// `hollow jev-study` subcommand (src-tauri/src/jev_study.rs) against a
+// `burrow jev-study` subcommand (src-tauri/src/jev_study.rs) against a
 // loopback fake or, only when the orchestrator says --typesafe, TypeSafe:
 //
-//   hollow jev-study scripts/agent-eval/jev-fixtures <study-dir> --endpoint http://127.0.0.1:<port>/v1/systemone
+//   burrow jev-study scripts/agent-eval/jev-fixtures <study-dir> --endpoint http://127.0.0.1:<port>/v1/systemone
 //   node scripts/agent-eval/jev-study.mjs score <study-dir> [--fixtures <dir>] [--out <dir>]
 //        → <out>/score.json and score.md (default out: the study folder)
 //

@@ -11,7 +11,7 @@ on:
     paths:
       - 'src-tauri/**'
       - 'rust-toolchain.toml'
-      - 'docs/HOLLOW_APP_COMMAND_MAP.tsv'
+      - 'docs/BURROW_APP_COMMAND_MAP.tsv'
       - '.github/workflows/rust.yml'
 
 concurrency:

@@ -38,8 +38,8 @@ type Common = {
 };
 
 /**
- * Hollow's one themed single-choice control (audit R01). A button opens a
- * compact listbox in Hollow's surface/border/accent tokens, portalled above
+ * Burrow's one themed single-choice control (audit R01). A button opens a
+ * compact listbox in Burrow's surface/border/accent tokens, portalled above
  * clipping panes. Keyboard: arrows/Home/End/PageUp/PageDown move, Enter or
  * Space chooses, typing jumps (typeahead) or filters (search), Escape and Tab
  * close and return focus to the trigger. Screen readers get combobox/listbox

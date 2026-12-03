@@ -79,7 +79,7 @@ export function flowMotion(host: HTMLElement, nodes: SVGElement[], links: SVGEle
     root.observe(document.documentElement, { attributes: true, attributeFilter: ['data-hc-motion'] });
     document.addEventListener('visibilitychange', refresh, { signal: abort.signal });
     media.addEventListener('change', refresh, { signal: abort.signal });
-    addEventListener('hollow-init', refresh, { signal: abort.signal });
+    addEventListener('burrow-init', refresh, { signal: abort.signal });
     return () => { dead = true; observer.disconnect(); root.disconnect(); abort.abort(); for (const item of items) {
         if (item.animation)
             item.animation.onfinish = null;

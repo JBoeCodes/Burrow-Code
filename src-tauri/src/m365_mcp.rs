@@ -1,11 +1,11 @@
 //! The built-in Microsoft 365 connector: an MCP stdio server (hidden
-//! `hollow m365-mcp` subcommand) on Hollow's own Microsoft sign-in
+//! `burrow m365-mcp` subcommand) on Burrow's own Microsoft sign-in
 //! (`m365_auth.rs`), so it works for every Claude account and for Codex.
 //! Attached through the connectors library like any connector
 //! (`builtin_connectors.rs`).
 //!
 //! Read-only, and calendar and files only: `/me`, the calendar, OneDrive and
-//! SharePoint (search, recent, folders, file text). Hollow has no messaging,
+//! SharePoint (search, recent, folders, file text). Burrow has no messaging,
 //! so there is no mail or Teams tool; [`allowed_path`] refuses those routes
 //! before any token is read. Tokens are refreshed in memory and never saved
 //! from this process (see `m365_auth`).
@@ -83,7 +83,7 @@ async fn handle(req: &Value, ctx: &Ctx) -> Option<Value> {
         "initialize" => json!({
             "protocolVersion": req.pointer("/params/protocolVersion").and_then(Value::as_str).unwrap_or(DEFAULT_PROTOCOL),
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "hollow-m365", "version": env!("CARGO_PKG_VERSION")},
+            "serverInfo": {"name": "burrow-m365", "version": env!("CARGO_PKG_VERSION")},
         }),
         "tools/list" => json!({"tools": tool_specs()}),
         "tools/call" => {
@@ -167,7 +167,7 @@ async fn graph(
 ) -> Result<Value, String> {
     if !allowed_path(path) {
         return Err(format!(
-            "Hollow's Microsoft 365 connector doesn't open {path}"
+            "Burrow's Microsoft 365 connector doesn't open {path}"
         ));
     }
     let bearer = token(ctx).await?;
@@ -194,7 +194,7 @@ async fn graph(
             })
             .unwrap_or_else(|| crate::claude_runner::truncate(&text, 200).to_string());
         let hint = if status.as_u16() == 403 {
-            " (the sign-in may lack this permission: sign in again in Hollow → Settings → Connectors, or ask IT to approve it)"
+            " (the sign-in may lack this permission: sign in again in Burrow → Settings → Connectors, or ask IT to approve it)"
         } else {
             ""
         };
@@ -278,7 +278,7 @@ async fn graph_list(ctx: &Ctx, path: &str, max_items: usize) -> Result<Paged, St
                 return Ok(Paged {
                     items,
                     stopped: Some(
-                        "Graph's next page is outside Microsoft Graph, so Hollow didn't follow it"
+                        "Graph's next page is outside Microsoft Graph, so Burrow didn't follow it"
                             .into(),
                     ),
                 })
@@ -430,9 +430,9 @@ async fn calendar(ctx: &Ctx, start: &str, end: &str, limit_n: u64) -> Result<Val
     Ok(out)
 }
 
-/// Calendar events for Hollow's own Agenda (next-level P10): the same
+/// Calendar events for Burrow's own Agenda (next-level P10): the same
 /// read-only `calendarView` route, paging and summary the agent tool uses, on
-/// Hollow's own sign-in. Never writes; the route allowlist above still applies.
+/// Burrow's own sign-in. Never writes; the route allowlist above still applies.
 pub(crate) async fn agenda_events(start: &str, end: &str, limit_n: u64) -> Result<Value, String> {
     let ctx = Ctx {
         http: reqwest::Client::builder()
@@ -446,9 +446,9 @@ pub(crate) async fn agenda_events(start: &str, end: &str, limit_n: u64) -> Resul
     calendar(&ctx, &start, &end, limit_n).await
 }
 
-/// Each event's attendees for Hollow's meeting prep (morning N4): one
+/// Each event's attendees for Burrow's meeting prep (morning N4): one
 /// read-only `GET /me/events/{id}?$select=id,attendees` per event, on
-/// Hollow's own sign-in, as (name, email) pairs (at most 50 an event; rooms
+/// Burrow's own sign-in, as (name, email) pairs (at most 50 an event; rooms
 /// and equipment left out). Five at a time, 5 s each; after the first failed
 /// read (a refresh or the network) the rest aren't tried. An event that
 /// wasn't read is missing; the caller keeps going.
@@ -623,7 +623,7 @@ async fn read_file(ctx: &Ctx, args: &Value) -> Result<String, String> {
     if meta.get("folder").is_some() {
         out["note"] = json!("This is a folder: use list_folder.");
     } else if kind.is_empty() {
-        out["note"] = json!("Hollow can't read text from this file type; open it from webUrl.");
+        out["note"] = json!("Burrow can't read text from this file type; open it from webUrl.");
     } else if size > MAX_DOWNLOAD {
         out["note"] = json!(format!(
             "Larger than {} MB; open it from webUrl.",

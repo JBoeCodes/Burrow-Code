@@ -1,7 +1,7 @@
 //! Computer control's per-chat state for the chat UI (Cua CU8): whether the
 //! person has paused or taken over the desktop, the recent actions, and the
 //! latest frame. Held in memory by chat (the broker's `scope`), bounded, and
-//! gone when Hollow quits or Stop all runs. Never persisted: the audit log
+//! gone when Burrow quits or Stop all runs. Never persisted: the audit log
 //! (CU3) is the record; this is what the card and the chip show.
 //!
 //! A frame is a screenshot the broker already passed to the model (capped);

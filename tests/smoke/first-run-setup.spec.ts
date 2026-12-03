@@ -3,7 +3,7 @@ import { choose } from './choose';
 
 // One welcome page at desktop and narrow widths. Browser execution belongs
 // to the run's final suite, not the individual parity PR.
-const sheet = (page: Page) => page.getByRole('dialog', { name: 'Welcome to Hollow' });
+const sheet = (page: Page) => page.getByRole('dialog', { name: 'Welcome to Burrow' });
 
 async function openSection(page: Page, id: string, label: string) {
   await page.getByRole('button', { name: /Settings/ }).first().click();

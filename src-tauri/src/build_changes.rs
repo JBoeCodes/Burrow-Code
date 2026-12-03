@@ -1,12 +1,12 @@
-//! The Changes pane of a build workspace (Hollow build programme, PR B2; see
-//! docs/history/HOLLOW_BUILD_PLAN.md): the worktree's branch against its base, the
+//! The Changes pane of a build workspace (Burrow build programme, PR B2; see
+//! docs/history/BURROW_BUILD_PLAN.md): the worktree's branch against its base, the
 //! diff, and Commit / Push / Open PR.
 //!
 //! Everything here runs the user's own git in the workspace's worktree
 //! (`build_workspaces::git_raw`: `GIT_*` stripped, no prompt, through
 //! `process_group`). Reads pass `--no-optional-locks`, so refreshing the pane
 //! never takes `index.lock` from under an agent that is using git in the same
-//! worktree. Mutations (commit, push, open PR) refuse while any Hollow agent
+//! worktree. Mutations (commit, push, open PR) refuse while any Burrow agent
 //! run holds the vault, for the same reason.
 //!
 //! "The diff" is the worktree against the merge-base of its base and HEAD:
@@ -184,7 +184,7 @@ pub(crate) fn refuse_from_another_worktree(
         });
     match lane {
         Some(lane) => Err(format!(
-            "This conversation works in worktree {} of this workspace; Hollow's commit, push, pull request and update act on the workspace's own worktree. Use git in your worktree ({}) instead.",
+            "This conversation works in worktree {} of this workspace; Burrow's commit, push, pull request and update act on the workspace's own worktree. Use git in your worktree ({}) instead.",
             lane.name, lane.worktree
         )),
         None => Ok(()),
@@ -194,7 +194,7 @@ pub(crate) fn refuse_from_another_worktree(
 /// [`refuse_while_busy`]'s vault-wide half: any run holding the vault but
 /// the caller's own.
 fn refuse_while_vault_busy(vault: &Path, doing: &str, caller: Option<&str>) -> Result<(), String> {
-    // A Hollow app call from the run that holds the vault (PR A3) is that
+    // A Burrow app call from the run that holds the vault (PR A3) is that
     // run asking, after the user allowed it on a card: not another writer.
     if caller.is_some_and(|run| crate::automated_history::lease_is_run(vault, run)) {
         return Ok(());
@@ -565,7 +565,7 @@ fn rail_generation(key: &(PathBuf, String)) -> u64 {
         .unwrap_or(0)
 }
 
-/// Drop a workspace's cached rail state: Hollow just committed, pushed or
+/// Drop a workspace's cached rail state: Burrow just committed, pushed or
 /// opened a pull request there (overnight Y7).
 pub(crate) fn forget_rail_state(vault: &Path, id: &str) {
     let key = (vault.to_path_buf(), id.to_string());
@@ -896,7 +896,7 @@ pub async fn commit(vault: &Path, id: &str, message: &str) -> Result<BuildStatus
     commit_for(vault, id, message, None).await
 }
 
-/// [`commit`], also allowed while `caller` (a Hollow app caller's run id)
+/// [`commit`], also allowed while `caller` (a Burrow app caller's run id)
 /// is the run holding the vault.
 pub(crate) async fn commit_for(
     vault: &Path,
@@ -997,7 +997,7 @@ pub async fn update_from_base(vault: &Path, id: &str) -> Result<BuildStatus, Str
 /// The History source of the reservation [`update_from_base_for`] holds.
 pub(crate) const UPDATE_RESERVATION_SOURCE: &str = "buildUpdate";
 
-/// [`update_from_base`] for a Hollow app caller (`build.update_from_base`,
+/// [`update_from_base`] for a Burrow app caller (`build.update_from_base`,
 /// COO parity L13), which runs outside any History lease: the workspace's
 /// folder is reserved first (an exclusive scoped run, released when the
 /// update ends, however it ends), so no agent turn starts there while git
@@ -1027,7 +1027,7 @@ pub(crate) async fn update_from_base_for(
             format!("Wait for this workspace's agent turn to finish before you {DOING}")
         }
         crate::automated_history::BeginRunError::Failed(why) => {
-            format!("Hollow couldn't reserve this workspace to {DOING}: {why}")
+            format!("Burrow couldn't reserve this workspace to {DOING}: {why}")
         }
     })?;
     let caller = Some(caller).filter(|run| !run.is_empty());
@@ -1186,7 +1186,7 @@ pub async fn open_pr(vault: &Path, id: &str, title: &str, body: &str) -> Result<
     open_pr_with(vault, id, title, body, &gh).await
 }
 
-/// [`open_pr`] for a Hollow app caller's run (PR A5): the same gh, and the
+/// [`open_pr`] for a Burrow app caller's run (PR A5): the same gh, and the
 /// busy check exempts the calling run.
 pub(crate) async fn open_pr_as(
     vault: &Path,
@@ -1621,15 +1621,15 @@ mod tests {
 
     /// Overnight Y7: the rail's cached state follows the worktree's refs, so
     /// an agent's own commit shows on the next refresh, not 2 min later;
-    /// `fresh` ids and Hollow's own commits skip the cache.
+    /// `fresh` ids and Burrow's own commits skip the cache.
     #[tokio::test]
     async fn rail_states_follow_commits_and_fresh_asks() {
         let (_tmp, vault, tree, id, _origin) = build_workspace().await;
         let ids = [id.clone()];
         let first = rail_states(&vault, &ids, &[]).await;
         assert_eq!((first.len(), first[0].ahead), (1, 0));
-        assert_eq!(first[0].branch, "hollow/change-things");
-        // A commit made outside Hollow (an agent's shell) moves the stamp.
+        assert_eq!(first[0].branch, "burrow/change-things");
+        // A commit made outside Burrow (an agent's shell) moves the stamp.
         std::fs::write(tree.join("README.md"), "hi\nthere\n").unwrap();
         sh(&tree, &["commit", "-q", "-am", "Say more"]);
         assert_eq!(rail_states(&vault, &ids, &[]).await[0].ahead, 1);
@@ -1641,7 +1641,7 @@ mod tests {
         assert_eq!(rail_states(&vault, &ids, &[]).await[0].pr_number, Some(99));
         let fresh = rail_states(&vault, &ids, &ids).await;
         assert_eq!((fresh[0].pr_number, fresh[0].ahead), (None, 1));
-        // Hollow's own commit drops the entry outright.
+        // Burrow's own commit drops the entry outright.
         RAIL_CACHE
             .lock()
             .unwrap()
@@ -1946,7 +1946,7 @@ mod tests {
         let (_tmp, vault, tree, id, _origin) = build_workspace().await;
         let clean = status_with(&vault, &id, None).await.unwrap();
         assert_eq!(clean.base, "origin/main");
-        assert_eq!(clean.branch, "hollow/change-things");
+        assert_eq!(clean.branch, "burrow/change-things");
         assert_eq!((clean.ahead, clean.behind), (0, 0));
         assert!(clean.files.is_empty() && clean.commits.is_empty());
         assert!(clean.upstream.is_none() && clean.pr.is_none());
@@ -2029,7 +2029,7 @@ mod tests {
                 "--base",
                 "main",
                 "--head",
-                "hollow/change-things",
+                "burrow/change-things",
                 "--title",
                 "Add a file",
                 "--body",
@@ -2039,10 +2039,10 @@ mod tests {
         // Opening the PR pushed the branch first.
         sh(
             &origin,
-            &["rev-parse", "--verify", "refs/heads/hollow/change-things"],
+            &["rev-parse", "--verify", "refs/heads/burrow/change-things"],
         );
         let s = status_with(&vault, &id, None).await.unwrap();
-        assert_eq!(s.upstream.as_deref(), Some("origin/hollow/change-things"));
+        assert_eq!(s.upstream.as_deref(), Some("origin/burrow/change-things"));
         assert_eq!(s.unpushed, 0);
 
         std::fs::write(tree.join("added.txt"), "y\n").unwrap();

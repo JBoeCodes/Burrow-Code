@@ -1,17 +1,17 @@
-//! Services that outlive a chat turn (Hollow build programme, PR B6): the GUI
-//! half of `hollow_services`.
+//! Services that outlive a chat turn (Burrow build programme, PR B6): the GUI
+//! half of `burrow_services`.
 //!
 //! A run's finish sweep ends every process the agent started (see
 //! `process_group`), so an agent's `npm run dev &` dies with its turn. A
 //! service is started by the GUI instead, on the agent's request through the
-//! `hollow services-mcp` subprocess (which only forwards), and belongs to the
+//! `burrow services-mcp` subprocess (which only forwards), and belongs to the
 //! build worktree (its **scope**), not to the turn:
 //!
 //! - **Bounded unless the chat is in Bypass** (merged plan decision 1,
 //!   2026-10-02; review A·S2, B·F11). [`bounded`]: in every mode but
 //!   `bypassPermissions` the service records its chat (`owner`) and stops
 //!   when that chat is archived ([`stop_chat`]), as well as on an explicit
-//!   stop, when the worktree is removed, and when Hollow quits. Its folder
+//!   stop, when the worktree is removed, and when Burrow quits. Its folder
 //!   must resolve (canonicalized, symlinks followed) inside the worktree in
 //!   every mode ([`parse_start`]). Its command and folder go on the starting
 //!   turn's evidence receipt ([`take_started_by_run`]). Only bypass starts an
@@ -19,25 +19,25 @@
 //!   behaviour), with no card.
 //!
 //! - It is spawned here, as `/bin/sh -c "exec 2>&1\n<command>"` in its own
-//!   process group, with the GUI's environment minus every `HOLLOW_*`
-//!   variable (the requesting run's `HOLLOW_RUN_TAG` above all), `TMPDIR`
+//!   process group, with the GUI's environment minus every `BURROW_*`
+//!   variable (the requesting run's `BURROW_RUN_TAG` above all), `TMPDIR`
 //!   reset to the system's (not the turn's scratch folder, which is deleted
 //!   at turn end), and a PATH with the usual tool folders. It is not a
 //!   descendant of the agent and carries its own run tag, so no run's sweep
 //!   can match it. `process_group::drive` supervises it (sampling slowly),
 //!   and a stop is its standard settle: SIGTERM to the group, 3 s, SIGKILL.
-//! - Output goes to `~/Library/Logs/Hollow/services/<scope hash>/<name>.log`
+//! - Output goes to `~/Library/Logs/Burrow/services/<scope hash>/<name>.log`
 //!   (rotated at 4 MiB).
 //! - At most 4 services, and one `dev-server`, machine-wide (this Mac allows
 //!   one dev server at a time).
 //! - Running services are recorded in `services.json` (app data folder) with
 //!   pid and process start time. A worktree's services stop when the worktree
-//!   is removed; all stop when Hollow quits. At the next launch, a recorded
-//!   service still alive with the same start time (Hollow died without
+//!   is removed; all stop when Burrow quits. At the next launch, a recorded
+//!   service still alive with the same start time (Burrow died without
 //!   cleaning up) is stopped; a pid whose start time differs is never
 //!   signalled.
 //!
-//! The broker listens on `~/Library/Caches/hollow/services-<pid>.sock` and
+//! The broker listens on `~/Library/Caches/burrow/services-<pid>.sock` and
 //! checks a proof (`sha256(secret ‖ scope ‖ run id ‖ chat ‖ mode)`, the
 //! secret in this process's memory only), that the run is still live
 //! (`automated_history::run_is_live`: the grant expires when the turn ends),
@@ -132,7 +132,7 @@ struct Entry {
     done: tokio::sync::watch::Receiver<bool>,
 }
 
-/// The services of one Hollow process. Production uses [`registry`]; tests
+/// The services of one Burrow process. Production uses [`registry`]; tests
 /// build their own with temporary folders.
 pub(crate) struct Registry {
     store: Option<PathBuf>,
@@ -214,7 +214,7 @@ fn system_tmpdir() -> PathBuf {
     PathBuf::from("/tmp/")
 }
 
-/// The service's environment: `env` minus every `HOLLOW_*` variable, with
+/// The service's environment: `env` minus every `BURROW_*` variable, with
 /// `TMPDIR` reset and PATH extended with the usual tool folders.
 pub(crate) fn service_env(
     env: impl Iterator<Item = (OsString, OsString)>,
@@ -224,7 +224,7 @@ pub(crate) fn service_env(
     let mut inherited_path = None;
     for (k, v) in env {
         let key = k.to_string_lossy();
-        if key.starts_with("HOLLOW_") || key == "TMPDIR" || key == "TEMP" || key == "TMP" {
+        if key.starts_with("BURROW_") || key == "TMPDIR" || key == "TEMP" || key == "TMP" {
             continue;
         }
         if key == "PATH" {
@@ -454,7 +454,7 @@ impl Registry {
 
     /// Start a service because the person asked (a project script's Run or chord): there is no
     /// agent run whose end could cancel it, and no owner chat, so it lasts until Stop, its exit
-    /// or Hollow quitting.
+    /// or Burrow quitting.
     pub(crate) async fn start_for_user(
         self: &Arc<Self>,
         spec: StartSpec,
@@ -517,7 +517,7 @@ impl Registry {
         let log_path = dir.join(format!("{}.log", spec.name));
         let mut log = LogWriter::open(&log_path)?;
         log.line(&format!(
-            "[hollow] {} starting: {}",
+            "[burrow] {} starting: {}",
             chrono::Local::now().format("%Y-%m-%d %H:%M:%S"),
             spec.command
         ));
@@ -542,7 +542,7 @@ impl Registry {
             .map_err(|e| format!("could not start {}: {e}", spec.name))?;
         let pid = child.id().unwrap_or(0);
         // Not in the run ledger: services.json (pid + start time) already
-        // ends what a previous Hollow left running (`clean_up_stale`).
+        // ends what a previous Burrow left running (`clean_up_stale`).
         let guard = GroupGuard::adopt_unrecorded(&cmd, &child);
         let record = Record {
             scope: spec.scope.clone(),
@@ -609,7 +609,7 @@ impl Registry {
             let driven = process_group::drive(child, guard, sup, |line| log.line(line)).await;
             let code = driven.status.and_then(|s| s.ok()).and_then(|s| s.code());
             log.line(&format!(
-                "[hollow] {} {}",
+                "[burrow] {} {}",
                 chrono::Local::now().format("%Y-%m-%d %H:%M:%S"),
                 match driven.ended {
                     process_group::Ended::Stopped => "stopped".to_string(),
@@ -734,7 +734,7 @@ impl Registry {
         mine.into_iter().map(|(_, row)| row).collect()
     }
 
-    /// Hollow is quitting: end every running group now, synchronously (the
+    /// Burrow is quitting: end every running group now, synchronously (the
     /// async runtime may already be going away).
     pub(crate) fn stop_all_blocking(&self) {
         let pids: Vec<u32> = self
@@ -772,7 +772,7 @@ impl Registry {
         Ok(crate::claude_runner::redact(&tail[start..].join("\n")))
     }
 
-    /// Startup (GUI only): stop services a previous Hollow left running.
+    /// Startup (GUI only): stop services a previous Burrow left running.
     /// Returns how many were signalled.
     pub(crate) fn clean_up_stale(&self) -> usize {
         let Some(store) = &self.store else { return 0 };
@@ -789,7 +789,7 @@ impl Registry {
             if end_group_blocking(r.pid, Some(r.start_micros)) {
                 signalled += 1;
                 eprintln!(
-                    "[services] stopped {} ({}) left running by a previous Hollow",
+                    "[services] stopped {} ({}) left running by a previous Burrow",
                     r.name, r.scope
                 );
             }
@@ -886,7 +886,7 @@ fn proof_matches(expected: &str, given: &str) -> bool {
     a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
 }
 
-/// The `hollow_services` entry for a chat turn in `cwd` (`run_id`, `chat`,
+/// The `burrow_services` entry for a chat turn in `cwd` (`run_id`, `chat`,
 /// canonical mode `perm`), when the broker listens. None without a run id
 /// or chat: the grant is always tied to one run.
 pub(crate) fn server_entry(
@@ -998,7 +998,7 @@ pub(crate) async fn dispatch(
         .any(|p| p.is_empty());
     if incomplete || !proof_matches(&proof_for(&id), req.proof.trim()) {
         return Err(
-            "This request doesn't carry a valid Hollow identity; nothing was started or stopped."
+            "This request doesn't carry a valid Burrow identity; nothing was started or stopped."
                 .into(),
         );
     }
@@ -1055,7 +1055,7 @@ pub(crate) async fn dispatch(
 }
 
 /// Bind the broker socket and serve (lib.rs setup, configured vaults only).
-/// Also stops services a previous Hollow left running, and wires the change
+/// Also stops services a previous Burrow left running, and wires the change
 /// event. Non-fatal: without a socket nothing attaches the server.
 #[cfg(unix)]
 pub(crate) fn start(app: impl Into<crate::core_host::Core>, vault: PathBuf) {
@@ -1063,7 +1063,7 @@ pub(crate) fn start(app: impl Into<crate::core_host::Core>, vault: PathBuf) {
     let reg = registry();
     let stale = reg.clean_up_stale();
     if stale > 0 {
-        eprintln!("[services] stopped {stale} service(s) left by a previous Hollow");
+        eprintln!("[services] stopped {stale} service(s) left by a previous Burrow");
     }
     let emitter = app.clone();
     reg.set_on_change(Arc::new(move || {
@@ -1088,7 +1088,7 @@ pub(crate) fn start(app: impl Into<crate::core_host::Core>, vault: PathBuf) {
     }
     *SOCKET_PATH.lock().unwrap_or_else(|e| e.into_inner()) = Some(path.clone());
     let _ = std::thread::Builder::new()
-        .name("hollow-services-broker".into())
+        .name("burrow-services-broker".into())
         .spawn(move || {
             let mut errors = 0u32;
             for conn in listener.incoming() {
@@ -1098,7 +1098,7 @@ pub(crate) fn start(app: impl Into<crate::core_host::Core>, vault: PathBuf) {
                         let (reg, vault) = (Arc::clone(&reg), vault.clone());
                         let peers = crate::run_auth::global();
                         let _ = std::thread::Builder::new()
-                            .name("hollow-services-request".into())
+                            .name("burrow-services-request".into())
                             .spawn(move || handle_conn(stream, &reg, &vault, peers));
                     }
                     Err(e) => {
@@ -1121,7 +1121,7 @@ pub(crate) fn start(_app: impl Into<crate::core_host::Core>, _vault: PathBuf) {}
 
 /// The request on a connection, once its peer is inside the tree of the run
 /// its proof names (`run_auth::check_peer`, merged plan slice 6): a proof
-/// read out of another run's `hollow services-mcp` environment is refused.
+/// read out of another run's `burrow services-mcp` environment is refused.
 #[cfg(unix)]
 fn admitted_request(
     peers: &crate::run_auth::Peers,
@@ -1243,13 +1243,13 @@ mod tests {
         vec![
             ("PATH".into(), "/usr/bin:/bin".into()),
             (
-                "HOLLOW_RUN_TAG".into(),
+                "BURROW_RUN_TAG".into(),
                 "feedfacefeedfacefeedfacefeedface".into(),
             ),
-            ("HOLLOW_VAULT".into(), "/v".into()),
+            ("BURROW_VAULT".into(), "/v".into()),
             (
                 "TMPDIR".into(),
-                "/private/tmp/hollow-run-501/scratch/".into(),
+                "/private/tmp/burrow-run-501/scratch/".into(),
             ),
             ("KEEP".into(), "1".into()),
         ]
@@ -1292,16 +1292,16 @@ mod tests {
     }
 
     #[test]
-    fn service_environment_drops_hollow_variables_and_the_turn_tmpdir() {
+    fn service_environment_drops_burrow_variables_and_the_turn_tmpdir() {
         let out = service_env(env(), Path::new("/Users/me"));
         let get = |k: &str| {
             out.iter()
                 .find(|(key, _)| key == k)
                 .map(|(_, v)| v.to_string_lossy().into_owned())
         };
-        assert!(get("HOLLOW_RUN_TAG").is_none() && get("HOLLOW_VAULT").is_none());
+        assert!(get("BURROW_RUN_TAG").is_none() && get("BURROW_VAULT").is_none());
         assert_eq!(get("KEEP").as_deref(), Some("1"));
-        assert!(!get("TMPDIR").unwrap().contains("hollow-run"));
+        assert!(!get("TMPDIR").unwrap().contains("burrow-run"));
         assert!(get("PATH").unwrap().starts_with("/Users/me/.cargo/bin:"));
     }
 
@@ -1333,9 +1333,9 @@ mod tests {
         );
         let seen = std::fs::read_to_string(&marker).unwrap();
         assert!(!seen.contains("feedface"), "never the run's tag: {seen}");
-        assert!(!seen.contains("HOLLOW_VAULT"), "{seen}");
+        assert!(!seen.contains("BURROW_VAULT"), "{seen}");
         assert!(
-            !seen.contains("hollow-run"),
+            !seen.contains("burrow-run"),
             "not the turn's scratch TMPDIR"
         );
         // Its own process group, recorded with its start time.
@@ -1498,9 +1498,9 @@ mod tests {
     }
 
     /// Merged plan slice 6 (reviews A·S5, B·F11): wave 2 left the services
-    /// proof in the `hollow services-mcp` environment, which any process of
+    /// proof in the `burrow services-mcp` environment, which any process of
     /// this user can read. A request carrying it is refused from outside
-    /// every run Hollow started and from inside a different run; from inside
+    /// every run Burrow started and from inside a different run; from inside
     /// the run it names it is admitted.
     #[cfg(unix)]
     #[test]
@@ -1513,7 +1513,7 @@ mod tests {
 
         let outside = crate::run_auth::Peers::new();
         let refused = admitted_request(&outside, &server, &line).unwrap_err();
-        assert!(refused.contains("Hollow refused"), "{refused}");
+        assert!(refused.contains("Burrow refused"), "{refused}");
 
         let other_run = crate::run_auth::Peers::new();
         other_run.register("other", pid, vec!["R0".into()]);
@@ -1537,7 +1537,7 @@ mod tests {
         let forged = dispatch(&reg, &forged, |_| true, |_| true, env())
             .await
             .unwrap_err();
-        assert!(forged.contains("valid Hollow identity"));
+        assert!(forged.contains("valid Burrow identity"));
         let elsewhere = identity("/elsewhere", "R1", "s-1", "bypassPermissions");
         assert!(
             dispatch(
@@ -1610,7 +1610,7 @@ mod tests {
             )
             .await;
             assert!(
-                refused.unwrap_err().contains("valid Hollow identity"),
+                refused.unwrap_err().contains("valid Burrow identity"),
                 "{why}"
             );
         }

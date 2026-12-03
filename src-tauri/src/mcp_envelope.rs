@@ -1,6 +1,6 @@
-//! The result envelope of the read tools of Hollow's own MCP servers (OB1,
-//! overnight 11-17): `hollow_app`'s `list_sessions` and `read_session`,
-//! `hollow_tasks`' `list_tasks` and `list_projects`, and `hollow_vault`'s
+//! The result envelope of the read tools of Burrow's own MCP servers (OB1,
+//! overnight 11-17): `burrow_app`'s `list_sessions` and `read_session`,
+//! `burrow_tasks`' `list_tasks` and `list_projects`, and `burrow_vault`'s
 //! `search_vault`.
 //!
 //! A result's text is held to a byte budget ([`DEFAULT_MAX_BYTES`]; the
@@ -27,7 +27,7 @@
 //! byte-stability test below (TC1) holds for it too.
 //!
 //! Refusals (BI5): every `isError` result of the three servers (and of
-//! `hollow_code_context`, CC2) keeps its
+//! `burrow_code_context`, CC2) keeps its
 //! readable sentence as the first text block and adds a last one,
 //! `{"error":{"code":...,"next":...,"didYouMean":[...]}}`, with a code from
 //! the closed set [`REFUSAL_CODES`] ([`classify`]).
@@ -448,12 +448,12 @@ pub(crate) enum Server {
     App,
     Tasks,
     Vault,
-    /// `hollow_code_context` (CC2).
+    /// `burrow_code_context` (CC2).
     Code,
 }
 
 /// One refusal code of the closed set: what it means, and the next call on
-/// `hollow_app`, `hollow_tasks`, `hollow_vault` and `hollow_code_context` in
+/// `burrow_app`, `burrow_tasks`, `burrow_vault` and `burrow_code_context` in
 /// that order. A next is
 /// a tool name, an app action id (run it with `run_action`), `tools/list`,
 /// `retry` (the same tool again, changed as the text says, or unchanged a
@@ -519,12 +519,12 @@ pub(crate) const REFUSAL_CODES: &[RefusalCode] = &[
     ),
     code(
         "UNAVAILABLE",
-        "Hollow, its broker or the vault did not answer or is not connected",
+        "Burrow, its broker or the vault did not answer or is not connected",
         ["retry", "retry", "retry", "retry"],
     ),
     code(
         "INTERNAL",
-        "Hollow sent an answer this server could not read",
+        "Burrow sent an answer this server could not read",
         ["retry", "retry", "retry", "retry"],
     ),
     code(
@@ -626,7 +626,7 @@ const REFUSAL_RULES: &[(&str, &str, Option<&str>)] = &[
         Some("list_projects"),
     ),
     ("no skill named", "NOT_FOUND", Some("retry")),
-    // hollow_code_context (CC2).
+    // burrow_code_context (CC2).
     ("no definition named", "NOT_FOUND", None),
     ("over the impact cap", "INVALID_ARGUMENT", Some("callers")),
     // CC4: a slice handle that is unknown, expired or from other arguments.
@@ -710,7 +710,7 @@ pub(crate) fn classify(server: Server, text: &str) -> Refusal {
 
 /// The back-quoted names after "did you mean" in `text`, up to its `?`, at
 /// most three (double-quoted ones when none is back-quoted, as
-/// `hollow_code_context` writes them).
+/// `burrow_code_context` writes them).
 fn did_you_mean(text: &str) -> Vec<String> {
     let Some(at) = text
         .find("did you mean")
@@ -1085,7 +1085,7 @@ mod tests {
                 };
                 let answer = crate::app_mcp::handle(&list, &ctx).unwrap();
                 out.push((
-                    format!("hollow_app {access} depth {depth}"),
+                    format!("burrow_app {access} depth {depth}"),
                     answer.to_string(),
                 ));
             }
@@ -1100,7 +1100,7 @@ mod tests {
                 client: None,
             };
             let answer = crate::tasks_mcp::handle(&list, &ctx).unwrap();
-            out.push((format!("hollow_tasks {access}"), answer.to_string()));
+            out.push((format!("burrow_tasks {access}"), answer.to_string()));
         }
         for (label, scope, scratch) in [
             ("any project", None, None),
@@ -1112,7 +1112,7 @@ mod tests {
             ("disconnected", Some("gone".to_string()), None),
         ] {
             let target = crate::vault_mcp::Target {
-                root: PathBuf::from("/nonexistent-hollow-vault-tc1"),
+                root: PathBuf::from("/nonexistent-burrow-vault-tc1"),
                 scope,
                 workspace: None,
                 skills: None,
@@ -1120,12 +1120,12 @@ mod tests {
                 scratch,
             };
             let answer = crate::vault_mcp::handle(&list, &target).unwrap();
-            out.push((format!("hollow_vault {label}"), answer.to_string()));
+            out.push((format!("burrow_vault {label}"), answer.to_string()));
         }
         // CC2: one list whatever the checkout.
         let target = crate::code_context::Target::default();
         let answer = crate::code_context_mcp::handle(&list, &target).unwrap();
-        out.push(("hollow_code_context".to_string(), answer.to_string()));
+        out.push(("burrow_code_context".to_string(), answer.to_string()));
         out
     }
 
@@ -1138,8 +1138,8 @@ mod tests {
     #[test]
     fn tool_list_bytes_stay_under_their_caps() {
         // Measured 2026-11-17 with OB1's two arguments in (they add about
-        // 200 bytes per enveloped tool: two in hollow_app and hollow_tasks,
-        // one in hollow_vault), in bytes: app read 9163 (depth 0 and 2),
+        // 200 bytes per enveloped tool: two in burrow_app and burrow_tasks,
+        // one in burrow_vault), in bytes: app read 9163 (depth 0 and 2),
         // write 25022 at depth 0 and 18409 at depth 2; tasks read 2797,
         // write 12052; vault 4389, 4503 with scratch, 4364 disconnected.
         // Each cap is about 3% over. OR1 (2026-11-17) added the optional
@@ -1150,15 +1150,15 @@ mod tests {
         // its schema): read 9952, write 27423 at depth 0 and 19198 at depth
         // 2, so those caps rose to 10250, 28250 and 19800.
         let caps: &[(&str, usize)] = &[
-            ("hollow_app read depth 0", 10_250),
-            ("hollow_app read depth 2", 10_250),
-            ("hollow_app write depth 0", 28_250),
-            ("hollow_app write depth 2", 19_800),
-            ("hollow_tasks read", 2_900),
-            ("hollow_tasks write", 12_450),
-            ("hollow_vault any project", 4_550),
-            ("hollow_vault any project, scratch", 4_650),
-            ("hollow_vault disconnected", 4_500),
+            ("burrow_app read depth 0", 10_250),
+            ("burrow_app read depth 2", 10_250),
+            ("burrow_app write depth 0", 28_250),
+            ("burrow_app write depth 2", 19_800),
+            ("burrow_tasks read", 2_900),
+            ("burrow_tasks write", 12_450),
+            ("burrow_vault any project", 4_550),
+            ("burrow_vault any project, scratch", 4_650),
+            ("burrow_vault disconnected", 4_500),
             // CC2 (2026-11-18): six tools with strict schemas and the two
             // envelope arguments on five measured 4674; cap about 3% over.
             // CC4 (2026-11-18): the `slice` tool (six arguments and the
@@ -1166,7 +1166,7 @@ mod tests {
             // CC5 (2026-11-18): `changes` and `affected_tests` (two and
             // four arguments, plus the envelope's) measured 7340; cap about
             // 3% over.
-            ("hollow_code_context", 7_560),
+            ("burrow_code_context", 7_560),
         ];
         let lists = tool_lists();
         let mut report = Vec::new();
@@ -1191,10 +1191,10 @@ mod tests {
 
     /// Set in the child process [`contract_is_byte_stable_across_processes`]
     /// starts: print the snapshot instead of testing.
-    const PRINT_ENV: &str = "HOLLOW_TC1_PRINT";
+    const PRINT_ENV: &str = "BURROW_TC1_PRINT";
     /// Set with [`PRINT_ENV`] to plant a `HashMap` iteration in the
     /// snapshot, which must make two processes differ.
-    const PLANT_ENV: &str = "HOLLOW_TC1_PLANT";
+    const PLANT_ENV: &str = "BURROW_TC1_PLANT";
     const BEGIN: &str = "<<<TC1-SNAPSHOT\n";
     const END: &str = "\nTC1-SNAPSHOT>>>";
 
@@ -1291,18 +1291,18 @@ mod tests {
             (App, "list_actions: `cursor` must be a nextCursor from an earlier page.", "CURSOR_INVALID", "retry"),
             (App, "list_sessions: this cursor belongs to another query (another tool, or other arguments than the call that returned it).", "CURSOR_INVALID", "retry"),
             (App, "no actions in area `zz`; areas: sessions, vault.", "NOT_FOUND", "list_actions"),
-            (App, "sessions.start changes Hollow, and this run can only read it (plan mode, a build workspace's turn, or an automation limited to reading). Nothing ran; describe the change in your reply instead.", "NOT_PERMITTED", "reply"),
+            (App, "sessions.start changes Burrow, and this run can only read it (plan mode, a build workspace's turn, or an automation limited to reading). Nothing ran; describe the change in your reply instead.", "NOT_PERMITTED", "reply"),
             (App, crate::app_broker::RUN_ENDED, "NOT_PERMITTED", "reply"),
             (App, "The user declined sessions.start; nothing changed.", "NOT_PERMITTED", "reply"),
             (App, "No answer on the card for sessions.start within two minutes; nothing changed.", "NOT_PERMITTED", "reply"),
             (App, "The card for sessions.start was cancelled (the turn stopped); nothing changed.", "NOT_PERMITTED", "reply"),
-            (App, "sessions.start needs the person's Allow on a card, but Hollow's window is closed.", "NOT_PERMITTED", "reply"),
+            (App, "sessions.start needs the person's Allow on a card, but Burrow's window is closed.", "NOT_PERMITTED", "reply"),
             (App, "x needs the user's approval, which an automation can't ask for.", "NOT_PERMITTED", "reply"),
             (App, "This session was itself started by an agent 2 levels deep; sessions started this deep can't start or message others. Nothing started.", "NOT_PERMITTED", "sessions.handover"),
-            (App, "Hollow app tools are unavailable in this run: Hollow's app broker isn't connected. Nothing ran.", "UNAVAILABLE", "retry"),
-            (App, "Hollow did not answer within 60 seconds.", "UNAVAILABLE", "retry"),
-            (App, "Hollow closed the connection before answering.", "UNAVAILABLE", "retry"),
-            (App, "Hollow's app broker sent an unreadable answer (eof).", "INTERNAL", "retry"),
+            (App, "Burrow app tools are unavailable in this run: Burrow's app broker isn't connected. Nothing ran.", "UNAVAILABLE", "retry"),
+            (App, "Burrow did not answer within 60 seconds.", "UNAVAILABLE", "retry"),
+            (App, "Burrow closed the connection before answering.", "UNAVAILABLE", "retry"),
+            (App, "Burrow's app broker sent an unreadable answer (eof).", "INTERNAL", "retry"),
             (App, "`abc` is not a session key (list_sessions shows them). Nothing changed.", "NOT_FOUND", "list_sessions"),
             (App, "REQUEST_ID_REUSED: requestId `abcdefgh` was already used for a different sessions.start call.", "REQUEST_ID_REUSED", "sessions.request_status"),
             (App, "REQUEST_PENDING: the sessions.start call with requestId `abcdefgh` started.", "REQUEST_PENDING", "sessions.request_status"),
@@ -1317,15 +1317,15 @@ mod tests {
             (Tasks, "IDEMPOTENCY_MISMATCH: this idempotency key already created \"a\".", "IDEMPOTENCY_MISMATCH", "retry"),
             (Tasks, "TASK_CLAIMED: claimed by chat x.", "TASK_CLAIMED", "next_claimable"),
             (Tasks, "This run can read tasks but not change them (plan mode). Nothing was written.", "NOT_PERMITTED", "reply"),
-            (Tasks, "Task writes are unavailable in this run: Hollow's task broker isn't connected.", "UNAVAILABLE", "retry"),
-            (Tasks, "Hollow's vault is unavailable to this server (HOLLOW_VAULT_ROOT is missing).", "UNAVAILABLE", "retry"),
+            (Tasks, "Task writes are unavailable in this run: Burrow's task broker isn't connected.", "UNAVAILABLE", "retry"),
+            (Tasks, "Burrow's vault is unavailable to this server (BURROW_VAULT_ROOT is missing).", "UNAVAILABLE", "retry"),
             (Tasks, "get_task: ref is required (a task's ref from list_tasks).", "INVALID_ARGUMENT", "retry"),
             (Tasks, "list_tasks: limit must be a positive whole number.", "INVALID_ARGUMENT", "retry"),
             (Tasks, "tasks/x.md is not a readable task (it has no title).", "NOT_FOUND", "list_tasks"),
             (Tasks, "projects/x.md is not a readable project (it has no title).", "NOT_FOUND", "list_projects"),
             (Tasks, "unknown tool: nope", "UNKNOWN_TOOL", "tools/list"),
             (Tasks, "list_tasks: unknown argument `max_bytes`; did you mean `maxBytes` (the text budget)?", "INVALID_ARGUMENT", "retry"),
-            (Tasks, "Hollow's task broker sent an unreadable answer (x).", "INTERNAL", "retry"),
+            (Tasks, "Burrow's task broker sent an unreadable answer (x).", "INTERNAL", "retry"),
             (Vault, "Refused: read_source reads only this conversation's workspace.", "NOT_PERMITTED", "reply"),
             (Vault, "read_skill: no skill named `x` in the vault's .agents/skills (there are none).", "NOT_FOUND", "retry"),
             (Vault, "read_skill: `source` must be vault or shared (got `x`).", "INVALID_ARGUMENT", "retry"),
@@ -1334,7 +1334,7 @@ mod tests {
             (Vault, "from_line 90 is past the end: a.md has 3 lines.", "INVALID_ARGUMENT", "retry"),
             (Vault, "a.pdf is not text: it needs a reader or a text export.", "INVALID_ARGUMENT", "reply"),
             (Vault, "search_vault: `cursor` `7` isn't a cursor this tool gave.", "CURSOR_INVALID", "retry"),
-            (Vault, "Hollow's vault is unavailable to this server (HOLLOW_VAULT_ROOT is missing). Nothing was searched.", "UNAVAILABLE", "retry"),
+            (Vault, "Burrow's vault is unavailable to this server (BURROW_VAULT_ROOT is missing). Nothing was searched.", "UNAVAILABLE", "retry"),
             (Vault, "unknown tool: nope", "UNKNOWN_TOOL", "tools/list"),
             (Code, "callers: unknown argument \"qualifer\"; did you mean \"qualifier\"?", "INVALID_ARGUMENT", "retry"),
             (Code, "callees: no definition named `x` here (symbols finds names by their words).", "NOT_FOUND", "symbols"),

@@ -145,7 +145,7 @@ export function TurnFooter(props: TurnFooterProps) {
   function menu(e: MouseEvent) {
     const items: ContextMenuItem[] = [];
     if (props.onExplain) items.push({ label: 'Explain visually', action: props.onExplain });
-    if (props.onTeach) items.push({ label: 'Teach Hollow…', action: props.onTeach });
+    if (props.onTeach) items.push({ label: 'Teach Burrow…', action: props.onTeach });
     if (props.onSaveNote) items.push({ label: 'Save as note', action: props.onSaveNote });
     if (props.onBranchHere) items.push({ label: 'Branch from here…', action: props.onBranchHere });
     if (props.onBranch) items.push({ label: 'Continue from here in a new conversation', action: props.onBranch });

@@ -15,7 +15,7 @@ export function overnightHeadline(s: OvernightSummary, waiting: number): string 
   return parts.join(' · ');
 }
 
-/** One repository's moved head: `Hollow: aaaaaaaa → cccccccc (2 runs)`. */
+/** One repository's moved head: `Burrow: aaaaaaaa → cccccccc (2 runs)`. */
 export function commitLabel(c: OvernightSummary['commits'][number]): string {
   return `${c.repo}: ${c.from} → ${c.to}${c.runs > 1 ? ` (${c.runs} runs)` : ''}`;
 }

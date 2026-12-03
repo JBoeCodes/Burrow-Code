@@ -8,22 +8,22 @@
 // `/bin/sh -c` with the environment unchanged (so `npm_lifecycle_event` is
 // still `gate` and gate-record still records) except TMPDIR: one the gate's
 // own tests can't use (`tmpdirProblem`: too long, inside the checkout, a
-// Hollow run's scratch folder) is replaced by a fresh `/tmp/hg.XXXXXX` for the
+// Burrow run's scratch folder) is replaced by a fresh `/tmp/hg.XXXXXX` for the
 // chain, removed when the wrapper exits and named in the run record's
 // `tmpdir` (overnight 9 A12). It tees stdout and stderr to the
 // caller and to a log, and always writes one run record:
 //
-//   <git common dir>/hollow-gate-runs/<start, ':' and '.' as '-'>-<fp8>.json
+//   <git common dir>/burrow-gate-runs/<start, ':' and '.' as '-'>-<fp8>.json
 //
 // first when the run starts (no `end`: a run killed outright stays visible),
-// then again when it ends. It is a sibling of `hollow-gate-records`, so
+// then again when it ends. It is a sibling of `burrow-gate-records`, so
 // install readiness (src-tauri/src/install_ready.rs) never reads it. The
 // record holds what was parsed from the output (steps and their seconds, tool
 // durations, failing and >60 s test names), never the output itself, plus the
-// machine it ran on (`host`) and, for a run `hollow-slot --remote` started
+// machine it ran on (`host`) and, for a run `burrow-slot --remote` started
 // from another machine, that caller's HEAD (`remote: true`, runOrigin);
-// hollow-slot brings such a record back to the caller's checkout. The log
-// is kept in `hollow-gate-runs/logs/` for the newest KEEP_LOGS runs only.
+// burrow-slot brings such a record back to the caller's checkout. The log
+// is kept in `burrow-gate-runs/logs/` for the newest KEEP_LOGS runs only.
 // scripts/gate-stats.mjs reads the records.
 //
 // The chain runs in its own process group (stdin is /dev/null: no step reads
@@ -35,7 +35,7 @@
 // dropped and the record written.
 //
 // `--digest` after the chain (`npm run gate -- --digest`, or through
-// hollow-slot: `hollow-slot --on <host> npm run gate -- --digest`, since a
+// burrow-slot: `burrow-slot --on <host> npm run gate -- --digest`, since a
 // variable set on that command never reaches the runner) prints only a digest
 // of the run instead of every line (GD1, 2026-11-16, scripts/gate-digest.mjs):
 // the verdict, the failed step, counts, every failing test's name, the first
@@ -57,7 +57,7 @@ import { fileURLToPath } from 'node:url';
 import { Digest } from './gate-digest.mjs';
 import { RECORDS_DIR, startPath } from './gate-record.mjs';
 
-export const RUNS_DIR = 'hollow-gate-runs';
+export const RUNS_DIR = 'burrow-gate-runs';
 /** Run records kept (small JSON; the oldest go first). */
 export const KEEP_RUNS = 1000;
 /** Logs kept (a gate log is a few hundred KB to MBs), shared by every lane: about ten runs each for two. */
@@ -74,20 +74,20 @@ export const MAX_TMPDIR_CHARS = 16;
 
 const RUN_NAME = /^\d{4}-\d\d-\d\dT[\d-]+Z-[0-9a-f]{8}\./;
 
-/** The variables `hollow-slot --remote` sets for a run on another machine. */
-export const REMOTE_VARS = ['HOLLOW_REMOTE_HEAD', 'HOLLOW_REMOTE_DIRTY'];
+/** The variables `burrow-slot --remote` sets for a run on another machine. */
+export const REMOTE_VARS = ['BURROW_REMOTE_HEAD', 'BURROW_REMOTE_DIRTY'];
 
 /** What a run record says about where and on what it ran (2026-11-01, the Mac
  *  mini runner): this machine's short host name, and for a run that
- *  `hollow-slot --remote` started from another machine, the caller's own HEAD
- *  (`HOLLOW_REMOTE_HEAD`: a snapshot of uncommitted changes is a commit only
+ *  `burrow-slot --remote` started from another machine, the caller's own HEAD
+ *  (`BURROW_REMOTE_HEAD`: a snapshot of uncommitted changes is a commit only
  *  this machine has) and whether its tree had uncommitted changes
- *  (`HOLLOW_REMOTE_DIRTY`), so gate-stats there joins it to the PR it was for. */
+ *  (`BURROW_REMOTE_DIRTY`), so gate-stats there joins it to the PR it was for. */
 export function runOrigin(snap, env = process.env, host = hostname()) {
-  const head = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(env.HOLLOW_REMOTE_HEAD ?? '') ? env.HOLLOW_REMOTE_HEAD : null;
+  const head = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(env.BURROW_REMOTE_HEAD ?? '') ? env.BURROW_REMOTE_HEAD : null;
   return {
     commit: head ?? snap.commit,
-    dirty: head ? env.HOLLOW_REMOTE_DIRTY === '1' : snap.dirty,
+    dirty: head ? env.BURROW_REMOTE_DIRTY === '1' : snap.dirty,
     host: String(host ?? '').split('.')[0] || null,
     remote: head !== null,
   };
@@ -95,13 +95,13 @@ export function runOrigin(snap, env = process.env, host = hostname()) {
 
 /** Why the gate can't use `tmpdir` as its TMPDIR, or null when it can: longer
  *  than MAX_TMPDIR_CHARS, inside the checkout `root` (the envelope-diff test
- *  needs a temp folder outside any checkout), or a Hollow run's scratch path.
+ *  needs a temp folder outside any checkout), or a Burrow run's scratch path.
  *  Unset is fine: every tool then uses /tmp. */
 export function tmpdirProblem(tmpdir, root) {
   if (!tmpdir) return null;
   const [dir, base] = [resolve(tmpdir), resolve(root)];
   if (dir === base || dir.startsWith(`${base}/`)) return 'inside the checkout';
-  if (dir.includes('hollow-run')) return "a Hollow run's scratch folder";
+  if (dir.includes('burrow-run')) return "a Burrow run's scratch folder";
   if (tmpdir.replace(/\/+$/, '').length > MAX_TMPDIR_CHARS) return `longer than ${MAX_TMPDIR_CHARS} characters`;
   return null;
 }
@@ -280,8 +280,8 @@ function main() {
   let logFile = null;
   try {
     const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
-    // HOLLOW_GATE_COMMON_DIR is for this script's tests only.
-    const common = process.env.HOLLOW_GATE_COMMON_DIR || resolve(root, git('rev-parse', '--git-common-dir'));
+    // BURROW_GATE_COMMON_DIR is for this script's tests only.
+    const common = process.env.BURROW_GATE_COMMON_DIR || resolve(root, git('rev-parse', '--git-common-dir'));
     const dir = join(common, RUNS_DIR);
     mkdirSync(join(dir, 'logs'), { recursive: true });
     // The fingerprint gate-record compares, taken the same way.
@@ -349,7 +349,7 @@ function main() {
   const digest = digestMode ? new Digest(log) : null;
   // A digest names the full log, so the output is kept even when the run
   // couldn't be recorded.
-  if (digestMode && !logFile) logFile = join(tmpdir(), `hollow-gate-${process.pid}.log`);
+  if (digestMode && !logFile) logFile = join(tmpdir(), `burrow-gate-${process.pid}.log`);
   let out = null;
   if (record || digestMode) {
     try {
@@ -361,12 +361,12 @@ function main() {
       out = null;
     }
   }
-  // HOLLOW_GATE_CLOSE_WAIT_MS is for this script's tests only.
-  const closeWaitMs = Number(process.env.HOLLOW_GATE_CLOSE_WAIT_MS) || CLOSE_WAIT_MS;
+  // BURROW_GATE_CLOSE_WAIT_MS is for this script's tests only.
+  const closeWaitMs = Number(process.env.BURROW_GATE_CLOSE_WAIT_MS) || CLOSE_WAIT_MS;
   // Its own process group (detached), so a signal reaches the running step,
   // not only /bin/sh. stdin is /dev/null: a background group reading the
   // terminal would be stopped, and no step reads stdin.
-  // The chain doesn't get hollow-slot's remote variables: they describe this
+  // The chain doesn't get burrow-slot's remote variables: they describe this
   // run, and a gate-run.mjs a test starts inside it would take them as its own.
   const env = { ...process.env, ...(tmp ? { TMPDIR: tmp.dir } : {}) };
   for (const name of REMOTE_VARS) delete env[name];

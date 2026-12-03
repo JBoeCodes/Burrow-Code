@@ -313,7 +313,7 @@ fn a_staged_hunk_is_kept_and_a_file_where_a_folder_goes_back_is_refused() {
 }
 
 /// CH1: a branch of a chat in its isolated worktree keeps the chosen turn's
-/// after checkpoint as `refs/hollow/branches/<branch>` and lists the paths
+/// after checkpoint as `refs/burrow/branches/<branch>` and lists the paths
 /// the original changed since; no file is touched.
 #[test]
 fn a_branch_keeps_the_branch_points_checkpoint_and_lists_later_changes() {

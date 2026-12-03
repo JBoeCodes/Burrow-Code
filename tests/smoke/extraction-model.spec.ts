@@ -1,4 +1,4 @@
-// Settings → Advanced → Hollow’s own model calls → Extraction model (overnight A11), against
+// Settings → Advanced → Burrow’s own model calls → Extraction model (overnight A11), against
 // the mock: empty is the default (Haiku 5.5 on Claude); a chosen id saves,
 // survives a reload, and "Use the default" clears it. An agent's change
 // (`app-changed`, overnight H6) shows in an open Settings without reopening it,
@@ -55,7 +55,7 @@ test('an agent changing the extraction model or Learning suggestions shows in op
   const input = page.getByLabel('Extraction model', { exact: true });
   await expect(input).toHaveValue('');
 
-  // An agent sets it through Hollow app tools: the backend saves, then emits app-changed.
+  // An agent sets it through Burrow app tools: the backend saves, then emits app-changed.
   await page.evaluate(() => localStorage.setItem('mockExtractionModel', 'claude-sonnet-5-5'));
   expect(await agentChanged(page, 'settings.extraction.set_extraction_settings', 'settings.extraction')).toBeGreaterThan(0);
   await expect(input).toHaveValue('claude-sonnet-5-5');

@@ -3,16 +3,16 @@
 //! rules every later reader and writer of those clones goes through.
 //!
 //! Nothing reads or writes the roots yet. The home layer (CX4) and the org
-//! layer (CX5) are the first callers; while no root is saved, Hollow behaves
+//! layer (CX5) are the first callers; while no root is saved, Burrow behaves
 //! exactly as before.
 //!
 //! **Settings.** `context-roots.json` in the app data folder:
 //! `{"personal": "<absolute path>" | null, "org": "<absolute path>" | null}`.
 //! Absent or null is unset. The default a Settings row offers is
-//! `~/Hollow/Context/personal` and `~/Hollow/Context/org` ([`default_root`]);
+//! `~/Burrow/Context/personal` and `~/Burrow/Context/org` ([`default_root`]);
 //! it is only a suggestion and is never read as a saved root.
 //!
-//! **Machine.** `~/.config/hollow/machine.json` (`$XDG_CONFIG_HOME/hollow`
+//! **Machine.** `~/.config/burrow/machine.json` (`$XDG_CONFIG_HOME/burrow`
 //! when set), local to this Mac and never synced:
 //! `{"version": 1, "slug": "<slug>"}`. Unknown fields are kept on write. The
 //! slug names this machine's home file (`home/<slug>.md` in the personal
@@ -591,7 +591,7 @@ pub(crate) fn set_root(layer: Layer, value: Option<&str>) -> Result<RootSettings
     Ok(set_root_at(&settings_path()?, &home, layer, value)?)
 }
 
-/// The folder a Settings row offers for `layer`: `~/Hollow/Context/<layer>`.
+/// The folder a Settings row offers for `layer`: `~/Burrow/Context/<layer>`.
 /// A suggestion only; nothing reads it as a root.
 #[cfg_attr(not(test), allow(dead_code))] // CX17's Settings rows
 pub(crate) fn default_root(layer: Layer) -> Option<PathBuf> {
@@ -599,7 +599,7 @@ pub(crate) fn default_root(layer: Layer) -> Option<PathBuf> {
 }
 
 fn default_root_in(home: &Path, layer: Layer) -> PathBuf {
-    home.join("Hollow").join("Context").join(layer.as_str())
+    home.join("Burrow").join("Context").join(layer.as_str())
 }
 
 /// `layer`'s saved root when it passes [`check_root`] now, else `None`: the
@@ -640,7 +640,7 @@ pub(crate) struct MachineFile {
     pub version: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub slug: Option<String>,
-    /// Fields a later Hollow adds (M2's machine record); kept on write.
+    /// Fields a later Burrow adds (M2's machine record); kept on write.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -649,14 +649,14 @@ fn machine_version() -> u32 {
     1
 }
 
-/// `~/.config/hollow/machine.json` (`$XDG_CONFIG_HOME/hollow/machine.json`
+/// `~/.config/burrow/machine.json` (`$XDG_CONFIG_HOME/burrow/machine.json`
 /// when it is set to an absolute path, as the XDG spec requires).
 pub(crate) fn machine_path() -> Option<PathBuf> {
     std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .filter(|v| v.is_absolute())
         .or_else(|| dirs::home_dir().map(|h| h.join(".config")))
-        .map(|base| base.join("hollow").join("machine.json"))
+        .map(|base| base.join("burrow").join("machine.json"))
 }
 
 /// A machine slug: 1 to [`SLUG_MAX`] bytes of lowercase ASCII letters,
@@ -743,7 +743,7 @@ pub(crate) fn set_machine_slug(slug: Option<&str>) -> Result<Option<String>, Str
 const MACHINE_ID_KEY: &str = "machineId";
 
 /// The `machineId` saved in `path`, when the file reads and the id is one
-/// Hollow writes (`m-` and 16 lower-case hex digits).
+/// Burrow writes (`m-` and 16 lower-case hex digits).
 #[cfg_attr(not(test), allow(dead_code))] // M2 PR2: the client reads its own
 pub(crate) fn machine_id_at(path: &Path) -> Option<String> {
     let text = fs::read_to_string(path).ok()?;

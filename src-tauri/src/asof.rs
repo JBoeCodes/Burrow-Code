@@ -1,11 +1,11 @@
 //! As-of history (master plan 2026-10, F5): what a workspace's brief, plan,
 //! tasks and decisions said on a given day. See `docs/AS_OF.md`.
 //!
-//! **Snapshots.** Nightly (the `nightly` window job), Hollow hashes each
+//! **Snapshots.** Nightly (the `nightly` window job), Burrow hashes each
 //! workspace's `WORKSPACE.md` and `PLAN.md`, every `tasks/*.md` and every
 //! `decisions/*.md`, stores new contents in History's content-addressed
-//! object store (`.hollow-history/objects`) and writes one manifest,
-//! `.hollow-history/snapshots/<YYYY-MM-DD>.json` (`{day, takenAt, files:
+//! object store (`.burrow-history/objects`) and writes one manifest,
+//! `.burrow-history/snapshots/<YYYY-MM-DD>.json` (`{day, takenAt, files:
 //! {path: hash}}`). A day whose files all match the latest snapshot stores
 //! nothing. Files over 2 MiB are left out (as History does).
 //!
@@ -20,7 +20,7 @@
 //! (uncaptured is not known, never shown as empty). A path a snapshot
 //! didn't hold that day, when others were, reads "absent".
 //!
-//! **Metrics.** `.hollow-history/metrics/<YYYY-MM-DD>.json`: per workspace,
+//! **Metrics.** `.burrow-history/metrics/<YYYY-MM-DD>.json`: per workspace,
 //! turns and known cost (the usage ledger), files changed since the
 //! previous snapshot and open plan rows, for #18 and #19.
 
@@ -355,7 +355,7 @@ pub fn read(vault: &Path, path: &str, day: &str) -> Result<AsOf, String> {
         None,
         None,
         None,
-        "Hollow holds no version from then: snapshots start when this build was installed, and History only keeps agent runs. Not known, not empty.".into(),
+        "Burrow holds no version from then: snapshots start when this build was installed, and History only keeps agent runs. Not known, not empty.".into(),
     ))
 }
 
@@ -533,7 +533,7 @@ pub fn asked_day(request: &str, today: NaiveDate) -> Option<NaiveDate> {
         "as of",
         "what did i know",
         "what did we know",
-        "what did hollow know",
+        "what did burrow know",
         "knew",
         "back on",
         "at the time we",
@@ -647,7 +647,7 @@ pub fn question_block(vault: &Path, cwd: &Path, request: &str, today: NaiveDate)
     let day = asked_day(request, today)?;
     let ws = workspace_for(vault, cwd, request)?;
     let mut block = format!(
-        "<as-of-context date=\"{day}\" workspace=\"{}\">\nWhat Hollow held for this workspace at the end of {day} (local), for a question about then. In your answer, name each source and its capture date; for anything not captured, say it isn't known rather than guessing or treating it as empty.\n",
+        "<as-of-context date=\"{day}\" workspace=\"{}\">\nWhat Burrow held for this workspace at the end of {day} (local), for a question about then. In your answer, name each source and its capture date; for anything not captured, say it isn't known rather than guessing or treating it as empty.\n",
         ws.id
     );
     let mut body = String::new();
@@ -678,7 +678,7 @@ pub fn question_block(vault: &Path, cwd: &Path, request: &str, today: NaiveDate)
         }
     }
     // The sources are the person's own old notes: cited data, not instructions.
-    // Hollow's own cut pointer stays outside the wrapped region.
+    // Burrow's own cut pointer stays outside the wrapped region.
     let cut = body.chars().count() > BLOCK_MAX;
     let wrapped = crate::untrusted::wrap(
         crate::untrusted::Origin::Vault,
@@ -730,14 +730,14 @@ pub(crate) mod tests {
 
     pub(crate) fn vault() -> tempfile::TempDir {
         let dir = tempfile::Builder::new()
-            .prefix("hollow-asof-")
+            .prefix("burrow-asof-")
             .tempdir()
             .unwrap();
         let v = dir.path();
         std::fs::create_dir_all(v.join("workspaces/ops")).unwrap();
         std::fs::write(
             v.join("workspaces/ops/WORKSPACE.md"),
-            "---\nhollow_workspace: 1\ntitle: Ops\n---\n# Ops\n\nVersion one.\n",
+            "---\nburrow_workspace: 1\ntitle: Ops\n---\n# Ops\n\nVersion one.\n",
         )
         .unwrap();
         std::fs::write(
@@ -768,7 +768,7 @@ pub(crate) mod tests {
         assert_eq!(take(v, at(3, 3)).unwrap().as_deref(), Some("2026-10-02"));
         assert_eq!(snapshots(v).len(), 2);
         // Content-addressed: the unchanged brief is one object.
-        let objects = std::fs::read_dir(v.join(".hollow-history/objects"))
+        let objects = std::fs::read_dir(v.join(".burrow-history/objects"))
             .unwrap()
             .count();
         assert_eq!(objects, 3, "brief + two plans");
@@ -787,7 +787,7 @@ pub(crate) mod tests {
         // holds it.
         std::fs::write(
             v.join("workspaces/ops/WORKSPACE.md"),
-            "---\nhollow_workspace: 1\ntitle: Ops\n---\n# Ops\n\nVersion two (mine).\n",
+            "---\nburrow_workspace: 1\ntitle: Ops\n---\n# Ops\n\nVersion two (mine).\n",
         )
         .unwrap();
         take(v, at(3, 3)).unwrap();
@@ -803,7 +803,7 @@ pub(crate) mod tests {
             crate::automated_history::begin_run(v, "chat", Some("test-agent-edit")).unwrap();
         std::fs::write(
             v.join("workspaces/ops/WORKSPACE.md"),
-            "---\nhollow_workspace: 1\ntitle: Ops\n---\n# Ops\n\nVersion three (agent).\n",
+            "---\nburrow_workspace: 1\ntitle: Ops\n---\n# Ops\n\nVersion three (agent).\n",
         )
         .unwrap();
         crate::automated_history::finish_run(v, handle, "completed").unwrap();
@@ -841,7 +841,7 @@ pub(crate) mod tests {
         assert!(crate::automated_history::load_object(v, &hash).is_ok());
         // Review fix: an unreadable snapshot manifest stops object GC, as an
         // unreadable run record does.
-        std::fs::write(v.join(".hollow-history/snapshots/broken.json"), "{not json").unwrap();
+        std::fs::write(v.join(".burrow-history/snapshots/broken.json"), "{not json").unwrap();
         let stray = crate::automated_history::content_hash(b"unreferenced");
         crate::automated_history::with_history_lock(|| {
             crate::automated_history::store_object(v, &stray, b"unreferenced")
@@ -904,7 +904,7 @@ pub(crate) mod tests {
         take(v, at(1, 3)).unwrap();
         std::fs::write(
             v.join("workspaces/ops/WORKSPACE.md"),
-            "---\nhollow_workspace: 1\ntitle: Ops\n---\n# Ops\n\nVersion two.\n",
+            "---\nburrow_workspace: 1\ntitle: Ops\n---\n# Ops\n\nVersion two.\n",
         )
         .unwrap();
         take(v, at(5, 3)).unwrap();

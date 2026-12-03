@@ -1,6 +1,6 @@
 //! "Connect this Mac's context" (two-Macs F3, 2026-11-15): the two-Macs form
 //! of "Back up and sync your vault". When another Mac appears (a runner named
-//! in `slot-remote`, or a Mac paired in Machines, M2), Hollow offers once per
+//! in `slot-remote`, or a Mac paired in Machines, M2), Burrow offers once per
 //! Mac pair to connect this Mac's context layers: the personal clone, the
 //! organization clone (read only), this Mac's name (slug) and its home file
 //! `home/<slug>.md`, and the vault row, which stays held until V6 gives the
@@ -10,9 +10,9 @@
 //! whole through a temp file and a rename (0600):
 //! `{"version":1,"pairs":{"<a>+<b>":{"offeredAt","answer","answeredAt"}}}`.
 //! A pair key is this Mac's `machineId` and the other Mac's id, sorted, so
-//! A-B and B-A are one pair. A runner has no Hollow id of its own: it is
+//! A-B and B-A are one pair. A runner has no Burrow id of its own: it is
 //! `runner:<alias>`. A file that doesn't parse reads as empty and is refused,
-//! never overwritten, by a write. Fields a later Hollow adds are kept.
+//! never overwritten, by a write. Fields a later Burrow adds are kept.
 //!
 //! **When it is offered** ([`offer_due`]): a pair with no record; else never
 //! once the answer is Connected or Not for this Mac; else (Not now, or
@@ -26,7 +26,7 @@
 //!
 //! **Connect** ([`mac_context_connect`], the person's click): the request
 //! names layers and repo addresses, never a path. Each clone goes to the
-//! layer's saved clone folder, else its default (`~/Hollow/Context/<layer>`),
+//! layer's saved clone folder, else its default (`~/Burrow/Context/<layer>`),
 //! checked by `context_roots`' path rules; a folder that is already a git
 //! clone is kept (and saved as the root when it wasn't), one holding other
 //! files is refused. git clones into a hidden staging folder beside the root
@@ -330,7 +330,7 @@ impl Here {
     fn target(&self, layer: Layer) -> PathBuf {
         self.saved.get(layer).map(PathBuf::from).unwrap_or_else(|| {
             self.home
-                .join("Hollow")
+                .join("Burrow")
                 .join("Context")
                 .join(layer.as_str())
         })
@@ -667,7 +667,7 @@ pub(crate) async fn clone_layer(at: &RootsAt, layer: Layer, url: Option<&str>) -
     let wanted = saved
         .get(layer)
         .map(PathBuf::from)
-        .unwrap_or_else(|| at.home.join("Hollow").join("Context").join(name));
+        .unwrap_or_else(|| at.home.join("Burrow").join("Context").join(name));
     let target = match roots::normalize_root(&wanted.to_string_lossy(), &at.home) {
         Ok(t) => t,
         Err(e) => return step(name, "refused", format!("{}: {e}", wanted.display())),
@@ -713,7 +713,7 @@ pub(crate) async fn clone_layer(at: &RootsAt, layer: Layer, url: Option<&str>) -
                 name,
                 "refused",
                 format!(
-                    "{} holds files and isn't a git clone; Hollow won't clone over it. Empty it or choose another folder in Settings, Context.",
+                    "{} holds files and isn't a git clone; Burrow won't clone over it. Empty it or choose another folder in Settings, Context.",
                     target.display()
                 ),
             )
@@ -746,7 +746,7 @@ pub(crate) async fn clone_layer(at: &RootsAt, layer: Layer, url: Option<&str>) -
     }
     let bytes: [u8; 6] = rand::random();
     let tag: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
-    let staging_name = format!(".{}.hollow-clone-{tag}", leaf.to_string_lossy());
+    let staging_name = format!(".{}.burrow-clone-{tag}", leaf.to_string_lossy());
     let staging = parent.join(&staging_name);
     let args = [
         "-c",
@@ -830,7 +830,7 @@ pub(crate) async fn clone_layer(at: &RootsAt, layer: Layer, url: Option<&str>) -
 /// The short home file Connect writes for `slug`.
 pub(crate) fn home_starter(slug: &str) -> String {
     format!(
-        "# {slug}\n\nFacts about this Mac ({slug}) that every chat running here should know: what it is for, what runs on it, where things live. Hollow reads this file at the start of each chat on this Mac.\n"
+        "# {slug}\n\nFacts about this Mac ({slug}) that every chat running here should know: what it is for, what runs on it, where things live. Burrow reads this file at the start of each chat on this Mac.\n"
     )
 }
 
@@ -868,7 +868,7 @@ pub(crate) fn write_home_file(root: &Path, slug: &str) -> Step {
     }
     let bytes: [u8; 6] = rand::random();
     let tag: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
-    let tmp = dir.join(format!(".{slug}.md.hollow-{tag}"));
+    let tmp = dir.join(format!(".{slug}.md.burrow-{tag}"));
     let wrote = (|| -> std::io::Result<()> {
         use std::io::Write;
         let mut f = fs::OpenOptions::new()

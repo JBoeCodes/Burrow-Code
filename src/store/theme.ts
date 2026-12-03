@@ -9,7 +9,7 @@ import type { CustomTheme, CustomThemeMeta } from '../types';
 // - 'light' / 'dark' — the built-in palettes baked into `styles.css`
 //   via `[data-theme=...]` selectors.
 // - a custom theme — a kitty-style palette file under
-//   `~/Library/Application Support/Hollow/themes/`. The frontend parses
+//   `~/Library/Application Support/Burrow/themes/`. The frontend parses
 //   it (well — Rust parses it; we just receive a `CustomTheme`), derives
 //   the full set of design tokens, and applies them as inline CSS
 //   variables on `<html>` so they win over the baked-in palette.
@@ -99,7 +99,7 @@ if (glass()) {
   api.setWindowVibrancy(true, initialTheme === 'dark').catch(() => { /* ignore */ });
 }
 
-/// Every Hollow design token that the custom-theme deriver writes to.
+/// Every Burrow design token that the custom-theme deriver writes to.
 /// Used to wipe the inline overrides cleanly when the user goes back to
 /// stock light/dark — `removeProperty()` is selective so we don't blow
 /// away other inline styles set elsewhere.
@@ -245,7 +245,7 @@ export function setActiveTheme(
 // ── Custom theme color derivation ─────────────────────────────────────
 //
 // The kitty palette gives us 4 anchor colors (accent, fg, bg, +16-slot
-// ANSI). Hollow uses ~32 design tokens. We derive the rest by mixing
+// ANSI). Burrow uses ~32 design tokens. We derive the rest by mixing
 // fg/bg in fixed ratios for surface levels, picking semantic colors
 // from the ANSI palette (1=red, 2=green, 6=cyan…), and synthesizing
 // alpha tints from the accent.

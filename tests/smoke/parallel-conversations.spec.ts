@@ -88,7 +88,7 @@ for (const theme of ['light', 'dark', 'glass']) test(`a background build complet
   await page.addInitScript(theme => { localStorage.setItem('theme', theme === 'light' ? 'light' : 'dark'); localStorage.setItem('glass', theme === 'glass' ? 'on' : 'off'); }, theme);
   await installEventBridge(page);
   await page.addInitScript(() => {
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(['alpha', 'other']));
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(['alpha', 'other']));
     localStorage.setItem('mockWorkspaceSessions', JSON.stringify(['alpha', 'other'].map(id => ({ key: `s-b7-${id}`, title: `${id} build`, agent: 'codex', cwd: `/fixture/${id}`, createdAt: new Date().toISOString(), lastActivityAt: new Date().toISOString(), turnCount: 1, stints: [] }))));
     localStorage.setItem('mockWorkspaces', JSON.stringify(['alpha', 'other'].map(id => ({ id, title: id, status: 'active', path: `workspaces/${id}`, cwd: `/fixture/${id}`, modified: '', build: { exists: true, branch: 'fake' } }))));
   });

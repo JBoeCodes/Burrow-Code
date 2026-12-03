@@ -137,7 +137,7 @@ export interface AnnotationDraft {
   savedAt: string;
 }
 
-export const DRAFTS_KEY = 'hollow.annotateDrafts';
+export const DRAFTS_KEY = 'burrow.annotateDrafts';
 /** Per scope; the oldest goes first. */
 export const MAX_DRAFTS = 4;
 

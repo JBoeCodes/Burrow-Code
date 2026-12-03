@@ -13,7 +13,7 @@
 // shown as {id, name, channels, revoked, createdAt}: never a token hash.
 // Errors are one line on stderr (`people: ...`), exit 1; bad usage exit 2.
 //
-// Secrets. The token is made on the publisher's Mac (Hollow's People card)
+// Secrets. The token is made on the publisher's Mac (Burrow's People card)
 // and never reaches this script: only its hash does, and only on stdin
 // (never argv, a file or a log line; an argument shaped like a hash is
 // refused). Nothing prints a hash. The R2 credentials come from the
@@ -91,7 +91,7 @@ export function shown(entry) {
   };
 }
 
-export const MISSING = 'people.json is not in the bucket; check HOLLOW_R2_BUCKET, or start a new list with `init` (or `add --init`)';
+export const MISSING = 'people.json is not in the bucket; check BURROW_R2_BUCKET, or start a new list with `init` (or `add --init`)';
 
 /** The bucket's people.json as raw data, checked, with its ETag. A missing
  *  file is `{data: null}`. */
@@ -232,7 +232,7 @@ export async function main(argv = process.argv.slice(2), io = {}) {
     return 0;
   } catch (e) {
     const code = e instanceof PeopleError ? e.code : 1;
-    const words = e instanceof PeopleError || /^R2 /.test(e?.message ?? '') || /needs HOLLOW_R2|HOLLOW_R2_/.test(e?.message ?? '')
+    const words = e instanceof PeopleError || /^R2 /.test(e?.message ?? '') || /needs BURROW_R2|BURROW_R2_/.test(e?.message ?? '')
       ? e.message
       : 'failed';
     err.write(`people: ${words}\n`);

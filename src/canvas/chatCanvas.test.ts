@@ -8,7 +8,7 @@ import {
 } from './chatCanvas';
 
 const BODY = '<hc-canvas id="release-status" title="Release status" height="320">\n  <hc-stats><hc-stat label="Bed" value="29"></hc-stat></hc-stats>\n</hc-canvas>';
-const REPLY = `Here is where the release stands.\n\n\`\`\`hollow-canvas\n${BODY}\n\`\`\`\n\nAll green.`;
+const REPLY = `Here is where the release stands.\n\n\`\`\`burrow-canvas\n${BODY}\n\`\`\`\n\nAll green.`;
 
 /** The canvas segment's view at every streaming flush of REPLY. */
 function viewsWhileStreaming(reply: string) {
@@ -38,7 +38,7 @@ describe('a canvas while its reply streams', () => {
 
   it('a body at exactly 128 KB never reads too-large while its closing fence arrives', () => {
     const at = `<hc-canvas id="big" title="Big">${'a'.repeat(131028)}</hc-canvas>`;
-    const reply = `\`\`\`hollow-canvas\n${at}\n\`\``;
+    const reply = `\`\`\`burrow-canvas\n${at}\n\`\``;
     const seg = parseSegments(reply)[0];
     expect(seg.kind === 'canvas' && chatCanvasView(seg.code, seg.closed).state).toBe('drawing');
   });
@@ -46,7 +46,7 @@ describe('a canvas while its reply streams', () => {
   it('a body at exactly 128 KB never reads too-large once the newline after its root arrives', () => {
     const at = `<hc-canvas id="big" title="Big">${'a'.repeat(131028)}</hc-canvas>`;
     for (const tail of ['\n', '\n  ', '\n\t']) {
-      const seg = parseSegments(`\`\`\`hollow-canvas\n${at}${tail}`)[0];
+      const seg = parseSegments(`\`\`\`burrow-canvas\n${at}${tail}`)[0];
       expect(seg.kind === 'canvas' && chatCanvasView(seg.code, seg.closed).state).toBe('drawing');
     }
   });
@@ -77,19 +77,19 @@ describe('a canvas whose reply settled before its fence closed', () => {
   // fence: the reply is finished, so the fence is read as ended and a
   // truncated canvas shows its source and Ask to fix, never a skeleton.
   it('is broken when the reply stopped inside the canvas', () => {
-    const { view } = settledView('Status:\n\n```hollow-canvas\n<hc-canvas id="release-status" title="Release status">\n<p>29 che');
+    const { view } = settledView('Status:\n\n```burrow-canvas\n<hc-canvas id="release-status" title="Release status">\n<p>29 che');
     expect(view).toMatchObject({ state: 'invalid', code: 'unclosed', root: { id: 'release-status', title: 'Release status' } });
   });
 
   it('is broken when the reply stopped inside the root tag or before any body', () => {
-    expect(settledView('```hollow-canvas\n<hc-canvas id="release-status" ti').view).toMatchObject({ state: 'invalid', code: 'unclosed' });
-    expect(settledView('```hollow-canvas\n<hc-can').view).toMatchObject({ state: 'invalid', code: 'no-root' });
-    expect(settledView('Here:\n\n```hollow-canv').view).toMatchObject({ state: 'invalid', code: 'no-root', root: null });
+    expect(settledView('```burrow-canvas\n<hc-canvas id="release-status" ti').view).toMatchObject({ state: 'invalid', code: 'unclosed' });
+    expect(settledView('```burrow-canvas\n<hc-can').view).toMatchObject({ state: 'invalid', code: 'no-root' });
+    expect(settledView('Here:\n\n```burrow-canv').view).toMatchObject({ state: 'invalid', code: 'no-root', root: null });
   });
 
   it('is ready when the canvas is whole and only the closing fence is missing or half typed', () => {
     for (const tail of ['', '\n', '\n``', '\n  ~']) {
-      const { body, view } = settledView(`\`\`\`hollow-canvas\n${BODY}${tail}`);
+      const { body, view } = settledView(`\`\`\`burrow-canvas\n${BODY}${tail}`);
       expect(view.state).toBe('ready');
       // The body the store would save is the canvas, not the half-typed fence.
       expect(body).toEqual({ code: BODY, closed: true });
@@ -106,15 +106,15 @@ describe('a canvas whose reply settled before its fence closed', () => {
 describe('Ask to fix', () => {
   it('drafts a short request that quotes the error and names the canvas', () => {
     const text = canvasFixRequest({ id: 'release-status', title: 'Release status' }, 'ReferenceError: data is not defined');
-    expect(text).toBe('The canvas "Release status" (id release-status) is broken: "ReferenceError: data is not defined". Please send a corrected hollow-canvas fence with the same id.');
+    expect(text).toBe('The canvas "Release status" (id release-status) is broken: "ReferenceError: data is not defined". Please send a corrected burrow-canvas fence with the same id.');
   });
 
   it('works without a root, and keeps a long error to one bounded line', () => {
     const text = canvasFixRequest(null, `line one\n${'x'.repeat(1000)}`);
-    expect(text.startsWith('The hollow-canvas fence in your last reply is broken: "line one xxx')).toBe(true);
+    expect(text.startsWith('The burrow-canvas fence in your last reply is broken: "line one xxx')).toBe(true);
     expect(text).not.toContain('\n');
     expect(text.length).toBeLessThan(420);
-    expect(text.endsWith('Please send a corrected hollow-canvas fence.')).toBe(true);
+    expect(text.endsWith('Please send a corrected burrow-canvas fence.')).toBe(true);
   });
 });
 

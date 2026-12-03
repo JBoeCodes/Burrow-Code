@@ -1,5 +1,5 @@
 // Status, priority and assignee marks for the Tasks page (overhaul B1),
-// drawn in Hollow's own tokens: the status ring by state kind (a tracker's
+// drawn in Burrow's own tokens: the status ring by state kind (a tracker's
 // names vary, its kinds don't), priority bars, and an initials avatar.
 import { Show } from 'solid-js';
 import type { TrackerStateKind } from '../../generated/ipc';

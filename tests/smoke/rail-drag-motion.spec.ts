@@ -6,10 +6,10 @@ async function seed(page: Page) {
     const cwd = '/Users/fixture/vault/workspaces/quick-chats';
     const at = '2026-11-20T12:00:00Z';
     const session = { key, title: 'Drag example', agent: 'claude', harnessSessionId: null, cwd, createdAt: at, lastActivityAt: at, endedAt: null, turnCount: 1, parentKey: null, forkKind: null, adopted: false, stints: [], resumable: 'none' };
-    localStorage.removeItem('hollow.railCollapsed');
-    localStorage.removeItem('hollow.workspace');
-    localStorage.removeItem('hollow.railSections.v1');
-    localStorage.setItem('hollow.studio.panelAnimationMs', '200');
+    localStorage.removeItem('burrow.railCollapsed');
+    localStorage.removeItem('burrow.workspace');
+    localStorage.removeItem('burrow.railSections.v1');
+    localStorage.setItem('burrow.studio.panelAnimationMs', '200');
     localStorage.setItem('mockWorkspaces', JSON.stringify([{ id: 'quick-chats', title: 'Quick chats', kind: 'quick', status: 'active', path: 'workspaces/quick-chats', cwd, modified: at }]));
     localStorage.setItem('mockWorkspaceSessions', JSON.stringify([session]));
     localStorage.setItem('mockWorkspaceConversations', JSON.stringify({ [key]: { summary: session, turns: [], eventsRetained: true } }));

@@ -116,7 +116,7 @@ it('keeps two conversations in one project separate when switching drafts', asyn
 });
 
 it('assigns a legacy workspace draft to its default conversation, not the first clicked chat', async () => {
-  state.saved.set('hollow.draft.alpha', 'Legacy draft');
+  state.saved.set('burrow.draft.alpha', 'Legacy draft');
   state.sessionTarget.mockResolvedValue({ workspaceId: 'alpha', session: old });
   await selectWorkspace('alpha', 's-old');
   expect(state.draft).toBe('');

@@ -1,6 +1,6 @@
 {
   "id": "int-1",
-  "reason": "hollow:question",
+  "reason": "burrow:question",
   "message": "Which channel?",
   "toolCallId": "toolu-009",
   "responseSchema": {

@@ -4,7 +4,7 @@ import { choose } from './choose';
 /**
  * Per-agent permission menus (2026-11-12): a chat's access chip and its model
  * menu's Permissions row list the chat's agent's own modes, by their own
- * names (`src/agentPermModes.ts`), with Hollow's own cards in one last line.
+ * names (`src/agentPermModes.ts`), with Burrow's own cards in one last line.
  */
 
 async function openChat(page: Page) {
@@ -34,16 +34,16 @@ async function useAgent(page: Page, agent: string, mode: string) {
 const MENUS: [agent: string, mode: string, chip: string, items: string[], options: string[], last: RegExp][] = [
   ['claude', 'acceptEdits', 'Access: Accept edits',
     ['Default', 'Accept edits · current', 'Plan', 'Auto', 'Bypass permissions'],
-    ['Default', 'Accept edits', 'Plan', 'Auto', 'Bypass permissions'], /^Hollow still asks on a card .*; Bypass permissions skips/],
+    ['Default', 'Accept edits', 'Plan', 'Auto', 'Bypass permissions'], /^Burrow still asks on a card .*; Bypass permissions skips/],
   ['codex', 'default', 'Access: Ask for approval',
     ['Read only', 'Ask for approval · current', 'Approve for me', 'Full access'],
-    ['Read only', 'Ask for approval', 'Approve for me', 'Full access'], /^Hollow still asks on a card .*; Full access skips/],
+    ['Read only', 'Ask for approval', 'Approve for me', 'Full access'], /^Burrow still asks on a card .*; Full access skips/],
   ['grok', 'plan', 'Access: Plan',
     ['Default', 'Accept edits', 'Plan · current', 'Auto', 'Bypass permissions'],
-    ['Default', 'Accept edits', 'Plan', 'Auto', 'Bypass permissions'], /^Hollow’s own cards can’t reach Grok/],
+    ['Default', 'Accept edits', 'Plan', 'Auto', 'Bypass permissions'], /^Burrow’s own cards can’t reach Grok/],
   ['antigravity', 'bypassPermissions', 'Access: Skip permissions (unrestricted)',
     ['Accept edits', 'Plan', 'Auto', 'Skip permissions · current'],
-    ['Accept edits', 'Plan', 'Auto', 'Skip permissions'], /^Hollow’s own cards can’t reach Antigravity/],
+    ['Accept edits', 'Plan', 'Auto', 'Skip permissions'], /^Burrow’s own cards can’t reach Antigravity/],
 ];
 
 for (const [agent, mode, chip, items, options, last] of MENUS) {

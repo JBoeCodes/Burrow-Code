@@ -1,13 +1,13 @@
-//! The webview bridge for Hollow app tools (PR A4): what only the webview
+//! The webview bridge for Burrow app tools (PR A4): what only the webview
 //! owns (UI settings in its stores and localStorage, and navigation) is
 //! changed by the webview itself, through its own store setters.
 //!
 //! The broker calls [`request`]: it emits `app-ui-request {id, op, args}`,
 //! and `src/appBridge.ts` applies it and answers with the `app_ui_respond`
 //! command, which wakes the waiting request. [`TIMEOUT`] is 10 s. With
-//! Hollow's window closed (the tray keeps the app running, the window is
+//! Burrow's window closed (the tray keeps the app running, the window is
 //! hidden) nothing is asked: the user can't see the change, so a read is
-//! refused with "open Hollow's window". A `set` is queued instead (see
+//! refused with "open Burrow's window". A `set` is queued instead (see
 //! [`queue_ui_setting_for`]): `pending-ui-settings.json` in the app-data
 //! folder. Closing the window only hides it, so its page usually stays
 //! loaded: the queue nudges it (`app-ui-pending`), and the webview drains
@@ -32,7 +32,7 @@ pub(crate) const REQUEST_EVENT: &str = "app-ui-request";
 /// How long a bridge request waits for the webview's answer.
 pub(crate) const TIMEOUT: Duration = Duration::from_secs(10);
 /// The refusal while the window is closed.
-pub(crate) const WINDOW_CLOSED: &str = "Hollow's window is closed, so this can't change what it shows. Open Hollow's window and try again; nothing changed.";
+pub(crate) const WINDOW_CLOSED: &str = "Burrow's window is closed, so this can't change what it shows. Open Burrow's window and try again; nothing changed.";
 
 static SEQ: AtomicU64 = AtomicU64::new(1);
 static PENDING: Mutex<Option<HashMap<String, tokio::sync::oneshot::Sender<Value>>>> =
@@ -51,7 +51,7 @@ pub(crate) fn with_pending<R>(
 #[tauri::command]
 pub fn app_ui_respond(id: String, result: Value) -> Result<(), String> {
     let sender = with_pending(|pending| pending.remove(&id))
-        .ok_or_else(|| format!("no pending Hollow app request {id}"))?;
+        .ok_or_else(|| format!("no pending Burrow app request {id}"))?;
     sender
         .send(result)
         .map_err(|_| "the request already gave up".to_string())
@@ -64,7 +64,7 @@ pub(crate) const PENDING_FILE: &str = "pending-ui-settings.json";
 /// The nudge a queued change sends a loaded (hidden) webview to drain now.
 pub(crate) const PENDING_EVENT: &str = "app-ui-pending";
 /// What the COO tells the caller about a queued change.
-pub(crate) const QUEUED_NOTE: &str = "Hollow's window is closed, so the COO queued this change. It applies at once if Hollow's page is still loaded behind the closed window, else when the window next opens.";
+pub(crate) const QUEUED_NOTE: &str = "Burrow's window is closed, so the COO queued this change. It applies at once if Burrow's page is still loaded behind the closed window, else when the window next opens.";
 
 /// Serializes the queue's read-modify-write.
 static QUEUE_LOCK: Mutex<()> = Mutex::new(());
@@ -247,7 +247,7 @@ pub fn ack_pending_ui_settings(versions: Map<String, Value>) -> Result<usize, St
     ack_in(&pending_path()?, &versions)
 }
 
-/// Whether Hollow's main window is open (visible or positively focused).
+/// Whether Burrow's main window is open (visible or positively focused).
 pub(crate) fn window_open(app: &AppHandle) -> bool {
     crate::lifecycle::main_window_state(app).is_some_and(|state| state.ui_available())
 }
@@ -264,7 +264,7 @@ pub(crate) fn request(app: &AppHandle, op: &str, args: Value) -> Result<Value, S
     if let Err(error) = app.emit(REQUEST_EVENT, json!({ "id": id, "op": op, "args": args })) {
         with_pending(|pending| pending.remove(&id));
         return Err(format!(
-            "Could not reach Hollow's window ({error}); nothing changed."
+            "Could not reach Burrow's window ({error}); nothing changed."
         ));
     }
     wait(&id, rx, TIMEOUT)
@@ -282,13 +282,13 @@ pub(crate) fn wait(
         match rx.try_recv() {
             Ok(answer) => break answer,
             Err(tokio::sync::oneshot::error::TryRecvError::Closed) => {
-                return Err("Hollow's window stopped answering; nothing changed.".into());
+                return Err("Burrow's window stopped answering; nothing changed.".into());
             }
             Err(tokio::sync::oneshot::error::TryRecvError::Empty) => {}
         }
         if std::time::Instant::now() >= deadline {
             with_pending(|pending| pending.remove(id));
-            return Err(format!("Hollow's window did not answer within {} seconds. Open Hollow's window and try again.", timeout.as_secs()));
+            return Err(format!("Burrow's window did not answer within {} seconds. Open Burrow's window and try again.", timeout.as_secs()));
         }
         std::thread::sleep(Duration::from_millis(20));
     };
@@ -298,7 +298,7 @@ pub(crate) fn wait(
         Err(answer
             .get("error")
             .and_then(Value::as_str)
-            .unwrap_or("Hollow's window refused the change; nothing changed.")
+            .unwrap_or("Burrow's window refused the change; nothing changed.")
             .to_string())
     }
 }

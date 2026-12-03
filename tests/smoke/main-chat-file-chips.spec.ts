@@ -50,7 +50,7 @@ test('a Main chat reply shows its file paths as chips', async ({ page }) => {
     'The record is in `outputs/install-verification-f69b5e3c9-2026-11-11.md`.',
     '',
     'Hand checks: `workspaces/local-f9ebfd0d1c780db6a000fcf2/outputs/coo-rebuild-2026-11-10/REPORT.md`,',
-    'also hollow `outputs/coo-rebuild-2026-11-10/REPORT.md` and [the plan](workspaces/main/PLAN.md).',
+    'also burrow `outputs/coo-rebuild-2026-11-10/REPORT.md` and [the plan](workspaces/main/PLAN.md).',
   ].join('\n');
   // Streamed like a live turn: deltas cut mid-path, a pause between them.
   for (let at = 0; at < text.length; at += 23) {

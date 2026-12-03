@@ -219,12 +219,12 @@ test('Tasks board uses the width; Agenda week is gone (H11, overnight 11-08 S3)'
 test('connected-project coverage is one actionable line with details (H03)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => {
-    const files = [{ path: '/Hollow/Projects/Launch/README.md', relative: 'Launch/README.md', projectId: 'local-demo', size: 64, readable: true },
-      ...Array.from({ length: 6 }, (_, i) => ({ path: `/Hollow/Projects/Mono/generated/f${i}.md`, relative: `Mono/generated/f${i}.md`, projectId: 'local-mono', size: 10, readable: true })),
-      { path: '/Hollow/Projects/Mono/deck.key', relative: 'Mono/deck.key', projectId: 'local-mono', size: 10, readable: false }];
-    localStorage.setItem('mockDirectories', JSON.stringify({ version: 1, pendingRestart: false, homePath: '/Hollow', projectsPath: '/Hollow/Projects', vaultPath: '/Hollow/Vault', refreshedAt: '2026-09-28T00:00:00Z',
-      projects: [{ id: 'local-demo', title: 'Launch', path: '/Hollow/Projects/Launch' }, { id: 'local-mono', title: 'Mono', path: '/Hollow/Projects/Mono' }], files,
-      warnings: ['Mono: only the first 2500 files are indexed; add .hollowignore rules to choose which.', 'permission denied: /Hollow/Projects/Locked'],
+    const files = [{ path: '/Burrow/Projects/Launch/README.md', relative: 'Launch/README.md', projectId: 'local-demo', size: 64, readable: true },
+      ...Array.from({ length: 6 }, (_, i) => ({ path: `/Burrow/Projects/Mono/generated/f${i}.md`, relative: `Mono/generated/f${i}.md`, projectId: 'local-mono', size: 10, readable: true })),
+      { path: '/Burrow/Projects/Mono/deck.key', relative: 'Mono/deck.key', projectId: 'local-mono', size: 10, readable: false }];
+    localStorage.setItem('mockDirectories', JSON.stringify({ version: 1, pendingRestart: false, homePath: '/Burrow', projectsPath: '/Burrow/Projects', vaultPath: '/Burrow/Vault', refreshedAt: '2026-09-28T00:00:00Z',
+      projects: [{ id: 'local-demo', title: 'Launch', path: '/Burrow/Projects/Launch' }, { id: 'local-mono', title: 'Mono', path: '/Burrow/Projects/Mono' }], files,
+      warnings: ['Mono: only the first 2500 files are indexed; add .burrowignore rules to choose which.', 'permission denied: /Burrow/Projects/Locked'],
       coverage: { projects: [{ id: 'local-demo', title: 'Launch', indexed: 1, found: 1, capped: false, folders: [] }, { id: 'local-mono', title: 'Mono', indexed: 2500, found: 2500, capped: true, folders: [{ relative: 'Mono/generated', files: 2100 }, { relative: 'Mono/src', files: 400 }] }], scanLimited: false, maxFiles: 20000, maxProjectFiles: 2500, excluded: [] } }));
   });
   await page.goto('/?mock=1');

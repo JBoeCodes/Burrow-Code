@@ -62,9 +62,9 @@ export function withheldText(code: string | null | undefined): string | null {
 export function blockedText(item: ContextReviewItem): string | null {
   switch (item.blocked) {
     case null: case undefined: return null;
-    case 'secret': return 'It looks like it holds a secret, so Hollow won\'t copy it anywhere. Take the secret out, then scan again.';
-    case 'block-flag': return `A blocking rule matched${item.blockedRule ? ` (${item.blockedRule})` : ''}, so Hollow won't copy it. Fix the file, then scan again.`;
-    default: return 'Hollow didn\'t read this file in the scan (too large, over the read budget or unreadable), so it can\'t check what it would copy.';
+    case 'secret': return 'It looks like it holds a secret, so Burrow won\'t copy it anywhere. Take the secret out, then scan again.';
+    case 'block-flag': return `A blocking rule matched${item.blockedRule ? ` (${item.blockedRule})` : ''}, so Burrow won't copy it. Fix the file, then scan again.`;
+    default: return 'Burrow didn\'t read this file in the scan (too large, over the read budget or unreadable), so it can\'t check what it would copy.';
   }
 }
 
@@ -86,11 +86,11 @@ export function disabledText(choice: ContextReviewChoice): string | null {
     case null: case undefined: return null;
     case 'no-personal-root': return 'Connect your personal context in Settings, Sources, Context first.';
     case 'no-org-root': return 'Connect the organization context in Settings, Sources, Context first.';
-    case 'target-exists': return `${choice.target ?? 'That file'} is already in your personal context. Hollow never overwrites it.`;
+    case 'target-exists': return `${choice.target ?? 'That file'} is already in your personal context. Burrow never overwrites it.`;
     case 'not-a-project-file': return 'This file is in your own agent folder, not a project\'s repo.';
     case 'org-only': return 'An org fact goes to the organization layer, or Skip it.';
     case 'no-machine': return 'Set this Mac\'s machine name in Settings, Sources, Context first.';
-    case 'stale': return `Hollow proposes Skip for this entry.${choice.detail ? ` ${choice.detail}` : ''} Skip it, or pick another layer.`;
+    case 'stale': return `Burrow proposes Skip for this entry.${choice.detail ? ` ${choice.detail}` : ''} Skip it, or pick another layer.`;
     default: return choice.detail ?? 'That layer can\'t take this item.';
   }
 }
@@ -103,9 +103,9 @@ export function choiceText(item: ContextReviewItem, choice: ContextReviewChoice)
       ? `Copies it into this Mac's home folder as ${choice.target}. Nothing else is written.`
       : 'Copies it into this Mac\'s home folder in your personal context. Nothing else is written.';
     case 'stale': return 'Skip it: nothing is written.';
-    case 'project': if (item.sort) return `Needs the project lead: a suggested pull request for the project ${choice.target ?? 'it came from'}. Hollow writes nothing and opens nothing; Accept only clears it from this card.`;
-      return `A suggested pull request for ${item.rootLabel}'s own repo${choice.target ? ` (${choice.target})` : ''}. Hollow writes nothing and opens nothing; Accept only clears it from this card.`;
-    default: return `Opens a pull request in the organization repo${choice.target ? ` for ${choice.target}` : ''}. Hollow asks first.`;
+    case 'project': if (item.sort) return `Needs the project lead: a suggested pull request for the project ${choice.target ?? 'it came from'}. Burrow writes nothing and opens nothing; Accept only clears it from this card.`;
+      return `A suggested pull request for ${item.rootLabel}'s own repo${choice.target ? ` (${choice.target})` : ''}. Burrow writes nothing and opens nothing; Accept only clears it from this card.`;
+    default: return `Opens a pull request in the organization repo${choice.target ? ` for ${choice.target}` : ''}. Burrow asks first.`;
   }
 }
 
@@ -131,13 +131,13 @@ export function layerOptions(item: ContextReviewItem): { value: ContextReviewLay
 }
 
 /** The confirm an Org Accept shows first: it opens a pull request, which
- *  Hollow merges at once when the person owns the org repo (the Accept is
+ *  Burrow merges at once when the person owns the org repo (the Accept is
  *  attended, so CX8 merges an owner's PR once its checks pass). */
 export function orgConfirm(item: ContextReviewItem, choice: ContextReviewChoice): { title: string; body: string; confirmLabel: string } {
   const what = item.source === 'org' ? `the org fact "${item.rootLabel}"` : `${item.relPath} from ${item.rootLabel}`;
   return {
     title: 'Open a pull request?',
-    body: `Hollow will open a pull request in the organization repo that adds ${what}${choice.target ? ` as ${choice.target}` : ''}. It is scanned first. If you own the organization repo, Hollow opens the pull request and merges it at once (as soon as its checks pass); otherwise it waits for the owner's approval. Your teammates see it once it merges.`,
+    body: `Burrow will open a pull request in the organization repo that adds ${what}${choice.target ? ` as ${choice.target}` : ''}. It is scanned first. If you own the organization repo, Burrow opens the pull request and merges it at once (as soon as its checks pass); otherwise it waits for the owner's approval. Your teammates see it once it merges.`,
     confirmLabel: 'Open pull request',
   };
 }

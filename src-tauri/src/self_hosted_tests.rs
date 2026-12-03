@@ -159,7 +159,7 @@ fn a_self_hosted_run_carries_no_anthropic_credential() {
 }
 
 /// Every `ANTHROPIC_*` variable the app inherited is removed, not only the
-/// ones Hollow knows by name.
+/// ones Burrow knows by name.
 #[test]
 fn inherited_anthropic_variables_are_removed() {
     let mut cmd = Command::new("/bin/true");
@@ -219,7 +219,7 @@ fn a_normal_claude_run_is_unchanged() {
             "Bash(gh issue view:*)",
             "Bash(gh issue list:*)",
             "Bash(gh search:*)",
-            "Bash(printenv HOLLOW_SCRATCH_DIR)",
+            "Bash(printenv BURROW_SCRATCH_DIR)",
             "--strict-mcp-config",
             "--mcp-config",
             r#"{"mcpServers":{}}"#,
@@ -510,7 +510,7 @@ fn a_pack_over_the_cap_is_trimmed_with_a_note() {
     let t = target();
     let cap = t.pack_cap_chars();
     assert_eq!(cap, (100_000 - HARNESS_RESERVE as usize) * CHARS_PER_TOKEN);
-    let small = "<hollow-workspace>brief</hollow-workspace>\nWhat changed today?";
+    let small = "<burrow-workspace>brief</burrow-workspace>\nWhat changed today?";
     assert_eq!(fit_pack(small, 1_000, &t), (small.to_string(), None));
 
     let mut big = String::from("HEAD-START\n");
@@ -816,7 +816,7 @@ fn a_delegate_never_inherits_the_endpoint_or_the_key() {
     }
 }
 
-/// A served id Hollow knows never goes to Anthropic without its target;
+/// A served id Burrow knows never goes to Anthropic without its target;
 /// with it, it runs.
 #[test]
 fn a_known_served_id_needs_its_target() {
@@ -860,11 +860,11 @@ async fn the_served_id_never_goes_without_its_target() {
 
 /// A claude.ai connector (Anthropic's proxy on the person's login) never
 /// goes with a self-hosted run: the builder refuses it either way it could
-/// arrive, and an ordinary Hollow server is fine.
+/// arrive, and an ordinary Burrow server is fine.
 #[test]
 fn a_self_hosted_run_takes_no_claude_ai_connector() {
     let proxy = r#"{"mcpServers":{"mail":{"type":"claudeai-proxy","url":"https://mcp.example.com/mcp","id":"mcpsrv_1"}}}"#;
-    let stdio = r#"{"mcpServers":{"hollow_tasks":{"command":"/bin/echo","args":["tasks-mcp"]}}}"#;
+    let stdio = r#"{"mcpServers":{"burrow_tasks":{"command":"/bin/echo","args":["tasks-mcp"]}}}"#;
     let mut run = spec(ProcessScope::Inherited, Some(target()));
     run.mcp_config = Some(proxy.into());
     assert!(claude_login_servers(&run));
@@ -1060,18 +1060,18 @@ fn setters_that_are_not_chats_refuse_a_self_hosted_id() {
     assert!(why.contains("only a chat can use"), "{why}");
 }
 
-/// Q5 delta review: Hollow's own servers carry the self-hosted marker in
-/// their config env (as the run tag), so `hollow team-mcp` sees it even when
+/// Q5 delta review: Burrow's own servers carry the self-hosted marker in
+/// their config env (as the run tag), so `burrow team-mcp` sees it even when
 /// the CLI passes its servers no inherited environment; a library connector
 /// gets nothing, and the built command's config file carries it.
 #[test]
-fn hollow_servers_carry_the_marker_in_their_config() {
-    let config = r#"{"mcpServers":{"hollow_team":{"command":"/bin/echo","args":["team-mcp"],"env":{"HOLLOW_VAULT":"/v"}},"hollow_tasks":{"command":"/bin/echo"},"mail":{"command":"/bin/echo","env":{}}}}"#;
+fn burrow_servers_carry_the_marker_in_their_config() {
+    let config = r#"{"mcpServers":{"burrow_team":{"command":"/bin/echo","args":["team-mcp"],"env":{"BURROW_VAULT":"/v"}},"burrow_tasks":{"command":"/bin/echo"},"mail":{"command":"/bin/echo","env":{}}}}"#;
     let marked: serde_json::Value = serde_json::from_str(&with_marker(config, "qwen")).unwrap();
     let servers = &marked["mcpServers"];
-    assert_eq!(servers["hollow_team"]["env"][MARKER_ENV], "qwen");
-    assert_eq!(servers["hollow_team"]["env"]["HOLLOW_VAULT"], "/v");
-    assert_eq!(servers["hollow_tasks"]["env"][MARKER_ENV], "qwen");
+    assert_eq!(servers["burrow_team"]["env"][MARKER_ENV], "qwen");
+    assert_eq!(servers["burrow_team"]["env"]["BURROW_VAULT"], "/v");
+    assert_eq!(servers["burrow_tasks"]["env"][MARKER_ENV], "qwen");
     assert!(servers["mail"]["env"].get(MARKER_ENV).is_none());
     assert_eq!(with_marker("not json", "qwen"), "not json");
 
@@ -1084,7 +1084,7 @@ fn hollow_servers_carry_the_marker_in_their_config() {
     let written: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&argv[at + 1]).unwrap()).unwrap();
     assert_eq!(
-        written["mcpServers"]["hollow_team"]["env"][MARKER_ENV],
+        written["mcpServers"]["burrow_team"]["env"][MARKER_ENV],
         "qwen"
     );
     // An ordinary run's servers get none.
@@ -1190,7 +1190,7 @@ fn a_self_hosted_command_classifies_as_self_hosted_billing() {
 }
 
 /// Q8 second review: a Claude run on the person's own gateway (a base URL,
-/// and an auth token that is not a Hollow run key) is not billed by GPU
+/// and an auth token that is not a Burrow run key) is not billed by GPU
 /// time: it classifies as unknown billing, as before Q8.
 #[test]
 fn a_persons_own_gateway_is_not_self_hosted_billing() {
@@ -1264,7 +1264,7 @@ fn overrides(argv: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// Q9's verify: a self-hosted Codex run gets Hollow's own `CODEX_HOME` for
+/// Q9's verify: a self-hosted Codex run gets Burrow's own `CODEX_HOME` for
 /// the entry (made, no sign-in), a custom provider at the loopback
 /// forwarder whose key rides `env_key` (never argv), the served model and
 /// its window, `--disable apps`, an effort the entry takes (never `high`)
@@ -1323,7 +1323,7 @@ fn a_self_hosted_codex_run_gets_its_own_home_and_provider() {
     assert!(argv.iter().all(|a| !a.contains("sk-")));
     let set = overrides(&argv);
     for want in [
-        r#"model_provider="hollow-self-hosted""#,
+        r#"model_provider="burrow-self-hosted""#,
         r#"model="qwen3.8-27b""#,
         "model_context_window=131072",
         r#"model_reasoning_effort="medium""#,
@@ -1336,12 +1336,12 @@ fn a_self_hosted_codex_run_gets_its_own_home_and_provider() {
         "analytics.enabled=false",
         "feedback.enabled=false",
         "shell_environment_policy.ignore_default_excludes=false",
-        r#"shell_environment_policy.exclude=["HOLLOW_SELF_HOSTED_KEY"]"#,
+        r#"shell_environment_policy.exclude=["BURROW_SELF_HOSTED_KEY"]"#,
     ] {
         assert!(set.iter().any(|s| s == want), "{want} in {set:?}");
     }
     // No profile is pinned or selected: Codex 0.166.0 refuses a legacy
-    // `profile` key and selects one only with `--profile`, which Hollow
+    // `profile` key and selects one only with `--profile`, which Burrow
     // never passes.
     assert!(!argv
         .iter()
@@ -1362,12 +1362,12 @@ fn a_self_hosted_codex_run_gets_its_own_home_and_provider() {
     );
     let provider = set
         .iter()
-        .find(|s| s.starts_with("model_providers.hollow-self-hosted="))
+        .find(|s| s.starts_with("model_providers.burrow-self-hosted="))
         .expect("the provider table");
     for part in [
         r#"base_url="http://127.0.0.1:41234/v1""#,
         r#"wire_api="responses""#,
-        r#"env_key="HOLLOW_SELF_HOSTED_KEY""#,
+        r#"env_key="BURROW_SELF_HOSTED_KEY""#,
         "requires_openai_auth=false",
         "stream_idle_timeout_ms=900000",
     ] {
@@ -1433,7 +1433,7 @@ fn a_self_hosted_codex_runs_effort_follows_the_entrys_levels() {
 }
 
 /// Q9: an inherited OpenAI, Codex or Anthropic variable is removed by
-/// prefix, not only the ones Hollow knows by name, and `CODEX_HOME` is set
+/// prefix, not only the ones Burrow knows by name, and `CODEX_HOME` is set
 /// again to the entry's own.
 #[test]
 fn inherited_openai_and_codex_variables_are_removed() {
@@ -1491,7 +1491,7 @@ fn a_normal_codex_run_is_unchanged() {
     // acceptEdits runs the nested-`.git` profile (N22) in place of `-s`.
     let top = std::fs::canonicalize("/tmp").unwrap();
     let profile_fs = format!(
-        "permissions.hollow_auto.filesystem={{\"{0}/*/.git\"=\"deny\",\"{0}/*/**/.git\"=\"deny\"}}",
+        "permissions.burrow_auto.filesystem={{\"{0}/*/.git\"=\"deny\",\"{0}/*/**/.git\"=\"deny\"}}",
         top.display()
     );
     assert_eq!(
@@ -1506,13 +1506,13 @@ fn a_normal_codex_run_is_unchanged() {
             "--disable",
             "remote_plugin",
             "-c",
-            "default_permissions=\"hollow_auto\"",
+            "default_permissions=\"burrow_auto\"",
             "-c",
-            "permissions.hollow_auto.extends=\":workspace\"",
+            "permissions.burrow_auto.extends=\":workspace\"",
             "-c",
             &profile_fs,
             "-c",
-            "permissions.hollow_auto.network.enabled=false",
+            "permissions.burrow_auto.network.enabled=false",
             "exec",
             "--json",
             "--skip-git-repo-check",
@@ -1582,7 +1582,7 @@ fn a_self_hosted_codex_run_fails_closed() {
     let signed_in =
         agent::command_without_codex_listing(AgentKind::Codex, &codex_spec(target, "medium"));
     assert!(unavailable(&signed_in).contains("holds a sign-in"));
-    assert!(home.join("auth.json").exists(), "Hollow never deletes it");
+    assert!(home.join("auth.json").exists(), "Burrow never deletes it");
     // The inventory refuses it the same way, before Codex is asked.
     let listing =
         crate::codex_inventory::installed(&codex_spec(codex_target(app_data.path()), "medium"));
@@ -1687,13 +1687,13 @@ fn a_delegate_never_inherits_a_codex_runs_key_or_home() {
     assert!(!envs(&delegate).iter().any(|(k, _)| k == "CODEX_HOME"));
 }
 
-/// Q9 review: a Codex home holding a file Hollow never writes (a sign-in,
+/// Q9 review: a Codex home holding a file Burrow never writes (a sign-in,
 /// or config that could move the run), or a system or managed Codex config
 /// that can outrank `-c`, refuses the run naming the path; nothing is
 /// deleted. Probed with Codex 0.166.0: neither `exec` nor `app-server`
 /// writes one of these into the home.
 #[test]
-fn a_codex_home_with_config_hollow_never_writes_refuses_the_run() {
+fn a_codex_home_with_config_burrow_never_writes_refuses_the_run() {
     let dir = tempfile::tempdir().unwrap();
     let home = dir.path().join(CODEX_HOMES_DIR).join("qwen-codex");
     std::fs::create_dir_all(&home).unwrap();
@@ -1716,7 +1716,7 @@ fn a_codex_home_with_config_hollow_never_writes_refuses_the_run() {
     let managed = dir.path().join("managed_config.toml");
     std::fs::write(&managed, "").unwrap();
     let why = codex_home_problem(&home, std::slice::from_ref(&managed)).unwrap();
-    assert!(why.contains("can outrank what Hollow sets"), "{why}");
+    assert!(why.contains("can outrank what Burrow sets"), "{why}");
     assert!(why.contains(&managed.display().to_string()), "{why}");
     assert!(managed.exists(), "never deleted");
     let live = codex_outranking_files();

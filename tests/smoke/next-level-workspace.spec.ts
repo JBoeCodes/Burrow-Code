@@ -64,7 +64,7 @@ test('accepting a result records that version; a later edit needs a new review',
   await expect(states).toContainText('Written by Revise the labour section');
   await bar.getByRole('button', { name: 'Accept', exact: true }).click();
   await expect(states).toContainText('Accepted');
-  // The file changes outside Hollow.
+  // The file changes outside Burrow.
   await externalEdit(page, REVIEW, t => t.replace('Draft 3', 'Draft 4'));
   await page.goto('/?mock=1');
   await openQ3(page);

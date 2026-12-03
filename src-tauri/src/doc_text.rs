@@ -26,7 +26,7 @@
 //! so an image-only PDF isn't re-parsed each turn; a changed file re-reads.
 //! Its parses run behind a locked two-strike crash marker in the app cache
 //! ([`guarded`], overnight 9 A0b): a file that crashed the reader twice is
-//! refused until it changes, so one bad PDF in `sources/` can't take Hollow
+//! refused until it changes, so one bad PDF in `sources/` can't take Burrow
 //! down on every turn. The content index parses behind the same marker
 //! ([`extract_guarded`]), so the two strikes are the file's, not each
 //! reader's. A reader that finds the file's parse still running after 5 s
@@ -64,7 +64,7 @@ const CACHE_BYTES: usize = 64 * 1024 * 1024;
 /// Entries it holds (a lookup is a linear scan; most are small).
 const CACHE_ENTRIES: usize = 512;
 
-/// A document format Hollow reads itself.
+/// A document format Burrow reads itself.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum DocKind {
     Pdf,
@@ -73,7 +73,7 @@ pub(crate) enum DocKind {
     Xlsx,
 }
 
-/// The document format `path`'s extension names, if Hollow reads it.
+/// The document format `path`'s extension names, if Burrow reads it.
 pub(crate) fn kind(path: &Path) -> Option<DocKind> {
     let ext = path.extension()?.to_str()?.to_ascii_lowercase();
     match ext.as_str() {
@@ -456,12 +456,12 @@ fn weight(r: &Result<Arc<str>, String>) -> usize {
 
 /// What a file that crashed the reader twice reads as ([`guarded`]).
 pub(crate) const CRASHED_READER: &str =
-    "This file crashed Hollow's document reader earlier, so it isn't read again until it changes. Open it outside Hollow.";
+    "This file crashed Burrow's document reader earlier, so it isn't read again until it changes. Open it outside Burrow.";
 
 /// What a file reads as while another parse of it is still running after
 /// [`HELD_WAIT`] ([`guarded`]). Never cached: the next read tries again.
 pub(crate) const BEING_READ: &str =
-    "Not read yet: Hollow is still reading this file for another request. Try again in a moment.";
+    "Not read yet: Burrow is still reading this file for another request. Try again in a moment.";
 
 /// How long [`guarded`] waits for a parse of the same file in flight
 /// elsewhere before it answers [`BEING_READ`] (RF-798-F1).
@@ -470,7 +470,7 @@ const HELD_WAIT: Duration = Duration::from_secs(5);
 /// Where [`guarded`] keeps its parse markers: the app cache, outside the vault.
 fn markers_dir() -> PathBuf {
     #[cfg(test)]
-    return crate::test_temp::process_dir("hollow-doc-markers-");
+    return crate::test_temp::process_dir("burrow-doc-markers-");
     #[cfg(not(test))]
     crate::instance::cache_dir().join("doc-text-parsing")
 }
@@ -502,17 +502,17 @@ fn strikes_in(text: &str) -> u32 {
 /// Run `parse` for `path` behind a two-strike marker (overnight 9 A0b).
 /// PDFKit runs in this process, and a file that crashes it (an Objective-C
 /// exception or a fault can't be caught, and release builds abort on panic)
-/// would crash Hollow again on every turn that attaches it.
+/// would crash Burrow again on every turn that attaches it.
 ///
 /// The marker holds the strike count and is held under an exclusive lock
 /// for the parse ([`std::fs::File::try_lock`]); after the parse it is
 /// emptied and removed, whatever the parse returned. A lock dies with its
 /// process, so a marker nobody holds that still counts a strike was left by
-/// a parse that never returned: a crash (or Hollow quit mid-parse). After
+/// a parse that never returned: a crash (or Burrow quit mid-parse). After
 /// one the file is parsed once more; after two it is refused with
 /// [`CRASHED_READER`] until it changes. A marker someone holds is a parse in
 /// flight in this or another process (the app, the content index's pass and
-/// a `hollow vault-mcp` subprocess read the same sources), never a strike:
+/// a `burrow vault-mcp` subprocess read the same sources), never a strike:
 /// this reader waits up to [`HELD_WAIT`] for its lock, polling, and then reads
 /// the marker as it is left (gone: the parse finished, so a fresh marker and
 /// a parse; still counting: it crashed, so its strikes count). A holder still
@@ -1397,7 +1397,7 @@ pub(crate) mod tests {
         assert_eq!(cache.entries.len(), 1, "the newest always stays");
     }
 
-    /// The text PDF fixture: one page, "Hollow PDF fixture" and a second line.
+    /// The text PDF fixture: one page, "Burrow PDF fixture" and a second line.
     #[cfg(target_os = "macos")]
     #[test]
     fn a_one_page_text_pdf_is_read_by_page() {

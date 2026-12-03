@@ -16,8 +16,8 @@ async function seed(page: Page) {
   await page.addInitScript(([workspaces, sessions]) => {
     if (sessionStorage.getItem('pinSeeded')) return;
     sessionStorage.setItem('pinSeeded', '1');
-    localStorage.removeItem('hollow.railCollapsed');
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(['alpha-1', 'beta-2']));
+    localStorage.removeItem('burrow.railCollapsed');
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(['alpha-1', 'beta-2']));
     localStorage.setItem('mockWorkspaces', JSON.stringify(workspaces));
     localStorage.setItem('mockWorkspaceSessions', JSON.stringify(sessions));
   }, [[workspace('alpha-1', 'Alpha with a fairly long workspace name'), workspace('beta-2', 'Beta')],

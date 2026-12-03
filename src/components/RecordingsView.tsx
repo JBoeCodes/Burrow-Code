@@ -18,7 +18,7 @@ import '../styles/recordings.css';
 
 /**
  * Library → Recordings (next-level P11): the user's Plaud recordings, read
- * on demand through Hollow's Plaud sign-in. Recordings stay in Plaud; the
+ * on demand through Burrow's Plaud sign-in. Recordings stay in Plaud; the
  * reader shows the summary, a timecoded transcript and audio availability,
  * says plainly when one isn't available, links a recording to a workspace or
  * meeting only when the user picks one, keeps a local transcript copy only on
@@ -71,7 +71,7 @@ export function RecordingsView() {
       <Show when={loaded()} fallback={<Show when={list.error} fallback={<Skeleton rows={5} label="Loading recordings" />}><StatePanel compact kind="failed" title="Recordings couldn’t be listed" actions={<Button size="sm" onClick={() => void refetch()}>Retry</Button>} error={list.error} /></Show>}>{l =>
         <Show when={l().state === 'ok'} fallback={
           <StatePanel compact kind={l().state === 'notConnected' ? 'blocked' : 'offline'} title={l().state === 'notConnected' ? 'Plaud isn’t connected' : 'Plaud couldn’t be reached'} actions={l().state === 'notConnected'
-            // Lands on Settings' Recordings in Hollow row and focuses its Connect (P1-20).
+            // Lands on Settings' Recordings in Burrow row and focuses its Connect (P1-20).
             ? <Button size="sm" onClick={() => openSettingsFromOutside('connectors', RECORDINGS_SIGN_IN_ROW)}>Sign in to Plaud for Recordings</Button>
             : <Button size="sm" onClick={() => openSettingsFromOutside('connectors')}>Open Connectors</Button>}>
             {l().state === 'notConnected' ? 'Sign in to Plaud for Recordings in Settings → Connectors to read your recordings here. Nothing is copied unless you choose Keep a transcript copy.' : l().error ? <PlainErrorText text={l().error!} /> : 'Try again in a moment.'}

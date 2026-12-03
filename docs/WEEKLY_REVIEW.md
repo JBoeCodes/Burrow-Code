@@ -82,4 +82,4 @@ The Weekly review screen was cut overnight 11-08 S3. There is no Week range. The
 
 - PRs come from agents' `gh` tool calls; one merged by hand on github.com isn't counted (as on Last night's card).
 - "Tasks done" comes from a done task's file modified time, as the Friday update does (labelled not verified there).
-- The snapshot is Hollow's own note: edit a copy if you want to keep changes past the next save.
+- The snapshot is Burrow's own note: edit a copy if you want to keep changes past the next save.

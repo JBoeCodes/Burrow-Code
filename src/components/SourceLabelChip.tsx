@@ -1,5 +1,5 @@
 // Where an item lives, said the same way on every list and detail (overhaul
-// H4b): "Tracked in Linear", "Stored in Hollow", "Read-only from Notion",
+// H4b): "Tracked in Linear", "Stored in Burrow", "Read-only from Notion",
 // "Linear unreachable since 9:40 AM", plus "Was tracked in Linear" after a
 // switch. The words come from Rust (`sources::label`); this only draws them.
 // Open in Linear opens the item's own link. Used by lazy pages only.

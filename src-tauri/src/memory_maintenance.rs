@@ -645,7 +645,7 @@ fn edit_held(
                 .is_some_and(|raw| crate::memory_homes::has_line(&raw, &home.line));
             if !intact {
                 return Err(
-                    "This line was changed by hand since it was saved; Hollow leaves it alone."
+                    "This line was changed by hand since it was saved; Burrow leaves it alone."
                         .into(),
                 );
             }
@@ -746,7 +746,7 @@ mod tests {
     /// dot-prefixed root like `tempfile::tempdir()`'s `.tmpXXXX`.
     fn tmp() -> tempfile::TempDir {
         tempfile::Builder::new()
-            .prefix("hollow-memmaint-")
+            .prefix("burrow-memmaint-")
             .tempdir()
             .unwrap()
     }

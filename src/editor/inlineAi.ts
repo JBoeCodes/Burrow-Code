@@ -60,7 +60,7 @@ async function start(view: EditorView, action: InlineAction, from: number, to: n
   if (!host) return;
   let instruction: string | undefined;
   if (action === 'translate') instruction = (await host.ask('Translate into', 'Language', 'English')) ?? undefined;
-  if (action === 'ask') instruction = (await host.ask(from === to ? 'Ask Hollow to write' : 'Ask Hollow about the selection', 'Instruction', from === to ? 'A three-row table of owners and dates' : 'Make it friendlier')) ?? undefined;
+  if (action === 'ask') instruction = (await host.ask(from === to ? 'Ask Burrow to write' : 'Ask Burrow about the selection', 'Instruction', from === to ? 'A three-row table of owners and dates' : 'Make it friendlier')) ?? undefined;
   if ((action === 'translate' || action === 'ask') && !instruction) { view.focus(); return; }
   const request = requestFor(view.state, from, to, action, instruction);
   const id = ++seq;

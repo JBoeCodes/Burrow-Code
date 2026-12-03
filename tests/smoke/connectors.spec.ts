@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => { await page.goto('/?mock=1'); });
 test('service setup preserves a draft and saves GitHub only on request', async ({ page }) => {
   await openSection(page, 'connectors', /^Connectors/);
   await expect(page.getByRole('heading', { name: 'Services', exact: true })).toBeVisible();
-  // Hollow's own Notion setup went with Notion sync (2026-11-10).
+  // Burrow's own Notion setup went with Notion sync (2026-11-10).
   await expect(page.getByRole('heading', { name: 'Notion setup', exact: true })).toHaveCount(0);
   // The catalog and the form are sheets (Settings PR 5): the form hides the page behind it, so
   // a draft can't be replaced by accident; Cancel closes it and focus returns to its opener.
@@ -44,7 +44,7 @@ test('the connectors library adds, shares and imports connectors in one place', 
   await expect(page.getByRole('heading', { name: 'Your connectors' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Add connectors' })).toBeVisible();
   // Built-in tools live here too, as switches.
-  await expect(page.getByText('Built into Hollow', { exact: true })).toBeVisible();
+  await expect(page.getByText('Built into Burrow', { exact: true })).toBeVisible();
   await expect(page.getByRole('switch', { name: 'Task tools' })).toBeVisible();
 
   // A custom connector, from the catalog sheet.
@@ -66,7 +66,7 @@ test('the connectors library adds, shares and imports connectors in one place', 
   await expect(row).toContainText('API_KEY');
   await expect(row).not.toContainText('secret-value');
   await expect(row).toContainText('Claude and Codex · chats');
-  // A local command Hollow can't probe is configured, never a green "On"
+  // A local command Burrow can't probe is configured, never a green "On"
   // (next-level P00: configuration is not evidence of access).
   await expect(row.locator('.cx-pill')).toHaveText('Configured, not checked');
 
@@ -105,21 +105,21 @@ test('the connectors library adds, shares and imports connectors in one place', 
   await expect(page.locator('.cx-row .cx-icon').first()).toBeVisible();
 });
 
-test('built-in Microsoft 365 runs on Hollow\'s own sign-in', async ({ page }) => {
+test('built-in Microsoft 365 runs on Burrow\'s own sign-in', async ({ page }) => {
   await page.evaluate(() => { localStorage.setItem('mockBuiltins', '1'); localStorage.removeItem('mockM365'); });
   await page.reload();
   await openSection(page, 'connectors', /^Connectors/);
-  // Hollow's own Notion connector is gone (2026-11-10); only Microsoft 365 is built in here.
-  await expect(page.locator('.cx-row').filter({ hasText: 'Built into Hollow' }).filter({ hasText: 'Notion' })).toHaveCount(0);
+  // Burrow's own Notion connector is gone (2026-11-10); only Microsoft 365 is built in here.
+  await expect(page.locator('.cx-row').filter({ hasText: 'Built into Burrow' }).filter({ hasText: 'Notion' })).toHaveCount(0);
   const m365 = page.locator('.cx-row').filter({ hasText: 'Microsoft 365' });
   await expect(m365.locator('.cx-pill')).toHaveText('Needs sign-in');
   await m365.getByRole('button', { name: 'Sign in', exact: true }).click();
-  // The sign-in Hollow just completed is its own check, with both scopes.
+  // The sign-in Burrow just completed is its own check, with both scopes.
   await expect(m365.locator('.cx-pill')).toHaveText('Available');
   await expect(m365).toContainText('Signed in to Microsoft as you@example.com');
-  // Built into Hollow: no address, no Edit or Remove; sign out instead.
+  // Built into Burrow: no address, no Edit or Remove; sign out instead.
   await m365.getByRole('button', { name: 'Microsoft 365 settings' }).click();
-  await expect(m365).toContainText('Built into Hollow');
+  await expect(m365).toContainText('Built into Burrow');
   await expect(m365.getByRole('button', { name: 'Remove' })).toHaveCount(0);
   await expect(m365.getByRole('button', { name: 'Edit' })).toHaveCount(0);
   await expect(m365.getByRole('checkbox', { name: 'Codex' })).toBeChecked();
@@ -158,22 +158,22 @@ test('System Advanced holds the prioritizer, and the index has no legacy labels'
 
 test('workspace rows show the project app icon', async ({ page }) => {
   await page.evaluate(() => {
-    localStorage.setItem('mockWorkspaces', JSON.stringify([{ id: 'local-aaaaaaaaaaaaaaaaaaaaaaaa', title: 'Hollow', status: 'active', path: 'workspaces/local-aaaaaaaaaaaaaaaaaaaaaaaa', cwd: '/v/workspaces/local-aaaaaaaaaaaaaaaaaaaaaaaa', modified: new Date().toISOString() }]));
+    localStorage.setItem('mockWorkspaces', JSON.stringify([{ id: 'local-aaaaaaaaaaaaaaaaaaaaaaaa', title: 'Burrow', status: 'active', path: 'workspaces/local-aaaaaaaaaaaaaaaaaaaaaaaa', cwd: '/v/workspaces/local-aaaaaaaaaaaaaaaaaaaaaaaa', modified: new Date().toISOString() }]));
   });
   await page.reload();
   await showWorkspaceList(page);
-  const card = page.locator('.work-card').filter({ hasText: 'Hollow' });
+  const card = page.locator('.work-card').filter({ hasText: 'Burrow' });
   await expect(card.locator('.project-icon-art')).toBeVisible();
   // Unique project names keep their origin in the row's tooltip.
   await expect(card).toHaveAttribute('title', /Project folder · example-user/);
 });
 
-test('Superhuman Mail adds on Hollow’s sign-in in one click (10-11 B4)', async ({ page }) => {
+test('Superhuman Mail adds on Burrow’s sign-in in one click (10-11 B4)', async ({ page }) => {
   await openSection(page, 'connectors', /^Connectors/);
   await page.getByRole('button', { name: 'Add a connector…', exact: true }).click();
-  const add = page.locator('.cx-gallery').getByRole('button', { name: 'Add Superhuman Mail on Hollow’s sign-in' });
+  const add = page.locator('.cx-gallery').getByRole('button', { name: 'Add Superhuman Mail on Burrow’s sign-in' });
   await add.click();
-  await expect(page.getByText('Remote server, on Hollow’s own sign-in').first()).toBeVisible();
+  await expect(page.getByText('Remote server, on Burrow’s own sign-in').first()).toBeVisible();
   await expect(add).toHaveCount(0);
   expect(await page.evaluate(() => window.__mockApiMisses ?? [])).toEqual([]);
 });

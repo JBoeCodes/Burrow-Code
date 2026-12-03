@@ -26,7 +26,7 @@ export function agentContinuedNotice(from: string, to: string): string {
 /** The message that continuation sends as yours (Rust
  *  `agent_out::continue_prompt`): "<agent> ran out of usage before it could
  *  answer my last message…, and it changed nothing. Please continue that
- *  request here on <agent>: …". Hollow wrote it, so Retry and Edit never
+ *  request here on <agent>: …". Burrow wrote it, so Retry and Edit never
  *  offer it (C3 review, `messageActions.ts` `hostWrittenTurn`): Retry would
  *  send it to the agent still picked, likely the one out of usage.
  *  `messageActions.test.ts` pins it to the Rust wording. */

@@ -9,7 +9,7 @@ describe('cancelledNotice', () => {
     expect(cancelledNotice(null)).toBe('Stopped.');
     expect(cancelledNotice(undefined)).toBe('Stopped.');
     expect(cancelledNotice('unconfirmed')).toBe(
-      'Stopped. Hollow could not confirm that every process from this turn exited.',
+      'Stopped. Burrow could not confirm that every process from this turn exited.',
     );
   });
 

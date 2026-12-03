@@ -8,11 +8,11 @@
 //! automated run could rewrite `permission_mode: bypassPermissions` (or its
 //! prompt) and the next scheduled, triggered or Run-now run would execute it.
 //!
-//! **Stamps.** For each workflow Hollow records the exact [`PermissionFields`]
+//! **Stamps.** For each workflow Burrow records the exact [`PermissionFields`]
 //! it last approved, built from [`crate::vault_workflows::parse_content`] —
 //! the same parser the runner executes from, so no parser differential can
 //! separate what was stamped from what runs. The store lives OUTSIDE the vault
-//! (`{data_dir}/Hollow/WorkflowPermissions/{vault}-{hash16}.json`, 0600, keyed
+//! (`{data_dir}/Burrow/WorkflowPermissions/{vault}-{hash16}.json`, 0600, keyed
 //! by canonical vault path) and keeps the approved prompt text (≤ 64 KiB) so a
 //! review can show a real before/after.
 //!
@@ -127,7 +127,7 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// Held by every Hollow-owned workflow writer across its file write and
+/// Held by every Burrow-owned workflow writer across its file write and
 /// re-stamp, and by verify/approve and the post-run workflow flag check, so
 /// none of them can observe a half-finished owned write. Poison-tolerant.
 pub(crate) fn write_guard() -> MutexGuard<'static, ()> {
@@ -318,7 +318,7 @@ fn workflow_rel(slug: &str) -> String {
     format!("{}/{slug}.md", vault_workflows::WORKFLOWS_DIR)
 }
 
-/// A slug Hollow could have produced: one path component, not hidden.
+/// A slug Burrow could have produced: one path component, not hidden.
 fn valid_slug(slug: &str) -> bool {
     !slug.is_empty() && !slug.starts_with('.') && !slug.contains('/') && !slug.contains('\\')
 }
@@ -360,10 +360,10 @@ pub(crate) struct Stamp {
     stamped_at: String,
     /// `tofu` | `create` | `save` | `rename` | `schedule` | `review`.
     by: String,
-    /// Set when Hollow saw the file missing outside the automation editor
+    /// Set when Burrow saw the file missing outside the automation editor
     /// (Obsidian, the Library, `move_note`, an agent). A tombstoned stamp
     /// approves nothing: a file recreated at that path, even byte-for-byte the
-    /// approved one (an agent can recover it from `.hollow-history/objects`),
+    /// approved one (an agent can recover it from `.burrow-history/objects`),
     /// needs a new approval. The editor's own delete forgets the stamp instead.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     deleted_at: Option<String>,
@@ -400,12 +400,12 @@ pub(crate) struct Approvals {
     /// slug → approved fields, for stamps that still approve something.
     pub live: BTreeMap<String, PermissionFields>,
     /// Slugs whose stamp was tombstoned (the file went missing outside the
-    /// editor). Hollow still "knows" them, so a run's deletion is flagged.
+    /// editor). Burrow still "knows" them, so a run's deletion is flagged.
     pub tombstoned: BTreeSet<String>,
 }
 
 impl Approvals {
-    /// True while Hollow holds any stamp for `slug`, live or tombstoned.
+    /// True while Burrow holds any stamp for `slug`, live or tombstoned.
     pub fn knows(&self, slug: &str) -> bool {
         self.live.contains_key(slug) || self.tombstoned.contains(slug)
     }
@@ -422,7 +422,7 @@ fn store_root() -> Option<PathBuf> {
 #[cfg(test)]
 fn store_root() -> Option<PathBuf> {
     Some(crate::test_temp::process_dir(
-        "hollow-test-workflow-permissions-",
+        "burrow-test-workflow-permissions-",
     ))
 }
 
@@ -654,8 +654,8 @@ fn unavailable_message(vault: &Path, detail: &str) -> String {
         .map(|p| p.display().to_string())
         .unwrap_or_else(|| "the automation permission store".into());
     format!(
-        "Automation permission records unavailable: Hollow could not read {path} ({detail}). \
-         Nothing was overwritten; repair or move that file, then restart Hollow."
+        "Automation permission records unavailable: Burrow could not read {path} ({detail}). \
+         Nothing was overwritten; repair or move that file, then restart Burrow."
     )
 }
 
@@ -1029,7 +1029,7 @@ fn check_inner(vault: &Path, slug: &str) -> Result<VerifiedWorkflow, Refusal> {
             })
         }
         Err(e) => Err(plain(VerifyError::Refused(format!(
-            "{} (Hollow could not record the review request: {e})",
+            "{} (Burrow could not record the review request: {e})",
             pending_message(&title, &summary, new_file)
         )))),
     }
@@ -1045,9 +1045,9 @@ fn is_user_rejection(item: &ReviewItem) -> bool {
 
 fn pending_message(title: &str, summary: &str, new_file: bool) -> String {
     let what = if new_file {
-        "was created outside Hollow's automation editor"
+        "was created outside Burrow's automation editor"
     } else {
-        "was changed outside Hollow's automation editor"
+        "was changed outside Burrow's automation editor"
     };
     format!(
         "{REFUSAL_PREFIX} “{title}” {what} ({summary}). It will not run until you approve \
@@ -1131,8 +1131,8 @@ pub fn approve(
             .collect();
         if same_id.len() > 1 {
             return Err(format!(
-                "{} review items share the id {}: the review queue was edited outside Hollow. \
-                 Reject them and let Hollow re-create the request.",
+                "{} review items share the id {}: the review queue was edited outside Burrow. \
+                 Reject them and let Burrow re-create the request.",
                 same_id.len(),
                 item.id
             ));
@@ -1227,7 +1227,7 @@ pub fn approve(
     Ok(())
 }
 
-/// An automation saved through Hollow app tools after the user allowed a
+/// An automation saved through Burrow app tools after the user allowed a
 /// card showing `shown` (`vault_workflows::preview_input`'s `after`; PR A3):
 /// stamp exactly those fields the way [`approve`] does (`"review"`), when
 /// the file on disk carries them, and retire the path's live reviews. When
@@ -1251,7 +1251,7 @@ pub(crate) fn approve_app_save(
                     vault,
                     REVIEW_KIND,
                     &rel,
-                    "Superseded: approved on a Hollow app card.",
+                    "Superseded: approved on a Burrow app card.",
                 );
                 return Ok(());
             }
@@ -1271,7 +1271,7 @@ fn without_title(value: &Value) -> Value {
 
 // ── Owned-writer hooks (the caller holds `write_guard`) ─────────────────────
 
-/// A new automation file written by Hollow (editor create, setup scaffold):
+/// A new automation file written by Burrow (editor create, setup scaffold):
 /// stamp it, overwriting any stale stamp at that slug, and retire its live
 /// reviews. Failures are logged; the workflow is then simply refused.
 pub(crate) fn stamp_created_locked(vault: &Path, slug: &str, content: &str, agent: bool) {
@@ -1401,7 +1401,7 @@ pub(crate) fn after_schedule_write_locked(vault: &Path, slug: &str, before: &str
                 vault,
                 REVIEW_KIND,
                 &workflow_rel(slug),
-                "Superseded: the schedule was set from Hollow.",
+                "Superseded: the schedule was set from Burrow.",
             );
         }
         Ok(false) => {}
@@ -1858,7 +1858,7 @@ mod tests {
 
     fn vault() -> TempDir {
         tempfile::Builder::new()
-            .prefix("hollow-wfperm-")
+            .prefix("burrow-wfperm-")
             .tempdir()
             .unwrap()
     }
@@ -1986,7 +1986,7 @@ mod tests {
         );
         if let Some(real) = dirs::data_dir() {
             assert!(
-                !path.starts_with(real.join("Hollow")),
+                !path.starts_with(real.join("Burrow")),
                 "test store must not sit under the live app data dir, got {path:?}"
             );
         }
@@ -2152,7 +2152,7 @@ mod tests {
         )
         .unwrap();
         intact("finalize_run (budget exit)");
-        assert!(read(v, &slug).contains("<!-- hollow-exit: budget -->"));
+        assert!(read(v, &slug).contains("<!-- burrow-exit: budget -->"));
         vault_workflows::append_run_log(v, &slug, entry()).unwrap();
         intact("append_run_log");
         vault_workflows::refresh_next_run(v, &slug).unwrap();
@@ -2990,11 +2990,11 @@ mod tests {
         );
         assert!(
             approvals(v).unwrap().knows(&w.slug),
-            "but Hollow still knows it"
+            "but Burrow still knows it"
         );
 
         // Byte-for-byte the approved file (an agent can recover it from
-        // .hollow-history/objects): refused as a new automation.
+        // .burrow-history/objects): refused as a new automation.
         write(v, &w.slug, &approved);
         let message = refused(verify(v, &w.slug));
         assert!(message.contains("created outside"), "{message}");

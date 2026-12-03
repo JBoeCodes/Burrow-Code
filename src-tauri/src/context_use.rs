@@ -892,7 +892,7 @@ mod tests {
         );
         assert_eq!(
             target(
-                "mcp__hollow_vault__read_source",
+                "mcp__burrow_vault__read_source",
                 r#"{"path":"sources/a b.md"}"#,
                 None
             ),

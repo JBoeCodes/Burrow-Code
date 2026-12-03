@@ -4,7 +4,7 @@ personal facts, employee data and files that don't belong.
 
 Standard library only; runs under macOS's /usr/bin/python3 (3.9) with no
 installs. Rules come from scan-rules.json beside this script (the same file
-Hollow reads), so the two can't drift.
+Burrow reads), so the two can't drift.
 
 It never prints a matched value: a finding names the file, line, column and
 rule, nothing from the text itself.

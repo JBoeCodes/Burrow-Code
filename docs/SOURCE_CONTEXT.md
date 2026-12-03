@@ -1,12 +1,12 @@
 # Sources and workspace context
 
 Current implementation, 2026-09-24. This completes the shell/source-connection
-pass of the [product reset](history/HOLLOW_PRODUCT_RESET.md); it does not claim the
+pass of the [product reset](history/BURROW_PRODUCT_RESET.md); it does not claim the
 reset's deferred rich editors, parallel runs, or latency targets are complete.
 
 ## One path from evidence to work
 
-Hollow folder's Projects → live Library files → query-selected agent evidence → vault outputs.
+Burrow folder's Projects → live Library files → query-selected agent evidence → vault outputs.
 Vault Library material can still be attached as an explicit workspace snapshot.
 An output can be attached to another workspace through the same Library picker.
 Each request retrieves relevant local evidence instead of inserting the entire collection.
@@ -15,16 +15,16 @@ See [Projects and Vault directories](DIRECTORIES.md) for the current connection 
 
 | Material | Local home | How it enters work | Update behavior |
 | --- | --- | --- | --- |
-| External repositories and project documents | The Hollow folder's `Projects/` (or a linked existing folder) | Auto-discovered workspaces; Library → Connected projects; cited query-selected evidence | Startup/minute reconciliation, manual refresh, live filtered reads |
+| External repositories and project documents | The Burrow folder's `Projects/` (or a linked existing folder) | Auto-discovered workspaces; Library → Connected projects; cited query-selected evidence | Startup/minute reconciliation, manual refresh, live filtered reads |
 | Reference notes and imports | `library/`, `library/imports/<slug>/`; retained older folders | Query-selected local evidence; optional Library → Use in this workspace or Sources → From Library | Explicit snapshot; originals unchanged; reviewed refresh |
 | Native local files | User-selected file | Sources → Choose local file | Snapshot, 20 MB/file maximum |
 | Tracked projects / tasks | Linear mirrors (`PROJECT.md`, `TRACKER.md`, task notes); legacy Notion notes and retained `NOTION.md` | Linked workspaces use generated `TRACKER.md` and still read a retained `NOTION.md`; other records can be retrieved or attached | [Tracker sync](TRACKER_SYNC.md); Notion two-way sync removed 2026-11-10, Notion is a read-only archive (Notion's official connector reads it once signed in); attachments remain snapshots |
 | Meetings | Calendar: the source connected in Settings → Connectors (not in the vault); retained `calendar/` notes | Agenda; a shared connector, when the request is about a meeting | Outlook and the `calendar/` sync were removed on 2026-09-26; one wording in `src/meetingsCopy.ts` (P1-20) |
-| Plaud | Plaud (not in the vault) | Two accesses: Recordings in Hollow (Hollow's own sign-in, read on demand; Keep a transcript copy writes one into a workspace's sources) and Plaud tools for agents (the connector, its own sign-in) | The `recordings/` import was removed on 2026-09-26; its earlier files are Library's Kept transcripts |
+| Plaud | Plaud (not in the vault) | Two accesses: Recordings in Burrow (Burrow's own sign-in, read on demand; Keep a transcript copy writes one into a workspace's sources) and Plaud tools for agents (the connector, its own sign-in) | The `recordings/` import was removed on 2026-09-26; its earlier files are Library's Kept transcripts |
 | People | `people/` | Library People collection → attach | Relevant local retrieval, no separate CRM surface |
 | Results | `workspaces/<id>/outputs/`, retained `briefings/` | Library Result files collection → attach to another workspace | Reusable captured evidence |
 | Profile and learned recall | `me/` and retained learning records | Attach specific notes when needed | No automatic injection into workspace chat or workspace automations |
-| Conversation history | Hollow SQLite and bounded `sessions/` records | Workspace Activity; Library → Conversations (also Library → History → Conversation history) | Exact provider resume where supported; historical context is evidence |
+| Conversation history | Burrow SQLite and bounded `sessions/` records | Workspace Activity; Library → Conversations (also Library → History → Conversation history) | Exact provider resume where supported; historical context is evidence |
 
 The vault Library view uses the existing supported-note index. Connected projects
 use a separate ignore-aware metadata inventory over supported text/code and
@@ -41,7 +41,7 @@ Import a source (the Add sheet set to a Library source since S5,
 notes under `library/imports/`. Old `ingested/` material is retained and readable.
 
 **Links, for any agent** (repo ideas 2026-10-27 #6). A link that isn't YouTube
-is fetched by Hollow itself (`src-tauri/src/public_page.rs`), not by the
+is fetched by Burrow itself (`src-tauri/src/public_page.rs`), not by the
 agent: `http`/`https` on the default port with no user name or password;
 every host and redirect hop (at most 5, each re-vetted) a public name that
 resolves only to public addresses, the connection pinned to the addresses
@@ -55,7 +55,7 @@ most 60,000 characters) becomes a `page` source, which the frontend can't
 send: the agent gets it as "public page, signed out", untrusted page content,
 with no web tool (`Read` and `Write` only), so Claude Code and Codex's
 tool-free transform import a link alike. Grok and Antigravity can't be
-limited that way yet, so Hollow refuses to hand them a page, before
+limited that way yet, so Burrow refuses to hand them a page, before
 fetching, and says to use Claude Code or Codex. YouTube is recognised by its
 own hosts and paths only (a parsed URL, never a substring) and stays on its
 own path (yt-dlp through Claude Code). The page's import folder is its
@@ -77,7 +77,7 @@ BM25 index when Settings → Advanced → Search & indexes → Search inside pro
 - `WORKSPACE.md`, `PLAN.md`, `SOURCES.md`, `AGENTS.md`, optional `NOTION.md`:
   48,000 bytes combined. Size never fails a turn (since 2026-09-29): smaller
   files stay whole, the largest are cut to an equal share at a UTF-8 boundary,
-  and a cut file ends with `[Hollow: cut to fit. Only the first N of M bytes
+  and a cut file ends with `[Burrow: cut to fit. Only the first N of M bytes
   are included; read FILE in the workspace folder for the rest.]`. The user
   sees it too (durability D3, 2026-10-01): `read_workspace` returns
   `contextHealth`, one `{name, bytes, included, limit}` per document present,
@@ -98,7 +98,7 @@ BM25 index when Settings → Advanced → Search & indexes → Search inside pro
   presence note with its size) and carries its `excerpts` as
   `{from, to, text}` line ranges. Cuts respect line and UTF-8 boundaries.
 - An on-demand reader for the rest: in chats with owned MCP (Claude, Codex),
-  `hollow_vault`'s `read_source {path, from_line?, to_line?}` returns numbered
+  `burrow_vault`'s `read_source {path, from_line?, to_line?}` returns numbered
   lines (at most 600 lines or 24,000 bytes per call) of the run's own
   workspace files, vault notes retrieval may cite and in-scope connected
   project files, nothing else. Without it (Antigravity, Grok, automations)
@@ -144,7 +144,7 @@ attached text fits 24 KB together, `excerpt` ("Sent when relevant": the
 passages that best match each request) otherwise, and `requires_reader`.
 
 Attached PDFs and Word, PowerPoint and Excel files (repo features R14a) are
-read by Hollow: a file with that extension whose first bytes are the format's
+read by Burrow: a file with that extension whose first bytes are the format's
 (`%PDF-`, or a zip's `PK`) is searched through its extracted text
 (`doc_text.rs`: `## Page N` per PDF page, one paragraph per line for Word,
 `## Slide N` per slide, `xlsx_cells` for a workbook), at most 1 MB of it per
@@ -241,7 +241,7 @@ the kept copy's name is reused only when it hashes to the replaced bytes.
 When the original still hashes to the capture and only the copy was edited,
 the preview says so ("Replacing restores the original"), the sidecar's
 `previous` entry also carries `capturedSha256`, and the `- Refreshed:` line
-names the edited copy. **Open original** opens a vault original in Hollow's
+names the edited copy. **Open original** opens a vault original in Burrow's
 Library reader and any other document in its app, but only reveals an app,
 installer, script or extensionless file in Finder (`opensAsDocument`). The
 backend decides again on the symlink-resolved target (`open_guard.rs`, H4):
@@ -264,7 +264,7 @@ provider permission model remains authoritative: context scoping is not a sandbo
 
 ## Automations and compatibility
 
-New automations require an existing workspace. Hollow saves its absolute `cwd`
+New automations require an existing workspace. Burrow saves its absolute `cwd`
 and a vault-relative `output_glob` of `workspaces/<id>/outputs/*`. The procedure
 starts manual and can be scheduled explicitly. Templates now continue the plan
 or review attached evidence. Every run rebuilds current workspace context and,
@@ -279,7 +279,7 @@ reschedules, or runs existing automations as part of this source change.
 Workflow permission stamps (Paperclip PR 5): every automation present at the
 first launch of that build was trusted once, as-is. From then on a change to an
 automation's execution fields (permission mode, tool lists, working folder,
-agent, model, triggers, schedule) or its prompt made outside Hollow's editor —
+agent, model, triggers, schedule) or its prompt made outside Burrow's editor —
 in Obsidian, the Library editor, by a move or by an agent — needs approval in
 Automations → Permission changes. An automation deleted outside the editor loses
 its approval, so restoring it (or an agent recreating it) needs one approval too.
@@ -288,7 +288,7 @@ agent instructions (`CLAUDE.md`, `AGENTS.md`, `CLAUDE.local.md`,
 `AGENTS.override.md`, `.claude/CLAUDE.md`) and agent config
 (`.claude/settings*.json`, `.codex/config.toml`) are flagged after the run, not
 blocked; revert them in History & recovery. Edits made through the Library
-editor or Set up folders during a run are Hollow's own and are not flagged.
+editor or Set up folders during a run are Burrow's own and are not flagged.
 
 Quiet and inactive skips (Paperclip PR 9b): a workspace automation can skip a
 scheduled run when nothing in its workspace changed since its last successful
@@ -311,7 +311,7 @@ skip; Run now and triggers still run.
 | Workflows + Skills | Workspace-scoped Automations; Skills in Settings |
 | Global profile / learning | Settings → Context → About you and Memory (2026-09-26): both reach every chat and automation, workspace or not |
 | Inbox / Approvals / messaging | No built-in messaging (the email/Slack/Teams modules were deleted 2026-09-26); a user-shared connector in Settings → Connectors is the only path |
-| Setup | One Hollow folder (`Projects/` + `Vault/`); connectors added later in Settings → Connectors |
+| Setup | One Burrow folder (`Projects/` + `Vault/`); connectors added later in Settings → Connectors |
 
 The top-bar conversation control and Cmd+Shift+C return to the current workspace
 (or start workspace creation). The old global side panel is no longer mounted.

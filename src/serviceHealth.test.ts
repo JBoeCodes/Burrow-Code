@@ -8,22 +8,22 @@ const conn = (over: Partial<ConnectorView>): ConnectorView => ({ id: 'c1', name:
 describe('service health by capability (audit H04)', () => {
   it('shows a working sign-in and a signed-out agent connector side by side', () => {
     const [p] = serviceHealth({ plaud: 'ok', connectors: [conn({})], statuses: { c1: { id: 'c1', state: 'needsSignIn', detail: null } } });
-    expect(p.hollow).toMatchObject({ label: 'Recordings in Hollow', state: 'ok', text: 'Signed in.' });
+    expect(p.burrow).toMatchObject({ label: 'Recordings in Burrow', state: 'ok', text: 'Signed in.' });
     expect(p.agents).toMatchObject({ state: 'attention', text: 'Plaud needs sign-in.' });
   });
   it('never lets the sign-in imply agent access, or the reverse', () => {
     const [p] = serviceHealth({ plaud: 'ok', connectors: [], statuses: {} });
-    expect(p.hollow?.state).toBe('ok');
+    expect(p.burrow?.state).toBe('ok');
     expect(p.agents.state).toBe('off');
     const [m] = serviceHealth({ connectors: [conn({ agents: ['claude', 'codex'], transport: 'stdio', automations: true })], statuses: {} });
-    expect(m.hollow?.state).toBe('off');
+    expect(m.burrow?.state).toBe('off');
     // Enabled with no probe result: configured, not verified (next-level P00).
     expect(m.agents).toMatchObject({ state: 'unverified', text: 'Set up for Claude and Codex in chats and automations. Not checked yet, so access isn’t confirmed.' });
     const [checked] = serviceHealth({ connectors: [conn({ agents: ['claude', 'codex'], transport: 'stdio', automations: true })], statuses: { c1: { id: 'c1', state: 'connected', detail: null } } });
     expect(checked.agents).toMatchObject({ state: 'ok', text: 'Claude and Codex can use it in chats and automations.' });
   });
   it('reproduces the audit case: an enabled connector with no status is never "can use it"', () => {
-    // outputs/hollow-next-level/connector-health-reproduction.json returned
+    // outputs/burrow-next-level/connector-health-reproduction.json returned
     // {state:'ok', text:'Codex can use it in chats.'} before the fix.
     const [p] = serviceHealth({ connectors: [conn({ id: 'synthetic-plaud', url: '', transport: 'stdio', agents: ['codex'], chat: true, automations: false })], statuses: {} });
     expect(p.agents.state).toBe('unverified');
@@ -36,7 +36,7 @@ describe('service health by capability (audit H04)', () => {
   });
   it('flags a sign-in that needs attention and a disabled connector', () => {
     const [p] = serviceHealth({ plaud: 'needs-auth', connectors: [conn({ enabled: false })], statuses: {} });
-    expect(p.hollow).toMatchObject({ label: 'Recordings in Hollow', state: 'attention' });
+    expect(p.burrow).toMatchObject({ label: 'Recordings in Burrow', state: 'attention' });
     expect(p.agents.text).toMatch(/turned off/);
   });
 
@@ -47,11 +47,11 @@ describe('service health by capability (audit H04)', () => {
       outbox: 0, problems: [], restartNeeded: false, engine: true };
     const [row] = serviceHealth({ tracker: t, connectors: [conn({ id: 'l1', name: 'Linear', url: 'https://mcp.linear.app/mcp' })], statuses: { l1: { id: 'l1', state: 'connected', detail: null } } });
     expect(row.service).toBe('Linear');
-    expect(row.hollow).toMatchObject({ state: 'unverified', text: 'Set up; no pass has finished yet.' });
+    expect(row.burrow).toMatchObject({ state: 'unverified', text: 'Set up; no pass has finished yet.' });
     expect(row.agents).toMatchObject({ state: 'ok', connectors: ['Linear'] });
     const [off] = serviceHealth({ tracker: { ...t, state: 'off', provider: null, displayName: null }, connectors: [], statuses: {} });
-    expect(off).toMatchObject({ service: 'Task tracker', hollow: { state: 'off' }, agents: { state: 'off' } });
+    expect(off).toMatchObject({ service: 'Task tracker', burrow: { state: 'off' }, agents: { state: 'off' } });
     const [needs] = serviceHealth({ tracker: { ...t, state: 'needsSetup', missing: 'Save an API key.' }, connectors: [], statuses: {} });
-    expect(needs.hollow).toMatchObject({ state: 'attention', text: 'Linear is chosen but not set up: Save an API key.' });
+    expect(needs.burrow).toMatchObject({ state: 'attention', text: 'Linear is chosen but not set up: Save an API key.' });
   });
 });

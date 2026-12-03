@@ -56,12 +56,12 @@ export function ProfileSuggestions() {
         {view => (
           <>
       <Show when={view().questions.length || view().suggestions.length}>
-        <p class="about-you-muted">You: what Hollow learned about you from your agents. Nothing goes into your profile until you add it, and an Add writes the same profile note as before.</p>
+        <p class="about-you-muted">You: what Burrow learned about you from your agents. Nothing goes into your profile until you add it, and an Add writes the same profile note as before.</p>
       </Show>
       <Show when={view().questions.length}>
         <section class="about-you-block" aria-label="Questions">
           <div class="about-you-block-head">
-            <h3>A few things Hollow doesn’t know yet</h3>
+            <h3>A few things Burrow doesn’t know yet</h3>
           </div>
           <div class="about-you-questions">
             <For each={view().questions}>

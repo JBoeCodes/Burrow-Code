@@ -14,7 +14,7 @@ export const [movingKeys, setMovingKeys] = createSignal<ReadonlySet<string>>(new
 /** This Mac's chats that are moving or moved (`chat_move_homes`), by key. */
 export const [chatHomes, setChatHomes] = createSignal<Readonly<Record<string, HomeRow>>>({});
 
-const SEEN = 'hollow.chatHomes';
+const SEEN = 'burrow.chatHomes';
 /** Whether this Mac's home records are worth reading: a Mac is paired, or
  *  the last read found some (a chat moved to a Mac since forgotten). Keeps
  *  the read off a launch that has neither (the launch IPC budget). */

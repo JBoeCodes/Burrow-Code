@@ -20,7 +20,7 @@
 //!   `SKILL.md` files, in order, while they fit [`INLINE_BUDGET_BYTES`]
 //!   together, so an agent with no owned MCP (Antigravity, Grok) gets the
 //!   instructions too;
-//! - **an on-demand reader**: `hollow_vault` `read_skill {name}` ([`read`],
+//! - **an on-demand reader**: `burrow_vault` `read_skill {name}` ([`read`],
 //!   served by `vault_mcp`) returns one skill's whole `SKILL.md`, at most
 //!   [`READ_MAX_BYTES`]; OC8: a skill whose folder has `references/*.md`
 //!   is a kernel plus named references, the answer names them and
@@ -65,12 +65,12 @@ const MAX_SELECTED: usize = 3;
 /// A skill folder under the vault and under the home folder.
 pub(crate) const SKILLS_DIR: &str = ".agents/skills";
 /// The block's tags.
-pub(crate) const OPEN: &str = "<hollow-skills>";
-pub(crate) const CLOSE: &str = "</hollow-skills>";
+pub(crate) const OPEN: &str = "<burrow-skills>";
+pub(crate) const CLOSE: &str = "</burrow-skills>";
 /// The block a resumed turn with no fitting skill sends once, when its
 /// session still holds an earlier turn's picks (overnight A15): the latest
 /// block applies, so this one says none do.
-pub(crate) const NONE_FIT: &str = "<hollow-skills></hollow-skills>\n\n";
+pub(crate) const NONE_FIT: &str = "<burrow-skills></burrow-skills>\n\n";
 
 /// Where a skill lives.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -119,7 +119,7 @@ impl Roots {
     }
 
     /// The vault's root and a shared root given as its skills folder (the
-    /// vault server's `HOLLOW_VAULT_SKILLS`); no installed skills.
+    /// vault server's `BURROW_VAULT_SKILLS`); no installed skills.
     pub(crate) fn with_shared_dir(vault: Option<&Path>, shared: Option<&Path>) -> Self {
         Roots {
             vault: vault.map(|v| v.join(SKILLS_DIR)),
@@ -284,7 +284,7 @@ pub(crate) fn read(roots: &Roots, name: &str, source: Option<&str>) -> Result<Sk
     let name = name.trim();
     if name.is_empty() {
         return Err(
-            "read_skill: `name` is required (a skill name from the latest <hollow-skills> block)."
+            "read_skill: `name` is required (a skill name from the latest <burrow-skills> block)."
                 .into(),
         );
     }
@@ -326,7 +326,7 @@ pub(crate) fn read(roots: &Roots, name: &str, source: Option<&str>) -> Result<Sk
     read_entry(roots, entry)
 }
 
-/// The listed skill whose `SKILL.md` is `path`: `hollow_app`'s
+/// The listed skill whose `SKILL.md` is `path`: `burrow_app`'s
 /// `skills.read_skill` for a skill in the vault's `.agents/skills`, which
 /// the Skills page's reader doesn't list.
 pub(crate) fn read_path(roots: &Roots, path: &str) -> Result<SkillText, String> {
@@ -515,7 +515,7 @@ fn references_tail(
     out
 }
 
-/// `hollow_app` `skills.read_skill`'s answer: the kernel `text` read from
+/// `burrow_app` `skills.read_skill`'s answer: the kernel `text` read from
 /// `skill_md` (already checked to be a registered skill), plus its named
 /// references and the one asked for. A skill with no references and no
 /// `reference` asked answers exactly `text`, as before.
@@ -790,9 +790,9 @@ pub(crate) fn rank(entries: &[Entry], text: &str) -> Vec<Pick> {
 /// How the agent reads a skill whole.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Reader {
-    /// `hollow_vault` `read_skill` (Ask your vault is attached).
+    /// `burrow_vault` `read_skill` (Ask your vault is attached).
     VaultTool,
-    /// `hollow_app` `run_action skills.read_skill`.
+    /// `burrow_app` `run_action skills.read_skill`.
     AppAction,
     /// The agent's own file tools.
     OwnTools,
@@ -820,14 +820,14 @@ impl Reader {
 
     fn sentence(self) -> &'static str {
         match self {
-            Reader::VaultTool => "hollow_vault read_skill with its name",
-            Reader::AppAction => "hollow_app run_action skills.read_skill with its path",
+            Reader::VaultTool => "burrow_vault read_skill with its name",
+            Reader::AppAction => "burrow_app run_action skills.read_skill with its path",
             Reader::OwnTools => "open its path with your own file tools; if your mode refuses a file outside the working folder, ask the person to paste it",
         }
     }
 }
 
-/// A chat turn's `<hollow-skills>` block (empty when no skill fits and
+/// A chat turn's `<burrow-skills>` block (empty when no skill fits and
 /// none was selected) and its manifest record (`None` likewise).
 #[derive(Debug, Clone, Default)]
 pub(crate) struct TurnSkills {
@@ -837,7 +837,7 @@ pub(crate) struct TurnSkills {
 
 /// Keep a skill's text from closing the block early.
 fn fenced(text: &str) -> String {
-    text.replace("</hollow-skills", "<\\/hollow-skills")
+    text.replace("</burrow-skills", "<\\/burrow-skills")
         .replace("</skill", "<\\/skill")
 }
 
@@ -999,7 +999,7 @@ fn render_block(
         let tail = if text.is_some() {
             " Its SKILL.md is below."
         } else if e.source == Source::Installed {
-            " Not in Hollow's skill folders: read it with hollow_app run_action skills.read_skill, or your own file tools."
+            " Not in Burrow's skill folders: read it with burrow_app run_action skills.read_skill, or your own file tools."
         } else {
             ""
         };
@@ -1051,7 +1051,7 @@ pub(crate) mod tests {
     /// What Use in workspace writes (`skillCatalog.ts` `useSkillPrompt`).
     pub(crate) fn use_skill_prompt(name: &str, path: &str, task: &str) -> String {
         let path = serde_json::to_string(path).unwrap();
-        format!("Use the skill {} for this task. First read its instructions: with Hollow’s app tools, run_action skills.read_skill with {{\"path\": {path}}}; without them, open {path} with your own file tools (if that file is outside what you may read, say so and ask me to paste it). Then follow them for this task:\n\n{task}", serde_json::to_string(name).unwrap())
+        format!("Use the skill {} for this task. First read its instructions: with Burrow’s app tools, run_action skills.read_skill with {{\"path\": {path}}}; without them, open {path} with your own file tools (if that file is outside what you may read, say so and ask me to paste it). Then follow them for this task:\n\n{task}", serde_json::to_string(name).unwrap())
     }
 
     struct Fixture {
@@ -1444,8 +1444,8 @@ pub(crate) mod tests {
         assert!(turn
             .block
             .contains("The first line is exactly `KESTREL STATUS"));
-        assert!(turn.block.contains("hollow_vault read_skill"));
-        assert!(turn.block.ends_with("</hollow-skills>\n\n"));
+        assert!(turn.block.contains("burrow_vault read_skill"));
+        assert!(turn.block.ends_with("</burrow-skills>\n\n"));
         // Without the vault reader each line names its path.
         let own = for_turn(&r, &request, Reader::OwnTools);
         // The reader resolves symlinks; TMPDIR may itself be a short alias

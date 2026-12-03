@@ -1,6 +1,6 @@
 //! Keyboard shortcut settings (Settings, Keyboard shortcuts).
 //!
-//! `{app data}/shortcuts.json` holds `{enabled, keys}`: whether Hollow's
+//! `{app data}/shortcuts.json` holds `{enabled, keys}`: whether Burrow's
 //! shortcuts are on at all, and the user's changes from the defaults.
 //! `keys[id]` is an accelerator (`CmdOrCtrl+Shift+N`) or `""` for none; a
 //! command not in `keys` keeps its default. The webview's table
@@ -32,7 +32,7 @@ pub const GLOBALS: &[(&str, &str, &str)] = &[
     // tab, and a system-wide key takes its chord from every app.
     ("quick-capture", "CmdOrCtrl+Alt+Shift+T", "quick"),
     ("quick-ingest", "CmdOrCtrl+Alt+Shift+I", "ingest"),
-    // Brings Hollow forward on the Main agent (main agent M1). Three
+    // Brings Burrow forward on the Main agent (main agent M1). Three
     // modifiers, because a system-wide key takes the chord from every app.
     ("main-agent", "CmdOrCtrl+Alt+Shift+H", "main-agent"),
 ];
@@ -155,7 +155,7 @@ const NEW_COMMAND_DEFAULTS: &[(&str, &str)] = &[
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct ShortcutSettings {
-    /// Off: no Hollow shortcut works, in the window or system-wide.
+    /// Off: no Burrow shortcut works, in the window or system-wide.
     pub enabled: bool,
     /// Command id → accelerator, or "" for none. Only changed commands.
     pub keys: BTreeMap<String, String>,
@@ -364,7 +364,7 @@ pub const MAC_RESERVED: &[&str] = &[
     "CmdOrCtrl+ArrowDown",
 ];
 
-/// A reserved chord Hollow uses for its macOS meaning, and the one command
+/// A reserved chord Burrow uses for its macOS meaning, and the one command
 /// that may hold it (the webview's `STANDARD_MEANING`).
 pub const STANDARD_MEANING: &[(&str, &str)] = &[
     ("CmdOrCtrl+,", "settings"),

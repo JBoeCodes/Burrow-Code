@@ -111,7 +111,7 @@ pub(crate) fn new_token(
     let token = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes);
     bytes.fill(0);
     if !super::token::valid_shape(&token) {
-        return Err("Hollow couldn't make an updates token.".into());
+        return Err("Burrow couldn't make an updates token.".into());
     }
     Ok(token)
 }
@@ -119,7 +119,7 @@ pub(crate) fn new_token(
 /// The OS random source (`OsRng`), as an error rather than a panic.
 pub(crate) fn os_fill(bytes: &mut [u8]) -> Result<(), String> {
     rand::RngCore::try_fill_bytes(&mut rand::rngs::OsRng, bytes)
-        .map_err(|_| "Hollow couldn't read the system's random source.".to_string())
+        .map_err(|_| "Burrow couldn't read the system's random source.".to_string())
 }
 
 /// What the Worker stores: the lowercase hex SHA-256 of the token's text.
@@ -202,14 +202,14 @@ pub(crate) enum Expect<'a> {
     Channels { id: &'a str, channels: &'a [String] },
 }
 
-pub(crate) const MISMATCH: &str = "The release builder's answer doesn't match the change asked for, so Hollow doesn't trust it. List people to see what people.json holds.";
+pub(crate) const MISMATCH: &str = "The release builder's answer doesn't match the change asked for, so Burrow doesn't trust it. List people to see what people.json holds.";
 
 /// An `add` whose answer didn't match: the builder may still have written the
 /// person (the token's hash went to it before the answer came back), but its
 /// answer can't be trusted and the link is never built from an answer that
 /// failed the check, so the link is gone. Say what to do, not just that it
 /// failed (U9 follow-up).
-pub(crate) const MISMATCH_ADD: &str = "The release builder's answer doesn't match the person asked for, so Hollow doesn't trust it and made no install link. The person may still have been added: open People, and if they are listed, revoke that row and add them again for a new link.";
+pub(crate) const MISMATCH_ADD: &str = "The release builder's answer doesn't match the person asked for, so Burrow doesn't trust it and made no install link. The person may still have been added: open People, and if they are listed, revoke that row and add them again for a new link.";
 
 /// `p-` and 12 lowercase hex: the ids `people.mjs add` makes.
 pub(crate) fn new_id_shape(id: &str) -> bool {
@@ -357,9 +357,9 @@ pub(crate) fn set_channels(
 // ── The runner over ssh ─────────────────────────────────────────────────
 
 /// What runs on the release builder: the builder's env file (R2 settings,
-/// `HOLLOW_NIGHTLY_REPO`), then `people.mjs` from its clone, with the
+/// `BURROW_NIGHTLY_REPO`), then `people.mjs` from its clone, with the
 /// arguments as `"$@"`.
-pub(crate) const REMOTE_SCRIPT: &str = r#"PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"; f="$HOME/.config/hollow-nightly/env"; if [ ! -r "$f" ]; then echo "people: the release builder's env file (~/.config/hollow-nightly/env) isn't on this runner" >&2; exit 1; fi; set -a; . "$f"; set +a; exec node "${HOLLOW_NIGHTLY_REPO:-$HOME/hollow-nightly/repo}/scripts/release/people.mjs" "$@""#;
+pub(crate) const REMOTE_SCRIPT: &str = r#"PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"; f="$HOME/.config/burrow-nightly/env"; if [ ! -r "$f" ]; then echo "people: the release builder's env file (~/.config/burrow-nightly/env) isn't on this runner" >&2; exit 1; fi; set -a; . "$f"; set +a; exec node "${BURROW_NIGHTLY_REPO:-$HOME/burrow-nightly/repo}/scripts/release/people.mjs" "$@""#;
 
 /// `'…'` for a POSIX shell.
 pub(crate) fn shell_quote(word: &str) -> String {
@@ -494,7 +494,7 @@ pub(crate) fn runner_result(
 
 /// The client, or why not.
 fn the_client() -> Result<Arc<Client>, String> {
-    super::client().ok_or_else(|| "Hollow's updater isn't running in this window.".to_string())
+    super::client().ok_or_else(|| "Burrow's updater isn't running in this window.".to_string())
 }
 
 async fn blocking<T: Send + 'static>(

@@ -13,7 +13,7 @@
 //! frontend names a mode; it can no longer hand over an arbitrary CSP string.
 //! [`ArtifactMode::csp`] is the policy each mode is served with:
 //! - `offline` (default), `images`, `https`: only the host runtime
-//!   (`src/components/sandbox-doc.js`), the Hollow Canvas Kit
+//!   (`src/components/sandbox-doc.js`), the Burrow Canvas Kit
 //!   (`src/canvas/kit/generated/kit.min.js`, Canvas C2) and, in an
 //!   ask-canvas, the ask kit (`kit-ask.min.js`, Canvas C4) may run, allowed
 //!   by this document's own nonce (`script-src 'nonce-…'`); network as named.
@@ -204,7 +204,7 @@ impl ArtifactMode {
 }
 
 /// The Canvas mode's policy (it lists no nonce), for canvas documents
-/// Hollow doesn't serve itself: the iPhone app's (`phone_access::canvases`,
+/// Burrow doesn't serve itself: the iPhone app's (`phone_access::canvases`,
 /// v1.2), which carry it as their `<meta>`.
 pub(crate) fn canvas_policy() -> String {
     ArtifactMode::Canvas.csp(&Nonce::fresh())

@@ -1,15 +1,15 @@
 import { For, Show, createSignal } from 'solid-js';
 import { api } from '../api';
-import type { HollowDatabases } from '../types';
-import { checkFailed, checkWords, dbLine, dbSummary, staleLine } from '../hollowDatabases';
+import type { BurrowDatabases } from '../types';
+import { checkFailed, checkWords, dbLine, dbSummary, staleLine } from '../burrowDatabases';
 import { ErrorText } from '../components/ui';
 import { errMsg } from '../utils';
 
 /**
- * Settings, Advanced, Hollow's databases (repo features R7b): the SQLite
- * files in Hollow's app support folder (conversations, the search and
+ * Settings, Advanced, Burrow's databases (repo features R7b): the SQLite
+ * files in Burrow's app support folder (conversations, the search and
  * meaning-search indexes, the companion ledger), each with whose it is, its
- * size, WAL and version (`hollow_databases`). Measure reads sizes and each
+ * size, WAL and version (`burrow_databases`). Measure reads sizes and each
  * header; Check integrity also runs SQLite's quick_check and counts each
  * table's rows on read-only connections (seconds on a large file). Both
  * change nothing. It has no delete button: other vaults' old indexes are
@@ -17,7 +17,7 @@ import { errMsg } from '../utils';
  * Loaded with Settings' System section only (lazy).
  */
 export function DatabasesPanel() {
-  const [report, setReport] = createSignal<HollowDatabases | null>(null);
+  const [report, setReport] = createSignal<BurrowDatabases | null>(null);
   const [busy, setBusy] = createSignal<'' | 'measure' | 'check'>('');
   const [error, setError] = createSignal('');
   // Which button made the shown report (A4): only a check's summary counts
@@ -28,7 +28,7 @@ export function DatabasesPanel() {
     setBusy(check ? 'check' : 'measure');
     setError('');
     try {
-      const next = await api.hollowDatabases(check);
+      const next = await api.burrowDatabases(check);
       setChecked(check);
       setReport(next);
     }
@@ -36,7 +36,7 @@ export function DatabasesPanel() {
     finally { setBusy(''); }
   }
   const status = () => busy() === 'check' ? 'Checking each file (seconds on a large one)…'
-    : busy() ? "Measuring Hollow's databases…" : report() ? dbSummary(report()!, checked()) : '';
+    : busy() ? "Measuring Burrow's databases…" : report() ? dbSummary(report()!, checked()) : '';
   return <>
     <div class="settings-actions">
       <button class="btn" aria-disabled={!!busy()} aria-busy={busy() === 'measure'} onClick={() => void load(false)}>Measure</button>
@@ -46,7 +46,7 @@ export function DatabasesPanel() {
     <p class="disk-note" role="status">{status()}</p>
     <Show when={error()}>{msg => <ErrorText class="settings-row-warn" text={msg()} />}</Show>
     <Show when={report()}>{r => <>
-      <ul class="disk-folders" role="list" aria-label="Hollow's databases">
+      <ul class="disk-folders" role="list" aria-label="Burrow's databases">
         <For each={r().files}>{f =>
           <li>
             <span class="disk-folder-path" title={f.path}>{f.path.split('/').pop()}</span>{' '}

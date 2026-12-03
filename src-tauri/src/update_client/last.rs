@@ -48,7 +48,7 @@ pub(crate) struct Started {
     #[serde(default)]
     pub(crate) local: Option<super::local::LocalRecord>,
     /// Row U7: the overnight installer started it, so the next launch posts
-    /// one Hollow notification about it ([`overnight_notice`]).
+    /// one Burrow notification about it ([`overnight_notice`]).
     #[serde(default)]
     pub(crate) overnight: bool,
     /// Row U7: that notification was posted (never twice).
@@ -101,7 +101,7 @@ pub enum UpdateLastResult {
         reason: Option<String>,
         at: String,
     },
-    /// The installer didn't swap (it refused, or Hollow was opened again
+    /// The installer didn't swap (it refused, or Burrow was opened again
     /// meanwhile); this is still the old version.
     NotInstalled {
         attempted: String,
@@ -275,7 +275,7 @@ fn journal_reason(state_dir: Option<&Path>, install_id: &str) -> Option<String> 
         .find_map(|s| s.get("reason").and_then(|r| r.as_str()).map(str::to_string))
 }
 
-/// Row U7: the one Hollow notification after an overnight install (`None`
+/// Row U7: the one Burrow notification after an overnight install (`None`
 /// for any other install, in the app that wrote the record, and once
 /// posted). The record is marked notified before this returns, so a crash
 /// while posting can't repeat it.

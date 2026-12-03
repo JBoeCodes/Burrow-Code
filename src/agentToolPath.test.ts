@@ -4,7 +4,7 @@ import type { AgentToolPath } from './generated/ipc';
 
 const path: AgentToolPath = {
   entries: [
-    { dir: '/h/.cargo/bin', from: 'hollow', exists: true },
+    { dir: '/h/.cargo/bin', from: 'burrow', exists: true },
     { dir: '/h/google-cloud-sdk/bin', from: 'shell', exists: true },
     { dir: '/h/gone/bin', from: 'shell', exists: false },
     { dir: '/Volumes/share/bin', from: 'shell', exists: null },
@@ -17,7 +17,7 @@ const path: AgentToolPath = {
 describe('agent tool path (A12)', () => {
   it('lists each folder in order with its source, marking missing and unanswered ones', () => {
     expect(toolPathRows(path)).toEqual([
-      { dir: '/h/.cargo/bin', from: 'hollow', label: 'hollow', missing: false, unknown: false },
+      { dir: '/h/.cargo/bin', from: 'burrow', label: 'burrow', missing: false, unknown: false },
       { dir: '/h/google-cloud-sdk/bin', from: 'shell', label: 'shell', missing: false, unknown: false },
       { dir: '/h/gone/bin', from: 'shell', label: 'shell · missing', missing: true, unknown: false },
       // Spare 1: a check that timed out is neither there nor missing.
@@ -42,10 +42,10 @@ describe('agent tool path (A12)', () => {
 
   it('names why the shell PATH could not be read', () => {
     expect(shellPathNote({ state: 'failed', detail: 'timed out after 5000 ms' }))
-      .toBe('Hollow couldn\'t read your shell\'s PATH (timed out after 5000 ms). Agents get Hollow\'s default folders.');
+      .toBe('Burrow couldn\'t read your shell\'s PATH (timed out after 5000 ms). Agents get Burrow\'s default folders.');
     expect(shellPathNote({ state: 'failed', detail: null }))
-      .toBe('Hollow couldn\'t read your shell\'s PATH. Agents get Hollow\'s default folders.');
+      .toBe('Burrow couldn\'t read your shell\'s PATH. Agents get Burrow\'s default folders.');
     expect(shellPathNote({ state: 'failed', detail: '  ' }))
-      .toBe('Hollow couldn\'t read your shell\'s PATH. Agents get Hollow\'s default folders.');
+      .toBe('Burrow couldn\'t read your shell\'s PATH. Agents get Burrow\'s default folders.');
   });
 });

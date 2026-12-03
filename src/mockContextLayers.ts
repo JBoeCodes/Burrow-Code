@@ -19,7 +19,7 @@ const get = (k: string) => localStorage.getItem(k);
 
 function root(layer: 'personal' | 'org', path: string | null): ContextRootStatus {
   return {
-    layer, path: path ?? `${HOME}/Hollow/Context/${layer}`, configured: !!path, exists: !!path, gitClone: !!path,
+    layer, path: path ?? `${HOME}/Burrow/Context/${layer}`, configured: !!path, exists: !!path, gitClone: !!path,
     lastCommitAt: path ? '2026-11-14T21:10:00Z' : null, problem: null,
   };
 }
@@ -27,17 +27,17 @@ function root(layer: 'personal' | 'org', path: string | null): ContextRootStatus
 function initial(): ContextLayersStatus {
   const connected = get('mockContextLayers') === 'connected';
   return {
-    home: { slug: connected ? 'mock-macbook' : null, suggestedSlug: 'mock-macbook', file: connected ? 'home/mock-macbook.md' : null, fileExists: connected, root: root('personal', connected ? `${HOME}/Hollow/Context/personal` : null) },
+    home: { slug: connected ? 'mock-macbook' : null, suggestedSlug: 'mock-macbook', file: connected ? 'home/mock-macbook.md' : null, fileExists: connected, root: root('personal', connected ? `${HOME}/Burrow/Context/personal` : null) },
     personal: {
       root: 'personal', state: connected ? 'idle' : 'off', enabled: connected, remote: connected ? 'git@github.com:mock/personal-context.git' : null,
       pendingCommits: 0, unsyncedFiles: 0, text: connected ? 'Up to date' : 'Not set up', lastSyncAt: connected ? '2026-11-15T09:12:00Z' : null,
       lastError: null, blockedBy: null, clashCopies: [],
     },
-    org: { root: root('org', connected ? `${HOME}/Hollow/Context/org` : null), remote: connected ? 'git@github.com:mock-org/org-context.git' : null, lastPullAt: connected ? '2026-11-15T08:40:00Z' : null },
+    org: { root: root('org', connected ? `${HOME}/Burrow/Context/org` : null), remote: connected ? 'git@github.com:mock-org/org-context.git' : null, lastPullAt: connected ? '2026-11-15T08:40:00Z' : null },
     projects: {
       withContext: [
-        { title: 'hollow', path: `${HOME}/Hollow/Projects/Personal/hollow`, files: ['CLAUDE.md', 'AGENTS.md'], git: true },
-        { title: 'pricing-study', path: `${HOME}/Hollow/Projects/pricing-study`, files: ['CLAUDE.md'], git: true },
+        { title: 'burrow', path: `${HOME}/Burrow/Projects/Personal/burrow`, files: ['CLAUDE.md', 'AGENTS.md'], git: true },
+        { title: 'pricing-study', path: `${HOME}/Burrow/Projects/pricing-study`, files: ['CLAUDE.md'], git: true },
       ],
       total: 5, capped: false, error: null,
     },
@@ -72,10 +72,10 @@ let macAnswered = false;
 
 function macOffer(s: ContextLayersStatus): MacContextOffer {
   const row = (layer: MacContextLayer['layer'], here: boolean, text: string): MacContextLayer =>
-    ({ layer, state: layer === 'vault' ? 'held' : here ? 'connected' : 'missing', text, target: layer === 'personal' || layer === 'org' ? `${HOME}/Hollow/Context/${layer}` : null, url: null });
+    ({ layer, state: layer === 'vault' ? 'held' : here ? 'connected' : 'missing', text, target: layer === 'personal' || layer === 'org' ? `${HOME}/Burrow/Context/${layer}` : null, url: null });
   const layers = [
-    row('personal', s.home.root.gitClone, s.home.root.gitClone ? 'Personal context is cloned.' : `Clone the personal repo into ${HOME}/Hollow/Context/personal.`),
-    row('org', s.org.root.gitClone, s.org.root.gitClone ? 'Organization context is cloned.' : `Clone the organization repo into ${HOME}/Hollow/Context/org.`),
+    row('personal', s.home.root.gitClone, s.home.root.gitClone ? 'Personal context is cloned.' : `Clone the personal repo into ${HOME}/Burrow/Context/personal.`),
+    row('org', s.org.root.gitClone, s.org.root.gitClone ? 'Organization context is cloned.' : `Clone the organization repo into ${HOME}/Burrow/Context/org.`),
     row('home', !!s.home.slug && s.home.fileExists, s.home.slug ? `This Mac is ${s.home.slug}.` : 'Name this Mac and write its home file in the personal clone.'),
     row('vault', false, 'The vault has no remote yet (its first push is held), so this Mac keeps its own vault.'),
   ];
@@ -130,7 +130,7 @@ export function mockContextLayersCommand(command: string, args: Record<string, u
     case 'context_install_check':
     case 'context_remove_check': {
       const repo = currentChecks().repos.find(r => r.path === args.path);
-      if (!repo) throw new Error('That folder isn’t one of Hollow’s context or project repos (Settings, Context lists them). Nothing changed.');
+      if (!repo) throw new Error('That folder isn’t one of Burrow’s context or project repos (Settings, Context lists them). Nothing changed.');
       const install = command === 'context_install_check';
       repo.state = install ? 'installed' : 'not_installed';
       return { applied: true, text: install ? `Installed: pushes from this repo now stop on a blocking finding (${repo.layer} layer).` : 'Removed: pushes from this repo are no longer checked.' };
@@ -145,7 +145,7 @@ export function mockContextLayersCommand(command: string, args: Record<string, u
       const req = args.request as { layers: string[]; personalUrl: string | null; orgUrl: string | null; slug: string | null; pair: string | null };
       const steps: MacContextStep[] = req.layers.map(layer => {
         if (layer === 'personal' || layer === 'org') {
-          const path = `${HOME}/Hollow/Context/${layer}`;
+          const path = `${HOME}/Burrow/Context/${layer}`;
           if (layer === 'org') s.org = { ...s.org, root: root('org', path), remote: req.orgUrl };
           else s.home = { ...s.home, root: root('personal', path) };
           return { layer, state: 'done', text: `Cloned ${layer === 'org' ? req.orgUrl : req.personalUrl} into ${path}.` };

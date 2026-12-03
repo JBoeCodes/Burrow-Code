@@ -70,9 +70,9 @@ main had moved.
 
 ## Why
 
-The overnight lanes of 10-19/20 ran two or three agents in one Hollow workspace, each in
-a `git worktree add` folder Hollow didn't know about. Every lane chat's working folder
-was the workspace's vault folder, so Hollow saw several shared-folder turns: no
+The overnight lanes of 10-19/20 ran two or three agents in one Burrow workspace, each in
+a `git worktree add` folder Burrow didn't know about. Every lane chat's working folder
+was the workspace's vault folder, so Burrow saw several shared-folder turns: no
 per-lane build folder or port, no exclusive lock on each checkout, receipts that missed
 the code changes, and History that credited one lane's files to another. A build
 workspace already gives one worktree all of that. It should give it to several.
@@ -96,11 +96,11 @@ Add one optional field to `Binding`; no schema bump:
 
 ```json
 "<workspace id>": {
-  "repo": "…", "worktree": "…/app/main-lane", "branch": "hollow/x", "base": "origin/main",
+  "repo": "…", "worktree": "…/app/main-lane", "branch": "burrow/x", "base": "origin/main",
   "createdAt": "…",
   "port": 1712,
   "lanes": {
-    "lane-b": { "worktree": "…/app/lane-b", "branch": "hollow/x-b", "base": "origin/main",
+    "lane-b": { "worktree": "…/app/lane-b", "branch": "burrow/x-b", "base": "origin/main",
                 "createdAt": "…", "removedAt": null, "port": 1544 }
   }
 }
@@ -108,7 +108,7 @@ Add one optional field to `Binding`; no schema bump:
 
 - The top-level binding stays the **primary** worktree: the workspace's `cwd`, and the
   one everything that reads a single binding keeps using (commit/publish in
-  `build_changes`, install in `self_install`/`hollow_repo`, gardener, night queue,
+  `build_changes`, install in `self_install`/`burrow_repo`, gardener, night queue,
   retrieval scope, `Workspace.build` in the IPC type).
 - `lanes` (name → lane, `#[serde(default, skip_serializing_if = "BTreeMap::is_empty")]`)
   are extra worktrees **of the same repository**. A lane name is a slug unique in the
@@ -118,7 +118,7 @@ Add one optional field to `Binding`; no schema bump:
   `build_slots::port_for` hash, so a v1 file's ports don't move. This also removes the
   hash's chance of two build workspaces landing on one port (400 slots, birthday odds).
 - Back-compat: a v1 file has no `lanes` and no `port` and parses as today. An older
-  Hollow reading a new file ignores both fields (`Binding` doesn't deny unknown
+  Burrow reading a new file ignores both fields (`Binding` doesn't deny unknown
   fields): its lane conversations then run as full-vault turns in their folder, which
   is safe, only slower. **Writing from an older build drops `lanes` and `port`** (its
   `Binding` has neither): after a rollback, any change it saves to the store (a Runs on,
@@ -182,12 +182,12 @@ folder", worktree turns included, because they still register that scope.
 
 ## Environment (`build_slots`)
 
-`run_env` takes the lane: `CARGO_TARGET_DIR` = `hollow-build-targets/<repo>-<hash of
+`run_env` takes the lane: `CARGO_TARGET_DIR` = `burrow-build-targets/<repo>-<hash of
 lane worktree>` (`worktree_id_of` already hashes the worktree path, so a lane gets its
 own with no change), `PORT`/`PW_PORT` = the lane's stored `port`. `forget_target` runs
 per lane on remove. Part A already keeps a vault-folder conversation off every
 worktree's port (turn ports are 1900-2299). Each lane's first build is cold: budget the
-disk (a Hollow target is several GB).
+disk (a Burrow target is several GB).
 
 ## UI
 
@@ -212,7 +212,7 @@ disk (a Hollow target is several GB).
 
 Lanes are ordinary scoped turns for the caps: they count against the app-wide budget
 and the per-workspace folder limit is not theirs (they run in their own folder). The
-findings recommend at most 2 lanes running at once (it matches the two `hollow-slot`
+findings recommend at most 2 lanes running at once (it matches the two `burrow-slot`
 slots; a third only queues on them and the browser lock). That is a cap for PR 4's
 settings, not a rule here.
 
@@ -225,5 +225,5 @@ settings, not a rule here.
 - A worktree turn becoming shared in its folder changes History for build workspaces
   that never use lanes: their folder chats can now run beside the worktree turn. If
   that is unwanted, gate it on the workspace having at least one lane.
-- The registry is per process (one Hollow per vault); a second Hollow on the same vault
+- The registry is per process (one Burrow per vault); a second Burrow on the same vault
   sees none of it, as today.

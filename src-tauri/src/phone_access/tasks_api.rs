@@ -172,7 +172,7 @@ fn ensure_tasks_dir(vault: &Path) -> Result<(), ApiError> {
         Ok(())
     } else {
         Err(ApiError::bad_request(
-            "The tasks folder is a link, so Hollow leaves it alone on the iPhone.".to_string(),
+            "The tasks folder is a link, so Burrow leaves it alone on the iPhone.".to_string(),
         ))
     }
 }
@@ -189,7 +189,7 @@ fn is_clock(value: &str) -> bool {
 }
 
 /// A stored due as `(YYYY-MM-DD, HH:MM)`: Notion can store `2026-11-09T14:30`
-/// in `due`; Hollow's own tasks keep the time in `due_time`, and when both
+/// in `due`; Burrow's own tasks keep the time in `due_time`, and when both
 /// name a time the task's own `due_time` wins. A due that is no date reads as
 /// none, and then so does the time (a time of day needs its day).
 pub(crate) fn split_due(
@@ -444,7 +444,7 @@ fn limit_of(query: &str, default: usize, max: usize) -> Result<usize, ApiError> 
 
 pub(crate) fn parse_body<T: serde::de::DeserializeOwned>(body: &[u8]) -> Result<T, ApiError> {
     serde_json::from_slice(body).map_err(|_| {
-        ApiError::bad_request("The request body isn't the JSON Hollow expects.".to_string())
+        ApiError::bad_request("The request body isn't the JSON Burrow expects.".to_string())
     })
 }
 
@@ -570,7 +570,7 @@ fn refusal(error: CompanionRefusal) -> ApiError {
     match error {
         CompanionRefusal::Busy(reason) => {
             eprintln!("[phone] a task write waits: {reason}");
-            ApiError::busy("Hollow is busy for a moment. Try again.".to_string())
+            ApiError::busy("Burrow is busy for a moment. Try again.".to_string())
         }
         CompanionRefusal::Refused(reason)
             if reason.starts_with(vault_tasks::TASK_CONFLICT_ERROR) =>
@@ -649,7 +649,7 @@ pub(crate) fn task_after(vault: &Path, result: &Value) -> Result<Row, ApiError> 
 }
 
 /// When each iPhone made its tasks in the last 24 hours, oldest first. In
-/// memory: a Hollow restart starts the count again (it is a guard against a
+/// memory: a Burrow restart starts the count again (it is a guard against a
 /// runaway app, not a quota). The notes route keeps its own lists in the same
 /// map, under `notes:<deviceId>` (`notes_api::count_key`).
 static CREATED: LazyLock<Mutex<HashMap<String, VecDeque<Instant>>>> = LazyLock::new(Mutex::default);

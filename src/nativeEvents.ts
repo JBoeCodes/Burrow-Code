@@ -57,6 +57,6 @@ export function onNative<T>(event: string, handler: (payload: T) => void, onErro
   let off: UnlistenFn | undefined;
   listen<T>(event, e => { if (!disposed) handler(e.payload); })
     .then(u => { if (disposed) u(); else off = u; })
-    .catch(e => { if (onError) onError(e); else console.warn(`Hollow: could not subscribe to ${event}`, e); });
+    .catch(e => { if (onError) onError(e); else console.warn(`Burrow: could not subscribe to ${event}`, e); });
   return () => { disposed = true; off?.(); off = undefined; };
 }

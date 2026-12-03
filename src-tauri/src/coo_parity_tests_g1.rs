@@ -167,7 +167,7 @@ fn results_carry_no_token_command() {
 
 // ── L13 review fixes (set A) ─────────────────────────────────────────────
 
-/// A Test's and a wake's errors reach an agent in Hollow's words: the
+/// A Test's and a wake's errors reach an agent in Burrow's words: the
 /// model's answer can echo the bearer token, the token command's stderr can
 /// quote its arguments.
 #[test]

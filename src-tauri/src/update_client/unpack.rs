@@ -1,21 +1,21 @@
-//! Unpacking the downloaded `Hollow.app.tar.gz` (signature already checked)
+//! Unpacking the downloaded `Burrow.app.tar.gz` (signature already checked)
 //! into an empty staging folder, one vetted member at a time.
 //!
 //! Refused, and the whole unpack fails: an absolute path, a `..`
-//! component, a member outside the one top-level `Hollow.app`, a symlink
-//! that is absolute or resolves outside `Hollow.app`, a member that would
+//! component, a member outside the one top-level `Burrow.app`, a symlink
+//! that is absolute or resolves outside `Burrow.app`, a member that would
 //! be written through a symlink (an earlier member's), a hard link, a
 //! device, a FIFO, and archives past [`Limits`]. Set-id bits are dropped (the
 //! `tar` crate keeps only `0o777` without `preserve_permissions`). The
 //! release builder makes the archive with `/usr/bin/tar --no-mac-metadata
-//! -czf … -C <dir> Hollow.app` (`scripts/release/nightly.mjs`).
+//! -czf … -C <dir> Burrow.app` (`scripts/release/nightly.mjs`).
 
 use std::fs;
 use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 
 /// The one top-level member.
-pub(crate) const APP: &str = "Hollow.app";
+pub(crate) const APP: &str = "Burrow.app";
 
 /// Caps that keep a hostile archive from filling the disk.
 #[derive(Debug, Clone, Copy)]
@@ -73,7 +73,7 @@ fn fold(path: &Path) -> Option<PathBuf> {
 }
 
 /// Whether a symlink at `member` (archive path) pointing at `target` stays
-/// inside `Hollow.app`.
+/// inside `Burrow.app`.
 pub(crate) fn link_stays_inside(member: &Path, target: &Path) -> bool {
     if target.has_root() || target.as_os_str().is_empty() {
         return false;
@@ -103,7 +103,7 @@ fn no_link_on_the_way(dest: &Path, rel: &Path) -> Result<(), String> {
 }
 
 /// Unpack the gzip'd tar `bytes` into `dest` (created, must be empty) and
-/// return `dest/Hollow.app`.
+/// return `dest/Burrow.app`.
 pub(crate) fn unpack_tar_gz(bytes: &[u8], dest: &Path, limits: Limits) -> Result<PathBuf, String> {
     unpack_tar(flate2::read::GzDecoder::new(bytes), dest, limits)
 }

@@ -1,12 +1,12 @@
-//! Ask Hollow (overnight 10-11 A2; see `docs/ASK_HOLLOW.md`): the command
+//! Ask Burrow (overnight 10-11 A2; see `docs/ASK_BURROW.md`): the command
 //! bar understands sentences.
 //!
 //! **Planning** ([`ask`]). A sentence typed in ⌘K goes to the person's
 //! default agent (any provider, its saved model) as a tool-free one-shot
-//! ([`Planner`]) with a slice of Hollow's action catalog ([`pick_actions`]:
+//! ([`Planner`]) with a slice of Burrow's action catalog ([`pick_actions`]:
 //! the actions whose words the request shares, plus a core set), the local
 //! time and the workspace list. The agent answers with one JSON object
-//! ([`Reply`]): reads it needs first (read-tier actions only, which Hollow
+//! ([`Reply`]): reads it needs first (read-tier actions only, which Burrow
 //! runs at once and hands back, at most [`MAX_READ_ROUNDS`] rounds), a plan of
 //! changes, a cited answer, or "none". A plan is checked against the
 //! registry before the person sees it ([`check_steps`]): known ids, valid
@@ -144,7 +144,7 @@ pub(crate) trait Planner {
     async fn complete(&self, prompt: &str) -> Result<String, String>;
 }
 
-/// The default agent with its saved model, tool-free, metered `ask_hollow`.
+/// The default agent with its saved model, tool-free, metered `ask_burrow`.
 pub(crate) struct AgentPlanner;
 
 impl Planner for AgentPlanner {
@@ -159,7 +159,7 @@ impl Planner for AgentPlanner {
                 disallowed_tools: crate::claude_runner::NO_TOOLS,
                 model: None,
                 debug_log: None,
-                meter: crate::usage_ledger::Meter::oneshot("ask_hollow"),
+                meter: crate::usage_ledger::Meter::oneshot("ask_burrow"),
                 self_hosted: None,
             },
         )
@@ -203,7 +203,7 @@ pub struct AskCitation {
     pub target: String,
 }
 
-/// What Ask Hollow made of a request.
+/// What Ask Burrow made of a request.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AskPlan {
@@ -216,7 +216,7 @@ pub struct AskPlan {
     pub text: String,
     pub steps: Vec<AskStep>,
     pub citations: Vec<AskCitation>,
-    /// Reads Hollow ran to get here (`action` ids).
+    /// Reads Burrow ran to get here (`action` ids).
     pub reads: Vec<String>,
 }
 
@@ -278,7 +278,7 @@ fn words(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// Whether Ask Hollow may offer `action` at all: never one that leaves this
+/// Whether Ask Burrow may offer `action` at all: never one that leaves this
 /// Mac, one that always asks on its own card, or a user-only or plumbing
 /// command (those aren't in the registry).
 pub(crate) fn offerable(action: &Action) -> bool {
@@ -393,11 +393,11 @@ pub(crate) fn prompt(
     let reads = if last_round {
         "Reads are used up: answer with kind plan, answer or none."
     } else {
-        "1. {\"kind\":\"read\",\"reads\":[{\"action\":\"<a read-tier id>\",\"args\":{...}}]}: when you need facts first (at most 4 reads). Hollow runs them and asks you again with their results."
+        "1. {\"kind\":\"read\",\"reads\":[{\"action\":\"<a read-tier id>\",\"args\":{...}}]}: when you need facts first (at most 4 reads). Burrow runs them and asks you again with their results."
     };
     let mut text = format!(
-        "You are Hollow's command bar. The person typed the request below into it. Reply with ONE JSON object and nothing else.\n\n\
-         Hollow's actions (id [tier] what it does. Args: names, ? = optional):\n{catalog}\n\n\
+        "You are Burrow's command bar. The person typed the request below into it. Reply with ONE JSON object and nothing else.\n\n\
+         Burrow's actions (id [tier] what it does. Args: names, ? = optional):\n{catalog}\n\n\
          Reply with one of:\n{reads}\n\
          2. {{\"kind\":\"plan\",\"summary\":\"<one line: what will change>\",\"steps\":[{{\"action\":\"<id>\",\"args\":{{...}},\"why\":\"<a few words>\"}}]}}: to change something, at most {max} steps in order, with the exact ids, refs and paths from what you read (never guess one).\n\
          3. {{\"kind\":\"answer\",\"text\":\"<short answer; cite facts as [1], [2]>\",\"citations\":[{{\"n\":1,\"label\":\"<what it is>\",\"kind\":\"task|workspace|session|note|other\",\"target\":\"<its exact id, ref, session key or vault path>\"}}]}}: for a question. A question is answered, never planned.\n\
@@ -433,7 +433,7 @@ pub(crate) fn check_steps(
     }
     if calls.len() > MAX_STEPS {
         return Err(format!(
-            "The plan had {} steps; Ask Hollow runs at most {MAX_STEPS}. Try a smaller request.",
+            "The plan had {} steps; Ask Burrow runs at most {MAX_STEPS}. Try a smaller request.",
             calls.len()
         ));
     }
@@ -441,7 +441,7 @@ pub(crate) fn check_steps(
         .iter()
         .map(|call| {
             let action = app_actions::find(call.action.trim())
-                .ok_or_else(|| format!("`{}` is not a Hollow action.", call.action.trim()))?;
+                .ok_or_else(|| format!("`{}` is not a Burrow action.", call.action.trim()))?;
             if !offerable(action) {
                 return Err(format!(
                     "{} isn't run from the command bar (it leaves this Mac or always asks on its own card). Do it from its page.",
@@ -541,9 +541,9 @@ async fn read(host: &dyn Fn() -> Box<dyn Host>, offered: &[&Action], call: &Call
     let head = format!("### {} {}\n", call.action.trim(), call.args);
     let outcome = async {
         let action = app_actions::find(call.action.trim())
-            .ok_or_else(|| format!("`{}` is not a Hollow action.", call.action.trim()))?;
+            .ok_or_else(|| format!("`{}` is not a Burrow action.", call.action.trim()))?;
         if action.tier != Tier::Read {
-            return Err(format!("{} changes Hollow; reads only here.", action.id));
+            return Err(format!("{} changes Burrow; reads only here.", action.id));
         }
         if !offered.iter().any(|a| a.id == action.id) {
             return Err(format!("{} isn't one of the actions offered.", action.id));
@@ -577,7 +577,7 @@ pub(crate) async fn ask(
 ) -> Result<AskPlan, String> {
     let request = request.trim();
     if request.is_empty() {
-        return Err("Type what you want Hollow to do.".into());
+        return Err("Type what you want Burrow to do.".into());
     }
     if request.chars().count() > REQUEST_MAX_CHARS {
         return Err(format!(
@@ -615,7 +615,7 @@ pub(crate) async fn ask(
                 continue;
             }
             Reply::Read { .. } => {
-                plan.text = "Hollow couldn't settle on an answer from what it read. Try saying it more exactly.".into();
+                plan.text = "Burrow couldn't settle on an answer from what it read. Try saying it more exactly.".into();
             }
             Reply::None { text } => plan.text = one_line(&text),
             Reply::Answer { text, citations } => {
@@ -778,14 +778,14 @@ pub(crate) fn run(
     allowed: &[usize],
 ) -> Result<AskRunResult, String> {
     if !kept(id) {
-        return Err("That plan is gone (it ran already, or Hollow restarted). Ask again.".into());
+        return Err("That plan is gone (it ran already, or Burrow restarted). Ask again.".into());
     }
     // The vault first: a busy vault keeps the plan for another try.
     let lease = crate::automated_history::try_begin_owned(vault, SOURCE, Some(id))
         .map_err(|e| format!("{e} Nothing ran; try again in a moment."))?;
     let Some(steps) = take(id) else {
         let _ = lease.finish("cancelled");
-        return Err("That plan is gone (it ran already, or Hollow restarted). Ask again.".into());
+        return Err("That plan is gone (it ran already, or Burrow restarted). Ask again.".into());
     };
     let who = caller(lease.id(), id, AppAccess::Write);
     let mut outcomes = Vec::new();
@@ -822,7 +822,7 @@ pub(crate) fn run(
             stale: std::cell::Cell::new(false),
         };
         let outcome = app_actions::find(&step.action)
-            .ok_or_else(|| format!("`{}` is no longer a Hollow action.", step.action))
+            .ok_or_else(|| format!("`{}` is no longer a Burrow action.", step.action))
             .and_then(|action| {
                 let args = app_actions::validate(action, &step.args)?;
                 crate::app_broker::execute(host, vault, action, args, who.clone(), &asker)
@@ -875,10 +875,10 @@ fn done_line(value: &Value) -> String {
     "Done.".into()
 }
 
-/// Plan a request (the palette's Ask Hollow row). Runs on a blocking worker:
+/// Plan a request (the palette's Ask Burrow row). Runs on a blocking worker:
 /// action handlers aren't `Send`.
 #[tauri::command]
-pub async fn ask_hollow_plan(
+pub async fn ask_burrow_plan(
     app: tauri::AppHandle,
     state: tauri::State<'_, crate::commands::AppState>,
     request: String,
@@ -894,7 +894,7 @@ pub async fn ask_hollow_plan(
 
 /// Run a kept plan with the steps the person allowed.
 #[tauri::command]
-pub async fn ask_hollow_run(
+pub async fn ask_burrow_run(
     app: tauri::AppHandle,
     state: tauri::State<'_, crate::commands::AppState>,
     id: String,
@@ -1012,7 +1012,7 @@ mod tests {
         };
         assert!(check_steps(&[call("tasks.nope", json!({}))], &preview)
             .unwrap_err()
-            .contains("not a Hollow action"));
+            .contains("not a Burrow action"));
         let external = app_actions::ACTIONS
             .iter()
             .find(|a| a.tier == Tier::External)
@@ -1191,7 +1191,7 @@ mod tests {
                 .contains("can read tasks but not change them")
                 && !outcome
                     .message
-                    .contains("only to Hollow chat turns and automations"),
+                    .contains("only to Burrow chat turns and automations"),
             "{outcome:?}"
         );
         if outcome.status == "done" {

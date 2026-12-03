@@ -40,7 +40,7 @@ describe('Results cards (Canvas C5b)', () => {
     expect(resultKindLabel({ kind: 'canvas', canvas: { id: 'release', revision: null } })).toBe('Canvas');
     // Whiteboards were removed (2026-10-07): a leftover board file is data.
     expect(resultKindLabel({ kind: 'data' })).toBe('Data');
-    // A kind from a newer Hollow reads as a file, never blank.
+    // A kind from a newer Burrow reads as a file, never blank.
     expect(resultKindLabel({ kind: 'hologram' })).toBe('File');
     const m = resultsCardsModel({ results: [result('outputs/x.weird', { kind: 'hologram' })], lastVisited: null });
     expect(m.cards[0]).toMatchObject({ kindLabel: 'File', icon: 'fileText', thumb: null });

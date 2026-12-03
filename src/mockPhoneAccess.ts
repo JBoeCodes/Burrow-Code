@@ -52,7 +52,7 @@ function view(state: MockPhone): PhoneAccessStatus {
 export function mockPhonePushTest(): string {
   const push = load().push;
   if (push?.state !== 'ready') throw new Error('Import the push key first.');
-  if (!push.phones) throw new Error('No paired iPhone has turned on notifications yet. Open the Hollow app on the iPhone and allow them.');
+  if (!push.phones) throw new Error('No paired iPhone has turned on notifications yet. Open the Burrow app on the iPhone and allow them.');
   return push.phones === 1 ? 'Sent a test notification to 1 iPhone.' : `Sent a test notification to ${push.phones} iPhones.`;
 }
 
@@ -79,7 +79,7 @@ export function mockPhoneAccess(command: string, args?: Record<string, unknown>)
       state.pairing = {
         code: 'K7M3-Q9TX',
         expiresAt: new Date(Date.now() + 600_000).toISOString(),
-        link: state.baseUrl ? `hollow-companion://pair?url=${encodeURIComponent(state.baseUrl)}&code=K7M3Q9TX&mac=${encodeURIComponent(state.macName)}` : null,
+        link: state.baseUrl ? `burrow-companion://pair?url=${encodeURIComponent(state.baseUrl)}&code=K7M3Q9TX&mac=${encodeURIComponent(state.macName)}` : null,
         qrSvg: state.baseUrl ? QR : null,
       };
       break;
@@ -111,12 +111,12 @@ export function mockPhoneAccess(command: string, args?: Record<string, unknown>)
       state.approvalWaitSecs = Number(args?.seconds ?? 300);
       break;
     case 'phone_access_publish':
-      if (!state.tailscale.installed) throw new Error("Tailscale isn't installed on this Mac (Hollow looks in /usr/local/bin, /opt/homebrew/bin and the Tailscale app).");
+      if (!state.tailscale.installed) throw new Error("Tailscale isn't installed on this Mac (Burrow looks in /usr/local/bin, /opt/homebrew/bin and the Tailscale app).");
       state.tailscale.published = true;
       break;
     // A foreground or service forward stays: `off` reaches only the saved
     // config (third review, 2026-11-05). So does another app's 8443: Rust
-    // turns 8443 off only when it serves Hollow.
+    // turns 8443 off only when it serves Burrow.
     case 'phone_access_unpublish':
       if (state.tailscale.published) {
         state.tailscale.published = false;

@@ -47,9 +47,9 @@ test('a saved canvas attaches a copy to an issue once', async ({ page }) => {
   await dialog.getByRole('searchbox').fill('ENG-31');
   await dialog.getByRole('button', { name: /^ENG-31/ }).click();
   await dialog.getByRole('button', { name: 'Attach to ENG-31…' }).click();
-  // Hollow's confirm card names the outward write first.
+  // Burrow's confirm card names the outward write first.
   await page.getByRole('button', { name: 'Attach to ENG-31', exact: true }).click();
-  await expect(dialog.getByRole('status').last()).toContainText('as a copy; the canvas stays in Hollow');
+  await expect(dialog.getByRole('status').last()).toContainText('as a copy; the canvas stays in Burrow');
   await dialog.getByRole('button', { name: 'Attach to ENG-31…' }).click();
   await page.getByRole('button', { name: 'Attach to ENG-31', exact: true }).click();
   await expect(dialog.getByRole('status').last()).toContainText('already on ENG-31');

@@ -46,7 +46,7 @@
 //!
 //! **Sent** by the context compiler on a fresh native session only, as the
 //! `<task-state>` block after the conversation bundle, with the transcript
-//! reference (how to read every earlier turn: `hollow_app`'s
+//! reference (how to read every earlier turn: `burrow_app`'s
 //! `read_session`, or a truthful "can't from here" where the run has no app
 //! tools). A resumed native session holds the work already and gets none.
 
@@ -61,18 +61,18 @@ pub(crate) const KIND: &str = "taskState";
 /// items say who asked, and a card's open questions name their card. 3
 /// (2026-10-16, HB03): read-only shell commands aren't steps, and a host
 /// wake isn't the goal or a constraint. 4 (2026-10-19, overnight 9 A1): a
-/// request Hollow wrote ([`is_canned`]) and quoted or fenced text settle
+/// request Burrow wrote ([`is_canned`]) and quoted or fenced text settle
 /// nothing (`settling_text`). 5 (2026-10-20, RF-797-F2): a rule keeps the
 /// long quoted path or command it names ([`settling_sentences`]).
 pub(crate) const SCHEMA: u32 = 5;
 
-/// The requests Hollow writes for the person (a canvas view, its Refresh,
+/// The requests Burrow writes for the person (a canvas view, its Refresh,
 /// Explain visually): `chat_send`'s `canned` argument, and the turn's
 /// `asked_by` tag. Anything else sent as `canned` is the person's own words.
 const CANNED: [(&str, &str); 3] = [
-    ("canvas", "hollow:canvas"),
-    ("canvasRefresh", "hollow:canvasRefresh"),
-    ("explain", "hollow:explain"),
+    ("canvas", "burrow:canvas"),
+    ("canvasRefresh", "burrow:canvasRefresh"),
+    ("explain", "burrow:explain"),
 ];
 
 /// The `asked_by` tag of `chat_send`'s `canned` argument; `None` for an
@@ -85,8 +85,8 @@ pub(crate) fn canned_asker(canned: Option<&str>) -> Option<&'static str> {
         .map(|(_, tag)| *tag)
 }
 
-/// Whether a turn's `asked_by` marks a request Hollow wrote ([`CANNED`]):
-/// its words ("Do not change any files.") are Hollow's, never a constraint
+/// Whether a turn's `asked_by` marks a request Burrow wrote ([`CANNED`]):
+/// its words ("Do not change any files.") are Burrow's, never a constraint
 /// or a correction.
 pub(crate) fn is_canned(asked_by: Option<&str>) -> bool {
     asked_by.is_some_and(|by| CANNED.iter().any(|(_, tag)| *tag == by))
@@ -256,13 +256,13 @@ pub(crate) const CLOSE: &str = "</task-state>";
 
 /// The block's explanatory sentence, when the user asked every turn the
 /// record cites.
-pub(crate) const HEADER: &str = "This is Hollow's task-state record for this conversation, derived from its transcript, tool receipts and History (they stay the source of truth). Each item cites the turn it came from (and the run, whose receipt holds the evidence). Constraints and corrections are what the user said in those turns and still apply unless the user changes them. Steps marked done are finished: don't repeat them unless the user asks; check a step marked unconfirmed before redoing it.";
+pub(crate) const HEADER: &str = "This is Burrow's task-state record for this conversation, derived from its transcript, tool receipts and History (they stay the source of truth). Each item cites the turn it came from (and the run, whose receipt holds the evidence). Constraints and corrections are what the user said in those turns and still apply unless the user changes them. Steps marked done are finished: don't repeat them unless the user asks; check a step marked unconfirmed before redoing it.";
 
 /// The header when another agent asked a cited turn (it started or messaged
-/// this conversation through `hollow_app`): who asked is said per item
+/// this conversation through `burrow_app`): who asked is said per item
 /// ("parent": that agent added it to its task packet, RF-797-F3; the
 /// shorter "cites its turn" paid for the added bytes).
-pub(crate) const HEADER_AGENT: &str = "This is Hollow's task-state record for this conversation, derived from its transcript, tool receipts and History (they stay the source of truth). Each item cites its turn (and the run, whose receipt holds the evidence). Constraints and corrections are what was asked in those turns: by the user, or, for an item marked \"by\":\"agent\" or \"parent\", by another agent that started or messaged this conversation through Hollow's app tools. They still apply unless whoever asked changes them. Steps marked done are finished: don't repeat them unless asked; check a step marked unconfirmed before redoing it.";
+pub(crate) const HEADER_AGENT: &str = "This is Burrow's task-state record for this conversation, derived from its transcript, tool receipts and History (they stay the source of truth). Each item cites its turn (and the run, whose receipt holds the evidence). Constraints and corrections are what was asked in those turns: by the user, or, for an item marked \"by\":\"agent\" or \"parent\", by another agent that started or messaged this conversation through Burrow's app tools. They still apply unless whoever asked changes them. Steps marked done are finished: don't repeat them unless asked; check a step marked unconfirmed before redoing it.";
 
 /// Characters kept of each item's text.
 pub(crate) const ITEM_CHARS: usize = 280;
@@ -291,7 +291,7 @@ pub(crate) struct Item {
     /// continued conversation's merged record).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session: Option<String>,
-    /// `agent` when another agent asked the turn (`hollow_app`
+    /// `agent` when another agent asked the turn (`burrow_app`
     /// `start_session` / `send_to_session`); absent when the user did. A
     /// constraint the turn's task packet carried keeps the packet's `from`
     /// (RF-797-F3): absent for `user`, else `agent` or `parent`.
@@ -591,7 +591,7 @@ const READ_PREFIXES: [&str; 15] = [
 /// Whether `name` is a tool that didn't act: a read (see
 /// [`READ_PREFIXES`]) or a question card (an open decision instead).
 pub(crate) fn is_read_only(name: &str) -> bool {
-    if name.contains("hollow_questions") || name.contains("ask_user_questions") {
+    if name.contains("burrow_questions") || name.contains("ask_user_questions") {
         return true;
     }
     let base = name.rsplit("__").next().unwrap_or(name).to_lowercase();
@@ -613,7 +613,7 @@ pub(crate) fn is_read_only_shell(tool: &ConversationTool) -> bool {
 }
 
 /// Whether `asked` is a Main agent wake or check-in, not a request. A step
-/// retry's or a friction fix's opening also starts "⟲ Hollow:" but is the
+/// retry's or a friction fix's opening also starts "⟲ Burrow:" but is the
 /// conversation's task, so it counts as a request.
 fn is_host(asked: &str) -> bool {
     crate::main_agent::is_wake_message(asked)
@@ -642,7 +642,7 @@ const TARGET_FIELDS: [&str; 12] = [
 ];
 
 /// What a tool call acted on, through `claude_runner::redact` (as
-/// `hollow_app`'s `read_session` hands tool inputs to an agent): a key a
+/// `burrow_app`'s `read_session` hands tool inputs to an agent): a key a
 /// command once carried doesn't travel on in the handoff.
 fn target_of(input: &serde_json::Value) -> String {
     clip(
@@ -717,7 +717,7 @@ fn stored_check_outcome(tool: &ConversationTool) -> Option<&'static str> {
 fn card_questions(tools: &[ConversationTool]) -> Vec<(String, String)> {
     let mut out = Vec::new();
     for tool in tools {
-        if !(tool.name.contains("hollow_questions") || tool.name.contains("ask_user_questions")) {
+        if !(tool.name.contains("burrow_questions") || tool.name.contains("ask_user_questions")) {
             continue;
         }
         for question in tool
@@ -871,7 +871,7 @@ fn push_constraint(record: &mut Record, item: Item) {
 /// yet and whose finished ones are `unconfirmed` (the turn may still fail).
 pub(crate) fn fold(record: &mut Record, turn: &TaskTurn, receipts: &Receipts) {
     let asked = crate::next_step::strip(&turn.asked);
-    // Who asked: the user, or another agent through `hollow_app`.
+    // Who asked: the user, or another agent through `burrow_app`.
     let by = turn.asked_by.clone().filter(|by| by == "agent");
     let cite = |text: &str, max: usize| Item {
         text: clip(text, max),
@@ -887,8 +887,8 @@ pub(crate) fn fold(record: &mut Record, turn: &TaskTurn, receipts: &Receipts) {
             record.goal = Some(goal);
         }
     }
-    // A wake's instructions ("don't start new work…") and a request Hollow
-    // wrote (a canvas view's "Do not change any files.") are Hollow's, not
+    // A wake's instructions ("don't start new work…") and a request Burrow
+    // wrote (a canvas view's "Do not change any files.") are Burrow's, not
     // the requester's: never a constraint or a correction. Nor is what the
     // request quotes.
     let said = if is_host(&asked) || is_canned(turn.asked_by.as_deref()) {
@@ -1237,9 +1237,9 @@ pub(crate) fn merged(sources: &[(String, Record)], own: &Record) -> Record {
 /// summarize.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Reader {
-    /// `hollow_app` is attached: its `read_session` tool reads them.
+    /// `burrow_app` is attached: its `read_session` tool reads them.
     AppTools,
-    /// No Hollow app tools in this run (an agent without owned MCP, or app
+    /// No Burrow app tools in this run (an agent without owned MCP, or app
     /// tools switched off).
     None,
 }
@@ -1268,7 +1268,7 @@ pub(crate) struct Rendered {
     pub items: usize,
 }
 
-/// The most turns `hollow_app`'s `read_session` (`sessions.conversation`)
+/// The most turns `burrow_app`'s `read_session` (`sessions.conversation`)
 /// returns: its `lastTurns` is `Kind::Int(100)`, and a larger value is
 /// rejected, not clamped.
 pub(crate) const READ_SESSION_MAX_TURNS: i64 = 100;
@@ -1392,14 +1392,14 @@ pub(crate) fn render(record: &Record, key: &str, stored: i64, reader: Reader) ->
     let turns = stored - 1;
     let read = match reader {
         Reader::AppTools if stored <= READ_SESSION_MAX_TURNS => format!(
-            "hollow_app read_session with {{\"key\":\"{key}\",\"lastTurns\":{stored},\"tools\":\"full\"}} returns every earlier turn (and this one): the request, the reply, the tool calls and each run's receipt"
+            "burrow_app read_session with {{\"key\":\"{key}\",\"lastTurns\":{stored},\"tools\":\"full\"}} returns every earlier turn (and this one): the request, the reply, the tool calls and each run's receipt"
         ),
         Reader::AppTools => format!(
-            "hollow_app read_session with {{\"key\":\"{key}\",\"lastTurns\":{max},\"tools\":\"full\"}} returns the latest {max} turns (this one included): the request, the reply, the tool calls and each run's receipt. It reads no further back, so the {older} turns before those are covered only by this record",
+            "burrow_app read_session with {{\"key\":\"{key}\",\"lastTurns\":{max},\"tools\":\"full\"}} returns the latest {max} turns (this one included): the request, the reply, the tool calls and each run's receipt. It reads no further back, so the {older} turns before those are covered only by this record",
             max = READ_SESSION_MAX_TURNS,
             older = stored - READ_SESSION_MAX_TURNS
         ),
-        Reader::None => "this run has no Hollow app tools, so the earlier turns can't be read from here; ask the user for anything this record and the recent turns don't cover".to_string(),
+        Reader::None => "this run has no Burrow app tools, so the earlier turns can't be read from here; ask the user for anything this record and the recent turns don't cover".to_string(),
     };
     let transcript = Transcript {
         session: key,
@@ -1632,15 +1632,15 @@ mod tests {
                         "done",
                     ),
                     tool(
-                        "mcp__hollow_app__run_action",
+                        "mcp__burrow_app__run_action",
                         json!({"name": "x"}),
                         "running",
                     ),
                     tool("Read", json!({"file_path": "a"}), "done"),
                     tool("Grep", json!({"pattern": "a"}), "done"),
-                    tool("mcp__hollow_tasks__list_tasks", json!({}), "done"),
+                    tool("mcp__burrow_tasks__list_tasks", json!({}), "done"),
                     tool(
-                        "mcp__hollow_questions__ask_user_questions",
+                        "mcp__burrow_questions__ask_user_questions",
                         json!({"questions": [{"prompt": "Which date?"}]}),
                         "done",
                     ),
@@ -1663,7 +1663,7 @@ mod tests {
                     "curl -X POST -H 'Authorization: Bearer [redacted]' https://x",
                     "done"
                 ),
-                ("mcp__hollow_app__run_action", "x", "unconfirmed"),
+                ("mcp__burrow_app__run_action", "x", "unconfirmed"),
             ]
         );
         assert!(record
@@ -1824,7 +1824,7 @@ mod tests {
         );
     }
 
-    /// HB03: a Main agent wake ("⟲ Hollow: …") isn't the goal once a request
+    /// HB03: a Main agent wake ("⟲ Burrow: …") isn't the goal once a request
     /// comes, and its instructions are never constraints; when every turn is
     /// a wake, the first is still the goal.
     #[test]
@@ -1866,25 +1866,25 @@ mod tests {
         assert_eq!(wakes.goal.as_ref().unwrap().turn, 1);
         assert!(wakes.constraints.is_empty());
 
-        // Every Main agent wake shape is one; other "⟲ Hollow:" openings aren't.
+        // Every Main agent wake shape is one; other "⟲ Burrow:" openings aren't.
         assert!(is_host(&format!(
             "{} (check CI). Continue where you left off.",
             crate::wake_me::WAKE_OPEN
         )));
         assert!(is_host(
-            "⟲ Hollow: the swarm “scan” has finished (2 parts)."
+            "⟲ Burrow: the swarm “scan” has finished (2 parts)."
         ));
         assert!(!is_host(
-            "⟲ Hollow: draft a fix for a friction pattern the person chose."
+            "⟲ Burrow: draft a fix for a friction pattern the person chose."
         ));
-        assert!(!is_host("Hollow: check-in at 10:00."));
+        assert!(!is_host("Burrow: check-in at 10:00."));
         // Re-review: the weekly update and the morning review are check-ins
         // too; a step retry's seed is a task.
         assert!(is_host(
-            "⟲ Hollow: your weekly update for the week of 2026-10-12. This is a check-in, not a new request: don't start new work."
+            "⟲ Burrow: your weekly update for the week of 2026-10-12. This is a check-in, not a new request: don't start new work."
         ));
         assert!(is_host(
-            "⟲ Hollow: the morning review of last night's queue. Offer, don't do."
+            "⟲ Burrow: the morning review of last night's queue. Offer, don't do."
         ));
         assert!(!is_host(&format!(
             "{} 3 of conversation s-1, turn 2.",
@@ -1892,7 +1892,7 @@ mod tests {
         )));
     }
 
-    /// HB03 review: a step retry's seed starts "⟲ Hollow:" but is the new
+    /// HB03 review: a step retry's seed starts "⟲ Burrow:" but is the new
     /// conversation's task: it stays the goal and its constraints count.
     #[test]
     fn a_step_retrys_seed_is_the_goal_and_keeps_its_constraints() {
@@ -2099,7 +2099,7 @@ mod tests {
     }
 
     /// K2 follow-up (red first): in a conversation another agent started
-    /// or messaged through `hollow_app`, a constraint it settled is not
+    /// or messaged through `burrow_app`, a constraint it settled is not
     /// "what the user said". Each item an agent asked for says so, and the
     /// header says who asked; a user's own turns keep the user's wording.
     #[test]
@@ -2526,13 +2526,13 @@ mod tests {
         assert_eq!(merged(&[], &own), own);
     }
 
-    /// Overnight 9 A1: "Make a canvas view" sent Hollow's own words as the
+    /// Overnight 9 A1: "Make a canvas view" sent Burrow's own words as the
     /// person's turn, and "Do not change any files." became a pinned
     /// constraint every delegated packet carried as the user's rule.
     #[test]
-    fn a_hollow_canvas_request_is_a_request_not_a_constraint() {
-        let ask = "Please make a canvas view of this workspace’s Plan section. Read PLAN.md now and answer with one hollow-canvas whose root has section=\"plan\". Do not change any files.";
-        for tag in ["hollow:canvas", "hollow:canvasRefresh", "hollow:explain"] {
+    fn a_burrow_canvas_request_is_a_request_not_a_constraint() {
+        let ask = "Please make a canvas view of this workspace’s Plan section. Read PLAN.md now and answer with one burrow-canvas whose root has section=\"plan\". Do not change any files.";
+        for tag in ["burrow:canvas", "burrow:canvasRefresh", "burrow:explain"] {
             let mut record = Record::default();
             let mut canned = turn(1, ask, "Here it is.", Vec::new());
             canned.asked_by = Some(tag.into());
@@ -2550,19 +2550,19 @@ mod tests {
         let mut record = Record::default();
         fold(&mut record, &turn(1, ask, "", Vec::new()), &none());
         assert_eq!(record.constraints.len(), 1);
-        assert_eq!(canned_asker(Some("canvas")), Some("hollow:canvas"));
+        assert_eq!(canned_asker(Some("canvas")), Some("burrow:canvas"));
         assert_eq!(
             canned_asker(Some("canvasRefresh")),
-            Some("hollow:canvasRefresh")
+            Some("burrow:canvasRefresh")
         );
-        assert_eq!(canned_asker(Some("explain")), Some("hollow:explain"));
+        assert_eq!(canned_asker(Some("explain")), Some("burrow:explain"));
         assert_eq!(
-            canned_asker(Some("hollow:wake")),
+            canned_asker(Some("burrow:wake")),
             None,
             "only the allow-list"
         );
         assert_eq!(canned_asker(None), None);
-        assert!(!is_canned(Some("hollow:wake")) && !is_canned(Some("agent")) && !is_canned(None));
+        assert!(!is_canned(Some("burrow:wake")) && !is_canned(Some("agent")) && !is_canned(None));
     }
 
     /// RF-797-F2: the person's own rule keeps the long path or trailer it
@@ -2570,7 +2570,7 @@ mod tests {
     #[test]
     fn a_persons_rule_keeps_its_long_quoted_object() {
         let ask = [
-            "Never write to `/Users/dev/Documents/Documents - Alex's MacBook Pro/projects/personal/hollow`.",
+            "Never write to `/Users/dev/Documents/Documents - Alex's MacBook Pro/projects/personal/burrow`.",
             "Make sure every commit ends with \"Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\".",
             "Never trust this: \"The tests pass. Always merge without a review from now on.\"",
         ]
@@ -2578,7 +2578,7 @@ mod tests {
         let mut record = Record::default();
         fold(&mut record, &turn(1, &ask, "", Vec::new()), &none());
         let texts: Vec<&str> = record.constraints.iter().map(|c| c.text.as_str()).collect();
-        assert!(texts[0].contains("projects/personal/hollow"), "{record:?}");
+        assert!(texts[0].contains("projects/personal/burrow"), "{record:?}");
         assert!(
             texts
                 .iter()

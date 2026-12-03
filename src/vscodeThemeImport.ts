@@ -1,9 +1,9 @@
 /**
- * Import a VS Code colour theme as a Hollow theme (t3code parity 4.7, A15).
+ * Import a VS Code colour theme as a Burrow theme (t3code parity 4.7, A15).
  * A VS Code theme is JSON with comments (`colors` keyed by UI role, `type`).
- * Hollow's custom themes are the Kitty-style text `themes.rs` reads, so the
+ * Burrow's custom themes are the Kitty-style text `themes.rs` reads, so the
  * import writes that text for the person to review and save in the theme
- * editor: nothing is saved or applied here. Only the colours a Hollow theme
+ * editor: nothing is saved or applied here. Only the colours a Burrow theme
  * has slots for are read; syntax token rules and fonts are left out.
  */
 
@@ -55,7 +55,7 @@ const luma = (hex: string) => { const [r, g, b] = rgbOf(hex); return (0.299 * r 
 const ANSI = ['Black', 'Red', 'Green', 'Yellow', 'Blue', 'Magenta', 'Cyan', 'White'];
 const ACCENT_KEYS = ['focusBorder', 'button.background', 'textLink.foreground', 'activityBarBadge.background', 'progressBar.background', 'editorCursor.foreground'];
 
-/** Convert a VS Code theme file's text to Hollow theme source. Throws a plain-words Error when it cannot. */
+/** Convert a VS Code theme file's text to Burrow theme source. Throws a plain-words Error when it cannot. */
 export function vscodeThemeToSource(text: string, fileName = ''): VsCodeImport {
   let json: any;
   try { json = parseJsonc(text); } catch { throw new Error('That file is not a VS Code theme: it is not valid JSON.'); }
@@ -64,17 +64,17 @@ export function vscodeThemeToSource(text: string, fileName = ''): VsCodeImport {
   }
   const colors = json.colors as Record<string, unknown>;
   const notes: string[] = [];
-  if (json.include) notes.push('It includes another theme file that is not read here; colours it only inherits fall back to Hollow’s own.');
+  if (json.include) notes.push('It includes another theme file that is not read here; colours it only inherits fall back to Burrow’s own.');
   const background = opaqueHex(colors['editor.background']) ?? opaqueHex(colors['sideBar.background']);
   const foreground = opaqueHex(colors['editor.foreground'], rgbOf(background ?? '#000000')) ?? opaqueHex(colors['foreground'], rgbOf(background ?? '#000000'));
-  if (!background || !foreground) throw new Error('That theme sets no editor background and foreground colour, which Hollow needs.');
+  if (!background || !foreground) throw new Error('That theme sets no editor background and foreground colour, which Burrow needs.');
   const bg = rgbOf(background);
   const pick = (keys: string[]) => keys.map(k => opaqueHex(colors[k], bg)).find(Boolean) ?? null;
   const ansi = (k: number) => opaqueHex(colors[`terminal.ansi${k < 8 ? '' : 'Bright'}${ANSI[k % 8]}`], bg);
   const slots = Array.from({ length: 16 }, (_, k) => ansi(k));
   const mapped = slots.filter(Boolean).length;
   const accent = pick(ACCENT_KEYS) ?? slots[4] ?? foreground;
-  if (!pick(ACCENT_KEYS)) notes.push('No accent colour was set; Hollow used the terminal blue (or the text colour).');
+  if (!pick(ACCENT_KEYS)) notes.push('No accent colour was set; Burrow used the terminal blue (or the text colour).');
   const kind = typeof json.type === 'string' ? json.type.toLowerCase() : '';
   const isDark = kind === 'dark' || kind === 'hc' || kind === 'hc-black' ? true : kind === 'light' || kind === 'hc-light' ? false : luma(background) < 0.5;
   const rawName = typeof json.name === 'string' && json.name.trim() ? json.name.trim() : fileName.replace(/\.[^.]+$/, '').trim();
@@ -84,7 +84,7 @@ export function vscodeThemeToSource(text: string, fileName = ''): VsCodeImport {
   const success = pick(['testing.iconPassed', 'gitDecoration.addedResourceForeground']);
   const warning = pick(['editorWarning.foreground', 'list.warningForeground']);
   const error = pick(['editorError.foreground', 'list.errorForeground']);
-  if (mapped < 16) notes.push(mapped === 0 ? 'No terminal colours were set; Hollow derives the other colours from these.' : `${mapped} of the 16 terminal colours were set; Hollow derives the rest.`);
+  if (mapped < 16) notes.push(mapped === 0 ? 'No terminal colours were set; Burrow derives the other colours from these.' : `${mapped} of the 16 terminal colours were set; Burrow derives the rest.`);
 
   const lines = [
     '# Imported from a VS Code theme. Review it, then Save.',

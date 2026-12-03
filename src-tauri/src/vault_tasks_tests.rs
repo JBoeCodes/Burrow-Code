@@ -277,7 +277,7 @@ fn set_status_writes_frontmatter() {
     assert!(content.contains("status/done"));
 }
 
-// Data safety 0.3 — port of hollow-mac DataSafetyTests.taskMutateNoLostLabels:
+// Data safety 0.3 — port of burrow-mac DataSafetyTests.taskMutateNoLostLabels:
 // concurrent TaskRepository.mutate appends never lose a label (TOCTOU closed
 // by vault::MUTATE_LOCK inside vault_tasks::mutate).
 #[test]
@@ -2591,7 +2591,7 @@ fn append_activity_with_a_marker_is_idempotent() {
     assert!(again.duplicate);
     assert_eq!(again.content_hash, first.content_hash);
     assert_eq!(read(dir.path(), ACTIVITY_REL), written, "bytes unchanged");
-    let tag = format!("<!-- hollow-activity: {marker} -->");
+    let tag = format!("<!-- burrow-activity: {marker} -->");
     assert_eq!(written.matches(&tag).count(), 1, "{written}");
     assert!(
         written.contains(&format!("agent (chat): Halfway. {tag}\n")),
@@ -2823,7 +2823,7 @@ fn held_modal_fields_adds_due_time_when_a_held_due_has_a_time() {
         held(&task_with("2026-09-30", Some(&["title", "due"][..]))),
         ["due", "title"]
     );
-    // No due held: the time is Hollow's to set.
+    // No due held: the time is Burrow's to set.
     assert_eq!(
         held(&task_with(
             "2026-09-30T15:00:00.000-04:00",

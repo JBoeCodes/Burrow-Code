@@ -89,7 +89,7 @@ export function steerRefusalNotice(code: string, agent: string): { text: string;
   if (code.includes('STEER_ENDING')) return { fallsBack: true, text: `The turn was finishing, ${next}` };
   if (code.includes('STEER_UNSUPPORTED')) return { fallsBack: true, text: `${agent} can't take a message mid-turn, ${next}` };
   if (code.includes('STEER_INVALID')) return { fallsBack: false, text: `Your steer wasn't sent: it was too long (the limit is ${MAX_STEER_CHARS.toLocaleString('en-US')} characters, fewer for non-Latin text), or this turn already took ${MAX_STEERS_PER_TURN} messages mid-turn.` };
-  if (code.includes('STEER_NOT_STORED')) return { fallsBack: false, text: "Your steer wasn't sent: Hollow couldn't save it to this conversation." };
+  if (code.includes('STEER_NOT_STORED')) return { fallsBack: false, text: "Your steer wasn't sent: Burrow couldn't save it to this conversation." };
   if (code.includes('STEER_')) return { fallsBack: false, text: "Your steer wasn't sent." };
   return { fallsBack: false, text: `Your steer wasn't sent: ${code.replace(/^Error:\s*/, '').trim().replace(/[.\s]+$/, '')}.` };
 }

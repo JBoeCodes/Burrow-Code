@@ -7,7 +7,7 @@
 //! docs/REMOTE_SESSIONS.md ("Workspace folders").
 //!
 //! The vault isn't a git repository, so the folder travels as git objects
-//! from a **private repository of Hollow's** (app data, `RemoteFolders/`,
+//! from a **private repository of Burrow's** (app data, `RemoteFolders/`,
 //! one per vault; the folder is its work tree only through `GIT_WORK_TREE`
 //! and an index of its own, so nothing is written into the vault):
 //!
@@ -15,7 +15,7 @@
 //!    names, repositories inside it and files over [`MAX_FILE_BYTES`] left
 //!    out, and nothing else: the folder's own `.gitignore` files don't
 //!    decide what goes), pushed to the vault's bare repository on the
-//!    runner, which checks it out fresh in `~/hollow-remote/folders/<id>`
+//!    runner, which checks it out fresh in `~/burrow-remote/folders/<id>`
 //!    (one copy per folder and conversation, so two chats in one workspace
 //!    never share one).
 //! 2. When the agent ends, the runner commits the copy (parent: the snapshot)
@@ -35,9 +35,9 @@ use std::path::{Component, Path, PathBuf};
 use std::process::Stdio;
 
 /// What isn't sent and doesn't come back (both sides use the same list).
-/// `/sessions/` is Hollow's own conversation records (re-grounding): never
+/// `/sessions/` is Burrow's own conversation records (re-grounding): never
 /// taken from the runner.
-pub(crate) const EXCLUDE: &str = ".DS_Store\nnode_modules/\n.trash/\n*.hollow-tmp-*\n/sessions/\n";
+pub(crate) const EXCLUDE: &str = ".DS_Store\nnode_modules/\n.trash/\n*.burrow-tmp-*\n/sessions/\n";
 
 /// A file over this stays on this Mac (the agent there doesn't see it), and
 /// one the runner made stays there (overnight R3 review: both ways).
@@ -67,7 +67,7 @@ pub struct FolderSync {
     pub fid: String,
     /// The snapshot commit that was sent.
     pub snapshot: String,
-    /// Hollow's private repository for this vault here.
+    /// Burrow's private repository for this vault here.
     pub git_dir: PathBuf,
     /// What stayed on this Mac (the turn's first line names it; not kept in
     /// a remote turn's record, overnight R1).
@@ -171,7 +171,7 @@ impl FolderSync {
     }
     /// The result ref the runner writes.
     pub(crate) fn result_ref(&self) -> String {
-        format!("refs/hollow-session/{}-result", self.hash())
+        format!("refs/burrow-session/{}-result", self.hash())
     }
 }
 
@@ -433,7 +433,7 @@ fn git_text(cwd: &Path, args: &[&str], env: &[(&str, &OsStr)]) -> Result<String,
     git_raw(cwd, args, env).map(|out| String::from_utf8_lossy(&out).trim().to_string())
 }
 
-/// Hollow's private repository for `vault`'s folders (made when missing).
+/// Burrow's private repository for `vault`'s folders (made when missing).
 pub(crate) fn private_repo(vault: &Path) -> Result<PathBuf, String> {
     let dir = crate::agent_settings::app_data_dir()?
         .join("RemoteFolders")
@@ -453,21 +453,21 @@ pub(crate) fn private_repo(vault: &Path) -> Result<PathBuf, String> {
 }
 
 const IDENTITY: [(&str, &str); 4] = [
-    ("GIT_AUTHOR_NAME", "hollow-folder"),
-    ("GIT_AUTHOR_EMAIL", "hollow-folder@localhost"),
-    ("GIT_COMMITTER_NAME", "hollow-folder"),
-    ("GIT_COMMITTER_EMAIL", "hollow-folder@localhost"),
+    ("GIT_AUTHOR_NAME", "burrow-folder"),
+    ("GIT_AUTHOR_EMAIL", "burrow-folder@localhost"),
+    ("GIT_COMMITTER_NAME", "burrow-folder"),
+    ("GIT_COMMITTER_EMAIL", "burrow-folder@localhost"),
 ];
 
 /// The folder's files as one commit in `git_dir` (kept at
-/// `refs/hollow-folder/<hash>/snap`, so its objects stay and the next push
+/// `refs/burrow-folder/<hash>/snap`, so its objects stay and the next push
 /// sends only what changed), and what stayed here. Junk ([`EXCLUDE`],
 /// folders that ignore themselves), secret-looking names, repositories
 /// inside the folder and files over [`MAX_FILE_BYTES`] are left out. What
 /// the folder's own `.gitignore` files name goes like any other file
 /// (overnight R3), within [`GITIGNORED_MAX_FILES`] and
 /// [`GITIGNORED_MAX_BYTES`]: the vault isn't a git repository, so they are
-/// the person's own, for some other tool. What stays is Hollow's call
+/// the person's own, for some other tool. What stays is Burrow's call
 /// alone: a `.gitignore` negation (`!node_modules/`) brings nothing back
 /// in either, since the index is checked after the adds.
 pub(crate) fn snapshot(
@@ -475,7 +475,7 @@ pub(crate) fn snapshot(
     folder: &Path,
     hash: &str,
 ) -> Result<(String, LeftHere), String> {
-    let exclude = git_dir.join(format!("hollow-exclude-{hash}"));
+    let exclude = git_dir.join(format!("burrow-exclude-{hash}"));
     let mut patterns = EXCLUDE.to_string();
     let mut left = left_here(folder);
     for stays in left.all() {
@@ -494,7 +494,7 @@ pub(crate) fn snapshot(
         patterns.push('\n');
     }
     std::fs::write(&exclude, patterns).map_err(|e| format!("{}: {e}", exclude.display()))?;
-    let index = git_dir.join(format!("hollow-index-{hash}"));
+    let index = git_dir.join(format!("burrow-index-{hash}"));
     let mut env: Vec<(&str, &OsStr)> = vec![
         ("GIT_DIR", git_dir.as_os_str()),
         ("GIT_WORK_TREE", folder.as_os_str()),
@@ -550,15 +550,15 @@ pub(crate) fn snapshot(
             "commit-tree",
             &tree,
             "-m",
-            "hollow-folder: snapshot",
+            "burrow-folder: snapshot",
             "-m",
             &nonce,
         ],
         &env,
     )?;
     let dir_env = [("GIT_DIR", git_dir.as_os_str())];
-    let snap = format!("refs/hollow-folder/{hash}/snap");
-    let sent_prefix = format!("refs/hollow-folder/{hash}/sent/");
+    let snap = format!("refs/burrow-folder/{hash}/snap");
+    let sent_prefix = format!("refs/burrow-folder/{hash}/sent/");
     // Before sent snapshots were remembered, only the last one was (`snap`):
     // count it as sent, so a result kept on it then still comes back.
     let none_yet = git_text(
@@ -599,7 +599,7 @@ pub(crate) fn snapshot(
             "for-each-ref",
             "--sort=-creatordate",
             "--format=%(refname)",
-            &format!("refs/hollow-folder/{hash}/sent/"),
+            &format!("refs/burrow-folder/{hash}/sent/"),
         ],
         &dir_env,
     ) {
@@ -647,7 +647,7 @@ fn rm_cached(
     if paths.is_empty() {
         return Ok(());
     }
-    let list = git_dir.join(format!("hollow-rm-{hash}"));
+    let list = git_dir.join(format!("burrow-rm-{hash}"));
     std::fs::write(&list, nul_list(paths)).map_err(|e| format!("{}: {e}", list.display()))?;
     let from_file = format!("--pathspec-from-file={}", list.display());
     let removed = git_text(
@@ -676,7 +676,7 @@ fn nul_paths(listed: &[u8]) -> impl Iterator<Item = &[u8]> {
 
 /// What only the folder's own `.gitignore` files hid from `add -A`
 /// (overnight R3), added by name: the files still untracked after it that
-/// Hollow's own list (`exclude`) doesn't name, listed with that list and no
+/// Burrow's own list (`exclude`) doesn't name, listed with that list and no
 /// `.gitignore` (`ls-files --others --exclude-from`), less what may not
 /// travel ([`may_travel`]), within [`GITIGNORED_MAX_FILES`] and
 /// [`GITIGNORED_MAX_BYTES`] counting those an earlier snapshot sent (in
@@ -817,7 +817,7 @@ fn drop_what_stays(
     rm_cached(git_dir, folder, hash, &found, env)
 }
 
-/// A secret-looking name (keys, credentials, tokens, env files): Hollow's
+/// A secret-looking name (keys, credentials, tokens, env files): Burrow's
 /// rule for these, `directory_connections::secret_name` (what `read_source`
 /// refuses and repo receipts withhold), plus key files and token names it
 /// doesn't list (overnight R3 review), compared as APFS compares names.
@@ -891,7 +891,7 @@ const SENT_KEPT: usize = 16;
 
 /// Where snapshot `commit` of folder `hash` is remembered as sent.
 pub(crate) fn sent_ref(hash: &str, commit: &str) -> String {
-    format!("refs/hollow-folder/{hash}/sent/{commit}")
+    format!("refs/burrow-folder/{hash}/sent/{commit}")
 }
 
 /// Whether `commit` is one of the snapshots of folder `hash` this Mac sent
@@ -928,7 +928,7 @@ fn left_here(folder: &Path) -> LeftHere {
             let rel = rel.to_string_lossy().into_owned();
             let name = entry.file_name();
             let name = name.to_string_lossy();
-            if name == ".DS_Store" || name.contains(".hollow-tmp-") {
+            if name == ".DS_Store" || name.contains(".burrow-tmp-") {
                 continue;
             }
             if meta.is_dir() {
@@ -1053,7 +1053,7 @@ fn safe_rel(rel: &str) -> Option<PathBuf> {
 }
 
 /// What the snapshot leaves out is never taken from the runner either (a
-/// tampered runner could otherwise add it): Hollow's `sessions/` records,
+/// tampered runner could otherwise add it): Burrow's `sessions/` records,
 /// junk, and anything inside a repository that stays here. Names compare
 /// without case: this Mac's volume doesn't tell `Sessions/` from
 /// `sessions/`. Secret-looking names are the caller's: everything of them
@@ -1068,7 +1068,7 @@ fn stays_here(folder: &Path, rel: &Path) -> bool {
     if lower.first().map(String::as_str) == Some("sessions")
         || lower.iter().any(|p| {
             matches!(p.as_str(), "node_modules" | ".trash" | ".ds_store")
-                || p.contains(".hollow-tmp-")
+                || p.contains(".burrow-tmp-")
         })
     {
         return true;
@@ -1342,7 +1342,7 @@ fn inside_cache_here(folder: &Path, rel: &Path, memo: &mut Memo) -> bool {
     false
 }
 
-/// Text Hollow merges line by line when both sides changed it; anything else
+/// Text Burrow merges line by line when both sides changed it; anything else
 /// (JSON, code, binaries) is kept twice instead, since a line merge can
 /// produce a file that no longer parses.
 fn mergeable(rel: &str) -> bool {

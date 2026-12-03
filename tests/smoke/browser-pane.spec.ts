@@ -125,14 +125,14 @@ test('the web mode opens, places, hides and closes tabs', async ({ page }) => {
   await expect(pane).toHaveCount(0);
 });
 
-test('the pane keeps its keys: ⌘[ in the address field steps the page, not Hollow (P1-47)', async ({ page }) => {
+test('the pane keeps its keys: ⌘[ in the address field steps the page, not Burrow (P1-47)', async ({ page }) => {
   await openWorkspace(page);
   const pane = await openStartPage(page);
   const address = pane.getByRole('textbox', { name: 'Address' });
   await address.fill('localhost:5173');
   await address.press('Enter');
   await expect.poll(async () => (await lastShow(page))?.args.tabId).toBeTruthy();
-  // Hollow has somewhere to go both ways: Tasks, then back to Landing. The
+  // Burrow has somewhere to go both ways: Tasks, then back to Landing. The
   // pane stays open beside every page (run 15 P1).
   const history = page.getByRole('group', { name: 'History' });
   await openTasks(page);
@@ -145,7 +145,7 @@ test('the pane keeps its keys: ⌘[ in the address field steps the page, not Hol
   const goes = async () => (await calls(page)).filter(c => c.command === 'browser_go').map(c => c.args.action);
   await address.focus();
   const stayed = async () => {
-    // Hollow stayed where it was: the same workspace, nothing stepped.
+    // Burrow stayed where it was: the same workspace, nothing stepped.
     await expect(page.getByRole('heading', { name: 'Tasks', level: 1 })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: /^What should we build in .+\?$/ })).toBeVisible();
     await expect(history.getByRole('button', { name: 'Forward', exact: true })).toBeEnabled();
@@ -267,7 +267,7 @@ test('Annotate keeps ⌘Z to itself, ⇧⌘Z restores a mark, and Discard asks f
   await region.getByRole('button', { name: 'Discard', exact: true }).click();
   await confirm.getByRole('button', { name: 'Discard', exact: true }).click();
   await expect(region).toHaveCount(0);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hollow.annotateDrafts') ?? '[]').length)).toBe(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('burrow.annotateDrafts') ?? '[]').length)).toBe(0);
 });
 
 test('a web link in a reply opens in the Preview pane’s web mode', async ({ page }) => {

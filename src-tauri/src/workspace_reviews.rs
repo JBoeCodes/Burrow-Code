@@ -6,8 +6,8 @@
 //! PNG beside it in `outputs/reviews/<slug>/<capture>.png`, so both show up
 //! in Results and travel with the vault.
 //!
-//! File shape (`hollowAnnotations` 1), pretty-printed JSON:
-//! `{ hollowAnnotations, id, title, workspaceId, createdAt, updatedAt,
+//! File shape (`burrowAnnotations` 1), pretty-printed JSON:
+//! `{ burrowAnnotations, id, title, workspaceId, createdAt, updatedAt,
 //!    captures: [{ id, url, title, capturedAt, viewport, imageSize, image,
 //!                 marks, parent }],
 //!    links: [{ capture, mark, result, status, note, at }] }`.
@@ -101,7 +101,7 @@ pub struct Link {
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 struct ReviewFile {
-    hollow_annotations: u64,
+    burrow_annotations: u64,
     id: String,
     title: String,
     workspace_id: String,
@@ -350,10 +350,10 @@ fn parse(bytes: &[u8]) -> Result<ReviewFile, String> {
     }
     let value: Value = serde_json::from_slice(bytes)
         .map_err(|e| invalid(format!("the review file is not JSON ({e})")))?;
-    match value.get("hollowAnnotations").and_then(Value::as_u64) {
+    match value.get("burrowAnnotations").and_then(Value::as_u64) {
         Some(FORMAT) => {}
-        Some(_) => return Err(invalid("this review was written by a newer Hollow")),
-        None => return Err(invalid("not a Hollow annotation set")),
+        Some(_) => return Err(invalid("this review was written by a newer Burrow")),
+        None => return Err(invalid("not a Burrow annotation set")),
     }
     serde_json::from_value(value)
         .map_err(|e| invalid(format!("the review file is unreadable ({e})")))
@@ -604,7 +604,7 @@ pub fn save(
         }
         let image_rel = image_rel(&rel, "c1");
         let file = ReviewFile {
-            hollow_annotations: FORMAT,
+            burrow_annotations: FORMAT,
             id: new_id(),
             title: title.clone(),
             workspace_id: id.to_string(),

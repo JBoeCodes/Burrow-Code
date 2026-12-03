@@ -6,14 +6,14 @@
 //! involvement). The rows are primary data, not a derived cache: session-store
 //! retention never prunes them and archiving a conversation leaves them alone.
 //! Only [`clear`] (Settings, Response feedback, Clear feedback) deletes them.
-//! Hollow has no session delete, so nothing else can.
+//! Burrow has no session delete, so nothing else can.
 //!
 //! **Identity is the exact run id.** A vote names `turns.run_id`, the id the
 //! evidence receipt, the history run and the usage row share. It resolves to
 //! `(session_key, turn_ord)` only when exactly one turn row carries it (the
 //! [`session_store::session_for_run`] rule); otherwise nothing is written. The
 //! frontend sends a run id only from exact sources (the live `runStarted` id,
-//! the live receipt, a Hollow-store reload, an artifact summary); legacy
+//! the live receipt, a Burrow-store reload, an artifact summary); legacy
 //! Claude-history turns, whose receipts are joined by timing, never carry one.
 //!
 //! **The snapshot comes from the stores, never from UI prose** (standing rule
@@ -398,7 +398,7 @@ fn vote_label(vote: &str) -> &'static str {
 
 fn render_markdown(rows: &[TurnFeedback], exported_at: &str) -> String {
     let mut out = String::new();
-    out.push_str("# Hollow response feedback\n\n");
+    out.push_str("# Burrow response feedback\n\n");
     out.push_str(&format!(
         "Exported {exported_at}. {} saved vote{}. Redacted with claude_runner::redact. Local only.\n",
         rows.len(),
@@ -537,7 +537,7 @@ fn write_pair(
     ))
 }
 
-/// Write every saved vote, redacted, as `hollow-feedback-{stamp}.json` and
+/// Write every saved vote, redacted, as `burrow-feedback-{stamp}.json` and
 /// `.md` into `dir`: an absolute, existing folder OUTSIDE the vault (files in
 /// the vault would be picked up by search, history and sync). Never
 /// overwrites a file.
@@ -569,7 +569,7 @@ pub fn export(vault: &Path, dir: &Path, now: DateTime<Local>) -> Result<Feedback
     }))
     .map_err(|e| format!("feedback export encode: {e}"))?;
     let markdown = render_markdown(&rows, &exported_at);
-    let stem = format!("hollow-feedback-{}", now.format("%Y%m%d-%H%M%S"));
+    let stem = format!("burrow-feedback-{}", now.format("%Y%m%d-%H%M%S"));
     let (json_path, md_path) = write_pair(&target, &stem, &json, markdown.as_bytes())?;
     Ok(FeedbackExport {
         json_path: json_path.to_string_lossy().to_string(),
@@ -981,7 +981,7 @@ mod tests {
         assert!(error.starts_with(EXPORT_IN_VAULT), "{error}");
         let error = export(v, v, local(0)).unwrap_err();
         assert!(error.starts_with(EXPORT_IN_VAULT), "{error}");
-        let missing = v.parent().unwrap().join("hollow-no-such-export-dir-pr17");
+        let missing = v.parent().unwrap().join("burrow-no-such-export-dir-pr17");
         assert!(export(v, &missing, local(0))
             .unwrap_err()
             .starts_with(EXPORT_INVALID));

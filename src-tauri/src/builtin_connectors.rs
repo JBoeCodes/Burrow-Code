@@ -1,25 +1,25 @@
-//! Connectors built into Hollow: Microsoft 365 on Hollow's own sign-in,
+//! Connectors built into Burrow: Microsoft 365 on Burrow's own sign-in,
 //! instead of a claude.ai account's, and Plaud's own MCP server (overnight
-//! 2026-10-13 S8). Hollow's own Notion connector (`hollow_notion`) was
+//! 2026-10-13 S8). Burrow's own Notion connector (`burrow_notion`) was
 //! removed on 2026-11-10; Notion's official connector (`notion-official`,
 //! a library row) reads the archive instead.
 //!
 //! A claude.ai connector is signed in per claude.ai account and organization,
 //! and a run that uses one must go out on Claude Code's own login
 //! (`connectors.rs`), so it breaks on every other Claude account and in
-//! Codex. Microsoft 365 runs as a hidden `hollow` subcommand (`m365-mcp`)
-//! with Hollow's Microsoft sign-in (`m365_auth.rs`). One sign-in serves
+//! Codex. Microsoft 365 runs as a hidden `burrow` subcommand (`m365-mcp`)
+//! with Burrow's Microsoft sign-in (`m365_auth.rs`). One sign-in serves
 //! every agent and every account.
 //!
 //! They live in the connectors library (`Transport::Builtin`, ids starting
-//! `hollow_`, which users can't take) with the usual switches. A built-in is
+//! `burrow_`, which users can't take) with the usual switches. A built-in is
 //! attached only while its sign-in is ready, and while it is, the claude.ai
 //! connector for the same service ([`Builtin::supersedes_host`]) is left out,
 //! so agents see one Microsoft 365 and the run can use any account. A
 //! library row for a built-in this build doesn't have (an older
-//! `hollow_notion`) is dropped from the library view and never attached.
+//! `burrow_notion`) is dropped from the library view and never attached.
 //!
-//! Plaud is the one built-in that isn't a `hollow` subcommand
+//! Plaud is the one built-in that isn't a `burrow` subcommand
 //! ([`Builtin::program`]): it runs Plaud's installed `plaud-mcp`, which keeps
 //! its own sign-in (`plaud_mcp_auth.rs`, not the CLI sign-in Recordings use).
 //! A Plaud the person added themselves wins: while one is in the library
@@ -30,11 +30,11 @@ pub struct Builtin {
     pub id: &'static str,
     pub name: &'static str,
     pub description: &'static str,
-    /// The hidden `hollow` subcommand that serves it.
+    /// The hidden `burrow` subcommand that serves it.
     pub subcommand: &'static str,
     /// A claude.ai connector at this host is skipped while this one is ready.
     pub supersedes_host: Option<&'static str>,
-    /// An installed program it runs instead of a `hollow` subcommand, found
+    /// An installed program it runs instead of a `burrow` subcommand, found
     /// on the tool PATH a local connector gets.
     pub program: Option<&'static str>,
     /// Its tools no agent gets (Claude `--disallowed-tools`, Codex
@@ -47,10 +47,10 @@ pub struct Builtin {
 
 /// Supersedes claude.ai's Microsoft 365 while signed in (five asks B2,
 /// 2026-10-10): calendar and files reach every account and Codex. claude.ai's
-/// also has mail, which Hollow deliberately doesn't; it was switched off in
+/// also has mail, which Burrow deliberately doesn't; it was switched off in
 /// Alex's library when this changed, so nothing in use is lost.
 pub const M365: Builtin = Builtin {
-    id: "hollow_m365",
+    id: "burrow_m365",
     name: "Microsoft 365",
     description: "Microsoft 365 calendar (Outlook events) and OneDrive / SharePoint files: search, read documents. Read-only; no mail or Teams.",
     subcommand: "m365-mcp",
@@ -63,7 +63,7 @@ pub const M365: Builtin = Builtin {
 /// Plaud recordings for every agent and account (overnight S8), through
 /// Plaud's own MCP server and its own sign-in.
 pub const PLAUD: Builtin = Builtin {
-    id: "hollow_plaud",
+    id: "burrow_plaud",
     name: "Plaud",
     description: "Plaud recordings: list and find them, read transcripts, summaries and notes. Runs Plaud's own MCP server (plaud-mcp) on its own sign-in.",
     subcommand: "",
@@ -129,8 +129,8 @@ pub fn aside(id: &str, own_name: &str) -> Option<BuiltinState> {
 
 fn kind(id: &str) -> Option<&'static str> {
     match id {
-        "hollow_m365" => Some("m365"),
-        "hollow_plaud" => Some("plaud"),
+        "burrow_m365" => Some("m365"),
+        "burrow_plaud" => Some("plaud"),
         _ => None,
     }
 }
@@ -140,12 +140,12 @@ pub fn get(id: &str) -> Option<&'static Builtin> {
 }
 
 /// Whether a built-in connector's sign-in is in place (no network). Reads
-/// Hollow's Keychain item for Microsoft 365, so the GUI calls this, never a
+/// Burrow's Keychain item for Microsoft 365, so the GUI calls this, never a
 /// test.
 pub fn ready(id: &str) -> bool {
     match id {
-        "hollow_m365" => crate::m365_auth::signed_in(),
-        "hollow_plaud" => crate::plaud_mcp_auth::ready(),
+        "burrow_m365" => crate::m365_auth::signed_in(),
+        "burrow_plaud" => crate::plaud_mcp_auth::ready(),
         _ => false,
     }
 }
@@ -177,7 +177,7 @@ pub fn state(id: &str) -> Option<BuiltinState> {
         own: None,
     };
     Some(match id {
-        "hollow_m365" => {
+        "burrow_m365" => {
             let account = crate::m365_auth::load()
                 .map(|t| t.account)
                 .filter(|a| !a.is_empty());
@@ -188,11 +188,11 @@ pub fn state(id: &str) -> Option<BuiltinState> {
                     (true, None, _) => "Signed in to Microsoft. Works on every Claude account and in Codex.".into(),
                     // A refused grant (five asks B3): say so, not "sign in once".
                     (false, _, Some(problem)) => format!("The Microsoft sign-in stopped working: {problem}"),
-                    (false, _, None) => "Sign in to Microsoft once, here in Hollow.".into(),
+                    (false, _, None) => "Sign in to Microsoft once, here in Burrow.".into(),
                 },
             )
         }
-        "hollow_plaud" => {
+        "burrow_plaud" => {
             let missing = !crate::plaud_mcp_auth::installed();
             BuiltinState {
                 program_missing: missing,
@@ -214,7 +214,7 @@ fn plaud_line(ready: bool, missing: bool) -> String {
             crate::plaud_mcp_auth::INSTALL_HINT
         )
     } else {
-        "Sign in to Plaud once, here in Hollow. Plaud's MCP server keeps its own sign-in, separate from Recordings'.".into()
+        "Sign in to Plaud once, here in Burrow. Plaud's MCP server keeps its own sign-in, separate from Recordings'.".into()
     }
 }
 
@@ -291,13 +291,13 @@ mod tests {
     #[test]
     fn plaud_supersedes_claudeais_plaud_and_keeps_its_sign_in_tools_from_agents() {
         assert_eq!(PLAUD.supersedes_host, Some("mcp.plaud.ai"));
-        assert_eq!(hidden_tools("hollow_plaud"), ["login", "logout"]);
-        assert!(hidden_tools("hollow_m365").is_empty() && hidden_tools("linear").is_empty());
-        // Hollow's own Notion connector is gone (2026-11-10).
-        assert!(get("hollow_notion").is_none() && ALL.len() == 2);
+        assert_eq!(hidden_tools("burrow_plaud"), ["login", "logout"]);
+        assert!(hidden_tools("burrow_m365").is_empty() && hidden_tools("linear").is_empty());
+        // Burrow's own Notion connector is gone (2026-11-10).
+        assert!(get("burrow_notion").is_none() && ALL.len() == 2);
         let approves = |id: &str| get(id).unwrap().auto_approve;
         assert!(
-            approves("hollow_plaud") && approves("hollow_m365"),
+            approves("burrow_plaud") && approves("burrow_m365"),
             "read-only once login/logout are hidden; `false` would refuse every call headless"
         );
     }

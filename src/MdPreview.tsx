@@ -6,7 +6,7 @@ import { ErrorText } from './components/ui';
 import type { PreviewFile } from './types';
 
 // The markdown preview window — a decorated document viewer the OS opens when
-// you double-click a `.md` file (Hollow registers as a handler via
+// you double-click a `.md` file (Burrow registers as a handler via
 // bundle.fileAssociations → RunEvent::Opened → md_open::open_preview_window).
 // Storeless by design: it imports only `api`,
 // never `./App` / `./store`. Each window finds its own file by passing its

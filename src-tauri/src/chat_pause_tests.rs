@@ -356,7 +356,7 @@ fn a_queued_resume_whose_pause_is_gone_never_runs() {
 
 /// Review fix 2: two resumes at once (a double click, the window and
 /// `sessions.resume`) claim the chat once; the other is refused in words.
-/// A failed send gives the claim back, a claim Hollow lost lapses, and a
+/// A failed send gives the claim back, a claim Burrow lost lapses, and a
 /// new pause starts unclaimed.
 #[test]
 fn concurrent_resumes_claim_the_chat_once() {

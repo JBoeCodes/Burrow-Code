@@ -367,8 +367,8 @@ fn an_automation_reaches_no_card_and_no_external_action() {
         .flat_map(|a| {
             let tool = crate::app_mcp::tool_for(a.id).unwrap_or(a.id);
             [
-                format!("mcp__hollow_app__{tool}"),
-                format!("mcp__hollow_app__{}", a.id),
+                format!("mcp__burrow_app__{tool}"),
+                format!("mcp__burrow_app__{}", a.id),
             ]
         })
         .collect();

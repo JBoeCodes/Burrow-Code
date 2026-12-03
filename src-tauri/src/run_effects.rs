@@ -6,15 +6,15 @@
 //! module adds the rest of the picture from the run's own tool calls, which
 //! [`crate::evidence::EvidenceCollector`] observes for every surface:
 //!
-//! - **Recorded outside effects** ([`OutsideEffect`]): calls Hollow can name
+//! - **Recorded outside effects** ([`OutsideEffect`]): calls Burrow can name
 //!   as acting outside the run's files: built-in connector writes (none
-//!   write since Hollow's Notion connector was removed on 2026-11-10),
-//!   Hollow app and task changes, `git push`, `gh pr|issue|release …`,
+//!   write since Burrow's Notion connector was removed on 2026-11-10),
+//!   Burrow app and task changes, `git push`, `gh pr|issue|release …`,
 //!   mutating `curl`, publishes, and write-like tools of other MCP servers.
 //!   Each is `done`, `failed` or `uncertain` (no reply, a lost reply, a
-//!   partial write). A call Hollow itself executes carries a `key`: the
+//!   partial write). A call Burrow itself executes carries a `key`: the
 //!   same call in a guarded retry is refused ([`refusal`]).
-//! - **Unknown coverage** ([`UnknownCalls`]): calls whose effects Hollow
+//! - **Unknown coverage** ([`UnknownCalls`]): calls whose effects Burrow
 //!   can't see: shell commands it can't classify as read-only or a check,
 //!   other MCP tools it can't classify, and helper agents (their own tool
 //!   calls are not in the parent's stream). Never read as "nothing happened".
@@ -26,12 +26,12 @@
 //! **Guarded retry.** "Run again without repeating" (the run review's retry,
 //! `workflows::execute` with `RunContext.guarded_retry_of`) writes a
 //! [`RetryGuard`] for the new run with the keys of the failed run's `done` and
-//! `uncertain` keyed effects. While it exists, the Hollow app broker
+//! `uncertain` keyed effects. While it exists, the Burrow app broker
 //! (`app_broker::execute`) and the task broker (`task_broker::dispatch_at`)
 //! refuse an identical call (same server, tool and arguments) with
 //! [`refusal`]. Guards live in app data, outside the vault, so the run's own
 //! agent can't edit them, and are removed when the run finalizes
-//! ([`remove_guard`]). Effects Hollow doesn't execute (shell,
+//! ([`remove_guard`]). Effects Burrow doesn't execute (shell,
 //! other servers) can't be blocked; [`retry_note`] lists them in the retry's
 //! prompt and the run review says so.
 
@@ -93,7 +93,7 @@ impl OutsideEffects {
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct OutsideEffect {
-    /// `connector` (a built-in connector write), `hollow` (a Hollow app or
+    /// `connector` (a built-in connector write), `burrow` (a Burrow app or
     /// task change), `shell` (a recognized command), `tool` (another MCP
     /// server's write-like tool) or `mac` (opening or quitting an app or URL).
     pub kind: String,
@@ -103,7 +103,7 @@ pub struct OutsideEffect {
     pub tool: String,
     /// `done` | `failed` | `uncertain`.
     pub outcome: String,
-    /// The guard key when Hollow executes this call itself and can refuse a
+    /// The guard key when Burrow executes this call itself and can refuse a
     /// repeat; absent otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key: Option<String>,
@@ -116,7 +116,7 @@ impl OutsideEffect {
     }
 }
 
-/// Calls whose effects Hollow can't see, grouped.
+/// Calls whose effects Burrow can't see, grouped.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct UnknownCalls {
@@ -151,7 +151,7 @@ pub fn effect_key(server: &str, tool: &str, args: &Value) -> String {
     };
     // A task write's idempotency key is the agent's own pick, and a fresh
     // retry run picks a new one: the same write must still match.
-    if server == "hollow_tasks" {
+    if server == "burrow_tasks" {
         if let Some(map) = args.as_object_mut() {
             map.remove("idempotencyKey");
         }
@@ -385,9 +385,9 @@ fn classify_call(call: &Call<'_>) -> Class {
             sequence: call.sequence,
         })
     };
-    // A guard's refusal from one of Hollow's own executors: nothing was sent,
+    // A guard's refusal from one of Burrow's own executors: nothing was sent,
     // and the earlier run's effect is carried on this receipt.
-    if matches!(server, "hollow_tasks" | "hollow_app")
+    if matches!(server, "burrow_tasks" | "burrow_app")
         && call.is_error
         && call
             .result
@@ -398,7 +398,7 @@ fn classify_call(call: &Call<'_>) -> Class {
     match server {
         // A teammate runs with this run's permissions and tools; what it did
         // isn't in this stream.
-        "hollow_team" => Class::Unknown {
+        "burrow_team" => Class::Unknown {
             kind: "helper",
             label: "Teammate consultations".into(),
             example: call
@@ -407,13 +407,13 @@ fn classify_call(call: &Call<'_>) -> Class {
                 .and_then(Value::as_str)
                 .map(|a| shorten(a, TARGET_CHARS)),
         },
-        "hollow_tasks" => match tool {
+        "burrow_tasks" => match tool {
             "list_tasks" | "get_task" | "list_projects" | "get_project" | "next_claimable" => {
                 Class::Ignore
             }
-            _ => effect("hollow", labelled("Tasks", tool, call.input), true),
+            _ => effect("burrow", labelled("Tasks", tool, call.input), true),
         },
-        "hollow_app" => {
+        "burrow_app" => {
             let action = match tool {
                 "list_actions" | "describe_action" => return Class::Ignore,
                 "run_action" => call
@@ -438,11 +438,11 @@ fn classify_call(call: &Call<'_>) -> Class {
                     None => Class::Ignore,
                     Some(tools) => {
                         let label = if tools.is_empty() {
-                            "Hollow · code-mode script (what it changed is unknown)".to_string()
+                            "Burrow · code-mode script (what it changed is unknown)".to_string()
                         } else {
-                            format!("Hollow · code-mode script changed: {}", tools.join(", "))
+                            format!("Burrow · code-mode script changed: {}", tools.join(", "))
                         };
-                        effect("hollow", label, true)
+                        effect("burrow", label, true)
                     }
                 };
             }
@@ -454,13 +454,13 @@ fn classify_call(call: &Call<'_>) -> Class {
                     } else {
                         call.input.clone()
                     };
-                    effect("hollow", labelled("Hollow", &action, &args), true)
+                    effect("burrow", labelled("Burrow", &action, &args), true)
                 }
                 // An unknown action never ran (the server refuses it).
                 None => Class::Ignore,
             }
         }
-        "hollow_computer" => match tool {
+        "burrow_computer" => match tool {
             "open_app" | "open_url" | "quit_app" => {
                 effect("mac", labelled("This Mac", tool, call.input), false)
             }
@@ -468,12 +468,12 @@ fn classify_call(call: &Call<'_>) -> Class {
         },
         // Reads, cards, consultations, the read-only connectors; services
         // are on the receipt already.
-        "hollow_vault"
-        | "hollow_code_context"
-        | "hollow_questions"
-        | "hollow_services"
-        | "hollow_m365"
-        | "hollow_plaud" => Class::Ignore,
+        "burrow_vault"
+        | "burrow_code_context"
+        | "burrow_questions"
+        | "burrow_services"
+        | "burrow_m365"
+        | "burrow_plaud" => Class::Ignore,
         other => {
             let verb = first_word(tool);
             if READ_VERBS.contains(&verb.as_str()) {
@@ -1374,7 +1374,7 @@ fn guard_path(root: &Path, run_id: &str) -> Option<PathBuf> {
 }
 
 /// The guard a retry of a run with `effects` needs: the keys of its `done`
-/// and `uncertain` keyed effects. None when there is nothing Hollow can block.
+/// and `uncertain` keyed effects. None when there is nothing Burrow can block.
 pub fn guard_for(run_id: &str, retry_of: &str, effects: &OutsideEffects) -> Option<RetryGuard> {
     let keys: Vec<GuardKey> = effects
         .recorded
@@ -1469,7 +1469,7 @@ pub(crate) fn refusal_in(
         "already happened"
     };
     Some(format!(
-        "{REFUSAL_PREFIX} this exact call ({}) {how} in the run this one retries ({}). Hollow blocks repeating it in a retry, so nothing was sent. Check its result there, or ask the person.",
+        "{REFUSAL_PREFIX} this exact call ({}) {how} in the run this one retries ({}). Burrow blocks repeating it in a retry, so nothing was sent. Check its result there, or ask the person.",
         hit.label, guard.retry_of
     ))
 }
@@ -1488,7 +1488,7 @@ pub fn unknown_label(label: &str, count: u32) -> String {
 }
 
 /// What a guarded retry's own receipt carries from the run it retries: the
-/// effects that happened or may have happened there and the calls Hollow
+/// effects that happened or may have happened there and the calls Burrow
 /// couldn't see into, marked as earlier, so a retry of the retry still guards
 /// them (and its review lists them) even when this run never attempted them.
 pub fn carried(retry_of: &str, effects: &OutsideEffects) -> OutsideEffects {
@@ -1549,7 +1549,7 @@ pub fn with_carried(
 }
 
 /// The unknown group a run gets when its agent doesn't report its tool calls
-/// (Antigravity): nothing it did is visible to Hollow.
+/// (Antigravity): nothing it did is visible to Burrow.
 pub fn unreported_calls() -> UnknownCalls {
     UnknownCalls {
         kind: "agent".into(),
@@ -1560,7 +1560,7 @@ pub fn unreported_calls() -> UnknownCalls {
 }
 
 /// The note a guarded retry's prompt gets: what the failed run already did,
-/// what Hollow will block, and what it can't.
+/// what Burrow will block, and what it can't.
 pub fn retry_note(retry_of: &str, effects: &OutsideEffects) -> Option<String> {
     let happened: Vec<&OutsideEffect> = effects
         .recorded
@@ -1576,14 +1576,14 @@ pub fn retry_note(retry_of: &str, effects: &OutsideEffects) -> Option<String> {
     let blocked: Vec<&&OutsideEffect> = happened.iter().filter(|e| e.key.is_some()).collect();
     let open: Vec<&&OutsideEffect> = happened.iter().filter(|e| e.key.is_none()).collect();
     if !blocked.is_empty() {
-        note.push_str("Hollow refuses an identical call to these in this run:\n");
+        note.push_str("Burrow refuses an identical call to these in this run:\n");
         for e in blocked {
             note.push_str(&format!("- {} ({})\n", e.label, e.outcome));
         }
     }
     if !open.is_empty() {
         note.push_str(
-            "Hollow can't block these; check their result before doing any of them again:\n",
+            "Burrow can't block these; check their result before doing any of them again:\n",
         );
         for e in open {
             note.push_str(&format!("- {} ({})\n", e.label, e.outcome));
@@ -1591,7 +1591,7 @@ pub fn retry_note(retry_of: &str, effects: &OutsideEffects) -> Option<String> {
     }
     for u in &effects.unknown {
         note.push_str(&format!(
-            "It also ran {} {} whose effects Hollow couldn't see{}.\n",
+            "It also ran {} {} whose effects Burrow couldn't see{}.\n",
             u.count,
             unknown_label(&u.label, u.count),
             if u.examples.is_empty() {
@@ -1631,7 +1631,7 @@ mod tests {
     #[test]
     fn a_code_mode_script_is_an_effect_only_when_it_changed_something() {
         let input = json!({"script": "return 1"});
-        let name = "mcp__hollow_app__run_script";
+        let name = "mcp__burrow_app__run_script";
         let reads = r#"{"ok":true,"calls":[{"tool":"vault.vault_note","ok":true}]}"#;
         assert!(classify(&[call(name, &input, Some(reads), false)]).is_none());
         let writes = r#"{"ok":true,"calls":[{"tool":"vault.vault_note","ok":true},{"tool":"goals.create_goal","ok":true},{"tool":"goals.create_goal","ok":true}]}"#;
@@ -1639,7 +1639,7 @@ mod tests {
         assert_eq!(effects.recorded.len(), 1);
         assert_eq!(
             effects.recorded[0].label,
-            "Hollow · code-mode script changed: goals.create_goal"
+            "Burrow · code-mode script changed: goals.create_goal"
         );
         assert!(effects.recorded[0].key.is_some(), "keyed on the script");
         let unreadable = classify(&[call(name, &input, Some("not json"), false)]).expect("unknown");
@@ -1654,22 +1654,22 @@ mod tests {
         let read = json!({"query": "x"});
         let effects = classify(&[
             call(
-                "mcp__hollow_tasks__create_task",
+                "mcp__burrow_tasks__create_task",
                 &write,
                 Some("{\"outcome\":\"complete\"}"),
                 false,
             ),
-            call("mcp__hollow_tasks__list_tasks", &read, Some("[]"), false),
+            call("mcp__burrow_tasks__list_tasks", &read, Some("[]"), false),
         ])
         .expect("one effect");
         assert_eq!(effects.recorded.len(), 1);
         let e = &effects.recorded[0];
-        assert_eq!(e.kind, "hollow");
+        assert_eq!(e.kind, "burrow");
         assert_eq!(e.outcome, "done");
         assert_eq!(e.label, "Tasks · create task “Weekly notes”");
         assert_eq!(
             e.key.as_deref(),
-            Some(effect_key("hollow_tasks", "create_task", &write).as_str())
+            Some(effect_key("burrow_tasks", "create_task", &write).as_str())
         );
         assert!(effects.unknown.is_empty());
         assert!(!effects.allows_automatic_retry());
@@ -1678,10 +1678,10 @@ mod tests {
     #[test]
     fn a_lost_or_partial_reply_is_uncertain_and_a_refusal_failed() {
         let args = json!({"page_id": "p"});
-        let lost = classify(&[call("mcp__hollow_tasks__add_comment", &args, None, false)]).unwrap();
+        let lost = classify(&[call("mcp__burrow_tasks__add_comment", &args, None, false)]).unwrap();
         assert_eq!(lost.recorded[0].outcome, "uncertain");
         let partial = classify(&[call(
-            "mcp__hollow_tasks__add_comment",
+            "mcp__burrow_tasks__add_comment",
             &args,
             Some("{\"outcome\":\"partial\"}"),
             true,
@@ -1689,7 +1689,7 @@ mod tests {
         .unwrap();
         assert_eq!(partial.recorded[0].outcome, "uncertain");
         let refused = classify(&[call(
-            "mcp__hollow_tasks__add_comment",
+            "mcp__burrow_tasks__add_comment",
             &args,
             Some("TASK_INVALID: no title"),
             true,
@@ -2000,20 +2000,20 @@ mod tests {
     }
 
     #[test]
-    fn hollow_app_changes_are_keyed_and_reads_ignored() {
+    fn burrow_app_changes_are_keyed_and_reads_ignored() {
         let start = json!({"id": "sessions.start", "args": {"workspace": "w", "prompt": "p"}});
         let tree = json!({"id": "vault.vault_tree"});
         let effects = classify(&[
-            call("mcp__hollow_app__run_action", &start, Some("{}"), false),
-            call("mcp__hollow_app__run_action", &tree, Some("{}"), false),
-            call("mcp__hollow_app__list_actions", &tree, Some("{}"), false),
+            call("mcp__burrow_app__run_action", &start, Some("{}"), false),
+            call("mcp__burrow_app__run_action", &tree, Some("{}"), false),
+            call("mcp__burrow_app__list_actions", &tree, Some("{}"), false),
         ])
         .unwrap();
         assert_eq!(effects.recorded.len(), 1);
-        assert_eq!(effects.recorded[0].kind, "hollow");
+        assert_eq!(effects.recorded[0].kind, "burrow");
         assert_eq!(
             effects.recorded[0].key.as_deref(),
-            Some(effect_key("hollow_app", "run_action", &start).as_str())
+            Some(effect_key("burrow_app", "run_action", &start).as_str())
         );
     }
 
@@ -2032,10 +2032,10 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let args = json!({"title": "Weekly notes"});
         let effects = classify(&[
-            call("mcp__hollow_tasks__create_task", &args, Some("{}"), false),
+            call("mcp__burrow_tasks__create_task", &args, Some("{}"), false),
             call("Bash", &json!({"command": "git push"}), Some("ok"), false),
             call(
-                "mcp__hollow_tasks__add_comment",
+                "mcp__burrow_tasks__add_comment",
                 &json!({"page_id": "p"}),
                 Some("TASK_INVALID"),
                 true,
@@ -2049,20 +2049,20 @@ mod tests {
             "a failed call and an unkeyed one aren't guarded"
         );
         write_guard_in(root.path(), &guard).unwrap();
-        let refusal = refusal_in(root.path(), "run-2", "hollow_tasks", "create_task", &args)
+        let refusal = refusal_in(root.path(), "run-2", "burrow_tasks", "create_task", &args)
             .expect("refused");
         assert!(refusal.contains("already happened") && refusal.contains("run-1"));
         assert!(refusal_in(
             root.path(),
             "run-2",
-            "hollow_tasks",
+            "burrow_tasks",
             "create_task",
             &json!({"title": "Other"})
         )
         .is_none());
-        assert!(refusal_in(root.path(), "run-3", "hollow_tasks", "create_task", &args).is_none());
+        assert!(refusal_in(root.path(), "run-3", "burrow_tasks", "create_task", &args).is_none());
         remove_guard_in(root.path(), "run-2");
-        assert!(refusal_in(root.path(), "run-2", "hollow_tasks", "create_task", &args).is_none());
+        assert!(refusal_in(root.path(), "run-2", "burrow_tasks", "create_task", &args).is_none());
         assert!(write_guard_in(
             root.path(),
             &RetryGuard {
@@ -2080,7 +2080,7 @@ mod tests {
     fn a_guarded_runs_receipt_carries_the_earlier_effects() {
         let args = json!({"title": "A"});
         let first = classify(&[call(
-            "mcp__hollow_tasks__create_task",
+            "mcp__burrow_tasks__create_task",
             &args,
             Some("{}"),
             false,
@@ -2090,7 +2090,7 @@ mod tests {
         let push = json!({"command": "git push"});
         let own = classify(&[
             call(
-                "mcp__hollow_tasks__create_task",
+                "mcp__burrow_tasks__create_task",
                 &args,
                 Some(&refused),
                 true,
@@ -2147,33 +2147,33 @@ mod tests {
     fn keys_timeouts_teammates_and_checks() {
         assert_eq!(
             effect_key(
-                "hollow_tasks",
+                "burrow_tasks",
                 "create_task",
                 &json!({"title": "A", "idempotencyKey": "k1"})
             ),
             effect_key(
-                "hollow_tasks",
+                "burrow_tasks",
                 "create_task",
                 &json!({"title": "A", "idempotencyKey": "k2"})
             )
         );
         assert_ne!(
             effect_key(
-                "hollow_app",
+                "burrow_app",
                 "create_page",
                 &json!({"title": "A", "idempotencyKey": "k1"})
             ),
             effect_key(
-                "hollow_app",
+                "burrow_app",
                 "create_page",
                 &json!({"title": "A", "idempotencyKey": "k2"})
             )
         );
         let args = json!({"title": "A"});
         let timed = classify(&[call(
-            "mcp__hollow_tasks__create_task",
+            "mcp__burrow_tasks__create_task",
             &args,
-            Some("Hollow did not answer within 30 seconds; the write may have completed."),
+            Some("Burrow did not answer within 30 seconds; the write may have completed."),
             true,
         )])
         .unwrap();
@@ -2187,7 +2187,7 @@ mod tests {
         );
         let team = json!({"agent": "codex", "task": "x"});
         let teammate = classify(&[call(
-            "mcp__hollow_team__ask_agent",
+            "mcp__burrow_team__ask_agent",
             &team,
             Some("ok"),
             false,
@@ -2219,7 +2219,7 @@ mod tests {
     fn the_retry_note_separates_blocked_open_and_unknown() {
         let effects = classify(&[
             call(
-                "mcp__hollow_tasks__create_task",
+                "mcp__burrow_tasks__create_task",
                 &json!({"title": "A"}),
                 Some("{}"),
                 false,
@@ -2234,11 +2234,11 @@ mod tests {
         ])
         .unwrap();
         let note = retry_note("run-1", &effects).unwrap();
-        assert!(note.contains("Hollow refuses an identical call to these in this run:\n- Tasks · create task “A” (done)"));
-        assert!(note.contains("Hollow can't block these"));
+        assert!(note.contains("Burrow refuses an identical call to these in this run:\n- Tasks · create task “A” (done)"));
+        assert!(note.contains("Burrow can't block these"));
         assert!(note.contains("git push · git push (done)"));
         assert!(note.contains(
-            "1 shell command whose effects Hollow couldn't see (for example: python3 x.py)"
+            "1 shell command whose effects Burrow couldn't see (for example: python3 x.py)"
         ));
         assert!(retry_note("run-1", &OutsideEffects::default()).is_none());
     }

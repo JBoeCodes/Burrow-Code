@@ -12,7 +12,7 @@
 //!
 //! The files have no name once created (so no other process can open them
 //! and nothing is left to clean up) and are regular files (so an unread one
-//! never blocks the child or Hollow). The child's own descriptors are the
+//! never blocks the child or Burrow). The child's own descriptors are the
 //! only way in.
 
 use std::fs::File;

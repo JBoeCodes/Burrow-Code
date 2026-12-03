@@ -117,7 +117,7 @@ fn cbor_item(input: &[u8], at: &mut usize, depth: usize) -> Res<Cbor> {
         25 => u64::from(u16::from_be_bytes(take(input, at, 2)?.try_into().unwrap())),
         26 => u64::from(u32::from_be_bytes(take(input, at, 4)?.try_into().unwrap())),
         27 => u64::from_be_bytes(take(input, at, 8)?.try_into().unwrap()),
-        _ => return err("the attestation uses a CBOR form Hollow doesn't read"),
+        _ => return err("the attestation uses a CBOR form Burrow doesn't read"),
     };
     match major {
         0 => Ok(Cbor::Int(i128::from(arg))),
@@ -572,7 +572,7 @@ pub(crate) fn p256_point_valid(point: &[u8]) -> bool {
 
 /// What the attestation has to say for this enrollment.
 pub(crate) struct Expected<'a> {
-    /// `<team>.<bundle id>`, e.g. `TEAM000000.com.hollow.app.companion`.
+    /// `<team>.<bundle id>`, e.g. `TEAM000000.com.burrow.app.companion`.
     pub app_id: &'a str,
     /// The App Attest key id, decoded (32 bytes).
     pub key_id: &'a [u8],

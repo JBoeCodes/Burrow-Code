@@ -9,8 +9,8 @@ export function ownerSentence(owner: RunnerOwner): string {
   const day = owner.recordedAt ? owner.recordedAt.slice(0, 10) : '';
   const keys = owner.keys == null ? '' : ` ${owner.keys} SSH ${owner.keys === 1 ? 'key opens' : 'keys open'} its runner account.`;
   switch (owner.state) {
-    case 'you': return `Owner: this Hollow${day ? ` (recorded ${day})` : ''}.${keys}`;
-    case 'other': return `Owner: another Hollow${day ? ` (recorded ${day})` : ''}.${keys}`;
+    case 'you': return `Owner: this Burrow${day ? ` (recorded ${day})` : ''}.${keys}`;
+    case 'other': return `Owner: another Burrow${day ? ` (recorded ${day})` : ''}.${keys}`;
     default: return `No owner recorded there.${keys}`;
   }
 }
@@ -116,7 +116,7 @@ export function capsSentence(line: string): string {
     else lacks.push(label);
   }
   if (!has.length && !lacks.length) return line;
-  const parts = [has.length ? `Has ${has.join(', ')}` : 'Has none of the tools Hollow looks for'];
+  const parts = [has.length ? `Has ${has.join(', ')}` : 'Has none of the tools Burrow looks for'];
   if (lacks.length) parts.push(`no ${lacks.join(' or ')}, so commands needing ${lacks.length === 1 ? 'it' : 'them'} run here`);
   return `${parts.join('; ')}.`;
 }

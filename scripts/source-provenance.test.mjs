@@ -1,5 +1,5 @@
 // Source provenance fingerprinting: every compiled/tested build input — including
-// rust-toolchain.toml, docs/WHATS_NEW.md, and docs/HOLLOW_APP_COMMAND_MAP.tsv —
+// rust-toolchain.toml, docs/WHATS_NEW.md, and docs/BURROW_APP_COMMAND_MAP.tsv —
 // invalidates sourceFingerprint when edited, while unchecked docs do not.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -29,20 +29,20 @@ function makeTempRepo() {
   write('package.json', '{"version":"0.5.15"}\n');
   write('rust-toolchain.toml', '[toolchain]\nchannel = "1.96.0"\n');
   write('docs/WHATS_NEW.md', '# What’s new\n');
-  write('docs/HOLLOW_APP_COMMAND_MAP.tsv', 'command\ttier\n');
+  write('docs/BURROW_APP_COMMAND_MAP.tsv', 'command\ttier\n');
   write('docs/BUILD_LOG.md', '# Build log\n');
-  write('README.md', '# Hollow\n');
+  write('README.md', '# Burrow\n');
   git('add', '-A');
   git('commit', '-q', '-m', 'base');
   return { dir, write };
 }
 
-test('rust-toolchain.toml, docs/WHATS_NEW.md, and docs/HOLLOW_APP_COMMAND_MAP.tsv are hashed inputs', () => {
+test('rust-toolchain.toml, docs/WHATS_NEW.md, and docs/BURROW_APP_COMMAND_MAP.tsv are hashed inputs', () => {
   const { dir, write } = makeTempRepo();
   try {
     const base = fingerprintTree(dir);
     assert.deepEqual(base.inputs, [
-      'docs/HOLLOW_APP_COMMAND_MAP.tsv',
+      'docs/BURROW_APP_COMMAND_MAP.tsv',
       'docs/WHATS_NEW.md',
       'package.json',
       'rust-toolchain.toml',
@@ -50,7 +50,7 @@ test('rust-toolchain.toml, docs/WHATS_NEW.md, and docs/HOLLOW_APP_COMMAND_MAP.ts
     ]);
 
     // Editing non-input docs leaves the fingerprint untouched.
-    write('README.md', '# Hollow updated\n');
+    write('README.md', '# Burrow updated\n');
     write('docs/BUILD_LOG.md', '# Build log updated\n');
     assert.equal(fingerprintTree(dir).sourceFingerprint, base.sourceFingerprint);
 
@@ -58,7 +58,7 @@ test('rust-toolchain.toml, docs/WHATS_NEW.md, and docs/HOLLOW_APP_COMMAND_MAP.ts
     for (const [rel, next, orig] of [
       ['rust-toolchain.toml', '[toolchain]\nchannel = "1.97.0"\n', '[toolchain]\nchannel = "1.96.0"\n'],
       ['docs/WHATS_NEW.md', '# What’s new\n\n### Feature\n', '# What’s new\n'],
-      ['docs/HOLLOW_APP_COMMAND_MAP.tsv', 'command\ttier\nfoo\tread\n', 'command\ttier\n'],
+      ['docs/BURROW_APP_COMMAND_MAP.tsv', 'command\ttier\nfoo\tread\n', 'command\ttier\n'],
     ]) {
       write(rel, next);
       assert.notEqual(fingerprintTree(dir).sourceFingerprint, base.sourceFingerprint, `editing ${rel} must change sourceFingerprint`);

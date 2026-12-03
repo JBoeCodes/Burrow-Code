@@ -179,7 +179,7 @@ const RULES: &[Rule] = &[
             "cores",
             "ram",
             "runner",
-            "hollow-slot",
+            "burrow-slot",
             "cargo_target_dir",
         ],
     },

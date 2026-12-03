@@ -24,7 +24,7 @@ pub struct PlanLimits {
 }
 
 /// A file identity, never its contents. Replacement/log-out invalidates a
-/// previous login's reading, including changes made outside Hollow.
+/// previous login's reading, including changes made outside Burrow.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoginStamp {
     path: PathBuf,

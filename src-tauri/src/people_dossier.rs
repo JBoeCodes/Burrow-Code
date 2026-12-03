@@ -520,7 +520,7 @@ mod tests {
         let v = dir.path();
         std::fs::write(
             v.join("workspaces/ops/WORKSPACE.md"),
-            "---\nhollow_workspace: 1\ntitle: Ops\nstatus: active\n---\n# Ops\n\nWorking with Ana on the Q3 numbers.\n",
+            "---\nburrow_workspace: 1\ntitle: Ops\nstatus: active\n---\n# Ops\n\nWorking with Ana on the Q3 numbers.\n",
         )
         .unwrap();
         let ana = person(v, "Ana", "Mine.\n");

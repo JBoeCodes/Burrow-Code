@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { clientSecretInput, savedSecretFate, SUPERHUMAN_URL, approvedMail, AUTO_APPROVE_HINT, AUTO_APPROVE_LABEL, alwaysLoginWarning, alwaysSpreadHint, brandDomain, hollowEquivalent, hollowSignInFor, messagingHost, loginForcingConnectors, loginOverrideLine, loginPinFrom, connectorSummary, iconFor, inputFrom, matchesQuery, parseArgs, secretsFrom, shareableAgents, toggleAgent, type ConnectorView } from './connectorsLibrary';
+import { clientSecretInput, savedSecretFate, SUPERHUMAN_URL, approvedMail, AUTO_APPROVE_HINT, AUTO_APPROVE_LABEL, alwaysLoginWarning, alwaysSpreadHint, brandDomain, burrowEquivalent, burrowSignInFor, messagingHost, loginForcingConnectors, loginOverrideLine, loginPinFrom, connectorSummary, iconFor, inputFrom, matchesQuery, parseArgs, secretsFrom, shareableAgents, toggleAgent, type ConnectorView } from './connectorsLibrary';
 import { connectorCapability } from './connectorCapability';
 import { GITHUB_PRESET, SERVICE_SETUP_DEFAULTS, githubConnection, joinNames } from './connectorsLibrary';
 
 const view: ConnectorView = {
   id: 'mail', name: 'Mail', description: 'Read and send email', transport: 'stdio', command: 'npx', args: ['-y', 'mail-mcp'],
   url: '', serverId: '', iconUrl: '', envKeys: ['API_KEY'], headerKeys: [], agents: ['claude', 'codex'], chat: true, automations: false,
-  mode: 'relevant', autoApprove: true, enabled: true, origin: 'hollow', updatedAt: '',
+  mode: 'relevant', autoApprove: true, enabled: true, origin: 'burrow', updatedAt: '',
 };
 
 describe('connectors library helpers', () => {
@@ -118,15 +118,15 @@ describe('login override (2026-10-09)', () => {
     expect(loginPinFrom({ connectors: [claudeai({ chat: false })], claudeaiLogin: login })).toBeNull();
     expect(loginPinFrom({ connectors: [mail], claudeaiLogin: null })).toEqual({ connectors: ['Superhuman Mail'], login: null });
     expect(loginPinFrom({ connectors: [{ ...view, mode: 'always' }] })).toBeNull();
-    // Review M1: Hollow's own Superhuman sign-in takes the claude.ai one over,
+    // Review M1: Burrow's own Superhuman sign-in takes the claude.ai one over,
     // so chats aren't pinned any more (approved mail: even with keepClaudeai).
     const shMail = claudeai({ id: 'superhuman_mail', name: 'Superhuman Mail', chat: true, url: SUPERHUMAN_URL, keepClaudeai: true });
-    const hollows = (signedIn: boolean): ConnectorView => ({ ...view, id: 'superhuman', name: 'Superhuman', transport: 'http', oauth: true, url: SUPERHUMAN_URL, agents: ['claude'], chat: true, remote: { signedIn, problem: null } });
-    expect(loginPinFrom({ connectors: [shMail, hollows(true)] })).toBeNull();
-    expect(alwaysLoginWarning(shMail, true, [shMail, hollows(true)])).toBeNull();
-    expect(alwaysLoginWarning(shMail, true, [shMail, hollows(false)])).toMatch(/^Always turns account spreading off/);
-    expect(loginPinFrom({ connectors: [shMail, hollows(false)] })).toEqual({ connectors: ['Superhuman Mail'], login: null });
-    expect(loginPinFrom({ connectors: [shMail, { ...hollows(true), enabled: false }] })).toEqual({ connectors: ['Superhuman Mail'], login: null });
+    const burrows = (signedIn: boolean): ConnectorView => ({ ...view, id: 'superhuman', name: 'Superhuman', transport: 'http', oauth: true, url: SUPERHUMAN_URL, agents: ['claude'], chat: true, remote: { signedIn, problem: null } });
+    expect(loginPinFrom({ connectors: [shMail, burrows(true)] })).toBeNull();
+    expect(alwaysLoginWarning(shMail, true, [shMail, burrows(true)])).toBeNull();
+    expect(alwaysLoginWarning(shMail, true, [shMail, burrows(false)])).toMatch(/^Always turns account spreading off/);
+    expect(loginPinFrom({ connectors: [shMail, burrows(false)] })).toEqual({ connectors: ['Superhuman Mail'], login: null });
+    expect(loginPinFrom({ connectors: [shMail, { ...burrows(true), enabled: false }] })).toEqual({ connectors: ['Superhuman Mail'], login: null });
   });
   it('names the forcing connectors on Settings → Accounts', () => {
     expect(loginOverrideLine([view])).toBeNull();
@@ -159,21 +159,21 @@ describe('the approved mail connector (10-11 B4)', () => {
   });
 });
 
-describe('hollowSignInFor (five asks B2)', () => {
+describe('burrowSignInFor (five asks B2)', () => {
   it('guards mail, Slack and Teams exactly as Rust does', () => {
     for (const [url, want] of MESSAGING_CASES) expect(messagingHost(url), url).toBe(want);
   });
   const row = (over: Partial<ConnectorView>): ConnectorView => ({ id: 'x', name: 'X', description: '', transport: 'claudeAi', command: '', args: [], url: '', serverId: 'mcpsrv_1', iconUrl: '', envKeys: [], headerKeys: [], agents: ['claude'], chat: true, automations: false, mode: 'relevant', autoApprove: true, enabled: true, origin: 'claudeai', updatedAt: '', ...over });
   it('offers it for ordinary claude.ai connectors only, never mail or Anthropic-only addresses', () => {
     const zoom = row({ id: 'zoom_for_claude', url: 'https://mcp.zoom.us/mcp/zoom/streamable' });
-    expect(hollowSignInFor(zoom, [zoom])).toEqual({ kind: 'add' });
-    expect(hollowSignInFor(row({ url: 'https://mcp.mail.superhuman.com/mcp' }), [])).toEqual({ kind: 'add' });
-    expect(hollowSignInFor(row({ url: 'https://api.superhuman.com/mcp' }), [])).toBeNull();
-    expect(hollowSignInFor(row({ url: 'https://mcp.slack.com/mcp' }), [])).toBeNull();
-    expect(hollowSignInFor(row({ url: 'https://microsoft365.mcp.claude.com/mcp' }), [])).toBeNull();
-    expect(hollowSignInFor(row({ transport: 'http', url: 'https://mcp.zoom.us/mcp' }), [])).toBeNull();
+    expect(burrowSignInFor(zoom, [zoom])).toEqual({ kind: 'add' });
+    expect(burrowSignInFor(row({ url: 'https://mcp.mail.superhuman.com/mcp' }), [])).toEqual({ kind: 'add' });
+    expect(burrowSignInFor(row({ url: 'https://api.superhuman.com/mcp' }), [])).toBeNull();
+    expect(burrowSignInFor(row({ url: 'https://mcp.slack.com/mcp' }), [])).toBeNull();
+    expect(burrowSignInFor(row({ url: 'https://microsoft365.mcp.claude.com/mcp' }), [])).toBeNull();
+    expect(burrowSignInFor(row({ transport: 'http', url: 'https://mcp.zoom.us/mcp' }), [])).toBeNull();
     const mine = row({ id: 'zoom', transport: 'http', url: 'https://MCP.zoom.us/other', oauth: true });
-    expect(hollowSignInFor(zoom, [zoom, mine])).toEqual({ kind: 'existing', id: 'zoom' });
+    expect(burrowSignInFor(zoom, [zoom, mine])).toEqual({ kind: 'existing', id: 'zoom' });
   });
   it('re-saving keeps the sign-in fields', () => {
     const v = row({ transport: 'http', url: 'https://mcp.zoom.us/mcp', oauth: true, oauthClientId: 'app-1' });
@@ -181,17 +181,17 @@ describe('hollowSignInFor (five asks B2)', () => {
   });
 });
 
-describe('hollowEquivalent (five asks B3)', () => {
+describe('burrowEquivalent (five asks B3)', () => {
   const row = (over: Partial<ConnectorView>): ConnectorView => ({ id: 'x', name: 'X', description: '', transport: 'claudeAi', command: '', args: [], url: '', serverId: 'mcpsrv_1', iconUrl: '', envKeys: [], headerKeys: [], agents: ['claude'], chat: true, automations: false, mode: 'relevant', autoApprove: true, enabled: true, origin: 'claudeai', updatedAt: '', ...over });
-  it('finds Hollow’s own connector for a claude.ai service, signed in or not', () => {
+  it('finds Burrow’s own connector for a claude.ai service, signed in or not', () => {
     const plaudAi = row({ id: 'plaud', url: 'https://mcp.plaud.ai/mcp' });
-    const builtin = row({ id: 'hollow_plaud', transport: 'builtin', builtin: { ready: false, kind: 'plaud', line: '' } });
-    expect(hollowEquivalent(plaudAi, [plaudAi, builtin])?.id).toBe('hollow_plaud');
+    const builtin = row({ id: 'burrow_plaud', transport: 'builtin', builtin: { ready: false, kind: 'plaud', line: '' } });
+    expect(burrowEquivalent(plaudAi, [plaudAi, builtin])?.id).toBe('burrow_plaud');
     const zoomAi = row({ id: 'zoom_for_claude', url: 'https://mcp.zoom.us/mcp' });
     const zoom = row({ id: 'zoom', transport: 'http', url: 'https://mcp.zoom.us/other', oauth: true });
-    expect(hollowEquivalent(zoomAi, [zoomAi, zoom])?.id).toBe('zoom');
-    expect(hollowEquivalent(zoomAi, [zoomAi])).toBeNull();
-    expect(hollowEquivalent(zoom, [zoomAi, zoom])).toBeNull();
+    expect(burrowEquivalent(zoomAi, [zoomAi, zoom])?.id).toBe('zoom');
+    expect(burrowEquivalent(zoomAi, [zoomAi])).toBeNull();
+    expect(burrowEquivalent(zoom, [zoomAi, zoom])).toBeNull();
     expect(inputFrom({ ...zoomAi, keepClaudeai: true }).keepClaudeai).toBe(true);
   });
 });
@@ -211,14 +211,14 @@ describe('client secret on a save (overnight 10-11 Y6)', () => {
     expect(savedSecretFate({ ...f, url: 'https://zoom.example.com/v2/mcp' }, saved), 'another path is another address').toBe('dropped');
     expect(savedSecretFate({ ...f, oauthClientId: 'app-2' }, saved)).toBe('dropped');
     expect(savedSecretFate({ ...f, url: 'https://other.example.net/mcp' }, saved)).toBe('dropped');
-    expect(savedSecretFate({ ...f, oauth: false }, saved), 'Sign in with Hollow off').toBe('dropped');
+    expect(savedSecretFate({ ...f, oauth: false }, saved), 'Sign in with Burrow off').toBe('dropped');
     expect(savedSecretFate({ ...f, oauthClientId: ' ' }, saved), 'no client id').toBe('dropped');
     expect(savedSecretFate({ ...f, transport: 'stdio' }, saved), 'a local command').toBe('dropped');
     expect(savedSecretFate({ ...f, oauthClientSecret: 'new' }, saved)).toBe('replaced');
     expect(savedSecretFate({ ...f, clearSecret: true }, saved)).toBe('cleared');
     expect(savedSecretFate({ ...f, secretSaved: false }, saved)).toBe('none');
   });
-  it('no client id, no Hollow sign-in or a local command sends no secret', () => {
+  it('no client id, no Burrow sign-in or a local command sends no secret', () => {
     expect(clientSecretInput({ ...d, oauthClientId: ' ', oauthClientSecret: 's' })).toEqual({});
     expect(clientSecretInput({ ...d, oauth: false, oauthClientSecret: 's' })).toEqual({});
     expect(clientSecretInput({ ...d, transport: 'stdio', oauthClientSecret: 's' })).toEqual({});

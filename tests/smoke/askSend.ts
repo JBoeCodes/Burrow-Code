@@ -2,9 +2,9 @@ import type { Locator } from '@playwright/test';
 import { MOVED_STATUS } from '../../src/canvas/askSend';
 
 /**
- * Click Hollow's Send under an ask-canvas (`.chat-ask-send-btn`). A pointer
+ * Click Burrow's Send under an ask-canvas (`.chat-ask-send-btn`). A pointer
  * click in the half second after the frame changed height is ignored, and
- * Hollow says so under the frame (2026-10-15): the button moved, and may have
+ * Burrow says so under the frame (2026-10-15): the button moved, and may have
  * slid under a pointer aimed at something else. A test's click can land in
  * that half second (the kit loading, a field's message clearing), so this
  * clicks again after it, as the person is told to. A click that went is never

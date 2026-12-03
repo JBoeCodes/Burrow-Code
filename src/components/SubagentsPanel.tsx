@@ -26,7 +26,7 @@ import '../styles/subagents.css';
 
 const titleOf = (row: SubagentRow | null, fallback?: string | null) => row?.title?.trim() || fallback?.trim() || 'Untitled subagent';
 const live = (row: SubagentRow | null) => row?.status === 'running' || row?.status === 'queued';
-/** K3: a subagent Hollow started fresh for a small follow-up to a long one
+/** K3: a subagent Burrow started fresh for a small follow-up to a long one
  *  says so first on its row and header (`fresh_brief.rs` TRACE). */
 const FRESH_TRACE = 'Fresh chat with a brief';
 const fresh = (row: SubagentRow | null | undefined) => (row?.freshFrom ? [FRESH_TRACE] : []);
@@ -43,7 +43,7 @@ function openLink(e: MouseEvent | KeyboardEvent) {
 
 /**
  * A chat's Subagents tab (COO rebuild L3, ChatGPT's subagents view with
- * Hollow's time and tokens): Active (running, then queued by place), Done
+ * Burrow's time and tokens): Active (running, then queued by place), Done
  * (newest first) and Earlier chats; a row opens that subagent's session in
  * the same tab, with a back arrow, its header, Stop while it works, its
  * transcript and a composer. The open subagent is the tab's target

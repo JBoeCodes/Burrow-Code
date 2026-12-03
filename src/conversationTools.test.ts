@@ -77,8 +77,8 @@ describe('conversationMarkdown', () => {
       { role: 'system', text: 'Switched account' },
       { role: 'system', text: 'Use the July numbers', notice: 'steer', steer: { state: 'delivered' } },
       { role: 'system', text: 'Too late', notice: 'steer', steer: { state: 'notDelivered' } },
-      { role: 'assistant', text: 'The draft is ready.\n\n```hollow-next\nMerge it\n```', agent: 'claude' },
-      { role: 'user', text: 'Answered canvas "pick":\n- Layout: Grid\n\n```hollow-canvas-answer\n{"canvasId":"pick"}\n```' },
+      { role: 'assistant', text: 'The draft is ready.\n\n```burrow-next\nMerge it\n```', agent: 'claude' },
+      { role: 'user', text: 'Answered canvas "pick":\n- Layout: Grid\n\n```burrow-canvas-answer\n{"canvasId":"pick"}\n```' },
       { role: 'assistant', text: '', agent: 'codex' },
     ], { title: 'Q3 review', agentLabel: a => (a === 'claude' ? 'Claude' : 'Agent') });
     expect(md).toBe([

@@ -84,7 +84,7 @@ test('Remote runner: Set up again and Turn off sit together at the right of its 
 
 test('the iPhone app key form lays its fields side by side with the button at the end', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('mockCompanionBackend', JSON.stringify({ url: 'https://hollow-companion.example.ts.net', connected: true, lastContactAt: null, lastError: null, mirrorError: null, mirroredTasks: 3, lastPushAt: null, mirroredDocs: 2, docsError: null }));
+    localStorage.setItem('mockCompanionBackend', JSON.stringify({ url: 'https://burrow-companion.example.ts.net', connected: true, lastContactAt: null, lastError: null, mirrorError: null, mirroredTasks: 3, lastPushAt: null, mirroredDocs: 2, docsError: null }));
   });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await openConnections(page, 'Devices'); // Companion devices sit in Devices (Settings PR 3)

@@ -25,10 +25,10 @@ it('labels every action the COO may perform on its own', () => {
 });
 
 it('classifies host wakes and quiet check-ins without relabelling quoted assistant text', () => {
-  expect(mainTurnKind({ role: 'user', text: '⟲ Hollow: a child finished.' })).toBe('wake');
+  expect(mainTurnKind({ role: 'user', text: '⟲ Burrow: a child finished.' })).toBe('wake');
   expect(mainTurnKind({ role: 'assistant', text: ' PULSE_OK\n' })).toBe('check-in');
   expect(mainTurnKind({ role: 'user', text: 'PULSE_OK' })).toBe('message');
-  expect(mainTurnKind({ role: 'assistant', text: '⟲ Hollow: a quote' })).toBe('message');
+  expect(mainTurnKind({ role: 'assistant', text: '⟲ Burrow: a quote' })).toBe('message');
   expect(mainTurnKind({ role: 'system', text: 'Stopped' })).toBe('message');
 });
 
@@ -108,7 +108,7 @@ describe('the COO\'s daily thread', () => {
 describe('the COO\'s mission control', () => {
   const child = (over: Partial<MainAgentChild>): MainAgentChild => ({
     parentKey: 'p', childSession: 's', title: 't', workspaceId: 'w', workspaceTitle: 'W', agent: 'claude',
-    status: 'done', live: false, queueId: 1, requestedAt: null, finishedAt: null, error: null, reported: true, costUsd: null, byHollow: false, successors: [], endQueueId: 1, ...over,
+    status: 'done', live: false, queueId: 1, requestedAt: null, finishedAt: null, error: null, reported: true, costUsd: null, byBurrow: false, successors: [], endQueueId: 1, ...over,
   });
 
   it('lists live chats first, then the newest', () => {
@@ -120,11 +120,11 @@ describe('the COO\'s mission control', () => {
     expect(list.map(c => c.childSession)).toEqual(['live', 'new', 'old']);
   });
 
-  it('recognises a wake message as Hollow\'s', () => {
-    const text = '⟲ Hollow: a chat you started has finished.';
+  it('recognises a wake message as Burrow\'s', () => {
+    const text = '⟲ Burrow: a chat you started has finished.';
     expect(isWakeMessage(text)).toBe(true);
     expect(wakeText(text)).toBe('a chat you started has finished.');
-    expect(isWakeMessage('Hollow: hi')).toBe(false);
+    expect(isWakeMessage('Burrow: hi')).toBe(false);
     expect(isWakeMessage(null)).toBe(false);
   });
 });

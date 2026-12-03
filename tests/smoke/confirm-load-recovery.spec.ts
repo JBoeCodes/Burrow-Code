@@ -12,7 +12,7 @@ const request = (page: Page, title: string) => page.evaluate(async title => {
 test('a tall confirmation retains its checklist viewport at Largest text', async ({page}) => {
   await page.setViewportSize({width:720,height:480});
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale','125'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale','125'));
   await page.goto('/?mock=1');
   await page.evaluate(async () => {
     const s = await import('/src/store/runtime.ts');

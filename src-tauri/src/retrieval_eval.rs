@@ -4,12 +4,12 @@
 //! file OF01b extends with the semantic half ([`Mode`]).
 //!
 //! The judged corpus in `vault_search_eval` is synthetic; this runs against
-//! a real vault named by `HOLLOW_RETRIEVAL_EVAL_VAULT`, in an `#[ignore]`
+//! a real vault named by `BURROW_RETRIEVAL_EVAL_VAULT`, in an `#[ignore]`
 //! test, so nothing private is committed and no text leaves the machine:
 //!
 //! ```text
-//! T=$(mktemp -d /tmp/hollow-retrieval-eval.XXXXXX); trap 'rm -rf "$T"' EXIT
-//! HOLLOW_RETRIEVAL_EVAL_VAULT=<vault copy> TMPDIR="$T" \
+//! T=$(mktemp -d /tmp/burrow-retrieval-eval.XXXXXX); trap 'rm -rf "$T"' EXIT
+//! BURROW_RETRIEVAL_EVAL_VAULT=<vault copy> TMPDIR="$T" \
 //!   cargo test --lib retrieval_eval -- --ignored --nocapture
 //! ```
 //!
@@ -45,7 +45,7 @@
 //! connected-project files (the test build's manifest root is a temp folder
 //! too, so they never compete for the pool) and no Jev rerank. Nothing is
 //! written into the vault's notes, but the directory manifest's legacy
-//! adoption may remove a `.hollow-directories.json` at the vault root: run it
+//! adoption may remove a `.burrow-directories.json` at the vault root: run it
 //! on a copy (`rsync -a`, which keeps the mtimes the ranking reads).
 //!
 //! **Metrics**: a query's rank is its target's position among the distinct
@@ -57,9 +57,9 @@
 //! wall-clock ms (p50, p95, mean, max; an unoptimised test build, so slower
 //! than the app); and how often the vault scan stopped at a budget
 //! (`scan_stopped`). Per folder too. Written as JSON to
-//! `HOLLOW_RETRIEVAL_EVAL_OUT`, else `$TMPDIR/retrieval-eval-<unix>-<pid>.json`;
+//! `BURROW_RETRIEVAL_EVAL_OUT`, else `$TMPDIR/retrieval-eval-<unix>-<pid>.json`;
 //! aggregates only, never a path, title or passage. The report names the
-//! commit its numbers come from (`HOLLOW_RETRIEVAL_EVAL_COMMIT`, else
+//! commit its numbers come from (`BURROW_RETRIEVAL_EVAL_COMMIT`, else
 //! `git rev-parse HEAD` of this checkout at run time). **Determinism**: the
 //! lexical and blended passes (known-item and replay) each run twice over
 //! the same queries and vectors, and `deterministic` (with `determinism`
@@ -67,10 +67,10 @@
 //! is reported, not a panic, and names no query.
 //!
 //! **Semantic half** (OF01b, [`VectorIndex`]): when the bge model is found
-//! (`HOLLOW_RETRIEVAL_EVAL_MODEL_DIR`, `embed_model::default_model_dir`, then
+//! (`BURROW_RETRIEVAL_EVAL_MODEL_DIR`, `embed_model::default_model_dir`, then
 //! the installed app's; else `semantic: {skipped: "no model"}`), the live
-//! EmbedIndex DB (`HOLLOW_RETRIEVAL_EVAL_EMBED_DB`, else derived from
-//! `HOLLOW_RETRIEVAL_EVAL_LIVE_VAULT` the way `vault_embed_index` names it)
+//! EmbedIndex DB (`BURROW_RETRIEVAL_EVAL_EMBED_DB`, else derived from
+//! `BURROW_RETRIEVAL_EVAL_LIVE_VAULT` the way `vault_embed_index` names it)
 //! is snapshotted into a fresh temp folder by `replay_probes::snapshot_db`
 //! (`VACUUM INTO` from an `immutable=1&mode=ro` connection: the live file is
 //! never locked or written, and `EmbedIndex::open`, whose `ensure_schema`
@@ -90,12 +90,12 @@
 //! its `SEMANTIC_MIN` floor, RRF weights and diversity apply unchanged.
 //!
 //! **Real-query replay** (OF01b): each Jev-labelled run manifest in
-//! `HOLLOW_RETRIEVAL_EVAL_MANIFESTS` (default
+//! `BURROW_RETRIEVAL_EVAL_MANIFESTS` (default
 //! `~/Library/Caches/overnight-20261017/manifests-base`) gives its kept
 //! paths ([`jev_run`], as `scripts/agent-eval/retrieval-labels.mjs` reads
 //! them); its request is `turns.asked` for the same run id, read from a
-//! snapshot of the Sessions DB (`HOLLOW_RETRIEVAL_EVAL_SESSIONS_DB`, else
-//! derived from `HOLLOW_RETRIEVAL_EVAL_LIVE_VAULT`) deleted before the broker
+//! snapshot of the Sessions DB (`BURROW_RETRIEVAL_EVAL_SESSIONS_DB`, else
+//! derived from `BURROW_RETRIEVAL_EVAL_LIVE_VAULT`) deleted before the broker
 //! runs, held in memory only. Only runs whose `retrieval.queryBasis` is
 //! `request` (or absent, in manifests predating the field) are replayed:
 //! chat queried the others with a wake's subject or a follow-up plus its
@@ -107,7 +107,7 @@
 //! blended. Each replayed run goes through the broker inside
 //! `catch_unwind` with [`QuietPanics`] installed, so a panic can't print the
 //! request; panics are counted (`panicked`). A label file
-//! (`HOLLOW_RETRIEVAL_EVAL_LABELS`, else
+//! (`BURROW_RETRIEVAL_EVAL_LABELS`, else
 //! `$TMPDIR/retrieval-labels-<unix>-<pid>.json`, [`label_file`]) keeps run
 //! id, sha256 of each path, kept and the recorded scores: no path, no text.
 //! The hashes are unsalted, so anyone with a listing of the vault can match
@@ -653,7 +653,7 @@ pub(crate) fn report(
 ) -> serde_json::Value {
     let s = summary(outcomes);
     serde_json::json!({
-        "schema": "hollow.retrieval-eval/2",
+        "schema": "burrow.retrieval-eval/2",
         "mode": mode.name(),
         "commit": commit,
         "generated_unix": unix,
@@ -686,11 +686,11 @@ fn env_nonempty(key: &str) -> Option<String> {
         .filter(|v| !v.is_empty())
 }
 
-/// The commit the numbers come from: `HOLLOW_RETRIEVAL_EVAL_COMMIT`, else
+/// The commit the numbers come from: `BURROW_RETRIEVAL_EVAL_COMMIT`, else
 /// `git rev-parse HEAD` of this checkout (`-dirty` appended when tracked
 /// files differ), else `None`.
 fn commit() -> Option<String> {
-    if let Some(c) = env_nonempty("HOLLOW_RETRIEVAL_EVAL_COMMIT") {
+    if let Some(c) = env_nonempty("BURROW_RETRIEVAL_EVAL_COMMIT") {
         return Some(c);
     }
     let git = |args: &[&str]| {
@@ -718,7 +718,7 @@ fn commit() -> Option<String> {
 // ── Snapshots ─────────────────────────────────────────────────────────────
 
 /// A snapshot of a live SQLite database in a fresh temp folder
-/// (`hollow-test-retrieval-eval-<pid>-<random>`, mode 0700), made by
+/// (`burrow-test-retrieval-eval-<pid>-<random>`, mode 0700), made by
 /// `replay_probes::snapshot_db` (`VACUUM INTO` from an `immutable=1&mode=ro`
 /// connection: the live file is never locked or written; frames the app
 /// hasn't checkpointed aren't in it). Dropping it deletes the folder, also
@@ -738,7 +738,7 @@ impl Snapshot {
 
     /// Snapshot `live` as `<label>.db` in a fresh folder under `tmp`.
     /// Refuses (creating nothing) a `tmp` inside this checkout, a worktree
-    /// or `~/Hollow` (`replay_probes::refuse_temp_dir`).
+    /// or `~/Burrow` (`replay_probes::refuse_temp_dir`).
     pub(crate) fn take_in(tmp: &Path, live: &Path, label: &str) -> Result<Snapshot, String> {
         use std::os::unix::fs::PermissionsExt;
         if !live.is_file() {
@@ -746,7 +746,7 @@ impl Snapshot {
         }
         crate::replay_probes::refuse_temp_dir(tmp)?;
         let dir = tmp.join(format!(
-            "hollow-test-retrieval-eval-{}-{:08x}",
+            "burrow-test-retrieval-eval-{}-{:08x}",
             std::process::id(),
             rand::random::<u32>()
         ));
@@ -782,7 +782,7 @@ impl Drop for Snapshot {
 /// The size of the `<db>-wal` file beside a live database (0 when there is
 /// none). Not the bytes a snapshot leaves out: SQLite doesn't shrink the WAL
 /// file after a checkpoint, so it can be large with nothing pending. Only
-/// its being 0 proves the snapshot complete; quitting Hollow checkpoints and
+/// its being 0 proves the snapshot complete; quitting Burrow checkpoints and
 /// removes it.
 fn wal_file_bytes(db: &Path) -> u64 {
     let mut wal = db.as_os_str().to_owned();
@@ -894,7 +894,7 @@ fn quietly<T>(f: impl FnOnce() -> T) -> Option<T> {
 /// The test build's FTS index root (`vault_search_index::index_root`, a
 /// per-process temp folder) that `engage` fills with note bodies: deleted
 /// when this drops, at the end of the run or on a panic. Only a folder named
-/// `hollow-test-searchindex-*` is ever removed.
+/// `burrow-test-searchindex-*` is ever removed.
 pub(crate) struct SearchIndexRoot(Option<PathBuf>);
 
 impl SearchIndexRoot {
@@ -911,7 +911,7 @@ impl Drop for SearchIndexRoot {
         let ours = root
             .file_name()
             .and_then(|n| n.to_str())
-            .is_some_and(|n| n.starts_with("hollow-test-searchindex-"));
+            .is_some_and(|n| n.starts_with("burrow-test-searchindex-"));
         if ours {
             let _ = std::fs::remove_dir_all(&root);
         }
@@ -919,18 +919,18 @@ impl Drop for SearchIndexRoot {
 }
 
 /// A live per-vault database: `env` when set, else
-/// `~/Library/Application Support/Hollow/<folder>/<vault stem>.db` for
-/// `HOLLOW_RETRIEVAL_EVAL_LIVE_VAULT` (`session_store::vault_file_stem`,
+/// `~/Library/Application Support/Burrow/<folder>/<vault stem>.db` for
+/// `BURROW_RETRIEVAL_EVAL_LIVE_VAULT` (`session_store::vault_file_stem`,
 /// which `vault_embed_index` names its databases by too).
 fn live_db(env: &str, folder: &str) -> Option<PathBuf> {
     if let Some(path) = env_nonempty(env) {
         return Some(PathBuf::from(path));
     }
-    let live = env_nonempty("HOLLOW_RETRIEVAL_EVAL_LIVE_VAULT")?;
+    let live = env_nonempty("BURROW_RETRIEVAL_EVAL_LIVE_VAULT")?;
     let stem = crate::session_store::vault_file_stem(Path::new(&live));
     Some(
         dirs::data_dir()?
-            .join("Hollow")
+            .join("Burrow")
             .join(folder)
             .join(format!("{stem}.db")),
     )
@@ -1312,17 +1312,17 @@ fn embed_all(texts: &[&str], embed: &dyn Fn(&str) -> Result<Vec<f32>, String>) -
     out
 }
 
-/// The bge model folder: `HOLLOW_RETRIEVAL_EVAL_MODEL_DIR`, this build's
+/// The bge model folder: `BURROW_RETRIEVAL_EVAL_MODEL_DIR`, this build's
 /// (`embed_model::default_model_dir`), then the installed app's; the first
 /// with `model.safetensors`.
 fn model_dir() -> Option<PathBuf> {
     let mut candidates: Vec<PathBuf> = Vec::new();
-    if let Some(dir) = env_nonempty("HOLLOW_RETRIEVAL_EVAL_MODEL_DIR") {
+    if let Some(dir) = env_nonempty("BURROW_RETRIEVAL_EVAL_MODEL_DIR") {
         candidates.push(PathBuf::from(dir));
     }
     candidates.push(crate::embed_model::default_model_dir());
     candidates.push(PathBuf::from(
-        "/Applications/Hollow.app/Contents/Resources/models/bge-small-en-v1.5",
+        "/Applications/Burrow.app/Contents/Resources/models/bge-small-en-v1.5",
     ));
     candidates
         .into_iter()
@@ -1572,7 +1572,7 @@ pub(crate) fn label_file(runs: &[JevRun]) -> (Value, usize) {
         .collect();
     (
         json!({
-            "schema": "hollow.retrieval-labels/1",
+            "schema": "burrow.retrieval-labels/1",
             "runs": runs,
             "restrictedLeftOut": left_out,
         }),
@@ -1719,9 +1719,9 @@ fn semantic_setup() -> Result<(SemanticReady, Value, Value), Value> {
     let Some(dir) = model_dir() else {
         return Err(json!({ "skipped": "no model" }));
     };
-    let Some(live) = live_db("HOLLOW_RETRIEVAL_EVAL_EMBED_DB", "EmbedIndex") else {
+    let Some(live) = live_db("BURROW_RETRIEVAL_EVAL_EMBED_DB", "EmbedIndex") else {
         return Err(json!({
-            "skipped": "no embed index: set HOLLOW_RETRIEVAL_EVAL_EMBED_DB or HOLLOW_RETRIEVAL_EVAL_LIVE_VAULT"
+            "skipped": "no embed index: set BURROW_RETRIEVAL_EVAL_EMBED_DB or BURROW_RETRIEVAL_EVAL_LIVE_VAULT"
         }));
     };
     let (index, snapshot) = read_embed_index(&live)?;
@@ -1746,18 +1746,18 @@ fn semantic_setup() -> Result<(SemanticReady, Value, Value), Value> {
 /// The replay block: the label file written, the runs replayed lexical and
 /// (with the semantic half) blended, or `{skipped}`.
 fn replay(vault: &Path, semantic: Option<&SemanticReady>, unix: u64) -> Value {
-    let dir = env_nonempty("HOLLOW_RETRIEVAL_EVAL_MANIFESTS")
+    let dir = env_nonempty("BURROW_RETRIEVAL_EVAL_MANIFESTS")
         .map(PathBuf::from)
         .or_else(|| dirs::cache_dir().map(|c| c.join("overnight-20261017/manifests-base")));
     let Some(dir) = dir.filter(|d| d.is_dir()) else {
-        return json!({ "skipped": "no manifests folder: set HOLLOW_RETRIEVAL_EVAL_MANIFESTS" });
+        return json!({ "skipped": "no manifests folder: set BURROW_RETRIEVAL_EVAL_MANIFESTS" });
     };
     let (runs, manifests) = match load_manifests(&dir) {
         Ok(found) => found,
         Err(why) => return json!({ "skipped": why }),
     };
     let (labels, restricted_left_out) = label_file(&runs);
-    let label_out = env_nonempty("HOLLOW_RETRIEVAL_EVAL_LABELS")
+    let label_out = env_nonempty("BURROW_RETRIEVAL_EVAL_LABELS")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             std::env::temp_dir().join(format!(
@@ -1772,9 +1772,9 @@ fn replay(vault: &Path, semantic: Option<&SemanticReady>, unix: u64) -> Value {
         "manifests": manifests,
         "label_candidates_restricted_left_out": restricted_left_out,
     });
-    let Some(sessions) = live_db("HOLLOW_RETRIEVAL_EVAL_SESSIONS_DB", "Sessions") else {
+    let Some(sessions) = live_db("BURROW_RETRIEVAL_EVAL_SESSIONS_DB", "Sessions") else {
         block["skipped"] =
-            "no Sessions DB: set HOLLOW_RETRIEVAL_EVAL_SESSIONS_DB or HOLLOW_RETRIEVAL_EVAL_LIVE_VAULT"
+            "no Sessions DB: set BURROW_RETRIEVAL_EVAL_SESSIONS_DB or BURROW_RETRIEVAL_EVAL_LIVE_VAULT"
                 .into();
         return block;
     };
@@ -1888,19 +1888,19 @@ fn replay(vault: &Path, semantic: Option<&SemanticReady>, unix: u64) -> Value {
     block
 }
 
-/// The real-vault run. Skips (passes) when `HOLLOW_RETRIEVAL_EVAL_VAULT` is
+/// The real-vault run. Skips (passes) when `BURROW_RETRIEVAL_EVAL_VAULT` is
 /// unset.
 #[test]
-#[ignore = "reads a real vault: HOLLOW_RETRIEVAL_EVAL_VAULT=<vault>"]
+#[ignore = "reads a real vault: BURROW_RETRIEVAL_EVAL_VAULT=<vault>"]
 fn real_vault_known_item_retrieval() {
-    let Some(vault) = env_nonempty("HOLLOW_RETRIEVAL_EVAL_VAULT") else {
-        eprintln!("retrieval_eval: HOLLOW_RETRIEVAL_EVAL_VAULT is unset; skipped");
+    let Some(vault) = env_nonempty("BURROW_RETRIEVAL_EVAL_VAULT") else {
+        eprintln!("retrieval_eval: BURROW_RETRIEVAL_EVAL_VAULT is unset; skipped");
         return;
     };
     let vault = PathBuf::from(vault);
     assert!(
         vault.is_dir(),
-        "HOLLOW_RETRIEVAL_EVAL_VAULT is not a folder"
+        "BURROW_RETRIEVAL_EVAL_VAULT is not a folder"
     );
     let vault = vault.canonicalize().unwrap_or(vault);
     let mode = Mode::Lexical;
@@ -1984,7 +1984,7 @@ fn real_vault_known_item_retrieval() {
         .is_some_and(|m| m.values().all(|v| v.as_bool() != Some(false)));
     json["determinism"] = determinism;
     json["deterministic"] = deterministic.into();
-    let out = env_nonempty("HOLLOW_RETRIEVAL_EVAL_OUT")
+    let out = env_nonempty("BURROW_RETRIEVAL_EVAL_OUT")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             std::env::temp_dir().join(format!("retrieval-eval-{unix}-{}.json", std::process::id()))
@@ -2684,7 +2684,7 @@ mod tests {
         assert_eq!(ok.value.as_ref().unwrap().rows.len(), 1);
         assert!(!ok.dir.exists());
         let name = ok.dir.file_name().unwrap().to_string_lossy().into_owned();
-        let ours = format!("hollow-test-retrieval-eval-{}-", std::process::id());
+        let ours = format!("burrow-test-retrieval-eval-{}-", std::process::id());
         assert!(name.starts_with(&ours), "{name}");
         // No embed tables: `load_vectors` fails, the folder is gone all the same.
         let bad = t
@@ -2721,7 +2721,7 @@ mod tests {
                 entries.flatten().any(|e| {
                     e.file_name()
                         .to_string_lossy()
-                        .starts_with("hollow-test-retrieval-eval-")
+                        .starts_with("burrow-test-retrieval-eval-")
                 })
             })
         };

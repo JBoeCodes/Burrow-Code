@@ -77,7 +77,7 @@ describe('the COO name (L6)', () => {
   it('the COO is not Claude-only any more, and its prompt delegates by default', () => {
     expect(code(chatModelMenu)).not.toMatch(/Claude only|requires Claude/);
     const prompt = chatRs.slice(chatRs.indexOf('fn main_agent_prompt'), chatRs.indexOf('const MAIN_AGENT_PROMPT_BUDGET'));
-    expect(prompt).toContain("You are Hollow's COO");
+    expect(prompt).toContain("You are Burrow's COO");
     expect(prompt).toContain('You delegate by default (a habit, not a tool limit');
     expect(chatRs).not.toContain('fn main_agent_provider');
   });

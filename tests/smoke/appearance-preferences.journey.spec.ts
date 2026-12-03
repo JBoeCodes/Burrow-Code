@@ -11,7 +11,7 @@ async function interfaceSettings(page: import('@playwright/test').Page) {
 }
 
 test('texture choices keep old ambient consent (the artwork preview was cut in Settings PR 6, C15)', async ({ page }) => {
-  await page.addInitScript(() => { if (!localStorage.getItem('hollow.studio.experimentalVisuals')) localStorage.setItem('hollow.studio.experimentalVisuals','off'); });
+  await page.addInitScript(() => { if (!localStorage.getItem('burrow.studio.experimentalVisuals')) localStorage.setItem('burrow.studio.experimentalVisuals','off'); });
   await page.emulateMedia({ reducedMotion:'no-preference' });
   await interfaceSettings(page);
   const texture=page.getByRole('group',{name:'Texture',exact:true});
@@ -61,24 +61,24 @@ test('forced colours keep the selected texture option visible', async ({ page })
 });
 
 test('storeless windows clamp unsupported stored text sizes before rendering', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '999'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '999'));
   await page.goto('/?mock=1&window=smoke-artifact');
   await expect(page.locator('html')).toHaveAttribute('data-text-scale', '100');
 });
 
 test('storeless windows apply saved Texture Off before mounting a canvas', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.texture', 'off'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.texture', 'off'));
   // The quick-capture window this also checked was removed in S5 (2026-11-03).
   await page.goto('/?mock=1&window=smoke-artifact');
   await expect(page.locator('html')).toHaveAttribute('data-texture-level', 'off');
   const canvas = page.locator('.smoke-harness > section').first().locator('iframe');
   await expect.poll(() => canvas.contentFrame().locator('body').evaluate(() =>
-    (window as unknown as { hollowCanvas?: { textureAllowed: boolean } }).hollowCanvas?.textureAllowed,
+    (window as unknown as { burrowCanvas?: { textureAllowed: boolean } }).burrowCanvas?.textureAllowed,
   )).toBe(false);
 });
 
 test('mounted canvas and document bodies follow Largest without a frame reload', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '100'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '100'));
   await page.goto('/?mock=1&window=smoke-artifact');
   const canvas = page.locator('.smoke-harness > section').first().locator('iframe');
   const documentFrame = page.locator('.smoke-harness > section').nth(1).locator('iframe');

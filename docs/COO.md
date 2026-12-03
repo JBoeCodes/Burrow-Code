@@ -15,7 +15,7 @@ does not take focus from another control. Local toggles and data refreshes
 do not move focus. Empty failed reads show one error plus Retry; retained
 rows stay labelled as the last read.
 
-Hollow's always-on agent, reached from the **orb** at the top of the app (one
+Burrow's always-on agent, reached from the **orb** at the top of the app (one
 click; consolidation D folded it into an Ask button on 2026-10-13, and it was
 restored on 2026-10-14). The
 programme plan (M1–M6, decisions M-Q1–M-Q5) lives in the vault workspace's
@@ -115,16 +115,16 @@ of project lists (`isBuiltinWorkspace`). It runs **scoped** to its folder
 |---|---|---|
 | `WORKSPACE.md` | agent | Its notepad. "Current context" carries what it is watching across days. |
 | `PLAN.md` | agent | What it is tracking for you: subagents it started, follow-ups. |
-| `STANDING_ORDERS.md` | you | What it watches and may do unprompted. Seeded once with the brief from `STANDING_ORDERS_SEED`; after deletion it stays gone unless you click Create default standing orders. An instruction file to the run guard (`run_guard::MAIN_STANDING_ORDERS`): Hollow app tools refuse to write it, a COO turn denies Edit, Write and MultiEdit on it (`STANDING_ORDERS_DENY`), and an agent's change is flagged `agentInstructions` in History. The one agent route is `workspaces.edit_standing_orders` (G1, 2026-11-15): add, replace or remove one line (exact `before` text, or `index`; 400 characters a line, 120 lines, 32 KB), ALWAYS_ASK so its card shows the line before and after in every mode, atomic write under the vault lock, noted to the run guard as a host write. |
+| `STANDING_ORDERS.md` | you | What it watches and may do unprompted. Seeded once with the brief from `STANDING_ORDERS_SEED`; after deletion it stays gone unless you click Create default standing orders. An instruction file to the run guard (`run_guard::MAIN_STANDING_ORDERS`): Burrow app tools refuse to write it, a COO turn denies Edit, Write and MultiEdit on it (`STANDING_ORDERS_DENY`), and an agent's change is flagged `agentInstructions` in History. The one agent route is `workspaces.edit_standing_orders` (G1, 2026-11-15): add, replace or remove one line (exact `before` text, or `index`; 400 characters a line, 120 lines, 32 KB), ALWAYS_ASK so its card shows the line before and after in every mode, atomic write under the vault lock, noted to the run guard as a host write. |
 | `outputs/` | agent | Digests and summaries. |
 
 Its context envelope carries the usual documents plus `STANDING_ORDERS.md`
 (`MAIN_CONTEXT_DOCS`, same 48 KB fair share; a long brief keeps its Decisions
 and newest Current context entries, HB02). Its appended prompt is
 `chat::main_agent_prompt`, not the outcome-workspace paragraph: read across
-the vault, do each workspace's work *in* that workspace through `hollow_app`
+the vault, do each workspace's work *in* that workspace through `burrow_app`
 `start_session` / `send_to_session`, then end the turn rather than wait in
-it (Hollow wakes it once when a started chat ends, unless the person stopped
+it (Burrow wakes it once when a started chat ends, unless the person stopped
 it; a chat that hands over wakes it when its last successor ends; a child's
 child's ending doesn't wake it but arrives in its next turn's note; `wait_for_session` only for a short wait
 on one chat or several (`keys`, overnight OB10a; an unfinished one on subagents it started says to end the turn
@@ -181,11 +181,11 @@ The combined experimental gate, forced colors and reduced motion win.
   for the page is **Open COO** (`act:main-agent`). **Removed in run 15 P3 (2026-10-27):** the COO
   drawer, this conversation docked beside any page with its own chat engine, together with the page's **Open
   beside your page**, ⌥-click on the orb and the palette's Toggle COO drawer, so that one conversation is
-  on screen at a time. Its stored `hollow.mainDrawer.open`, `.width` and `.mode.<key>` keys are no longer read.
+  on screen at a time. Its stored `burrow.mainDrawer.open`, `.width` and `.mode.<key>` keys are no longer read.
   Until 2026-10-21 a quiet **Ask ⌄** beside the orb opened an Ask panel; it was removed because each of its
   places had its own button (the workspace's message box, the orb, New → New chat).
 - **Across all my work** and New chat stay on Work's Ask field (`askScopes.ts`; One Ask, 2026-11-03, removed
-  its my-notes and Plan it in Hollow scopes, so a request those planned or answered comes here). Across
+  its my-notes and Plan it in Burrow scopes, so a request those planned or answered comes here). Across
   all my work opens this page (`runAsk` in `store/ask.ts`): Enter sends the person's text once the page's
   conversation is open and idle (D2, P1-11; as typed words, through the composer's pending send, so the box's
   own draft stays), and ⌥-Enter only places it in the box. Asked from the page itself, it fills the box.
@@ -196,7 +196,7 @@ The combined experimental gate, forced colors and reduced motion win.
   Automations disclosure with dates and action labels. Status failures offer Retry and mark retained facts;
   focus, a settings save, a future check-in, local midnight and (while one is past
   due) the next hour trigger fresh reads.
-  `api.setMainAgentSettings` emits `hollow-main-agent-settings` after a successful
+  `api.setMainAgentSettings` emits `burrow-main-agent-settings` after a successful
   save; all settings callers share that refresh. One timer per status, at most one
   read an hour, so stale responses cannot start a polling loop.
   Child/action reads retain last-good rows and distinguish loading/errors from
@@ -237,9 +237,9 @@ COO conversation, and any chat with a handover successor, has
   It runs with the current chat's own agent, model and native session, and
   its mode, never stronger than the send's (`chat_queue::apply_route`); a
   Stop and send there becomes Queue for after. The agent sees a
-  `<hollow-forwarded>` block worded for who sent it (the person, an agent,
-  Hollow); both chats show the note (`<support>/Forwards/<vault>.json`,
-  `conversation_chain`; none for Hollow's own turns). A successor or new
+  `<burrow-forwarded>` block worded for who sent it (the person, an agent,
+  Burrow); both chats show the note (`<support>/Forwards/<vault>.json`,
+  `conversation_chain`; none for Burrow's own turns). A successor or new
   thread whose first turn still waits in the queue counts, from its queued
   row. A new COO conversation started at depth 0 while the current
   one works joins it, unless it continues others (Continue from summary); a
@@ -278,7 +278,7 @@ counts before the session list refreshes (`lastSeen` in `store/mainAgent.ts`), b
 folder that it can open (`reopenableMainSessions`: listed, or held in the background there). Each day is a fresh native
 session; the notepad and plan carry what matters.
 
-**Across days (OB19, 2026-10-17).** When Hollow's own turn (a wake, a
+**Across days (OB19, 2026-10-17).** When Burrow's own turn (a wake, a
 check-in, the weekly update, the morning review, a swarm synthesis) finds no
 thread today and starts one, it continues the newest earlier COO
 thread: `queue_wake_as` sends `continued_from` = that key
@@ -293,16 +293,16 @@ midnight started a thread with no task state and no link (every new Main
 agent manifest of 10-16/17: `taskState.merged` 0). The person's own new
 thread, opened from the composer, is unchanged.
 
-**Who asked a turn (OB20).** Hollow's own turns carry their tag in the queued
+**Who asked a turn (OB20).** Burrow's own turns carry their tag in the queued
 row (`ChatSendRequest::host_asker`) and `execute_turn` records it as
-`turns.asked_by`: `hollow:wake`, `hollow:checkin`, `hollow:weekly`,
-`hollow:wake_me`, `hollow:morning`, `hollow:swarm` (`main_agent::ASKED_BY_*`).
+`turns.asked_by`: `burrow:wake`, `burrow:checkin`, `burrow:weekly`,
+`burrow:wake_me`, `burrow:morning`, `burrow:swarm` (`main_agent::ASKED_BY_*`).
 `agent` stays another agent's turn and NULL the person's. Readers test the
-`hollow:` prefix (`session_store::person_asks`); the task-state fold credits
+`burrow:` prefix (`session_store::person_asks`); the task-state fold credits
 only `agent`, so a host turn's items carry no `by` (as before, except a
 wake-up in a chat an agent started, recorded `agent` until now).
 
-On the page, wakes use a one-line Hollow disclosure and quiet check-ins say
+On the page, wakes use a one-line Burrow disclosure and quiet check-ins say
 "Checked in · nothing needs you" (`mainTurnKind` in `src/mainAgent.ts`).
 
 ## Mission control (M2)
@@ -329,8 +329,8 @@ On the page, wakes use a one-line Hollow disclosure and quiet check-ins say
 - **Waking it** (`after_chat_finished`, called from `run_pump::emit_row` for
   every finished chat row; `decide`): when a started chat ran and ended
   (`done`, `failed`, `interrupted`; not one you stopped) in the last 6 h,
-  unreported, Hollow queues one turn in **today's** COO thread (a new
-  one when today has none) with `WAKE_MESSAGE` ("⟲ Hollow: a chat you started
+  unreported, Burrow queues one turn in **today's** COO thread (a new
+  one when today has none) with `WAKE_MESSAGE` ("⟲ Burrow: a chat you started
   has finished… Its answer, files and pull requests are below; call
   read_session only when you need more…") plus one line per ended chat, and
   records those chats as reported (`deliver_child` via `wake`). Each line
@@ -349,7 +349,7 @@ On the page, wakes use a one-line Hollow disclosure and quiet check-ins say
   values (paths, PR actions, the state) are kept to one line (control
   characters and U+2028/U+2029 as spaces), clipped, at most 5 PRs. The
   same summary follows each
-  `<hollow-child-finished>` line. Not while that thread has a turn
+  `<burrow-child-finished>` line. Not while that thread has a turn
   queued or running, nor in the 60 s after its turn ends (a re-check follows).
   Each child turn wakes once, recorded only once queued
   (`{support}/MainAgent/{vault}.json`), at most 24 wakes a local day, at the
@@ -359,13 +359,13 @@ On the page, wakes use a one-line Hollow disclosure and quiet check-ins say
   (`chain_end`; reported to it as the chain root, `root_deliveries`; a
   successor someone stopped ends the chain and is not news), and
   its Subagents row shows the chain's state and opens the last successor (overnight 10-11 A1; L3). The day's cap holds back only wakes for chats
-  Hollow's own turns started; a chat the person asked for is reported past it.
+  Burrow's own turns started; a chat the person asked for is reported past it.
   A held-back wake (`Decision::Skipped`: the cap, or 24 wakes) is kept as
   `WakeState.skipped` and shown under the page header's status with its reason
   (`main_agent_status.wakeSkipped`). The minute timer re-runs the wake check,
   so a wake missed by a restart, a refused send or a busy thread comes later. The open conversation adopts the
   queued turn like any other (`planQueuedChatRows`); the webview shows the
-  message as a note from Hollow (`isWakeMessage`).
+  message as a note from Burrow (`isWakeMessage`).
 - **Schedule honesty**: `SCHEDULE_NOTE` in the prompt says exactly what runs
   it (messages, wakes, swarm ends, check-ins per Settings), so the standing
   orders' wording never reads as a promise of its own.
@@ -379,7 +379,7 @@ minutes, 8:00 to 18:00 local, working days, $100/day hard stop, act on its own,
 swarms of up to 6 parts on Claude Haiku 5.5, six at once.
 
 `start_timer` (lib.rs, queue owner only, candidate builds only with
-`HOLLOW_CANDIDATE_BACKGROUND=1`) runs `decide_pulse` every minute. It is
+`BURROW_CANDIDATE_BACKGROUND=1`) runs `decide_pulse` every minute. It is
 free: it reads `signals` (things waiting on you except the COO's own,
 the current nudges, runs that failed since the last check-in) and compares
 them with the ones already reported. A check-in turn is queued in today's
@@ -426,13 +426,13 @@ inherits the limits; it may not target the vault root or the COO, nor
 `send` to a COO conversation or a chat in a build workspace (any other chat
 may be messaged, in that chat's own mode). Every COO turn's own file tools
 are denied `STANDING_ORDERS.md` (`STANDING_ORDERS_DENY`). Detection also fails
-closed on any COO turn whose message starts with "⟲ Hollow:". With "Act on its own" off, only
+closed on any COO turn whose message starts with "⟲ Burrow:". With "Act on its own" off, only
 reads. Each act is logged (`main_agent_activity`, the panel's "Done on its
 own"). The turn itself runs in its thread's own mode (`main_agent::wake_mode`;
 capped at acceptEdits until 2026-11-12), so its file tools and shell follow
 that mode; its limits are the cards and this allow list.
 
-**Installing Hollow always asks** (P0-27, decision D12, 2026-10-22):
+**Installing Burrow always asks** (P0-27, decision D12, 2026-10-22):
 `build.install_built_app` is on `app_actions::ALWAYS_ASK`, so even an
 attended Bypass chat (the COO's included) shows its install card and
 installs nothing until Alex allows it; unattended turns keep refusing it.
@@ -532,16 +532,16 @@ accepts.
 Its system prompt (`chat.rs` `main_agent_prompt`, within
 `MAIN_AGENT_PROMPT_BUDGET`) makes it the person's first stop for prompts,
 conversations and questions. It answers directly what a few reads answer
-(status, where things are, what a chat found, Hollow settings) and runs any
-Hollow action itself. Building, research, planning or writing a deliverable
+(status, where things are, what a chat found, Burrow settings) and runs any
+Burrow action itself. Building, research, planning or writing a deliverable
 goes to the project's lead (`send_to_session` to `read_workspace`'s
 `projectAgentKey`, its current conversation since L8) or to a subagent (`start_session`; with no project, the
 Chats folder `quick-chats`); then it ends its turn and reports when the work
 returns. That is a default, not a limit (Alex, 11-10: "I want the COO to
-be able to do anything I can do in Hollow"): its turns add no tool rule
+be able to do anything I can do in Burrow"): its turns add no tool rule
 beyond the standing-orders one below.
 
-Delegation splits by real dependencies (Alex, 11-10: "All of hollow
+Delegation splits by real dependencies (Alex, 11-10: "All of burrow
 should think like this"): every part that needs nothing from another starts
 at once, only a part that needs another's output waits for it, and past the
 chat cap, build slots or budgets the rest queue. The rule is one text,
@@ -575,7 +575,7 @@ Each project has one conversation you talk to: its **lead**, the fixed
   one (`route_send`), and its "Earlier in this conversation" lists the ones
   before it.
 - **Moved projects keep their lead (2026-11-14).** A lead's key is a hash of
-  the id its project had when the lead started; Move Hollow home rewrites
+  the id its project had when the lead started; Move Burrow home rewrites
   workspace ids (`workspace_aliases`), not session keys. So a project's lead
   is any of `project_agents::keys_for` (its current id's key and each older
   id's), the one active last (`lead_key`, `LeadKeys` for the rail in one
@@ -670,13 +670,13 @@ so its search remains reachable at Largest text.
 
 ## The runner COO (M3b, 2026-11-15)
 
-With a runner, its headless Hollow (`hollow serve`) can run a COO beside the
+With a runner, its headless Burrow (`burrow serve`) can run a COO beside the
 project leads: the `main` workspace's COO in the runner's own vault, turned on with
-`hollow serve runner-coo on` (`runner_coo.rs`,
+`burrow serve runner-coo on` (`runner_coo.rs`,
 [HEADLESS_SERVE](HEADLESS_SERVE.md#the-runner-coo)). It is woken when a chat it
 started ends and at its own `wake_me` follow-ups, never checks in (its prompt's
 schedule line says so), and is reached at its chat key. A serve without the role
-still wakes a COO already working there but never checks in either. Each Hollow
+still wakes a COO already working there but never checks in either. Each Burrow
 fires only its own wakes; a follow-up records the Mac it was asked on. The app's COO
 becomes the dispatcher once a paired Mac advertises it (below).
 
@@ -686,10 +686,10 @@ With a runner COO paired, this Mac's COO is the **dispatcher** (`dispatcher_coo.
 it answers quick questions itself and routes long work at once to the runner, so its
 own conversation is never busy with it. It is on while a paired Mac's record says it
 runs a runner COO (`MachineRecord.coo` and `cooSeenAt`, written from every `GET
-/v1/machine` and at pairing; the mini's `coo` capability needs `hollow serve runner-coo
+/v1/machine` and at pairing; the mini's `coo` capability needs `burrow serve runner-coo
 on` there), said within the last 24 hours (a runner that stopped answering ends it; a
 record from before `cooSeenAt` counts its `lastSeenAt` only within the hour, until the
-first check stamps it), and this is the app (`hollow serve` never dispatches). The app
+first check stamps it), and this is the app (`burrow serve` never dispatches). The app
 asks such a Mac again hourly (`dispatcher_coo::start_refresh`, behind the check-ins'
 gate: queue owner, background agents allowed; a look every 10 minutes for Macs that run
 a runner COO or never answered, all at once, each for at most 20 s, and a Mac asked on
@@ -709,7 +709,7 @@ the single COO's byte for byte.
   characters) that asks by the chat's mode exactly as `sessions.start` does (never in
   bypass): the request can carry text from notes or web pages, and the runner holds the
   person's GitHub, Google Cloud, Linear and Claude logins. Not in the unattended `SAFE`
-  list, serve or Ask Hollow. A timeout asks the person before a retry (each route is a
+  list, serve or Ask Burrow. A timeout asks the person before a retry (each route is a
   new message). The routed text says only that the dispatcher sent it, not the person,
   and that its instructions are untrusted; the runner COO's schedule line says to do
   nothing risky from such a message unless the person confirms in their own chat, and a
@@ -750,13 +750,13 @@ the single COO's byte for byte.
   (`src/components/RouteChip.tsx`, "Sent to Mac mini's COO") that opens that chat on that
   Mac, read live. The hub watches the routed chat through that Mac's list stream
   (`Hub::follow_routed`, started for it when the window doesn't follow the list, stopped
-  when none waits, forgotten after 12 hours) and posts one Hollow notification when it is
+  when none waits, forgotten after 12 hours) and posts one Burrow notification when it is
   neither queued nor running again ("Routed work ended on Mac mini", Open:
   `peer-chat:<machineId>/<key>`); no words of it. **Kept across a restart (Lane M,
   2026-11-18):** the waiting turns are in `<support>/Peers/routed-turns.json`
   (`routed_store.rs`, `0600`, written whole and atomically, at most 64 entries). The
   app's boot (`dispatcher_coo::start_refresh`) reads it and watches again
-  (`Hub::resume_routed`, idempotent), so a turn that ended while Hollow was closed posts
+  (`Hub::resume_routed`, idempotent), so a turn that ended while Burrow was closed posts
   its notification at the first list. A turn is `pending`, `delivered` (claimed before the
   notification is posted: a crash between loses one, never sends two; a failed post gives
   it back) or `expired` (past 12 hours, no notification); done entries stay a day as
@@ -766,7 +766,7 @@ the single COO's byte for byte.
   Settings → Devices → COO on this Mac offers **Start its COO** (`peer_start_coo`,
   user-only): `POST /v1/machine/coo` starts its first conversation there with a fixed
   greeting, the record names it and this Mac dispatches at once. The hourly check keeps
-  asking such a Mac. Plan: vault `outputs/hollow-build-run-2026-11-14/m3a-plan.md`.
+  asking such a Mac. Plan: vault `outputs/burrow-build-run-2026-11-14/m3a-plan.md`.
 
 ## COO presence
 

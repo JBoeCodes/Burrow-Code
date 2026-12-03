@@ -1,6 +1,6 @@
 {
   "id": "apr-19a7c2f1b3e-1f4a-3",
-  "reason": "hollow:external",
+  "reason": "burrow:external",
   "message": "Publish the build to the beta channel",
   "toolCallId": "toolu-007",
   "responseSchema": {
@@ -19,7 +19,7 @@
   "expiresAt": "2026-11-17T21:02:00+00:00",
   "metadata": {
     "kind": "app-external",
-    "title": "Hollow app",
+    "title": "Burrow app",
     "sessionKey": "s-20261117-abc12345",
     "shownAt": "2026-11-17T21:00:00+00:00"
   }

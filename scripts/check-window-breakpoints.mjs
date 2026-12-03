@@ -14,7 +14,7 @@ export function windowBreakpoints(files = readdirSync(STYLES).filter(f => f.ends
       if (Number(text.match(new RegExp(`--window-${tier}-em:\\s*([\\d.]+)\\s*;`))?.[1]) !== em)
         problems.push(`tokens.css: --window-${tier}-em must match the shared ${em}em ${tier} query`);
     }
-    for (const match of text.matchAll(/@(media|container\s+hollow-window)\s*([^{}]*\bwidth\s*[^{}]*)\{/g)) {
+    for (const match of text.matchAll(/@(media|container\s+burrow-window)\s*([^{}]*\bwidth\s*[^{}]*)\{/g)) {
       const line = text.slice(0, match.index).split('\n').length;
       const query = match[2].trim();
       widths.add(query.replace(/\s+/g, ''));

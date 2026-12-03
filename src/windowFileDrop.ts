@@ -1,7 +1,7 @@
 /**
- * A file dragged from Finder or the desktop onto any part of Hollow's
+ * A file dragged from Finder or the desktop onto any part of Burrow's
  * window attaches to the chat (2026-11-04, Alex: "I want to be able to
- * drag and drop any file into hollow and have it show in chat and send to
+ * drag and drop any file into burrow and have it show in chat and send to
  * the agent"). Until then only the message box took a drop; anywhere else
  * the webview's own default ran (load the file as a page), which the main
  * window's navigation guard blocks, so the drop silently did nothing.

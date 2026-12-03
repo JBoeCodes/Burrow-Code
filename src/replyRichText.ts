@@ -47,6 +47,6 @@ export function replyRichText(text: string, breaks: boolean): string {
 
 /** Only an exact local conversation route, never a generic deep-link action. */
 export function threadKey(href: string): string | null {
-  const m = /^hollow:\/\/conversation\/([a-zA-Z0-9][a-zA-Z0-9_-]{0,199})$/.exec(href);
+  const m = /^burrow:\/\/conversation\/([a-zA-Z0-9][a-zA-Z0-9_-]{0,199})$/.exec(href);
   return m?.[1] ?? null;
 }

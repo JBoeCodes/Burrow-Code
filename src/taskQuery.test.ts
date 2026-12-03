@@ -179,7 +179,7 @@ describe('toTaskQuery', () => {
 
   it('treats labels/projects/priorities as structural', () => {
     expect(toTaskQuery('@errand')).toBe('@errand');
-    expect(toTaskQuery('#hollow active')).toBe('#hollow & active');
+    expect(toTaskQuery('#burrow active')).toBe('#burrow & active');
     expect(toTaskQuery('p2')).toBe('p2');
   });
 });

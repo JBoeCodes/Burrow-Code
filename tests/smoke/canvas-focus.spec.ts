@@ -43,7 +43,7 @@ const emit = (page: Page, payload: Record<string, unknown>) => page.evaluate(eve
 const calls = (page: Page, command: string) => page.evaluate(c => window.__mockApiCalls?.[c] ?? 0, command);
 
 const PROSE = (n: number, word: string) => Array.from({ length: n }, (_, i) => `${word} paragraph ${i + 1} of the closing notes.`).join('\n\n');
-const CANVAS = '```hollow-canvas\n<hc-canvas id="release-status" title="Release status" height="300">\n  <p>29 checks passed</p>\n</hc-canvas>\n```';
+const CANVAS = '```burrow-canvas\n<hc-canvas id="release-status" title="Release status" height="300">\n  <p>29 checks passed</p>\n</hc-canvas>\n```';
 
 async function openWorkspace(page: Page) {
   await page.goto('/?mock=1');
@@ -53,7 +53,7 @@ async function openWorkspace(page: Page) {
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page.locator('.work-header h1')).toHaveText('Release');
   // As in WebKit (the app's web view): no browser scroll anchoring to keep a
-  // canvas in place on its own, so these tests see Hollow's re-anchoring.
+  // canvas in place on its own, so these tests see Burrow's re-anchoring.
   await page.addStyleTag({ content: '.chat-scroll, .chat-scroll * { overflow-anchor: none !important; }' });
 }
 
@@ -98,7 +98,7 @@ const chip = (page: Page) => page.getByRole('button', { name: /^Back to canvas/ 
 
 for (const tools of [false, true]) test(`short transcript keeps both return controls clear ${tools ? 'with' : 'without'} conversation tools`, async ({ page }) => {
   await page.setViewportSize({ width: 720, height: 480 });
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '125'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '125'));
   await openWorkspace(page);
   if (tools) {
     await ask(page, 'Start with a summary', 'run-short-first');
@@ -244,7 +244,7 @@ test('an ask-canvas gets the same treatment, with motion on (a smooth scroll)', 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await openWorkspace(page);
   await ask(page, 'When should we ship?', 'run-focus-6');
-  const askCanvas = '```hollow-canvas\n<hc-canvas id="ship-day" title="Ship day" ask>\n<hc-ask title="Ship day" send="Use this">\n<hc-choice name="day" label="When?">\n* Friday\nMonday\n</hc-choice>\n</hc-ask>\n</hc-canvas>\n```';
+  const askCanvas = '```burrow-canvas\n<hc-canvas id="ship-day" title="Ship day" ask>\n<hc-ask title="Ship day" send="Use this">\n<hc-choice name="day" label="When?">\n* Friday\nMonday\n</hc-choice>\n</hc-ask>\n</hc-canvas>\n```';
   await emit(page, { type: 'assistantDelta', text: `Pick a day.\n\n${askCanvas}\n\n` });
   await expect(page.locator('.work-conversation iframe[title="Canvas: Ship day"]')).toBeVisible();
   await page.waitForTimeout(200);

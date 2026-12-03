@@ -75,7 +75,7 @@ fn ensure_notes_dir(vault: &Path) -> Result<(), ApiError> {
         Ok(())
     } else {
         Err(ApiError::bad_request(
-            "The notes folder is a link, so Hollow leaves it alone on the iPhone.".to_string(),
+            "The notes folder is a link, so Burrow leaves it alone on the iPhone.".to_string(),
         ))
     }
 }
@@ -140,7 +140,7 @@ fn refusal(error: CompanionRefusal) -> ApiError {
     match error {
         CompanionRefusal::Busy(reason) => {
             eprintln!("[phone] a note write waits: {reason}");
-            ApiError::busy("Hollow is busy for a moment. Try again.".to_string())
+            ApiError::busy("Burrow is busy for a moment. Try again.".to_string())
         }
         CompanionRefusal::Refused(reason) => ApiError::bad_request(reason),
     }

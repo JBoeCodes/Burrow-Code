@@ -239,7 +239,7 @@ test("task assist sends the linked task's project URL and omits it once the proj
   expect((await inputs()).at(-1)).toMatchObject({
     action: 'breakdown',
     title: 'Finish artifact safety defaults',
-    projectUrl: 'vault://projects/hollow-3-0.md',
+    projectUrl: 'vault://projects/burrow-3-0.md',
   });
 
   await choose(sheet.getByRole('combobox', { name: 'Project', exact: true }), '');

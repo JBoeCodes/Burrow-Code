@@ -1,5 +1,5 @@
 //! The dispatcher COO (M3a, 2026-11-15): the COO on the Mac in use when the
-//! person has a runner whose Hollow runs the runner COO (M3b,
+//! person has a runner whose Burrow runs the runner COO (M3b,
 //! `runner_coo.rs`). It answers quick questions itself and routes everything
 //! long at once to the runner COO or a project's lead there, so its own
 //! conversation is never busy with long work. Design:
@@ -8,12 +8,12 @@
 //! It is not a second COO. It is this Mac's COO (`main_agent`, `chat.rs`
 //! `main_agent_prompt`) while [`active`] names a runner:
 //!
-//! - **When:** this process is the app (`runner_coo::Role::Single`; `hollow
+//! - **When:** this process is the app (`runner_coo::Role::Single`; `burrow
 //!   serve` never dispatches) and a paired Mac's record says it runs a runner
 //!   COO (`peer_machines::MachineRecord::coo`, from its last `GET
 //!   /v1/machine`, said within [`COO_FRESH_HOURS`]), its token not marked
 //!   dead. That takes two acts of the
-//!   person's (pairing the Mac, `hollow serve runner-coo on` there). With no
+//!   person's (pairing the Mac, `burrow serve runner-coo on` there). With no
 //!   such Mac, nothing here changes anything: the prompt is byte for byte the
 //!   single COO's.
 //! - **Its prompt:** the worker-batch bullet (local workers, which the
@@ -89,7 +89,7 @@ const _: () = assert!(REQUEST_MAX + 600 <= 100_000);
 /// (the prompt's budget counts bytes).
 const NAME_MAX_BYTES: usize = 40;
 
-/// The paired Mac whose Hollow runs the runner COO.
+/// The paired Mac whose Burrow runs the runner COO.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Runner {
     pub machine_id: String,
@@ -307,7 +307,7 @@ fn setting_off() -> bool {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum OffReason {
-    /// `hollow serve`: only the app's COO dispatches.
+    /// `burrow serve`: only the app's COO dispatches.
     NotTheApp,
     /// `agents.cooDispatcher` is `off`.
     Setting,
@@ -398,7 +398,7 @@ pub(crate) fn dispatcher_from(
     };
     let why_off = off.map(|reason| match reason {
         OffReason::NotTheApp => {
-            "Only the Hollow app's COO dispatches; this one runs under hollow serve.".to_string()
+            "Only the Burrow app's COO dispatches; this one runs under burrow serve.".to_string()
         }
         OffReason::Setting => match &runner {
             Some(r) => format!(
@@ -495,7 +495,7 @@ pub(crate) fn short_name(name: &str) -> String {
 /// `project_agents::WORKER_GUIDANCE` (never longer: a test holds it).
 pub(crate) fn note(runner: &str) -> String {
     format!(
-        "You are the dispatcher COO on the Mac in use; {runner} runs the runner COO and the project leads. Answer quick questions yourself in a few reads (status, where things are, what a chat found, Hollow settings). Never start long work here (building, research, planning, deliverables, workers, anything past a few reads): route it at once with run_action {ACTION} {{request, workspace?}} (workspace: that project's lead there), tell the person where it went, and end your turn. Its answer stays on {runner}: the person opens that chat there or on their phone; don't fetch it. If {runner} is offline or busy, say so and queue nothing; start it here only if the person says yes (Hollow asks them on a card)."
+        "You are the dispatcher COO on the Mac in use; {runner} runs the runner COO and the project leads. Answer quick questions yourself in a few reads (status, where things are, what a chat found, Burrow settings). Never start long work here (building, research, planning, deliverables, workers, anything past a few reads): route it at once with run_action {ACTION} {{request, workspace?}} (workspace: that project's lead there), tell the person where it went, and end your turn. Its answer stays on {runner}: the person opens that chat there or on their phone; don't fetch it. If {runner} is offline or busy, say so and queue nothing; start it here only if the person says yes (Burrow asks them on a card)."
     )
 }
 

@@ -1,6 +1,6 @@
 # Claude quota recovery
 
-Hollow's automatic failover moves a turn between eligible **added Claude
+Burrow's automatic failover moves a turn between eligible **added Claude
 accounts**. It does not change the selected inference provider/model, switch
 to a paid API, create a credential or export a ChatGPT/Claude app connection.
 Rotation is always on. Usage shows how it works, the per-account In rotation
@@ -43,7 +43,7 @@ admission evidence is recorded. The CFO's budget and reserve holds remain.
 
 ## Two different events
 
-- A running turn can pass the Spread routing ceiling. Hollow moves only at
+- A running turn can pass the Spread routing ceiling. Burrow moves only at
   its existing safe checkpoint, with a resumable native session and no open
   tool calls, question card or background work started in that attempt.
   Background work is preserved; a quiet chat row now explains that hold.

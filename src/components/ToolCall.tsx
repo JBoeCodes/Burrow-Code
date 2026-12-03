@@ -83,7 +83,7 @@ export function ToolCall(props: { tool: ChatToolUse; expanded?: boolean; onToggl
   }
   const meta = createMemo(() => describeRow(props.tool.name, props.tool.input, props.tool.result, props.tool.resultLines));
   // A dispatcher's route: once that Mac took it, a chip opens the chat there.
-  const routed = () => props.tool.name === 'mcp__hollow_app__run_action' && obj(props.tool.input).id === 'sessions.route_to_runner';
+  const routed = () => props.tool.name === 'mcp__burrow_app__run_action' && obj(props.tool.input).id === 'sessions.route_to_runner';
   const status = () => props.tool.status ?? 'done';
   const diff = createMemo(() => editDiff(props.tool.name, props.tool.input));
   const writeContent = createMemo(() =>

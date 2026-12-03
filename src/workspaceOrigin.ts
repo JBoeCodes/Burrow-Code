@@ -1,7 +1,7 @@
 /**
  * Where a workspace comes from, in words, and which titles need it to be told
  * apart (resume-first Home, consolidation E, 2026-10-13). A real library has
- * a local project folder, a Notion mirror and a Hollow workspace with the
+ * a local project folder, a Notion mirror and a Burrow workspace with the
  * same name; the title alone can't say which is which. The rail, Home's cards
  * and the palette all use these, so the same workspace reads the same way
  * everywhere. Pure; unit-tested.
@@ -11,12 +11,12 @@ import { isNotionMirrorId, type WorkWorkspace } from './workspaceTypes';
 type Origin = Pick<WorkWorkspace, 'id' | 'title' | 'path' | 'build'>;
 
 /** "Build · feature/x", "Notion project", "Project folder · Acme", or
- *  "Hollow workspace". */
+ *  "Burrow workspace". */
 export function workspaceOrigin(w: Origin, owner?: string | null): string {
   if (w.build) return `Build · ${w.build.branch}`;
   if (isNotionMirrorId(w.id)) return 'Notion project';
   if (w.id.startsWith('local-')) return owner ? `Project folder · ${owner}` : 'Project folder';
-  return 'Hollow workspace';
+  return 'Burrow workspace';
 }
 
 const norm = (title: string) => title.trim().toLowerCase().replace(/\s+/g, ' ');

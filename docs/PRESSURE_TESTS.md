@@ -20,7 +20,7 @@ A persona is a **role**, never a person: `personas/<role>.md` for `ceo`, `cfo`, 
   - bullets in `me/Decisions.md` on those topics;
   - accepted facts about those people.
 
-  Each becomes `- [E<n>] \`path:line\` — "quote"` inside the Hollow-written block (`records::splice_generated`), so
+  Each becomes `- [E<n>] \`path:line\` — "quote"` inside the Burrow-written block (`records::splice_generated`), so
   the person's own text in the note is kept byte-for-byte on refresh. A role with no evidence is refused; nothing is
   invented. The short word "it" counts only in a person's role, never in running text; "vice president" is not CEO
   evidence, and "security" alone doesn't make someone IT.
@@ -58,7 +58,7 @@ file's or Result's ⋯ menu passes the one on screen (`isPressureTestDraft`, con
   numbered `DRAFT.md`. The prompt carries the persona's own text (without its evidence block), only the anchors that
   still hold, and the numbered draft (60 KB inline) between marker lines as material, not instructions. It asks the
   persona to use nothing else. The scratch folder runs **bare** (`mcp_attach::bare_scratch`, overnight S7):
-  - none of Hollow's tools (no vault search, app or task reads, questions or teammates) and no shared connectors;
+  - none of Burrow's tools (no vault search, app or task reads, questions or teammates) and no shared connectors;
   - none of the vault's context: no retrieval, recall, operator profile or skill index, and no connector selection.
     The appended prompt is only a short brief plus "answer in plain Markdown": no vault path, capability index,
     provider contract or question guidance;
@@ -72,7 +72,7 @@ file's or Result's ⋯ menu passes the one on screen (`isPressureTestDraft`, con
 - **Every point cites evidence.** A persona replies with one JSON block (objections, missing numbers, one question,
   fix-first). `parse_critique` keeps a point only if it cites at least one of that persona's `E` ids; draft lines `L12`
   may be added but never stand alone. A persona with no cited point is "uncited" and adds nothing to the summary.
-- **The report** is written by Hollow, not a model, once every part has ended:
+- **The report** is written by Burrow, not a model, once every part has ended:
   `workspaces/<id>/outputs/pressure-tests/<date>-<slug>.md` (never over an existing file; `-2`, `-3`…). Frontmatter
   `label: simulated critique`; a banner saying the roles were played locally and nobody was contacted; **Fix before it
   goes up** (each persona's fix-first and missing numbers); the draft path is quoted as a JSON string in the
@@ -109,7 +109,7 @@ Launches are idempotent (morning M4):
   - the working folder's name (`<support>/PressureTests/<vault-folder>-<hash>/…`) appears in the CLI's environment
     block.
 
-  Hollow adds no vault path or route of its own. Turning off the CLIs' memory needs flags verified per CLI; that is a
+  Burrow adds no vault path or route of its own. Turning off the CLIs' memory needs flags verified per CLI; that is a
   follow-up.
 
 ## Not built (v1)

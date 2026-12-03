@@ -42,7 +42,7 @@ async fn server(name: &'static str, data: Value) -> StubServer {
 /// Answers the org guard with `guard` and everything else with `data`.
 async fn server_as(guard: StubReply, data: Value) -> StubServer {
     stub::serve(move |req| {
-        if req.operation().as_deref() == Some("HollowOrgGuard") {
+        if req.operation().as_deref() == Some("BurrowOrgGuard") {
             guard.clone()
         } else {
             StubReply::data(data.clone())
@@ -274,7 +274,7 @@ async fn another_organization_is_refused_before_the_request() {
         .iter()
         .map(|r| r.operation().unwrap_or_default())
         .collect();
-    assert_eq!(ops, ["HollowOrgGuard"], "only the guard was sent");
+    assert_eq!(ops, ["BurrowOrgGuard"], "only the guard was sent");
     let logged = rows(dir.path());
     assert_eq!(logged.len(), 1);
     assert_eq!(logged[0].kind, kind::TRACKER_WRITE_FAILED);
@@ -305,7 +305,7 @@ async fn an_organization_named_acme_with_another_id_is_refused() {
         assert!(error.contains("Nothing was sent"), "{error}");
         let seen = server.requests();
         assert_eq!(seen.len(), 1, "only the guard was sent");
-        assert_eq!(seen[0].operation().as_deref(), Some("HollowOrgGuard"));
+        assert_eq!(seen[0].operation().as_deref(), Some("BurrowOrgGuard"));
         let asked = seen[0].query();
         assert!(asked.contains("organization { id urlKey name }"), "{asked}");
     }
@@ -334,7 +334,7 @@ async fn the_right_organization_runs_the_guard_first_then_the_request() {
         .iter()
         .map(|r| r.operation().unwrap_or_default())
         .collect();
-    assert_eq!(ops, ["HollowOrgGuard", "CreatePaused"]);
+    assert_eq!(ops, ["BurrowOrgGuard", "CreatePaused"]);
     assert_eq!(seen[1].variables()["input"]["type"], "paused");
     assert_eq!(
         seen[1].headers.get("authorization").map(String::as_str),
@@ -380,7 +380,7 @@ async fn the_key_never_reaches_the_result_or_the_audit() {
         "other": "lin_oauth_ABCDEFGHIJKL",
     });
     let server = stub::serve(move |req| match req.operation().as_deref() {
-        Some("HollowOrgGuard") => org("Example Org"),
+        Some("BurrowOrgGuard") => org("Example Org"),
         Some("Fails") => StubReply::error("INVALID_INPUT", &format!("bad {KEY} here")),
         _ => StubReply::data(data.clone()),
     })
@@ -460,7 +460,7 @@ async fn a_rate_limit_closes_the_window_and_the_next_call_sends_nothing() {
 async fn no_requests_left_closes_the_window_after_a_good_reply() {
     let reset = (Utc::now() + Duration::minutes(5)).timestamp_millis() as u64;
     let server = stub::serve(move |req| {
-        if req.operation().as_deref() == Some("HollowOrgGuard") {
+        if req.operation().as_deref() == Some("BurrowOrgGuard") {
             org("Example Org")
         } else {
             StubReply::data(json!({ "viewer": { "id": "u1" } })).with_rate(0, 5000, reset)
@@ -529,8 +529,8 @@ async fn a_secret_named_object_is_masked_all_the_way_down() {
 /// anything else not found) and everything else with `data`.
 async fn team_server(data: Value) -> StubServer {
     stub::serve(move |req| match req.operation().as_deref() {
-        Some("HollowOrgGuard") => org("Example Org"),
-        Some("HollowTeamGuard") => {
+        Some("BurrowOrgGuard") => org("Example Org"),
+        Some("BurrowTeamGuard") => {
             let mut out = Map::new();
             let ai = json!({ "id": TEAM_ID, "key": "ENG" });
             let lp = json!({ "id": OTHER_TEAM, "key": "LP" });
@@ -597,7 +597,7 @@ async fn an_update_on_another_teams_issue_is_refused_after_reading_its_team() {
         error.contains("team LP") && error.contains("Engineering"),
         "{error}"
     );
-    assert_eq!(ops(&server), ["HollowOrgGuard", "HollowTeamGuard"]);
+    assert_eq!(ops(&server), ["BurrowOrgGuard", "BurrowTeamGuard"]);
     assert_eq!(server.requests()[1].variables()["t0"], "LP-12");
     let logged = rows(dir.path());
     assert_eq!(logged[0].kind, kind::TRACKER_WRITE_FAILED);
@@ -626,7 +626,7 @@ async fn an_update_on_an_ai_issue_goes_through() {
     assert_eq!(reply["data"]["issueUpdate"]["success"], true);
     assert_eq!(
         ops(&server),
-        ["HollowOrgGuard", "HollowTeamGuard", "Rename"]
+        ["BurrowOrgGuard", "BurrowTeamGuard", "Rename"]
     );
     assert!(
         !asks_always(q, &json!({ "id": "ENG-5" })),
@@ -695,7 +695,7 @@ async fn comments_and_attachments_on_another_teams_issue_are_refused() {
     // None of them reached Linear.
     assert!(ops(&server)
         .iter()
-        .all(|o| o == "HollowOrgGuard" || o == "HollowTeamGuard"));
+        .all(|o| o == "BurrowOrgGuard" || o == "BurrowTeamGuard"));
     // The same on AI goes through.
     assert!(call(
         &a,
@@ -740,7 +740,7 @@ fn targets_read_ids_inline_from_variables_and_lists() {
             id: "g".into()
         }]
     );
-    // A create's own nested id names nothing Hollow can read: refused.
+    // A create's own nested id names nothing Burrow can read: refused.
     assert!(preflight(
         "mutation { issueCreate(input: {id: \"new\", teamId: \"ENG\"}) { success } }",
         &Value::Null
@@ -788,7 +788,7 @@ fn projects_labels_and_cycles_by_id_are_read_and_the_rest_refused() {
             "{q}"
         );
     }
-    // What Hollow can't read the team of is refused before any card.
+    // What Burrow can't read the team of is refused before any card.
     for q in [
         "mutation($id: String!) { documentUpdate(id: $id, input: {title: \"x\"}) { success } }",
         "mutation { issueUpdate(id: {x: 1}, input: {}) { success } }",
@@ -1037,10 +1037,10 @@ async fn attribute_ids_on_an_ai_issue_send_with_no_extra_read() {
     assert_eq!(
         ops(&server),
         [
-            "HollowOrgGuard",
+            "BurrowOrgGuard",
             "Make",
-            "HollowOrgGuard",
-            "HollowTeamGuard",
+            "BurrowOrgGuard",
+            "BurrowTeamGuard",
             "Move"
         ]
     );
@@ -1282,8 +1282,8 @@ async fn an_update_on_a_personal_team_issue_passes_the_team_read_and_pro_is_refu
         .await
         .unwrap();
     assert!(ops(&server).ends_with(&[
-        "HollowOrgGuard".into(),
-        "HollowTeamGuard".into(),
+        "BurrowOrgGuard".into(),
+        "BurrowTeamGuard".into(),
         "Move".into()
     ]));
     for other in ["OPS-1", "LP-12"] {
@@ -1320,7 +1320,7 @@ async fn a_project_in_another_team_is_refused_and_one_in_ai_is_sent() {
         error.contains("project \"LP-p\" is in team LP") && error.contains("Nothing was sent"),
         "{error}"
     );
-    // A project in AI and LP spans a team Hollow doesn't use.
+    // A project in AI and LP spans a team Burrow doesn't use.
     let error = call(&a, dir.path(), "person".into(), &q("SPAN-p"), None)
         .await
         .unwrap_err();
@@ -1331,8 +1331,8 @@ async fn a_project_in_another_team_is_refused_and_one_in_ai_is_sent() {
         .unwrap();
     assert_eq!(reply["data"]["projectUpdate"]["success"], true);
     assert!(ops(&server).ends_with(&[
-        "HollowOrgGuard".into(),
-        "HollowTeamGuard".into(),
+        "BurrowOrgGuard".into(),
+        "BurrowTeamGuard".into(),
         "Status".into()
     ]));
     assert!(server
@@ -1383,7 +1383,7 @@ async fn a_workspace_label_a_pro_label_and_an_lp_cycle_are_refused() {
         .contains("spans team LP"));
     assert!(ops(&server)
         .iter()
-        .all(|o| o == "HollowOrgGuard" || o == "HollowTeamGuard"));
+        .all(|o| o == "BurrowOrgGuard" || o == "BurrowTeamGuard"));
 }
 
 #[tokio::test]
@@ -1604,8 +1604,8 @@ async fn a_project_status_change_is_sent_only_for_a_project_in_ai() {
         .await
         .unwrap();
     assert!(ops(&server).ends_with(&[
-        "HollowOrgGuard".into(),
-        "HollowTeamGuard".into(),
+        "BurrowOrgGuard".into(),
+        "BurrowTeamGuard".into(),
         "Status".into()
     ]));
 }
@@ -1632,8 +1632,8 @@ fn a_nested_ids_key_is_refused() {
 /// success.
 async fn guard_server(guard: impl Fn(&str) -> StubReply + Send + Sync + 'static) -> StubServer {
     stub::serve(move |req| match req.operation().as_deref() {
-        Some("HollowOrgGuard") => org("Example Org"),
-        Some("HollowTeamGuard") => guard(req.variables()["t0"].as_str().unwrap_or("")),
+        Some("BurrowOrgGuard") => org("Example Org"),
+        Some("BurrowTeamGuard") => guard(req.variables()["t0"].as_str().unwrap_or("")),
         _ => StubReply::data(json!({ "ok": true })),
     })
     .await
@@ -1712,7 +1712,7 @@ async fn the_team_guard_failing_sends_nothing() {
             .await
             .unwrap_err();
         assert!(error.contains("Nothing was sent"), "{error}");
-        assert_eq!(ops(&server), ["HollowOrgGuard", "HollowTeamGuard"]);
+        assert_eq!(ops(&server), ["BurrowOrgGuard", "BurrowTeamGuard"]);
         assert_eq!(rows(dir.path())[0].kind, kind::TRACKER_WRITE_FAILED);
     }
 }
@@ -1932,7 +1932,7 @@ async fn a_source_comment_and_a_state_are_read_for_their_team() {
     .is_ok());
     assert_eq!(
         &ops(&server)[before..],
-        ["HollowOrgGuard", "HollowTeamGuard", "Make"]
+        ["BurrowOrgGuard", "BurrowTeamGuard", "Make"]
     );
     // The linked project is read too: an LP project is refused.
     let project = "mutation Make { issueCreate(input: {teamId: \"ENG\", title: \"x\", projectId: \"LP-9\"}) { success } }";

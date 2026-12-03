@@ -4,7 +4,7 @@
 import { createSignal } from 'solid-js';
 import { fontStack, normalizeFontChoice, type FontKind } from '../fontChoice';
 
-const KEY: Record<FontKind, string> = { ui: 'hollow.font.ui', code: 'hollow.font.code' };
+const KEY: Record<FontKind, string> = { ui: 'burrow.font.ui', code: 'burrow.font.code' };
 const VAR: Record<FontKind, string> = { ui: '--ui', code: '--mono' };
 
 function read(kind: FontKind): string {

@@ -12,7 +12,7 @@ import { expect, test, type Page } from './fixtures/test';
  */
 
 const PROSE = (n: number, word: string) => Array.from({ length: n }, (_, i) => `${word} paragraph ${i + 1} of the notes.`).join('\n\n');
-const canvas = (id: string, title: string, rows: number) => '```hollow-canvas\n<hc-canvas id="' + id + '" title="' + title + '">\n<hc-stats>\n<hc-stat label="Done" value="42"></hc-stat>\n</hc-stats>\n<hc-table label="Groups">\n' + Array.from({ length: rows }, (_, i) => `Row ${i} | ${i}`).join('\n') + '\n</hc-table>\n</hc-canvas>\n```';
+const canvas = (id: string, title: string, rows: number) => '```burrow-canvas\n<hc-canvas id="' + id + '" title="' + title + '">\n<hc-stats>\n<hc-stat label="Done" value="42"></hc-stat>\n</hc-stats>\n<hc-table label="Groups">\n' + Array.from({ length: rows }, (_, i) => `Row ${i} | ${i}`).join('\n') + '\n</hc-table>\n</hc-canvas>\n```';
 
 /** Seven replies with canvases, the same id reused in five of them (as in the
  *  Main agent conversation the report came from). */
@@ -23,7 +23,7 @@ async function seed(page: Page) {
   const turns: unknown[] = [];
   for (let k = 0; k < 7; k++) {
     turns.push({ id: `${key}-u${k}`, role: 'user', text: `Ask ${k}`, tools: [], agent: 'claude', runId: `run-${k}`, startedAt: at, transcriptIncomplete: false });
-    const id = k === 0 ? 'tmax-overview' : k === 1 ? 'hollow-cleanup-next' : 'vault-cleanup-ready';
+    const id = k === 0 ? 'tmax-overview' : k === 1 ? 'burrow-cleanup-next' : 'vault-cleanup-ready';
     turns.push({ id: `${key}-a${k}`, role: 'assistant', text: `${PROSE(5, `Lead ${k}`)}\n\n${canvas(id, `Cleanup ${k}`, 8 + k)}\n\n${PROSE(3, `Tail ${k}`)}`, tools: [], agent: 'claude', runId: `run-${k}`, startedAt: at, status: 'success', transcriptIncomplete: false });
   }
   const session = { key, title: 'Cleanup chat', agent: 'claude', harnessSessionId: 'sess-native', cwd, createdAt: at, lastActivityAt: at, endedAt: null, turnCount: 7, parentKey: null, forkKind: null, adopted: false, stints: [], resumable: 'native' };
@@ -32,7 +32,7 @@ async function seed(page: Page) {
     sessionStorage.setItem('settleSeeded', '1');
     for (const [k, v] of Object.entries(s as Record<string, unknown>)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   }, [{
-    'hollow.railWorkspaces': ['alpha-1'],
+    'burrow.railWorkspaces': ['alpha-1'],
     mockWorkspaces: [{ id: 'alpha-1', title: 'Alpha', status: 'active', path: 'workspaces/alpha-1', cwd, modified: at }],
     mockWorkspaceSessions: [session],
     mockWorkspaceConversations: { [key]: { summary: session, eventsRetained: true, turns } },
@@ -430,7 +430,7 @@ test('a canvas ending its turn gives way to the next turn; a canvas taller than 
   await expect.poll(async () => Math.abs(await top() - at)).toBeLessThan(3);
 });
 
-test('native browser anchoring and Hollow do not both compensate', async ({ page }) => {
+test('native browser anchoring and Burrow do not both compensate', async ({ page }) => {
   await readMiddle(page, true);
   const at = await markReading(page);
   await grow(page);

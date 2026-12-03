@@ -40,7 +40,7 @@ test('Scan this Mac lists found files; Accept copies one, a secret stays blocked
 
   // A project's file is a suggested pull request in its own repo; Accept writes nothing.
   const project = card.locator('[data-review-id="ctx-c20a00000005"]');
-  await expect(project.getByText(/Hollow writes nothing and opens nothing/)).toBeVisible();
+  await expect(project.getByText(/Burrow writes nothing and opens nothing/)).toBeVisible();
 
   // Skip moves an item under Skipped; Unskip brings it back.
   const ship = card.locator('[data-review-id="ctx-c20a00000002"]');
@@ -66,7 +66,7 @@ test('An auto-memory entry shows why it got its layer; Home copies one, Stale pr
   const index = card.locator('[data-review-id="ctx-c20a00000007"]');
   await expect(index.getByText('Stale (Skip it) (suggested)', { exact: true })).toBeVisible();
   await expect(index.getByRole('button', { name: 'Accept', exact: true })).toBeDisabled();
-  await expect(index.getByText(/^Hollow proposes Skip for this entry\. Stale by rule index/)).toBeVisible();
+  await expect(index.getByText(/^Burrow proposes Skip for this entry\. Stale by rule index/)).toBeVisible();
   await index.getByRole('button', { name: 'Skip', exact: true }).click();
   await expect(card.getByText('Skipped (1)', { exact: true })).toBeVisible();
 });

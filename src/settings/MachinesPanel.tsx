@@ -2,7 +2,7 @@
 // The other Macs this one opens chats on: each paired Mac (its name, state and
 // Forget on one line; slug, last seen and its SSH aliases in the order tried
 // in its closed Details and SSH aliases fold), Check now, Pair a Mac
-// (an alias; Hollow asks that Mac for a code over SSH and pairs), and the
+// (an alias; Burrow asks that Mac for a code over SSH and pairs), and the
 // server side in one closed fold: Let another Mac connect (a code for 10
 // minutes) and the Macs paired to this one, each with Revoke. Pairing and
 // Forget are the person's clicks only (`peer_pair`, `peer_forget` are user-only commands). Lazy.
@@ -266,7 +266,7 @@ export function MachinesPanel() {
             <Button type="submit" disabled={!!busy() || !alias().trim()}>{busy() === 'pair' ? 'Pairing…' : 'Pair'}</Button>
             <Button variant="ghost" disabled={cancelling() || (!!busy() && busy() !== 'pair')} onClick={() => void cancelPairing()}>{cancelling() ? 'Cancelling…' : 'Cancel'}</Button>
           </form>
-          <p class="settings-note">Hollow asks the other Mac for a code over SSH, so you need an SSH alias or address that reaches it. If the suggested name is wrong, type its address instead: a tailnet name, user@host, or host:port (the port Hollow answers on there, 47680 unless you changed it). Cancel stops a pairing in progress and keeps nothing.</p>
+          <p class="settings-note">Burrow asks the other Mac for a code over SSH, so you need an SSH alias or address that reaches it. If the suggested name is wrong, type its address instead: a tailnet name, user@host, or host:port (the port Burrow answers on there, 47680 unless you changed it). Cancel stops a pairing in progress and keeps nothing.</p>
         </>
       </Show>
       <p class="settings-note machines-progress" role="status">{progress()}</p>
@@ -294,7 +294,7 @@ export function MachinesPanel() {
                     <Show when={m.slug} fallback={<>No home slug on {m.name}: set one there.</>}>{slug => <>Home slug <code class="companion-mono">{slug()}</code>.</>}</Show>
                     {' '}Paired {fmtTime(m.pairedAt)}.
                     {m.lastSeenAt ? ` Last seen ${agoLabel(m.lastSeenAt, now())}.` : ' Not seen yet.'}
-                    {m.lastVersion ? ` Hollow ${m.lastVersion}.` : ''}
+                    {m.lastVersion ? ` Burrow ${m.lastVersion}.` : ''}
                   </p>
                   <ol class="machines-hosts" aria-label={`SSH aliases for ${m.name}, in the order tried`}>
                     <For each={m.sshHosts}>

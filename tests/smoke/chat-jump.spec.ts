@@ -18,7 +18,7 @@ import { expect, test, type Page } from './fixtures/test';
 
 const KEY = 's-20261110-chatjump1';
 const PROSE = (n: number, word: string) => Array.from({ length: n }, (_, i) => `${word} paragraph ${i + 1} of the notes, long enough to wrap on a narrow window.`).join('\n\n');
-const canvas = (id: string, rows: number) => '```hollow-canvas\n<hc-canvas id="' + id + '" title="Status ' + id + '">\n<hc-table label="Rows">\n' + Array.from({ length: rows }, (_, i) => `Row ${i} | ${i}`).join('\n') + '\n</hc-table>\n</hc-canvas>\n```';
+const canvas = (id: string, rows: number) => '```burrow-canvas\n<hc-canvas id="' + id + '" title="Status ' + id + '">\n<hc-table label="Rows">\n' + Array.from({ length: rows }, (_, i) => `Row ${i} | ${i}`).join('\n') + '\n</hc-table>\n</hc-canvas>\n```';
 
 /** A long conversation with canvases and check-ins, and the Tauri event
  *  bridge on top of the `?mock=1` IPC (as canvas-focus.spec.ts). */
@@ -27,7 +27,7 @@ async function seed(page: Page) {
   const at = new Date(Date.now() - 5 * 60_000).toISOString();
   const turns: unknown[] = [];
   for (let k = 0; k < 24; k++) {
-    turns.push({ id: `${KEY}-u${k}`, role: 'user', text: k % 3 === 1 ? `Hollow · a chat you started has finished. Report ${k}.` : `Ask ${k}`, tools: [], agent: 'claude', runId: `run-${k}`, startedAt: at, transcriptIncomplete: false });
+    turns.push({ id: `${KEY}-u${k}`, role: 'user', text: k % 3 === 1 ? `Burrow · a chat you started has finished. Report ${k}.` : `Ask ${k}`, tools: [], agent: 'claude', runId: `run-${k}`, startedAt: at, transcriptIncomplete: false });
     turns.push({ id: `${KEY}-a${k}`, role: 'assistant', text: `${PROSE(3, `Lead ${k}`)}${k % 4 === 0 ? `\n\n${canvas(`c-${k}`, 6)}` : ''}\n\n${PROSE(2, `Tail ${k}`)}`, tools: [], agent: 'claude', runId: `run-${k}`, startedAt: at, status: 'success', transcriptIncomplete: false });
   }
   const session = { key: KEY, title: 'Jump chat', agent: 'claude', harnessSessionId: 'sess-native', cwd, createdAt: at, lastActivityAt: at, endedAt: null, turnCount: 24, parentKey: null, forkKind: null, adopted: false, stints: [], resumable: 'native' };
@@ -50,7 +50,7 @@ async function seed(page: Page) {
     sessionStorage.setItem('chatJumpSeeded', '1');
     for (const [k, v] of Object.entries(s as Record<string, unknown>)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   }, [{
-    'hollow.railWorkspaces': ['alpha-1'],
+    'burrow.railWorkspaces': ['alpha-1'],
     mockWorkspaces: [{ id: 'alpha-1', title: 'Alpha', status: 'active', path: 'workspaces/alpha-1', cwd, modified: at }],
     mockWorkspaceSessions: [session],
     mockWorkspaceConversations: { [KEY]: { summary: session, eventsRetained: true, turns } },
@@ -89,7 +89,7 @@ const clampOnce = (page: Page) => scroller(page).evaluate(s => {
 /** A check-in the backend starts in this conversation: four steps, a short
  *  reply, its end (the steps fold into "Worked for…"). */
 async function checkIn(page: Page, n: number) {
-  await emit(page, { type: 'runStarted', asked: `Hollow · a chat you started has finished. Report ${n}.`, runId: `run-check-${n}`, queueId: 7000 + n, sessionKey: KEY, recall: [] });
+  await emit(page, { type: 'runStarted', asked: `Burrow · a chat you started has finished. Report ${n}.`, runId: `run-check-${n}`, queueId: 7000 + n, sessionKey: KEY, recall: [] });
   for (let i = 0; i < 4; i++) {
     await emit(page, { type: 'toolUse', id: `t${n}-${i}`, name: 'Read', input: { file_path: `PLAN-${i}.md` } });
     await emit(page, { type: 'toolResult', id: `t${n}-${i}`, content: 'plan '.repeat(40), isError: false });

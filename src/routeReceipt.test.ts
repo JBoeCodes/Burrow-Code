@@ -7,9 +7,9 @@ const RECEIPT = JSON.stringify({
 }, null, 2);
 
 describe('route receipts (M3a follow-up)', () => {
-  it('knows a route call by the action id, through Hollow’s run_action only', () => {
-    expect(isRouteCall('mcp__hollow_app__run_action', { id: 'sessions.route_to_runner', args: { request: 'x' } })).toBe(true);
-    expect(isRouteCall('mcp__hollow_app__run_action', { id: 'sessions.start' })).toBe(false);
+  it('knows a route call by the action id, through Burrow’s run_action only', () => {
+    expect(isRouteCall('mcp__burrow_app__run_action', { id: 'sessions.route_to_runner', args: { request: 'x' } })).toBe(true);
+    expect(isRouteCall('mcp__burrow_app__run_action', { id: 'sessions.start' })).toBe(false);
     expect(isRouteCall('mcp__other__run_action', { id: 'sessions.route_to_runner' })).toBe(false);
     expect(isRouteCall('Bash', { id: 'sessions.route_to_runner' })).toBe(false);
   });
@@ -17,7 +17,7 @@ describe('route receipts (M3a follow-up)', () => {
   it('reads where it went from the receipt, also with the broker’s note after it', () => {
     const r = { machineId: 'm-00000000000000aa', machine: 'Mac mini', session: 's-20261115-0000c000', to: 'coo' };
     expect(routeReceipt(RECEIPT)).toEqual(r);
-    expect(routeReceipt(`${RECEIPT}\n\nHollow note: this ran in auto mode.`)).toEqual(r);
+    expect(routeReceipt(`${RECEIPT}\n\nBurrow note: this ran in auto mode.`)).toEqual(r);
     expect(routeChipLabel(r as never)).toBe('Sent to Mac mini’s COO');
     const lead = routeReceipt(JSON.stringify({ routed: true, to: 'lead', machine: { id: 'm-1', name: '' }, session: 's-2' }));
     expect(lead).toEqual({ machineId: 'm-1', machine: 'the runner', session: 's-2', to: 'lead' });

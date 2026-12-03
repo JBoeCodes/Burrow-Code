@@ -20,7 +20,7 @@ function fmtSize(bytes: number): string {
 /**
  * The one video player (inline video, 2026-10-17): the side pane (`pane`),
  * a Results file (`result`) and the strip under a reply (`inline`) all use
- * it. It asks `media_grant` for a token and plays it from the `hollow-media`
+ * it. It asks `media_grant` for a token and plays it from the `burrow-media`
  * scheme (media.rs), with the native controls (play, scrub, volume,
  * fullscreen), no autoplay and no loop.
  *

@@ -1,5 +1,5 @@
-//! The `hollow_app` MCP stdio server (PR A1 of the full Hollow connector):
-//! Hollow itself as tools, so an agent in a chat or automation can do what
+//! The `burrow_app` MCP stdio server (PR A1 of the full Burrow connector):
+//! Burrow itself as tools, so an agent in a chat or automation can do what
 //! the user can do in the app. A1 delivers the foundation and every read;
 //! writes, confirm cards, settings and the external tier follow (A2-A5).
 //!
@@ -10,23 +10,23 @@
 //! and `describe_action` answer from the registry compiled into this binary
 //! (`app_actions::ACTIONS`), and `run_action` runs any action by id.
 //!
-//! **This process does nothing itself** (the rule for every Hollow MCP
+//! **This process does nothing itself** (the rule for every Burrow MCP
 //! subprocess: it cannot share the GUI's state or locks). Every call is
 //! forwarded as one JSON line over the per-pid Unix socket named by
-//! `HOLLOW_APP_SOCK` to the GUI's broker (`app_broker.rs`), which checks the
-//! GUI-minted `HOLLOW_APP_PROOF` over the run identity (`HOLLOW_RUN_ID` /
-//! `_SURFACE` / `_SCOPE`), `HOLLOW_APP_ACCESS` and `HOLLOW_APP_DEPTH`,
+//! `BURROW_APP_SOCK` to the GUI's broker (`app_broker.rs`), which checks the
+//! GUI-minted `BURROW_APP_PROOF` over the run identity (`BURROW_RUN_ID` /
+//! `_SURFACE` / `_SCOPE`), `BURROW_APP_ACCESS` and `BURROW_APP_DEPTH`,
 //! validates the arguments against the registry, applies the action's tier
 //! and runs the same Tauri command the UI does. None of these names contain
 //! KEY, SECRET or TOKEN, which Codex strips from an MCP server's environment.
 //!
 //! Attached by `mcp_attach` to Claude and Codex chats and automations while
-//! Settings, Connectors, Built into Hollow, Hollow app is on (`agent-tools.json`, loaded
+//! Settings, Connectors, Built into Burrow, Burrow app is on (`agent-tools.json`, loaded
 //! before the run-queue pump starts). Preapproved like the other owned
 //! servers (`agent::owned_preapprovals`): the broker, not the CLI's prompt,
 //! decides what needs the user.
 //!
-//! Launched as the hidden `hollow app-mcp` subcommand (see `main.rs`).
+//! Launched as the hidden `burrow app-mcp` subcommand (see `main.rs`).
 
 use crate::app_actions::{self, Tier};
 use crate::mcp_envelope;
@@ -35,24 +35,24 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
-/// The server key in an mcpServers map (and Codex's `hollow_` prefix rule).
-pub const SERVER_NAME: &str = "hollow_app";
+/// The server key in an mcpServers map (and Codex's `burrow_` prefix rule).
+pub const SERVER_NAME: &str = "burrow_app";
 /// The whole-server allowlist token, and the opt-in that attaches this
 /// server to a tool-restricted automation.
-pub const APP_TOOL_ALLOW: &str = "mcp__hollow_app";
+pub const APP_TOOL_ALLOW: &str = "mcp__burrow_app";
 /// The broker socket the GUI bound.
-pub const ENV_SOCK: &str = "HOLLOW_APP_SOCK";
+pub const ENV_SOCK: &str = "BURROW_APP_SOCK";
 /// The GUI-minted proof over the run identity, access and depth.
-pub const ENV_PROOF: &str = "HOLLOW_APP_PROOF";
+pub const ENV_PROOF: &str = "BURROW_APP_PROOF";
 /// `read` or `write`.
-pub const ENV_ACCESS: &str = "HOLLOW_APP_ACCESS";
-/// How many `hollow_app`-started sessions deep this run is (0 for a chat the
+pub const ENV_ACCESS: &str = "BURROW_APP_ACCESS";
+/// How many `burrow_app`-started sessions deep this run is (0 for a chat the
 /// user started or an automation).
-pub const ENV_DEPTH: &str = "HOLLOW_APP_DEPTH";
+pub const ENV_DEPTH: &str = "BURROW_APP_DEPTH";
 /// The run's permission mode (`plan`, `default`, `acceptEdits`, `auto`,
 /// `bypassPermissions`): a session it starts may have at most this one
 /// without the user's card (A2).
-pub const ENV_PERM: &str = "HOLLOW_APP_PERM";
+pub const ENV_PERM: &str = "BURROW_APP_PERM";
 
 const DEFAULT_PROTOCOL: &str = "2024-11-05";
 /// How long a read waits for the GUI's answer (a git status or a tracker
@@ -67,7 +67,7 @@ pub(crate) const BROKER_CHANGE_TIMEOUT_SECS: u64 = 450;
 pub const CODEX_TOOL_TIMEOUT_SECS: u64 = 480;
 
 /// Prompt guidance: byte-stable per (mode, surface, access) and path-free,
-/// for the workflow `<hollow-app>` block (a chat uses
+/// for the workflow `<burrow-app>` block (a chat uses
 /// [`chat_prompt_guidance`]). Its card
 /// sentences come from the mode contract ([`crate::mode_contract::app_cards`],
 /// F6/Q1). `automation`: a workflow's run, which no one can answer.
@@ -83,7 +83,7 @@ pub fn prompt_guidance(perm: &str, automation: bool, read_only: bool) -> String 
 
 /// [`prompt_guidance`] for a chat (HB01, evening 10-16): the same text in
 /// every mode, with [`crate::mode_contract::APP_CARDS_POINTER`] in place of
-/// the card sentences, which go in the turn's `<hollow-mode>` line
+/// the card sentences, which go in the turn's `<burrow-mode>` line
 /// (`mode_contract::turn_line`). A chat's appended prompt is in its native
 /// session's fingerprint, so mode wording here reset the session whenever
 /// the mode flipped. It leaves out [`CHILD_ANSWER`] (OB16, overnight
@@ -98,11 +98,11 @@ const CHILD_ANSWER: &str = " A session you start runs on its own: wait_for_sessi
 
 /// `child_answer`: whether to say [`CHILD_ANSWER`].
 fn guidance_with(cards: &str, read_only: bool, child_answer: bool) -> String {
-    const READS: &str = "Hollow app tools (hollow_app): sidebar projects are local workspaces. Reads: list_workspaces, read_workspace, list_sessions, read_session, wait_for_session, list_automations, read_automation, build_status, get_settings and run_script (many calls in one script).";
-    const CHANGES: &str = "Changes: create_workspace (a local sidebar project), update_workspace, start_session, send_to_session, stop_session, manage_session, save_automation, run_automation, change_setting, build_commit, build_publish (push or pull request) and navigate (which opens a page in Hollow's window, or with page browser a web address in the side panel's browser beside the conversation: use it to show the user a dev server or site you started); every change lands in this run's History & recovery and is refused once the run ends.";
-    const SETTINGS: &str = "Settings the window owns (theme, panes, notifications and more) change only while Hollow's window is open.";
+    const READS: &str = "Burrow app tools (burrow_app): sidebar projects are local workspaces. Reads: list_workspaces, read_workspace, list_sessions, read_session, wait_for_session, list_automations, read_automation, build_status, get_settings and run_script (many calls in one script).";
+    const CHANGES: &str = "Changes: create_workspace (a local sidebar project), update_workspace, start_session, send_to_session, stop_session, manage_session, save_automation, run_automation, change_setting, build_commit, build_publish (push or pull request) and navigate (which opens a page in Burrow's window, or with page browser a web address in the side panel's browser beside the conversation: use it to show the user a dev server or site you started); every change lands in this run's History & recovery and is refused once the run ends.";
+    const SETTINGS: &str = "Settings the window owns (theme, panes, notifications and more) change only while Burrow's window is open.";
     const CATALOG: &str = "list_actions shows everything else (tasks, notes, goals, history, usage, people, notifications and more) with its tier, and run_action runs one by its id with the arguments describe_action lists.";
-    const PREFER: &str = "Prefer these over editing Hollow's files directly: they validate like the app and keep its state consistent.";
+    const PREFER: &str = "Prefer these over editing Burrow's files directly: they validate like the app and keep its state consistent.";
     const LARGE: &str =
         "Large results come back cut to what fits; narrow them with the action's arguments.";
     if read_only {
@@ -132,9 +132,9 @@ impl AppAccess {
     /// An automation, or `None` when this server must not attach. An
     /// unrestricted automation gets it (read-only in plan mode). A
     /// tool-restricted one (a stamped `allowed_tools`) gets it only when the
-    /// list names it, whole (`mcp__hollow_app`) or per tool, and then writes
+    /// list names it, whole (`mcp__burrow_app`) or per tool, and then writes
     /// only when it names the whole server and isn't in plan mode: a
-    /// reviewed allowlist is never widened to all of Hollow silently.
+    /// reviewed allowlist is never widened to all of Burrow silently.
     pub fn for_workflow(permission_mode: &str, allowed_tools: &[String]) -> Option<Self> {
         let plan = permission_mode.trim() == "plan";
         let tools: Vec<&str> = allowed_tools
@@ -152,7 +152,7 @@ impl AppAccess {
         let whole = tools.contains(&APP_TOOL_ALLOW);
         let per_tool = tools
             .iter()
-            .any(|t| t.starts_with(concat!("mcp__hollow_app", "__")));
+            .any(|t| t.starts_with(concat!("mcp__burrow_app", "__")));
         match (whole, per_tool) {
             (true, _) if !plan => Some(AppAccess::Write),
             (true, _) | (false, true) => Some(AppAccess::Read),
@@ -181,7 +181,7 @@ impl AppAccess {
     }
 }
 
-/// Settings, Connectors, Built into Hollow, Hollow app. Off until the GUI loads the persisted
+/// Settings, Connectors, Built into Burrow, Burrow app. Off until the GUI loads the persisted
 /// switch (`app_broker::load_settings`), like the task tools.
 static APP_MCP_ENABLED: AtomicBool = AtomicBool::new(false);
 
@@ -198,7 +198,7 @@ pub fn enabled() -> bool {
 pub struct AppGrant {
     pub access: AppAccess,
     /// 0 for a run the user or a schedule started; a session started through
-    /// `hollow_app` runs at its caller's depth + 1 (A2).
+    /// `burrow_app` runs at its caller's depth + 1 (A2).
     pub depth: u32,
     /// The run's permission mode, as the agent was spawned with it.
     pub perm: String,
@@ -228,9 +228,9 @@ impl AppGrant {
 }
 
 /// L1: [`AppGrant::list_depth`] in the server's environment.
-pub const ENV_LIST_DEPTH: &str = "HOLLOW_APP_LIST_DEPTH";
+pub const ENV_LIST_DEPTH: &str = "BURROW_APP_LIST_DEPTH";
 
-/// The permission modes, weakest first. A mode Hollow doesn't know ranks as
+/// The permission modes, weakest first. A mode Burrow doesn't know ranks as
 /// `acceptEdits`, the adapters' fallback (`agent::build_*`).
 pub const PERMISSION_MODES: [&str; 5] = [
     "plan",
@@ -258,16 +258,16 @@ pub fn perm_rank(perm: &str) -> usize {
         .unwrap_or(2)
 }
 
-/// Hollow's default mode: what a chat with no recorded mode runs in.
+/// Burrow's default mode: what a chat with no recorded mode runs in.
 pub const DEFAULT_MODE: &str = "acceptEdits";
 
-/// The mode a turn Hollow runs in a chat without the person typing (a wake,
+/// The mode a turn Burrow runs in a chat without the person typing (a wake,
 /// a check-in, a child's end, an event trigger, an automation in the chat, a
 /// send from another chat, a held send, a routed send) starts from: the
 /// chat's own last mode (`session_store::last_permission`), normalized, or
 /// [`DEFAULT_MODE`] when it recorded none (2026-11-12: before, these turns
 /// were capped at `acceptEdits`). A caller may only lower it ([`lowered`]);
-/// what an unattended turn may do is limited by Hollow's cards and the
+/// what an unattended turn may do is limited by Burrow's cards and the
 /// unattended allow list (`main_agent::unattended`), not by its mode.
 pub fn own_mode(last: Option<&str>) -> &'static str {
     match last {
@@ -276,10 +276,10 @@ pub fn own_mode(last: Option<&str>) -> &'static str {
     }
 }
 
-/// The mode a turn Hollow starts itself takes when nothing says one (no
+/// The mode a turn Burrow starts itself takes when nothing says one (no
 /// recorded mode, a workflow with no `permission_mode`, a send with none):
-/// [`DEFAULT_MODE`] in the app. `hollow serve` has nobody at a window to
-/// see what such a turn does, so there it is the mode stored with `hollow
+/// [`DEFAULT_MODE`] in the app. `burrow serve` has nobody at a window to
+/// see what such a turn does, so there it is the mode stored with `burrow
 /// serve set-default-mode`, never wider than [`DEFAULT_MODE`], else Plan.
 pub fn unrecorded_mode() -> &'static str {
     if !crate::serve::serving() {
@@ -308,7 +308,7 @@ pub fn lowered(mode: &str, cap: Option<&str>) -> &'static str {
     }
 }
 
-/// The `hollow_app` entry for a run's mcpServers map, or `None` when the
+/// The `burrow_app` entry for a run's mcpServers map, or `None` when the
 /// switch is off, the broker isn't listening, or the executable is unknown.
 pub fn server_entry(parent: &DelegateParent, grant: &AppGrant) -> Option<(&'static str, Value)> {
     let (on, sock) = attach_state();
@@ -463,12 +463,12 @@ pub(crate) struct SocketClient {
 /// without a note.
 pub(crate) fn parse_app_answer(line: &str) -> Result<(Value, Option<String>), String> {
     let value: Value = serde_json::from_str(line.trim())
-        .map_err(|e| format!("Hollow's app broker sent an unreadable answer ({e})."))?;
+        .map_err(|e| format!("Burrow's app broker sent an unreadable answer ({e})."))?;
     if value.get("ok").and_then(Value::as_bool) != Some(true) {
         return Err(value
             .get("error")
             .and_then(Value::as_str)
-            .unwrap_or("Hollow's app broker refused the request.")
+            .unwrap_or("Burrow's app broker refused the request.")
             .to_string());
     }
     let note = value
@@ -502,7 +502,7 @@ impl Broker for SocketClient {
         use std::time::Duration;
 
         let mut stream = UnixStream::connect(&self.path).map_err(|e| {
-            format!("Hollow's app broker is unavailable ({e}); nothing ran. Hollow may have quit.")
+            format!("Burrow's app broker is unavailable ({e}); nothing ran. Burrow may have quit.")
         })?;
         let wait = broker_wait_secs(action);
         let _ = stream.set_read_timeout(Some(Duration::from_secs(wait)));
@@ -512,11 +512,11 @@ impl Broker for SocketClient {
         stream
             .write_all(line.as_bytes())
             .and_then(|_| stream.flush())
-            .map_err(|e| format!("Could not reach Hollow's app broker ({e}); nothing ran."))?;
+            .map_err(|e| format!("Could not reach Burrow's app broker ({e}); nothing ran."))?;
         let mut reader = BufReader::new(stream);
         let mut answer = String::new();
         match reader.read_line(&mut answer) {
-            Ok(0) => Err("Hollow closed the connection before answering.".into()),
+            Ok(0) => Err("Burrow closed the connection before answering.".into()),
             Ok(_) => parse_app_answer(&answer).map(|(result, note)| {
                 if let Some(note) = note {
                     self.keep_note(note);
@@ -529,9 +529,9 @@ impl Broker for SocketClient {
                     std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
                 ) =>
             {
-                Err(format!("Hollow did not answer within {wait} seconds."))
+                Err(format!("Burrow did not answer within {wait} seconds."))
             }
-            Err(e) => Err(format!("Reading Hollow's answer failed ({e}).")),
+            Err(e) => Err(format!("Reading Burrow's answer failed ({e}).")),
         }
     }
 
@@ -563,13 +563,13 @@ pub(crate) fn broker_wait_secs(action: &str) -> u64 {
 /// Everything one request needs.
 pub(crate) struct Ctx<'a> {
     pub access: AppAccess,
-    /// This run's `HOLLOW_APP_DEPTH`: at [`MAX_START_DEPTH`] or deeper the
+    /// This run's `BURROW_APP_DEPTH`: at [`MAX_START_DEPTH`] or deeper the
     /// session starters aren't listed (the broker refuses them anyway).
     pub depth: u32,
     pub broker: Option<&'a dyn Broker>,
 }
 
-/// A run this many `hollow_app`-started sessions deep can't start another.
+/// A run this many `burrow_app`-started sessions deep can't start another.
 pub(crate) const MAX_START_DEPTH: u32 = 2;
 
 /// `list_actions`' page when the caller names no `limit` (F9, wave 4 · V2).
@@ -690,7 +690,7 @@ where
             }
             let call = req.clone();
             let spawned = std::thread::Builder::new()
-                .name("hollow-app-call".into())
+                .name("burrow-app-call".into())
                 .spawn_scoped(scope, move || answer(handler(&call)));
             if spawned.is_err() {
                 // No thread to spare: answer it here, as before.
@@ -717,7 +717,7 @@ pub(crate) fn handle(req: &Value, ctx: &Ctx) -> Option<Value> {
                 json!({
                     "protocolVersion": pv,
                     "capabilities": { "tools": {} },
-                    "serverInfo": { "name": "hollow-app", "version": env!("CARGO_PKG_VERSION") },
+                    "serverInfo": { "name": "burrow-app", "version": env!("CARGO_PKG_VERSION") },
                 }),
             ))
         }
@@ -1004,12 +1004,12 @@ fn call_tool(name: &str, args: &Value, ctx: &Ctx) -> Result<Value, String> {
 fn forward(id: &str, args: &Value, ctx: &Ctx, via: Via<'_>) -> Result<Value, String> {
     let action = app_actions::find(id).ok_or_else(|| unknown_action(id, ctx))?;
     if !ctx.access.allows(action.tier) {
-        return Err(format!("{id} changes Hollow, and this run can only read it (plan mode, a build workspace's turn, or an automation limited to reading). Nothing ran; describe the change in your reply instead."));
+        return Err(format!("{id} changes Burrow, and this run can only read it (plan mode, a build workspace's turn, or an automation limited to reading). Nothing ran; describe the change in your reply instead."));
     }
     app_actions::validate(action, args)?;
     let broker = ctx
         .broker
-        .ok_or("Hollow app tools are unavailable in this run: Hollow's app broker isn't connected. Nothing ran.")?;
+        .ok_or("Burrow app tools are unavailable in this run: Burrow's app broker isn't connected. Nothing ran.")?;
     broker.call(id, args, via)
 }
 
@@ -1341,7 +1341,7 @@ fn tool_specs(access: AppAccess, depth: u32) -> Vec<Value> {
     tools.extend([
         json!({
             "name": "list_actions",
-            "description": "Find the Hollow actions this run may use: pass a query (words matched against the id, the tool name and what it does; best match first) and/or an area or tier. Each row is an id, its tier (read, write, confirm, external) and a one-line summary; a page holds 25 by default (limit up to 100) and nextCursor fetches the next. A row with stability (experimental, internal, deprecated) may change; describe_action says why. describe_action gives one action's arguments and full summary; run_action runs it.",
+            "description": "Find the Burrow actions this run may use: pass a query (words matched against the id, the tool name and what it does; best match first) and/or an area or tier. Each row is an id, its tier (read, write, confirm, external) and a one-line summary; a page holds 25 by default (limit up to 100) and nextCursor fetches the next. A row with stability (experimental, internal, deprecated) may change; describe_action says why. describe_action gives one action's arguments and full summary; run_action runs it.",
             "annotations": { "readOnlyHint": true },
             "inputSchema": {
                 "type": "object",
@@ -1368,7 +1368,7 @@ fn tool_specs(access: AppAccess, depth: u32) -> Vec<Value> {
         }),
         json!({
             "name": "run_action",
-            "description": "Run one Hollow action by id with its arguments (describe_action lists them). Reads run at once; writes land in this run's History & recovery; confirm and external actions first ask the user on a card in the chat unless its permission mode already approves them.",
+            "description": "Run one Burrow action by id with its arguments (describe_action lists them). Reads run at once; writes land in this run's History & recovery; confirm and external actions first ask the user on a card in the chat unless its permission mode already approves them.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1412,7 +1412,7 @@ pub(crate) const ALWAYS_LOAD: [&str; 6] = [
     "send_to_session",
 ];
 
-// ── JSON-RPC helpers (same shapes as the other Hollow servers) ───────────
+// ── JSON-RPC helpers (same shapes as the other Burrow servers) ───────────
 
 fn result(id: Option<Value>, result: Value) -> Value {
     json!({ "jsonrpc": "2.0", "id": id.unwrap_or(Value::Null), "result": result })
@@ -1798,7 +1798,7 @@ mod tests {
             &ctx,
         )
         .unwrap();
-        assert_eq!(init["result"]["serverInfo"]["name"], json!("hollow-app"));
+        assert_eq!(init["result"]["serverInfo"]["name"], json!("burrow-app"));
         assert_eq!(init["result"]["protocolVersion"], json!("2025-06-18"));
         assert!(handle(
             &json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }),
@@ -1985,7 +1985,7 @@ mod tests {
             start["description"]
                 .as_str()
                 .unwrap()
-                .contains(&format!("{CONSULTATION_NAME} (hollow_team ask_agent)")),
+                .contains(&format!("{CONSULTATION_NAME} (burrow_team ask_agent)")),
             "{start}"
         );
         for name in STARTERS {
@@ -2347,19 +2347,19 @@ mod tests {
             "restricted and not named: not attached"
         );
         assert_eq!(
-            AppAccess::for_workflow("acceptEdits", &list(&["Read", "mcp__hollow_app"])),
+            AppAccess::for_workflow("acceptEdits", &list(&["Read", "mcp__burrow_app"])),
             Some(Write)
         );
         assert_eq!(
-            AppAccess::for_workflow("plan", &list(&["mcp__hollow_app"])),
+            AppAccess::for_workflow("plan", &list(&["mcp__burrow_app"])),
             Some(Read)
         );
         assert_eq!(
-            AppAccess::for_workflow("acceptEdits", &list(&["mcp__hollow_app__list_sessions"])),
+            AppAccess::for_workflow("acceptEdits", &list(&["mcp__burrow_app__list_sessions"])),
             Some(Read)
         );
         assert_eq!(
-            AppAccess::for_workflow("acceptEdits", &list(&["mcp__hollow_tasks"])),
+            AppAccess::for_workflow("acceptEdits", &list(&["mcp__burrow_tasks"])),
             None
         );
         assert_eq!(AppAccess::for_chat("plan"), Read);
@@ -2384,23 +2384,23 @@ mod tests {
             tool_limits: Default::default(),
         };
         let (name, entry) = entry_for(
-            Path::new("/Applications/Hollow.app/Contents/MacOS/hollow"),
-            Path::new("/tmp/hollow/app-7.sock"),
+            Path::new("/Applications/Burrow.app/Contents/MacOS/burrow"),
+            Path::new("/tmp/burrow/app-7.sock"),
             &parent,
             &AppGrant::new(AppAccess::Write, 0, "auto"),
             "abc123",
         );
-        assert_eq!(name, "hollow_app");
+        assert_eq!(name, "burrow_app");
         assert_eq!(entry["args"], json!(["app-mcp"]));
         let env = entry["env"].as_object().unwrap();
-        assert_eq!(env["HOLLOW_APP_SOCK"], json!("/tmp/hollow/app-7.sock"));
-        assert_eq!(env["HOLLOW_RUN_ID"], json!("R1"));
-        assert_eq!(env["HOLLOW_RUN_SURFACE"], json!("chat"));
-        assert_eq!(env["HOLLOW_RUN_SCOPE"], json!("s-1"));
-        assert_eq!(env["HOLLOW_APP_ACCESS"], json!("write"));
-        assert_eq!(env["HOLLOW_APP_DEPTH"], json!("0"));
-        assert_eq!(env["HOLLOW_APP_PERM"], json!("auto"));
-        assert_eq!(env["HOLLOW_APP_PROOF"], json!("abc123"));
+        assert_eq!(env["BURROW_APP_SOCK"], json!("/tmp/burrow/app-7.sock"));
+        assert_eq!(env["BURROW_RUN_ID"], json!("R1"));
+        assert_eq!(env["BURROW_RUN_SURFACE"], json!("chat"));
+        assert_eq!(env["BURROW_RUN_SCOPE"], json!("s-1"));
+        assert_eq!(env["BURROW_APP_ACCESS"], json!("write"));
+        assert_eq!(env["BURROW_APP_DEPTH"], json!("0"));
+        assert_eq!(env["BURROW_APP_PERM"], json!("auto"));
+        assert_eq!(env["BURROW_APP_PROOF"], json!("abc123"));
         for key in env.keys() {
             for filtered in ["KEY", "SECRET", "TOKEN"] {
                 assert!(!key.contains(filtered), "Codex strips {key}");
@@ -2446,7 +2446,7 @@ mod tests {
         );
     }
 
-    /// A turn Hollow starts itself with no mode: the app's default in the
+    /// A turn Burrow starts itself with no mode: the app's default in the
     /// app (tests never serve); in serve the stored mode, never wider than
     /// that default, else Plan (M1 review round 3).
     #[test]
@@ -2467,7 +2467,7 @@ mod tests {
     }
 
     /// 2026-11-12: a chat's own mode is kept as it is (bypass and auto
-    /// too), normalized; none recorded or an unknown one is Hollow's default.
+    /// too), normalized; none recorded or an unknown one is Burrow's default.
     /// A cap only ever lowers it.
     #[test]
     fn a_chats_own_mode_is_kept_and_a_cap_only_lowers_it() {
@@ -2503,7 +2503,7 @@ mod tests {
             for automation in [false, true] {
                 for read_only in [false, true] {
                     let text = prompt_guidance(perm, automation, read_only);
-                    assert!(text.starts_with("Hollow app tools (hollow_app)"));
+                    assert!(text.starts_with("Burrow app tools (burrow_app)"));
                     assert!(!text.contains('/') && !text.contains('\n'), "{text}");
                     assert_eq!(text, prompt_guidance(perm, automation, read_only));
                     for tool in ["list_actions", "run_action", "describe_action"] {
@@ -2559,7 +2559,7 @@ mod tests {
                 self.0.borrow_mut().take()
             }
         }
-        let noting = Noting(RefCell::new(Some("[Hollow: a note.]".into())));
+        let noting = Noting(RefCell::new(Some("[Burrow: a note.]".into())));
         let ctx = Ctx {
             access: AppAccess::Read,
             depth: 0,
@@ -2572,7 +2572,7 @@ mod tests {
         assert!(text_of(&first).contains("sessions.context"), "{first}");
         assert_eq!(
             blocks[1],
-            json!({ "type": "text", "text": "[Hollow: a note.]" })
+            json!({ "type": "text", "text": "[Burrow: a note.]" })
         );
         let second = run(&ctx);
         assert_eq!(second["result"]["content"].as_array().unwrap().len(), 1);
@@ -2585,8 +2585,8 @@ mod tests {
         assert_eq!(plain["result"]["content"].as_array().unwrap().len(), 1);
         // The answer line's note, read beside its result.
         assert_eq!(
-            parse_app_answer(r#"{"ok":true,"result":{"a":1},"note":"[Hollow: n.]"}"#),
-            Ok((json!({ "a": 1 }), Some("[Hollow: n.]".into())))
+            parse_app_answer(r#"{"ok":true,"result":{"a":1},"note":"[Burrow: n.]"}"#),
+            Ok((json!({ "a": 1 }), Some("[Burrow: n.]".into())))
         );
         assert_eq!(
             parse_app_answer(r#"{"ok":true,"result":1}"#),
@@ -2604,7 +2604,7 @@ mod tests {
     #[test]
     fn a_socket_client_keeps_its_notes_until_taken() {
         let client = SocketClient {
-            path: PathBuf::from("/nonexistent/hollow-app.sock"),
+            path: PathBuf::from("/nonexistent/burrow-app.sock"),
             identity: RunIdentity {
                 run_id: "run-1".into(),
                 surface: "chat".into(),

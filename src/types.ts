@@ -350,7 +350,7 @@ export interface MemoryMaintenanceEntry {
   /** The waiting proposal to take out or reword this line. */
   proposalId: string | null;
   path: string;
-  /** `changed`: a saved line edited by hand since; Hollow leaves it alone. */
+  /** `changed`: a saved line edited by hand since; Burrow leaves it alone. */
   status: 'active' | 'stale' | 'archived' | 'expired' | 'changed';
   pinned: boolean;
   uses: number;
@@ -877,7 +877,7 @@ export interface ApprovalRequest {
   /** The agent tool call this request was bound to (same tool, same
    *  arguments), or null when the broker could not bind it. Never guessed. */
   toolUseId?: string | null;
-  /** The Hollow conversation that tool call belongs to, when bound. */
+  /** The Burrow conversation that tool call belongs to, when bound. */
   sessionKey?: string | null;
   /** SA1: set when that conversation is a subagent: its own key, the
    *  conversation that started it, and its title. The card shows in the
@@ -938,17 +938,17 @@ export interface SkillLint {
 /** What a skill does for an agent (Rust `skill_portability::Effect`). */
 export type PortabilityEffect = 'loads' | 'unknown' | 'degraded' | 'noLoad';
 /** How a rule's evidence stands against the installed CLI (Rust `VersionStatus`). */
-export type PortabilityVersionStatus = 'hollow' | 'verified' | 'notVerifiedOnThisVersion' | 'installedUnknown' | 'unverified';
+export type PortabilityVersionStatus = 'burrow' | 'verified' | 'notVerifiedOnThisVersion' | 'installedUnknown' | 'unverified';
 
 /** One rule of an agent's profile (Rust `skill_portability::RuleRow`). */
 export interface PortabilityRule {
   id: string;
-  /** `hollow`: Hollow's own delivery. `native`: the CLI's own skill loader. */
-  channel: 'hollow' | 'native';
+  /** `burrow`: Burrow's own delivery. `native`: the CLI's own skill loader. */
+  channel: 'burrow' | 'native';
   effect: PortabilityEffect;
   what: string;
   sentence: string;
-  /** The CLI version the rule was checked on; null for Hollow's own code or unverified. */
+  /** The CLI version the rule was checked on; null for Burrow's own code or unverified. */
   verifiedOn: string | null;
   unverifiedReason: string | null;
   status: PortabilityVersionStatus;
@@ -957,7 +957,7 @@ export interface PortabilityRule {
 /** A rule that hit the assessed skill (Rust `skill_portability::Finding`). */
 export interface PortabilityFinding {
   rule: string;
-  channel: 'hollow' | 'native';
+  channel: 'burrow' | 'native';
   effect: PortabilityEffect;
   sentence: string;
   verifiedOn: string | null;
@@ -1024,7 +1024,7 @@ export interface SkillFileDiff { path: string; script: boolean; text: string; tr
 export interface SkillFileChanges { added: string[]; removed: string[]; modified: string[] }
 
 /** A shared skill's import record (`skill_provenance::View`): none means
- *  "Not imported by Hollow". */
+ *  "Not imported by Burrow". */
 export interface SkillProvenance {
   name: string;
   record: {
@@ -1293,7 +1293,7 @@ export interface WorkflowInput {
 
 /** Heartbeat tunables (Settings, Background work, Heartbeat). */
 /// How many chats run at once (Rust `chat_limits::ChatLimits`, 2026-10-20):
-/// agent turns across Hollow (1-25, default 10) and in one workspace's own
+/// agent turns across Burrow (1-25, default 10) and in one workspace's own
 /// folder (1-10, default 5), and the subagents one chat runs at once (1-10,
 /// default 6; 2026-11-12). A build worktree runs one turn at a time.
 export interface ChatLimits {
@@ -1460,7 +1460,7 @@ export interface OperatorContext {
 
 // ── About you builder (profile_builder.rs) ──────────────────────────────
 //
-// Facts Hollow found in what the user's agents already know, questions for
+// Facts Burrow found in what the user's agents already know, questions for
 // what they don't, and the five me/ notes as they stand. Kept outside the
 // vault; nothing is written to me/ until the user adds or answers.
 
@@ -1473,7 +1473,7 @@ export interface ProfileSuggestion {
   /** Heading it goes under; null for the note's main list. */
   section: string | null;
   text: string;
-  /** claude-instructions | claude-memory | codex-instructions | gemini-instructions | account | hollow-memory | conversations */
+  /** claude-instructions | claude-memory | codex-instructions | gemini-instructions | account | burrow-memory | conversations */
   source: string;
   createdAt: string;
 }
@@ -1592,7 +1592,7 @@ export interface ChatPreviewFile {
 // `AgentSessionSummary`, `HarnessStint`, `SessionResumability`,
 // `AgentSessionDetail`, `SessionRecordTurn` and `SessionPhase` are generated
 // (see the top of this file); the rest mirror `src-tauri/src/types.rs` by
-// hand. Hollow mints the session key; the harness's
+// hand. Burrow mints the session key; the harness's
 // own id is per-stint metadata that may be absent entirely (Antigravity
 // discards it and resumes with `--continue`), so every id field is nullable.
 
@@ -1670,7 +1670,7 @@ export interface UsageBucket {
 }
 
 /**
- * One row of Hollow's price table (`usage_prices::Price`), USD per million
+ * One row of Burrow's price table (`usage_prices::Price`), USD per million
  * tokens. Used only where the agent can't price a run itself: a Claude
  * model it reports as unpriced, and every Codex run (overnight 9 A13).
  */
@@ -1758,7 +1758,7 @@ export interface ClaudeQuotaWindow {
   /** RFC 3339 UTC, or null when unknown. */
   resetsAt: string | null;
   source: ClaudeQuotaSource;
-  /** When Hollow saw this value (RFC 3339 UTC). */
+  /** When Burrow saw this value (RFC 3339 UTC). */
   observedAt: string;
 }
 
@@ -1949,7 +1949,7 @@ export interface AgentDescriptor {
     /** Adapter can multiplex local turns on an account-scoped server. */
     sharedServer?: boolean;
     /** AC1 adapter flags (`agent::flags`, the one per-agent table). True only
-     *  when Hollow's adapter does it today. A feature asks the flag, never
+     *  when Burrow's adapter does it today. A feature asks the flag, never
      *  the agent's name. Optional on read: an older backend sends none. */
     steer?: boolean;
     interrupt?: boolean;
@@ -2006,13 +2006,13 @@ export interface ComputerStatus {
 }
 
 /** `codex_helper_status` (agent effectiveness F9, wave 4 · V1): whether the
- *  installed Codex runs Hollow's tool-free helpers. Rust
+ *  installed Codex runs Burrow's tool-free helpers. Rust
  *  `codex_probe::CodexHelperStatus`. */
 export interface CodexHelperStatus {
   status: 'verified' | 'unverified' | 'missing' | 'unknown';
   /** What `codex --version` printed, when it ran. */
   version: string | null;
-  /** The versions Hollow verified with its local check. */
+  /** The versions Burrow verified with its local check. */
   verifiedVersions: string[];
   /** `probed` or `cached`; null when nothing was read. */
   served: 'probed' | 'cached' | null;
@@ -2158,7 +2158,7 @@ export interface InteractionAnswer {
 
 export type InteractionStatus = 'pending' | 'stale' | 'answered' | 'superseded' | 'expired' | 'dismissed';
 
-/** A request Hollow wrote for the person, sent unchanged (overnight 9 A1):
+/** A request Burrow wrote for the person, sent unchanged (overnight 9 A1):
  *  `chat_send`'s `canned`. Its words settle nothing and teach nothing. */
 export type CannedRequest = 'canvas' | 'canvasRefresh' | 'explain';
 
@@ -2275,9 +2275,9 @@ export interface RunnerStatus {
   message: string | null;
   machine: string | null;
   /** Its system, `darwin` or `linux` (a Linux runner, 2026-11-03); absent
-   *  from an older Hollow. */
+   *  from an older Burrow. */
   os?: string | null;
-  /** Its hollow-run-preflight line (`ok host=… free=243GB mem=92% rust=…`). */
+  /** Its burrow-run-preflight line (`ok host=… free=243GB mem=92% rust=…`). */
   preflight: string | null;
   running: number | null;
   gateRunning: boolean;
@@ -2285,12 +2285,12 @@ export interface RunnerStatus {
   /** Who it belongs to and who else can log in there (remote runners 2);
    *  null until it answered a check. */
   owner?: RunnerOwner | null;
-  /** Smart routing 3: hollow-slot's latest decisions and the runner's tools
+  /** Smart routing 3: burrow-slot's latest decisions and the runner's tools
    *  (Rust `build_slots::RouteStatus`), read fresh with each answer. */
   routing?: RouteStatus;
 }
 
-/** One line of hollow-slot's route-log (Rust `build_slots::RouteDecision`). */
+/** One line of burrow-slot's route-log (Rust `build_slots::RouteDecision`). */
 export interface RouteDecision {
   at: string | null;
   /** `here`, or the runner's SSH host. */
@@ -2311,14 +2311,14 @@ export interface RouteStatus {
 /** A runner's owner as its check found it (Rust `runner_owner::RunnerOwner`,
  *  remote runners 2, 2026-11-03). */
 export interface RunnerOwner {
-  /** `you`: this Hollow recorded it; `other`: another Hollow did; `none`: no record there. */
+  /** `you`: this Burrow recorded it; `other`: another Burrow did; `none`: no record there. */
   state: 'you' | 'other' | 'none';
   recordedAt: string | null;
   /** SSH keys its runner account lets in; null when they couldn't be read. */
   keys: number | null;
   /** Of those, how many are neither the owner's nor this Mac's. */
   otherKeys: number | null;
-  /** This Hollow is the owner, but the record names another key than this Mac's now. */
+  /** This Burrow is the owner, but the record names another key than this Mac's now. */
   keyChanged: boolean;
   /** What to look at, worst first. */
   warnings: string[];
@@ -2385,9 +2385,9 @@ export interface InstallTargetsPlan {
   leftovers: string[];
 }
 
-/** One of Hollow's SQLite files (Rust `hollow_databases::DbFile`, repo
- *  features R7b): Settings, Advanced, Hollow's databases. */
-export interface HollowDbFile {
+/** One of Burrow's SQLite files (Rust `burrow_databases::DbFile`, repo
+ *  features R7b): Settings, Advanced, Burrow's databases. */
+export interface BurrowDbFile {
   kind: 'sessions' | 'searchIndex' | 'embedIndex' | 'companion' | 'projectIndex';
   stem: string;
   path: string;
@@ -2405,40 +2405,40 @@ export interface HollowDbFile {
   error: string | null;
 }
 
-/** `hollow_databases` reply (Rust `hollow_databases::Report`). */
-export interface HollowDatabases {
+/** `burrow_databases` reply (Rust `burrow_databases::Report`). */
+export interface BurrowDatabases {
   folder: string;
-  files: HollowDbFile[];
+  files: BurrowDbFile[];
   /** What Disk space → Remove old indexes… would remove now. */
   staleCount: number;
   staleBytes: number;
 }
 
-/** Other vaults' old indexes (Rust `hollow_databases::Plan`): Disk space →
+/** Other vaults' old indexes (Rust `burrow_databases::Plan`): Disk space →
  *  Remove old indexes…'s preview (repo features R7b). */
 export interface StaleIndexesPlan {
   folder: string;
   /** `why` is set for what isn't an ordinary old index: `left by an
    *  interrupted removal` for a `<db>.removing` tombstone. */
-  files: Array<{ path: string; kind: HollowDbFile['kind']; ownerName: string; bytes: number; modified: string | null; why: string | null }>;
+  files: Array<{ path: string; kind: BurrowDbFile['kind']; ownerName: string; bytes: number; modified: string | null; why: string | null }>;
   bytes: number;
   /** Binds the confirm to exactly these files. */
   hash: string;
   /** Other vaults' files that stay, and why. */
-  kept: Array<{ path: string; kind: HollowDbFile['kind']; ownerName: string; why: string }>;
+  kept: Array<{ path: string; kind: BurrowDbFile['kind']; ownerName: string; why: string }>;
 }
 
-/** What Remove old indexes… did (Rust `hollow_databases::Removed`). */
+/** What Remove old indexes… did (Rust `burrow_databases::Removed`). */
 export interface StaleIndexesRemoved {
   removed: string[];
   failed: Array<[string, string]>;
   bytes: number;
 }
 
-// Move Hollow home (2026-11-12, Rust `move_home.rs`): the dry run's plan, the
-// run's status and rollback. Settings, Sources, Hollow folder, Move Hollow
-// home (`settings/MoveHomePanel.tsx`); agents use system.move_hollow_home_plan,
-// system.move_hollow_home, system.move_hollow_home_status and
+// Move Burrow home (2026-11-12, Rust `move_home.rs`): the dry run's plan, the
+// run's status and rollback. Settings, Sources, Burrow folder, Move Burrow
+// home (`settings/MoveHomePanel.tsx`); agents use system.move_burrow_home_plan,
+// system.move_burrow_home, system.move_burrow_home_status and
 // system.rollback_move_home.
 
 /** What a planned move is: the vault, the whole Projects folder, a folder
@@ -2523,7 +2523,7 @@ export interface MoveHomePlan {
   ready: boolean;
   /** True when a probe ran out of time and the counts are a floor. */
   partial: boolean;
-  hollowHome: string;
+  burrowHome: string;
   vaultFrom: string;
   vaultTo: string;
   oldStem: string;
@@ -2571,7 +2571,7 @@ export interface MoveHomeStatus {
   rollbackRefusal: string | null;
 }
 
-/** `move_home_start`'s reply; Hollow quits right after. */
+/** `move_home_start`'s reply; Burrow quits right after. */
 export interface MoveHomeStarted { backupDir: string; planFile: string; helperPid: number; note: string }
 /** `move_home_rollback`'s reply, staged the same two-process way. */
 export interface MoveHomeRollback { staged: boolean; backupDir: string; note: string }
@@ -2713,10 +2713,10 @@ export interface AgentModelCatalog {
 }
 
 // ── Connected-project inventory (next-level P07) ────────────────────────
-/** Mirrors `directory_connections::FileState`: what Hollow can do with a
+/** Mirrors `directory_connections::FileState`: what Burrow can do with a
  *  listed file. `tooLarge` is a text format over the 1 MB reader limit
  *  (listed, never read as empty); `extracted` is a PDF or Office file whose
- *  text Hollow reads itself (repo features R14a); `needsReader` is an image. */
+ *  text Burrow reads itself (repo features R14a); `needsReader` is an image. */
 export type ConnectedFileState = 'text' | 'extracted' | 'tooLarge' | 'needsReader';
 /** Mirrors `directory_connections::Source`. */
 export interface ConnectedFile {
@@ -2823,7 +2823,7 @@ export interface CompanionDevice {
 }
 
 export interface CompanionPairingCode {
-  /** `XXXX-XXXX`, shown only here; Hollow keeps it in memory. */
+  /** `XXXX-XXXX`, shown only here; Burrow keeps it in memory. */
   code: string;
   expiresAt: string;
 }
@@ -2879,7 +2879,7 @@ export interface CompanionScope {
 export interface CompanionStatus {
   devices: CompanionDevice[];
   pairing: CompanionPairingCode | null;
-  /** Ops waiting in `.hollow-sync/inbox/` (a run holds the vault). */
+  /** Ops waiting in `.burrow-sync/inbox/` (a run holds the vault). */
   waiting: number;
 }
 
@@ -2891,9 +2891,9 @@ export interface PhoneDevice {
   model: string | null;
   pairedAt: string;
   lastSeenAt: string | null;
-  /** v1.1: the phone registered for push notifications (absent from an older Hollow). */
+  /** v1.1: the phone registered for push notifications (absent from an older Burrow). */
   push?: boolean;
-  /** B4: the phone's approval keys, when it can answer cards (absent from an older Hollow). */
+  /** B4: the phone's approval keys, when it can answer cards (absent from an older Burrow). */
   approvals?: PhoneApprovals | null;
 }
 
@@ -2929,7 +2929,7 @@ export interface PhonePairing {
   /** `XXXX-XXXX`, in memory only. */
   code: string;
   expiresAt: string;
-  /** `hollow-companion://pair?url=…&code=…&mac=…`; null until Tailscale names this Mac. */
+  /** `burrow-companion://pair?url=…&code=…&mac=…`; null until Tailscale names this Mac. */
   link: string | null;
   /** The link as an SVG QR code (Rust's `qrcode` crate). */
   qrSvg: string | null;
@@ -2943,12 +2943,12 @@ export interface PhoneTailscale {
   login: string | null;
   /** Port 8443 proxies to the phone chat API on 127.0.0.1:47680. */
   published: boolean;
-  /** Port 8443 is open to the internet (Funnel); Hollow never turns that on. */
+  /** Port 8443 is open to the internet (Funnel); Burrow never turns that on. */
   funnel: boolean;
   /** Port 8443 serves something else: its target. */
   other: string | null;
   /** Tailnet ports `tailscale serve --tcp` forwards straight to the phone chat API's port in the saved serve config. A
-   *  raw forward passes on nothing of the caller, so Hollow can't tell its requests from this Mac's own: a problem Stop
+   *  raw forward passes on nothing of the caller, so Burrow can't tell its requests from this Mac's own: a problem Stop
    *  publishing removes. */
   tcpForwards: number[];
   /** The same from a `tailscale serve` still running in a terminal (started without --bg): only Control-C there ends
@@ -2966,13 +2966,13 @@ export interface PhoneServiceForward {
   port: number;
   /** `tailscale serve --service=<name> --tcp=<port> off`, for the person to run (the CLI's full path when no folder of
    *  their PATH holds `tailscale`); null for a name other than `svc:` and lower-case letters, digits and hyphens, which
-   *  Hollow never puts in a command. */
+   *  Burrow never puts in a command. */
   stop: string | null;
 }
 
 /** Settings, Devices, Companion devices, iPhone app (`phone_access_status`). */
 export interface PhoneAccessStatus {
-  /** False in a Hollow that doesn't run this vault's chats (another copy owns the run queue). */
+  /** False in a Burrow that doesn't run this vault's chats (another copy owns the run queue). */
   available: boolean;
   unavailableReason: string | null;
   enabled: boolean;
@@ -2988,7 +2988,7 @@ export interface PhoneAccessStatus {
   macName: string;
   devices: PhoneDevice[];
   pairing: PhonePairing | null;
-  /** v1.1: push notifications; null where this Hollow doesn't serve the iPhone app. */
+  /** v1.1: push notifications; null where this Burrow doesn't serve the iPhone app. */
   push?: PhonePush | null;
   /** M2: other Macs paired with this one (docs/phone-api/machines.md). */
   machines?: PhoneMachine[];
@@ -3012,10 +3012,10 @@ export interface PhoneMachine {
   lastSeenAt: string | null;
 }
 
-/** Settings, ... , iPhone app → Keep Hollow running with the lid closed
+/** Settings, ... , iPhone app → Keep Burrow running with the lid closed
  *  (`phone_lid_status`, `phone_access/lid.rs`). The words are `phoneLid.ts`'s. */
 export interface PhoneLidStatus {
-  /** False off macOS, or in a Hollow that doesn't serve the iPhone app. */
+  /** False off macOS, or in a Burrow that doesn't serve the iPhone app. */
   available: boolean;
   unavailableReason: string | null;
   /** The helper is installed: the setting is on. */
@@ -3026,20 +3026,20 @@ export interface PhoneLidStatus {
   iphoneOn: boolean;
   /** The iPhone app is on and a phone is paired. */
   ready: boolean;
-  /** Hollow has armed the helper now. */
+  /** Burrow has armed the helper now. */
   armed: boolean;
-  /** Hollow holds its idle-sleep assertion now. */
+  /** Burrow holds its idle-sleep assertion now. */
   holding: boolean;
   source: 'power' | 'battery' | 'unknown';
   batteryPercent: number | null;
-  /** System sleep is disabled now; null when unread (with Hollow's marker,
+  /** System sleep is disabled now; null when unread (with Burrow's marker,
    *  Settings counts that as off). */
   sleepDisabled: boolean | null;
-  /** Hollow's helper turned system sleep off (its marker). */
-  disabledByHollow: boolean;
+  /** Burrow's helper turned system sleep off (its marker). */
+  disabledByBurrow: boolean;
   /** The lid is closed now. */
   lidClosed: boolean | null;
-  /** The helper serves another copy of Hollow (that copy's path). */
+  /** The helper serves another copy of Burrow (that copy's path). */
   otherCopy: string | null;
   /** Seconds since the helper's last finished pass (root's
    *  `lid-closed-last-pass`); null when there is none. */
@@ -3048,10 +3048,10 @@ export interface PhoneLidStatus {
    *  `lid-closed-restore-last-pass`), the check that turns sleep back on
    *  unplugged; null when there is none. */
   lastRestoreSecs: number | null;
-  /** Seconds since this Hollow stopped asking the helper for sleep off;
+  /** Seconds since this Burrow stopped asking the helper for sleep off;
    *  null while it asks (armed, and on power or On battery too). */
   stoppedAskingSecs: number | null;
-  /** The installed helper isn't the one this Hollow installs (a script or
+  /** The installed helper isn't the one this Burrow installs (a script or
    *  launchd keys differ, or its restore check or the helper itself is
    *  missing): Update the helper replaces both. */
   outdated: boolean;

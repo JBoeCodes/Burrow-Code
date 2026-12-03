@@ -77,7 +77,7 @@ export const EMPTY_CAPABILITY_DOCTOR_PREFS: CapabilityDoctorPrefs = {
 
 /** Where each check's fix lives: the section id and the row's label, both in settingsSections. */
 export const CAPABILITY_HOMES: Readonly<Record<CapabilityId, { section: string; control: string }>> = {
-  vault: { section: 'system', control: 'Hollow folder' },
+  vault: { section: 'system', control: 'Burrow folder' },
   'agent-runtime': { section: 'advanced', control: 'Runtime' },
   plaud: { section: 'connectors', control: 'Recordings' },
   tracker: { section: 'connectors', control: 'Task tracker' },
@@ -120,12 +120,12 @@ function applyExplicitDecline(item: CapabilityCheck, prefs: CapabilityDoctorPref
   return {
     ...item,
     state: 'declined',
-    detail: 'Declined by you. Hollow will keep this capability quiet until you enable it again.',
+    detail: 'Declined by you. Burrow will keep this capability quiet until you enable it again.',
   };
 }
 
 /**
- * Turn Hollow's existing probes into one deterministic capability doctor.
+ * Turn Burrow's existing probes into one deterministic capability doctor.
  * Seven-day verification freshness is deliberately separate from the short
  * data-cache TTLs used by the individual pages.
  */
@@ -134,7 +134,7 @@ export function buildCapabilityChecks(input: CapabilityDoctorInputs): Capability
   const prefs = input.prefs;
 
   const vault = input.diagnosticsFailed
-    ? check('vault', 'Vault', 'broken', 'Diagnostics failed, so Hollow cannot verify the configured vault.', 'Open Paths')
+    ? check('vault', 'Vault', 'broken', 'Diagnostics failed, so Burrow cannot verify the configured vault.', 'Open Paths')
     : input.vaultExists === null
       ? check('vault', 'Vault', 'stale', 'Vault diagnostics are still loading.', 'Open Paths')
       : input.vaultExists
@@ -146,7 +146,7 @@ export function buildCapabilityChecks(input: CapabilityDoctorInputs): Capability
     : input.agents === null
       ? check('agent-runtime', 'Agent runtime', 'stale', 'Agent runtime detection is still loading.', 'Refresh detection')
       : input.agents.length > 0
-        ? check('agent-runtime', 'Agent runtime', 'live', `Available to Hollow: ${input.agents.join(', ')}. Availability does not verify sign-in.`, 'Open System')
+        ? check('agent-runtime', 'Agent runtime', 'live', `Available to Burrow: ${input.agents.join(', ')}. Availability does not verify sign-in.`, 'Open System')
         : check('agent-runtime', 'Agent runtime', 'broken', 'No supported agent runtime was found. Install and sign in to an agent, then refresh detection.', 'Set up an agent', false, SIGN_IN_HOME);
 
   const plaudSuccess = latestIso(input.plaudLastSuccess, prefs.lastVerified.plaud);
@@ -192,7 +192,7 @@ function nameList(names: string[], shown = 3): string {
 export function contextCheck(h: ContextHealth): CapabilityCheck {
   const problems: string[] = [];
   if (h.meDiffers.length > 0) {
-    problems.push(`me/ differs between the vault and the clone: ${nameList(h.meDiffers)}. Hollow reads the vault's copy.`);
+    problems.push(`me/ differs between the vault and the clone: ${nameList(h.meDiffers)}. Burrow reads the vault's copy.`);
   }
   // One home rule for the doctor and recall (ME2): `context_stale::home_staleness`'s label.
   if (h.homeStale) {

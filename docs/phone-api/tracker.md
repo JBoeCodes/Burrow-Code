@@ -15,7 +15,7 @@ Tracker project/create/archive actions are separate from this task protocol.
 | `trackerUrl` | Provider issue URL. |
 | `trackerLinked` | True for a tracker mirror; absent means false. |
 | `notionLinked` | Compatibility alias, true for either a tracker mirror or a retained legacy Notion link. |
-| `sourceLabel` | Where the task lives, the words the desktop shows (H4b, `sources::label`): `kind` (`tracked`, `stored`, `readOnly`, `unreachable`), `text` ("Tracked in Linear", "Stored in Hollow", "Linear unreachable since 9:40 AM"), and `url`, `openLabel`, `since`, `wasTracked`, `wasTrackedUrl` when they apply. Absent when Hollow can't read its settings. |
+| `sourceLabel` | Where the task lives, the words the desktop shows (H4b, `sources::label`): `kind` (`tracked`, `stored`, `readOnly`, `unreachable`), `text` ("Tracked in Linear", "Stored in Burrow", "Linear unreachable since 9:40 AM"), and `url`, `openLabel`, `since`, `wasTracked`, `wasTrackedUrl` when they apply. Absent when Burrow can't read its settings. |
 
 `priority` retains P1 to P4 on the wire. Tracker priorities 1 urgent, 2 high,
 3 medium and 4 low map to those exact levels. An unprioritized issue has no

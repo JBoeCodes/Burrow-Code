@@ -7,7 +7,7 @@ async function addSheet(page: Page) {
 }
 
 // The quick-capture and Import windows were removed in S5 (2026-11-03): ⌘⌥⇧T
-// and ⌘⌥⇧I bring Hollow forward on the Add sheet, set to a task or to a
+// and ⌘⌥⇧I bring Burrow forward on the Add sheet, set to a task or to a
 // Library source. Their draft, failure and late-result rules are Add's,
 // tested below. The native key arrives as the `app-menu` event lib.rs emits.
 test('Quick capture opens Add set to a task, with the parsed fields the window showed (S5)', async ({ page }) => {
@@ -42,7 +42,7 @@ test('Quick capture opens Add set to a task, with the parsed fields the window s
   await expect.poll(() => page.evaluate(() => (window as unknown as { __mockAfterCapture?: boolean[] }).__mockAfterCapture ?? [])).toEqual([true]);
 });
 
-test('a summoned sheet never moves Hollow, and any click in it keeps Hollow in front (S5 review)', async ({ page }) => {
+test('a summoned sheet never moves Burrow, and any click in it keeps Burrow in front (S5 review)', async ({ page }) => {
   await page.goto('/?mock=1');
   const after = () => page.evaluate(() => (window as unknown as { __mockAfterCapture?: boolean[] }).__mockAfterCapture ?? []);
   const key = (id: string) => page.evaluate(async ({ url, id }) => { (await import(url)).runMenuAction(id); }, { url: '/src/appMenu.ts', id });
@@ -58,7 +58,7 @@ test('a summoned sheet never moves Hollow, and any click in it keeps Hollow in f
   await expect(saved.getByRole('button', { name: 'Open' })).toBeVisible();
   await expect(page.locator('.library-reader')).toHaveCount(0);
   await expect.poll(after).toEqual([true]);
-  // A click in Hollow within the 0.7 s keeps it in front.
+  // A click in Burrow within the 0.7 s keeps it in front.
   await key('quick-capture');
   await input.fill('Call Dana about the gate');
   await input.press('Enter');
@@ -82,7 +82,7 @@ test('a summoned import steps back only once it succeeds, and a failure brings t
   await input.fill('https://example.com/report');
   await input.press('Enter');
   await expect(sheet).toHaveCount(0);
-  // Still importing: Hollow stays put.
+  // Still importing: Burrow stays put.
   await page.waitForTimeout(1000);
   expect(await after()).toEqual([]);
   await page.evaluate(() => (window as unknown as { failImport: () => void }).failImport());

@@ -252,7 +252,7 @@ pub(crate) fn stage_for_agent_in(
             preview.name
         )),
         (Some(_), OnClash::Replace) if !preview.can_replace => Some(format!(
-            "~/.agents/skills/{} is a link or a file, not a skill folder; Hollow won't replace it.",
+            "~/.agents/skills/{} is a link or a file, not a skill folder; Burrow won't replace it.",
             preview.name
         )),
         _ => None,
@@ -288,7 +288,7 @@ impl Collected {
         let shown = parts.join("/");
         if self.entries.len() >= MAX_FILES {
             return Err(format!(
-                "This skill has more than {MAX_FILES} files; Hollow imports at most {MAX_FILES}."
+                "This skill has more than {MAX_FILES} files; Burrow imports at most {MAX_FILES}."
             ));
         }
         if data.len() as u64 > MAX_FILE_BYTES {
@@ -309,14 +309,14 @@ impl Collected {
 
 fn too_big_file(path: &str) -> String {
     format!(
-        "{path} is larger than {} MB, the most Hollow imports for one file.",
+        "{path} is larger than {} MB, the most Burrow imports for one file.",
         MAX_FILE_BYTES / (1024 * 1024)
     )
 }
 
 fn too_big_total() -> String {
     format!(
-        "This skill is larger than {} MB, the most Hollow imports.",
+        "This skill is larger than {} MB, the most Burrow imports.",
         MAX_TOTAL_BYTES / (1024 * 1024)
     )
 }
@@ -383,7 +383,7 @@ fn collect_file(name: &str, data: Vec<u8>) -> Result<Collected, String> {
         return Ok(out);
     }
     Err(format!(
-        "{name} isn't a skill: Hollow imports a .skill or .zip file, a skill folder, or a SKILL.md."
+        "{name} isn't a skill: Burrow imports a .skill or .zip file, a skill folder, or a SKILL.md."
     ))
 }
 
@@ -399,7 +399,7 @@ fn collect_zip(data: &[u8]) -> Result<Collected, String> {
         .map_err(|e| format!("Couldn't read the archive: {e}"))?;
     if zip.len() > MAX_ZIP_ENTRIES {
         return Err(format!(
-            "This archive has {} entries; Hollow imports at most {MAX_FILES} files.",
+            "This archive has {} entries; Burrow imports at most {MAX_FILES} files.",
             zip.len()
         ));
     }
@@ -1246,7 +1246,7 @@ fn commit_claimed(
             OnClash::Replace => {
                 if existing.file_type().is_symlink() || !existing.is_dir() {
                     return Err(format!(
-                        "~/.agents/skills/{name} is a link or a file, not a skill folder; Hollow won't replace it."
+                        "~/.agents/skills/{name} is a link or a file, not a skill folder; Burrow won't replace it."
                     ));
                 }
                 // Outside the claimed folder, which a failure hands back to
@@ -1281,7 +1281,7 @@ fn commit_claimed(
             }
         },
     };
-    // Repo ideas 2026-10-27 #2: where it came from, in Hollow's app data (its
+    // Repo ideas 2026-10-27 #2: where it came from, in Burrow's app data (its
     // local note written again first). The install stands if this fails.
     let source = fs::read(token_dir.join(SOURCE_FILE))
         .ok()

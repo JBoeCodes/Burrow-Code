@@ -1,4 +1,4 @@
-//! `hollow computer` (Cua CU4): the same result as the MCP server for the
+//! `burrow computer` (Cua CU4): the same result as the MCP server for the
 //! same call, images to files, exit codes, and the agent picker's note.
 
 use super::*;
@@ -117,7 +117,7 @@ fn the_shell_context_is_never_bypass_whatever_the_environment_says() {
     let from_env = crate::computer_mcp::Context::from_env().bypass;
     let for_cli = crate::computer_mcp::Context::for_cli().bypass;
     std::env::remove_var(crate::computer_mcp::ENV_BYPASS);
-    assert!(from_env, "the MCP server's context reads Hollow's flag");
+    assert!(from_env, "the MCP server's context reads Burrow's flag");
     assert!(
         !for_cli,
         "the shell's never does: an agent sets its own env"
@@ -153,7 +153,7 @@ fn the_run_environment_is_the_servers_and_empty_in_plan() {
     assert!(crate::computer_mcp::broker_env("acceptEdits", " ", "chat-1").is_empty());
     crate::computer_broker::set_socket_path_for_test(None);
     assert!(crate::computer_mcp::broker_env("acceptEdits", "run-1", "chat-1").is_empty());
-    assert!(CLI_BRIEF.contains("hollow computer call"));
+    assert!(CLI_BRIEF.contains("burrow computer call"));
 }
 
 #[tokio::test]

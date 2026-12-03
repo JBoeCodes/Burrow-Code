@@ -1,11 +1,11 @@
 //! The cross-process run permit (Paperclip PR 7): at most [`PERMIT_SLOTS`]
 //! agent CLIs that do NOT hold the full-vault lease may run at once, across
-//! every Hollow process on this machine.
+//! every Burrow process on this machine.
 //!
 //! The full-vault lease (`automated_history`) already serializes every run
 //! that writes the vault. Some agent work never takes it: the one-shot text
 //! helpers (`claude_runner`, used by task, project, meeting and learning
-//! assists) and the teammate delegates that `hollow team-mcp` starts from
+//! assists) and the teammate delegates that `burrow team-mcp` starts from
 //! inside another agent's run. An in-process semaphore cannot bound the
 //! latter, because each team-mcp server is its own process, so the permit is
 //! a set of `flock` files instead: `slot-{n}.lock` in [`permits_dir`]. The
@@ -14,7 +14,7 @@
 //!
 //! Rules:
 //! - Every function takes the directory, so tests use their own temp dirs and
-//!   never contend with each other or with an installed Hollow.
+//!   never contend with each other or with an installed Burrow.
 //! - A caller that already holds the full-vault lease for this run skips the
 //!   permit (it is already the one lease-holding run), after checking with
 //!   `automated_history::lease_is` that the lease file still names it.
@@ -32,7 +32,7 @@
 //! even try the slots; it keeps polling within its existing wait and, if the
 //! pressure outlasts it, gets [`pressure_message`] instead of the busy one.
 //! There is no second limit and no separate wait: the 2-slot permit stays
-//! the concurrency limit. An unreadable probe never gates. `hollow team-mcp`
+//! the concurrency limit. An unreadable probe never gates. `burrow team-mcp`
 //! returns the refusal as the delegation's tool error text (it cannot see
 //! the GUI's session state); a GUI one-shot returns it as its error. Budgets
 //! are not consulted here.
@@ -75,18 +75,18 @@ impl Permit {
 
 /// Where the slot files live: under the app data dir, outside the vault.
 /// Test builds get a per-process temp dir, so a test can never lock a slot an
-/// installed Hollow is using (pinned by
+/// installed Burrow is using (pinned by
 /// `permit_files_stay_out_of_the_real_app_data_dir`).
 #[cfg(not(test))]
 pub fn permits_dir() -> PathBuf {
     crate::instance::support_dir()
         .map(|dir| dir.join("RunPermits"))
-        .unwrap_or_else(|| std::env::temp_dir().join("hollow-run-permits"))
+        .unwrap_or_else(|| std::env::temp_dir().join("burrow-run-permits"))
 }
 
 #[cfg(test)]
 pub fn permits_dir() -> PathBuf {
-    crate::test_temp::process_dir("hollow-test-permits-")
+    crate::test_temp::process_dir("burrow-test-permits-")
 }
 
 fn ensure_dir(dir: &Path) -> Result<(), String> {
@@ -132,7 +132,7 @@ pub fn try_acquire(dir: &Path) -> Result<Option<Permit>, String> {
 /// The refusal when no slot frees up within the wait.
 pub fn busy_message(label: &str, waited: Duration) -> String {
     format!(
-        "Hollow is already running {PERMIT_SLOTS} background agents; {label} could not start \
+        "Burrow is already running {PERMIT_SLOTS} background agents; {label} could not start \
          within {}s. Try again when one of them finishes.",
         waited.as_secs()
     )
@@ -253,7 +253,7 @@ pub fn pressure_message(label: &str, waited: Duration, pressure: &Pressure) -> S
         }
     };
     format!(
-        "Hollow held back {label} for {}s: {reason}. Try again when some work finishes.",
+        "Burrow held back {label} for {}s: {reason}. Try again when some work finishes.",
         waited.as_secs()
     )
 }
@@ -449,7 +449,7 @@ mod tests {
         );
         assert_eq!(
             message,
-            "Hollow held back this helper for 90s: macOS reports memory pressure (warning, 12% free). Try again when some work finishes."
+            "Burrow held back this helper for 90s: macOS reports memory pressure (warning, 12% free). Try again when some work finishes."
         );
         assert!(!message.contains('\u{2014}'), "no em dash");
     }
@@ -566,17 +566,17 @@ mod tests {
         let dir = permits_dir();
         assert!(dir.starts_with(std::env::temp_dir()), "{dir:?}");
         if let Some(real) = dirs::data_dir() {
-            assert!(!dir.starts_with(real.join("Hollow")), "{dir:?}");
+            assert!(!dir.starts_with(real.join("Burrow")), "{dir:?}");
         }
     }
 
     /// Helper process for the cross-process test (run by self-exec, never by
-    /// the suite): hold one slot in `HOLLOW_PERMIT_HELPER_DIR`, write a marker
+    /// the suite): hold one slot in `BURROW_PERMIT_HELPER_DIR`, write a marker
     /// file, then sleep until killed. Bounded, so an orphan exits by itself.
     #[test]
     #[ignore = "helper process for the cross-process permit test"]
     fn hold_permit_helper() {
-        let Ok(dir) = std::env::var("HOLLOW_PERMIT_HELPER_DIR") else {
+        let Ok(dir) = std::env::var("BURROW_PERMIT_HELPER_DIR") else {
             return;
         };
         let dir = PathBuf::from(dir);
@@ -617,7 +617,7 @@ mod tests {
                     "--ignored",
                     "--test-threads=1",
                 ])
-                .env("HOLLOW_PERMIT_HELPER_DIR", dir.path())
+                .env("BURROW_PERMIT_HELPER_DIR", dir.path())
                 .stdout(std::process::Stdio::null())
                 .stderr(std::process::Stdio::null())
                 .spawn()

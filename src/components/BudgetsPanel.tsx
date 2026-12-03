@@ -2,8 +2,8 @@
  * Settings, Usage budgets (Paperclip PR 8a, gate D2).
  *
  * Lists every budget with this window's usage, its state and whether it can
- * actually be enforced, and edits them. Above them, the caps Hollow keeps for
- * you (BuiltInCaps, P1-07): this is their one editor. Hollow ships with no
+ * actually be enforced, and edits them. Above them, the caps Burrow keeps for
+ * you (BuiltInCaps, P1-07): this is their one editor. Burrow ships with no
  * budgets of your own; "Suggest
  * a limit" appears only after a week of ledger data and only prefills the
  * form. A hard-stop budget pauses automations when it is reached (chat only
@@ -182,7 +182,7 @@ export function BudgetsPanel(props: { caps?: boolean } = {}) {
       </Show>
       <Show when={budgetsView()?.foreignEdit}>
         <div class="settings-banner" role="status">
-          <p>The budget settings file was changed outside Hollow. Check the budgets below.</p>
+          <p>The budget settings file was changed outside Burrow. Check the budgets below.</p>
         </div>
       </Show>
 
@@ -216,7 +216,7 @@ export function BudgetsPanel(props: { caps?: boolean } = {}) {
               <span>Hard stop: pause automations at the limit</span>
             </label>
             <Show when={allowedMetrics(d().scope).length === 0}>
-              <p class="settings-error">No budget can be set on this scope: its runs report no usage Hollow can count.</p>
+              <p class="settings-error">No budget can be set on this scope: its runs report no usage Burrow can count.</p>
             </Show>
             <Show when={formError()}>{error => <ErrorText class="settings-error" text={error()} />}</Show>
             <div class="budgets-form-actions">

@@ -302,7 +302,7 @@ fn the_coo_opens_a_companion_pairing_code_without_seeing_it() {
     assert!(started.started);
     assert_eq!(started.expires_at, open.expires_at);
     assert!(started.note.contains("Settings"), "{}", started.note);
-    assert!(dir.path().join(".hollow-sync/pair").is_dir());
+    assert!(dir.path().join(".burrow-sync/pair").is_dir());
     crate::companion_inbox::pairing_cancel();
     assert!(crate::companion_inbox::open_code(chrono::Utc::now()).is_none());
 }
@@ -325,7 +325,7 @@ fn the_phone_status_an_agent_reads_holds_no_code_link_or_qr() {
             code: "ABCD-EFGH".into(),
             expires_at: "2026-11-10T12:10:00Z".into(),
             link: Some(
-                "hollow-companion://pair?url=https%3A%2F%2Fmac.ts.net%3A8443&code=ABCDEFGH&mac=Test"
+                "burrow-companion://pair?url=https%3A%2F%2Fmac.ts.net%3A8443&code=ABCDEFGH&mac=Test"
                     .into(),
             ),
             qr_svg: Some("<svg>QR-MODULES</svg>".into()),
@@ -337,7 +337,7 @@ fn the_phone_status_an_agent_reads_holds_no_code_link_or_qr() {
     for leak in [
         "ABCD-EFGH",
         "ABCDEFGH",
-        "hollow-companion://",
+        "burrow-companion://",
         "<svg",
         "QR-MODULES",
         "M4CH-7NE2",
@@ -358,7 +358,7 @@ fn the_phone_status_an_agent_reads_holds_no_code_link_or_qr() {
     assert_eq!(closed["machinePairingOpen"], false);
 }
 
-/// Outside the Hollow that serves the iPhone app (every unit test), the
+/// Outside the Burrow that serves the iPhone app (every unit test), the
 /// COO's phone actions refuse in words and the status says unavailable.
 #[test]
 fn the_phone_actions_refuse_where_the_iphone_app_isnt_served() {
@@ -584,8 +584,8 @@ fn a_failed_claim_never_quotes_the_code_in_any_form() {
 fn backend_cards_validate_the_address_and_never_show_its_secret_parts() {
     use crate::companion_bridge::card_backend_url;
     assert_eq!(
-        card_backend_url("https://backend.example.ts.net:8443/hollow/").unwrap(),
-        "https://backend.example.ts.net:8443/hollow"
+        card_backend_url("https://backend.example.ts.net:8443/burrow/").unwrap(),
+        "https://backend.example.ts.net:8443/burrow"
     );
     let (_dir, app) = bed();
     let cx = Cx::for_test(Box::new(app.handle().clone()));
@@ -689,14 +689,14 @@ fn the_phone_results_an_agent_reads_carry_no_record_or_push_error_text() {
     assert_eq!(agent_error("x", fixed.into()), fixed);
 }
 
-/// A helper installed for another copy of Hollow is never "already set":
+/// A helper installed for another copy of Burrow is never "already set":
 /// the COO's switch rebinds it, as the window's does.
 #[test]
 fn the_lid_switch_rebinds_a_helper_of_another_copy() {
     use crate::phone_access::lid::{already_set, PhoneLidStatus};
     let other = PhoneLidStatus {
         enabled: true,
-        other_copy: Some("/Applications/Hollow Canary.app/Contents/MacOS/hollow".into()),
+        other_copy: Some("/Applications/Burrow Canary.app/Contents/MacOS/burrow".into()),
         ..PhoneLidStatus::default()
     };
     assert!(!already_set(&other, true, false));

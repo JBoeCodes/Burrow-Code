@@ -106,7 +106,7 @@ export async function openNamedFile(href: string, home: string | null = null, op
     const link = read(base);
     return link ? [{ base: base ?? '/', link }] : [];
   });
-  if (readings.length === 0) { flashFooter('Hollow could not resolve this file path.'); return false; }
+  if (readings.length === 0) { flashFooter('Burrow could not resolve this file path.'); return false; }
   const first = readings[0].link;
   const raw = href.trim();
   const relative = !raw.startsWith('/') && !raw.startsWith('~') && !/^file:/i.test(raw);

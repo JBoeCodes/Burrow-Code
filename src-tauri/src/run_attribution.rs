@@ -65,7 +65,7 @@ pub fn account_ref(account: &str) -> String {
     if account.is_empty() || account == crate::claude_accounts::LOGIN_ID {
         return crate::claude_accounts::LOGIN_ID.to_string();
     }
-    let digest = Sha256::digest(format!("hollow-account-ref/v1/{account}").as_bytes());
+    let digest = Sha256::digest(format!("burrow-account-ref/v1/{account}").as_bytes());
     let hex: String = digest.iter().take(6).map(|b| format!("{b:02x}")).collect();
     format!("acct-{hex}")
 }
@@ -206,7 +206,7 @@ mod tests {
         std::fs::write(
             dir.join("WORKSPACE.md"),
             format!(
-                "---\nhollow_workspace: 1\ntitle: \"{id}\"\nstatus: active\n{extra}---\n\n# {id}\n"
+                "---\nburrow_workspace: 1\ntitle: \"{id}\"\nstatus: active\n{extra}---\n\n# {id}\n"
             ),
         )
         .unwrap();

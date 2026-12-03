@@ -33,7 +33,7 @@ test('every control the search lists is found in its own section', async ({ page
     // COO on this Mac (M3a PR2) shows once a paired Mac runs a runner COO or while saved off; Move running
     // chats to the runner when this Mac sleeps (M5 UI) once the runner takes chats or while on. Both saved so here.
     localStorage.setItem('mockAgentSettings', JSON.stringify({ defaultAgent: null, models: {}, cooDispatcher: 'off', moveOnSleep: true }));
-    localStorage.setItem('mockCompanionBackend', JSON.stringify({ url: 'https://hollow-companion.example.ts.net', connected: true, lastContactAt: null, lastError: null, mirrorError: null, mirroredTasks: 3, lastPushAt: null, mirroredDocs: 2, docsError: null, docsSupported: true, scope: 'personal', scopeError: null }));
+    localStorage.setItem('mockCompanionBackend', JSON.stringify({ url: 'https://burrow-companion.example.ts.net', connected: true, lastContactAt: null, lastError: null, mirrorError: null, mirroredTasks: 3, lastPushAt: null, mirroredDocs: 2, docsError: null, docsSupported: true, scope: 'personal', scopeError: null }));
   });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await openSettings(page);
@@ -54,9 +54,9 @@ test('every control the search lists is found in its own section', async ({ page
       await expect.soft(found.filter({ hasText: label }).or(found.and(page.locator(named))).or(found.filter({ has: page.locator(named) })), `${id}: "${label}"`).toHaveCount(1, { timeout: 4000 });
     }
   };
-  // Updates (U5 PR 2): Update token and Connect Hollow show only while Hollow is not connected
+  // Updates (U5 PR 2): Update token and Connect Burrow show only while Burrow is not connected
   // to the update server, where Disconnect hides, so they are checked in that state below.
-  const DISCONNECTED = ['Update token', 'Connect Hollow'];
+  const DISCONNECTED = ['Update token', 'Connect Burrow'];
   await findsEach(all.filter(c => !DISCONNECTED.includes(c.label)));
   // A setting whose home is another page: listed "in Library" / "in Automations",
   // and choosing it opens that page (Settings plan PR 2). Each entry is checked
@@ -70,7 +70,7 @@ test('every control the search lists is found in its own section', async ({ page
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await expect(page.locator('.settings-page')).toBeVisible();
   }
-  // Not connected to the update server: the token field and Connect Hollow show.
+  // Not connected to the update server: the token field and Connect Burrow show.
   await page.evaluate(() => localStorage.setItem('mockUpdateConnected', '0'));
   await openSettings(page);
   await findsEach(all.filter(c => DISCONNECTED.includes(c.label)));

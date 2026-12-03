@@ -1,10 +1,10 @@
-//! Hollow-owned agent session identity and the live-phase record.
+//! Burrow-owned agent session identity and the live-phase record.
 //!
 //! Two jobs, both small and both about telling the truth:
 //!
-//! 1. **Identity.** Hollow mints the session key (`s-{YYYYMMDD}-{8 hex}`); the
+//! 1. **Identity.** Burrow mints the session key (`s-{YYYYMMDD}-{8 hex}`); the
 //!    harness's own id is per-stint metadata that may be absent entirely.
-//!    Providers without an explicit resume id continue from Hollow's retained
+//!    Providers without an explicit resume id continue from Burrow's retained
 //!    transcript; they must never resume an unrelated most-recent CLI session.
 //!    `Option<String>` is the correct value rather than a sentinel. Keys become filenames and
 //!    command arguments, so `is_safe_session_key` is the one gate every path
@@ -258,7 +258,7 @@ pub fn describe_holder(holder: &LeaseHolder) -> String {
 /// The refusal to show when `holder` blocked an admission.
 pub fn busy_message(holder: &LeaseHolder) -> String {
     match live_detail_for(holder) {
-        Some(detail) => format!("Hollow is busy: {detail}; try again when it finishes"),
+        Some(detail) => format!("Burrow is busy: {detail}; try again when it finishes"),
         None => holder.busy_message(),
     }
 }
@@ -280,7 +280,7 @@ pub fn attach_activity(run_id: &str, activity: Arc<RunActivity>) {
     }
 }
 
-/// Pause the watchdog of `key`'s live turn while a Hollow card waits on the
+/// Pause the watchdog of `key`'s live turn while a Burrow card waits on the
 /// user (merged plan slice 3, A·R2): one [`CardHold`] per matching turn with
 /// an attached activity clock, released when the returned holds drop. A
 /// card the broker could not bind to a conversation (`None`) holds every
@@ -427,7 +427,7 @@ mod tests {
         assert!(reason.contains("workflow `x`"), "got {reason}");
         assert!(live().is_none(), "no chat record exists for a workflow run");
         let holder = lease_holder(v).unwrap();
-        assert!(busy_message(&holder).starts_with("Hollow is busy: workflow `x`"));
+        assert!(busy_message(&holder).starts_with("Burrow is busy: workflow `x`"));
         finish_run(v, workflow, "success").unwrap();
         assert!(busy_reason(v).is_none());
 
@@ -445,7 +445,7 @@ mod tests {
         let holder = lease_holder(v).unwrap();
         let message = busy_message(&holder);
         assert!(
-            message.starts_with("Hollow is busy: a Claude turn"),
+            message.starts_with("Burrow is busy: a Claude turn"),
             "got {message}"
         );
 

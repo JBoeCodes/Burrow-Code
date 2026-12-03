@@ -90,7 +90,7 @@ fn check_serve_note(note: &str) {
     assert!(!note.contains('\u{2014}') && !note.contains('\u{2013}'));
 }
 
-/// Absent is off; the record round-trips at 0600; one Hollow can't read is
+/// Absent is off; the record round-trips at 0600; one Burrow can't read is
 /// an error, and serve reads it as off.
 #[test]
 fn the_record_is_off_unless_it_says_on() {
@@ -113,7 +113,7 @@ fn the_record_is_off_unless_it_says_on() {
         .contains("not a runner COO record"));
 }
 
-/// `hollow serve runner-coo on|off|status`: parsed, and with no serve
+/// `burrow serve runner-coo on|off|status`: parsed, and with no serve
 /// running, saved on disk and reported.
 #[test]
 fn the_command_turns_it_on_and_off_and_reports() {
@@ -137,11 +137,11 @@ fn the_command_turns_it_on_and_off_and_reports() {
     runner_offline(dir.path(), None, &mut out).unwrap();
     let said = String::from_utf8(out).unwrap();
     assert!(
-        said.contains("The runner COO is on; hollow serve runs it when it starts."),
+        said.contains("The runner COO is on; burrow serve runs it when it starts."),
         "{said}"
     );
     assert!(
-        said.contains("Runner COO: on (hollow serve is not running here)."),
+        said.contains("Runner COO: on (burrow serve is not running here)."),
         "{said}"
     );
     assert!(read(dir.path()).unwrap().on);
@@ -232,7 +232,7 @@ async fn a_wake_and_a_follow_up_fire_on_a_headless_core() {
     let core = Core::new(ServeHost::new(state_in(v), false));
     assert!(core.gui().is_none(), "no window");
 
-    // The runner: the wake, tagged as Hollow's.
+    // The runner: the wake, tagged as Burrow's.
     crate::main_agent::coo_pass(&core, Role::Runner).await;
     assert_eq!(
         queued_for(v, &parent),

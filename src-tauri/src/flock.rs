@@ -3,7 +3,7 @@
 //!
 //! A `flock` belongs to the open file description, not to one descriptor, and
 //! closing a descriptor only releases it when that was the LAST descriptor on
-//! the description. Rust opens every file close-on-exec, so a child Hollow
+//! the description. Rust opens every file close-on-exec, so a child Burrow
 //! spawns never keeps one past its `exec`, but while a child is being spawned
 //! (`posix_spawn`, or `fork` then `exec`) it holds a copy of every descriptor
 //! its parent has open. A plain `drop(file)` on one thread while another
@@ -12,7 +12,7 @@
 //! made `run_pump`'s queue-ownership test and `run_permit`'s
 //! drop-frees-the-slot test fail now and then in a full parallel
 //! `cargo test --lib` (merged plan, wave 2 lock flake), and it is the same
-//! window a production release has while Hollow spawns an agent.
+//! window a production release has while Burrow spawns an agent.
 //!
 //! `flock(LOCK_UN)` acts on the description itself, whoever else holds a copy
 //! of it, so [`HeldLock`] unlocks explicitly before its file closes and the

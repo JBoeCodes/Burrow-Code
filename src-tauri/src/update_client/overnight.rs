@@ -15,7 +15,7 @@
 //! restart checks, the last look and the one-time downgrade rule are the
 //! manual path's. App code only: no agent action reaches it.
 //!
-//! The next launch posts one Hollow notification about it
+//! The next launch posts one Burrow notification about it
 //! ([`super::last::overnight_notice`], [`notice`]).
 
 use super::client::Client;
@@ -190,7 +190,7 @@ pub(crate) fn decide(f: &Facts, power: impl FnOnce() -> Source) -> Result<(), Ho
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Look {
     Held(Hold),
-    /// The installer started; Hollow quits in a moment (unless the last
+    /// The installer started; Burrow quits in a moment (unless the last
     /// look before the quit calls it off, and the build is ready again).
     Started(String),
     /// The install path refused (its own checks): the words.
@@ -342,7 +342,7 @@ fn names(work: Vec<super::install::UpdateWork>) -> String {
 }
 
 /// The app's surroundings: local time from `chrono`, `pmset -g ps`, the
-/// run stamp above, `hollow-slot`'s locks and the self-hosted job queue.
+/// run stamp above, `burrow-slot`'s locks and the self-hosted job queue.
 pub(crate) struct Mac;
 
 impl Surroundings for Mac {
@@ -441,7 +441,7 @@ pub(crate) fn notice(result: &super::last::UpdateLastResult, running: &str) -> N
                 notes.to_string()
             };
             Notice {
-                title: format!("Hollow updated overnight to {version}"),
+                title: format!("Burrow updated overnight to {version}"),
                 body,
                 kind: "success",
             }
@@ -454,7 +454,7 @@ pub(crate) fn notice(result: &super::last::UpdateLastResult, running: &str) -> N
         } => Notice {
             title: format!("The overnight update to {attempted} was rolled back"),
             body: format!(
-                "Hollow went back to {}.{}",
+                "Burrow went back to {}.{}",
                 restored.as_deref().unwrap_or(running),
                 match plain_reason(reason, home().as_deref()) {
                     r if r.is_empty() => String::new(),
@@ -471,15 +471,15 @@ pub(crate) fn notice(result: &super::last::UpdateLastResult, running: &str) -> N
                 .as_deref()
                 .map(|why| plain_reason(why, home().as_deref()))
             {
-                Some(why) if !why.is_empty() => format!("Hollow is still on {running}. {why}"),
-                _ => format!("Hollow is still on {running}."),
+                Some(why) if !why.is_empty() => format!("Burrow is still on {running}. {why}"),
+                _ => format!("Burrow is still on {running}."),
             },
             kind: "warning",
         },
         // A go back is never overnight; worded plainly all the same.
         R::NotWentBack { .. } => Notice {
-            title: "Hollow didn't update overnight".into(),
-            body: format!("Hollow is on {running}."),
+            title: "Burrow didn't update overnight".into(),
+            body: format!("Burrow is on {running}."),
             kind: "warning",
         },
     }

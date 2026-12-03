@@ -6,7 +6,7 @@
  *
  * The thumbs save to the session store's `turn_feedback` table through
  * `record_turn_feedback` (the commands D1 kept when the Votes list left on
- * 11-08). That table is where Hollow already learns from a reply: the
+ * 11-08). That table is where Burrow already learns from a reply: the
  * friction loop (`friction.rs`) counts each Not useful vote, with its
  * reason, as a signal, and the run ledger reads both votes. No Votes page
  * comes back.

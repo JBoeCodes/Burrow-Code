@@ -11,9 +11,9 @@ import {
   readClaude, readCodex, readPrompts, runAgent, turnMessage,
 } from './canvas-real-reply.mjs';
 
-const POLICY_START = '\n\nHollow is a local workspace';
+const POLICY_START = '\n\nBurrow is a local workspace';
 
-const goodCanvas = '```hollow-canvas\n<hc-canvas id="q4-launch" title="Q4 launch">\n  <hc-stats><hc-stat label="Checks" value="41/45"></hc-stat></hc-stats>\n</hc-canvas>\n```';
+const goodCanvas = '```burrow-canvas\n<hc-canvas id="q4-launch" title="Q4 launch">\n  <hc-stats><hc-stat label="Checks" value="41/45"></hc-stat></hc-stats>\n</hc-canvas>\n```';
 const prose = 'The launch is close: 41 of 45 checks pass and two bugs block Friday. Ship with the export behind a flag.';
 
 test('the default is a dry run; --billed must be explicit', () => {
@@ -27,9 +27,9 @@ test('the default is a dry run; --billed must be explicit', () => {
   assert.equal(parseArgs([]).opts.request, REQUEST);
 });
 
-test('the prompts are the generated copy of what Hollow sends', () => {
+test('the prompts are the generated copy of what Burrow sends', () => {
   const p = readPrompts();
-  assert.ok(p.system.startsWith('# Visual answers in Hollow'));
+  assert.ok(p.system.startsWith('# Visual answers in Burrow'));
   assert.equal(p.canvases, 'helps');
   // Claude: the chat prompt then the workspace policy; Codex: the policy,
   // the same chat prompt, then the request.
@@ -46,17 +46,17 @@ test('the prompts are the generated copy of what Hollow sends', () => {
   assert.ok(p.preamble.endsWith('\n\n'));
   // Since agent effectiveness G1 the formats are the visual guide, which a
   // visual turn's message carries ahead of the request; the prompt says
-  // where it is and has the ask "when" line. The probe runs with no Hollow
+  // where it is and has the ask "when" line. The probe runs with no Burrow
   // tools, so it gets the no-question-cards wording.
-  assert.ok(chat.includes('$HOLLOW_SCRATCH_DIR/hollow-visual-guide.md'));
+  assert.ok(chat.includes('$BURROW_SCRATCH_DIR/burrow-visual-guide.md'));
   assert.ok(!chat.includes('\n## Ask-canvases\n'));
   assert.match(chat, /This chat has no question cards, so ask with an ask-canvas/);
   assert.ok(p.guide.includes('\n## Ask-canvases\n') && p.guide.includes('<hc-flow') && !p.guide.includes('## Boards'));
-  assert.ok(p.guide.trimEnd().endsWith('</hollow-visual-guide>'));
+  assert.ok(p.guide.trimEnd().endsWith('</burrow-visual-guide>'));
   assert.equal(turnMessage(p, 'R'), `${p.guide}R`);
 });
 
-test('the billed argv carries the exact prompt, read-only, with no Hollow tools', () => {
+test('the billed argv carries the exact prompt, read-only, with no Burrow tools', () => {
   const p = readPrompts();
   const claude = claudeArgs({ system: p.system, request: 'R', model: 'opus' });
   assert.equal(claude[claude.indexOf('--append-system-prompt') + 1], p.system);
@@ -79,7 +79,7 @@ test('replies are judged with the chat parser', async () => {
   const badId = await judgeReply(`${prose}\n\n${goodCanvas.replace('q4-launch', 'Q4 Launch')}`);
   assert.equal(badId.ok, false);
   assert.match(badId.problems[0], /invalid: The canvas id/);
-  assert.deepEqual((await judgeReply(prose)).problems, ['no hollow-canvas fence']);
+  assert.deepEqual((await judgeReply(prose)).problems, ['no burrow-canvas fence']);
   assert.deepEqual((await judgeReply(goodCanvas)).problems, ['the answer is not stated in prose']);
   const open = await judgeReply(`${prose}\n\n${goodCanvas.replace(/\n```$/, '')}`);
   assert.match(open.problems.join(), /no closing fence/);
@@ -122,15 +122,15 @@ cat <<'JSON'
 JSON
 `);
   chmodSync(fake, 0o755);
-  const env = { HOLLOW_PROBE_CLAUDE_BIN: fake };
+  const env = { BURROW_PROBE_CLAUDE_BIN: fake };
   assert.equal(binaryFor('claude', env), fake);
   assert.equal(binaryFor('codex', {}), 'codex');
   const prompts = readPrompts();
   const dry = await runAgent('claude', parseArgs([]).opts, prompts, { cwd: dir, out: dir, env });
   assert.deepEqual([dry.dry, dry.ok], [true, true]);
   assert.ok(readFileSync(log, 'utf8').split('\n').includes(DRY_MODEL));
-  // The request goes with the visual guide ahead of it, as Hollow sends a visual turn.
-  assert.ok(readFileSync(log, 'utf8').split('\n').includes('<hollow-visual-guide>'));
+  // The request goes with the visual guide ahead of it, as Burrow sends a visual turn.
+  assert.ok(readFileSync(log, 'utf8').split('\n').includes('<burrow-visual-guide>'));
   const billed = await runAgent('claude', parseArgs(['--billed', '--claude-model', 'opus']).opts, prompts, { cwd: dir, out: dir, env });
   assert.equal(billed.ok, true, (billed.problems ?? []).join('; '));
   assert.equal(billed.cost, '$0.5000 (reported by Claude)');

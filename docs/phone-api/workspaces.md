@@ -7,8 +7,8 @@ Change it only in both at once. v1 and v1.1 are unchanged.
 
 Every route needs the bearer token and passes the same Host and Tailscale checks as v1 (Who may call, and Deviations
 2 in [../PHONE_CHAT_API.md](../PHONE_CHAT_API.md)). **Nothing here writes**: no route changes a workspace, a brief, a
-plan, a file or a Result's review state (the phone never accepts a Result). A Hollow without these routes answers 404
-`not_found`; the app then shows "Update Hollow on your Mac to use this".
+plan, a file or a Result's review state (the phone never accepts a Result). A Burrow without these routes answers 404
+`not_found`; the app then shows "Update Burrow on your Mac to use this".
 
 ## Card
 
@@ -16,8 +16,8 @@ The row the Workspaces tab shows:
 
 ```json
 {
-  "id": "hollow-companion-app-cdc399a4852fa14c",
-  "title": "Hollow Companion App",
+  "id": "burrow-companion-app-cdc399a4852fa14c",
+  "title": "Burrow Companion App",
   "kind": "vault",
   "status": "active",
   "pinned": 1,
@@ -36,7 +36,7 @@ The row the Workspaces tab shows:
 - `pinned`: the pin's rank (lower first) or null. Never set for an archived workspace.
 - `modified`: when the brief last changed. `lastActivityAt`: the newest activity of a chat in this workspace, null
   when it has none.
-- `chatCount`: unarchived chats here (counted among Hollow's newest 1,000). `runningCount`: those with a turn queued
+- `chatCount`: unarchived chats here (counted among Burrow's newest 1,000). `runningCount`: those with a turn queued
   or running. `waitingCount`: those with a question card waiting for the person.
 - `nextStep`: the brief's Next step section as one plain line, at most 240 characters, else null.
 
@@ -44,7 +44,7 @@ The row the Workspaces tab shows:
 
 200 `{"workspaces": [Card], "total": 12}` (fixture `workspaces/overview.json`).
 
-- `scope=current` (the default when `scope` is absent) lists the workspaces Hollow's Work page lists as current
+- `scope=current` (the default when `scope` is absent) lists the workspaces Burrow's Work page lists as current
   (status `active`, `planning`, `in progress` or `blocked`); `all` lists every workspace that is not in the trash,
   archived ones included. Anything else, an empty `scope=` too, is 400 `bad_request`.
 - Chats and the Main agent are not listed: their chats are in the chat list.
@@ -59,12 +59,12 @@ and `main`:
 ```json
 {
   "workspace": Card,
-  "outcome": "A Hollow iPhone app on TestFlight ...",
+  "outcome": "A Burrow iPhone app on TestFlight ...",
   "plan": {"text": "# Plan\n...", "truncated": false, "openItems": 3, "modified": "2026-11-06T20:00:00+00:00"},
   "documents": [{"name": "WORKSPACE.md", "size": 2412, "modified": "2026-11-04T16:07:11+00:00"}],
   "chats": [Session],
   "chatsHasMore": false,
-  "results": [{"path": "outputs/README.md", "name": "README.md", "title": "Hollow Companion App",
+  "results": [{"path": "outputs/README.md", "name": "README.md", "title": "Burrow Companion App",
                "kind": "document", "size": 4120, "modified": "2026-11-05T09:00:00+00:00"}],
   "resultsHasMore": false
 }
@@ -79,9 +79,9 @@ and `main`:
   folder (another workspace's plan, anything outside the vault) counts as missing here, in `plan`, `outcome` and
   `nextStep`, as it does in the file route.
 - `chats`: the newest 50 chats in this workspace, each a v1 Session (`GET /v1/sessions`), newest activity first;
-  `chatsHasMore` when there are more. Like `chatCount`, they come from Hollow's newest 1,000 unarchived chats (the
+  `chatsHasMore` when there are more. Like `chatCount`, they come from Burrow's newest 1,000 unarchived chats (the
   window the Mac's workspace page reads), so a chat older than that is in neither.
-- `results`: the newest 100 files under `outputs/`, as Hollow's Results lists them (hidden folders, a page review's
+- `results`: the newest 100 files under `outputs/`, as Burrow's Results lists them (hidden folders, a page review's
   captures, a canvas's sidecars and archived brief entries are left out): `path` is relative to the workspace folder
   and is what the file route takes, `title` the document's first heading (else the file name as words), `kind` one
   of `document`, `table`, `image`, `video`, `page`, `review`, `canvas`, `pdf`, `data`, `file`. No review state is
@@ -111,10 +111,10 @@ space (a file may be named `C++ notes.md`): a space travels as `%20`.
 - `mime` comes from the file's extension. `size` is the file's size on the Mac in bytes. `kind` is as in Results.
 - 400 `bad_request`: `path` is empty, longer than 400 characters, absolute, has a backslash or control character
   (the path is never trimmed, so a leading line break is refused), or a segment that is empty, `.`, `..` or starts
-  with a dot (Hollow keeps its own state in `.hollow/`).
+  with a dot (Burrow keeps its own state in `.burrow/`).
 - 404 `not_found`: an unknown or trashed workspace, no such file, a directory, a pipe or device, or a path that
   resolves outside the workspace's own folder (a symbolic link out) or into a hidden folder of it (a link to
-  `.hollow/`). Hollow opens the resolved path with `O_NOFOLLOW_ANY` on macOS (as attachment downloads do; the
+  `.burrow/`). Burrow opens the resolved path with `O_NOFOLLOW_ANY` on macOS (as attachment downloads do; the
   context documents above too), so a folder on the path swapped for a link after the check is a 404 as well.
 - 413 `too_large`: a file over 10 MiB that is not text (fixture `workspaces/error-file-too-large.json`). The app
   says the file is too large to open on the phone.

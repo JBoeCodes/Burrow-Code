@@ -4,7 +4,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 async function paint(kind: string, texture = 'dither', allowed = true, values = [2, 5, null, 3] as Array<number | null>) {
   vi.stubGlobal('HTMLElement', class {});
-  vi.stubGlobal('window', { hollowCanvas: { textureAllowed: allowed } });
+  vi.stubGlobal('window', { burrowCanvas: { textureAllowed: allowed } });
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
   vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: () => '', fontFamily: '' }));
   vi.stubGlobal('devicePixelRatio', 1);

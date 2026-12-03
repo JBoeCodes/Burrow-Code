@@ -33,29 +33,29 @@ export type ErrorCode =
  *  `^`). First match wins, so specific patterns come before general ones. */
 export const PLAIN_ERRORS: ReadonlyArray<readonly [RegExp, ErrorCode, string]> = [
   [/^(?:No space left on device|(?:(?!: | \u2014 ).)*\(os error 28\))/i, 'disk-full', 'The disk is full. Free some space, then try again.'],
-  [/^(?:Read-only file system|(?:(?!: | \u2014 ).)*\(os error 30\))/i, 'read-only', 'That location is read-only, so Hollow can’t write there.'],
+  [/^(?:Read-only file system|(?:(?!: | \u2014 ).)*\(os error 30\))/i, 'read-only', 'That location is read-only, so Burrow can’t write there.'],
   [/^(?:No such file or directory|(?:(?!: | \u2014 ).)*\(os error 2\))/i, 'not-found', 'That file or folder isn’t there any more (it may have been moved or deleted). Refresh, then try again.'],
-  [/^(?:Permission denied \(os error|Operation not permitted \(os error|(?:(?!: | \u2014 ).)*\(os error (?:1|13)\))/i, 'not-allowed', 'Hollow isn’t allowed to open that file or folder. Check its permissions (or macOS Privacy & Security), then try again.'],
+  [/^(?:Permission denied \(os error|Operation not permitted \(os error|(?:(?!: | \u2014 ).)*\(os error (?:1|13)\))/i, 'not-allowed', 'Burrow isn’t allowed to open that file or folder. Check its permissions (or macOS Privacy & Security), then try again.'],
   [/^(?:File exists \(os error|(?:(?!: | \u2014 ).)*\(os error 17\))/i, 'already-exists', 'Something with that name already exists. Pick another name.'],
   [/^(?:Is a directory \(os error|(?:(?!: | \u2014 ).)*\(os error 21\))/i, 'is-folder', 'That’s a folder, not a file.'],
   [/^(?:Not a directory \(os error|(?:(?!: | \u2014 ).)*\(os error 20\))/i, 'not-folder', 'Part of that path is a file, not a folder.'],
-  [/^(?:Too many open files|(?:(?!: | \u2014 ).)*\(os error 24\))/i, 'too-many-files', 'Hollow has too many files open at once. Wait a moment and try again; restart Hollow if it keeps happening.'],
+  [/^(?:Too many open files|(?:(?!: | \u2014 ).)*\(os error 24\))/i, 'too-many-files', 'Burrow has too many files open at once. Wait a moment and try again; restart Burrow if it keeps happening.'],
   [/^(?:Resource busy \(os error|Resource temporarily unavailable \(os error|(?:(?!: | \u2014 ).)*\(os error (?:16|35)\))/i, 'busy', 'That file or resource is busy. Close it in any other app, then try again.'],
   [/^(?:Broken pipe \(os error|(?:(?!: | \u2014 ).)*\(os error 32\))/i, 'pipe-closed', 'The connection to a helper process closed early. Try again.'],
-  [/^(?:database is locked|database table is locked)/i, 'db-busy', 'Hollow’s database was busy. Wait a moment, then try again.'],
-  [/^(?:database disk image is malformed|file is not a database)/i, 'db-damaged', 'A Hollow database file is damaged, so nothing was changed. Restart Hollow; if it keeps happening, use Save diagnostics… and share the file.'],
-  [/^unable to open database file/i, 'db-unopenable', 'Hollow couldn’t open its database file. Check that the disk is connected and has space, then restart Hollow.'],
+  [/^(?:database is locked|database table is locked)/i, 'db-busy', 'Burrow’s database was busy. Wait a moment, then try again.'],
+  [/^(?:database disk image is malformed|file is not a database)/i, 'db-damaged', 'A Burrow database file is damaged, so nothing was changed. Restart Burrow; if it keeps happening, use Save diagnostics… and share the file.'],
+  [/^unable to open database file/i, 'db-unopenable', 'Burrow couldn’t open its database file. Check that the disk is connected and has space, then restart Burrow.'],
   [/^(?:Connection refused|(?:(?!: | \u2014 ).)*\(os error 61\))/i, 'refused', 'The service isn’t answering. Check that it’s running, then try again.'],
   [/^error sending request for url \(https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])[:/]/i, 'local-down', 'The local service isn’t answering. Check that it’s running, then try again.'],
   [/^(?:error sending request|dns error|failed to lookup address|Could not resolve host|Network is unreachable|(?:(?!: | \u2014 ).)*\(os error 51\))/i, 'offline', 'Couldn’t reach the network. Check your internet connection, then try again.'],
   [/^HTTP status client error \((?:401|403)\b/i, 'signed-out', 'The service turned the request down: the sign-in may have expired. Reconnect it in Settings, then try again.'],
   [/^HTTP status server error \(5\d\d\b/i, 'service-error', 'The service had a problem on its side. Try again in a few minutes.'],
   [/^(?:Operation timed out|deadline has elapsed|(?:(?!: | \u2014 ).)*\(os error 60\))/i, 'timed-out', 'It took too long and was stopped. Check your connection, then try again.'],
-  [/^(?:(?:expected [^\n]*|EOF while parsing [^\n]*|invalid type: [^\n]*|missing field `[^`]+`|unknown variant `[^`]+`[^\n]*|trailing characters) at line \d+ column \d+|error decoding response body)/i, 'bad-data', 'Hollow couldn’t read the data it got back: it wasn’t in the expected format. Try again; if it keeps happening, it’s a bug worth reporting.'],
-  [/^(?:stream did not contain valid UTF-8|invalid utf-8)/i, 'not-text', 'That isn’t plain text Hollow can read.'],
-  [/^Command \S+ not found$/i, 'no-command', 'This version of Hollow doesn’t have that action. Restart Hollow to load the newest build.'],
-  [/^(?:PoisonError|(?:(?!: | \u2014 ).)*lock poisoned|poisoned lock)/i, 'lock-failed', 'An internal lock failed after an earlier error. Restart Hollow.'],
-  [/^(?:thread '[^']*' )?panicked at /i, 'crashed', 'Something inside Hollow crashed while doing that. Try again; if it repeats, restart Hollow.'],
+  [/^(?:(?:expected [^\n]*|EOF while parsing [^\n]*|invalid type: [^\n]*|missing field `[^`]+`|unknown variant `[^`]+`[^\n]*|trailing characters) at line \d+ column \d+|error decoding response body)/i, 'bad-data', 'Burrow couldn’t read the data it got back: it wasn’t in the expected format. Try again; if it keeps happening, it’s a bug worth reporting.'],
+  [/^(?:stream did not contain valid UTF-8|invalid utf-8)/i, 'not-text', 'That isn’t plain text Burrow can read.'],
+  [/^Command \S+ not found$/i, 'no-command', 'This version of Burrow doesn’t have that action. Restart Burrow to load the newest build.'],
+  [/^(?:PoisonError|(?:(?!: | \u2014 ).)*lock poisoned|poisoned lock)/i, 'lock-failed', 'An internal lock failed after an earlier error. Restart Burrow.'],
+  [/^(?:thread '[^']*' )?panicked at /i, 'crashed', 'Something inside Burrow crashed while doing that. Try again; if it repeats, restart Burrow.'],
 ];
 
 /** Where segments start: the message's start and just after each ": " or
@@ -69,12 +69,12 @@ function segmentStarts(message: string): number[] {
 /** Noise a lead-in shouldn't end with ("Save failed: io error"). */
 const NOISE_TAIL = /(?:(?:: | — )?(?:error|io error|fatal|caused by|Error))+$/i;
 
-/** Hollow's own error codes, as the backend writes them (`TASK_CONFLICT: …`).
+/** Burrow's own error codes, as the backend writes them (`TASK_CONFLICT: …`).
  *  The sentence after one is already plain; callers match the code on the raw
  *  message (`isTaskConflict`, `isSourceChanged`), so the person never has to
  *  read it (night ST10). Named one by one: an ALL_CAPS key the person typed
  *  (`GITHUB_TOKEN: …`) is not a code and stays. A new code goes here. */
-export const HOLLOW_ERROR_CODES = [
+export const BURROW_ERROR_CODES = [
   'BLOCK_CHANGED', 'CANVAS_CHANGED', 'CANVAS_INVALID', 'CANVAS_RETIRED', 'CHAT_CONTEXT_RECOVERED',
   'FEEDBACK_AMBIGUOUS_RUN', 'FEEDBACK_EXPORT_IN_VAULT', 'FEEDBACK_NO_TURN', 'FEEDBACK_TURN_RUNNING',
   'IDEMPOTENCY_MISMATCH', 'INTERACTION_CLOSED', 'ICON_CONFLICT', 'ICON_DAMAGED', 'PLAN_CHANGED',
@@ -82,11 +82,11 @@ export const HOLLOW_ERROR_CODES = [
   'SOURCE_CHANGED', 'TASK_BLOCKER', 'TASK_CONFLICT', 'TASK_CYCLE', 'TASK_INVALID', 'TASK_KEY', 'TASK_LINKED',
   'UNSAFE_WORKING_DIRECTORY', 'WORKFLOW_EDIT_CONFLICT', 'WORKTREE_UNSAVED', 'WRITE_CONFLICT',
 ] as const;
-const HOLLOW_CODE = new RegExp(`(^|: | — )(?:${HOLLOW_ERROR_CODES.join('|')}): `, 'g');
+const BURROW_CODE = new RegExp(`(^|: | — )(?:${BURROW_ERROR_CODES.join('|')}): `, 'g');
 
 /** `message` with its first raw error put in plain language. The text before
  *  the raw part ("Couldn't save: ") is kept as the lead-in; the raw part
- *  becomes the detail. A Hollow error code is dropped from the text, and the
+ *  becomes the detail. A Burrow error code is dropped from the text, and the
  *  message as it came moves to the detail. */
 export function plainError(message: string): PlainError {
   // The saved-record category owns even a nested parser failure. Keep the
@@ -96,7 +96,7 @@ export function plainError(message: string): PlainError {
   }
   // Repeated: one match uses up the separator, so back-to-back codes need a second pass.
   let bare = message;
-  for (let prev = ''; prev !== bare;) { prev = bare; bare = bare.replace(HOLLOW_CODE, '$1'); }
+  for (let prev = ''; prev !== bare;) { prev = bare; bare = bare.replace(BURROW_CODE, '$1'); }
   for (const at of segmentStarts(bare)) {
     const raw = bare.slice(at);
     // One segment: up to the end, since a raw error's own detail may hold

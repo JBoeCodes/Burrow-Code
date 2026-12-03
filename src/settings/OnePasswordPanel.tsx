@@ -2,8 +2,8 @@
  * Settings, Accounts, 1Password (t3code parity row 7.5, 2026-11-20): an
  * optional second secret path beside the Keychain, off by default. With the
  * switch on, a secret you point at an `op://Vault/Item/field` reference is
- * read from 1Password at the moment Hollow needs it (the `op` command line
- * tool, or the 1Password app's sign-in), never saved by Hollow. The Keychain
+ * read from 1Password at the moment Burrow needs it (the `op` command line
+ * tool, or the 1Password app's sign-in), never saved by Burrow. The Keychain
  * stays the default and the fallback. The status never carries a secret:
  * references, a state and fixed messages (`onepassword.rs`).
  *
@@ -103,7 +103,7 @@ export function OnePasswordPanel() {
         <span class="claude-acct-kind">Optional</span>
       </header>
       <p class="claude-acct-note">
-        Read a secret from 1Password when Hollow needs it, instead of the Keychain. Hollow saves only the
+        Read a secret from 1Password when Burrow needs it, instead of the Keychain. Burrow saves only the
         reference you give it, never what 1Password returns, and the Keychain stays the fallback when 1Password
         can't answer. Off until you turn it on.
       </p>

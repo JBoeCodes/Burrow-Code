@@ -44,15 +44,15 @@ test('the first skill a Claude stream reaches for is its choice, by any of the f
   const use = (name, input) => ({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 't', name, input }] } });
   assert.deepEqual(choiceOf('claude', use('Skill', { skill: 'alpha' })), { skill: 'alpha', via: 'Skill' });
   assert.deepEqual(choiceOf('claude', use('Read', { file_path: '/h/.agents/skills/alpha/SKILL.md' })), { skill: 'alpha', via: 'Read' });
-  assert.deepEqual(choiceOf('claude', use('mcp__hollow_vault__read_skill', { name: 'beta' })), { skill: 'beta', via: 'read_skill' });
-  assert.deepEqual(choiceOf('claude', use('mcp__hollow_app__run_action', { id: 'skills.read_skill', args: { path: '/v/.agents/skills/beta/SKILL.md' } })), { skill: 'beta', via: 'run_action' });
+  assert.deepEqual(choiceOf('claude', use('mcp__burrow_vault__read_skill', { name: 'beta' })), { skill: 'beta', via: 'read_skill' });
+  assert.deepEqual(choiceOf('claude', use('mcp__burrow_app__run_action', { id: 'skills.read_skill', args: { path: '/v/.agents/skills/beta/SKILL.md' } })), { skill: 'beta', via: 'run_action' });
   assert.deepEqual(choiceOf('claude', use('Bash', { command: 'cat ~/.agents/skills/gamma/SKILL.md' })), { skill: 'gamma', via: 'Bash' });
   // Not a choice: another file, a skill's other file, a listing, a result line.
   for (const [name, input] of [
     ['Read', { file_path: '/h/notes/SKILL.md.bak' }],
     ['Read', { file_path: '/h/.agents/skills/alpha/references/x.md' }],
     ['Bash', { command: 'ls ~/.agents/skills/*/SKILL.md' }],
-    ['mcp__hollow_app__run_action', { id: 'skills.list_skills' }],
+    ['mcp__burrow_app__run_action', { id: 'skills.list_skills' }],
   ]) assert.equal(choiceOf('claude', use(name, input)), null, `${name} ${JSON.stringify(input)}`);
   assert.equal(choiceOf('claude', { type: 'user', message: { content: [] } }), null);
   assert.throws(() => choiceOf('grok', {}), /unknown agent/);

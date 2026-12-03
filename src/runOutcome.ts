@@ -1,7 +1,7 @@
 // A run's outcome, for the automation run review (plan completion L2,
 // assignment item 3): its state in one shared vocabulary, what it changed,
 // the results it touched, its checks and known cost, what it did beyond its
-// files (recorded outside effects) and what Hollow can't see, and which
+// files (recorded outside effects) and what Burrow can't see, and which
 // retry is safe. Pure and unit-tested; `components/RunOutcome.tsx` renders it.
 //
 // Rules the review asked for:
@@ -9,7 +9,7 @@
 //   receipt with no file, repository or outside change AND no unknown calls.
 // - A retry matches the recorded effects: when something outside already
 //   happened, the offered retry is the guarded one (`run_workflow` with
-//   `retryOf`), which Hollow's own executors enforce; what it can't block is
+//   `retryOf`), which Burrow's own executors enforce; what it can't block is
 //   named, never hidden.
 // - Unknown cost stays unknown, never $0.
 import { isOwnReceiptFile, type EvidenceRepoChangesWire, type OutsideEffectsWire } from './executionReceipt';
@@ -159,7 +159,7 @@ export interface OutcomeEffect {
   label: string;
   outcome: EffectOutcome;
   outcomeLabel: string;
-  /** Hollow blocks repeating it in a guarded retry. */
+  /** Burrow blocks repeating it in a guarded retry. */
   guarded: boolean;
 }
 
@@ -319,14 +319,14 @@ export function runOutcome(input: RunOutcomeInput): RunOutcome {
   }
   for (const pr of r?.pullRequests ?? []) parts.push(`${pr.action === 'merged' ? 'merged' : 'opened'} PR #${pr.number}`);
   const changed = !r
-    ? 'Unknown: Hollow has no record of this run.'
+    ? 'Unknown: Burrow has no record of this run.'
     : parts.length ? parts.join(' · ')
       : 'No file changes.';
 
   let coverage: string;
-  if (!r) coverage = 'Hollow has no record of this run, so it can’t say what it changed or did.';
-  else if (!recorded) coverage = 'This run record is from before Hollow recorded what runs do beyond their files, so that part is unknown.';
-  else if (unknown.length) coverage = `Hollow can’t see what ${plural(unknown.reduce((n, u) => n + u.count, 0), 'call')} did (${unknown.map(u => unknownLabel(u.label, u.count)).join(', ')}), so this record may be incomplete.`;
+  if (!r) coverage = 'Burrow has no record of this run, so it can’t say what it changed or did.';
+  else if (!recorded) coverage = 'This run record is from before Burrow recorded what runs do beyond their files, so that part is unknown.';
+  else if (unknown.length) coverage = `Burrow can’t see what ${plural(unknown.reduce((n, u) => n + u.count, 0), 'call')} did (${unknown.map(u => unknownLabel(u.label, u.count)).join(', ')}), so this record may be incomplete.`;
   else if (repoUnrecorded) coverage = 'A repository’s changes weren’t recorded, so this record may be incomplete.';
   else coverage = 'Every call it made is accounted for: file changes through History, outside actions as listed.';
 
@@ -363,13 +363,13 @@ function retryAdvice(
   if (!r) {
     return {
       kind: 'checkFirst', label: null, retryOf: null,
-      detail: `${signIn}Hollow has no record of what this run did, so it can’t tell whether running again repeats something. Check its results and logs, then use Run now.`,
+      detail: `${signIn}Burrow has no record of what this run did, so it can’t tell whether running again repeats something. Check its results and logs, then use Run now.`,
     };
   }
   if (facts.happened.length || facts.more || facts.prs) {
     // A PR the receipt lists is outside the Mac even on an older receipt.
     const things = Math.max(facts.happened.length + facts.more, facts.prs);
-    const blocked = guardedCount ? `Hollow refuses the identical call${guardedCount === 1 ? '' : 's'} for ${guardedCount === 1 ? 'the one' : `the ${guardedCount}`} it runs itself` : 'Hollow can’t block any of them itself';
+    const blocked = guardedCount ? `Burrow refuses the identical call${guardedCount === 1 ? '' : 's'} for ${guardedCount === 1 ? 'the one' : `the ${guardedCount}`} it runs itself` : 'Burrow can’t block any of them itself';
     const others = Math.max(openCount, things - guardedCount);
     const open = others ? `; check ${others === 1 ? 'the other one' : `the other ${others}`} before running again` : '';
     return {
@@ -380,19 +380,19 @@ function retryAdvice(
   if (facts.repoUnrecorded) {
     return {
       kind: 'checkFirst', label: null, retryOf: null,
-      detail: `${signIn}A repository’s changes weren’t recorded, so Hollow can’t tell whether running again repeats something. Check the repository first, then use Run now.`,
+      detail: `${signIn}A repository’s changes weren’t recorded, so Burrow can’t tell whether running again repeats something. Check the repository first, then use Run now.`,
     };
   }
   if (!facts.recorded) {
     return {
       kind: 'checkFirst', label: null, retryOf: null,
-      detail: `${signIn}Hollow can’t tell whether running again repeats something it did. Check its results first, then use Run now.`,
+      detail: `${signIn}Burrow can’t tell whether running again repeats something it did. Check its results first, then use Run now.`,
     };
   }
   if (facts.unknown.length) {
     return {
       kind: 'checkFirst', label: 'Run again without repeating', retryOf: runId,
-      detail: `${signIn}It ran calls Hollow can’t see into, so they may have changed something. The retry is told what they were; check them first if they could act outside this Mac.`,
+      detail: `${signIn}It ran calls Burrow can’t see into, so they may have changed something. The retry is told what they were; check them first if they could act outside this Mac.`,
     };
   }
   if (facts.files || facts.repoFiles) {
@@ -403,6 +403,6 @@ function retryAdvice(
   }
   return {
     kind: 'safe', label: null, retryOf: null,
-    detail: `${signIn}It changed nothing Hollow records and every call is accounted for, so Run now is safe to repeat.`,
+    detail: `${signIn}It changed nothing Burrow records and every call is accounted for, so Run now is safe to repeat.`,
   };
 }

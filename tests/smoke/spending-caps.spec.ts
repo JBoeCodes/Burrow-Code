@@ -2,7 +2,7 @@ import { expect, test, type Page } from './fixtures/test';
 import { showUsageTab } from './usageTab';
 
 /**
- * P1-07: the caps Hollow keeps for you have one list and editor, Settings →
+ * P1-07: the caps Burrow keeps for you have one list and editor, Settings →
  * Usage → Budgets; Automation links there; the Main agent header says the
  * day's spend in one line with a way to the cap. Against the mock.
  */
@@ -30,7 +30,7 @@ async function openSection(page: Page, name: RegExp) {
 
 const capRow = (page: Page, id: string) => page.locator(`[data-cap="${id}"]`);
 
-test('with no budgets of your own, Budgets lists the caps Hollow keeps with their spend', async ({ page }) => {
+test('with no budgets of your own, Budgets lists the caps Burrow keeps with their spend', async ({ page }) => {
   await page.goto('/?mock=1');
   await openSection(page, /^Usage/);
   // Settings PR 8: the caps sit on Usage, Limits; the full list on the Budgets tab.

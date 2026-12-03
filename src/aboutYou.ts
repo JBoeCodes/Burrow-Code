@@ -15,7 +15,7 @@ const SOURCE_NAMES: Record<string, string> = {
   'codex-instructions': 'Codex instructions',
   'gemini-instructions': 'Gemini instructions',
   account: 'Claude account',
-  'hollow-memory': 'Hollow memories',
+  'burrow-memory': 'Burrow memories',
   conversations: 'your recent requests',
 };
 
@@ -28,7 +28,7 @@ export function sourceName(id: string): string {
 export function sourceChip(source: ProfileSource): string {
   switch (source.id) {
     case 'claude-memory': return `${source.count} Claude ${source.count === 1 ? 'memory' : 'memories'}`;
-    case 'hollow-memory': return `${source.count} Hollow ${source.count === 1 ? 'memory' : 'memories'}`;
+    case 'burrow-memory': return `${source.count} Burrow ${source.count === 1 ? 'memory' : 'memories'}`;
     case 'conversations': return `${source.count} recent ${source.count === 1 ? 'request' : 'requests'}`;
     default: return source.label;
   }

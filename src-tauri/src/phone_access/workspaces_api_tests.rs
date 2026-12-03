@@ -289,7 +289,7 @@ async fn a_detail_has_the_outcome_the_plan_the_chats_and_the_results() {
     assert!(results.iter().all(|r| r.get("review").is_none()));
     assert_eq!(body["resultsHasMore"], false);
 
-    // A new workspace starts with Hollow's own plan (two open items)...
+    // A new workspace starts with Burrow's own plan (two open items)...
     let fresh = get(&rig, &token, &format!("/v1/workspaces/{}", other.id))
         .await
         .json();
@@ -359,7 +359,7 @@ async fn the_file_route_sends_text_as_text_and_the_rest_as_base64() {
     write(
         &rig.vault,
         &format!("{}/outputs/README.md", w.path),
-        b"# Hollow Companion App\n\nHello.\n",
+        b"# Burrow Companion App\n\nHello.\n",
     );
     let png = base64::engine::general_purpose::STANDARD
         .decode(
@@ -385,7 +385,7 @@ async fn the_file_route_sends_text_as_text_and_the_rest_as_base64() {
     assert_eq!(text["mime"], "text/markdown");
     assert_eq!(text["kind"], "document");
     assert_eq!(text["name"], "README.md");
-    assert_eq!(text["content"], "# Hollow Companion App\n\nHello.\n");
+    assert_eq!(text["content"], "# Burrow Companion App\n\nHello.\n");
     assert_eq!(text["size"], 31);
     assert_eq!(text["truncated"], false);
 
@@ -480,7 +480,7 @@ async fn the_file_route_stays_inside_the_workspace_folder() {
     write(&rig.vault, &format!("{}/outputs/ok.md", w.path), b"# ok\n");
     write(
         &rig.vault,
-        &format!("{}/.hollow/results.json", w.path),
+        &format!("{}/.burrow/results.json", w.path),
         b"{}",
     );
     write(
@@ -523,7 +523,7 @@ async fn the_file_route_stays_inside_the_workspace_folder() {
         "outputs//ok.md",
         "outputs/",
         "outputs\\ok.md",
-        ".hollow/results.json",
+        ".burrow/results.json",
         "outputs/.hidden",
         "./outputs/ok.md",
         "outputs/\u{0}ok.md",
@@ -572,14 +572,14 @@ fn link(target: &Path, at: &Path) {
 
 #[cfg(unix)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a_link_inside_the_workspace_never_reaches_hollows_state_or_another_workspace() {
+async fn a_link_inside_the_workspace_never_reaches_burrows_state_or_another_workspace() {
     let rig = rig().await;
     let token = rig.token();
     let w = crate::workspaces::create(&rig.vault, "Mine", "Goal").unwrap();
     let other = crate::workspaces::create(&rig.vault, "Theirs", "Goal").unwrap();
     write(
         &rig.vault,
-        &format!("{}/.hollow/results.json", w.path),
+        &format!("{}/.burrow/results.json", w.path),
         b"{\"state\":1}",
     );
     write(
@@ -588,9 +588,9 @@ async fn a_link_inside_the_workspace_never_reaches_hollows_state_or_another_work
         b"# theirs\n",
     );
     let mine = rig.vault.join(&w.path);
-    // `outputs/state` lands in this workspace's own `.hollow/`: the rule
+    // `outputs/state` lands in this workspace's own `.burrow/`: the rule
     // about hidden parts applies to where a path ends up, not to its text.
-    link(&mine.join(".hollow"), &mine.join("outputs/state"));
+    link(&mine.join(".burrow"), &mine.join("outputs/state"));
     link(
         &rig.vault.join(&other.path).join("outputs"),
         &mine.join("outputs/team"),
@@ -838,7 +838,7 @@ async fn a_link_that_points_at_a_link_ends_where_the_last_one_ends() {
     );
     write(
         &rig.vault,
-        &format!("{}/.hollow/results.json", w.path),
+        &format!("{}/.burrow/results.json", w.path),
         b"{\"state\":1}",
     );
     let mine = rig.vault.join(&w.path);
@@ -850,8 +850,8 @@ async fn a_link_that_points_at_a_link_ends_where_the_last_one_ends() {
     );
     let _ = std::fs::remove_file(mine.join("PLAN.md"));
     link(&mine.join("outputs/hop-plan"), &mine.join("PLAN.md"));
-    // outputs/state-2 -> outputs/state-1 -> .hollow
-    link(&mine.join(".hollow"), &mine.join("outputs/state-1"));
+    // outputs/state-2 -> outputs/state-1 -> .burrow
+    link(&mine.join(".burrow"), &mine.join("outputs/state-1"));
     link(&mine.join("outputs/state-1"), &mine.join("outputs/state-2"));
     let detail = get(&rig, &token, &format!("/v1/workspaces/{}", w.id))
         .await

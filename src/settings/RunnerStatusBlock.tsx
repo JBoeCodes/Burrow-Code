@@ -41,8 +41,8 @@ export function RunnerStatusBlock() {
   async function record() {
     if (recording() || checking()) return;
     if (status()?.owner?.state === 'other' && !(await showConfirm({
-      title: 'Record this Hollow as the owner?',
-      body: 'Another Hollow recorded itself as this runner\'s owner. Recording replaces that record with this one; it changes nothing else there. Do this only if the runner is yours.',
+      title: 'Record this Burrow as the owner?',
+      body: 'Another Burrow recorded itself as this runner\'s owner. Recording replaces that record with this one; it changes nothing else there. Do this only if the runner is yours.',
       confirmLabel: 'Record me as owner',
       cancelLabel: 'Keep the other record',
     }))) return;
@@ -140,7 +140,7 @@ export function RunnerStatusBlock() {
 }
 
 /** Settings, Devices, Builds and tests (smart routing 3, 2026-11-03):
- *  hollow-slot's latest decisions (where each build or test command ran and
+ *  burrow-slot's latest decisions (where each build or test command ran and
  *  why, newest first) and what the runner said it has at its last
  *  preparation. Read from this Mac's slot folder with the runner's status,
  *  again every 30 s while Settings is open. Nothing shows before the first

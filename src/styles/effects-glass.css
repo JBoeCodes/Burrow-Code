@@ -199,7 +199,7 @@
   gap: 6px 36px;
   align-items: start;
 }
-@container hollow-window (max-width: 53.75em) { .keymap-grid { grid-template-columns: 1fr; } }
+@container burrow-window (max-width: 53.75em) { .keymap-grid { grid-template-columns: 1fr; } }
 .keymap-section { padding-bottom: 8px; }
 .keymap-cap { margin: 8px 0 4px; }
 .keymap-row {
@@ -306,7 +306,7 @@
 }
 
 /* ─────────────────────────────────────────────────────────────
-   Hollow 3.0 synthesis surfaces
+   Burrow 3.0 synthesis surfaces
    ───────────────────────────────────────────────────────────── */
 
 .workflow-debugger-title {
@@ -358,12 +358,12 @@
 }
 .workflow-debugger-run b { color: var(--error); }
 
-@container hollow-window (max-width: 68.75em) {
+@container burrow-window (max-width: 68.75em) {
   .workflow-debugger-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@container hollow-window (max-width: 53.75em) {
+@container burrow-window (max-width: 53.75em) {
   .workflow-debugger-grid {
     grid-template-columns: 1fr;
   }
@@ -378,7 +378,7 @@
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion="reduced"]) .palette { animation: studio-arrive .45s var(--studio-ease); }
 }
-@container hollow-window (max-width: 68.75em) {
+@container burrow-window (max-width: 68.75em) {
   .workflow-cover { padding:20px 16px; }
 }
 }

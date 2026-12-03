@@ -88,8 +88,8 @@ export function Settings() {
   const [_agentDescriptors] = createResource(() => api.agentDescriptors());
   const agentDescriptors = preserveDuringRefetch(_agentDescriptors);
   const toolAgents = createMemo(() => (agentDescriptors() ?? []).filter(agent => agent.available && agent.capabilities.ownedMcp));
-  // Whether the installed Codex runs Hollow's tool-free helpers (F9): its
-  // version, asked once per binary, against the versions Hollow verified.
+  // Whether the installed Codex runs Burrow's tool-free helpers (F9): its
+  // version, asked once per binary, against the versions Burrow verified.
   const [codexHelper] = createResource(() => api.codexHelperStatus().catch(() => null));
   // section itself always exists (computer control lives there too).
   const [rolesOpen, setRolesOpen] = createSignal(false);
@@ -252,10 +252,10 @@ export function Settings() {
           <div class="settings-banner danger">
             <strong>Diagnostics unavailable.</strong>
             <p>
-              Hollow couldn’t read its own diagnostics:{' '}
+              Burrow couldn’t read its own diagnostics:{' '}
               <code>{diagError()}</code>. The folder, program and log
               sections below need them. Try again; if it keeps happening,
-              restart Hollow.
+              restart Burrow.
             </p>
             <button class="btn" onClick={() => refetchDiag()}>Retry</button>
           </div>
@@ -349,19 +349,19 @@ export function Settings() {
             <div class="settings-row-label">
               <div class="settings-row-k">Run at login</div>
               <div class="settings-row-v">
-                Start Hollow when you log in, hidden in the menu bar.
+                Start Burrow when you log in, hidden in the menu bar.
               </div>
             </div>
-            <Switch checked={runOnStartup()} label="Run Hollow at login" onChange={() => setRunOnStartup(!runOnStartup())} />
+            <Switch checked={runOnStartup()} label="Run Burrow at login" onChange={() => setRunOnStartup(!runOnStartup())} />
           </div>
           <div class="settings-row">
             <div class="settings-row-label">
               <div class="settings-row-k">Keep running when I close the window</div>
               <div class="settings-row-v">
-                Closing the window hides Hollow so routines keep running. Off quits on close.
+                Closing the window hides Burrow so routines keep running. Off quits on close.
               </div>
             </div>
-            <Switch checked={minimizeToTray()} label="Keep Hollow running when the window closes" onChange={() => setMinimizeToTray(!minimizeToTray())} />
+            <Switch checked={minimizeToTray()} label="Keep Burrow running when the window closes" onChange={() => setMinimizeToTray(!minimizeToTray())} />
           </div>
         </SettingsSection>
 
@@ -409,7 +409,7 @@ export function Settings() {
         >
           <SettingsSubhead title="Claude" hint="Add Claude plans; usage can spread across them." />
           <Suspense fallback={<Skeleton label="Loading accounts" />}><ClaudeAccountsPanel /></Suspense>
-          <SettingsSubhead title="Other providers" hint="Each agent’s own sign-in. Hollow stores none of these credentials." />
+          <SettingsSubhead title="Other providers" hint="Each agent’s own sign-in. Burrow stores none of these credentials." />
           <Suspense fallback={<p>Checking sign-ins…</p>}><ProviderAccountsPanel /></Suspense>
           <SettingsSubhead title="1Password" hint="Optional: read secrets from 1Password instead of the Keychain. Off by default." />
           <Suspense fallback={<p>Checking 1Password…</p>}><OnePasswordPanel /></Suspense>
@@ -448,19 +448,19 @@ export function Settings() {
           </Show>
           <Suspense fallback={<Skeleton label="Loading your profile" rows={4} />}><AboutYouPanel /></Suspense>
           {/* Memory: approved learnings, recalled into every run (P1-22: was its own section). */}
-          <SettingsSubhead title="Memory" hint="What Hollow learned from your work and you approved." />
+          <SettingsSubhead title="Memory" hint="What Burrow learned from your work and you approved." />
           <p class="settings-note">Nothing becomes a memory until you approve it.</p>
           <LearningSuggestionsSetting />
         </SettingsSection>
 
-        {/* ── Connectors: connectors, Hollow's tools, recordings, then Skills ── */}
+        {/* ── Connectors: connectors, Burrow's tools, recordings, then Skills ── */}
         <SettingsSection
           id="connectors"
           icon="globe"
           title="Connectors"
         >
           <Suspense fallback={<Skeleton label="Loading connectors" rows={4} />}><ConnectorsLibrary onState={(c, st) => { setLibraryConnectors(c); setLibraryStatuses(st); }} /></Suspense>
-          <SettingsSubhead title="Built into Hollow" hint={toolAgents().length ? 'Hollow’s own tools for your agents. Nothing to sign in to.' : 'No installed agent supports Hollow’s tools yet.'} />
+          <SettingsSubhead title="Built into Burrow" hint={toolAgents().length ? 'Burrow’s own tools for your agents. Nothing to sign in to.' : 'No installed agent supports Burrow’s tools yet.'} />
           <div class="cx-tools">
             <div class="cx-tool">
               <span class="cx-icon cx-icon-md" aria-hidden="true"><Icon name="search" size={16} /></span>
@@ -479,10 +479,10 @@ export function Settings() {
             </div>
             <div class="cx-tool">
               <span class="cx-icon cx-icon-md" aria-hidden="true"><Icon name="appWindow" size={16} /></span>
-              <div class="cx-row-text"><strong>Hollow app</strong><small>Agents can see and change Hollow, builds and installs included.</small>
+              <div class="cx-row-text"><strong>Burrow app</strong><small>Agents can see and change Burrow, builds and installs included.</small>
                 {/* Risky: it reaches deletes and accounts, so the detail stays one click away. */}
                 <MoreFold><small>Deleting, accounts and anything that leaves this Mac ask you first, except in Bypass, where only a short always-ask list still asks.</small></MoreFold></div>
-              <Switch checked={appMcpEnabled()} label="Hollow app tools" onChange={setAppMcpEnabled} />
+              <Switch checked={appMcpEnabled()} label="Burrow app tools" onChange={setAppMcpEnabled} />
             </div>
             {/* `data-settings-control`: the search's "Computer control" (CU7) lands on this row; its name is otherwise only in a <strong> and an aria-label. */}
             <div class="cx-tool" data-settings-control="Computer control">
@@ -544,7 +544,7 @@ export function Settings() {
           <PageLinkRow title="Skills are in Library" text="The skills catalog, editor and import are in Library, Skills." button="Open Library, Skills" onOpen={() => openPageTarget({ page: 'vault', tab: 'skills' })} />
         </SettingsSection>
 
-        {/* ── Sources: tasks and projects, then the Hollow folder (H4, A14) ── */}
+        {/* ── Sources: tasks and projects, then the Burrow folder (H4, A14) ── */}
         <SettingsSection
           id="sources"
           icon="folder"
@@ -563,7 +563,7 @@ export function Settings() {
 
           <SettingsPart
             id="vault"
-            title="Hollow folder"
+            title="Burrow folder"
             hint="Projects in its Projects folder, workspaces and notes in its Vault folder."
             status={<span class="settings-state-chip" data-state={diag()?.vaultExists ? 'ok' : diag() ? 'error' : undefined}>{diag()?.vaultExists ? 'vault available' : diag() ? 'folder unavailable' : 'checking…'}</span>}
           >
@@ -572,10 +572,10 @@ export function Settings() {
                 action={<Button size="sm" disabled={!diag()?.vaultExists} onClick={() => setActivePage('vault')}>Open in Library</Button>} />
               <DirectorySetup />
             </Show>
-            {/* Move Hollow home (2026-11-12): its own lazy chunk. */}
+            {/* Move Burrow home (2026-11-12): its own lazy chunk. */}
             {/* A closed group: its heading and one line show, the rest opens on a click or a jump (FIX-4, 11-13). */}
-            <SettingsGroup id="move-home" title="Move Hollow home" hint="One Hollow folder for the vault and Projects.">
-              <Suspense fallback={<Skeleton label="Loading Move Hollow home" />}><MoveHomePanel /></Suspense>
+            <SettingsGroup id="move-home" title="Move Burrow home" hint="One Burrow folder for the vault and Projects.">
+              <Suspense fallback={<Skeleton label="Loading Move Burrow home" />}><MoveHomePanel /></Suspense>
             </SettingsGroup>
           </SettingsPart>
           {/* Context (CX17): one row per context layer, a closed group so Sources keeps its height. Part id `layers` (`context` is an old Advanced alias). */}
@@ -687,7 +687,7 @@ export function Settings() {
         </SettingsSection>
 
         <SettingsSection id="about" icon="book" title="About">
-          <PageLinkRow title="Welcome to Hollow" text="Agents, imports and optional setup, together on one page." button="Open welcome page" onOpen={() => void runSetupAgain()} />
+          <PageLinkRow title="Welcome to Burrow" text="Agents, imports and optional setup, together on one page." button="Open welcome page" onOpen={() => void runSetupAgain()} />
         </SettingsSection>
 
         <SettingsSection
@@ -700,7 +700,7 @@ export function Settings() {
           <SettingsGroup id="this-mac" title="This Mac" hint="Health check, backup, runtime and disk space.">
             <SettingsSubhead
               title="Capability doctor"
-              hint="What Hollow can use right now, with a repair for what is broken."
+              hint="What Burrow can use right now, with a repair for what is broken."
               status={<span class="settings-state-chip" data-state={capabilityTone(doctorSummary().state)}>{capabilityWord(doctorSummary().state)}</span>}
             />
             <div class="capability-doctor-summary">
@@ -791,14 +791,14 @@ export function Settings() {
             <SettingsSubhead title="Disk space" hint="Warn me when free space drops under a threshold." />
             <DiskSpacePanel />
             {/* History & recovery moved to Library, History (PR 4). */}
-            <PageLinkRow title="History & recovery is in Library" text="Restore one file or a whole run from the runs Hollow snapshotted, in Library, History." button="Open Library, History" onOpen={() => openPageTarget({ page: 'vault', tab: 'history' })} />
+            <PageLinkRow title="History & recovery is in Library" text="Restore one file or a whole run from the runs Burrow snapshotted, in Library, History." button="Open Library, History" onOpen={() => openPageTarget({ page: 'vault', tab: 'history' })} />
           </SettingsGroup>
 
           <SettingsPart
             id="indexes"
             group
             title="Search & indexes"
-            hint="What Hollow indexes on this Mac so you and your agents find things."
+            hint="What Burrow indexes on this Mac so you and your agents find things."
             status={<span class="settings-state-chip" data-state={semanticSearchEnabled() ? 'ok' : undefined}>{semanticSearchEnabled() ? 'meaning on' : 'meaning off'}</span>}
           >
             <div class="settings-row">
@@ -843,7 +843,7 @@ export function Settings() {
             <Suspense fallback={<Skeleton label="Loading the context prioritizer" rows={4} />}><ContextPrioritizer /></Suspense>
           </SettingsPart>
 
-          <SettingsGroup id="model-calls" title="Hollow’s own model calls" hint="The extraction model, and the model each of Hollow’s background jobs uses.">
+          <SettingsGroup id="model-calls" title="Burrow’s own model calls" hint="The extraction model, and the model each of Burrow’s background jobs uses.">
             <ExtractionModelSetting part="model" />
             {/* Background jobs (S5b, plan 3.3): one home with the extraction model. */}
             <Suspense fallback={<Skeleton label="Loading background jobs" rows={2} />}><SelfHostedModelsPanel part="jobs" /></Suspense>
@@ -855,7 +855,7 @@ export function Settings() {
           </SettingsGroup>
 
           {/* S5b (plan 3.3): App builds. The web app backend is still in Devices; this group links to it. */}
-          <SettingsGroup id="app-builds" title="App builds and web backend" hint="Where Build app compiles Hollow, and the web app’s backend.">
+          <SettingsGroup id="app-builds" title="App builds and web backend" hint="Where Build app compiles Burrow, and the web app’s backend.">
             <AppBuildsRow />
             <div class="settings-row">
               <div class="settings-row-label">
@@ -869,15 +869,15 @@ export function Settings() {
           <Suspense fallback={<Skeleton label="Loading prices" rows={3} />}><PricesPanel /></Suspense>
 
           <SettingsGroup id="settings-file" title="Settings file" hint="Export your settings to a JSON file, or import one.">
-            <p class="settings-note">Hollow shows each change, old to new, before anything is applied. Secrets, API keys and sign-ins are never included, nor the limits only you set here (Chats at once and the COO’s).</p>
+            <p class="settings-note">Burrow shows each change, old to new, before anything is applied. Secrets, API keys and sign-ins are never included, nor the limits only you set here (Chats at once and the COO’s).</p>
             <div class="settings-actions">
               <button class="btn" onClick={() => void exportSettings()}>Export settings…</button>
               <button class="btn" onClick={() => void importSettings()}>Import settings…</button>
             </div>
           </SettingsGroup>
 
-          <SettingsGroup id="diagnostics" title="Diagnostics" hint="Save diagnostics, the build, Hollow’s databases and readouts.">
-            <SettingsSubhead title="Diagnostics bundle" hint="A redacted zip for a bug report. Note text is never included; Hollow sends nothing." />
+          <SettingsGroup id="diagnostics" title="Diagnostics" hint="Save diagnostics, the build, Burrow’s databases and readouts.">
+            <SettingsSubhead title="Diagnostics bundle" hint="A redacted zip for a bug report. Note text is never included; Burrow sends nothing." />
             <div class="settings-actions">
               {/* Busy, not disabled: a disabled button drops keyboard focus to
                   the page while the folder picker is open (overnight B8). */}
@@ -893,7 +893,7 @@ export function Settings() {
             <LaunchIpcPanel />
             <SettingsSubhead
               title="Debug logs"
-              hint="Raw model output from agent runs. Off unless HOLLOW_DEBUG_LOG=1 is set at launch."
+              hint="Raw model output from agent runs. Off unless BURROW_DEBUG_LOG=1 is set at launch."
             />
             <Show
               when={diag()}
@@ -908,8 +908,8 @@ export function Settings() {
               <KV
                 k="Logging enabled"
                 v={diag()!.debugLogEnabled
-                  ? 'yes (HOLLOW_DEBUG_LOG is set)'
-                  : 'no (set HOLLOW_DEBUG_LOG=1 to enable)'}
+                  ? 'yes (BURROW_DEBUG_LOG is set)'
+                  : 'no (set BURROW_DEBUG_LOG=1 to enable)'}
               />
               <KV k="Log files on disk" v={String(diag()!.debugLogFiles)} mono />
               <div class="settings-actions">
@@ -921,8 +921,8 @@ export function Settings() {
                 <button class="btn ghost" onClick={() => refetchDiag()}>Refresh</button>
               </div>
             </Show>
-            <SettingsSubhead title="Hollow's databases" hint="Hollow’s SQLite files, with size and version. Measure and Check integrity only read." />
-            <Suspense fallback={<Skeleton label="Loading Hollow's databases" />}><DatabasesPanel /></Suspense>
+            <SettingsSubhead title="Burrow's databases" hint="Burrow’s SQLite files, with size and version. Measure and Check integrity only read." />
+            <Suspense fallback={<Skeleton label="Loading Burrow's databases" />}><DatabasesPanel /></Suspense>
           </SettingsGroup>
         </SettingsSection>
 

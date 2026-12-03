@@ -214,7 +214,7 @@ fn the_window_names_the_move_targets_only_when_they_take_moves() {
         move_targets(&one, Some("a")),
         (Some(mini.into()), Some(mini.into()))
     );
-    // An older Hollow there (no `moves`): neither.
+    // An older Burrow there (no `moves`): neither.
     let old = [record(mini, &["a"])];
     assert_eq!(move_targets(&old, Some("a")), (None, None));
     // Two, the runner not among them: neither.

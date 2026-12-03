@@ -3,14 +3,14 @@
 //! A project's card is one Markdown file, `outputs/PROJECT_CARD.md` in its
 //! workspace, that says what the project is for, its modules, entry points,
 //! how to run it and its risks. An agent writes it by reading the real code;
-//! Hollow never calls a model for it. Hollow owns the rest:
+//! Burrow never calls a model for it. Burrow owns the rest:
 //!
 //! - **The versioned prompt** ([`PROMPT`]): its first line is
 //!   `prompt-version: N` ([`prompt_version`]). Changing what the prompt asks
 //!   for means bumping N, which marks every card written under the old
 //!   number stale.
 //! - **The key**: the card's frontmatter records `commit:` (the repository
-//!   commit the code was read at) and `prompt_version:`. Hollow compares
+//!   commit the code was read at) and `prompt_version:`. Burrow compares
 //!   them with the working folder's HEAD, read from the `.git` files without
 //!   spawning git ([`head_commit`]), and with [`prompt_version`].
 //! - **The section check** ([`check_text`]): every heading in [`REQUIRED`]
@@ -21,7 +21,7 @@
 //!   fresh carries the instruction to (re)write it, so a card regenerates
 //!   only after a commit or a prompt bump (or when it is missing or fails
 //!   the check).
-//! - **Getting it read first**: the `<hollow-workspace>` envelope
+//! - **Getting it read first**: the `<burrow-workspace>` envelope
 //!   (`workspaces::context_with`) carries the card as its `projectCard`
 //!   value, with a preamble note ([`ENVELOPE_NOTE`]) telling the agent to
 //!   read it before the other documents. A workspace gets the value when it
@@ -68,10 +68,10 @@ use std::path::{Component, Path, PathBuf};
 pub(crate) const CARD_FILE: &str = "outputs/PROJECT_CARD.md";
 /// The envelope key that carries the card.
 pub(crate) const ENVELOPE_KEY: &str = "projectCard";
-/// Appended to the `<hollow-workspace>` preamble when the envelope carries
+/// Appended to the `<burrow-workspace>` preamble when the envelope carries
 /// [`ENVELOPE_KEY`]. Fixed text: what changes (the status, the card) lives
 /// in the value, so a resumed session gets it as a line delta.
-pub(crate) const ENVELOPE_NOTE: &str = " projectCard is this project's architecture card with the status Hollow checked (its sections, and whether it matches the repository's commit and the card prompt's version): read it before the other documents. Only when it is not fresh does it say how to rewrite it.";
+pub(crate) const ENVELOPE_NOTE: &str = " projectCard is this project's architecture card with the status Burrow checked (its sections, and whether it matches the repository's commit and the card prompt's version): read it before the other documents. Only when it is not fresh does it say how to rewrite it.";
 
 /// The headings every card must have, in order, each with text under it.
 pub(crate) const REQUIRED: [&str; 5] =
@@ -727,7 +727,7 @@ fn write_instruction(check: &Check, path: &Path, code: Option<&Path>) -> String 
         .as_deref()
         .map_or_else(String::new, |link| format!("{DESIGN_KEY}: {link}\n"));
     format!(
-        "To write it (when you can write files, and the task needs the project's architecture or the person asks; otherwise use the card as a lead and check its claims against the code): read {folder}, then write {} starting with this frontmatter:\n---\nkind: project-card\ncommit: {commit}\nprompt_version: {}\n{design}---\nThen follow the card prompt (v{}):\n{}\nAfterwards check it with Hollow's workspaces.project_card action.",
+        "To write it (when you can write files, and the task needs the project's architecture or the person asks; otherwise use the card as a lead and check its claims against the code): read {folder}, then write {} starting with this frontmatter:\n---\nkind: project-card\ncommit: {commit}\nprompt_version: {}\n{design}---\nThen follow the card prompt (v{}):\n{}\nAfterwards check it with Burrow's workspaces.project_card action.",
         path.display(),
         check.current.prompt_version.unwrap_or(0),
         check.current.prompt_version.unwrap_or(0),
@@ -791,7 +791,7 @@ pub(crate) fn draft_beside(card: &Path) -> Option<PathBuf> {
 fn draft_line(card: &Path) -> String {
     draft_beside(card).map_or_else(String::new, |d| {
         format!(
-            " A first-connect draft Hollow wrote by reading the repository (facts, run hints and what needs attention) is at {}: start from it and check each fact in the code.",
+            " A first-connect draft Burrow wrote by reading the repository (facts, run hints and what needs attention) is at {}: start from it and check each fact in the code.",
             d.display()
         )
     })
@@ -853,7 +853,7 @@ fn design_text(d: &DesignCheck, code: Option<&Path>) -> String {
         |dir| format!("the styling source in {}", dir.display()),
     );
     format!(
-        "\n\nTo write the design brief (when you can write files, and the task touches the UI or the person asks): read {folder}, then write {path} starting with this frontmatter:\n{}\nThen follow the design prompt (v{}):\n{}\nAfterwards check it with Hollow's workspaces.project_card action.",
+        "\n\nTo write the design brief (when you can write files, and the task touches the UI or the person asks): read {folder}, then write {path} starting with this frontmatter:\n{}\nThen follow the design prompt (v{}):\n{}\nAfterwards check it with Burrow's workspaces.project_card action.",
         design_frontmatter(&d.check.current),
         d.check.current.prompt_version.unwrap_or(0),
         body_of(DESIGN_PROMPT),
@@ -919,7 +919,7 @@ pub(crate) fn action(root: &Path, id: &str) -> Result<serde_json::Value, String>
         "requiredSections": REQUIRED,
         "rewrite": check.needs_write(),
     });
-    // BI7: the first-connect draft, when Hollow wrote one.
+    // BI7: the first-connect draft, when Burrow wrote one.
     if let Some(draft) = draft_beside(&path) {
         out["draft"] = serde_json::json!(draft.display().to_string());
     }

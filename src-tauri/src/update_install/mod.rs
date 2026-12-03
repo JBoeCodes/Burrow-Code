@@ -1,10 +1,10 @@
-//! `hollow install-update`: the installer inside the app (updates design
+//! `burrow install-update`: the installer inside the app (updates design
 //! 2026-11-14, section 6 and section 9; lane U row U4).
 //!
 //! A port of `scripts/install-macos-app.mjs` into the binary, so an update
 //! installs without a repository checkout or Node. It is meant to run from
 //! the staged new bundle's own binary as a detached process ([`detach`]: own
-//! session and process group, no `HOLLOW_*` variables) while the old app
+//! session and process group, no `BURROW_*` variables) while the old app
 //! quits. The `.mjs` path and `self_install.rs` are unchanged; this mode is
 //! additive (U10 consolidates later).
 //!
@@ -24,13 +24,13 @@
 //!    ([`snapshot`], `snapshot-written`; a failure stops the install, exit 6).
 //! 6. Swaps it in ([`swap`], `promoted`): an atomic `renamex_np(RENAME_SWAP)`,
 //!    so there is never a moment with no app at the install path, and the old
-//!    app becomes `.Hollow.app.previous` (the older previous waits as
-//!    `.Hollow.app.update-discard` until the new app is healthy).
+//!    app becomes `.Burrow.app.previous` (the older previous waits as
+//!    `.Burrow.app.update-discard` until the new app is healthy).
 //! 7. Reopens the app and watches it start ([`health`], `started`, then
 //!    `healthy`). Two failed starts undo the swap (`rolled-back`), reopen
 //!    the previous app and write `last-install-failure.json` (exit 8).
 //!
-//! `--go-back` swaps `.Hollow.app.previous` back, journaled; with
+//! `--go-back` swaps `.Burrow.app.previous` back, journaled; with
 //! `--restore-snapshot` it first puts the Sessions databases back from an
 //! install's snapshot ([`restore`], row U6; exit 12 when it can't, with
 //! nothing changed).
@@ -62,14 +62,14 @@ mod tests;
 use std::path::{Path, PathBuf};
 
 /// The team the update's Developer ID belongs to (design section 3). A
-/// config value: `--expected-team` or `HOLLOW_UPDATE_TEAM` override it, and
+/// config value: `--expected-team` or `BURROW_UPDATE_TEAM` override it, and
 /// `-` (or `adhoc`) expects an ad hoc signature with no team.
 pub(crate) const DEFAULT_TEAM: &str = "TEAM000000";
 /// The only bundle this installer installs.
-pub(crate) const BUNDLE_ID: &str = "com.hollow.app";
-pub(crate) const DEFAULT_APP: &str = "/Applications/Hollow.app";
+pub(crate) const BUNDLE_ID: &str = "com.burrow.app";
+pub(crate) const DEFAULT_APP: &str = "/Applications/Burrow.app";
 
-/// The exit statuses of `hollow install-update` (documented in
+/// The exit statuses of `burrow install-update` (documented in
 /// build-and-ship.md; U5 maps them to words).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Exit {
@@ -88,7 +88,7 @@ pub(crate) enum Exit {
     NotWritable = 5,
     /// The Sessions snapshot failed, so nothing was swapped.
     SnapshotFailed = 6,
-    /// Hollow did not quit in time, so nothing was swapped.
+    /// Burrow did not quit in time, so nothing was swapped.
     AppRunning = 7,
     /// The new version failed to start twice; the previous one is back.
     WentBack = 8,
@@ -170,7 +170,7 @@ impl Layout {
         let name = app
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_else(|| "Hollow.app".into());
+            .unwrap_or_else(|| "Burrow.app".into());
         let at = |suffix: &str| dir.join(format!(".{name}.{suffix}"));
         Self {
             installed: app.to_path_buf(),
@@ -192,7 +192,7 @@ pub(crate) fn install_dir(app: &Path) -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("/"))
 }
 
-/// `~/Library/Application Support/com.hollow.app/installer`: the folder
+/// `~/Library/Application Support/com.burrow.app/installer`: the folder
 /// the `.mjs` keeps its lock and journals in. This installer shares the
 /// lock and keeps its own journals in `update-journal/` there.
 pub(crate) fn default_state_dir() -> Option<PathBuf> {
@@ -210,7 +210,7 @@ pub(crate) fn default_state_dir() -> Option<PathBuf> {
     }
 }
 
-/// `~/Library/Application Support/Hollow/Sessions`: where the Sessions
+/// `~/Library/Application Support/Burrow/Sessions`: where the Sessions
 /// databases live (`instance::support_dir`, everyday instance).
 pub(crate) fn default_sessions_dir() -> Option<PathBuf> {
     #[cfg(test)]

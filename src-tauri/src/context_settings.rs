@@ -82,7 +82,7 @@ pub struct ProjectContext {
 #[serde(rename_all = "camelCase")]
 pub struct ProjectsLayer {
     pub with_context: Vec<ProjectContext>,
-    /// Project folders Hollow knows of.
+    /// Project folders Burrow knows of.
     pub total: usize,
     /// Only the first [`PROJECTS_MAX`] were looked at.
     pub capped: bool,

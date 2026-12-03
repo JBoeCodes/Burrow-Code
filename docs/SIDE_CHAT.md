@@ -29,7 +29,7 @@ A second chat beside the one on screen, for a quick question about it that must 
    resumed.
 3. **Never stronger than the parent.** The mode is at most the parent's last recorded mode and `plan` (read only)
    unless Same access is on. `side_chat::clamp_admitted` applies this at queue admission to every send into a side
-   chat, whoever sent it (`hollow_app`, the phone, a held send). The agent is the parent's own.
+   chat, whoever sent it (`burrow_app`, the phone, a held send). The agent is the parent's own.
 4. **Isolated in the window.** `store/sideChat.ts` reads only `chat-event`s tagged with its own conversation key;
    `chatRouting.routeEvent` files those as `orphan` for the main runtime. Approval cards bound to the side chat
    show in the pane.

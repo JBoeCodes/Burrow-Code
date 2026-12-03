@@ -14,7 +14,7 @@ for (const theme of ['light', 'dark', 'glass']) test(`checklist studio in ${them
   expect(await studio.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   const result = await new AxeBuilder({ page }).include('[aria-label="Canvas kit gallery"] iframe').withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(result.violations.filter(v => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
-  if (process.env.HOLLOW_LANE_SHOTS) await studio.screenshot({ path: join(process.env.HOLLOW_LANE_SHOTS, `y4-${theme}-${info.project.name}.png`) });
+  if (process.env.BURROW_LANE_SHOTS) await studio.screenshot({ path: join(process.env.BURROW_LANE_SHOTS, `y4-${theme}-${info.project.name}.png`) });
   const ask = page.getByRole('region', { name: 'Canvas ask gallery', exact: true });
   await ask.getByRole('button', { name: 'Expand artifact' }).click();
   const checklist = ask.frameLocator('iframe').locator('hc-checklist');
@@ -23,5 +23,5 @@ for (const theme of ['light', 'dark', 'glass']) test(`checklist studio in ${them
   await expect(checklist.getByRole('radio')).toHaveCount(6);
   await checklist.getByRole('radio', { name: 'Keyboard navigation: Pass', exact: true }).check();
   await checklist.getByRole('radio', { name: 'VoiceOver labels: Skip', exact: true }).check();
-  if (process.env.HOLLOW_LANE_SHOTS) await checklist.screenshot({ path: join(process.env.HOLLOW_LANE_SHOTS, `y4-ask-${theme}-${info.project.name}.png`) });
+  if (process.env.BURROW_LANE_SHOTS) await checklist.screenshot({ path: join(process.env.BURROW_LANE_SHOTS, `y4-ask-${theme}-${info.project.name}.png`) });
 });

@@ -10,7 +10,7 @@
 # tab and on pushes to release/* branches. Run it by hand after changing this
 # file or the pinned toolchain.
 #
-# No secrets. The shipped config signs with the local "Hollow Dev Signing"
+# No secrets. The shipped config signs with the local "Burrow Dev Signing"
 # identity, which a runner doesn't have, so this lane overrides it with an
 # ad-hoc signature ("-"). Nothing is uploaded: the job only proves the bundle
 # builds, verifies and passes its embedding self-test.
@@ -54,12 +54,12 @@ jobs:
       - run: npx tauri build --ci --bundles app --config '{"bundle":{"macOS":{"signingIdentity":"-"}}}'
       - name: Verify the bundle
         run: |
-          app=src-tauri/target/release/bundle/macos/Hollow.app
+          app=src-tauri/target/release/bundle/macos/Burrow.app
           test -d "$app"
           du -sh "$app"
           /usr/bin/codesign --verify --deep --strict --verbose=2 "$app"
           node scripts/source-provenance.mjs --check "$app/Contents/Resources/build-provenance.json"
-          out="$("$app/Contents/MacOS/hollow" embed-selftest)"
+          out="$("$app/Contents/MacOS/burrow" embed-selftest)"
           echo "$out"
           # default_model_dir() falls back to src-tauri/models, which exists on
           # this runner, so require the model to have loaded from the bundle.

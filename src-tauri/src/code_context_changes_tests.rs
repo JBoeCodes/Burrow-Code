@@ -4,7 +4,7 @@
 //! module, a TypeScript test file through an import (one level) and a
 //! Playwright spec, reports a macro-only
 //! reference in `cannotMap`, and stops at `depth`; strict arguments. The
-//! evaluation on merged Hollow PRs is `evaluate_on_merged_prs` (ignored).
+//! evaluation on merged Burrow PRs is `evaluate_on_merged_prs` (ignored).
 
 use super::*;
 use crate::code_context::tests::{repo, target};
@@ -576,20 +576,20 @@ fn score(git: &Git, pr: &str, merge: &str, cache: &Path, tuning: Tuning) -> Scor
 }
 
 /// The evaluation in docs/CODE_CONTEXT.md (not part of the suite):
-/// `HOLLOW_CC5_EVAL=<a hollow checkout> cargo test --lib
+/// `BURROW_CC5_EVAL=<a burrow checkout> cargo test --lib
 /// code_context::changes::tests::evaluate_on_merged_prs -- --ignored
 /// --nocapture`. Reads only git objects (no work tree is touched).
 #[test]
-#[ignore = "evaluation, run by hand: affected_tests on 10 merged Hollow PRs (docs/CODE_CONTEXT.md)"]
+#[ignore = "evaluation, run by hand: affected_tests on 10 merged Burrow PRs (docs/CODE_CONTEXT.md)"]
 fn evaluate_on_merged_prs() {
-    let Ok(src) = std::env::var("HOLLOW_CC5_EVAL") else {
+    let Ok(src) = std::env::var("BURROW_CC5_EVAL") else {
         return;
     };
     let git = Git::open(Path::new(&src)).unwrap();
-    // HOLLOW_CC5_EVAL_CACHE keeps the base indexes between runs.
+    // BURROW_CC5_EVAL_CACHE keeps the base indexes between runs.
     let tmp = tempfile::tempdir().unwrap();
     let cache =
-        std::env::var("HOLLOW_CC5_EVAL_CACHE").map_or(tmp.path().to_path_buf(), PathBuf::from);
+        std::env::var("BURROW_CC5_EVAL_CACHE").map_or(tmp.path().to_path_buf(), PathBuf::from);
     std::fs::create_dir_all(&cache).unwrap();
     let prs = [
         ("#1584", "583e9f6cd"),
@@ -680,11 +680,11 @@ fn evaluate_on_merged_prs() {
 
 /// The listing for a break-on-purpose check (docs/CODE_CONTEXT.md): with
 /// the break committed as a scratch commit in the checkout
-/// `HOLLOW_CC5_LIST`, prints what `affected_tests` lists against `HEAD~1`.
+/// `BURROW_CC5_LIST`, prints what `affected_tests` lists against `HEAD~1`.
 #[test]
 #[ignore = "evaluation, run by hand: the listing for a break-on-purpose check (docs/CODE_CONTEXT.md)"]
 fn list_for_worktree() {
-    let Ok(root) = std::env::var("HOLLOW_CC5_LIST") else {
+    let Ok(root) = std::env::var("BURROW_CC5_LIST") else {
         return;
     };
     let cache = tempfile::tempdir().unwrap();

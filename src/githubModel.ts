@@ -137,8 +137,8 @@ export function linearWords(ref: Pick<LinearRef, 'key' | 'title'>): string {
   return ref.title ? `${ref.key} ${ref.title}` : ref.key;
 }
 
-/** The note under a Linear key Hollow's tracker mirror doesn't have. */
-export const LINEAR_UNTRACKED = 'Not in Hollow’s tracker mirror, so there is no link to open.';
+/** The note under a Linear key Burrow's tracker mirror doesn't have. */
+export const LINEAR_UNTRACKED = 'Not in Burrow’s tracker mirror, so there is no link to open.';
 
 /** The tracker address a Linear link opens (https only), else null. */
 export function linearLink(ref: Pick<LinearRef, 'url'>): string | null {

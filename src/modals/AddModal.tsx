@@ -49,7 +49,7 @@ export function AddModal() {
   const [draftLoaded,setDraftLoaded]=createSignal(false);
   const [offeredSeed,setOfferedSeed]=createSignal('');
   const openings=latestRequest();
-  const draftKey='hollow.add-sheet.draft';
+  const draftKey='burrow.add-sheet.draft';
   function readDraft(){try{return sessionStorage.getItem(draftKey)??'';}catch{return text();}}
   const [parsed, setParsed] = createSignal<{ for: string; value: ParsedQuickAdd } | null>(null);
   let input: HTMLTextAreaElement | undefined;
@@ -119,7 +119,7 @@ export function AddModal() {
     switch (kind()) {
       case 'task': return 'Tasks · a local task file (tasks/)';
       case 'note': return `Library · library/${noteName(text())}.md`;
-      case 'source': return file() ? `Library · source notes from ${file()!.split('/').pop()} (the original isn’t changed)` : isWebAddress(text()) ? 'Library · source notes from the public page (Hollow reads it signed out)' : 'Library · source notes from the pasted text';
+      case 'source': return file() ? `Library · source notes from ${file()!.split('/').pop()} (the original isn’t changed)` : isWebAddress(text()) ? 'Library · source notes from the public page (Burrow reads it signed out)' : 'Library · source notes from the pasted text';
       case 'file': return w ? `${w} · sources/ (a snapshot; the original isn’t changed)` : 'Choose a workspace for the snapshot';
       case 'recording': return w ? `${w} · a link to the recording (it stays in Plaud)` : 'Choose a workspace to link the recording to';
     }
@@ -137,7 +137,7 @@ export function AddModal() {
   }
   // Stepping back where a key or tray item summoned the sheet from (S5
   // review): armed as it closes, cancelled by any click, key or focus loss in
-  // Hollow or a page change, and only then `go()`: 0.7 s after the save is
+  // Burrow or a page change, and only then `go()`: 0.7 s after the save is
   // done (an import's, once it succeeded), so its notice is seen first.
   function armStepBack() {
     const page = activePage();
@@ -159,8 +159,8 @@ export function AddModal() {
     const token=openings.peek();
     const submittedText=text();const submittedFile=file();const submittedKind=kind();const submittedTarget=target();
     const ownsView=()=>openings.isLatest(token)&&isOpen();
-    // A sheet a key or tray item opened never moves Hollow after a save: its
-    // notice offers Open, and Hollow steps back where it was (S5 review).
+    // A sheet a key or tray item opened never moves Burrow after a save: its
+    // notice offers Open, and Burrow steps back where it was (S5 review).
     const fromKey=summoned();
     let step: ReturnType<typeof armStepBack> | null = null;
     const t = text().trim();
@@ -205,7 +205,7 @@ export function AddModal() {
               }
               const reason = errMsg(e).trim();
               flashFooter(`× Import failed: ${reason}${/[.!?]$/.test(reason) ? '' : '.'}${kept ? ' Your text is back in Add.' : ''}`, 8000);
-              // From a key: bring Hollow forward, with the draft open again
+              // From a key: bring Burrow forward, with the draft open again
               // when nothing else holds the keyboard, so neither goes unseen.
               if (imported) {
                 imported.cancel(); void api.afterSummonedCapture(false).catch(() => {});
@@ -229,7 +229,7 @@ export function AddModal() {
       if(ownsView()&&unchanged){
         close();
         // Opened from another app or the tray: go back there, as the quick
-        // windows did (lib.rs knows where, and does nothing when Hollow was
+        // windows did (lib.rs knows where, and does nothing when Burrow was
         // already in front). An import goes once it has succeeded.
         if(fromKey){setSummoned(false);if(submittedKind!=='source')armStepBack().go();}
       } else step?.cancel();

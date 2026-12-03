@@ -85,7 +85,7 @@ describe('the composer drop target (P0-07, C5)', () => {
     expect(carriesFiles({ types: [], items: [{ kind: 'file' }] })).toBe(true);
     expect(carriesFiles({ types: [], files: [file('a.pdf', 'application/pdf')] })).toBe(true);
     // A conversation, task or link drag carries none.
-    expect(carriesFiles({ types: ['application/x-hollow-task', 'text/plain'], items: [{ kind: 'string' }] })).toBe(false);
+    expect(carriesFiles({ types: ['application/x-burrow-task', 'text/plain'], items: [{ kind: 'string' }] })).toBe(false);
     expect(carriesFiles(null)).toBe(false);
   });
 

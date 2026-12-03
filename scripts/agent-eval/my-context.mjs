@@ -5,7 +5,7 @@
 //   node scripts/agent-eval/my-context.mjs [--session <key>] [--json]
 //        [--vault <dir> | --db <file>] [--marker <file>] [--transcripts <dir>]...
 //
-// The run comes from the scratch marker (`$HOLLOW_SCRATCH_DIR/.hollow-scratch`,
+// The run comes from the scratch marker (`$BURROW_SCRATCH_DIR/.burrow-scratch`,
 // scratch.rs), because a chat's Bash environment carries no run id; with
 // `--session`, from that conversation's running turn instead. The usage
 // ledger names the run's native session, and its Claude transcript's last
@@ -27,8 +27,8 @@ const MISSING = 3;
 
 const USAGE = `usage: node scripts/agent-eval/my-context.mjs [--session <key>] [--json]
        [--vault <dir> | --db <file>] [--marker <file>] [--transcripts <dir>]...
-Without --session the run comes from $HOLLOW_SCRATCH_DIR/.hollow-scratch. Without --vault or --db
-every sessions database under Hollow's Application Support is searched for the run.`;
+Without --session the run comes from $BURROW_SCRATCH_DIR/.burrow-scratch. Without --vault or --db
+every sessions database under Burrow's Application Support is searched for the run.`;
 
 class Missing extends Error {}
 
@@ -54,7 +54,7 @@ export function parseArgs(argv) {
 
 /** The run id in a scratch marker, or Missing. */
 export function markerRunId(file) {
-  if (!file || !existsSync(file)) throw new Missing(`no scratch marker at ${file ?? '$HOLLOW_SCRATCH_DIR/.hollow-scratch'}`);
+  if (!file || !existsSync(file)) throw new Missing(`no scratch marker at ${file ?? '$BURROW_SCRATCH_DIR/.burrow-scratch'}`);
   let m;
   try {
     m = JSON.parse(readFileSync(file, 'utf8'));
@@ -65,7 +65,7 @@ export function markerRunId(file) {
   return m.runId;
 }
 
-/** The sessions databases to search: the named one, or every one Hollow keeps. */
+/** The sessions databases to search: the named one, or every one Burrow keeps. */
 function databases(o, support) {
   if (o.db) return [resolve(o.db)];
   if (o.vault) return [defaultDb(resolve(o.vault), support)];
@@ -118,8 +118,8 @@ async function findRun(o, runId, support) {
 }
 
 /** Measure the run's live context. Throws Missing when a source is absent. */
-export async function myContext(o, { env = process.env, support = join(homedir(), 'Library', 'Application Support', 'Hollow'), now = Date.now() } = {}) {
-  const runId = o.session ? null : markerRunId(o.marker ?? (env.HOLLOW_SCRATCH_DIR && join(env.HOLLOW_SCRATCH_DIR, '.hollow-scratch')));
+export async function myContext(o, { env = process.env, support = join(homedir(), 'Library', 'Application Support', 'Burrow'), now = Date.now() } = {}) {
+  const runId = o.session ? null : markerRunId(o.marker ?? (env.BURROW_SCRATCH_DIR && join(env.BURROW_SCRATCH_DIR, '.burrow-scratch')));
   const { row, source, db } = await findRun(o, runId, support);
   if (!row.native_session) throw new Missing(`run ${row.run_id} has no native session in the ledger yet`);
   const roots = o.transcripts.length

@@ -411,7 +411,7 @@ export function CommandPalette() {
     if (!q && sc !== 'all') return all.filter(i => inScope(sc, i.group) && !i.id.startsWith('workspace-section:'));
     if (!q) return paletteDefaultOrder(all, recentIds(), chatAgentSessionKey());
     // ── Natural-language task queries ────────────────────────────────
-    // "overdue & p1", "today @urgent", "#hollow & active" — when the query
+    // "overdue & p1", "today @urgent", "#burrow & active" — when the query
     // uses the task-filter grammar, evaluate it for real over the full task
     // set (the same matcher the Tasks FilterBar uses) instead of fuzzy
     // text-matching, and lead with those rows. Whitespace between clauses

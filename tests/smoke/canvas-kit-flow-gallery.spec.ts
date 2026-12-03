@@ -17,6 +17,6 @@ for (const theme of ['light', 'dark', 'glass'])
         expect(await studio.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
         const result = await new AxeBuilder({ page }).include('[aria-label="Canvas kit gallery"] iframe').withTags(['wcag2a', 'wcag2aa']).analyze();
         expect(result.violations.filter(v => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
-        if (process.env.HOLLOW_LANE_SHOTS)
-            await studio.screenshot({ path: join(process.env.HOLLOW_LANE_SHOTS, `v2-${theme}-${info.project.name}.png`) });
+        if (process.env.BURROW_LANE_SHOTS)
+            await studio.screenshot({ path: join(process.env.BURROW_LANE_SHOTS, `v2-${theme}-${info.project.name}.png`) });
     });

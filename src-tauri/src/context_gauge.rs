@@ -1,7 +1,7 @@
 //! The live context gauge (OB11): how full each running chat turn's own
 //! context window is, so `sessions.context` can tell the agent before it
 //! decides when to hand over. Handover lanes handed over at a median 615K
-//! tokens because the trigger was a feeling; Hollow already knew the figure
+//! tokens because the trigger was a feeling; Burrow already knew the figure
 //! ([`crate::usage::UsageAccumulator::context_tokens`]) and never said it.
 //!
 //! **Registry.** `chat::drive_turn_attempts` registers its run by history
@@ -32,7 +32,7 @@
 //! told about yet, and once after each compaction the stream reported, a
 //! pointer at `sessions.task_state` ([`COMPACTED_NOTE`], R1's in-turn
 //! half). The broker sends it as a second text block of the next
-//! `hollow_app` tool result (`app_broker::answered`), so it costs
+//! `burrow_app` tool result (`app_broker::answered`), so it costs
 //! tool-result bytes only, and only past a step. The told step is the
 //! conversation's `derived_state` row of kind [`STEPS_KIND`]
 //! (`{announced}`): the broker stores it, and [`register`] seeds the next
@@ -47,11 +47,11 @@
 //! the same row ([`store_figure`]: `{tokens, window, announced}`, plus
 //! `reported: true` for a window the agent reported, A10; the told
 //! step lowered to the figure's own). The next resumed turn's message then
-//! starts with a `<hollow-context>` line when that figure passed a step the
+//! starts with a `<burrow-context>` line when that figure passed a step the
 //! conversation wasn't told ([`start_note`], which stores the step before
 //! the turn registers, so the in-turn channel starts from it: one
 //! announcement per step across both channels). That is how an agent
-//! without `hollow_app` (Grok) hears of a step, and how a turn that ended
+//! without `burrow_app` (Grok) hears of a step, and how a turn that ended
 //! just past one does. A fresh native session starts from nothing
 //! ([`reset_steps`]).
 
@@ -81,9 +81,9 @@ const STEP_EVERY: u64 = 100_000;
 /// The `derived_state` kind of a conversation's told growth step.
 pub(crate) const STEPS_KIND: &str = "contextSteps";
 
-/// R1's in-turn half: what the next `hollow_app` result says once after a
+/// R1's in-turn half: what the next `burrow_app` result says once after a
 /// compaction the turn's stream reported.
-pub const COMPACTED_NOTE: &str = "[Hollow: your context was just compacted; run_action sessions.task_state returns this conversation's goal, rules and finished steps.]";
+pub const COMPACTED_NOTE: &str = "[Burrow: your context was just compacted; run_action sessions.task_state returns this conversation's goal, rules and finished steps.]";
 
 /// One live turn's latest reading.
 #[derive(Debug, Clone)]
@@ -253,7 +253,7 @@ fn ended() -> std::sync::MutexGuard<'static, BTreeMap<String, u64>> {
     ENDED.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// The model's context window in tokens, or `None` when Hollow can't tell
+/// The model's context window in tokens, or `None` when Burrow can't tell
 /// (see the module doc).
 pub fn context_window(agent: AgentKind, model: Option<&str>, used: Option<u64>) -> Option<u64> {
     if agent != AgentKind::Claude {
@@ -339,29 +339,29 @@ fn figure(tokens: u64, window: Option<u64>) -> String {
 }
 
 /// The step note (at most 200 bytes): how full the conversation's context
-/// is, of the window when Hollow knows it, and what to do. Addressed to the
+/// is, of the window when Burrow knows it, and what to do. Addressed to the
 /// conversation's main thread: a Claude Code subagent shares the parent's
-/// MCP connection, so its `hollow_app` result may be the one that carries
+/// MCP connection, so its `burrow_app` result may be the one that carries
 /// the note, and it must not hand the parent's work over.
 pub fn note_line(tokens: u64, window: Option<u64>) -> String {
     format!(
-        "[Hollow: this conversation's context is at {}. Main thread on a long job: finish the step and hand over (sessions.handover). A subagent: just mention it in your result.]",
+        "[Burrow: this conversation's context is at {}. Main thread on a long job: finish the step and hand over (sessions.handover). A subagent: just mention it in your result.]",
         figure(tokens, window),
     )
 }
 
-/// R2b: the start-of-turn line, `<hollow-context>` around the step note
+/// R2b: the start-of-turn line, `<burrow-context>` around the step note
 /// without its subagent clause (only the main thread reads a turn's
 /// message), with the blank line the wrapper's blocks end with. At most
 /// 220 bytes.
 pub fn start_line(tokens: u64, window: Option<u64>) -> String {
     format!(
-        "<hollow-context>This conversation's context is at {}. On a long job, finish the step and hand over (sessions.handover).</hollow-context>\n\n",
+        "<burrow-context>This conversation's context is at {}. On a long job, finish the step and hand over (sessions.handover).</burrow-context>\n\n",
         figure(tokens, window),
     )
 }
 
-/// What the calling run's next `hollow_app` result should add, if
+/// What the calling run's next `burrow_app` result should add, if
 /// anything: the compaction pointer once per new compaction, and the step
 /// note when the context passed a step the conversation wasn't told about.
 /// With it, the step now told (for [`store_announced`]). `None` for a
@@ -507,7 +507,7 @@ pub fn store_figure(
     put_steps(vault, key, row.as_ref(), payload);
 }
 
-/// R2b: the `<hollow-context>` line ([`start_line`]) a resumed turn of
+/// R2b: the `<burrow-context>` line ([`start_line`]) a resumed turn of
 /// conversation `key` starts with, when the stored figure passed a step the
 /// conversation wasn't told; the step is then stored as told, before the
 /// turn registers its gauge, so neither channel repeats it. `None` without
@@ -699,7 +699,7 @@ mod tests {
         );
         let line = note_line(412_345, Some(ONE_MILLION));
         assert!(
-            line.starts_with("[Hollow: this conversation's context is at 412K of 1M. Main thread"),
+            line.starts_with("[Burrow: this conversation's context is at 412K of 1M. Main thread"),
             "{line}"
         );
         // A subagent sharing the connection may read it: only the main
@@ -768,7 +768,7 @@ mod tests {
         drop(guard);
 
         // The stored figure keeps the reported window's steps for the next
-        // turn's `<hollow-context>` line; an inferred window doesn't.
+        // turn's `<burrow-context>` line; an inferred window doesn't.
         let dir = tempfile::tempdir().unwrap();
         let (vault, key) = (dir.path(), "s-20261019-a10codex1");
         crate::session_store::start_turn(vault, key, "codex", "/tmp", "run-1", "hi").unwrap();
@@ -982,7 +982,7 @@ mod tests {
         let line = start_note(vault, key).expect("400K");
         assert_eq!(
             line,
-            "<hollow-context>This conversation's context is at 412K of 1M. On a long job, finish the step and hand over (sessions.handover).</hollow-context>\n\n"
+            "<burrow-context>This conversation's context is at 412K of 1M. On a long job, finish the step and hand over (sessions.handover).</burrow-context>\n\n"
         );
         assert_eq!(announced_step(vault, key), 400_000, "the turn's gauge seed");
         assert_eq!(start_note(vault, key), None, "once");

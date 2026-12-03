@@ -71,7 +71,7 @@ test('Preview configuration describes the run and calls no run path; Run now is 
   await page.addInitScript(() => localStorage.setItem('mockConnectors', JSON.stringify([{
     id: 'linear', name: 'Linear', description: '', transport: 'http', command: '', args: [], url: 'https://mcp.linear.app/mcp',
     serverId: '', iconUrl: '', envKeys: [], headerKeys: [], agents: ['claude'], chat: true, automations: true, mode: 'always',
-    autoApprove: false, enabled: true, origin: 'hollow', updatedAt: '2026-10-01T00:00:00Z',
+    autoApprove: false, enabled: true, origin: 'burrow', updatedAt: '2026-10-01T00:00:00Z',
   }])));
   const review = await openBrief(page);
   await review.getByRole('button', { name: 'Automation options' }).click();

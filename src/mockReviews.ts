@@ -80,7 +80,7 @@ export function reviewsFixture(command: string, args: Record<string, unknown> | 
       let n = 1, rel = '';
       do { rel = `outputs/reviews/${n === 1 ? stem : `${stem}-${n}`}${SUFFIX}`; n++; } while (notes.has(`${workspace.path}/${rel}`));
       const image = `${rel.slice(0, -SUFFIX.length)}/c1.png`;
-      const file = { hollowAnnotations: 1, id: uuid(), title, workspaceId: id, createdAt: now, updatedAt: now, captures: [record(input.capture, 'c1', image, null)], links: [] };
+      const file = { burrowAnnotations: 1, id: uuid(), title, workspaceId: id, createdAt: now, updatedAt: now, captures: [record(input.capture, 'c1', image, null)], links: [] };
       log({ command, rel, marks: input.capture.marks.length, url: input.capture.url, viewport: input.capture.viewport, capturedAt: input.capture.capturedAt });
       return { value: wire(rel, write(rel, file)) };
     }

@@ -12,7 +12,7 @@
 //! stdout line ([`AppSession::on_line`]), so the tests replay recorded
 //! sessions (`fixtures/codex/app-server-*.jsonl`). One session is one turn:
 //! - **Handshake**, each request written only once the one before it is
-//!   answered: `initialize` (client `hollow`), the `initialized`
+//!   answered: `initialize` (client `burrow`), the `initialized`
 //!   notification, `thread/start` (cwd, model, approval policy, sandbox,
 //!   config; `ephemeral` for a one-shot) or `thread/resume {threadId,
 //!   excludeTurns: true}` with the same settings, then `turn/start` with the
@@ -34,7 +34,7 @@
 //!   | `error` | `error {message}`; nothing when `willRetry` (the server retries it, so it isn't the turn's end) |
 //!   | `thread/tokenUsage/updated` | nonterminal `turn.usage` snapshot: this turn's tokens (the last `total` less what the thread held before the turn's first model call); a successful `turn.completed` supplies the final report. No usable notification means unknown, never zero. |
 //!   | `account/rateLimits/updated` | passive `account.rate_limits` snapshot, normalized and cached for this run's provider/login; never starts a request |
-//!   | `turn/completed` `completed` / `failed` / `interrupted` | `turn.completed {usage}` / `turn.failed {error: {message, codex_error_info}}` / nothing after a stop Hollow asked or noted ([`AppSession::note_stopping`]; exec's SIGINT leaves no terminal line either), else `turn.failed` ("Codex interrupted the turn…"), so it never reads as a success |
+//!   | `turn/completed` `completed` / `failed` / `interrupted` | `turn.completed {usage}` / `turn.failed {error: {message, codex_error_info}}` / nothing after a stop Burrow asked or noted ([`AppSession::note_stopping`]; exec's SIGINT leaves no terminal line either), else `turn.failed` ("Codex interrupted the turn…"), so it never reads as a success |
 //!
 //!   Output that ends before the turn did is `turn.failed` too
 //!   ([`AppSession::ended_early`]).
@@ -52,7 +52,7 @@
 //!   anyone, so a request the server makes (an approval, user input, an MCP
 //!   elicitation, a dynamic tool call) gets the decline of its own shape and
 //!   the turn goes on as exec's would; anything else gets a JSON-RPC
-//!   "method not found". In Hollow's modes the policy is `never` (auto's
+//!   "method not found". In Burrow's modes the policy is `never` (auto's
 //!   requests go to Codex's own reviewer), so these are a backstop.
 //! - **Steers.** [`AppSession::steer`] writes `turn/steer {threadId,
 //!   expectedTurnId, clientUserMessageId, input}`; before `turn/start` is
@@ -80,9 +80,9 @@ use serde_json::{json, Map, Value};
 use std::collections::{HashMap, HashSet};
 
 /// The client name the server records (its `userAgent` and `originator`).
-const CLIENT_NAME: &str = "hollow";
+const CLIENT_NAME: &str = "burrow";
 /// Why a legacy approval request is denied.
-const NO_APPROVALS: &str = "Hollow runs Codex without approval prompts";
+const NO_APPROVALS: &str = "Burrow runs Codex without approval prompts";
 
 /// What one turn starts with: `agent::codex_app_server_start` builds it
 /// from a run spec.
@@ -330,7 +330,7 @@ impl AppSession {
                         self.approval_warned = true;
                         step.exec_lines.push(json!({"type": "item.completed", "item": {
                             "id": self.item_id(), "type": "error",
-                            "message": "Codex requested approval that Hollow cannot provide here. The request was declined. Review the task and permissions before trying again."
+                            "message": "Codex requested approval that Burrow cannot provide here. The request was declined. Review the task and permissions before trying again."
                         }}).to_string());
                     }
                 }
@@ -401,7 +401,7 @@ impl AppSession {
         Vec::new()
     }
 
-    /// Hollow is stopping the turn some other way (a chat turn's Stop ends
+    /// Burrow is stopping the turn some other way (a chat turn's Stop ends
     /// the process group): an `interrupted` completion the server prints as
     /// it shuts down is that stop, not a failure. Writes nothing; held
     /// steers are reported undelivered.
@@ -819,7 +819,7 @@ impl AppSession {
                 };
                 step.exec_lines.push(line.to_string());
             }
-            // Hollow's own stop: nothing, as exec's SIGINT leaves nothing
+            // Burrow's own stop: nothing, as exec's SIGINT leaves nothing
             // (and a chat turn's Stop ends the process group anyway).
             "interrupted" if self.stop != Stop::NotAsked => {}
             other => {
@@ -939,7 +939,7 @@ fn answer_request(method: &str, id: &Value) -> String {
             json!({"decision": {"denied": {"rejection": NO_APPROVALS}}})
         }
         _ => {
-            let message = format!("Hollow does not answer {method}");
+            let message = format!("Burrow does not answer {method}");
             return json!({"jsonrpc": "2.0", "id": id, "error": {"code": -32601, "message": message}})
                 .to_string();
         }

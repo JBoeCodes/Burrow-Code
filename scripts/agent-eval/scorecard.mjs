@@ -1,5 +1,5 @@
 // The free efficiency scorecard (evening 2026-10-16, HF01). It joins what
-// Hollow already records about every run and reports it per surface and
+// Burrow already records about every run and reports it per surface and
 // agent, so a harness change can be measured before and after without a
 // paid eval run:
 //
@@ -46,7 +46,7 @@
 // result and rendered attachment; a Bash command and a Bash result are
 // classified in memory by regex. In SQL it works out two booleans over text
 // that never leaves it: a step result's unattended-turn refusal and a
-// Hollow-asked turn's exact `PULSE_OK` (OF23); out of a ledger row's
+// Burrow-asked turn's exact `PULSE_OK` (OF23); out of a ledger row's
 // `usage_json` it takes four numbers and a boolean, nothing else (USAGE_STATS_SQL,
 // OF28). It writes aggregates only: counts, bytes and booleans'
 // tallies; no message text, prompt, command, path inside a transcript or tool
@@ -75,7 +75,7 @@ import { newcombe, percentile } from './score.mjs';
  *  side without them), and S27's `verification.claims` per group and over
  *  the window, and R8's `transcripts.definitionLookups`. */
 export const SCHEMA = 2;
-export const KIND = 'hollow-scorecard';
+export const KIND = 'burrow-scorecard';
 /** A top-level run longer than this is a long run, out of latency percentiles. */
 export const LONG_RUN_MS = 30 * 60_000;
 /** compare marks a pair with fewer finished runs than this on either side as low-n. */
@@ -130,7 +130,7 @@ export function vaultStem(vault) {
   return `${name}-${createHash('sha256').update(canonical).digest('hex').slice(0, 16)}`;
 }
 
-export function defaultDb(vault, support = join(homedir(), 'Library', 'Application Support', 'Hollow')) {
+export function defaultDb(vault, support = join(homedir(), 'Library', 'Application Support', 'Burrow')) {
   return join(support, 'Sessions', `${vaultStem(vault)}.db`);
 }
 
@@ -211,18 +211,18 @@ export function readDb(db, { since, until, overlap = false }) {
   const sessions = has('sessions') ? db.prepare('select key, agent, cwd from sessions').all() : [];
   // All turns, so a reset's previous turn can be found across the window's
   // start; `inWindow` marks the ones counted.
-  // `asked_by` (who asked: NULL the person, `agent`, or Hollow's own
-  // `hollow:<kind>`, OB20) is a tag, not text.
+  // `asked_by` (who asked: NULL the person, `agent`, or Burrow's own
+  // `burrow:<kind>`, OB20) is a tag, not text.
   const turnCols = tableColumns(db, 'turns');
   const mode = turnCols.has('permission_mode') ? 'permission_mode' : 'null as permission_mode';
   const askedBy = turnCols.has('asked_by') ? 'asked_by' : 'null as asked_by';
   const allTurns = has('turns') ? db.prepare(`select session_key, ord, run_id, started_at, ended_at, status, ${mode}, ${askedBy} from turns`).all() : [];
   const turns = allTurns.filter((r) => inWindow(at(r.started_at)));
-  // OF23: whether a Hollow-asked turn's stored answer is exactly PULSE_OK
+  // OF23: whether a Burrow-asked turn's stored answer is exactly PULSE_OK
   // (one boolean per tagged turn, worked out in SQL; the text never leaves
   // it). NULL when its payload isn't JSON; no row without a stored transcript.
   const pulse = turnCols.has('asked_by') && has('transcripts')
-    ? db.prepare(`select t.session_key, t.ord, ${PULSE_OK_SQL} pulse_ok from turns t join transcripts tr on tr.session_key = t.session_key and tr.turn_ord = t.ord where t.asked_by like 'hollow:%'`).all()
+    ? db.prepare(`select t.session_key, t.ord, ${PULSE_OK_SQL} pulse_ok from turns t join transcripts tr on tr.session_key = t.session_key and tr.turn_ord = t.ord where t.asked_by like 'burrow:%'`).all()
     : [];
   // A stint's reason is why it was closed, written with its ended_at: a
   // reset happened at ended_at. Stints are counted by start, resets by end.
@@ -504,7 +504,7 @@ export const isPoll = (name, command) => POLL_TOOLS.test(name) || (name === 'Bas
 /** A call is poll-only when it used tools and every one was a wait. */
 export const isPollOnly = (tools) => tools.length > 0 && tools.every((t) => t.poll);
 
-/** A command that runs a test, build, typecheck or lint runner (or Hollow's
+/** A command that runs a test, build, typecheck or lint runner (or Burrow's
  *  gate): only such a command's clean exit can mask a failure. Decided from
  *  each segment's head and first arguments, never from the text anywhere in
  *  the command, so `grep -n vitest BUILD_LOG.md`, `cat tsconfig.json` and
@@ -767,8 +767,8 @@ export function indexTranscripts(roots) {
 /** The app tools Claude Code loads with the session (src-tauri/src/app_mcp.rs
  *  ALWAYS_LOAD; the test checks the two lists match). */
 export const ALWAYS_LOAD = ['run_action', 'list_sessions', 'read_session', 'describe_action', 'start_session', 'send_to_session'];
-/** `mcp__hollow_app__<tool>` → `<tool>`. */
-export const appTool = (name) => /^mcp__hollow_app__(\w+)$/.exec(name ?? '')?.[1] ?? null;
+/** `mcp__burrow_app__<tool>` → `<tool>`. */
+export const appTool = (name) => /^mcp__burrow_app__(\w+)$/.exec(name ?? '')?.[1] ?? null;
 /** How much of a failed Bash result the refusal classifier sees. */
 export const RESULT_PREFIX = 200;
 /** A wait result longer than this is not parsed (a wait answer is ~300 B). */
@@ -1938,11 +1938,11 @@ export function toolErrorsBlock({ steps, stepErrors, turns, agentOf, runs }) {
  *    before the spawn included). `unknownTiming` counts the rest.
  *  - reaskWithin120s: of the stopped turns with an `ended_at`, those whose
  *    next turn in the same conversation, asked by the person (`asked_by`
- *    NULL: not another agent or Hollow), started 0 to REASK_MS after it
+ *    NULL: not another agent or Burrow), started 0 to REASK_MS after it
  *    ended, both bounds inclusive: the person asked again. Caveat: NULL is
  *    only "the person" where the column is filled. `turns.asked_by` exists
- *    since 2026-10-07 (older rows are all NULL), and Hollow's own wakes and
- *    check-ins carry no `hollow:` tag until OB20 merges, so until then a
+ *    since 2026-10-07 (older rows are all NULL), and Burrow's own wakes and
+ *    check-ins carry no `burrow:` tag until OB20 merges, so until then a
  *    wake that follows a stopped turn within 120 s reads as a re-ask.
  *    `turns.asked` is never read to tell them apart.
  *  - toolFailuresPerTurn: `toolErrors`' failures (errors less the expected
@@ -2002,8 +2002,8 @@ export function outcomesBlock({ turns, turnsBySession, ledger, timingsOfRun, too
 
 // ── The Main agent's own turns (OF23) ────────────────────────────────────
 
-/** `mainAgent`: the window's turns Hollow asked itself (`turns.asked_by`
- *  `hollow:<kind>`, OB20: wake, checkin, weekly, wake_me…), overall (`all`)
+/** `mainAgent`: the window's turns Burrow asked itself (`turns.asked_by`
+ *  `burrow:<kind>`, OB20: wake, checkin, weekly, wake_me…), overall (`all`)
  *  and by kind. Per kind: turns; cost over the turns whose top-level chat
  *  ledger rows all carry a known cost (p50 and their sum, a floor while
  *  `unknownTurns` > 0, null when no turn's cost is known: never $0); tool
@@ -2016,7 +2016,7 @@ export function outcomesBlock({ turns, turnsBySession, ledger, timingsOfRun, too
  *  before the window's end; null without a log). No tagged turn: `status:
  *  "untagged"`, with `all` zeroed, not a missing block. */
 export function mainAgentBlock({ turns, ledger, steps, refusals = [], pulse = [], suggestions = null }) {
-  const tagged = turns.filter((t) => typeof t.asked_by === 'string' && t.asked_by.startsWith('hollow:'));
+  const tagged = turns.filter((t) => typeof t.asked_by === 'string' && t.asked_by.startsWith('burrow:'));
   const costByRun = new Map();
   for (const r of ledger) {
     if (r.surface !== 'chat' || r.parent_surface || !r.run_id) continue;
@@ -2053,19 +2053,19 @@ export function mainAgentBlock({ turns, ledger, steps, refusals = [], pulse = []
       pulseOk: { ok, n: pulses.length, share: pulses.length ? round4(ok / pulses.length) : null },
     };
   };
-  const kinds = [...new Set(tagged.map((t) => t.asked_by.slice('hollow:'.length) || 'unknown'))].sort();
+  const kinds = [...new Set(tagged.map((t) => t.asked_by.slice('burrow:'.length) || 'unknown'))].sort();
   return {
     status: tagged.length ? 'tagged' : 'untagged',
     turns: tagged.length,
     all: stats(tagged),
-    byKind: Object.fromEntries(kinds.map((k) => [k, stats(tagged.filter((t) => (t.asked_by.slice('hollow:'.length) || 'unknown') === k))])),
+    byKind: Object.fromEntries(kinds.map((k) => [k, stats(tagged.filter((t) => (t.asked_by.slice('burrow:'.length) || 'unknown') === k))])),
     suggestions,
   };
 }
 
 // ── Native memory writes against learnings accepted (S13) ────────────────
 
-/** `memory`: Claude Code's own auto-memory notes against Hollow's accepted
+/** `memory`: Claude Code's own auto-memory notes against Burrow's accepted
  *  learnings, over the window. Definitions:
  *  - nativeWrites: the joined runs' transcript Write/Edit/MultiEdit uses
  *    (main thread and subagents, each call once) into an auto-memory folder
@@ -2184,7 +2184,7 @@ const gapBucket = (ms) => (ms == null ? 'unknown' : ms < 5 * 60_000 ? 'lt5m' : m
  *  - toolSearch.selectedByTool: tool names in `select:` queries, by count
  *    (an entry that isn't a tool name counts as `other`).
  *  - alwaysLoad.usedShare[tool]: the share of turns that called
- *    `mcp__hollow_app__<tool>` at least once; `any`: one of the six.
+ *    `mcp__burrow_app__<tool>` at least once; `any`: one of the six.
  *  - firstCall.bySession: each turn's first main-thread call (the earliest
  *    distinct message id in its slice) by the turn's place in its session:
  *    `new` (the session has no earlier turn), `reset` (a stint of the
@@ -2679,7 +2679,7 @@ export function upgradeScorecard(s) {
  *  A pair with under LOW_N finished runs on either side is marked low-n,
  *  and so are the flags it raises. */
 export function compareScorecards(a0, b0, { p95Rise = 0.1 } = {}) {
-  for (const s of [a0, b0]) if (s?.kind !== KIND) throw new Error('compare takes two scorecard JSON files (kind hollow-scorecard)');
+  for (const s of [a0, b0]) if (s?.kind !== KIND) throw new Error('compare takes two scorecard JSON files (kind burrow-scorecard)');
   const [a, b] = [upgradeScorecard(a0), upgradeScorecard(b0)];
   const flags = [];
   const groups = {};
@@ -2962,7 +2962,7 @@ export function renderSummary(s) {
     const kind = ([k, v]) => `${k} ${v.turns} turns, cost p50 ${v.cost.p50Usd == null ? '—' : `$${v.cost.p50Usd.toFixed(2)}`} / sum ${sumText(v.cost)}${v.cost.unknownTurns ? ` (${v.cost.unknownTurns} without a cost)` : ''}, tools/turn ${v.toolsPerTurn ?? '—'}, read_session/turn ${v.readSessionPerTurn ?? '—'}, refusals ${v.refusals}, PULSE_OK ${pcn(v.pulseOk.ok, v.pulseOk.n)}`;
     const sg = ma.suggestions;
     const sugg = sg ? `; suggestions over ${sg.days} days: done ${sg.done}, not now ${sg.not_now}, never ${sg.never} (taken ${pcn(sg.done, sg.answered)})` : '';
-    out.push(`- Main agent (hollow: turns): ${ma.status === 'untagged' ? 'untagged (no turn carries a hollow: tag)' : Object.entries(ma.byKind).map(kind).join('; ')}${sugg}.`);
+    out.push(`- Main agent (burrow: turns): ${ma.status === 'untagged' ? 'untagged (no turn carries a burrow: tag)' : Object.entries(ma.byKind).map(kind).join('; ')}${sugg}.`);
   }
   const mem = s.memory;
   if (mem) out.push(`- Native memory writes ${mem.nativeWrites ?? '—'}${mem.nativeWriteRuns ? ` in ${runsWord(mem.nativeWriteRuns)}` : ''} (receipts ${mem.receiptMemoryWrites ?? '—'} over ${mem.receiptsWithMemoryWrites} that carry it) against learnings accepted ${mem.learningsAccepted ?? '—'}.`);

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CanvasPin } from '../canvas/liveModel';
 
-const key = 'hollow.canvasPins.v1';
+const key = 'burrow.canvasPins.v1';
 const pin: CanvasPin = { vault: '/vault', workspaceId: 'workspace', sessionKey: null, id: 'report', revision: 1,
   sha256: 'a'.repeat(64), title: 'Report', destination: 'home' };
 const replacement = { ...pin, revision: 2, sha256: 'b'.repeat(64) };

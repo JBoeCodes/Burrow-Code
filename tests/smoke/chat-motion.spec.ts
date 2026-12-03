@@ -36,7 +36,7 @@ const emit = (page: Page, payload: Record<string, unknown>) => page.evaluate(eve
 const calls = (page: Page, command: string) => page.evaluate(c => window.__mockApiCalls?.[c] ?? 0, command);
 
 const PROSE = (n: number, word: string) => Array.from({ length: n }, (_, i) => `${word} paragraph ${i + 1} of the closing notes.`).join('\n\n');
-const CANVAS = '```hollow-canvas\n<hc-canvas id="release-status" title="Release status" height="300">\n  <p>29 checks passed</p>\n</hc-canvas>\n```';
+const CANVAS = '```burrow-canvas\n<hc-canvas id="release-status" title="Release status" height="300">\n  <p>29 checks passed</p>\n</hc-canvas>\n```';
 
 test('cold reply chunk keeps the actual transcript at the bottom after prose arrives', async ({ page }) => {
   let release!: () => void;
@@ -63,7 +63,7 @@ async function openWorkspace(page: Page) {
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   await expect(page.locator('.work-header h1')).toHaveText('Release');
   // As in WebKit (the app's web view): no browser scroll anchoring to keep a
-  // canvas in place on its own, so these tests see Hollow's re-anchoring.
+  // canvas in place on its own, so these tests see Burrow's re-anchoring.
   await page.addStyleTag({ content: '.chat-scroll, .chat-scroll * { overflow-anchor: none !important; }' });
 }
 
@@ -128,15 +128,15 @@ for (const theme of ['light', 'dark', 'glass']) test(`chat motion ${theme}: time
   await expect(page.locator('.chat-run-timeline')).toContainText('Plan inspected');
   await expect(page.locator('.chat-run-timeline .toolcall-body').first()).toHaveCSS('opacity','1');
   expect((await new AxeBuilder({page}).include('.work-conversation').withTags(['wcag2a','wcag2aa']).analyze()).violations).toEqual([]);
-  if(process.env.HOLLOW_LANE_SHOTS) await page.locator('.work-conversation').screenshot({animations:'disabled',path:`${process.env.HOLLOW_LANE_SHOTS}/v8-timeline-${theme}-${info.project.name}.png`});
+  if(process.env.BURROW_LANE_SHOTS) await page.locator('.work-conversation').screenshot({animations:'disabled',path:`${process.env.BURROW_LANE_SHOTS}/v8-timeline-${theme}-${info.project.name}.png`});
   await ask(page, 'Draw the checked plan', 'motion-canvas');
-  await emit(page,{type:'assistantDelta',text:'```hollow-canvas\n<hc-canvas id="motion" title="Checked plan" height="340">\n'});
+  await emit(page,{type:'assistantDelta',text:'```burrow-canvas\n<hc-canvas id="motion" title="Checked plan" height="340">\n'});
   const skeleton=page.locator('.chat-preparation'); await expect(skeleton).toBeVisible();
   await expect(skeleton).toHaveCSS('height','340px'); await expect(skeleton).toContainText('Drawing');
   await expect(page.locator('.chat-working-mark')).toBeVisible();
   await expect.poll(async()=>(await geometry(page)).gap).toBeLessThan(80);
   expect(await page.locator('.chat-scroll').evaluate(el => el.scrollWidth > el.clientWidth + 1)).toBe(false);
-  if(process.env.HOLLOW_LANE_SHOTS) await page.locator('.work-conversation').screenshot({animations:'disabled',path:`${process.env.HOLLOW_LANE_SHOTS}/v8-${theme}-${info.project.name}.png`});
+  if(process.env.BURROW_LANE_SHOTS) await page.locator('.work-conversation').screenshot({animations:'disabled',path:`${process.env.BURROW_LANE_SHOTS}/v8-${theme}-${info.project.name}.png`});
   await emit(page,{type:'assistantDelta',text:'<p>One check needs repair.</p>\n</hc-canvas>\n```'});
   await expect(page.getByTitle('Canvas: Checked plan')).toBeVisible();
   await expect(skeleton).toHaveCount(0);
@@ -144,7 +144,7 @@ for (const theme of ['light', 'dark', 'glass']) test(`chat motion ${theme}: time
 test('motion is paused unseen and away, with static content under either reduced-motion gate',async({page})=>{
   await installEventBridge(page); await openWorkspace(page);await ask(page,'Draw the plan','motion-gates');
   await emit(page,{type:'toolUse',id:'gates',name:'Read',input:{file_path:'PLAN.md'}});
-  await emit(page,{type:'assistantDelta',text:'```hollow-canvas\n<hc-canvas id="motion" title="Checked plan" height="240">\n'});
+  await emit(page,{type:'assistantDelta',text:'```burrow-canvas\n<hc-canvas id="motion" title="Checked plan" height="240">\n'});
   const mark=page.locator('.chat-working-mark'), orbit=mark.locator('.chat-working-orbit');
   const skeleton=page.locator('.chat-preparation'), sheen=skeleton.locator('.chat-preparation-sheen');
   await expect(orbit).toHaveCSS('animation-play-state','running');await expect(sheen).toHaveCSS('animation-play-state','running');

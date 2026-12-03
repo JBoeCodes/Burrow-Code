@@ -4,13 +4,13 @@
 //!
 //! **Order** (as Restart to update's, `client.rs`): the plan must allow it;
 //! the previous copy must pass `codesign --verify`; the installed app is
-//! cloned to `<installer>/go-back-helper/<id>/Hollow.app` and the clone
+//! cloned to `<installer>/go-back-helper/<id>/Burrow.app` and the clone
 //! verified (signature, bundle id, this version, the same executable
 //! bytes), because the helper must not run from either bundle it swaps;
 //! then the work check (`confirmedKeys` as `setup_restart` takes them),
 //! the claim (phase `goingBack`), the skip (`skippedVersion` = this
 //! version), `last-update.json` (`kind: goBack`), and the detached
-//! `hollow install-update --go-back [--restore-snapshot <folder>]` from the
+//! `burrow install-update --go-back [--restore-snapshot <folder>]` from the
 //! clone. Just before the quit, running work and the helper get one more
 //! look; either undoes the claim, the skip and the record.
 
@@ -28,7 +28,7 @@ use std::sync::Arc;
 
 /// `update_unskip` while a go back is starting.
 pub(crate) const UNSKIP_GOING_BACK: &str =
-    "Hollow is going back to the previous version; undo the skip after it reopens.";
+    "Burrow is going back to the previous version; undo the skip after it reopens.";
 
 /// The helper clones' folder, in the installer folder.
 pub(crate) const HELPER_DIR: &str = "go-back-helper";
@@ -39,7 +39,7 @@ pub(crate) const HELPER_DIR: &str = "go-back-helper";
 #[cfg_attr(test, derive(ts_rs::TS))]
 #[serde(tag = "outcome", rename_all = "camelCase")]
 pub enum UpdateGoBackOutcome {
-    /// The installer started; Hollow quits in a moment and reopens as
+    /// The installer started; Burrow quits in a moment and reopens as
     /// `version`.
     Started {
         version: String,
@@ -153,7 +153,7 @@ impl Client {
                 .map(|p| p.version.as_str())
                 .unwrap_or("?");
             return Err(format!(
-                "Hollow {previous} can't safely read the chats this version saved. Choose Go back and restore data from before the update."
+                "Burrow {previous} can't safely read the chats this version saved. Choose Go back and restore data from before the update."
             ));
         }
         Ok(plan)
@@ -179,7 +179,7 @@ impl Client {
                 Ok(false)
             }
             UpdateGoBackOutcome::Refused { reason } => {
-                self.lock().note = Some(format!("Hollow didn't go back: {reason}"));
+                self.lock().note = Some(format!("Burrow didn't go back: {reason}"));
                 Err(reason)
             }
         }
@@ -209,7 +209,7 @@ impl Client {
         if let Err(why) = verify::check_bundle(&layout.previous, self.d.signer.as_ref(), None, None)
         {
             return refused(format!(
-                "The previous copy of Hollow doesn't pass its signature check, so it can't be put back: {why}"
+                "The previous copy of Burrow doesn't pass its signature check, so it can't be put back: {why}"
             ));
         }
         let install_id = crate::update_install::run::new_install_id(self.d.clock.now_ms());
@@ -330,12 +330,12 @@ impl Client {
     /// Clone the installed app for the helper and check the clone is this
     /// app: signature, bundle id, version and executable bytes.
     fn clone_helper(&self, app: &Path, state_dir: &Path, id: &str) -> Result<PathBuf, String> {
-        let fail = |why: String| format!("Hollow couldn't prepare to go back: {why}");
+        let fail = |why: String| format!("Burrow couldn't prepare to go back: {why}");
         sweep_helper_copies(state_dir);
         let dir = state_dir.join(HELPER_DIR).join(id);
         crate::update_install::lock::create_private_dir(&dir)
             .map_err(|e| fail(format!("{}: {e}", dir.display())))?;
-        let clone = dir.join(app.file_name().unwrap_or_else(|| "Hollow.app".as_ref()));
+        let clone = dir.join(app.file_name().unwrap_or_else(|| "Burrow.app".as_ref()));
         crate::update_install::effects::RealFs
             .copy_bundle(app, &clone)
             .map_err(fail)?;
@@ -403,7 +403,7 @@ impl Client {
         let note = match in_the_way {
             Some(what) => {
                 started.stop();
-                format!("Hollow didn't go back: {what} started meanwhile.")
+                format!("Burrow didn't go back: {what} started meanwhile.")
             }
             None => match started.exited() {
                 Some(why) => why,

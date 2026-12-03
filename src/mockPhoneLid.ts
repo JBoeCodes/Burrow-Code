@@ -1,14 +1,14 @@
-// Browser-mock Settings, Devices, Companion devices, iPhone app, Keep Hollow
+// Browser-mock Settings, Devices, Companion devices, iPhone app, Keep Burrow
 // running with the lid closed (2026-11-05; backend `phone_access/lid.rs`).
 // Off and on power, following the iPhone app's own mock (`mockPhoneAccess`
 // in localStorage: its switch and paired phones); the state lives in
 // localStorage `mockPhoneLid`, which a spec may seed: `enabled`,
 // `onBattery`, `source`, `batteryPercent`, `otherDisabled` (system sleep
-// turned off by someone else), `orphan` (Hollow's marker with no helper),
-// `otherCopy`, `heldOff` (system sleep still off with Hollow's marker after
-// Hollow stopped asking), `stopped` (the last pass of both of the helper's
+// turned off by someone else), `orphan` (Burrow's marker with no helper),
+// `otherCopy`, `heldOff` (system sleep still off with Burrow's marker after
+// Burrow stopped asking), `stopped` (the last pass of both of the helper's
 // daemons 10 minutes ago), `outdated` (a helper from another version of
-// Hollow), `unreadable` (`SleepDisabled` can't be read) and `fail` (the next
+// Burrow), `unreadable` (`SleepDisabled` can't be read) and `fail` (the next
 // click's error). A click here stands for the person's password in macOS's
 // prompt. Refuses what Rust refuses, with its words.
 
@@ -59,12 +59,12 @@ function view(state: MockLid): PhoneLidStatus {
     iphoneOn: on, ready, armed, holding: asking,
     source: state.source, batteryPercent: state.source === 'unknown' ? null : state.batteryPercent,
     sleepDisabled: state.unreadable ? null : asking || heldOff || state.otherDisabled || state.orphan,
-    disabledByHollow: asking || heldOff || state.orphan,
+    disabledByBurrow: asking || heldOff || state.orphan,
     lidClosed: false,
     otherCopy: state.enabled ? state.otherCopy : null,
     lastPassSecs: state.enabled ? (state.stopped ? 600 : 4) : null,
     lastRestoreSecs: state.enabled ? (state.stopped ? 600 : 3) : null,
-    // Hollow stopped asking a moment ago.
+    // Burrow stopped asking a moment ago.
     stoppedAskingSecs: asking ? null : 3,
     outdated: state.enabled && state.outdated,
   };
@@ -84,7 +84,7 @@ export function mockPhoneLid(command: string, args?: Record<string, unknown>): P
     const onBattery = enabled && !!args?.onBattery;
     // Rust asks nothing for the helper it already has; any other click
     // installs this version's helper (or removes it, turning sleep back on
-    // with Hollow's marker).
+    // with Burrow's marker).
     const unchanged = enabled && state.enabled && state.onBattery === onBattery && !state.outdated && !state.otherCopy;
     if (!unchanged) {
       state.enabled = enabled;

@@ -1,5 +1,5 @@
 //! The real updater plugin against a local HTTP server: a channel manifest
-//! and a tiny `Hollow.app.tar.gz` signed here with a throwaway minisign key
+//! and a tiny `Burrow.app.tar.gz` signed here with a throwaway minisign key
 //! (Ed25519 through `ring`, in minisign's legacy `Ed` format, which the
 //! plugin's `minisign-verify` accepts). No network beyond 127.0.0.1, no CLI.
 
@@ -40,7 +40,7 @@ impl Key {
         let mut raw = b"Ed".to_vec();
         raw.extend_from_slice(&KEY_ID);
         raw.extend_from_slice(sig.as_ref());
-        let trusted = "timestamp:1763208000\tfile:Hollow.app.tar.gz";
+        let trusted = "timestamp:1763208000\tfile:Burrow.app.tar.gz";
         let mut global = sig.as_ref().to_vec();
         global.extend_from_slice(trusted.as_bytes());
         let global = self.0.sign(&global);
@@ -159,7 +159,7 @@ fn manifest(origin: &str, version: &str, signature: &str) -> Vec<u8> {
         "pub_date": "2026-11-15T12:00:00Z",
         "platforms": { "darwin-aarch64": {
             "signature": signature,
-            "url": format!("{origin}/builds/{version}/Hollow.app.tar.gz"),
+            "url": format!("{origin}/builds/{version}/Burrow.app.tar.gz"),
         }},
         "channel": "nightly",
     })
@@ -177,7 +177,7 @@ fn channel(key: &Key, signed: Vec<u8>, served: Vec<u8>) -> Server {
                 "/channels/nightly.json".into(),
                 manifest(origin, "0.6.11", &signature),
             ),
-            ("/builds/0.6.11/Hollow.app.tar.gz".into(), served.clone()),
+            ("/builds/0.6.11/Burrow.app.tar.gz".into(), served.clone()),
         ]
     })
 }
@@ -200,7 +200,7 @@ fn the_plugin_checks_downloads_and_verifies_a_real_minisign_signature() {
     assert_eq!(pending.manifest()["version"], "0.6.11");
     assert_eq!(
         pending.download_url().as_str(),
-        format!("{}/builds/0.6.11/Hollow.app.tar.gz", server.origin)
+        format!("{}/builds/0.6.11/Burrow.app.tar.gz", server.origin)
     );
     let mut seen = Vec::new();
     let bytes = pending
@@ -215,7 +215,7 @@ fn the_plugin_checks_downloads_and_verifies_a_real_minisign_signature() {
     let log = server.seen.lock().unwrap().clone();
     assert_eq!(
         log.iter().map(|(p, _)| p.as_str()).collect::<Vec<_>>(),
-        ["/channels/nightly.json", "/builds/0.6.11/Hollow.app.tar.gz"]
+        ["/channels/nightly.json", "/builds/0.6.11/Burrow.app.tar.gz"]
     );
     assert!(log
         .iter()

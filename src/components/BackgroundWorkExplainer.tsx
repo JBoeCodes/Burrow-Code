@@ -24,7 +24,7 @@ export function BackgroundWorkExplainer() {
       {/* Its own scroll area: the page above the list doesn't scroll, so at
           the native minimum window an open explainer must not push past it. */}
       <div class="background-work-body" tabIndex={0} role="region" aria-label="How background work runs">
-      <p class="background-work-lead">Four things in Hollow run without you pressing anything. They differ in when they run, what they see, what they may do on their own and what they leave behind.</p>
+      <p class="background-work-lead">Four things in Burrow run without you pressing anything. They differ in when they run, what they see, what they may do on their own and what they leave behind.</p>
       <div class="background-work-grid">
         <For each={BACKGROUND_SYSTEMS}>
           {sys => (

@@ -1,4 +1,4 @@
-//! Content-addressed history for files changed while an automated Hollow run
+//! Content-addressed history for files changed while an automated Burrow run
 //! is active.
 //!
 //! A run snapshots every eligible vault file before the agent starts, then
@@ -7,13 +7,13 @@
 //! bytes live in a SHA-256 object store, so unchanged content is shared across
 //! runs and a restore never depends on a mutable source file.
 //!
-//! History is deliberately hidden under `.hollow-history/`; the vault walker
+//! History is deliberately hidden under `.burrow-history/`; the vault walker
 //! and watcher already ignore dot-prefixed paths. All manifests and objects
 //! are written through the vault's atomic-write primitive. Restores use a
 //! compare-and-swap check against the recorded after-version and create their
 //! own history run before touching the target, making a restore reversible.
 //!
-//! **Admission.** One O_EXCL lease file (`.hollow-history/active-run.nosync`; `active-run` before night ST6) excludes
+//! **Admission.** One O_EXCL lease file (`.burrow-history/active-run.nosync`; `active-run` before night ST6) excludes
 //! every full-vault writer, across processes: agent runs (chat, workflow,
 //! heartbeat, ingest, history restore) record their run id in it, background
 //! writers record an owner prefix (`tracker-sync-`, `workflow-scheduler-`), and
@@ -125,7 +125,7 @@ use std::sync::Mutex;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use walkdir::WalkDir;
 
-const HISTORY_DIR: &str = ".hollow-history";
+const HISTORY_DIR: &str = ".burrow-history";
 const OBJECTS_DIR: &str = "objects";
 const RUNS_DIR: &str = "runs";
 /// The lease file. `.nosync` keeps iCloud Drive from syncing it (night ST6,
@@ -133,7 +133,7 @@ const RUNS_DIR: &str = "runs";
 /// iCloud-synced vault that left a conflict copy (`active-run 2` …
 /// `active-run 71`) on almost every run. The exclusion itself is unchanged.
 const ACTIVE_RUN_FILE: &str = "active-run.nosync";
-/// The lease's name before night ST6. An older Hollow build on the same vault
+/// The lease's name before night ST6. An older Burrow build on the same vault
 /// still takes this one; see [`settle_legacy_lease`].
 const LEGACY_ACTIVE_RUN_FILE: &str = "active-run";
 /// The snapshot stat cache (OB09): path + stat → hash, so an unchanged file
@@ -191,7 +191,7 @@ pub(crate) const COMPANION_OWNER_PREFIX: &str = "companion-";
 pub(crate) const HISTORY_CLEAR_OWNER: &str = "history-clear";
 
 static HISTORY_LOCK: Lazy<HistoryLock> = Lazy::new(HistoryLock::default);
-/// Seals the stat cache (OB09). `.hollow-history` is inside the vault, so an
+/// Seals the stat cache (OB09). `.burrow-history` is inside the vault, so an
 /// agent can write the cache; an entry it forged (a new stat with an old
 /// hash) would hide its edit from History. The key lives only in this
 /// process's memory, so a forged or replaced file fails verification and is
@@ -220,7 +220,7 @@ struct ScopeState {
     /// Live scoped run id → the source it began with (`chat`), which
     /// [`with_live_run`] matches instead of the agent-writable manifest.
     live_sources: HashMap<String, String>,
-    /// Live scoped run id → what Hollow app and task writes made on its
+    /// Live scoped run id → what Burrow app and task writes made on its
     /// behalf changed outside its folder (see [`with_live_run`]). The
     /// authority at finish; the running manifest keeps a copy for startup
     /// recovery.
@@ -257,26 +257,26 @@ struct ScopeState {
     /// concurrency F1, 2026-10-20). Present only when they are known; a run
     /// without an entry gets no [`HistoryChange::unattributed`] marks.
     own_writes: HashMap<String, BTreeSet<String>>,
-    /// Live scoped run id → the paths in its own folder that Hollow app and
+    /// Live scoped run id → the paths in its own folder that Burrow app and
     /// task writes on its behalf changed ([`scoped_live_write`]): its own
     /// changes too, though no tool call of the agent named them.
     on_behalf: HashMap<String, BTreeSet<String>>,
-    /// Live scoped run id → Hollow's own writes in its folder made for
+    /// Live scoped run id → Burrow's own writes in its folder made for
     /// someone else (a finished peer's session record, F3): path → what
     /// those writes did. A change that is exactly theirs is left out of the
     /// run's diff ([`note_host_write`]).
     host_writes: HashMap<String, BTreeMap<String, HostWrite>>,
-    /// Live scoped run id → the paths Hollow wrote at its own finish for
+    /// Live scoped run id → the paths Burrow wrote at its own finish for
     /// the folder's sake (`shared_docs` merge-backs and conflict copies,
     /// [`host_write_for`]): in its History, never credited to it.
     host_made: HashMap<String, BTreeSet<String>>,
-    /// Live run id (scoped or full-vault) → each file a Hollow app or task
+    /// Live run id (scoped or full-vault) → each file a Burrow app or task
     /// write on its behalf ([`with_live_run`]) wrote, with the file's hash
     /// right after the latest such write (`None`: gone). Its finish marks a
     /// change whose final version is still exactly that one
-    /// [`HistoryChange::hollow_write`] (2026-11-13), which its receipt
+    /// [`HistoryChange::burrow_write`] (2026-11-13), which its receipt
     /// carries and the quiet check credits as the run's own write.
-    hollow_wrote: HashMap<String, BTreeMap<String, Option<String>>>,
+    burrow_wrote: HashMap<String, BTreeMap<String, Option<String>>>,
     /// Tracker sync lease owner → the workspace folders its write phase
     /// writes. These known writers commit atomically per file and attribute
     /// host changes, so scoped chats can start beside them (SE4). A lease
@@ -284,7 +284,7 @@ struct ScopeState {
     sync_folders: HashMap<String, BTreeSet<String>>,
 }
 
-/// What Hollow's own writes of one file did while a scoped run was live
+/// What Burrow's own writes of one file did while a scoped run was live
 /// (chat concurrency F3, 2026-10-20): the file's hash before the first of
 /// them and after the last (`None`: absent). `broken` when the file changed
 /// between two of them, so something else wrote it too.
@@ -360,7 +360,7 @@ fn forget_registry_run(vault: &Path, run_id: &str) {
     state.on_behalf.remove(run_id);
     state.host_writes.remove(run_id);
     state.host_made.remove(run_id);
-    state.hollow_wrote.remove(run_id);
+    state.burrow_wrote.remove(run_id);
     state.exclusive.remove(run_id);
     state.locks.remove(run_id);
     state.given_primary.remove(run_id);
@@ -397,7 +397,7 @@ fn under_scope(path: &str, scope: &str) -> bool {
 }
 
 /// True while a scoped run is live on `vault` (an install waits then: it
-/// quits Hollow). Restores and clears no longer ask this (F5, 2026-10-20):
+/// quits Burrow). Restores and clears no longer ask this (F5, 2026-10-20):
 /// they refuse only for what a live run could be writing.
 pub(crate) fn scoped_run_live(vault: &Path) -> bool {
     scopes()
@@ -670,7 +670,7 @@ pub(crate) fn live_scope(vault: &Path, run_id: &str) -> Option<(String, bool)> {
 
 /// The worktree lock key live run `run_id` holds, if any (a build
 /// worktree's turn in a workspace with several worktrees, F6 part B): its
-/// working folder isn't its scope, and Hollow's per-workspace build actions
+/// working folder isn't its scope, and Burrow's per-workspace build actions
 /// know which worktree it works in.
 pub(crate) fn lock_of(vault: &Path, run_id: &str) -> Option<String> {
     scopes()
@@ -693,7 +693,7 @@ fn registry_peers(vault: &Path, run_id: &str) -> Option<BTreeSet<String>> {
 /// successful structured writes named (chat concurrency F1, 2026-10-20),
 /// just before its finish: a chat turn's are
 /// `EvidenceCollector::own_written_paths`. At the finish, a change in its
-/// folder that none of them (nor a Hollow write on its behalf) named is
+/// folder that none of them (nor a Burrow write on its behalf) named is
 /// marked [`HistoryChange::unattributed`] when the run ever shared the
 /// folder. Nothing for a run that isn't a live scoped run.
 pub(crate) fn note_own_writes(vault: &Path, run_id: &str, paths: BTreeSet<String>) {
@@ -710,14 +710,14 @@ pub(crate) fn note_own_writes(vault: &Path, run_id: &str, paths: BTreeSet<String
     }
 }
 
-/// Run Hollow's own write `write` of vault file `rel` so that no live
+/// Run Burrow's own write `write` of vault file `rel` so that no live
 /// scoped run counts it as its change (chat concurrency F3, 2026-10-20): a
 /// finished turn's session record (`workspaces::record_session`) lands in
 /// its workspace folder while the folder's other conversations are still
 /// live, and was showing up in their History and receipts. `write` reports
 /// what it actually committed ([`HostCommit`]: the bytes it replaced and
 /// wrote, `None` when it wrote nothing), never what is on disk afterwards,
-/// so a peer's edit landing just after it is never taken for Hollow's. Under
+/// so a peer's edit landing just after it is never taken for Burrow's. Under
 /// `HISTORY_LOCK` (so no finish diffs between the write and the note), that
 /// is noted for every live scoped run whose folder holds `rel`; at its
 /// finish a change that is exactly those writes is left out, unless the
@@ -753,7 +753,7 @@ pub(crate) fn host_write_for<T>(
     made_for: Option<&str>,
     write: impl FnOnce() -> Result<(T, Vec<(String, HostCommit)>), String>,
 ) -> Result<T, String> {
-    // Inside `with_live_run` (an agent's Hollow app write, such as moving a
+    // Inside `with_live_run` (an agent's Burrow app write, such as moving a
     // chat, which rewrites its record) this thread, or the broker thread
     // waiting for this worker, holds the lock already.
     let _guard = (!history_lock_held_here()).then(lock_history);
@@ -870,7 +870,7 @@ fn host_writes_for(vault: &Path, run_id: &str) -> BTreeMap<String, HostWrite> {
 }
 
 impl HostWrite {
-    /// True when `change` is exactly what Hollow's writes did: nothing else
+    /// True when `change` is exactly what Burrow's writes did: nothing else
     /// wrote the file between them, it was as the first found it when the
     /// run began, and it is as the last left it now.
     fn explains(&self, change: &HistoryChange) -> bool {
@@ -895,11 +895,11 @@ impl HostWrite {
 }
 
 /// Mark each change of run `run_id` in its folder `scope` that neither its
-/// own structured writes ([`note_own_writes`]) nor Hollow's writes on its
+/// own structured writes ([`note_own_writes`]) nor Burrow's writes on its
 /// behalf named as [`HistoryChange::unattributed`] (chat concurrency F1,
 /// 2026-10-20). Called only for a run that shared its folder; nothing when
 /// its own writes were never handed over (a dropped lease, startup
-/// recovery), since then History can't tell. What Hollow wrote for it
+/// recovery), since then History can't tell. What Burrow wrote for it
 /// outside the folder (its broker changes) is always its own.
 fn mark_unattributed(vault: &Path, run_id: &str, scope: &str, changes: &mut [HistoryChange]) {
     let (own, on_behalf) = {
@@ -924,7 +924,7 @@ fn mark_unattributed(vault: &Path, run_id: &str, scope: &str, changes: &mut [His
     }
 }
 
-/// Mark what Hollow wrote at run `run_id`'s own finish ([`host_write_for`]
+/// Mark what Burrow wrote at run `run_id`'s own finish ([`host_write_for`]
 /// with `made_for`) as not its own, unless its own writes named the file:
 /// a merge-back or a conflict copy is the folder's, not the agent's work.
 fn mark_host_made(vault: &Path, run_id: &str, changes: &mut [HistoryChange]) {
@@ -1044,7 +1044,7 @@ fn folder_in(folders: &BTreeSet<String>, scope: &str) -> bool {
 }
 
 /// True when `run_id` holds the full-vault lease (lock-free and advisory,
-/// like [`lease_holder`]): a Hollow app call from the holding run, acting on
+/// like [`lease_holder`]): a Burrow app call from the holding run, acting on
 /// its own behalf after the user allowed it, is not "another writer".
 pub(crate) fn lease_is_run(vault: &Path, run_id: &str) -> bool {
     !run_id.is_empty() && read_lease_owner(vault).as_deref() == Some(run_id)
@@ -1189,7 +1189,7 @@ pub struct HistoryChange {
     /// Not this run's own change (chat concurrency F1, 2026-10-20): the run
     /// shared its workspace folder with another run at some point, and none
     /// of its own successful structured writes (Edit, Write, MultiEdit,
-    /// NotebookEdit, apply_patch, Codex's file_change) or Hollow's writes on
+    /// NotebookEdit, apply_patch, Codex's file_change) or Burrow's writes on
     /// its behalf named this file. Its diff only saw it change, so the file
     /// is shown as another chat's and isn't credited to this run. Set only
     /// when the run's own writes are known (a chat turn's finish); restore
@@ -1200,21 +1200,21 @@ pub struct HistoryChange {
     /// "Changes unknown" (Q-R11, 2026-11-15): the run ended with its process
     /// (a crash or forced quit, closed at the next startup), so its diff is
     /// the disk at that startup against its baseline, which also holds
-    /// anything the person edited while Hollow was down. Restore refuses
+    /// anything the person edited while Burrow was down. Restore refuses
     /// unless forced ([`unverified_refusal`]).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(test, ts(as = "Option<bool>", optional))]
     pub unverified: bool,
-    /// A Hollow app or task write made on this run's behalf
+    /// A Burrow app or task write made on this run's behalf
     /// ([`with_live_run`], the task broker) wrote this file, and the run
     /// left it exactly as that write did (2026-11-13). Copied into the
-    /// run's receipt (`ReceiptFile::hollow_write`), where the quiet check
+    /// run's receipt (`ReceiptFile::burrow_write`), where the quiet check
     /// credits it as the run's own write, as it does a `confirmed` one; a
     /// later write by anyone else during the run leaves it unset. Not in
     /// the generated IPC types.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(test, ts(skip))]
-    pub hollow_write: bool,
+    pub burrow_write: bool,
 }
 
 /// One automated run's record (`list_history_runs`, `get_history_run`, the
@@ -1233,7 +1233,7 @@ pub struct HistoryRun {
     pub status: String,
     #[serde(default)]
     pub changes: Vec<HistoryChange>,
-    /// Protected changes the run made that Hollow did not attribute to itself
+    /// Protected changes the run made that Burrow did not attribute to itself
     /// (workflow permission fields, `me/`, agent instructions and config,
     /// watched dot-state, the run's own history record). Computed at finish by
     /// `run_guard`; always empty for history restores.
@@ -1453,7 +1453,7 @@ pub struct HistoryStorageStatus {
     pub run_count: usize,
     pub active_run_count: usize,
     pub object_count: usize,
-    /// Bytes occupied by all regular files under `.hollow-history`, including
+    /// Bytes occupied by all regular files under `.burrow-history`, including
     /// manifests. This is the user-facing disk-usage number.
     pub total_bytes: u64,
     pub object_bytes: u64,
@@ -1640,7 +1640,7 @@ impl LeaseHolder {
                 Some("heartbeat") => "the heartbeat".into(),
                 Some("ingest") => "an import".into(),
                 Some("historyRestore") => "a history restore".into(),
-                Some("ask") => "an Ask Hollow run".into(),
+                Some("ask") => "an Ask Burrow run".into(),
                 Some(crate::context_compact::ARCHIVE_SOURCE) => "Archive older entries".into(),
                 Some(other) => match holder_label(other) {
                     Some(label) => format!("an automated `{label}` run"),
@@ -1660,11 +1660,11 @@ impl LeaseHolder {
     /// The refusal a caller shows when this holder blocks admission.
     pub fn busy_message(&self) -> String {
         let mut message = format!(
-            "Hollow is busy: {} holds the vault; try again when it finishes",
+            "Burrow is busy: {} holds the vault; try again when it finishes",
             self.describe()
         );
         if matches!(self, LeaseHolder::Stale { .. } | LeaseHolder::Unknown) {
-            message.push_str(" (if this persists, restart Hollow to reconcile a stale lease)");
+            message.push_str(" (if this persists, restart Burrow to reconcile a stale lease)");
         }
         message
     }
@@ -1888,7 +1888,7 @@ pub(crate) fn try_begin_owned(
 
 /// True when `vault`'s lease file still names `lease`'s run. A lease-held
 /// caller uses this before skipping the cross-process permit: an agent that
-/// rewrote `.hollow-history/active-run.nosync` makes it false, so the caller takes a
+/// rewrote `.burrow-history/active-run.nosync` makes it false, so the caller takes a
 /// permit (the safe side), and the rewrite itself is flagged on the run as a
 /// `historyManifest` change.
 pub(crate) fn lease_is(vault: &Path, lease: &RunLease) -> bool {
@@ -1972,12 +1972,12 @@ pub fn lease_holder(vault: &Path) -> Option<LeaseHolder> {
 
 /// The refusal [`with_live_run`] returns when `run_id` no longer holds the
 /// vault (it finished, or another writer holds the lease).
-pub(crate) const LIVE_RUN_FINISHED_ERROR: &str = "Task writes are available only while this Hollow chat turn or automation holds the vault; this run has finished.";
+pub(crate) const LIVE_RUN_FINISHED_ERROR: &str = "Task writes are available only while this Burrow chat turn or automation holds the vault; this run has finished.";
 
 /// Run `f` only while the run `run_id`, started by one of `sources`, is
 /// live, as ONE step under `HISTORY_LOCK` (Paperclip PR 12). This is how a
-/// write made on a run's behalf by another component (the `hollow_tasks` and
-/// `hollow_app` brokers) is bound to that run without check-then-act:
+/// write made on a run's behalf by another component (the `burrow_tasks` and
+/// `burrow_app` brokers) is bound to that run without check-then-act:
 /// [`finish_run`] diffs the vault and releases the run under the same lock,
 /// so `f`'s writes land either wholly before the finalizing diff (and are
 /// recorded in that run's history and receipt) or not at all. They can never
@@ -1986,13 +1986,13 @@ pub(crate) const LIVE_RUN_FINISHED_ERROR: &str = "Task writes are available only
 ///
 /// A full-vault run must hold the lease. A live scoped run (a workspace's
 /// conversation, which holds only its folder) gets a write of its own
-/// instead ([`scoped_live_write`]): Hollow takes the full-vault lease in
+/// instead ([`scoped_live_write`]): Burrow takes the full-vault lease in
 /// that run's name for just this call (waiting up to
 /// [`SCOPED_WRITE_WAIT`] for another holder to finish), snapshots the vault
 /// on both sides of `f` (only where it can write, when the caller says,
 /// [`with_live_run_touching`]), and adds what changed outside every live
 /// workspace folder to that run's History. That covers task files,
-/// workspaces, goals and settings notes an agent changes through Hollow,
+/// workspaces, goals and settings notes an agent changes through Burrow,
 /// without giving the agent itself any access beyond its folder.
 ///
 /// Anything else is refused with [`LIVE_RUN_FINISHED_ERROR`] before `f` runs:
@@ -2076,7 +2076,7 @@ pub(crate) fn with_live_run_touching<T>(
             #[cfg(test)]
             run_before_live_write_hook();
             let (result, written) = crate::vault::logging_writes(f);
-            note_hollow_wrote(vault, run_id, &vault_relative_hashes(vault, &written));
+            note_burrow_wrote(vault, run_id, &vault_relative_hashes(vault, &written));
             return result;
         }
         let Some(scope) = scope else {
@@ -2251,7 +2251,7 @@ fn scoped_live_write<T>(
     run_before_live_write_hook();
     let (result, written) = crate::vault::logging_writes(f);
     let hashes = vault_relative_hashes(vault, &written);
-    note_hollow_wrote(vault, run_id, &hashes);
+    note_burrow_wrote(vault, run_id, &hashes);
     let written: BTreeSet<String> = hashes.into_keys().collect();
     // A file the write's own vault writes touched outside the folders it
     // named (F7 post-write check, 2026-10-20) was never in the before
@@ -2259,7 +2259,7 @@ fn scoped_live_write<T>(
     // version known, never dropped. Dot-files History never diffs aren't.
     let escaped = escaped_writes(roots.as_deref(), &written);
     if !escaped.is_empty() {
-        eprintln!("[history] a Hollow write for scoped run {run_id} changed {escaped:?} outside the folders it named; recorded with no earlier version");
+        eprintln!("[history] a Burrow write for scoped run {run_id} changed {escaped:?} outside the folders it named; recorded with no earlier version");
         before.unlisted.extend(escaped.iter().cloned());
     }
     let after_roots = roots
@@ -2335,16 +2335,16 @@ fn escaped_writes(roots: Option<&[String]>, written: &BTreeSet<String>) -> Vec<S
         .collect()
 }
 
-/// Note what a Hollow write on live run `run_id`'s behalf wrote (`written`,
+/// Note what a Burrow write on live run `run_id`'s behalf wrote (`written`,
 /// vault-relative), each file with the hash of the bytes that write put
 /// there, taken by the write primitive as it wrote them
 /// ([`crate::vault::WriteLog`]; `None`: moved, removed or unknown, never
-/// credited), read at the run's finish by [`mark_hollow_writes`]. Not
+/// credited), read at the run's finish by [`mark_burrow_writes`]. Not
 /// hashed afterwards (review 2026-11-13): a write by the person, the run's
 /// shell or another app between the broker's write and that later hash
 /// would be taken for the broker's. A later write to the same file
 /// replaces its hash.
-fn note_hollow_wrote(vault: &Path, run_id: &str, written: &BTreeMap<String, Option<String>>) {
+fn note_burrow_wrote(vault: &Path, run_id: &str, written: &BTreeMap<String, Option<String>>) {
     if run_id.is_empty() || written.is_empty() {
         return;
     }
@@ -2354,30 +2354,30 @@ fn note_hollow_wrote(vault: &Path, run_id: &str, written: &BTreeMap<String, Opti
     let mut all = scopes();
     let state = all.entry(canonical_vault(vault)).or_default();
     state
-        .hollow_wrote
+        .burrow_wrote
         .entry(run_id.to_string())
         .or_default()
         .extend(hashes);
 }
 
 /// Mark each change of run `run_id` whose final version is exactly what a
-/// Hollow write on its behalf left ([`note_hollow_wrote`]) as
-/// [`HistoryChange::hollow_write`] (2026-11-13). A file changed again by
+/// Burrow write on its behalf left ([`note_burrow_wrote`]) as
+/// [`HistoryChange::burrow_write`] (2026-11-13). A file changed again by
 /// anything else after that write (the agent's shell, the person, another
 /// app) ends with another hash and stays unmarked.
-fn mark_hollow_writes(vault: &Path, run_id: &str, changes: &mut [HistoryChange]) {
+fn mark_burrow_writes(vault: &Path, run_id: &str, changes: &mut [HistoryChange]) {
     let wrote = {
         let all = scopes();
         let Some(wrote) = all
             .get(&canonical_vault(vault))
-            .and_then(|state| state.hollow_wrote.get(run_id))
+            .and_then(|state| state.burrow_wrote.get(run_id))
         else {
             return;
         };
         wrote.clone()
     };
     for change in changes.iter_mut() {
-        change.hollow_write = change.after_hash.is_some()
+        change.burrow_write = change.after_hash.is_some()
             && wrote
                 .get(&change.vault_path)
                 .is_some_and(|hash| *hash == change.after_hash);
@@ -2416,7 +2416,7 @@ fn vault_relative_hashes(
 
 /// Merge `changes` into the live scoped run's broker changes and keep a
 /// copy in its running manifest (for startup recovery). Under
-/// `HISTORY_LOCK`. Hollow's own rewrite of the manifest is attributed to
+/// `HISTORY_LOCK`. Burrow's own rewrite of the manifest is attributed to
 /// the host, so run_guard doesn't flag it as the agent's.
 fn record_broker_changes(
     vault: &Path,
@@ -2648,7 +2648,7 @@ pub fn finish_run(
 }
 
 /// One finished History row for something that changed no file, such as a
-/// `hollow://` link opened from Linear (`linear_link.rs`). It takes neither
+/// `burrow://` link opened from Linear (`linear_link.rs`). It takes neither
 /// the full-vault lease nor a baseline (a link must open while a run is
 /// live), only `HISTORY_LOCK` for the one manifest write, so it is never
 /// restorable and holds no objects. `source` is what the row is labelled
@@ -2739,7 +2739,7 @@ pub fn get_run(vault: &Path, run_id: &str) -> Result<HistoryRun, String> {
     Ok(run)
 }
 
-/// A run recorded before Move Hollow home names a moved project's old
+/// A run recorded before Move Burrow home names a moved project's old
 /// workspace folder (`workspaces/<old id>/...`); the move renamed it to the
 /// new id (`workspace_aliases`). Name the folder it is in now, in memory only:
 /// the manifest on disk keeps what was recorded. A path is left alone while
@@ -2899,7 +2899,7 @@ pub fn storage_status(vault: &Path) -> Result<HistoryStorageStatus, String> {
 
 /// Remove every history manifest and object, and with the tree every run's
 /// repository sidecar (Paperclip PR 16). This never touches a non-hidden
-/// vault file. A symlink at `.hollow-history` is unlinked rather than followed.
+/// vault file. A symlink at `.burrow-history` is unlinked rather than followed.
 pub fn clear_history(vault: &Path) -> Result<(), String> {
     let result = {
         let _guard = lock_history();
@@ -2984,13 +2984,13 @@ fn clear_history_locked(vault: &Path) -> Result<(), String> {
 }
 
 /// [`clear_history`] beside live conversations (F5, 2026-10-20): remove
-/// everything under `.hollow-history` except the lease this clear holds and
+/// everything under `.burrow-history` except the lease this clear holds and
 /// what the `live` scoped runs still need: their records and repository
 /// sidecars, their step pins, and every stored version their baselines,
 /// changes so far and step pins name (their finish diffs against those, and
 /// a restore of what they changed reads them). Under `HISTORY_LOCK`, the
 /// clear's lease and the object store lock held exclusively, so no run
-/// starts, finishes or writes through Hollow meanwhile. A live record that
+/// starts, finishes or writes through Burrow meanwhile. A live record that
 /// can't be read refuses before anything is removed.
 fn clear_all_but(vault: &Path, live: &BTreeSet<String>) -> Result<(), String> {
     let manifests = live
@@ -3193,7 +3193,7 @@ fn clear_runs_but(runs: &Path, keep: &HashSet<String>) {
 }
 
 /// Write (`Some`) or remove (`None`) run `run_id`'s repository-changes
-/// sidecar, `.hollow-history/runs/{run_id}.repo.json` (Paperclip PR 16).
+/// sidecar, `.burrow-history/runs/{run_id}.repo.json` (Paperclip PR 16).
 /// Only while the lease still names that run (read through
 /// [`read_lease_record`], PR 18), so a stale or foreign caller can never
 /// attach changes to another run's record. Takes `HISTORY_LOCK` for the
@@ -3314,7 +3314,7 @@ fn remove_repo_sidecar(path: &Path) -> Result<(), String> {
 }
 
 /// Remove every `{id}.repo.json` whose run is not in `keep` (its manifest
-/// was pruned or never existed). Only names shaped like a Hollow run id
+/// was pruned or never existed). Only names shaped like a Burrow run id
 /// (`run-…`, passing `validate_run_id`) are sidecars; anything else is left
 /// alone.
 fn sweep_orphan_repo_sidecars(vault: &Path, keep: &HashSet<String>) {
@@ -3357,7 +3357,7 @@ pub fn reconcile_interrupted(vault: &Path) -> Result<usize, String> {
 }
 
 /// [`reconcile_interrupted`] that leaves `spare`'s manifest running and the
-/// lease file in place when `spare` is `Some` (the owner another live Hollow
+/// lease file in place when `spare` is `Some` (the owner another live Burrow
 /// process holds the lease lock for; `lib.rs` computes it once with
 /// [`foreign_live_owner`] and spares the same run in the usage ledger). With
 /// `None` it behaves exactly as before PR 18: every running manifest is
@@ -3530,7 +3530,7 @@ pub(crate) fn history_lock_held_here() -> bool {
 }
 
 // Object store lock (Q-R9, 2026-11-13). `HISTORY_LOCK` keeps this process's
-// object cleanup away from its own writes, but another Hollow process (the
+// object cleanup away from its own writes, but another Burrow process (the
 // headless MCP host, a second window's process) has its own. Such a process
 // stores a run's objects before the run record that names them exists, and
 // cleanup keeps only what records, pins, as-of snapshots and its own
@@ -3613,7 +3613,7 @@ enum ObjectsLockRefusal {
 impl ObjectsLockRefusal {
     fn message(&self) -> String {
         match self {
-            Self::Busy => "History's version store is being cleaned up by another Hollow process, so this change was not recorded".into(),
+            Self::Busy => "History's version store is being cleaned up by another Burrow process, so this change was not recorded".into(),
             Self::Failed(error) => format!("History couldn't lock its version store ({error}), so this change was not recorded"),
         }
     }
@@ -3735,7 +3735,7 @@ fn objects_cleanup_lock(vault: &Path) -> Option<CleanupHold> {
 
 /// Run `f` on a fresh thread that works under this thread's
 /// `HISTORY_LOCK` hold, and wait for it (`vault::spawn_blocking_logged`,
-/// when a Hollow app tool's command, run inside [`with_live_run`], hands its
+/// when a Burrow app tool's command, run inside [`with_live_run`], hands its
 /// work to a worker). The loan is structured (review 2026-10-20): this
 /// thread is blocked in the join for the worker's whole life, so it can't
 /// drop its [`HistoryGuard`] meanwhile, and only one worker borrows a hold
@@ -3832,7 +3832,7 @@ fn acquire_lease_file(vault: &Path, owner: &str) -> Result<(), BeginRunError> {
 }
 
 /// Claim the one full-vault capture lease. `create_new` makes this exclusion
-/// durable and atomic across async callers and even separate Hollow processes;
+/// durable and atomic across async callers and even separate Burrow processes;
 /// callers never wait while holding an async runtime worker. A refusal names
 /// the recorded owner as a [`LeaseHolder`].
 ///
@@ -4313,7 +4313,7 @@ fn drain_reclaim_notices(vault: &Path) {
                 "history",
                 crate::health::Outcome::Partial,
                 format!(
-                    "Reclaimed the vault lease from a Hollow process that exited (pid {})",
+                    "Reclaimed the vault lease from a Burrow process that exited (pid {})",
                     notice.pid
                 ),
             );
@@ -4872,7 +4872,7 @@ fn begin_run_inner(
 }
 
 /// A finish that failed. For a tracked run `flagged` still carries the run's
-/// flags (persisted in a Hollow-written record when possible), so the caller
+/// flags (persisted in a Burrow-written record when possible), so the caller
 /// notifies anyway: an agent must not be able to silence its flags by
 /// breaking its own history record.
 #[derive(Debug)]
@@ -4921,7 +4921,7 @@ fn finish_run_inner(
 /// them. If its manifest is missing, unreadable, names another run or is
 /// already finalized (legitimately impossible while the in-memory entry
 /// exists: the first finish takes it), or anything else fails before the
-/// final manifest write, Hollow writes its own finalized record for the run
+/// final manifest write, Burrow writes its own finalized record for the run
 /// (no change list, a `historyManifest` flag naming what failed), releases
 /// the lease and returns a [`FinishFailure`] that still carries the flags.
 fn finish_run_inner_with_retention(
@@ -5008,7 +5008,7 @@ impl From<FinalizeError> for String {
 }
 
 /// A tracked run's history record could not be finalized normally (see
-/// [`finish_run_inner_with_retention`]): write Hollow's own finalized record
+/// [`finish_run_inner_with_retention`]): write Burrow's own finalized record
 /// from what it knows in memory, best effort, and release the lease.
 fn record_broken_run(
     vault: &Path,
@@ -5126,7 +5126,7 @@ fn finalize_manifest(
 
     // The after-versions are named once the finalized record is written
     // (Q-R9). Dropped before retention, which cleans up objects itself.
-    // Refused: a tracked run gets Hollow's own record with no change list
+    // Refused: a tracked run gets Burrow's own record with no change list
     // (`record_broken_run`), as for a failed snapshot.
     let objects = objects_in_flight(vault).map_err(before_write)?;
     let after = snapshot_for_run(vault, scope.as_deref()).map_err(before_write)?;
@@ -5147,8 +5147,8 @@ fn finalize_manifest(
     // so an entry planted outside the folder is not a change of this run). A
     // full-vault run leaves out every folder a scoped run wrote meanwhile.
     //
-    // What Hollow app and task writes changed outside a scoped run's folder
-    // on its behalf joins it: from the registry for a live run (Hollow's own
+    // What Burrow app and task writes changed outside a scoped run's folder
+    // on its behalf joins it: from the registry for a live run (Burrow's own
     // record), or at startup recovery from the running manifest's copy,
     // which only [`record_broker_changes`] writes there.
     let excluded = match &scope {
@@ -5158,17 +5158,17 @@ fn finalize_manifest(
                 None if tracked.is_none() => manifest.run.changes.clone(),
                 None => Vec::new(),
             };
-            // Hollow's own writes in the folder for someone else (a peer's
+            // Burrow's own writes in the folder for someone else (a peer's
             // session record, F3) are not this run's change, unless the
             // run's own writes named the file too.
             let host = host_writes_for(vault, run_id);
             let own = own_writes_for(vault, run_id);
             changes.retain(|change: &HistoryChange| {
-                let hollows = host
+                let burrows = host
                     .get(&change.vault_path)
                     .is_some_and(|write| write.explains(change));
                 under_scope(&change.vault_path, scope)
-                    && (!hollows || owns(vault, &own, &change.vault_path))
+                    && (!burrows || owns(vault, &own, &change.vault_path))
             });
             changes.extend(
                 broker
@@ -5239,7 +5239,7 @@ fn finalize_manifest(
         }
         None => (Vec::new(), Vec::new()),
     };
-    mark_hollow_writes(vault, run_id, &mut changes);
+    mark_burrow_writes(vault, run_id, &mut changes);
     // Q-R11: closed by recovery after its process died, with no record of
     // when it last wrote, so no entry can be vouched for as the run's own.
     if tracked.is_none() && mode == FlagMode::Reconcile && status.trim() == "interrupted" {
@@ -5391,7 +5391,7 @@ fn diff_snapshots(
             also_changed_by: Vec::new(),
             unattributed: false,
             unverified: false,
-            hollow_write: false,
+            burrow_write: false,
         });
     }
     Ok(changes)
@@ -5696,7 +5696,7 @@ fn restore_run_inner(
     let restore_run = apply_restore_plan(vault, run_id, &plan)?;
 
     // Every original change receives the same audit stamp. The history lock
-    // prevents another Hollow restore from interleaving this manifest update.
+    // prevents another Burrow restore from interleaving this manifest update.
     let restored_at = Utc::now().to_rfc3339();
     let mut latest = read_manifest(vault, run_id).map_err(|error| {
         format!(
@@ -5853,7 +5853,7 @@ fn sweep_step_pins(vault: &Path, kept: &HashSet<String>) {
 
 /// Store `bytes` in History's object store for live run `run_id` (the step
 /// spine's per-step file versions, master plan F6) and return their
-/// SHA-256. A small sidecar (`.hollow-history/step-pins/<run>.txt`) pins
+/// SHA-256. A small sidecar (`.burrow-history/step-pins/<run>.txt`) pins
 /// the object, so retention keeps it exactly as long as the run's record;
 /// a run that isn't live stores nothing.
 pub(crate) fn store_step_object(
@@ -6015,7 +6015,7 @@ fn restore_to_versions_inner(
             unattributed: change.unattributed,
             // Carried so the refusal holds for a retry from a step too.
             unverified: change.unverified,
-            hollow_write: false,
+            burrow_write: false,
         });
     }
     if changes.is_empty() {
@@ -6029,9 +6029,9 @@ fn restore_to_versions_inner(
 
 /// Why a restore must not write `changes`' files now (F5, 2026-10-20): a
 /// file inside a folder where a conversation is running (a workspace's own
-/// folder, shared, or a build workspace's, exclusive), or one Hollow changed
+/// folder, shared, or a build workspace's, exclusive), or one Burrow changed
 /// on such a conversation's behalf outside it ([`with_live_run`]). Its agent
-/// or a later Hollow write may still change the file, and its finish would
+/// or a later Burrow write may still change the file, and its finish would
 /// claim the restore's write as its own. Everything else restores while
 /// conversations run elsewhere; a run holding the vault lease still refuses
 /// at `begin_run_inner`. Called under `HISTORY_LOCK`, which every scoped
@@ -6060,7 +6060,7 @@ fn live_writer_refusal(vault: &Path, changes: &[HistoryChange]) -> Option<String
         .flat_map(|(made, scope)| made.iter().map(move |c| (c, scope)))
         .map(|(change, scope)| (disk_key(&root, &change.vault_path), scope))
         .collect();
-    // (folder, whether through Hollow) → the files, for the first file hit.
+    // (folder, whether through Burrow) → the files, for the first file hit.
     let mut hit: Option<((String, bool), Vec<&str>)> = None;
     for change in changes {
         let path = change.vault_path.as_str();
@@ -6095,7 +6095,7 @@ fn live_writer_refusal(vault: &Path, changes: &[HistoryChange]) -> Option<String
     }
     Some(if brokered {
         format!(
-            "A conversation is running in {scope} and changed {listed} through Hollow; try again when it finishes"
+            "A conversation is running in {scope} and changed {listed} through Burrow; try again when it finishes"
         )
     } else {
         format!(
@@ -6169,7 +6169,7 @@ fn unverified_refusal(changes: &[HistoryChange]) -> Option<String> {
         .collect();
     (!unknown.is_empty()).then(|| {
         format!(
-            "history restore conflict: changes unknown: the run ended with Hollow's process, so {} may include edits you made while Hollow was down, and restoring could undo them",
+            "history restore conflict: changes unknown: the run ended with Burrow's process, so {} may include edits you made while Burrow was down, and restoring could undo them",
             unknown.join(", ")
         )
     })
@@ -6450,7 +6450,7 @@ fn apply_restore_entry(vault: &Path, entry: &RestorePlanEntry) -> Result<bool, S
             crate::vault::delete_note(vault, &entry.change.vault_path)?;
         }
     }
-    // The person's restore is Hollow's write, not a live conversation's
+    // The person's restore is Burrow's write, not a live conversation's
     // agent (review of PR 861): a protected file's new bytes are recorded,
     // so a live run's protected-file check doesn't flag them.
     let key = existed_key.unwrap_or_else(|| crate::run_guard::protected_key(vault, &rel));
@@ -7273,7 +7273,7 @@ fn seal_stat_cache(body: &[u8]) -> Vec<u8> {
 /// Best effort: a cache that can't be written costs the next snapshot its
 /// reads, never this one its result. Batched (plain fsync, no drive flush):
 /// the cache is disposable, and a torn file fails its seal. Not written
-/// once `.hollow-history` is gone (`clear_history` removed it), which
+/// once `.burrow-history` is gone (`clear_history` removed it), which
 /// would otherwise recreate the folder for this one file. Nor written past
 /// the cap, which every load would ignore: the old file is removed instead,
 /// so no stale entry outlives it.
@@ -7738,11 +7738,11 @@ pub(crate) fn diff_line_counts(before: &str, after: &str) -> (u32, u32) {
 }
 
 // ── As-of snapshots (master plan F5) ───────────────────────────────────────
-// `asof.rs` keeps its snapshot manifests in `.hollow-history/snapshots/` and
+// `asof.rs` keeps its snapshot manifests in `.burrow-history/snapshots/` and
 // their contents in this object store; [`enforce_retention`] counts their
 // references so object GC never takes a snapshot's content.
 
-/// `.hollow-history/` of `vault`.
+/// `.burrow-history/` of `vault`.
 pub(crate) fn history_dir(vault: &Path) -> PathBuf {
     history_root(vault)
 }
@@ -8116,7 +8116,7 @@ fn storage_status_inner(vault: &Path) -> Result<HistoryStorageStatus, String> {
 
 /// Validate existing history directories without creating them. Read-only
 /// APIs should stay read-only, but they must also never follow a replaced
-/// `.hollow-history`, `runs`, or `objects` symlink outside the vault.
+/// `.burrow-history`, `runs`, or `objects` symlink outside the vault.
 fn validate_existing_history_layout(vault: &Path, leaf: &str) -> Result<bool, String> {
     validate_vault_root(vault)?;
     for path in [history_root(vault), history_root(vault).join(leaf)] {
@@ -8355,11 +8355,11 @@ mod scoped_tests {
     }
 
     /// A conversation in one workspace can still change a vault-root file
-    /// through Hollow (a task write on its behalf). Until it finishes, a
+    /// through Burrow (a task write on its behalf). Until it finishes, a
     /// restore of that file refuses, naming the workspace; other vault-root
     /// files restore.
     #[test]
-    fn a_restore_refuses_a_file_a_running_conversation_changed_through_hollow() {
+    fn a_restore_refuses_a_file_a_running_conversation_changed_through_burrow() {
         let dir = vault_with_workspace(&["wb"]);
         let v = dir.path();
         fs::write(v.join("tasks/b.md"), "task b").unwrap();
@@ -8402,7 +8402,7 @@ mod scoped_tests {
         let earlier = earlier.finish("success").unwrap();
         let routine = try_begin_owned(v, "workflow", Some("routine")).unwrap();
         let busy = restore_change(v, &earlier.id, "tasks/a.md", true).unwrap_err();
-        assert!(busy.starts_with("Hollow is busy"), "{busy}");
+        assert!(busy.starts_with("Burrow is busy"), "{busy}");
         assert_eq!(fs::read_to_string(v.join("tasks/a.md")).unwrap(), "changed");
         routine.finish("success").unwrap();
         restore_change(v, &earlier.id, "tasks/a.md", false).expect("restores after");
@@ -8410,7 +8410,7 @@ mod scoped_tests {
 
     /// F5 (2026-10-20): clearing History while a conversation runs in a
     /// workspace clears every finished record and keeps the running one's
-    /// record and the stored versions it needs (its baseline, what Hollow
+    /// record and the stored versions it needs (its baseline, what Burrow
     /// changed for it, its step versions), so it finishes and restores
     /// normally afterwards.
     #[test]
@@ -8505,7 +8505,7 @@ mod scoped_tests {
     /// Review of PR 861: another spelling of a file in a running
     /// conversation's folder (a case-only variant, which is the same file on
     /// a case-insensitive Mac volume, or `./` and `//`) still refuses, and
-    /// so does another spelling of a file Hollow changed for it.
+    /// so does another spelling of a file Burrow changed for it.
     #[test]
     fn a_restore_refuses_every_spelling_of_a_live_runs_file() {
         let dir = vault_with_workspace(&["wb"]);
@@ -8539,7 +8539,7 @@ mod scoped_tests {
                 "{note}: {refused}"
             );
             let refused = restore_change(v, &routine.id, task, true).unwrap_err();
-            assert!(refused.contains("through Hollow"), "{task}: {refused}");
+            assert!(refused.contains("through Burrow"), "{task}: {refused}");
             let refused = restore_run(v, &routine.id, true).unwrap_err();
             assert!(
                 refused.starts_with("A conversation is running in workspaces/wb"),
@@ -8558,7 +8558,7 @@ mod scoped_tests {
     }
 
     /// Review of PR 861: the person restoring a protected vault-root file
-    /// (me/Guardrails.md) beside a running workspace conversation is Hollow's
+    /// (me/Guardrails.md) beside a running workspace conversation is Burrow's
     /// write, not that conversation's agent: no protected-change flag.
     #[test]
     fn a_protected_file_restore_beside_a_chat_flags_nothing() {
@@ -9013,7 +9013,7 @@ mod scoped_tests {
         );
     }
 
-    /// Chat concurrency F3 (red first): Hollow's own write in a folder where
+    /// Chat concurrency F3 (red first): Burrow's own write in a folder where
     /// a conversation is live (a finished peer's session record) is not
     /// that conversation's change; an agent edit of the same file after it
     /// still is.
@@ -9030,7 +9030,7 @@ mod scoped_tests {
         ] {
             host_put(v, &format!("workspaces/w1/sessions/{name}"), before, text);
         }
-        // The agent edits one record after Hollow wrote it.
+        // The agent edits one record after Burrow wrote it.
         fs::write(v.join("workspaces/w1/sessions/s-new.md"), "agent").unwrap();
         fs::write(v.join("workspaces/w1/mine.md"), "mine").unwrap();
         let run = live.finish("success").unwrap();
@@ -9040,7 +9040,7 @@ mod scoped_tests {
         );
     }
 
-    /// Hollow writes `text` over `before` (`None`: absent) as a host write.
+    /// Burrow writes `text` over `before` (`None`: absent) as a host write.
     fn host_put(v: &Path, rel: &str, before: Option<&str>, text: &str) {
         host_write(v, rel, || {
             fs::write(v.join(rel), text).map_err(|e| e.to_string())?;
@@ -9052,9 +9052,9 @@ mod scoped_tests {
 
     /// F3 review (red first): a host write notes the bytes it committed,
     /// never what is on disk after it. A peer's edit landing right after
-    /// Hollow's write stays in History; a write that failed after touching
+    /// Burrow's write stays in History; a write that failed after touching
     /// the file notes nothing; and a file the run's own writes named is
-    /// never hidden, even when it ends exactly as Hollow left it.
+    /// never hidden, even when it ends exactly as Burrow left it.
     #[test]
     fn a_host_write_notes_only_what_it_committed() {
         let dir = vault_with_workspace(&["w1"]);
@@ -9063,10 +9063,10 @@ mod scoped_tests {
         let live = try_begin_scoped_shared(v, "workspaces/w1", "chat", None).unwrap();
         let raced = "workspaces/w1/sessions/s-raced.md";
         host_write(v, raced, || {
-            fs::write(v.join(raced), "hollow's record").map_err(|e| e.to_string())?;
+            fs::write(v.join(raced), "burrow's record").map_err(|e| e.to_string())?;
             // The peer's agent edits it before the write reports back.
             fs::write(v.join(raced), "the peer's edit").map_err(|e| e.to_string())?;
-            Ok(((), Some(HostCommit::new(None, Some(b"hollow's record")))))
+            Ok(((), Some(HostCommit::new(None, Some(b"burrow's record")))))
         })
         .unwrap();
         let failed = "workspaces/w1/sessions/s-failed.md";
@@ -9077,7 +9077,7 @@ mod scoped_tests {
         .unwrap_err();
         assert_eq!(error, "refused");
         let named = "workspaces/w1/sessions/s-named.md";
-        host_put(v, named, None, "hollow's");
+        host_put(v, named, None, "burrow's");
         note_own_writes(v, live.id(), owned(&[named]));
         let run = live.finish("success").unwrap();
         assert_eq!(paths(&run), [failed, named, raced]);
@@ -9565,7 +9565,7 @@ mod scoped_tests {
         assert!(!scoped_run_live(v));
     }
 
-    /// 2026-09-29: a Hollow app or task write made for a workspace's
+    /// 2026-09-29: a Burrow app or task write made for a workspace's
     /// conversation (a scoped run) takes the vault in that run's name for
     /// the call and joins that run's History: outside its folder, but never
     /// what another live workspace wrote meanwhile. A path written twice is
@@ -9583,7 +9583,7 @@ mod scoped_tests {
                 "the vault is held in the caller's name during the write"
             );
             fs::write(v.join("tasks/new.md"), "created").unwrap();
-            fs::write(v.join("tasks/a.md"), "task, changed through Hollow").unwrap();
+            fs::write(v.join("tasks/a.md"), "task, changed through Burrow").unwrap();
             fs::write(v.join("tasks/gone.md"), "short-lived").unwrap();
             // The other conversation writes its own folder at the same time.
             fs::write(v.join("workspaces/w2/PLAN.md"), "w2's plan").unwrap();
@@ -9629,7 +9629,7 @@ mod scoped_tests {
         );
         assert!(
             run.flags.is_empty(),
-            "Hollow's own manifest rewrite isn't the agent's: {:?}",
+            "Burrow's own manifest rewrite isn't the agent's: {:?}",
             run.flags
         );
         // Once it finished, nothing more is written for it.
@@ -9671,7 +9671,7 @@ mod scoped_tests {
         assert_eq!(paths(&scoped.finish("success").unwrap()), ["tasks/a.md"]);
     }
 
-    /// F1 review (red first): what a Hollow app or task write on a run's
+    /// F1 review (red first): what a Burrow app or task write on a run's
     /// behalf wrote in its own folder is its own; a peer's direct write
     /// that lands in the folder during that write is not.
     #[test]
@@ -9819,7 +9819,7 @@ mod scoped_tests {
         assert!(visits <= 6, "walked {visits} entries");
         #[cfg(unix)]
         std::os::unix::fs::symlink(v.join("tasks"), v.join("linked")).unwrap();
-        for unsafe_path in ["../tasks", ".hollow-history", "linked/a.md"] {
+        for unsafe_path in ["../tasks", ".burrow-history", "linked/a.md"] {
             let touches = Touches::Under(vec![unsafe_path.into()]);
             let (written, visits) = visits_during(|| {
                 with_live_run_touching(v, &id, &["chat"], touches, || {
@@ -9921,7 +9921,7 @@ mod scoped_tests {
         let settle =
             || SNAPSHOT_CLOCK_AHEAD.with(|clock| clock.set(std::time::Duration::from_secs(10)));
         settle();
-        // Warm the stat cache as a running Hollow has it.
+        // Warm the stat cache as a running Burrow has it.
         snapshot_coverage(&v, None).unwrap();
         let chats: Vec<RunLease> = ids
             .iter()

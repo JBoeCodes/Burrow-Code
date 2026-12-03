@@ -121,7 +121,7 @@ writeFileSync(join(transcripts, 'p', 'ns-ob1', 'subagents', 'agent-a.jsonl'), `$
 write('ns-of1.jsonl', [
   call('f1', N + '02:30:00Z', [0, 2_000, 300_000, 300], [bash('u1', PY_DASH_C)]),
   call('f2', N + '03:28:00Z', [0, 0, 380_000, 100], [text]),
-  call('f3', N + '03:29:30Z', [0, 0, 390_000, 100], [tool('u3', 'mcp__hollow_app__send_to_session', { prompt: CANARY })]),
+  call('f3', N + '03:29:30Z', [0, 0, 390_000, 100], [tool('u3', 'mcp__burrow_app__send_to_session', { prompt: CANARY })]),
 ]);
 write('ns-of2.jsonl', [user(N + '03:29:06Z'), call('g1', N + '03:30:00Z', [100, 50_000, 0, 100], [bash('v1', 'git status')])]);
 write('ns-hx1.jsonl', [call('h1', E + '21:40:00Z', [0, 0, 410_000, 0], [tool('w1', 'Write', { file_path: CANARY, content: CANARY })])]);
@@ -174,7 +174,7 @@ const TOOL_PASS_INPUT = {
   query: new Set(['ToolSearch']),
   // MultiEdit since SC4 (S13: a write into the auto-memory folder).
   file_path: new Set(['Read', 'Edit', 'Write', 'MultiEdit']),
-  id: new Set(['mcp__hollow_app__run_action']),
+  id: new Set(['mcp__burrow_app__run_action']),
 };
 
 /** The product scorecard's one read of a stored transcript's `payload` (a
@@ -271,7 +271,7 @@ test('the SQL guard lets exactly PULSE_OK_SQL name a transcript payload', () => 
   // The guard's own copy pins the constant: changing PULSE_OK_SQL fails here.
   assert.equal(PULSE_OK_SQL, PULSE_OK_EXPR);
   // The scorecard's fixed boolean passes, alone or in its real statement.
-  assert.equal(contentSql(`select t.session_key, t.ord, ${PULSE_OK_SQL} pulse_ok from turns t join transcripts tr on tr.session_key = t.session_key and tr.turn_ord = t.ord where t.asked_by like 'hollow:%'`), false);
+  assert.equal(contentSql(`select t.session_key, t.ord, ${PULSE_OK_SQL} pulse_ok from turns t join transcripts tr on tr.session_key = t.session_key and tr.turn_ord = t.ord where t.asked_by like 'burrow:%'`), false);
   // A plain read of the column, its text, or the boolean beside a raw read still fails.
   assert.equal(contentSql('select payload from transcripts'), true);
   assert.equal(contentSql("select json_extract(tr.payload, '$.text') from transcripts tr"), true);

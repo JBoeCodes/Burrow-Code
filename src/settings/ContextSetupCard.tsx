@@ -1,7 +1,7 @@
 // Settings, Sources, Context, Personal: "Set it up for me" (CX18), a card
 // only. It shows the repo name (editable, checked), Private as fixed, the one
 // `gh repo create` line with Copy, the address to connect and what Connect
-// then does. Hollow creates nothing here: no repo, push, clone, network call
+// then does. Burrow creates nothing here: no repo, push, clone, network call
 // or disk write; opening and closing it only changes signals. When the login
 // is known it fills the row's Connect field (`prefillRemote` never replaces
 // what the person typed). Words in `contextLayers.ts`; lazy with the panel.
@@ -14,7 +14,7 @@ import {
 } from '../contextLayers';
 
 export function ContextSetupCard(props: {
-  /** The GitHub login when Hollow knows it, else null (the placeholder shows). */
+  /** The GitHub login when Burrow knows it, else null (the placeholder shows). */
   owner: string | null;
   /** The row's Connect field. */
   remote: string;

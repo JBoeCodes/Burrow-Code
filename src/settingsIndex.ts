@@ -83,12 +83,12 @@ type SectionSource = Omit<SettingsSectionEntry, 'controls'> & { controls: Settin
 // them until a later PR splits it (the swarm model in Background work, the
 // web backend in Devices). S5b (11-12) split the agent form: the runner rows
 // went to Devices, run limits and App builds to Advanced, Background jobs to
-// Advanced, Hollow's own model calls; a label decides first, so their old
+// Advanced, Burrow's own model calls; a label decides first, so their old
 // (section, label) pairs land there (`settingsSectionForLabel`).
 const SECTIONS: readonly SectionSource[] = [
   {
     id: 'general', label: 'General', icon: 'moon',
-    scope: { affects: 'How Hollow looks, interrupts you and starts on this Mac', takesEffect: 'At once; a custom theme once you save it', saves: 'mixed' },
+    scope: { affects: 'How Burrow looks, interrupts you and starts on this Mac', takesEffect: 'At once; a custom theme once you save it', saves: 'mixed' },
     controls: [{ label: 'Appearance' }, { label: 'App icon' }, { label: 'COO icon' }, { label: 'Texture' }, { label: 'Ambient motion' }, { label: 'Motion' }, { label: 'Panel animation' }, { label: 'Density' }, { label: 'Text size' }, { label: 'In-app pop-ups' }, { label: 'macOS system notifications' }, { label: 'Chat announcements' }, { label: 'Proactive nudges' }, { label: 'Run at login' }, { label: 'Keep running when I close the window' }, { label: 'Text font' }, { label: 'Code font' }, { label: 'Import VS Code theme', near: 'Appearance' }],
   },
   {
@@ -113,7 +113,7 @@ const SECTIONS: readonly SectionSource[] = [
   {
     // No cost or token words: those find Usage alone.
     id: 'accounts', label: 'Accounts', icon: 'users',
-    scope: { affects: 'Which account each agent runs as, and when Hollow updates each agent', takesEffect: 'The next run; a running conversation keeps its account', saves: 'mixed' },
+    scope: { affects: 'Which account each agent runs as, and when Burrow updates each agent', takesEffect: 'The next run; a running conversation keeps its account', saves: 'mixed' },
     controls: [{ label: 'Claude' }, { label: 'Other providers' }, { label: 'Jev (TypeSafe)' }, { label: '1Password' }, { label: 'Agent updates' }, { label: 'Update all', near: 'Agent updates' }],
   },
   {
@@ -126,16 +126,16 @@ const SECTIONS: readonly SectionSource[] = [
   {
     id: 'connectors', label: 'Connectors', icon: 'globe',
     scope: { affects: 'Apps and tools agents can use, in chats and the automations you allow', takesEffect: 'The next turn or run', saves: 'mixed' },
-    controls: [{ label: 'Services' }, { label: 'Agenda calendar' }, { label: 'Built into Hollow' }, { label: 'Computer control' }, { label: 'Your connectors' }, { label: 'Add connectors' }, { label: 'Recordings' }, { label: 'Recordings in Hollow' }, { label: 'Skills are in Library' }],
+    controls: [{ label: 'Services' }, { label: 'Agenda calendar' }, { label: 'Built into Burrow' }, { label: 'Computer control' }, { label: 'Your connectors' }, { label: 'Add connectors' }, { label: 'Recordings' }, { label: 'Recordings in Burrow' }, { label: 'Skills are in Library' }],
   },
   {
-    // H4 and A14's home: where Hollow's own work lives. Hollow folder keeps
+    // H4 and A14's home: where Burrow's own work lives. Burrow folder keeps
     // its old part id (`vault`), so its links and styles still find it.
     id: 'sources', label: 'Sources', icon: 'folder',
-    scope: { affects: 'Where Hollow keeps your work and where its tasks and projects come from', takesEffect: 'The task tracker at its next sync; the Hollow folder once you press Save', saves: 'mixed' },
+    scope: { affects: 'Where Burrow keeps your work and where its tasks and projects come from', takesEffect: 'The task tracker at its next sync; the Burrow folder once you press Save', saves: 'mixed' },
     controls: [{ label: 'Where your work lives' }, { label: 'Tasks and projects' }, { label: 'Knowledge' }, { label: 'Personal context' }, { label: 'Workspace task sources' }, { label: 'Task tracker' }, { label: 'Run setup again' }],
     parts: [
-      { id: 'vault', label: 'Hollow folder', controls: [{ label: 'Bring existing folders' }, { label: 'Move Hollow home' }] },
+      { id: 'vault', label: 'Burrow folder', controls: [{ label: 'Bring existing folders' }, { label: 'Move Burrow home' }] },
       // Settings, Context (CX17): one row per context layer. `context` is an
       // old alias of Advanced (Context prioritizer), so this part is `layers`.
       { id: 'layers', label: 'Context', controls: [{ label: 'Home' }, { label: 'Personal' }, { label: 'Organization' }, { label: 'Project folders' }, { label: 'Context check' }, { label: 'Vault sync' }] },
@@ -167,7 +167,7 @@ const SECTIONS: readonly SectionSource[] = [
   },
   {
     id: 'shortcuts', label: 'Keyboard shortcuts', icon: 'keyboard',
-    scope: { affects: 'Hollow’s keys on this Mac (three of them system-wide) and the menu bar', takesEffect: 'At once', saves: 'as-you-change' },
+    scope: { affects: 'Burrow’s keys on this Mac (three of them system-wide) and the menu bar', takesEffect: 'At once', saves: 'as-you-change' },
     controls: [{ label: 'Use keyboard shortcuts' }, { label: 'Change' }, { label: 'Reset all to defaults' }, { label: 'Show all keys' }, { label: 'Swipe to go back and forward' }],
   },
   {
@@ -177,7 +177,7 @@ const SECTIONS: readonly SectionSource[] = [
   },
   {
     id: 'browser', label: 'Browser', icon: 'globe',
-    scope: { affects: 'Where web links open when you click them in Hollow on this Mac', takesEffect: 'At the next click', saves: 'as-you-change' },
+    scope: { affects: 'Where web links open when you click them in Burrow on this Mac', takesEffect: 'At the next click', saves: 'as-you-change' },
     controls: [{ label: 'Open web links in' }],
   },
   {
@@ -192,21 +192,21 @@ const SECTIONS: readonly SectionSource[] = [
   },
   {
     id: 'updates', label: 'Updates', icon: 'refresh',
-    scope: { affects: 'Hollow updates on this Mac', takesEffect: 'At once', saves: 'as-you-change' },
-    controls: [{ label: 'Channel' }, { label: 'Install updates overnight' }, { label: 'Check now' }, { label: 'Update token', near: 'Channel' }, { label: 'Connect Hollow', near: 'Channel' }, { label: 'Disconnect', near: 'Channel' }],
+    scope: { affects: 'Burrow updates on this Mac', takesEffect: 'At once', saves: 'as-you-change' },
+    controls: [{ label: 'Channel' }, { label: 'Install updates overnight' }, { label: 'Check now' }, { label: 'Update token', near: 'Channel' }, { label: 'Connect Burrow', near: 'Channel' }, { label: 'Disconnect', near: 'Channel' }],
   },
   {
     id: 'about', label: 'About', icon: 'book',
     scope: { affects: 'Welcome and setup on this Mac', takesEffect: 'When you open the welcome page', saves: 'mixed' },
-    controls: [{ label: 'Welcome to Hollow' }],
+    controls: [{ label: 'Welcome to Burrow' }],
   },
   {
     // Overnight 11-08 S5 (D5) made one Advanced fold in System; the redesign
     // (3.3) makes it the twelfth entry, with closed groups. History &
     // recovery moved to Library, History in PR 4; This Mac links to it.
     id: 'advanced', label: 'Advanced', icon: 'terminal',
-    scope: { affects: 'This Mac: its health, disk, indexes and diagnostics, Hollow’s own model calls, run limits, app builds and prices', takesEffect: 'Each button acts when you press it; forms once you press Save', saves: 'mixed' },
-    controls: [{ label: 'This Mac' }, { label: 'Capability doctor' }, { label: 'Backup evidence' }, { label: 'Backup management', near: 'Backup evidence' }, { label: 'History & recovery is in Library' }, { label: 'Runtime' }, { label: 'Disk space' }, { label: 'Hollow’s own model calls' }, { label: 'Extraction model' }, { label: 'Background jobs' }, { label: 'Run limits' }, { label: 'No-output watchdog' }, { label: 'Run deadline' }, { label: 'App builds and web backend' }, { label: 'App builds' }, { label: 'Prices' }, { label: 'Settings file' }, { label: 'Diagnostics' }, { label: 'Diagnostics bundle' }, { label: 'Build identity' }, { label: 'Folders agents can run tools from' }, { label: 'Launch calls' }, { label: "Hollow's databases" }, { label: 'Debug logs' }],
+    scope: { affects: 'This Mac: its health, disk, indexes and diagnostics, Burrow’s own model calls, run limits, app builds and prices', takesEffect: 'Each button acts when you press it; forms once you press Save', saves: 'mixed' },
+    controls: [{ label: 'This Mac' }, { label: 'Capability doctor' }, { label: 'Backup evidence' }, { label: 'Backup management', near: 'Backup evidence' }, { label: 'History & recovery is in Library' }, { label: 'Runtime' }, { label: 'Disk space' }, { label: 'Burrow’s own model calls' }, { label: 'Extraction model' }, { label: 'Background jobs' }, { label: 'Run limits' }, { label: 'No-output watchdog' }, { label: 'Run deadline' }, { label: 'App builds and web backend' }, { label: 'App builds' }, { label: 'Prices' }, { label: 'Settings file' }, { label: 'Diagnostics' }, { label: 'Diagnostics bundle' }, { label: 'Build identity' }, { label: 'Folders agents can run tools from' }, { label: 'Launch calls' }, { label: "Burrow's databases" }, { label: 'Debug logs' }],
     parts: [
       // A closed group of its own (D5). Aliases `context`, `vaultsearch` and
       // `indexes` open it.
@@ -300,11 +300,11 @@ export const SETTINGS_ALIAS_CONTROLS: Readonly<Record<string, string>> = {
   context: 'Context prioritizer',
   vaultsearch: 'Search by meaning',
   learning: 'Memory',
-  paths: 'Hollow folder',
-  setup: 'Hollow folder',
+  paths: 'Burrow folder',
+  setup: 'Burrow folder',
   skills: 'Skills',
   indexes: 'Search & indexes',
-  vault: 'Hollow folder',
+  vault: 'Burrow folder',
   history: 'History & recovery',
   selfhosted: 'Self-hosted models',
   layers: 'Context',
@@ -335,8 +335,8 @@ export function resolveSettingsSection(id: string): string {
 }
 
 export function resolveSettingsControl(section: string, label?: string): string | undefined {
-  // The old "Hollow’s own sources" link went to Notion setup, removed with Notion sync (11-10).
-  if (section === 'connectors' && label === 'Hollow’s own sources') return 'Task tracker';
+  // The old "Burrow’s own sources" link went to Notion setup, removed with Notion sync (11-10).
+  if (section === 'connectors' && label === 'Burrow’s own sources') return 'Task tracker';
   return section === 'general' && label === 'Experimental visuals' ? 'Ambient motion' : label;
 }
 

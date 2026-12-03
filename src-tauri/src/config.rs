@@ -2,7 +2,7 @@ use serde::Deserialize;
 use std::fs;
 use std::path::PathBuf;
 
-/// Hollow's config.json. Unknown keys are ignored, so an older file still
+/// Burrow's config.json. Unknown keys are ignored, so an older file still
 /// loads: its `notion` block, `notionToken`, `notionSyncIntervalMin`,
 /// `workspaceSource` and `sourceOfTruth` are no longer read here (Notion
 /// two-way sync was removed on 2026-11-10). The one-time importer
@@ -60,13 +60,13 @@ impl WorkspaceSource {
 }
 
 /// Locate config.json by checking, in order:
-/// 1) $HOLLOW_CONFIG env var
-/// 2) ~/.config/Hollow/config.json
-/// 3) ~/Library/Application Support/Hollow/config.json
+/// 1) $BURROW_CONFIG env var
+/// 2) ~/.config/Burrow/config.json
+/// 3) ~/Library/Application Support/Burrow/config.json
 /// 4) ./config.json (project dir for dev)
 ///
-/// A candidate build (`instance.rs`) looks only at `$HOLLOW_CONFIG` and its
-/// own `~/Library/Application Support/Hollow-<label>/config.json`, never at
+/// A candidate build (`instance.rs`) looks only at `$BURROW_CONFIG` and its
+/// own `~/Library/Application Support/Burrow-<label>/config.json`, never at
 /// the everyday app's, and refuses a vault that overlaps the everyday one.
 pub fn locate_and_load() -> Result<(Config, PathBuf), String> {
     let path = locate_config()?;
@@ -81,7 +81,7 @@ pub fn locate_and_load() -> Result<(Config, PathBuf), String> {
 fn locate_config() -> Result<PathBuf, String> {
     let home = dirs::home_dir().ok_or_else(|| "home dir not found".to_string())?;
     let cwd = std::env::current_dir().unwrap_or_default();
-    let env = std::env::var("HOLLOW_CONFIG").ok();
+    let env = std::env::var("BURROW_CONFIG").ok();
     let candidates = config_candidates(crate::instance::current(), env.as_deref(), &home, &cwd);
     if let Some(found) = candidates.iter().find(|c| c.exists()) {
         return Ok(found.clone());
@@ -110,10 +110,10 @@ pub(crate) fn config_candidates(
         return candidates;
     }
     candidates.extend([
-        home.join(".config").join("Hollow").join("config.json"),
+        home.join(".config").join("Burrow").join("config.json"),
         home.join("Library")
             .join("Application Support")
-            .join("Hollow")
+            .join("Burrow")
             .join("config.json"),
         // Project-local fallback for dev (when running `tauri dev`).
         // Tauri's working dir is src-tauri/, so step up one.
@@ -128,8 +128,8 @@ mod tests {
     #[test]
     fn a_candidate_never_falls_back_to_the_everyday_config() {
         let home = std::path::Path::new("/Users/someone");
-        let cwd = std::path::Path::new("/work/hollow/src-tauri");
-        let candidate = crate::instance::Instance::from_identifier("com.hollow.app.candidate");
+        let cwd = std::path::Path::new("/work/burrow/src-tauri");
+        let candidate = crate::instance::Instance::from_identifier("com.burrow.app.candidate");
         let everyday = crate::instance::Instance::everyday();
 
         let found = config_candidates(&candidate, Some("/tmp/bed/config.json"), home, cwd);
@@ -138,7 +138,7 @@ mod tests {
             vec![
                 PathBuf::from("/tmp/bed/config.json"),
                 PathBuf::from(
-                    "/Users/someone/Library/Application Support/Hollow-candidate/config.json"
+                    "/Users/someone/Library/Application Support/Burrow-candidate/config.json"
                 ),
             ]
         );
@@ -148,17 +148,17 @@ mod tests {
         let found = config_candidates(&everyday, None, home, cwd);
         assert_eq!(
             found[0],
-            PathBuf::from("/Users/someone/.config/Hollow/config.json")
+            PathBuf::from("/Users/someone/.config/Burrow/config.json")
         );
         assert_eq!(
             found[1],
-            PathBuf::from("/Users/someone/Library/Application Support/Hollow/config.json")
+            PathBuf::from("/Users/someone/Library/Application Support/Burrow/config.json")
         );
         assert_eq!(found.len(), 4);
         assert_eq!(
             config_candidates(&everyday, Some(""), home, cwd).len(),
             4,
-            "empty HOLLOW_CONFIG is ignored"
+            "empty BURROW_CONFIG is ignored"
         );
     }
 

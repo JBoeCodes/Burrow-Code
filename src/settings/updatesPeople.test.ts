@@ -31,7 +31,7 @@ describe('Settings, Updates: People card (U9)', () => {
     expect(source).toContain('setAdded({ name: result.person.name, link: result.installLink })');
     expect(source).toContain('navigator.clipboard.writeText(a.link)');
     expect(source).toContain('onCleanup(() => { alive = false; setAdded(null); });');
-    expect(source).toContain('Hollow shows it only now');
+    expect(source).toContain('Burrow shows it only now');
     expect(source).not.toMatch(/localStorage|sessionStorage|console\.|installLink\}/);
   });
 });

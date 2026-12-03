@@ -268,7 +268,7 @@ fn two_writers_merge_disjoint_edits() {
     let log = git_ok(&a, &["log", "--format=%B", "HEAD"], false)
         .unwrap()
         .text();
-    assert!(log.contains("Hollow-Machine: mac-a") && log.contains("Hollow-Machine: mac-b"));
+    assert!(log.contains("Burrow-Machine: mac-a") && log.contains("Burrow-Machine: mac-b"));
 }
 
 #[test]
@@ -731,7 +731,7 @@ fn a_secret_from_the_remote_is_withheld_and_the_rest_still_syncs() {
     write(&a, "me/Identity.md", "me\n");
     sync(&a, "mac-a");
     sync(&b, "mac-b");
-    // Someone pushes a key past the scan (a plain clone, no Hollow).
+    // Someone pushes a key past the scan (a plain clone, no Burrow).
     let clone = lab.base.join("plain");
     sh_git(
         &lab.base,

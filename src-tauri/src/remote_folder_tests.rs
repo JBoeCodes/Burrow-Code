@@ -298,7 +298,7 @@ fn an_old_mac_mini_runs_on_file_reads_as_the_runner_and_is_rewritten_only_on_a_s
     let vault = tempfile::tempdir().unwrap();
     std::fs::create_dir_all(vault.path().join("workspaces/w-old")).unwrap();
     let stem = crate::session_store::vault_file_stem(vault.path());
-    // The old shape, `{vault: {id: "mac-mini"}}`, as an earlier Hollow wrote it.
+    // The old shape, `{vault: {id: "mac-mini"}}`, as an earlier Burrow wrote it.
     {
         let _held = STORE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut store = load().unwrap();
@@ -365,7 +365,7 @@ fn only_a_workspaces_own_folder_moves_and_only_on_its_own_choice() {
         std::fs::create_dir_all(dir.join("sub")).unwrap();
         std::fs::write(
             dir.join("WORKSPACE.md"),
-            format!("---\nhollow_workspace: 1\n{kind}title: {id}\nstatus: active\n---\n\n# {id}\n"),
+            format!("---\nburrow_workspace: 1\n{kind}title: {id}\nstatus: active\n---\n\n# {id}\n"),
         )
         .unwrap();
         dir
@@ -460,7 +460,7 @@ fn one_file_that_cant_be_written_doesnt_stop_the_rest() {
     assert_eq!(f.read("b.md"), "b, the runner's\n");
 }
 
-/// Hollow's own session records never come back from the runner, and a
+/// Burrow's own session records never come back from the runner, and a
 /// repository inside the folder stays here.
 #[test]
 fn session_records_and_inner_repositories_stay_here() {
@@ -488,7 +488,7 @@ fn what_stays_here_matches_without_case() {
         "a/NODE_MODULES/x.js",
         "a/.Trash/x",
         "a/.ds_store",
-        "a/x.HOLLOW-TMP-1",
+        "a/x.BURROW-TMP-1",
         "\u{17F}essions/x.md",
         "a/node_module\u{17F}/x.js",
         "a/.ds_\u{17F}tore",
@@ -496,7 +496,7 @@ fn what_stays_here_matches_without_case() {
         "se\u{1E9E}ions/x.md",
         "a/.ds_\u{FB06}ore",
         "a/.ds_\u{FB05}ore",
-        "a/x.hollow-tmp-\u{212A}",
+        "a/x.burrow-tmp-\u{212A}",
     ] {
         assert!(stays_here(dir.path(), Path::new(rel)), "{rel}");
     }
@@ -634,7 +634,7 @@ fn tree_files(git_dir: &Path, commit: &str) -> Vec<String> {
 /// Overnight R3: the folder's own `.gitignore` files don't decide what goes
 /// (the vault isn't a git repository; they are the person's, for some
 /// other tool). What one names goes like any file; what stays here is
-/// Hollow's call alone, whatever a `.gitignore` says: secret-looking names,
+/// Burrow's call alone, whatever a `.gitignore` says: secret-looking names,
 /// junk, a repository inside the folder, a file over the cap. Each kind is
 /// listed for the start line.
 #[test]
@@ -654,13 +654,13 @@ fn gitignored_files_go_and_secret_looking_ones_stay() {
         (".env", "TOKEN=here\n"),
         ("secrets.pem", "pem\n"),
         ("keys/id_ed25519", "key\n"),
-        // Added literally: `x*` must not take `x.hollow-tmp-1` with it.
+        // Added literally: `x*` must not take `x.burrow-tmp-1` with it.
         ("x*", "a file named x*\n"),
-        ("x.hollow-tmp-1", "junk\n"),
+        ("x.burrow-tmp-1", "junk\n"),
         ("x.pem", "pem\n"),
         ("a\nsecret.txt", "a newline in its name\n"),
         ("build/app/a.rs", "in a repository\n"),
-        ("sessions/s-1.md", "Hollow's own\n"),
+        ("sessions/s-1.md", "Burrow's own\n"),
     ]);
     std::fs::create_dir_all(f.here.join("build/app/.git")).unwrap();
     let big = std::fs::File::create(f.here.join("build/huge.bin")).unwrap();
@@ -718,7 +718,7 @@ fn gitignored_files_go_and_secret_looking_ones_stay() {
 #[test]
 fn a_secret_looking_file_sent_before_leaves_the_index() {
     let f = Fixture::new(&[("PLAN.md", "plan\n"), ("client_secret.json", "{}\n")]);
-    let index = f.git_dir.join("hollow-index-aaaa");
+    let index = f.git_dir.join("burrow-index-aaaa");
     let env = [
         ("GIT_DIR", f.git_dir.as_os_str()),
         ("GIT_WORK_TREE", f.here.as_os_str()),
@@ -903,7 +903,7 @@ fn what_the_runner_left_there_is_named() {
     let result = raw_result(
         &f,
         &base,
-        "hollow-folder: the turn on the runner\n\nleft: big 1\nleft-path: big render.mov\nleft: budget 2400\nleft-path: budget out/1\nleft-path: budget out/2\n",
+        "burrow-folder: the turn on the runner\n\nleft: big 1\nleft-path: big render.mov\nleft: budget 2400\nleft-path: budget out/1\nleft-path: budget out/2\n",
     );
     let back = apply(&f.git_dir, &f.here, &base, &result).unwrap();
     assert_eq!(
@@ -939,7 +939,7 @@ fn caches_stay_and_a_negation_brings_nothing_back_in() {
             "!node_modules/\n!/sessions/\n!render.mov\n!.env\n",
         ),
         ("node_modules/j.js", "junk\n"),
-        ("sessions/s-1.md", "Hollow's own\n"),
+        ("sessions/s-1.md", "Burrow's own\n"),
         (".env", "TOKEN=here\n"),
         (".venv/.gitignore", "# Created by venv; see the docs\n*\n"),
         (".venv/lib/x.py", "x\n"),

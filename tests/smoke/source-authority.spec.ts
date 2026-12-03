@@ -13,14 +13,14 @@ import { chooseNew } from './choose';
  * from the Library reader, which keeps the same source actions.
  *
  * The mock reads an original under `…/vault/` from the vault fixture
- * (`mockWorkspaces.ts`); the mock vault root is `/tmp/hollow/vault`.
+ * (`mockWorkspaces.ts`); the mock vault root is `/tmp/burrow/vault`.
  */
 
 const SNAPSHOT = '# Plan\n\nOld line\n';
 const ORIGINAL = '# Plan\n\nNew line\nAnother line\n';
 const sha = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex');
 const CAPTURED = '2026-10-02T09:00:00Z';
-const MANIFEST = `# Sources\n\n## plan.md\n\n- Snapshot: [plan.md](sources/plan.md)\n- Original: "/tmp/hollow/vault/library/plan.md"\n- Captured: ${CAPTURED}\n- SHA-256: \`${sha(SNAPSHOT)}\`\n`;
+const MANIFEST = `# Sources\n\n## plan.md\n\n- Snapshot: [plan.md](sources/plan.md)\n- Original: "/tmp/burrow/vault/library/plan.md"\n- Captured: ${CAPTURED}\n- SHA-256: \`${sha(SNAPSHOT)}\`\n`;
 
 async function seed(page: Page) {
   await page.goto('/?mock=1');
@@ -36,7 +36,7 @@ async function seed(page: Page) {
       'library/plan.md': original,
       [`${w.path}/SOURCES.md`]: manifest,
       [`${w.path}/sources/plan.md`]: snapshot,
-      [`${w.path}/sources/.provenance/plan.md.json`]: JSON.stringify({ original: '/tmp/hollow/vault/library/plan.md', captured, sha256: snapSha, size: snapshot.length, modified: null }),
+      [`${w.path}/sources/.provenance/plan.md.json`]: JSON.stringify({ original: '/tmp/burrow/vault/library/plan.md', captured, sha256: snapSha, size: snapshot.length, modified: null }),
       [`${w.path}/sources/gone.md`]: '# Gone\n',
       [`${w.path}/sources/.provenance/gone.md.json`]: JSON.stringify({ original: '/Users/fixture/Downloads/gone.md', captured, sha256: 'd'.repeat(64), size: 7, modified: null }),
     });

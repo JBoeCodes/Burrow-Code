@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { checkFailed, checkState, checkWords, dbLine, dbSize, dbSummary, ownerWords, staleLine } from './hollowDatabases';
-import type { HollowDatabases, HollowDbFile } from './types';
+import { checkFailed, checkState, checkWords, dbLine, dbSize, dbSummary, ownerWords, staleLine } from './burrowDatabases';
+import type { BurrowDatabases, BurrowDbFile } from './types';
 
 const MB = 1024 ** 2;
 
-function file(over: Partial<HollowDbFile> = {}): HollowDbFile {
+function file(over: Partial<BurrowDbFile> = {}): BurrowDbFile {
   return {
-    kind: 'searchIndex', stem: 'hollow-vault-1d1d4c39cd10e040', path: '/S/SearchIndex/hollow-vault-1d1d4c39cd10e040.db',
+    kind: 'searchIndex', stem: 'burrow-vault-1d1d4c39cd10e040', path: '/S/SearchIndex/burrow-vault-1d1d4c39cd10e040.db',
     owner: 'thisVault', ownerName: null, bytes: 86 * MB, walBytes: 0, modified: null, schemaVersion: 2,
     quickCheck: null, tables: null, error: null, ...over,
   };
 }
 
-describe("Hollow's databases words", () => {
+describe("Burrow's databases words", () => {
   it('keeps small files readable and large ones short', () => {
     expect(dbSize(40 * 1024)).toBe('40 KB');
     expect(dbSize(0.3 * MB)).toBe('0.3 MB');
@@ -22,7 +22,7 @@ describe("Hollow's databases words", () => {
 
   it("says whose each file is, and that another vault's conversations are kept", () => {
     expect(ownerWords(file())).toBe('this vault');
-    expect(ownerWords(file({ kind: 'companion', owner: 'app' }))).toBe('Hollow');
+    expect(ownerWords(file({ kind: 'companion', owner: 'app' }))).toBe('Burrow');
     expect(ownerWords(file({ owner: 'otherVault', ownerName: 'Second-brain' }))).toBe("Second-brain: another vault's");
     expect(ownerWords(file({ kind: 'sessions', owner: 'otherVault', ownerName: 'Second-brain' })))
       .toBe("Second-brain: another vault's conversations · kept");
@@ -56,12 +56,12 @@ describe("Hollow's databases words", () => {
     expect(checkState(late)).toBe('unknown');
     expect(checkFailed(late)).toBe(false);
     expect(checkWords(late)).toBe('Integrity unknown: not finished within 30 s');
-    const r: HollowDatabases = { folder: '/S', files: [file({ quickCheck: 'ok' }), late], staleCount: 0, staleBytes: 0 };
+    const r: BurrowDatabases = { folder: '/S', files: [file({ quickCheck: 'ok' }), late], staleCount: 0, staleBytes: 0 };
     expect(dbSummary(r, true)).toBe('2 files, 172 MB, in /S. 1 not checked in time.');
   });
 
   it('sums the files, and after a check says how many need attention', () => {
-    const r: HollowDatabases = { folder: '/S', files: [file(), file({ walBytes: 14 * MB })], staleCount: 0, staleBytes: 0 };
+    const r: BurrowDatabases = { folder: '/S', files: [file(), file({ walBytes: 14 * MB })], staleCount: 0, staleBytes: 0 };
     expect(dbSummary(r, false)).toBe('2 files, 186 MB, in /S');
     expect(dbSummary({ ...r, files: [file({ quickCheck: 'ok' }), file({ quickCheck: 'bad page' })] }, true)).toBe('2 files, 172 MB, in /S. 1 needs attention.');
     expect(dbSummary({ ...r, files: [file({ quickCheck: 'ok' })] }, true)).toBe('1 file, 86 MB, in /S. Every file checked ok.');
@@ -69,7 +69,7 @@ describe("Hollow's databases words", () => {
 
   it("counts a file a check couldn't open, and never says every file checked ok then (A4)", () => {
     const unreadable = file({ error: 'unable to open database file' });
-    const r: HollowDatabases = { folder: '/S', files: [file({ quickCheck: 'ok' }), unreadable], staleCount: 0, staleBytes: 0 };
+    const r: BurrowDatabases = { folder: '/S', files: [file({ quickCheck: 'ok' }), unreadable], staleCount: 0, staleBytes: 0 };
     expect(dbSummary(r, true)).toBe("2 files, 172 MB, in /S. 1 couldn't be opened.");
     expect(dbSummary({ ...r, files: [unreadable, unreadable] }, true)).toBe("2 files, 172 MB, in /S. 2 couldn't be opened.");
     expect(dbSummary({ ...r, files: [file({ quickCheck: 'bad page' }), unreadable] }, true))
@@ -79,7 +79,7 @@ describe("Hollow's databases words", () => {
   });
 
   it("points to Disk space for other vaults' old indexes, and says nothing when there are none", () => {
-    const r: HollowDatabases = { folder: '/S', files: [], staleCount: 0, staleBytes: 0 };
+    const r: BurrowDatabases = { folder: '/S', files: [], staleCount: 0, staleBytes: 0 };
     expect(staleLine(r)).toBe('');
     expect(staleLine({ ...r, staleCount: 6, staleBytes: 405 * MB })).toBe('6 old indexes of other vaults use 405 MB: Disk space → Remove old indexes… removes them.');
     expect(staleLine({ ...r, staleCount: 1, staleBytes: 2 * MB })).toBe('1 old index of other vaults uses 2.0 MB: Disk space → Remove old indexes… removes it.');

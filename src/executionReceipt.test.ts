@@ -426,8 +426,8 @@ describe('compactions on the receipt (repo features R1)', () => {
 
 describe('a scheduled wake-up on the receipt (overnight C3)', () => {
   it('carries the line when present and nothing otherwise', () => {
-    const r = executionReceiptFromWire(wireReceipt({ scheduledWake: 'Hollow wakes this chat at 03:10: re-run the gate' }));
-    expect(r.scheduledWake).toBe('Hollow wakes this chat at 03:10: re-run the gate');
+    const r = executionReceiptFromWire(wireReceipt({ scheduledWake: 'Burrow wakes this chat at 03:10: re-run the gate' }));
+    expect(r.scheduledWake).toBe('Burrow wakes this chat at 03:10: re-run the gate');
     expect(executionReceiptFromWire(wireReceipt({})).scheduledWake).toBeUndefined();
     expect(executionReceiptFromWire(wireReceipt({ scheduledWake: '   ' })).scheduledWake).toBeUndefined();
     expect(executionReceiptFromWire(wireReceipt({ scheduledWake: null })).scheduledWake).toBeUndefined();
@@ -435,11 +435,11 @@ describe('a scheduled wake-up on the receipt (overnight C3)', () => {
 
   it('carries the pull requests a turn merged or opened, linking only to GitHub (overnight F8)', () => {
     const r = executionReceiptFromWire(wireReceipt({ pullRequests: [
-      { number: 453, repo: 'example-org/hollow-code', action: 'merged', url: 'https://github.com/example-org/hollow-code/pull/453' },
+      { number: 453, repo: 'example-org/burrow-code', action: 'merged', url: 'https://github.com/example-org/burrow-code/pull/453' },
       { number: 12, repo: null, action: 'opened', url: 'javascript:alert(1)' },
     ] }));
-    expect(r.pullRequests?.map(pullRequestLabel)).toEqual(['Merged #453 in example-org/hollow-code', 'Opened #12']);
-    expect(r.pullRequests?.[0].url).toBe('https://github.com/example-org/hollow-code/pull/453');
+    expect(r.pullRequests?.map(pullRequestLabel)).toEqual(['Merged #453 in example-org/burrow-code', 'Opened #12']);
+    expect(r.pullRequests?.[0].url).toBe('https://github.com/example-org/burrow-code/pull/453');
     expect(r.pullRequests?.[1].url, 'never a non-GitHub link').toBeNull();
     expect(executionReceiptFromWire(wireReceipt({})).pullRequests).toBeUndefined();
     expect(executionReceiptFromWire(wireReceipt({ pullRequests: [] })).pullRequests).toBeUndefined();

@@ -45,13 +45,13 @@ describe('self-hosted models form (Q4)', () => {
   });
 
   it('refuses a window outside the list\'s limits before sending it (Q4 review)', () => {
-    const says = "The context window must be between 110,000 and 10,000,000 tokens: Claude Code compacts at 100,000 tokens at the earliest, and a Hollow chat turn's first call is about 52,000.";
+    const says = "The context window must be between 110,000 and 10,000,000 tokens: Claude Code compacts at 100,000 tokens at the earliest, and a Burrow chat turn's first call is about 52,000.";
     expect(entryFrom({ ...draftFrom(QWEN), contextWindow: '109999' })).toEqual({ error: says });
     expect(entryFrom({ ...draftFrom(QWEN), contextWindow: '99999999999999999999' })).toEqual({ error: says });
     expect(entryFrom({ ...draftFrom(QWEN), contextWindow: '110,000' })).toEqual({ entry: { ...QWEN, contextWindow: 110000 } });
     // The list's own limits win.
     expect(entryFrom(draftFrom(QWEN), { min: 200_000, max: 400_000 })).toEqual({
-      error: "The context window must be between 200,000 and 400,000 tokens: Claude Code compacts at 100,000 tokens at the earliest, and a Hollow chat turn's first call is about 52,000.",
+      error: "The context window must be between 200,000 and 400,000 tokens: Claude Code compacts at 100,000 tokens at the earliest, and a Burrow chat turn's first call is about 52,000.",
     });
   });
 
@@ -94,9 +94,9 @@ describe('self-hosted models API style (Q9)', () => {
   });
 
   it('says Remove keeps an OpenAI-style model\'s Codex home and its conversations (Q9 review)', () => {
-    expect(removeBody(QWEN)).toBe('Hollow forgets this endpoint and stops its local forwarder. The model and its server are not changed.');
+    expect(removeBody(QWEN)).toBe('Burrow forgets this endpoint and stops its local forwarder. The model and its server are not changed.');
     const codex = removeBody({ ...QWEN, id: 'qwen-codex', apiStyle: 'openai' });
-    expect(codex).toContain("Its Codex home, with this model's Codex conversations, stays in Hollow's app data (self-hosted-codex/qwen-codex)");
+    expect(codex).toContain("Its Codex home, with this model's Codex conversations, stays in Burrow's app data (self-hosted-codex/qwen-codex)");
     expect(PANEL).toContain('body: removeBody(entry)');
   });
 
@@ -230,7 +230,7 @@ describe('background jobs (Q10)', () => {
   const OFF: SelfHostedEntry = { ...QWEN, id: 'spare', name: 'Spare GPU', enabled: false };
   const OPENAI: SelfHostedEntry = { ...QWEN, id: 'oai', name: 'OpenAI style', apiStyle: 'openai' };
 
-  it('offers As now and every switched-on model Hollow can run', () => {
+  it('offers As now and every switched-on model Burrow can run', () => {
     expect(AS_NOW).toBe('');
     expect(jobOptions(row(), [QWEN, OFF, OPENAI])).toEqual([
       { value: '', label: 'As now' },
@@ -265,7 +265,7 @@ describe('background jobs (Q10)', () => {
     expect(waitingLine(waiting())).toBe('3 jobs waiting for Qwen3.8 27B');
     expect(waitingLine(waiting({ count: 1, name: null }))).toBe('1 job waiting for qwen');
     const now = new Date('2026-11-03T12:12:30Z');
-    expect(waitingDetail(waiting(), now)).toBe('The oldest has waited 12 min. Hollow wakes the model once one has waited 30 minutes, or right after the model answers a chat.');
+    expect(waitingDetail(waiting(), now)).toBe('The oldest has waited 12 min. Burrow wakes the model once one has waited 30 minutes, or right after the model answers a chat.');
     expect(waitingDetail(waiting({ oldestAt: '2026-11-03T12:12:00Z' }), now)).toMatch(/^The oldest came in just now\./);
     expect(waitingDetail(waiting({ lastError: "Qwen3.8 27B didn't wake: its health check answered 503" }), now))
       .toBe("The oldest has waited 12 min. The last try stopped: Qwen3.8 27B didn't wake: its health check answered 503");
@@ -292,7 +292,7 @@ describe('background jobs (Q10)', () => {
     const own = held({ kind: 'titles', label: 'Chat and session titles', canRunAsNow: false, onlyOn: 'qwen' });
     expect(heldDetail(own, now)).toBe('Queued 40 min ago for Qwen3.8 27B. It belongs to a chat on that model, so it runs only there: send its kind to that model again, or Discard drops it.');
     expect(heldDetail(held({ canRunAsNow: false }), now)).toBe('Queued 40 min ago for Qwen3.8 27B. Discard drops it.');
-    expect(heldDetail(held({ running: true, name: null }), now)).toBe('Queued 40 min ago for qwen. Hollow is running it now.');
+    expect(heldDetail(held({ running: true, name: null }), now)).toBe('Queued 40 min ago for qwen. Burrow is running it now.');
     expect(JOBS_DAMAGED).toBe('Background jobs are held until this is fixed or the file is moved aside:');
   });
 
@@ -301,7 +301,7 @@ describe('background jobs (Q10)', () => {
     const qwen = { entry: 'qwen', name: 'Qwen3.8 27B', jobs };
     expect(retryResult({ ...qwen, started: true, underWay: false })).toBe('✓ Waking Qwen3.8 27B to run it again');
     expect(retryResult({ ...qwen, started: false, underWay: true })).toBe('✓ Back in line: a run of Qwen3.8 27B is under way, and the next one runs it');
-    // Q10 follow-up: a drain lock Hollow couldn't probe says nothing is under way.
+    // Q10 follow-up: a drain lock Burrow couldn't probe says nothing is under way.
     const unknown = retryResult({ ...qwen, started: false, underWay: false });
     expect(unknown).toBe('✓ Back in line: the next run of Qwen3.8 27B runs it');
     expect(unknown).not.toContain('under way');
@@ -314,7 +314,7 @@ describe('background jobs (Q10)', () => {
   });
 
   it('shows the block outside the list, so a list that fails to load hides nothing (review)', () => {
-    // S5b: Background jobs lives in Advanced (Hollow's own model calls), mounted as `part="jobs"`: it renders
+    // S5b: Background jobs lives in Advanced (Burrow's own model calls), mounted as `part="jobs"`: it renders
     // alone, before and apart from the list, so a list that fails to load can hide nothing of it.
     expect(PANEL).toContain('<BackgroundJobs entries={view()?.entries ?? []} />');
     const alone = PANEL.indexOf("if (!shows('list')) return");
@@ -331,7 +331,7 @@ describe('background jobs (Q10)', () => {
     expect(PANEL).not.toContain('Every kind runs as now until this is fixed');
   });
 
-  it('has a select per kind and Run them now, all clicks, and sits in Advanced, Hollow\'s own model calls', () => {
+  it('has a select per kind and Run them now, all clicks, and sits in Advanced, Burrow\'s own model calls', () => {
     expect(SETTINGS_PAGE).toMatch(/<SettingsGroup id="model-calls"[\s\S]*<SelfHostedModelsPanel part="jobs" \/>/);
     expect(SETTINGS_PAGE).toMatch(/<SelfHostedModelsPanel part="list" \/>/);
     for (const text of ['>Background jobs<', '>Run them now<', 'label={`${row.label} model`}', 'aria-label={`Run the jobs waiting for ${w.name ?? w.entry} now`}', "onNative('self-hosted-jobs-changed'"]) {

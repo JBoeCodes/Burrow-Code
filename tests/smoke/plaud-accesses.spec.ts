@@ -3,14 +3,14 @@ import { openLibraryView } from './libraryView';
 
 /**
  * P1-20 in the browser mock: the two Plaud accesses. Recordings' sign-in
- * button lands on the Recordings in Hollow sign-in itself, the Settings row
+ * button lands on the Recordings in Burrow sign-in itself, the Settings row
  * shows both statuses in one block, and Disconnect asks first.
  */
 async function openConnectors(page: Page) {
   await page.getByLabel('Main navigation').getByRole('button', { name: /^Settings/ }).first().click();
   await page.getByRole('navigation', { name: 'Settings sections' }).getByRole('button', { name: 'Connectors', exact: true }).click();
 }
-const plaudRow = (page: Page) => page.locator('.settings-row').filter({ has: page.locator('.settings-row-k', { hasText: /^Recordings in Hollow$/ }) });
+const plaudRow = (page: Page) => page.locator('.settings-row').filter({ has: page.locator('.settings-row-k', { hasText: /^Recordings in Burrow$/ }) });
 
 test.beforeEach(({}, info) => { test.skip(info.project.name === 'chromium-narrow', 'desktop Settings layout'); });
 
@@ -25,7 +25,7 @@ test('signed out, Recordings’ button lands on the Recordings sign-in’s Conne
   await expect(plaudRow(page)).toContainText('not connected');
 });
 
-test("the Plaud row shows Hollow's own sign-in, and Disconnect asks first", async ({ page }) => {
+test("the Plaud row shows Burrow's own sign-in, and Disconnect asks first", async ({ page }) => {
   await page.goto('/?mock=1&demo=1');
   await expect(page.locator('.home-project-row').first()).toBeVisible();
   await openConnectors(page);

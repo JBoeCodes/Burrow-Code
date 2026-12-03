@@ -1,4 +1,4 @@
-//! The review card (CX20): one list for everything Hollow found that could
+//! The review card (CX20): one list for everything Burrow found that could
 //! become context, each item decided by the person's click on that item.
 //!
 //! Two sources feed it:
@@ -35,7 +35,7 @@
 //! - A secret-like file, one with a blocking rule hit and one the scan didn't
 //!   read can't be accepted. A file is read again at accept time and refused
 //!   when its SHA-256 is not the one the scan recorded.
-//! - Skip and Accept are recorded in Hollow's app data
+//! - Skip and Accept are recorded in Burrow's app data
 //!   (`context-review.json`), never in the vault: a skipped item stays listed
 //!   as skipped until Unskip, an accepted one leaves the list.
 
@@ -50,7 +50,7 @@ use std::io::{Read as _, Write as _};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-/// The decisions file in Hollow's app data.
+/// The decisions file in Burrow's app data.
 pub(crate) const DECISIONS_FILE: &str = "context-review.json";
 /// The most decisions kept; the oldest go first.
 const DECISIONS_MAX: usize = 4000;
@@ -624,7 +624,7 @@ fn scan_choices(p: &Proposal, roots: &Roots) -> Vec<ContextReviewChoice> {
     let project = match (p.scope, &sort) {
         (Scope::Project, _) => choice(ContextReviewLayer::Project, project_folder(p)),
         // An auto-memory entry about one codebase: a suggested pull request
-        // for that project's lead; Hollow writes nothing (PX6).
+        // for that project's lead; Burrow writes nothing (PX6).
         (Scope::User, Some(_)) => choice(
             ContextReviewLayer::Project,
             crate::memory_sort::auto_memory_slug(&p.rel_path).map(str::to_string),
@@ -871,15 +871,15 @@ fn disabled_sentence(c: &ContextReviewChoice) -> String {
                 .into()
         }
         Some("target-exists") => format!(
-            "{} is already in your personal context; Hollow never overwrites it. Nothing was written.",
+            "{} is already in your personal context; Burrow never overwrites it. Nothing was written.",
             c.target.as_deref().unwrap_or("That file")
         ),
         Some("no-machine") => {
-            "This Mac has no machine name yet, so Hollow can't tell which home folder is its own. Set it in Settings, Sources, Context first. Nothing was written."
+            "This Mac has no machine name yet, so Burrow can't tell which home folder is its own. Set it in Settings, Sources, Context first. Nothing was written."
                 .into()
         }
         Some("stale") => format!(
-            "Hollow proposes Skip for this entry. {} Skip it, or pick another layer.",
+            "Burrow proposes Skip for this entry. {} Skip it, or pick another layer.",
             c.detail.as_deref().unwrap_or("")
         ),
         Some("not-a-project-file") => {
@@ -898,12 +898,12 @@ fn disabled_sentence(c: &ContextReviewChoice) -> String {
 
 fn blocked_sentence(code: &str, rule: Option<&str>) -> String {
     match code {
-        "secret" => "This file looks like it holds a secret, so Hollow won't copy it anywhere. Take the secret out, then scan again.".into(),
+        "secret" => "This file looks like it holds a secret, so Burrow won't copy it anywhere. Take the secret out, then scan again.".into(),
         "block-flag" => format!(
-            "A blocking rule matched{}, so Hollow won't copy this. Fix the file, then scan again.",
+            "A blocking rule matched{}, so Burrow won't copy this. Fix the file, then scan again.",
             rule.map(|r| format!(" ({r})")).unwrap_or_default()
         ),
-        _ => "Hollow didn't read this file in the scan (too large, over the read budget or unreadable), so it can't check what it would copy.".into(),
+        _ => "Burrow didn't read this file in the scan (too large, over the read budget or unreadable), so it can't check what it would copy.".into(),
     }
 }
 
@@ -963,7 +963,7 @@ fn write_new(
         Err(r) => return Err(r.message()),
     }
     let exists = || {
-        format!("{target} is already in your personal context; Hollow never overwrites it. Nothing was written.")
+        format!("{target} is already in your personal context; Burrow never overwrites it. Nothing was written.")
     };
     let full = crate::context_roots::resolve_in_root(root, target)
         .map_err(|e| format!("{target}: {e}"))?;
@@ -1014,7 +1014,7 @@ pub(crate) fn org_request(found: &Found, org_root: &Path) -> Result<Request, Str
                 }],
                 title,
                 reason: format!(
-                    "Imported from {} on its owner's Mac by their Accept on Hollow's review card: they judged it true for everyone in your organization.",
+                    "Imported from {} on its owner's Mac by their Accept on Burrow's review card: they judged it true for everyone in your organization.",
                     p.root_label
                 ),
                 chat: None,

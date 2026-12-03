@@ -2,7 +2,7 @@
 //! while that Mac was out of reach, syncs to it once it answers again.
 //!
 //! Design and decisions: the M5 plan's "PR3 design"
-//! (`outputs/hollow-build-run-2026-11-14/m5-plan.md` in the Hollow vault
+//! (`outputs/burrow-build-run-2026-11-14/m5-plan.md` in the Burrow vault
 //! workspace); wire: `docs/phone-api/machines.md` (Offline sync).
 //!
 //! **One owner per chat, always.** Continuing chat K (`away` here, so the
@@ -245,7 +245,7 @@ pub(crate) fn continue_offline(
             .map_err(|e| format!("chat offline read: {e}"))?
             .ok_or_else(|| MoveError {
                 code: "not_found",
-                message: "That chat isn't in Hollow.".into(),
+                message: "That chat isn't in Burrow.".into(),
             })?;
         let (base_ord, base_run): (i64, Option<String>) = tx
             .query_row(

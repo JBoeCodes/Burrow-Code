@@ -89,7 +89,7 @@ pub fn preview(path: &str, roots: &[PathBuf]) -> Result<OfficePreview, String> {
         .filter(|k| *k != DocKind::Pdf)
         .ok_or("This file is not a Word, Excel or PowerPoint file.")?;
     shape(&bytes, kind).map_err(|e| {
-        format!("Hollow couldn't read the text in this file: {e}. Open it in its app instead.")
+        format!("Burrow couldn't read the text in this file: {e}. Open it in its app instead.")
     })
 }
 

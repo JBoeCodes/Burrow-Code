@@ -2,7 +2,7 @@
 
 One indicator family for a conversation's live state (asks 10-11 A1/A2, replacing the
 2026-10-07 doorway + light trails, which Alex found busy). Design note, options and
-screenshots: the vault's `workspaces/local-f9ebfd0d1c780db6a000fcf2/outputs/hollow-asks-2026-10-11/lane-a.md`.
+screenshots: the vault's `workspaces/local-f9ebfd0d1c780db6a000fcf2/outputs/burrow-asks-2026-10-11/lane-a.md`.
 
 - `src/sessionIndicator.ts` (pure, tested): the states and their order, most urgent
   first: waiting on you > failed > running > queued (idle draws nothing); the label words

@@ -151,7 +151,7 @@ test('SKILL.md read after the skill files were used fails as after-use; a pendin
     assert.equal(assertTrace(await readTrace(pending)).checks['skill-never-read'].status, 'pass');
     // A describe_action that errored taught the agent nothing.
     const bad = join(tmp, 'errdescribe.jsonl');
-    const app = 'mcp__hollow_app__';
+    const app = 'mcp__burrow_app__';
     writeFileSync(
       bad,
       [

@@ -218,7 +218,7 @@ describe('a slow source holds back only its own rows (lane S re-review of #1319)
     const flat = libraryListSource.replace(/\s+/g, '');
     expect(flat).toContain('api.listAllResultsPeek(null,LIBRARY_RESULTS_ASK)');
     expect(flat).not.toContain('api.listAllResults(');
-    expect(isDamagedResultsStore('Results review state could not be read (/v/w/.hollow/results.json): bad. It was left as is; open Results to see it.')).toBe(true);
+    expect(isDamagedResultsStore('Results review state could not be read (/v/w/.burrow/results.json): bad. It was left as is; open Results to see it.')).toBe(true);
     expect(isDamagedResultsStore('Results review state was damaged (x). It was moved to /y.')).toBe(true);
     expect(isDamagedResultsStore('network down')).toBe(false);
     expect(isDamagedResultsStore(null)).toBe(false);

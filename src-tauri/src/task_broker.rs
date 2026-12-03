@@ -1,7 +1,7 @@
-//! The GUI half of the `hollow_tasks` MCP (Paperclip PR 12): the only place
+//! The GUI half of the `burrow_tasks` MCP (Paperclip PR 12): the only place
 //! an agent's task write actually happens.
 //!
-//! `hollow tasks-mcp` (`tasks_mcp.rs`) is a separate process and cannot share
+//! `burrow tasks-mcp` (`tasks_mcp.rs`) is a separate process and cannot share
 //! the GUI's in-process locks (`vault::MUTATE_LOCK`, `vault_tasks`'s
 //! `CREATE_LOCK`, the review queue's lock), so it forwards every write here
 //! over a per-pid Unix socket (write option (a) of the contract; modeled on
@@ -55,7 +55,7 @@ pub(crate) const REVIEW_EVENT: &str = "review-queue-changed";
 /// Surfaces whose runs may write tasks. The heartbeat, ingest and one-shots
 /// never get a proof, and are refused here even if one were forged. `ask` is
 /// a plan the person previewed and ran from the command bar (overnight 10-11
-/// A2, `ask_hollow::run`).
+/// A2, `ask_burrow::run`).
 const WRITE_SURFACES: [&str; 3] = ["chat", "workflow", "ask"];
 
 const MAX_PROPOSE_PER_CALL: usize = 10;
@@ -85,7 +85,7 @@ const PROPOSED_RUNS_KEPT: usize = 8;
 const SWITCHED_OFF: &str =
     "Task tools are switched off in Settings → Connectors; nothing was written.";
 const PROOF_REFUSED: &str =
-    "This task request doesn't carry a valid Hollow run identity; nothing was written.";
+    "This task request doesn't carry a valid Burrow run identity; nothing was written.";
 const READ_ONLY_REFUSED: &str = "This run can read tasks but not change them (plan mode, or an automation whose allowed tools don't include task writes); nothing was written.";
 
 /// Random per-process secret behind every proof.
@@ -217,7 +217,7 @@ pub(crate) fn dispatch_at_checked(
     }
     let surface = req.surface.trim();
     if !WRITE_SURFACES.contains(&surface) {
-        return Err("Task writes are available only to Hollow chat turns and automations; nothing was written.".into());
+        return Err("Task writes are available only to Burrow chat turns and automations; nothing was written.".into());
     }
     let access = TasksAccess::parse(&req.access).ok_or(PROOF_REFUSED)?;
     let (run_id, scope) = (req.run_id.trim(), req.scope.trim());
@@ -233,7 +233,7 @@ pub(crate) fn dispatch_at_checked(
     // Plan completion L2: a guarded retry never repeats the exact task write
     // the run it retries already made (`run_effects`).
     if let Some(refused) =
-        crate::run_effects::refusal(run_id, "hollow_tasks", req.op.trim(), &req.args)
+        crate::run_effects::refusal(run_id, "burrow_tasks", req.op.trim(), &req.args)
     {
         return Err(refused);
     }
@@ -713,7 +713,7 @@ fn create_project(
     }
     if !vault.join("projects").is_dir() {
         return Err(
-            "create_project creates legacy task-project notes, not Hollow's sidebar projects. This vault has no legacy projects/ folder. Nothing was created. For a local Hollow project, use hollow_app list_workspaces to check for it, then create_workspace {title, goal}."
+            "create_project creates legacy task-project notes, not Burrow's sidebar projects. This vault has no legacy projects/ folder. Nothing was created. For a local Burrow project, use burrow_app list_workspaces to check for it, then create_workspace {title, goal}."
                 .into(),
         );
     }
@@ -759,7 +759,7 @@ fn project_write(
 /// `TASK_LINKED: …` for fields a task's tracker issue holds.
 fn linked_refusal(fields: &[&str]) -> String {
     format!(
-        "{}: {} on this task {} held by its tracker issue and can't be changed here. Nothing was saved; change {} with update_task's tracker fields or from Hollow's Tasks page. add_comment still works.",
+        "{}: {} on this task {} held by its tracker issue and can't be changed here. Nothing was saved; change {} with update_task's tracker fields or from Burrow's Tasks page. add_comment still works.",
         vault_tasks::TASK_LINKED_ERROR,
         fields.join(", "),
         if fields.len() == 1 { "is" } else { "are" },
@@ -1240,7 +1240,7 @@ fn recurrence_value(raw: &str, today: NaiveDate) -> Result<String, String> {
     if crate::quick_add::next_occurrence(&recurrence, today).is_none() {
         return Err(invalid(
             "recurrence",
-            &format!("Hollow can't read \"{recurrence}\"; use a phrase like \"every week\" or \"every weekday\""),
+            &format!("Burrow can't read \"{recurrence}\"; use a phrase like \"every week\" or \"every weekday\""),
         ));
     }
     Ok(recurrence)
@@ -1856,7 +1856,7 @@ pub(crate) fn start(app: impl Into<crate::core_host::Core>, vault: PathBuf) {
         eprintln!("[task broker] cannot create {}: {error}", dir.display());
         return;
     }
-    // Per-pid, like the approvals socket: two Hollow processes never share
+    // Per-pid, like the approvals socket: two Burrow processes never share
     // one, and a stale file from a crashed run never shadows a live broker.
     let path = dir.join(format!("tasks-{}.sock", std::process::id()));
     let _ = std::fs::remove_file(&path);
@@ -1884,7 +1884,7 @@ pub(crate) fn start(app: impl Into<crate::core_host::Core>, vault: PathBuf) {
             *current = None;
         }
         let _ = std::fs::remove_file(&path);
-        eprintln!("[task broker] stopped; task tools stay detached until Hollow restarts");
+        eprintln!("[task broker] stopped; task tools stay detached until Burrow restarts");
     });
     let peers = crate::run_auth::global();
     if !serve_listener(
@@ -1942,7 +1942,7 @@ pub(crate) fn serve_listener(
     on_stop: Box<dyn FnOnce() + Send>,
 ) -> bool {
     let spawned = std::thread::Builder::new()
-        .name("hollow-task-broker".into())
+        .name("burrow-task-broker".into())
         .spawn(move || {
             let mut errors = 0u32;
             for conn in listener.incoming() {
@@ -1951,7 +1951,7 @@ pub(crate) fn serve_listener(
                         errors = 0;
                         let (vault, on_review) = (vault.clone(), on_review.clone());
                         let _ = std::thread::Builder::new()
-                            .name("hollow-task-request".into())
+                            .name("burrow-task-request".into())
                             .spawn(move || {
                                 handle_conn(stream, &vault, on_review.as_ref(), enabled, peers)
                             });
@@ -2130,7 +2130,7 @@ mod tests {
         let run_id = handle.id.clone();
         let args = json!({ "title": "Call the vendor", "idempotencyKey": "k-1" });
         let effects = crate::run_effects::classify(&[crate::run_effects::Call {
-            name: "mcp__hollow_tasks__create_task",
+            name: "mcp__burrow_tasks__create_task",
             input: &args,
             result: Some("{}"),
             is_error: false,
@@ -2391,7 +2391,7 @@ mod tests {
             )
             .unwrap_err();
             assert!(
-                refused.contains("only to Hollow chat turns and automations"),
+                refused.contains("only to Burrow chat turns and automations"),
                 "{surface}: {refused}"
             );
             automated_history::finish_run(v, handle, "success").unwrap();
@@ -2400,7 +2400,7 @@ mod tests {
     }
 
     /// 2026-11-13: what the broker writes for a run is marked as that run's
-    /// own in its History (`HistoryChange::hollow_write`), which the quiet
+    /// own in its History (`HistoryChange::burrow_write`), which the quiet
     /// check credits; a file the run changed some other way is not.
     #[test]
     fn broker_writes_are_marked_as_the_runs_own_in_history() {
@@ -2423,11 +2423,11 @@ mod tests {
         let marked: Vec<(&str, bool)> = finished
             .changes
             .iter()
-            .map(|c| (c.vault_path.as_str(), c.hollow_write))
+            .map(|c| (c.vault_path.as_str(), c.burrow_write))
             .collect();
         assert_eq!(marked.len(), 3, "{marked:?}");
-        for (path, hollow_write) in &marked {
-            assert_eq!(*hollow_write, *path != "tasks/by-hand.md", "{marked:?}");
+        for (path, burrow_write) in &marked {
+            assert_eq!(*burrow_write, *path != "tasks/by-hand.md", "{marked:?}");
         }
     }
 
@@ -2709,7 +2709,7 @@ mod tests {
     }
 
     /// Merged plan slice 6 (reviews A·S5, B·F11): a valid proof is not
-    /// enough. From a process outside every run Hollow started, or from
+    /// enough. From a process outside every run Burrow started, or from
     /// inside a different run (a proof replayed from another run's
     /// environment), the write is refused and nothing lands; from inside
     /// the run the proof names, the same request is written.
@@ -2744,7 +2744,7 @@ mod tests {
         let outside = crate::run_auth::Peers::leaked();
         let (_dir1, client) = serve(outside, "outside.sock");
         let refused = client.call("create_task", &args).unwrap_err();
-        assert!(refused.contains("Hollow refused"), "{refused}");
+        assert!(refused.contains("Burrow refused"), "{refused}");
         assert!(task_files(&v).is_empty(), "nothing written from outside");
 
         let other_run = crate::run_auth::Peers::leaked();

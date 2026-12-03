@@ -2,7 +2,7 @@
 //! kept across a restart.
 //!
 //! A dispatcher COO's `sessions.route` returns once the runner accepted the
-//! text; Hollow then watches that chat through the runner's list stream for
+//! text; Burrow then watches that chat through the runner's list stream for
 //! one notification when its turn ends (`Hub::follow_routed`). That list of
 //! turns was memory only: quit or crash the app and the notification was
 //! never sent. This file keeps it.

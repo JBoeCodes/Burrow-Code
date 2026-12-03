@@ -25,7 +25,7 @@ export function titleMentions(text: string, title: string): number {
 
 /** Whether `text` names project `p`'s folder. */
 export function namesFolder(text: string, p: MoveProject): boolean {
-  // A folder only three or fewer levels deep (`/Users/me/Hollow`) is too
+  // A folder only three or fewer levels deep (`/Users/me/Burrow`) is too
   // broad to name one project.
   const deep = (x: string) => x.replace(/\/+$/, '').split('/').filter(Boolean).length >= (x.startsWith('/') ? 4 : 2);
   const paths = [p.path, p.cwd, `workspaces/${p.id}`].filter((x): x is string => !!x && deep(x));

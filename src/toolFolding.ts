@@ -118,7 +118,7 @@ export function groupLabel(family: string, count: number): string {
     case 'todo': return `Updated the plan ${count} times`;
     default: {
       if (family.startsWith('mcp:')) {
-        const server = family.slice(4).replace(/^hollow_/, '').replace(/[-_]+/g, ' ').trim();
+        const server = family.slice(4).replace(/^burrow_/, '').replace(/[-_]+/g, ' ').trim();
         return `${count} ${server || 'tool'} calls`;
       }
       return `${family} ×${count}`;

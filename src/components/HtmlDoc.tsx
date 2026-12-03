@@ -110,7 +110,7 @@ export function HtmlDoc(props: {
    *  to surface broken artifacts and offer an agent fix). */
   onJsError?: (message: string) => void;
   /** The policy it opens in (10-11 B1): Canvas for an `.html` an agent
-   *  wrote in Hollow (`fileTrust`), else Offline (HTML from outside). */
+   *  wrote in Burrow (`fileTrust`), else Offline (HTML from outside). */
   defaultMode?: ArtifactMode;
   /** Where a permission the person gives is remembered: the file's path.
    *  Default: a hash of `code`. */
@@ -185,7 +185,7 @@ export function HtmlDoc(props: {
           permission the person gave is on (so it can be turned off). */}
       <Show when={asked() || raised() || fallbackNote()}>
         <div class="artifact-ask html-doc-ask" role="status" data-want={asked()?.want ?? (raised() ? 'granted' : 'fallback')}>
-          <Show when={asked()} fallback={<Show when={raised()} fallback={<span class="artifact-ask-text">Scripts run only in the Hollow app; showing this without them.</span>}>
+          <Show when={asked()} fallback={<Show when={raised()} fallback={<span class="artifact-ask-text">Scripts run only in the Burrow app; showing this without them.</span>}>
             <span class="artifact-ask-text">{mode() === 'canvas' ? 'Scripts are on for this file.' : 'This file may reach the internet.'}</span>
             <button type="button" class="btn small ghost" onClick={() => { const off = withoutInternet(mode()); grant(mode() === 'canvas' || off === base() ? null : off); }}>{mode() === 'canvas' ? 'Turn scripts off' : 'Turn internet off'}</button>
           </Show>}>

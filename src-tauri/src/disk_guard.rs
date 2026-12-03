@@ -1,5 +1,5 @@
 //! Disk guard (overnight D1): free disk fell from 259 GB to ~94 GB in a day
-//! of builds. Hollow says so before a build fails for it. Read-only: it
+//! of builds. Burrow says so before a build fails for it. Read-only: it
 //! never deletes; the cleanups that do (A5's `build.prune_install_targets`,
 //! A9's `build.clean_worktrees`, and the Disk space panel's buttons for
 //! them, overnight H20) each ask first.
@@ -9,12 +9,12 @@
 //! (an external drive), against the threshold: Settings, Advanced, Disk
 //! space's "Warn under" ([`threshold_gb`], app data `disk-guard.json`;
 //! [`DEFAULT_THRESHOLD_GB`] until set; morning N6). When either is
-//! under, it sizes Hollow's own folders with `du` (within [`SIZE_BUDGET`];
+//! under, it sizes Burrow's own folders with `du` (within [`SIZE_BUDGET`];
 //! one it couldn't size in time says so):
-//! - `~/Library/Caches/hollow*`: cargo targets (installs, overnight lanes);
+//! - `~/Library/Caches/burrow*`: cargo targets (installs, overnight lanes);
 //! - each build worktree, `<worktrees root>/<repo>/<worktree>` (the root is
-//!   `build_workspaces::worktrees_root` of the configured `hollowHome`);
-//! - `~/.cache/<hollow>`: debug logs.
+//!   `build_workspaces::worktrees_root` of the configured `burrowHome`);
+//! - `~/.cache/<burrow>`: debug logs.
 //!
 //! **The bell.** The minute timer ([`check_daily`]) reads free space each
 //! tick (cheap) and, when it is low, warns once a local day, naming the
@@ -38,7 +38,7 @@ const SIZE_BUDGET: Duration = Duration::from_secs(20);
 const LISTED: usize = 10;
 const GB: f64 = 1024.0 * 1024.0 * 1024.0;
 
-/// One Hollow-owned folder and its size.
+/// One Burrow-owned folder and its size.
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Folder {
@@ -107,7 +107,7 @@ fn settings_path() -> Result<PathBuf, String> {
     Ok(crate::agent_settings::app_data_dir()?.join("disk-guard.json"))
 }
 
-/// The threshold Hollow warns under, in GB: Settings' "Warn under", else
+/// The threshold Burrow warns under, in GB: Settings' "Warn under", else
 /// [`DEFAULT_THRESHOLD_GB`] (also when the file is unreadable).
 pub fn threshold_gb() -> u64 {
     settings_path()
@@ -163,19 +163,19 @@ fn under(free: Option<u64>, threshold_gb: u64) -> bool {
 }
 
 /// The build worktrees' root for the config at `config_path` (its
-/// `hollowHome`, else the instance's home folder).
+/// `burrowHome`, else the instance's home folder).
 pub fn worktrees_root(config_path: &Path) -> Option<PathBuf> {
     let home = crate::setup::load_config_map(config_path)
         .ok()
         .and_then(|m| {
-            m.get("hollowHome")
+            m.get("burrowHome")
                 .and_then(|v| v.as_str())
                 .map(str::to_string)
         });
     crate::build_workspaces::worktrees_root(home.as_deref()).ok()
 }
 
-/// Hollow's own folders: caches under `home`, and each worktree under
+/// Burrow's own folders: caches under `home`, and each worktree under
 /// `worktrees` (`<repo>/<worktree>`, the unit A9's cleanup removes); unsized.
 pub fn candidates(home: &Path, worktrees: Option<&Path>) -> Vec<Folder> {
     let mut out = Vec::new();
@@ -195,7 +195,7 @@ pub fn candidates(home: &Path, worktrees: Option<&Path>) -> Vec<Folder> {
             .file_name()
             .map(|n| n.to_string_lossy().to_lowercase())
             .unwrap_or_default();
-        if name.starts_with("hollow") {
+        if name.starts_with("burrow") {
             let kind = if p.join("CACHEDIR.TAG").is_file() || p.join("debug").is_dir() {
                 "cargo-target"
             } else {
@@ -333,9 +333,9 @@ pub fn bell_text(r: &Report) -> (String, String) {
         .take(3)
         .map(|(f, b)| format!("{} ({})", f.path, gb(b)))
         .collect();
-    let mut body = format!("Under the {} GB Hollow warns at. ", r.threshold_gb);
+    let mut body = format!("Under the {} GB Burrow warns at. ", r.threshold_gb);
     if !top.is_empty() {
-        body.push_str(&format!("Largest Hollow folders: {}. ", top.join(", ")));
+        body.push_str(&format!("Largest Burrow folders: {}. ", top.join(", ")));
     }
     body.push_str("Nothing was deleted. Settings → Advanced → Disk space lists them and the two cleanups (each asks first).");
     (title, body)
@@ -430,19 +430,19 @@ mod tests {
     }
 
     #[test]
-    fn only_hollow_folders_are_listed_and_sized_largest_first() {
+    fn only_burrow_folders_are_listed_and_sized_largest_first() {
         let home = tempfile::tempdir().unwrap();
         let h = home.path();
-        let target = h.join("Library/Caches/hollow-overnight-b");
+        let target = h.join("Library/Caches/burrow-overnight-b");
         std::fs::create_dir_all(target.join("debug/deps")).unwrap();
         std::fs::write(target.join("CACHEDIR.TAG"), "x").unwrap();
         std::fs::write(target.join("debug/deps/a.rcgu.o"), vec![0u8; 300_000]).unwrap();
         std::fs::create_dir_all(h.join("Library/Caches/com.apple.Safari")).unwrap();
-        std::fs::create_dir_all(h.join("Library/Caches/HollowTemp")).unwrap();
-        let wt = h.join("Hollow/Worktrees/hollow-repo/release-1");
+        std::fs::create_dir_all(h.join("Library/Caches/BurrowTemp")).unwrap();
+        let wt = h.join("Burrow/Worktrees/burrow-repo/release-1");
         std::fs::create_dir_all(&wt).unwrap();
         std::fs::write(wt.join("f"), vec![0u8; 20_000]).unwrap();
-        let listed = candidates(h, Some(&h.join("Hollow/Worktrees")));
+        let listed = candidates(h, Some(&h.join("Burrow/Worktrees")));
         let kinds: Vec<(&str, &str)> = listed
             .iter()
             .map(|f| (f.path.rsplit('/').next().unwrap(), f.kind.as_str()))
@@ -450,14 +450,14 @@ mod tests {
         assert_eq!(
             kinds,
             [
-                ("HollowTemp", "cache"),
-                ("hollow-overnight-b", "cargo-target"),
+                ("BurrowTemp", "cache"),
+                ("burrow-overnight-b", "cargo-target"),
                 ("release-1", "worktree")
             ],
-            "Safari's cache is not Hollow's"
+            "Safari's cache is not Burrow's"
         );
         let s = sized(listed, Duration::from_secs(10));
-        assert!(s[0].path.ends_with("hollow-overnight-b"), "{s:?}");
+        assert!(s[0].path.ends_with("burrow-overnight-b"), "{s:?}");
         assert!(s[0].bytes.unwrap() >= 300_000);
         // Out of time: unsized, not a guess.
         let none = sized(candidates(h, None), Duration::ZERO);
@@ -473,12 +473,12 @@ mod tests {
             vault: None,
             folders: vec![
                 Folder {
-                    path: "/u/Library/Caches/hollow-overnight-b".into(),
+                    path: "/u/Library/Caches/burrow-overnight-b".into(),
                     kind: "cargo-target".into(),
                     bytes: Some(142 * 1024 * 1024 * 1024),
                 },
                 Folder {
-                    path: "/u/Hollow/Worktrees/x".into(),
+                    path: "/u/Burrow/Worktrees/x".into(),
                     kind: "worktree".into(),
                     bytes: None,
                 },
@@ -487,7 +487,7 @@ mod tests {
         };
         let (title, body) = bell_text(&r);
         assert_eq!(title, "Disk space is low: 40 GB free");
-        assert!(body.contains("hollow-overnight-b (142 GB)"), "{body}");
+        assert!(body.contains("burrow-overnight-b (142 GB)"), "{body}");
         assert!(
             !body.contains("Worktrees/x"),
             "an unsized folder isn't named with a guess"

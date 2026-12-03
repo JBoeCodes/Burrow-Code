@@ -1,6 +1,6 @@
 //! Listening ports attributed to worktrees (OC14, from orca's `ports/`).
 //!
-//! `list_services` knows only what Hollow started. A dev server a stopped
+//! `list_services` knows only what Burrow started. A dev server a stopped
 //! turn left behind (a `vite` that escaped the sweep and still holds a port)
 //! is invisible there. [`report`] lists this user's listening TCP ports
 //! (`lsof -nP -iTCP -sTCP:LISTEN -F...`), reads each process's working
@@ -8,20 +8,20 @@
 //! worktree when that folder is inside one. It changes nothing.
 //!
 //! What it claims, and what it refuses to guess ([`Owner`]):
-//! - `hollow-service`: its process group is one `start_service` made (stop it
+//! - `burrow-service`: its process group is one `start_service` made (stop it
 //!   with `stop_service`);
-//! - `live-turn`: a live scoped run of THIS Hollow is in that workspace
+//! - `live-turn`: a live scoped run of THIS Burrow is in that workspace
 //!   (scopes are vault-relative, `workspaces/<id>`, so the match is by the
 //!   bound workspace's id, never by the absolute worktree path);
-//! - `orphan`: the worktree is bound to a build workspace, this Hollow has
-//!   no live scoped run in it, no other Hollow holds the vault's full-vault
+//! - `orphan`: the worktree is bound to a build workspace, this Burrow has
+//!   no live scoped run in it, no other Burrow holds the vault's full-vault
 //!   lease, and the process's parent is launchd (pid 1). That is evidence
-//!   the starter is gone, not proof: another Hollow instance's scoped turns
+//!   the starter is gone, not proof: another Burrow instance's scoped turns
 //!   need no lease and are NOT visible here, so a listed orphan is a
 //!   candidate a person confirms;
 //! - `unknown-owner`: anything else inside a worktree: a folder under the
 //!   worktrees root that no workspace is bound to, a process whose parent is
-//!   alive (it may be your own terminal), or another Hollow holding the
+//!   alive (it may be your own terminal), or another Burrow holding the
 //!   full-vault lease. Never reported as orphan.
 //!
 //! Processes whose folder is in no worktree (or can't be read) are only
@@ -34,7 +34,7 @@
 //! signal (parent, working folder and start time), so a reused PID is
 //! refused. They are NOT wired to any action: an
 //! agent-callable stop needs its own confirm-tier action id (and a row in
-//! `docs/HOLLOW_APP_COMMAND_MAP.tsv`), which this change does not add.
+//! `docs/BURROW_APP_COMMAND_MAP.tsv`), which this change does not add.
 
 use crate::services::ServiceView;
 use serde::Serialize;
@@ -164,11 +164,11 @@ pub(crate) struct WorktreeRef {
 /// walk stays bounded whatever a process reports.
 const MAX_CWD_DEPTH: usize = 64;
 
-/// What this Hollow can say about who owns a listening process.
+/// What this Burrow can say about who owns a listening process.
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
 pub enum Owner {
-    HollowService,
+    BurrowService,
     LiveTurn,
     Orphan,
     #[serde(rename = "unknown-owner")]
@@ -176,15 +176,15 @@ pub enum Owner {
 }
 
 /// What the attribution read, separate from the processes: everything
-/// [`attribute`] needs, so tests plant it without a running Hollow.
+/// [`attribute`] needs, so tests plant it without a running Burrow.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Facts {
-    /// Ids of the workspaces this Hollow has a live scoped run in (the
+    /// Ids of the workspaces this Burrow has a live scoped run in (the
     /// vault-relative scope `workspaces/<id>`, prefix stripped).
     pub live_workspaces: HashSet<String>,
-    /// Pids of the services Hollow started (each its own process group).
+    /// Pids of the services Burrow started (each its own process group).
     pub service_pids: Vec<i32>,
-    /// ANY live run holds the vault's full-vault lease, this Hollow's own
+    /// ANY live run holds the vault's full-vault lease, this Burrow's own
     /// (a chat turn, a project chat, an overnight run: it may have started a
     /// server from a subfolder) or another's. Scoped runs of another
     /// instance take no lease and are not detected.
@@ -319,21 +319,21 @@ fn classify(l: &Listener, w: &WorktreeRef, facts: &Facts) -> (Owner, String) {
         .any(|&s| s == l.pid || Some(s) == l.pgid);
     if managed {
         return (
-            Owner::HollowService,
-            "Hollow started it as a service; stop_service stops it.".into(),
+            Owner::BurrowService,
+            "Burrow started it as a service; stop_service stops it.".into(),
         );
     }
     if w.workspace_id.is_none() {
         return (
             Owner::Unknown,
-            "Inside a worktrees folder no build workspace is bound to; Hollow can't see who owns it."
+            "Inside a worktrees folder no build workspace is bound to; Burrow can't see who owns it."
                 .into(),
         );
     }
     if facts.lease_held {
         return (
             Owner::Unknown,
-            "A live full-vault run (this Hollow's own, or another Hollow's) holds the vault lease, so it may have started this; Hollow can't tell."
+            "A live full-vault run (this Burrow's own, or another Burrow's) holds the vault lease, so it may have started this; Burrow can't tell."
                 .into(),
         );
     }
@@ -344,7 +344,7 @@ fn classify(l: &Listener, w: &WorktreeRef, facts: &Facts) -> (Owner, String) {
     {
         return (
             Owner::LiveTurn,
-            "A turn of this Hollow is running in this workspace now.".into(),
+            "A turn of this Burrow is running in this workspace now.".into(),
         );
     }
     match l.ppid {
@@ -356,7 +356,7 @@ fn classify(l: &Listener, w: &WorktreeRef, facts: &Facts) -> (Owner, String) {
             };
             (
                 Owner::Orphan,
-                format!("No turn of this Hollow is running in this workspace and the process's parent is launchd (pid 1).{removed}"),
+                format!("No turn of this Burrow is running in this workspace and the process's parent is launchd (pid 1).{removed}"),
             )
         }
         Some(parent) => (
@@ -598,7 +598,7 @@ pub(crate) fn check_stop_target(
     port: u16,
     confirmed_by_person: bool,
 ) -> Result<&PortEntry, String> {
-    // Orphan is evidence, not proof: another Hollow instance's scoped turns
+    // Orphan is evidence, not proof: another Burrow instance's scoped turns
     // are invisible here. A person must have seen the pid, command, port,
     // parent and folder and said yes.
     if !confirmed_by_person {
@@ -774,11 +774,11 @@ p303\ng303\nR55\ncnode\nn127.0.0.1:3000\nn127.0.0.1:3000->127.0.0.1:51234\n\
 p404\ng404\nR1\ncpostgres\nn[::1]:5432\n\
 p505\ng500\nR500\ncnode\nn*:8080\n";
 
-    const CWDS: &str = "p101\nfcwd\nn/work/Worktrees/hollow/o17-x/web\n\
+    const CWDS: &str = "p101\nfcwd\nn/work/Worktrees/burrow/o17-x/web\n\
 p202\nfcwd\nn/System/Library/CoreServices\n\
-p303\nfcwd\nn/work/Worktrees/hollow/o17-x\n\
-p404\nfcwd\nn/work/Worktrees/hollow/o17-x-extra\n\
-p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
+p303\nfcwd\nn/work/Worktrees/burrow/o17-x\n\
+p404\nfcwd\nn/work/Worktrees/burrow/o17-x-extra\n\
+p505\nfcwd\nn/work/Worktrees/burrow/loose-wt/app\n";
 
     fn bound(id: &str, path: &str) -> WorktreeRef {
         WorktreeRef {
@@ -821,7 +821,7 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
     #[test]
     fn cwd_output_maps_pid_to_folder_and_undoes_lsof_escapes() {
         let cwds = parse_cwds(CWDS);
-        assert_eq!(cwds[&101], "/work/Worktrees/hollow/o17-x/web");
+        assert_eq!(cwds[&101], "/work/Worktrees/burrow/o17-x/web");
         let escaped = parse_cwds("p9\nfcwd\nn/Users/j/Alex\\xe2\\x80\\x99s\n");
         assert_eq!(escaped[&9], "/Users/j/Alex\u{2019}s");
     }
@@ -829,14 +829,14 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
     #[test]
     fn a_planted_orphan_is_listed_with_its_worktree() {
         let (listeners, cwds) = plan();
-        let worktrees = [bound("ws-1", "/work/Worktrees/hollow/o17-x")];
+        let worktrees = [bound("ws-1", "/work/Worktrees/burrow/o17-x")];
         let report = attribute(&listeners, &cwds, &worktrees, None, &Facts::default());
         let orphan = report.listeners.iter().find(|e| e.port == 5173).unwrap();
         assert_eq!(orphan.owner, Owner::Orphan);
         assert_eq!(orphan.pid, 101);
         assert_eq!(orphan.workspace_id.as_deref(), Some("ws-1"));
-        assert_eq!(orphan.worktree, "/work/Worktrees/hollow/o17-x");
-        assert_eq!(orphan.cwd, "/work/Worktrees/hollow/o17-x/web");
+        assert_eq!(orphan.worktree, "/work/Worktrees/burrow/o17-x");
+        assert_eq!(orphan.cwd, "/work/Worktrees/burrow/o17-x/web");
         assert_eq!(orphan.branch.as_deref(), Some("o17/x"));
         assert!(orphan.reason.contains("launchd (pid 1)"));
         // 7000 (system folder), 5432 (sibling worktree o17-x-extra: not a
@@ -847,7 +847,7 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
     #[test]
     fn a_live_turn_in_the_worktree_is_not_an_orphan() {
         let (listeners, cwds) = plan();
-        let worktrees = [bound("ws-1", "/work/Worktrees/hollow/o17-x")];
+        let worktrees = [bound("ws-1", "/work/Worktrees/burrow/o17-x")];
         let facts = Facts {
             live_workspaces: HashSet::from(["ws-1".to_string()]),
             ..Facts::default()
@@ -871,7 +871,7 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
     #[test]
     fn a_live_parent_or_a_foreign_lease_reads_unknown_never_orphan() {
         let (listeners, cwds) = plan();
-        let worktrees = [bound("ws-1", "/work/Worktrees/hollow/o17-x")];
+        let worktrees = [bound("ws-1", "/work/Worktrees/burrow/o17-x")];
         let report = attribute(&listeners, &cwds, &worktrees, None, &Facts::default());
         // 3000 has parent 55, alive: a terminal may own it.
         let parented = report.listeners.iter().find(|e| e.port == 3000).unwrap();
@@ -887,9 +887,9 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
     }
 
     #[test]
-    fn a_hollow_service_is_its_own_owner_by_pid_or_group() {
+    fn a_burrow_service_is_its_own_owner_by_pid_or_group() {
         let (listeners, cwds) = plan();
-        let worktrees = [bound("ws-1", "/work/Worktrees/hollow/o17-x")];
+        let worktrees = [bound("ws-1", "/work/Worktrees/burrow/o17-x")];
         // 101 is the service's own pid; 303's group is 303.
         let facts = Facts {
             service_pids: vec![101, 303],
@@ -898,7 +898,7 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
         let report = attribute(&listeners, &cwds, &worktrees, None, &facts);
         for port in [5173, 3000] {
             let e = report.listeners.iter().find(|e| e.port == port).unwrap();
-            assert_eq!(e.owner, Owner::HollowService, "port {port}");
+            assert_eq!(e.owner, Owner::BurrowService, "port {port}");
         }
     }
 
@@ -910,17 +910,17 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
         let loose = report.listeners.iter().find(|e| e.port == 8080).unwrap();
         assert_eq!(loose.owner, Owner::Unknown);
         assert_eq!(loose.workspace_id, None);
-        assert_eq!(loose.worktree, "/work/Worktrees/hollow/loose-wt");
-        // pid 101 sits in hollow/o17-x: unbound too, so never an orphan.
+        assert_eq!(loose.worktree, "/work/Worktrees/burrow/loose-wt");
+        // pid 101 sits in burrow/o17-x: unbound too, so never an orphan.
         assert!(report.listeners.iter().all(|e| e.owner == Owner::Unknown));
     }
 
     #[test]
     fn the_longest_worktree_wins_and_a_removed_one_says_so() {
         let (listeners, cwds) = plan();
-        let mut removed = bound("ws-2", "/work/Worktrees/hollow/o17-x");
+        let mut removed = bound("ws-2", "/work/Worktrees/burrow/o17-x");
         removed.exists = false;
-        let outer = bound("ws-1", "/work/Worktrees/hollow");
+        let outer = bound("ws-1", "/work/Worktrees/burrow");
         let report = attribute(
             &listeners,
             &cwds,
@@ -937,7 +937,7 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
     #[test]
     fn only_a_listed_orphan_on_that_port_may_be_stopped() {
         let (listeners, cwds) = plan();
-        let worktrees = [bound("ws-1", "/work/Worktrees/hollow/o17-x")];
+        let worktrees = [bound("ws-1", "/work/Worktrees/burrow/o17-x")];
         let report = attribute(&listeners, &cwds, &worktrees, None, &Facts::default());
         assert_eq!(
             check_stop_target(&report, 101, 5173, true).unwrap().pid,
@@ -958,9 +958,9 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
     #[test]
     fn two_bindings_at_one_path_never_hide_a_live_turn() {
         let (listeners, cwds) = plan();
-        let mut gone = bound("ws-old", "/work/Worktrees/hollow/o17-x");
+        let mut gone = bound("ws-old", "/work/Worktrees/burrow/o17-x");
         gone.exists = false;
-        let live = bound("ws-new", "/work/Worktrees/hollow/o17-x");
+        let live = bound("ws-new", "/work/Worktrees/burrow/o17-x");
         for order in [[gone.clone(), live.clone()], [live.clone(), gone.clone()]] {
             let facts = Facts {
                 live_workspaces: ["ws-new".to_string()].into(),
@@ -984,7 +984,7 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
     #[test]
     fn an_unconfirmed_stop_is_refused_even_for_an_orphan() {
         let (listeners, cwds) = plan();
-        let worktrees = [bound("ws-1", "/work/Worktrees/hollow/o17-x")];
+        let worktrees = [bound("ws-1", "/work/Worktrees/burrow/o17-x")];
         let report = attribute(&listeners, &cwds, &worktrees, None, &Facts::default());
         assert!(check_stop_target(&report, 101, 5173, false)
             .unwrap_err()
@@ -999,7 +999,7 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
         let facts = gather_facts(dir.path(), &[]);
         assert!(facts.lease_held, "own lease must be seen");
         let (listeners, cwds) = plan();
-        let worktrees = [bound("ws-1", "/work/Worktrees/hollow/o17-x")];
+        let worktrees = [bound("ws-1", "/work/Worktrees/burrow/o17-x")];
         let report = attribute(&listeners, &cwds, &worktrees, None, &facts);
         assert!(!report.listeners.is_empty());
         assert!(report.listeners.iter().all(|e| e.owner == Owner::Unknown));
@@ -1008,8 +1008,8 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
     #[test]
     fn a_live_turn_in_an_enclosing_binding_is_not_lost_to_a_nested_one() {
         let (listeners, cwds) = plan();
-        let outer = bound("ws-outer", "/work/Worktrees/hollow");
-        let inner = bound("ws-inner", "/work/Worktrees/hollow/o17-x");
+        let outer = bound("ws-outer", "/work/Worktrees/burrow");
+        let inner = bound("ws-inner", "/work/Worktrees/burrow/o17-x");
         let facts = Facts {
             live_workspaces: ["ws-outer".to_string()].into(),
             ..Facts::default()
@@ -1056,11 +1056,11 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
 
     #[test]
     fn a_absurdly_deep_folder_is_not_attributed() {
-        let worktrees = [bound("ws-1", "/work/Worktrees/hollow/o17-x")];
-        let deep = format!("/work/Worktrees/hollow/o17-x{}", "/d".repeat(80));
+        let worktrees = [bound("ws-1", "/work/Worktrees/burrow/o17-x")];
+        let deep = format!("/work/Worktrees/burrow/o17-x{}", "/d".repeat(80));
         assert!(worktree_of(Path::new(&deep), &worktrees, None).is_none());
         assert!(worktree_of(
-            Path::new("/work/Worktrees/hollow/o17-x/d"),
+            Path::new("/work/Worktrees/burrow/o17-x/d"),
             &worktrees,
             None
         )
@@ -1094,7 +1094,7 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
         assert!(!keys.contains(&"listeningPorts") && !keys.contains(&"owner"));
 
         let (listeners, cwds) = plan();
-        let worktrees = [bound("ws-1", "/work/Worktrees/hollow/o17-x")];
+        let worktrees = [bound("ws-1", "/work/Worktrees/burrow/o17-x")];
         let report = attribute(&listeners, &cwds, &worktrees, None, &Facts::default());
         let new = services_value(&[service], Some(&report));
         assert_eq!(new["services"][0]["name"], "web");
@@ -1122,7 +1122,7 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
         )
         .unwrap();
         let (listeners, cwds) = plan();
-        let worktrees = [bound("ws-live-oc14", "/work/Worktrees/hollow/o17-x")];
+        let worktrees = [bound("ws-live-oc14", "/work/Worktrees/burrow/o17-x")];
         let live = gather_facts(v, &[]);
         assert!(live.live_workspaces.contains("ws-live-oc14"));
         let report = attribute(&listeners, &cwds, &worktrees, None, &live);
@@ -1141,7 +1141,7 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
     #[test]
     fn a_bound_path_that_is_too_short_or_relative_attributes_nothing() {
         let (listeners, cwds) = plan();
-        for bad in ["", "/", "/work", "work/Worktrees/hollow", "relative"] {
+        for bad in ["", "/", "/work", "work/Worktrees/burrow", "relative"] {
             let report = attribute(
                 &listeners,
                 &cwds,
@@ -1174,7 +1174,7 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
 
     fn listed_orphan() -> PortEntry {
         let (listeners, cwds) = plan();
-        let worktrees = [bound("ws-1", "/work/Worktrees/hollow/o17-x")];
+        let worktrees = [bound("ws-1", "/work/Worktrees/burrow/o17-x")];
         let report = attribute(&listeners, &cwds, &worktrees, None, &Facts::default());
         let mut e = report
             .listeners
@@ -1190,7 +1190,7 @@ p505\nfcwd\nn/work/Worktrees/hollow/loose-wt/app\n";
     fn the_last_look_refuses_a_process_that_changed_since_the_listing() {
         let e = listed_orphan();
         let listen = "p101\ng101\nR1\ncnode\nn*:5173\n";
-        let cwd = "p101\nfcwd\nn/work/Worktrees/hollow/o17-x/web\n";
+        let cwd = "p101\nfcwd\nn/work/Worktrees/burrow/o17-x/web\n";
         assert_eq!(verify_fresh(&e, listen, cwd, Some(1_000)), Ok(()));
         // Reused pid: a later start time, or none readable, or none listed.
         assert!(verify_fresh(&e, listen, cwd, Some(2_000)).is_err());

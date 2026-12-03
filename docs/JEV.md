@@ -1,15 +1,15 @@
-# Jev in Hollow
+# Jev in Burrow
 
 Jev (TypeSafe's `jev-1.13.0`, "System One") answers typed questions (scores
-and choices) quickly and cheaply. Hollow uses it for **decisions**, never for
+and choices) quickly and cheaply. Burrow uses it for **decisions**, never for
 writing: the selected agent still plans, writes and codes, plain code still
 enforces limits, and Jev only answers "which one" or "how relevant".
 
 **Jev is optional.** Every use has its own switch in Settings → Context
 prioritizer, all are off by default, and each switch needs the key (added in
-Settings → Accounts → Other providers, kept in Hollow's shared Keychain item, `secret_store.rs` key `jev`).
+Settings → Accounts → Other providers, kept in Burrow's shared Keychain item, `secret_store.rs` key `jev`).
 With no key, a switch off, the Keychain unreadable, a timeout, an HTTP error or
-an invalid answer, Hollow does exactly what it does without Jev for that call.
+an invalid answer, Burrow does exactly what it does without Jev for that call.
 No feature waits on Jev to work.
 
 Concurrent identical ranking bodies share an in-flight request and then use
@@ -38,7 +38,7 @@ is ignored when read and dropped on the next save.)
 Both share `jev::evaluate_with` (4 s bound, no redirects or retries,
 64 KiB response cap, provider bodies never surfaced), the pinned model and
 `jev::endpoint()`: TypeSafe's URL, or in a candidate build a loopback
-fake (`HOLLOW_CANDIDATE_JEV_ENDPOINT`, plain http to `127.0.0.1` or `[::1]`
+fake (`BURROW_CANDIDATE_JEV_ENDPOINT`, plain http to `127.0.0.1` or `[::1]`
 only, never a host name such as `localhost`; the everyday app ignores it).
 
 **A candidate with the loopback fake needs no key** (`jev::fake_jev`, 2026-10-07; only the retired test bed set the override): with that
@@ -49,7 +49,7 @@ reset on restart. A stored item would raise a login-password prompt on every
 self-signed rebuild and hang the candidate's chat turns. The everyday app and
 a candidate without the override still need a saved key, as above
 (`jev::tests::a_candidate_on_the_loopback_fake_needs_no_key_and_no_keychain`).
-`test_jev_key` and `hollow jev-study --typesafe` still read a real saved key.
+`test_jev_key` and `burrow jev-study --typesafe` still read a real saved key.
 
 **Passage reranking sees the ranked pool** (agent effectiveness F3,
 2026-10-06): the retrieval broker (`retrieval_broker.rs`) ranks every
@@ -80,7 +80,7 @@ position.
 
 Jev scores at most `MAX_CANDIDATES` (24) items per request, and
 `jev::score_with` / `score_each_with` return an error for more instead of
-scoring the first 24. With more than 24 open candidates, Hollow preselects
+scoring the first 24. With more than 24 open candidates, Burrow preselects
 locally: the locally relevant ones go first, then library order, and only
 those 24 are sent. That keeps the library limit (50) at one bounded request,
 so the worst case is one call, cut at the preparation deadline (below). Batching (three calls)
@@ -154,7 +154,7 @@ agent started. Since O2 (2026-10-07):
   the breaker, a failure opens it again.
 - Saving or removing Jev's settings resets the guard (no ranking or failure
   carries over to a new key, endpoint or switch). The guard covers only these
-  two calls: `hollow jev-study` sends every judged item (`score_with`,
+  two calls: `burrow jev-study` sends every judged item (`score_with`,
   `score_each_with`), and the duplicate check is as before.
 - **One client was measured and left out.** Building the request's client
   costs 33 µs (debug build) and a loopback call 1–2 ms either way; the only
@@ -178,7 +178,7 @@ Runs after the local dedup rules, on suggestions only:
 - **Learning proposals** (`vault_learning::propose_from_exchange`, after a chat
   turn) are compared with approved learnings and pending learning proposals.
 
-For each proposal (at most 10 per request) Hollow builds a local shortlist of
+For each proposal (at most 10 per request) Burrow builds a local shortlist of
 at most 6 existing records (most shared words, then list order; at most 24
 distinct records per request) and asks one Choice question with an option per
 shortlisted record plus `none`. The best match's probability decides:
@@ -210,7 +210,7 @@ shortlisted record plus `none`. The best match's probability decides:
 Sent: the suggestion titles and short details (≤ 200 / 300 chars) and those of
 the shortlisted records. Never paths, note bodies or conversations. A wrong
 answer can only hide or annotate a suggestion; it never creates or edits a
-record. `possibleDuplicate` is written only by Hollow (anything an agent puts
+record. `possibleDuplicate` is written only by Burrow (anything an agent puts
 there is cleared first) and is ignored by validation, fingerprints and
 approval. Since agent effectiveness O3 (F11, 2026-10-07) each check names its
 `Job` (`heartbeat` or `learning`) and run, and its report (`job`, `runId`, and
@@ -223,7 +223,7 @@ among `jev`); a chat turn's learning check runs after its receipt, so it is
 in that run's manifest view as `afterRun` (memory only). The view's
 `jevCalls` reconciles every Jev call a run made.
 
-Not covered: `hollow_tasks` `propose_tasks`. Its writes run inside
+Not covered: `burrow_tasks` `propose_tasks`. Its writes run inside
 `automated_history::with_live_run` under `HISTORY_LOCK`, and a network call
 there would hold the vault lock for up to 4 s.
 
@@ -236,7 +236,7 @@ use). The decisions come from the production code, run by a hidden
 subcommand of the normal binary (`jev_study.rs`):
 
 ```
-hollow jev-study <fixture-dir> <out-dir> (--endpoint <loopback url> | --typesafe) [--max-calls 200] [--items N] [--condition <name>]… [--resume]
+burrow jev-study <fixture-dir> <out-dir> (--endpoint <loopback url> | --typesafe) [--max-calls 200] [--items N] [--condition <name>]… [--resume]
 node scripts/agent-eval/jev-study.mjs score <out-dir>
 ```
 

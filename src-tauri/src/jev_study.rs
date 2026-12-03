@@ -2,7 +2,7 @@
 //! all four Jev uses). A hidden subcommand of the normal binary:
 //!
 //! ```text
-//! hollow jev-study <fixture-dir> <out-dir> (--endpoint <loopback url> | --typesafe)
+//! burrow jev-study <fixture-dir> <out-dir> (--endpoint <loopback url> | --typesafe)
 //!                  [--max-calls 200] [--items N] [--condition <name>]...
 //! ```
 //!
@@ -63,7 +63,7 @@ const LOOPBACK_KEY: &str = "personalev-study-loopback";
 pub(crate) const DEFAULT_MAX_CALLS: u32 = 200;
 const MAX_CALLS_LIMIT: u32 = 10_000;
 
-const USAGE: &str = "usage: hollow jev-study <fixture-dir> <out-dir> (--endpoint <http://127.0.0.1:PORT/...> | --typesafe) [--max-calls 200] [--items N] [--condition <name>]... [--resume]";
+const USAGE: &str = "usage: burrow jev-study <fixture-dir> <out-dir> (--endpoint <http://127.0.0.1:PORT/...> | --typesafe) [--max-calls 200] [--items N] [--condition <name>]... [--resume]";
 
 /// The three uses, in the order they run.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -210,7 +210,7 @@ pub(crate) fn parse(args: &[String]) -> Result<Options, String> {
     })
 }
 
-/// `hollow jev-study …`: the exit code. 0 complete, 3 stopped at
+/// `burrow jev-study …`: the exit code. 0 complete, 3 stopped at
 /// `--max-calls`, 1 a failure while running, 2 refused.
 pub fn main(args: Vec<String>) -> i32 {
     let opts = match parse(&args) {
@@ -844,7 +844,7 @@ pub(crate) async fn run(opts: &Options, key: &str, endpoint: &str) -> Result<Sum
         }
         None => json!({
             "schema": 1,
-            "tool": "hollow jev-study",
+            "tool": "burrow jev-study",
             "version": env!("CARGO_PKG_VERSION"),
             "model": jev::MODEL,
             "endpoint": match &opts.target {
@@ -1645,12 +1645,12 @@ mod tests {
     /// (`scripts/agent-eval/fixtures/jev-study/<mode>/`) are what this
     /// runner writes against the loopback fake in score, timeout and
     /// malformed mode, apart from times, the fake's port and the version.
-    /// `HOLLOW_BLESS_JEV_STUDY=1 cargo test --lib jev_study` rewrites them.
+    /// `BURROW_BLESS_JEV_STUDY=1 cargo test --lib jev_study` rewrites them.
     #[tokio::test]
     async fn the_recorded_study_folders_are_what_the_runner_writes() {
         let recorded =
             Path::new(env!("CARGO_MANIFEST_DIR")).join("../scripts/agent-eval/fixtures/jev-study");
-        let bless = std::env::var_os("HOLLOW_BLESS_JEV_STUDY").is_some();
+        let bless = std::env::var_os("BURROW_BLESS_JEV_STUDY").is_some();
         let modes: [(&str, Reply, usize); 3] = [
             ("score", Reply::With(study_answers), 4),
             ("timeout", Reply::Silent, 1),
@@ -1720,14 +1720,14 @@ mod tests {
                 let mut want =
                     serde_json::from_slice::<Value>(&std::fs::read(&target).unwrap_or_else(|_| {
                         panic!(
-                            "{} is missing; bless with HOLLOW_BLESS_JEV_STUDY=1",
+                            "{} is missing; bless with BURROW_BLESS_JEV_STUDY=1",
                             target.display()
                         )
                     }))
                     .unwrap();
                 strip(&mut got);
                 strip(&mut want);
-                assert_eq!(got, want, "{mode}/{name} differs from what the runner writes; if the change is intended, bless with HOLLOW_BLESS_JEV_STUDY=1");
+                assert_eq!(got, want, "{mode}/{name} differs from what the runner writes; if the change is intended, bless with BURROW_BLESS_JEV_STUDY=1");
             }
         }
     }

@@ -2,12 +2,12 @@ import { expect, test, type Page } from './fixtures/test';
 import { chooseNew } from './choose';
 import { openLibraryView } from './libraryView';
 
-const source = `<hc-canvas id="live-status" title="Local progress" data-hollow-project="vault:projects/personal.md">
-<hc-stats><hc-stat label="Open tasks" value="—" data-hollow-bind="tasks.open"></hc-stat>
-<hc-stat label="Plan complete" value="—" data-hollow-bind="plan.done"></hc-stat>
-<hc-stat label="Recorded today" value="—" data-hollow-bind="usage.reportedUsd"></hc-stat></hc-stats>
-<hc-gauge label="Done" data-hollow-bind="plan.done"></hc-gauge>
-<p>Local data only. <span data-hollow-bind="sessions.running">—</span> chats running.</p></hc-canvas>`;
+const source = `<hc-canvas id="live-status" title="Local progress" data-burrow-project="vault:projects/personal.md">
+<hc-stats><hc-stat label="Open tasks" value="—" data-burrow-bind="tasks.open"></hc-stat>
+<hc-stat label="Plan complete" value="—" data-burrow-bind="plan.done"></hc-stat>
+<hc-stat label="Recorded today" value="—" data-burrow-bind="usage.reportedUsd"></hc-stat></hc-stats>
+<hc-gauge label="Done" data-burrow-bind="plan.done"></hc-gauge>
+<p>Local data only. <span data-burrow-bind="sessions.running">—</span> chats running.</p></hc-canvas>`;
 
 async function setup(page: Page, body = source) {
   const destination = 'Projects';
@@ -56,7 +56,7 @@ test('pins from the gallery, refreshes exact-project values without remount, pre
   expect(saves).toBe(1);
   await page.locator('.pinned-canvas').getByRole('button', { name: 'Unpin', exact: true }).click();
   await expect(page.locator('.pinned-canvas')).toHaveCount(0);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hollow.canvasPins.v1') ?? '[]'))).toEqual([]);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('burrow.canvasPins.v1') ?? '[]'))).toEqual([]);
   expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY');
 });
 
@@ -84,7 +84,7 @@ test('pin feedback expires and its menu offers Show, Replace and Unpin', async (
   await reopen();
   await menu.click();
   await gallery.getByRole('menuitem', { name: 'Unpin from Projects', exact: true }).click();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hollow.canvasPins.v1')!))).toEqual([]);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('burrow.canvasPins.v1')!))).toEqual([]);
 });
 
 test('read errors retain the pin, show unavailable values and recover on refresh', async ({ page }) => {
@@ -111,7 +111,7 @@ test('new revisions do not change the pinned source or add bindings', async ({ p
   await expect(pin.getByText(/A newer version exists/)).toBeVisible();
   await expect(pin.frameLocator('iframe').locator('hc-stat[label="Open tasks"]')).toHaveAttribute('value', '1');
   await expect(pin.frameLocator('iframe').getByText('New unapproved content')).toHaveCount(0);
-  const old = await page.evaluate(() => JSON.parse(localStorage.getItem('hollow.canvasPins.v1')!)[0]);
+  const old = await page.evaluate(() => JSON.parse(localStorage.getItem('burrow.canvasPins.v1')!)[0]);
   await page.evaluate(async () => {
     const { api } = await import('/src/api.ts');
     const read = api.readCanvasRevision;
@@ -120,14 +120,14 @@ test('new revisions do not change the pinned source or add bindings', async ({ p
   });
   await pin.getByRole('button', { name: 'Update to v2', exact: true }).click();
   await expect(pin.getByRole('alert')).toContainText('revision unavailable');
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hollow.canvasPins.v1')!)[0])).toEqual(old);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('burrow.canvasPins.v1')!)[0])).toEqual(old);
   await page.evaluate(() => (window as any).__restorePinRead());
   await pin.getByRole('button', { name: 'Update to v2', exact: true }).click();
   await expect(pin.frameLocator('iframe').getByText('New unapproved content')).toBeVisible();
   const expected = await page.evaluate(async () => {
     const { api } = await import('/src/api.ts');
     const { sha256Hex } = await import('/src/sectionMarkdown.ts');
-    const pin = JSON.parse(localStorage.getItem('hollow.canvasPins.v1')!)[0];
+    const pin = JSON.parse(localStorage.getItem('burrow.canvasPins.v1')!)[0];
     const revision = await api.readCanvasRevision({ workspaceId: pin.workspaceId }, pin.id, 2);
     return { pin, hash: sha256Hex(revision.html) };
   });
@@ -143,8 +143,8 @@ test('pins stop reading and release the frame offscreen; foreign-vault pins stay
   expect(await page.evaluate(() => window.__mockApiCalls?.read_canvas ?? 0)).toBe(before);
   await pin.scrollIntoViewIfNeeded(); await expect(pin.locator('iframe')).toBeVisible();
   await page.evaluate(() => {
-    const pins = JSON.parse(localStorage.getItem('hollow.canvasPins.v1')!); pins[0].vault = '/other-vault';
-    localStorage.setItem('hollow.canvasPins.v1', JSON.stringify(pins));
+    const pins = JSON.parse(localStorage.getItem('burrow.canvasPins.v1')!); pins[0].vault = '/other-vault';
+    localStorage.setItem('burrow.canvasPins.v1', JSON.stringify(pins));
   });
   await page.reload(); await page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('button', { name: 'Projects', exact: true }).click(); await expect(page.getByRole('textbox', { name: 'Ask anything' })).toBeVisible();
   await expect(page.locator('.pinned-canvas')).toHaveCount(0);

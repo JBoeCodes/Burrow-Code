@@ -57,7 +57,7 @@ test('an unanswered ask-canvas waits on you; its row opens the conversation at t
   await expect(page.locator('.turn').last()).not.toBeInViewport();
   await expect(page.locator('.chat-scroll:visible')).not.toHaveJSProperty('scrollTop', 0);
 
-  // The person answers in the canvas and sends with Hollow's Send. After the
+  // The person answers in the canvas and sends with Burrow's Send. After the
   // reveal, frames above still grow during its 700 ms reading hold and its
   // second scrollIntoView at 500 ms (chatScrollController `revealCanvas`,
   // `holdReadingForNavigation`); night ST9 (2026-10-14) saw a click in that
@@ -74,7 +74,7 @@ test('an unanswered ask-canvas waits on you; its row opens the conversation at t
     await expect(frame).toBeFocused({ timeout: 500 });
   }).toPass({ timeout: 5000 });
   await form.getByRole('radio', { name: /Friday, after the bed passes/ }).check();
-  // Hollow's Send under the canvas sends the answers straight away (2026-10-14).
+  // Burrow's Send under the canvas sends the answers straight away (2026-10-14).
   await clickAskSend(canvasOf(page).getByRole('group', { name: 'Send this canvas’s answers' }).getByRole('button', { name: 'Send answers', exact: true }));
   await expect.poll(() => calls(page, 'chat_send')).toBe(1);
   await expect(canvasOf(page).locator('[data-ask-state="answered"]')).toBeVisible();

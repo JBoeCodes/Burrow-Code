@@ -273,7 +273,7 @@
    Three classes out-rank CodeMirror's `.ͼN .cm-content` theme rule. */
 .work-file .cm-scroller .cm-content { min-height: 250px; }
 
-/* Autocomplete popover: the popover elevation, like every Hollow menu. */
+/* Autocomplete popover: the popover elevation, like every Burrow menu. */
 .cm-tooltip.cm-tooltip-autocomplete {
   background: var(--surface-raised);
   border-color: var(--hairline-soft);

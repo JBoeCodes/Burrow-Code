@@ -1,5 +1,5 @@
-// macOS's own shortcuts (five asks A4): chords no Hollow command may take,
-// so Hollow never shadows what every Mac app does. Hollow's chords are always
+// macOS's own shortcuts (five asks A4): chords no Burrow command may take,
+// so Burrow never shadows what every Mac app does. Burrow's chords are always
 // ⌘ (+⌥/⇧) + one key, so ⌥-letter / ⌥-digit chords (they type characters,
 // and window managers take them), ⌃⌥ chords (Magnet's defaults) and ⌃-arrow
 // (Mission Control) can't be written at all; the list below covers the rest.
@@ -8,7 +8,7 @@
 import type { Chord } from './shortcuts';
 
 export const MAC_RESERVED: Readonly<Record<Chord, string>> = {
-  'CmdOrCtrl+Q': 'Quit', 'CmdOrCtrl+W': 'Close Window', 'CmdOrCtrl+H': 'Hide Hollow', 'CmdOrCtrl+M': 'Minimize',
+  'CmdOrCtrl+Q': 'Quit', 'CmdOrCtrl+W': 'Close Window', 'CmdOrCtrl+H': 'Hide Burrow', 'CmdOrCtrl+M': 'Minimize',
   'CmdOrCtrl+Tab': 'switching apps', 'CmdOrCtrl+Space': 'Spotlight', 'CmdOrCtrl+`': 'switching windows', 'CmdOrCtrl+,': 'Settings',
   'CmdOrCtrl+C': 'Copy', 'CmdOrCtrl+V': 'Paste', 'CmdOrCtrl+X': 'Cut', 'CmdOrCtrl+Z': 'Undo', 'CmdOrCtrl+Shift+Z': 'Redo',
   'CmdOrCtrl+A': 'Select All', 'CmdOrCtrl+S': 'Save', 'CmdOrCtrl+F': 'Find', 'CmdOrCtrl+G': 'Find Next', 'CmdOrCtrl+Shift+G': 'Find Previous',
@@ -26,7 +26,7 @@ export const MAC_RESERVED: Readonly<Record<Chord, string>> = {
   ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`CmdOrCtrl+F${i + 1}`, 'a function key'])),
 };
 
-/** A reserved chord Hollow uses for exactly its macOS meaning: ⌘, opens
+/** A reserved chord Burrow uses for exactly its macOS meaning: ⌘, opens
  *  Settings and ⌘N makes a new conversation (File → New). Only that command
  *  may hold it. */
 export const STANDARD_MEANING: Readonly<Record<Chord, string>> = {

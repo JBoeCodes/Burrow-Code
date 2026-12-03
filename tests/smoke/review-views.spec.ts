@@ -90,7 +90,7 @@ test('a failed read makes the bell say its count is unavailable, never nothing w
 
 test('an idle draft is named apart, waits in All only, and Discard has Undo', async ({ page }) => {
   const path = 'workspaces/alpha/outputs/slides.md';
-  await page.addInitScript(([key, savedAt]) => localStorage.setItem(key, JSON.stringify({ text: 'mine', baseline: 'base', savedAt })), [`hollow.fileDraft.${path}`, new Date(Date.now() - 11 * 60_000).toISOString()]);
+  await page.addInitScript(([key, savedAt]) => localStorage.setItem(key, JSON.stringify({ text: 'mine', baseline: 'base', savedAt })), [`burrow.fileDraft.${path}`, new Date(Date.now() - 11 * 60_000).toISOString()]);
   await page.goto('/?mock=1&demo=1');
   await description(page).toHaveAttribute('aria-description', new RegExp(String.raw`^Needs you, \d+ waiting, 1 unsaved draft${UNREAD}`));
   // The count says only what waits on a decision; the draft is apart. The
@@ -114,7 +114,7 @@ test('an idle draft is named apart, waits in All only, and Discard has Undo', as
   await expect(panel.getByRole('region', { name: 'Unsaved drafts' })).toHaveCount(0);
   await description(page).toHaveAttribute('aria-description', new RegExp(`^Needs you, ${number} waiting${UNREAD}`));
   await expect(bellBadge(page)).toHaveText('•');
-  expect(await page.evaluate(key => localStorage.getItem(key), `hollow.fileDraft.${path}`)).toBeNull();
+  expect(await page.evaluate(key => localStorage.getItem(key), `burrow.fileDraft.${path}`)).toBeNull();
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(drafts.getByText('Unsaved draft: slides.md')).toBeVisible();
   await description(page).toHaveAttribute('aria-description', new RegExp(`^Needs you, ${number} waiting, 1 unsaved draft${UNREAD}`));

@@ -32,7 +32,7 @@ async function fetchRunQueue() {
       setRunQueue(items);
       setRunQueueRead({loaded:true, error:false});
       // Paperclip PR 7b: adopt a chat turn queued before a reload, release
-      // one that ended unseen, and put a turn the previous Hollow process
+      // one that ended unseen, and put a turn the previous Burrow process
       // queued but never started back into the composer (once).
       reconcileQueuedChatRows(items);
     }

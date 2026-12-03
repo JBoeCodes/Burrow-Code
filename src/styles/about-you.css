@@ -274,7 +274,7 @@
   margin-top: auto;
 }
 
-@container hollow-window (max-width: 53.75em) {
+@container burrow-window (max-width: 53.75em) {
   .about-you-hero {
     flex-direction: column;
   }

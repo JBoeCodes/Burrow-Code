@@ -1,7 +1,7 @@
 /* The one session indicator family (asks 10-11 A2, components/SessionIndicator.tsx).
    Shape carries the state; colour is the second channel: running = primary,
    queued = muted, waiting on you = warning, failed = error, interrupted
-   (Hollow quit mid-turn, P1-40) = ink: nothing failed, paused (P1a) = muted,
+   (Burrow quit mid-turn, P1-40) = ink: nothing failed, paused (P1a) = muted,
    the default: it waits on no one. Only the running
    arc moves: one rotation, paused while the window is away (`--ambient-play`,
    like the hearth), and still under either reduced-motion gate (the OS setting

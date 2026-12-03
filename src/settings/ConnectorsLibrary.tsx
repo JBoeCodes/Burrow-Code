@@ -8,7 +8,7 @@ import { LeadText } from './settingsLayout';
 import { SettingsSheet, openerRef } from './SettingsSheet';
 import { hueFor } from '../utils';
 import {
-  AGENT_NAMES, AUTO_APPROVE_HINT, AUTO_APPROVE_LABEL, CLAUDE_AI_CONNECTORS_URL, SOURCE_NAMES, alwaysLoginWarning, alwaysSpreadHint, describeLogin, hollowEquivalent, hollowSignInFor, iconFor, inputFrom, matchesQuery, parseArgs,
+  AGENT_NAMES, AUTO_APPROVE_HINT, AUTO_APPROVE_LABEL, CLAUDE_AI_CONNECTORS_URL, SOURCE_NAMES, alwaysLoginWarning, alwaysSpreadHint, describeLogin, burrowEquivalent, burrowSignInFor, iconFor, inputFrom, matchesQuery, parseArgs,
   secretsFrom, shareableAgents, toggleAgent, GITHUB_PRESET, SERVICE_SETUP_DEFAULTS, githubConnection,
   type ConnectorInput, type ConnectorStatus, type ConnectorTransport, type ConnectorView,
   type ConnectorsLibraryView, type DiscoveredConnector, type SharedAgent,
@@ -25,7 +25,7 @@ interface Draft {
   preset?: 'github';
   id?: string; name: string; description: string; transport: ConnectorTransport;
   command: string; args: string; url: string; secrets: SecretRow[];
-  /** Hollow signs in to the remote server itself (five asks B2). */
+  /** Burrow signs in to the remote server itself (five asks B2). */
   oauth: boolean; oauthClientId: string;
   /** A new client secret ('' keeps the saved one), whether one is saved, and
    *  whether to remove it (overnight 10-11 Y6). */
@@ -54,7 +54,7 @@ export function ConnectorIcon(props: { name: string; src: string | null; size?: 
  *  `connectors.rs`). "Your connectors" lists what's added, each with its
  *  capability (next-level P16: one vocabulary, what was tested, as whom,
  *  when, where it applies, and one repair) and a switch; "Add connectors" is
- *  a searchable gallery of what Hollow found on claude.ai and in Claude Code /
+ *  a searchable gallery of what Burrow found on claude.ai and in Claude Code /
  *  Codex, plus a custom connector form. Plain signals, so a save never
  *  suspends the page. Check results live in `store/connectorChecks`, which
  *  the composer's next-turn list reads too. */
@@ -128,7 +128,7 @@ export default function ConnectorsLibrary(props: {
     catch (e) { flashFooter(`× ${errText(e)}`); }
     finally { setChecking(false); }
   }
-  /** Hollow's own Microsoft sign-in: signed in, still valid, which scopes. */
+  /** Burrow's own Microsoft sign-in: signed in, still valid, which scopes. */
   async function checkM365() {
     if (!m365Row() || m365Checking()) return;
     setM365Checking(true);
@@ -175,7 +175,7 @@ export default function ConnectorsLibrary(props: {
     await openInBrowser(CLAUDE_AI_CONNECTORS_URL);
     flashFooter('Sign in on claude.ai, then choose Check again.', 4000);
   }
-  // The built-in Microsoft 365 connector: Hollow's own Microsoft sign-in.
+  // The built-in Microsoft 365 connector: Burrow's own Microsoft sign-in.
   const [m365Busy, setM365Busy] = createSignal(false);
   async function m365SignIn(calendarOnly = false) {
     if (m365Busy()) return;
@@ -212,7 +212,7 @@ export default function ConnectorsLibrary(props: {
     if (!ok) return;
     try { await api.plaudMcpSignOut(); await load(); } catch (e) { flashFooter(`× ${errText(e)}`, 8000); }
   }
-  // Remote connectors on Hollow's own sign-in (five asks B2).
+  // Remote connectors on Burrow's own sign-in (five asks B2).
   const [remoteBusy, setRemoteBusy] = createSignal<string | null>(null);
   async function remoteSignIn(c: ConnectorView) {
     if (remoteBusy()) return;
@@ -230,13 +230,13 @@ export default function ConnectorsLibrary(props: {
     if (!ok) return;
     try { await api.remoteConnectorSignOut(c.id); await load(); } catch (e) { flashFooter(`× ${errText(e)}`); }
   }
-  /** A claude.ai connector → the same service on Hollow's own sign-in. */
-  async function useHollowSignIn(c: ConnectorView) {
-    const found = hollowSignInFor(c, connectors());
+  /** A claude.ai connector → the same service on Burrow's own sign-in. */
+  async function useBurrowSignIn(c: ConnectorView) {
+    const found = burrowSignInFor(c, connectors());
     if (!found) return;
     if (found.kind === 'existing') { setOpen(found.id); return; }
     try {
-      const v = await api.connectorUseHollowSignIn(c.id);
+      const v = await api.connectorUseBurrowSignIn(c.id);
       await load();
       setOpen(v.id);
       await remoteSignIn(v);
@@ -244,7 +244,7 @@ export default function ConnectorsLibrary(props: {
   }
   /** The repair a row's state calls for (connectorCapability chooses it). */
   function repair(c: ConnectorView, kind: RepairKind) {
-    if (kind === 'signInHollow') void remoteSignIn(c);
+    if (kind === 'signInBurrow') void remoteSignIn(c);
     else if (kind === 'signInClaudeAi') void signIn();
     else if (kind === 'checkAgain') void (c.transport === 'builtin' ? checkM365() : checkStatus());
     else if (kind === 'signInM365') void m365SignIn();
@@ -253,7 +253,7 @@ export default function ConnectorsLibrary(props: {
     else if (kind === 'checkPlaud') void load();
   }
   const repairBusy = (c: ConnectorView, kind: RepairKind) => kind === 'checkAgain' ? (c.transport === 'builtin' ? m365Checking() : checking())
-    : kind === 'signInHollow' ? remoteBusy() === c.id
+    : kind === 'signInBurrow' ? remoteBusy() === c.id
     : kind === 'signInPlaud' ? plaudBusy()
     : (kind === 'signInM365' || kind === 'grantM365') && m365Busy();
 
@@ -267,9 +267,9 @@ export default function ConnectorsLibrary(props: {
       savedClientId: c.oauthClientId ?? '', savedUrl: c.url,
     } : { ...EMPTY, secrets: [] });
   }
-  // 10-11 B4: Superhuman Mail on Hollow's own sign-in, one click: shared with
+  // 10-11 B4: Superhuman Mail on Burrow's own sign-in, one click: shared with
   // Claude and Codex, attached when relevant, and every tool that isn't a
-  // read asks on Hollow's card (`remote_mcp`). Signing in stays the person's.
+  // read asks on Burrow's card (`remote_mcp`). Signing in stays the person's.
   const hasSuperhuman = () => connectors().some(c => c.transport === 'http' && c.oauth && approvedMail(c.url));
   async function addSuperhuman() {
     if (saving()) return;
@@ -284,7 +284,7 @@ export default function ConnectorsLibrary(props: {
         transport: 'http', command: '', args: [], url: SUPERHUMAN_URL, env: {}, headers: {},
         oauth: true, oauthClientId: '', agents: ['claude', 'codex'] as SharedAgent[], chat: true, automations: false,
         // Reads run without a prompt in Edits only too; every write still asks
-        // on Hollow's card, whatever this switch says.
+        // on Burrow's card, whatever this switch says.
         mode: 'relevant', autoApprove: true, enabled: true,
       } as ConnectorInput);
       await load(); setCatalog(false); setOpen(v.id);
@@ -323,7 +323,7 @@ export default function ConnectorsLibrary(props: {
       {/* Settings PR 5b: two one-line rows. Calendar's own row is the one below
           (Agenda calendar), so it needs no card pointing at it. */}
       <div class="cx-block-head"><h3>Services</h3>
-        <details class="cx-service-boundaries"><summary>About account access</summary><p>Connections in other apps do not grant Hollow access. A connection signed in here can be shared with the supported agents listed on its row. Review service access at sign-in and tool permissions in the connection settings.</p></details>
+        <details class="cx-service-boundaries"><summary>About account access</summary><p>Connections in other apps do not grant Burrow access. A connection signed in here can be shared with the supported agents listed on its row. Review service access at sign-in and tool permissions in the connection settings.</p></details>
       </div>
       <div class="cx-service-grid" data-jump-skip>
         <div class="cx-service"><strong>GitHub</strong><p>Repository, issue and pull-request context, read-only to start.</p><button type="button" class="btn small ghost" data-sheet-opener="connector-github" disabled={!view() || !!error() || saving()} onClick={e => { opener.mark(e, '[data-sheet-opener="connector-github"]'); void setupGitHub(); }}>{githubConnection(connectors()) ? 'Manage GitHub' : 'Set up GitHub'}</button></div>
@@ -387,12 +387,12 @@ export default function ConnectorsLibrary(props: {
                 }</Show>
                 <Show when={isOpen()}>
                   <div class="cx-detail">
-                    {/* Settings PR 5: the row is one line; what Hollow tested and where it applies show here. */}
+                    {/* Settings PR 5: the row is one line; what Burrow tested and where it applies show here. */}
                     <Show when={c.enabled}><small class="cx-evidence">{evidenceLine(info())} · {info().appliesTo}</small></Show>
                     <Show when={c.enabled}><small class="cx-evidence" data-kind="works-on">{worksOn(c, connectors())}</small></Show>
                     <Show when={c.description}><p class="cx-desc">{c.description}</p></Show>
                     <dl class="cx-facts">
-                      <dt>Source</dt><dd>{c.transport === 'builtin' ? 'Built into Hollow' : c.transport === 'claudeAi' ? 'claude.ai' : c.transport === 'http' ? (c.oauth ? 'Remote server, on Hollow’s own sign-in' : 'Remote server') : 'Local command'}{c.origin !== 'hollow' && c.transport !== 'claudeAi' ? ` · from ${SOURCE_NAMES[c.origin] ?? c.origin}` : ''}</dd>
+                      <dt>Source</dt><dd>{c.transport === 'builtin' ? 'Built into Burrow' : c.transport === 'claudeAi' ? 'claude.ai' : c.transport === 'http' ? (c.oauth ? 'Remote server, on Burrow’s own sign-in' : 'Remote server') : 'Local command'}{c.origin !== 'burrow' && c.transport !== 'claudeAi' ? ` · from ${SOURCE_NAMES[c.origin] ?? c.origin}` : ''}</dd>
                       <Show when={c.transport !== 'builtin'}><dt>{c.transport === 'stdio' ? 'Command' : 'Address'}</dt><dd class="cx-mono">{c.transport === 'stdio' ? [c.command, ...c.args].join(' ') : c.url}</dd></Show>
                       <Show when={c.envKeys.length + c.headerKeys.length}><dt>Secrets</dt><dd class="cx-mono">{[...c.envKeys, ...c.headerKeys].join(', ')}</dd></Show>
                       <dt>Status</dt><dd>{info().label}. {info().line}</dd>
@@ -409,7 +409,7 @@ export default function ConnectorsLibrary(props: {
                         <div class="cx-chips" role="group" aria-label={`Agents sharing ${c.name}`}>
                           <For each={shareableAgents(c.transport)}>{a => <label class="cx-chip"><input type="checkbox" checked={c.agents.includes(a)} onChange={() => update(c, { agents: toggleAgent(c.agents, a) })} />{AGENT_NAMES[a]}</label>}</For>
                         </div>
-                        <Show when={c.transport === 'claudeAi'}><small>Claude only. Runs that use it go out on your Claude Code login{view()?.claudeaiLogin ? ` (${describeLogin(view()!.claudeaiLogin!)})` : ''}, the account it belongs to.<Show when={hollowSignInFor(c, connectors())}> With <strong>Use Hollow’s sign-in</strong>, Hollow signs in to it itself, so it works on every Claude account and in Codex.</Show></small></Show>
+                        <Show when={c.transport === 'claudeAi'}><small>Claude only. Runs that use it go out on your Claude Code login{view()?.claudeaiLogin ? ` (${describeLogin(view()!.claudeaiLogin!)})` : ''}, the account it belongs to.<Show when={burrowSignInFor(c, connectors())}> With <strong>Use Burrow’s sign-in</strong>, Burrow signs in to it itself, so it works on every Claude account and in Codex.</Show></small></Show>
                       </div>
                       <div class="cx-option">
                         <span class="cx-option-k">Use in</span>
@@ -432,18 +432,18 @@ export default function ConnectorsLibrary(props: {
                         <Switch checked={c.autoApprove} label={`Run ${c.name} tools without asking in Edits only`} onChange={on => update(c, { autoApprove: on })} />
                         <small>{AUTO_APPROVE_HINT}</small>
                       </div>
-                      <Show when={hollowEquivalent(c, connectors())}>{eq =>
+                      <Show when={burrowEquivalent(c, connectors())}>{eq =>
                         <div class="cx-option cx-option-inline">
-                          <span class="cx-option-k">Use Hollow’s instead</span>
-                          <Switch checked={!c.keepClaudeai} label={`Use Hollow’s ${eq().name} instead of ${c.name}`} onChange={on => update(c, { keepClaudeai: !on })} />
-                          <small>On: Hollow’s own {eq().name} is used once it is signed in, on every Claude account and in Codex. Off: this claude.ai one is used, on Claude Code’s login only, and Hollow’s is left out.</small>
+                          <span class="cx-option-k">Use Burrow’s instead</span>
+                          <Switch checked={!c.keepClaudeai} label={`Use Burrow’s ${eq().name} instead of ${c.name}`} onChange={on => update(c, { keepClaudeai: !on })} />
+                          <small>On: Burrow’s own {eq().name} is used once it is signed in, on every Claude account and in Codex. Off: this claude.ai one is used, on Claude Code’s login only, and Burrow’s is left out.</small>
                         </div>
                       }</Show>
                     </div>
                     <div class="cx-actions">
                       <Show when={c.transport !== 'claudeAi' && c.transport !== 'builtin'}><button class="btn small ghost" data-sheet-opener="connector-edit" onClick={e => { opener.mark(e, `#connector-${c.id} [data-sheet-opener="connector-edit"]`); edit(c); }}>Edit</button></Show>
-                      <Show when={c.transport === 'claudeAi' && hollowSignInFor(c, connectors())}>{found =>
-                        <button class="btn small" disabled={remoteBusy() !== null} onClick={() => void useHollowSignIn(c)}>{found().kind === 'existing' ? 'Show Hollow’s sign-in' : 'Use Hollow’s sign-in'}</button>
+                      <Show when={c.transport === 'claudeAi' && burrowSignInFor(c, connectors())}>{found =>
+                        <button class="btn small" disabled={remoteBusy() !== null} onClick={() => void useBurrowSignIn(c)}>{found().kind === 'existing' ? 'Show Burrow’s sign-in' : 'Use Burrow’s sign-in'}</button>
                       }</Show>
                       <Show when={c.transport === 'claudeAi'}><button class="btn small ghost" onClick={() => void openInBrowser(CLAUDE_AI_CONNECTORS_URL)}><Icon name="externalLink" size={12} /> Manage on claude.ai</button></Show>
                       <Show when={c.transport === 'http' && c.oauth && c.remote?.signedIn}>
@@ -477,7 +477,7 @@ export default function ConnectorsLibrary(props: {
           <Show when={d().preset}><p class="cx-form-hint">{GITHUB_PRESET.setup}</p><p class="cx-form-hint">Shared with Claude and Codex · attach only when relevant · automations off · run-without-asking off. Review these preferences after saving.</p></Show>
           <p class="cx-form-hint">Any MCP server: a remote URL, or a command that runs on this Mac.</p>
           <label>Name<input aria-label="Connector name" value={d().name} onInput={e => patchDraft({ name: e.currentTarget.value })} placeholder="Linear" required /></label>
-          <label>What it's for<input aria-label="Connector description" value={d().description} onInput={e => patchDraft({ description: e.currentTarget.value })} placeholder="Read and update issues" /><small>Helps Hollow decide when it's relevant.</small></label>
+          <label>What it's for<input aria-label="Connector description" value={d().description} onInput={e => patchDraft({ description: e.currentTarget.value })} placeholder="Read and update issues" /><small>Helps Burrow decide when it's relevant.</small></label>
           <div class="cx-seg" role="radiogroup" aria-label="How it runs">
             <button type="button" role="radio" aria-checked={d().transport === 'http'} onClick={() => patchDraft({ transport: 'http' })}>Remote URL</button>
             <button type="button" role="radio" aria-checked={d().transport === 'stdio'} onClick={() => patchDraft({ transport: 'stdio' })}>Local command</button>
@@ -497,9 +497,9 @@ export default function ConnectorsLibrary(props: {
           </fieldset></Show>
           <Show when={secretFate() === 'dropped'}><p class="cx-form-hint" role="status">The saved client secret goes when you save (a new client id or address, or no app sign-in), and the connector signs out; type the secret again to keep one.</p></Show>
           <Show when={d().transport === 'http'}>
-            <label class="cx-check"><input type="checkbox" checked={d().oauth} onChange={e => patchDraft({ oauth: e.currentTarget.checked })} />Sign in with Hollow<small>Hollow signs in to the server once (OAuth), so it works on every Claude account and in Codex.</small></label>
-            <Show when={d().oauth} fallback={<p class="cx-form-hint">If the server needs a sign-in, each agent asks for it once: in Claude Code run <code>/mcp</code>, in Codex <code>codex mcp login &lt;id&gt;</code>. Or tick <strong>Sign in with Hollow</strong>.</p>}>
-              <label>Client id <small>optional</small><input aria-label="OAuth client id" value={d().oauthClientId} onInput={e => patchDraft({ oauthClientId: e.currentTarget.value })} placeholder="Only if the server can't register Hollow itself" /><small>For an app you registered with the server; its redirect address must be <code>http://127.0.0.1:53683/callback</code>.</small></label>
+            <label class="cx-check"><input type="checkbox" checked={d().oauth} onChange={e => patchDraft({ oauth: e.currentTarget.checked })} />Sign in with Burrow<small>Burrow signs in to the server once (OAuth), so it works on every Claude account and in Codex.</small></label>
+            <Show when={d().oauth} fallback={<p class="cx-form-hint">If the server needs a sign-in, each agent asks for it once: in Claude Code run <code>/mcp</code>, in Codex <code>codex mcp login &lt;id&gt;</code>. Or tick <strong>Sign in with Burrow</strong>.</p>}>
+              <label>Client id <small>optional</small><input aria-label="OAuth client id" value={d().oauthClientId} onInput={e => patchDraft({ oauthClientId: e.currentTarget.value })} placeholder="Only if the server can't register Burrow itself" /><small>For an app you registered with the server; its redirect address must be <code>http://127.0.0.1:53683/callback</code>.</small></label>
               <Show when={d().oauthClientId.trim()}>
                 <div class="cx-secret-field">
                   <label>Client secret <small>optional, stored privately on this Mac, never shown again</small><input aria-label="OAuth client secret" type="password" autocomplete="off" value={d().oauthClientSecret} onInput={e => patchDraft({ oauthClientSecret: e.currentTarget.value, clearSecret: false })} placeholder={secretFate() === 'kept' ? 'Saved; type to replace' : 'Only for an app the server treats as confidential (Zoom Marketplace apps are)'} /></label>
@@ -551,11 +551,11 @@ export default function ConnectorsLibrary(props: {
             <div class="cx-tile">
               <ConnectorIcon name="Superhuman Mail" src={iconFor({ name: 'Superhuman Mail', url: SUPERHUMAN_URL, transport: 'http' })} />
               <span class="cx-tile-text">
-                <strong>Superhuman Mail on Hollow’s sign-in</strong>
+                <strong>Superhuman Mail on Burrow’s sign-in</strong>
                 <small>For Claude and Codex</small>
                 <small class="cx-tile-note">Reads your mail when relevant; sending and changes ask first</small>
               </span>
-              <button class="btn small" aria-label="Add Superhuman Mail on Hollow’s sign-in" disabled={saving()} onClick={() => void addSuperhuman()}>Add</button>
+              <button class="btn small" aria-label="Add Superhuman Mail on Burrow’s sign-in" disabled={saving()} onClick={() => void addSuperhuman()}>Add</button>
             </div>
           </Show>
           <Show when={!githubConnection(connectors())}>

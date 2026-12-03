@@ -12,7 +12,7 @@ export function ConfirmUnavailable() {
       resolveConfirm(false);
       const before = request.returnFocus;
       if (!confirmDialog() && before?.isConnected && (!document.activeElement || document.activeElement === document.body)) before.focus({ preventScroll: true });
-      flashFooter('× Couldn’t open the confirm dialog; nothing was changed. Reload Hollow and try again.');
+      flashFooter('× Couldn’t open the confirm dialog; nothing was changed. Reload Burrow and try again.');
     });
   });
   return null;

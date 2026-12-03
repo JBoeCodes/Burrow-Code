@@ -1,4 +1,4 @@
-/** Hollow Canvas Kit manifest (Canvas C2, plan §3). Pure data shared by the
+/** Burrow Canvas Kit manifest (Canvas C2, plan §3). Pure data shared by the
  *  kit bundle (`index.ts`), the host (`htmlSandbox.ts`) and the tests, so the
  *  version string and the component list live in one place.
  *

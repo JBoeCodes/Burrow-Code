@@ -126,7 +126,7 @@ export function IssueList(props: {
               <span class="issue-group-chevron" aria-hidden="true"><Icon name="chevronRight" size={12} /></span>
               <span class="issue-group-name">Local tasks</span>
               <span class="issue-group-count" aria-label={`${props.local.length} ${props.local.length === 1 ? 'task' : 'tasks'}`}>{props.local.length}</span>
-              <span class="issue-group-note">Stored in Hollow, not in the tracker</span>
+              <span class="issue-group-note">Stored in Burrow, not in the tracker</span>
             </button>
           </h2>
           <Show when={!props.collapsed.has(LOCAL_GROUP)}>

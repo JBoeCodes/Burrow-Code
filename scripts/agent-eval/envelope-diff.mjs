@@ -1,5 +1,5 @@
 // The golden envelope's per-layer deltas (overnight 2026-10-17, OB15): what a
-// change to Hollow's prompt text costs each real-shaped turn, layer by layer,
+// change to Burrow's prompt text costs each real-shaped turn, layer by layer,
 // as a Markdown table for the PR body.
 //
 //   node scripts/agent-eval/envelope-diff.mjs [<base.json> <head.json>]

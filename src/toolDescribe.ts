@@ -25,7 +25,7 @@ export interface ToolMeta {
   file?: string;
 }
 
-/** Hollow's own MCP tools, so the row reads as an action rather than as the
+/** Burrow's own MCP tools, so the row reads as an action rather than as the
  *  server name followed by a restatement of the tool name. */
 const MCP_VERBS: Record<string, string> = {
   search_vault: 'Search your vault',
@@ -34,10 +34,10 @@ const MCP_VERBS: Record<string, string> = {
   quit_app: 'Quit app', ask_codex: 'Ask Codex', ask_antigravity: 'Ask Antigravity',
 };
 
-/** An MCP server's icon, so a row shows which of Hollow's tools it used. */
+/** An MCP server's icon, so a row shows which of Burrow's tools it used. */
 const MCP_ICONS: Record<string, IconName> = {
-  hollow_app: 'appWindow', hollow_tasks: 'checkSquare', hollow_vault: 'book',
-  hollow_computer: 'globe', hollow_questions: 'message', hollow_team: 'users',
+  burrow_app: 'appWindow', burrow_tasks: 'checkSquare', burrow_vault: 'book',
+  burrow_computer: 'globe', burrow_questions: 'message', burrow_team: 'users',
 };
 
 /** The argument an MCP call is most plausibly "about", in priority order. */
@@ -121,8 +121,8 @@ export function describeTool(name: string, input: unknown): ToolMeta {
         const raw = parts[parts.length - 1] || name;
         const server = (parts[1] || '').replace(/[-_]/g, ' ').slice(0, 18);
         const icon = MCP_ICONS[parts[1] ?? ''] ?? 'plug';
-        // Hollow's on-demand reader: the file it read and the lines asked.
-        if (raw === 'read_source' && parts[1] === 'hollow_vault') {
+        // Burrow's on-demand reader: the file it read and the lines asked.
+        if (raw === 'read_source' && parts[1] === 'burrow_vault') {
           const path = str(i.path);
           const from = typeof i.from_line === 'number' ? i.from_line : null;
           const to = typeof i.to_line === 'number' ? i.to_line : null;
@@ -134,7 +134,7 @@ export function describeTool(name: string, input: unknown): ToolMeta {
         }
         // A conversation read (repo features R4): what it looked for, or
         // the turns it read by number.
-        if (raw === 'read_session' && parts[1] === 'hollow_app') {
+        if (raw === 'read_session' && parts[1] === 'burrow_app') {
           const query = str(i.query).trim();
           const from = typeof i.fromTurn === 'number' ? i.fromTurn : null;
           const to = typeof i.toTurn === 'number' ? i.toTurn : from;
@@ -145,10 +145,10 @@ export function describeTool(name: string, input: unknown): ToolMeta {
         // A subagent started or messaged (COO rebuild L3): the transcript
         // draws it as its own line (SubagentLine); ledgers and summaries say
         // it plainly, with the first words of what it was asked.
-        if ((raw === 'start_session' || raw === 'send_to_session') && parts[1] === 'hollow_app') {
+        if ((raw === 'start_session' || raw === 'send_to_session') && parts[1] === 'burrow_app') {
           return { icon: 'bot', verb: raw === 'start_session' ? 'Started a subagent' : 'Messaged a subagent', target: clip(str(i.prompt), 60) };
         }
-        // Hollow's own MCP verbs get a real verb and carry the argument as the
+        // Burrow's own MCP verbs get a real verb and carry the argument as the
         // target; the server name is not a verb.
         const hit = MCP_VERBS[raw];
         if (hit) {

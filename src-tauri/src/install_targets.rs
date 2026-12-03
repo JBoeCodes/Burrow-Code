@@ -1,5 +1,5 @@
-//! Retention for native install build folders (overnight A5). Each Hollow
-//! app build gets its own cargo target, `~/Library/Caches/<hollow>-install-
+//! Retention for native install build folders (overnight A5). Each Burrow
+//! app build gets its own cargo target, `~/Library/Caches/<burrow>-install-
 //! target-<workspace>` (`self_install::target_dir`), and nothing removed
 //! them: 13 had piled up by 2026-10-09, several GB each.
 //!
@@ -29,11 +29,11 @@ pub const MAX_KEEP: usize = 20;
 
 /// The everyday app's installer journals (`scripts/install-macos-app.mjs`,
 /// `PROFILES.everyday.stateDir`).
-const JOURNALS: &str = "com.hollow.app/installer/journal";
+const JOURNALS: &str = "com.burrow.app/installer/journal";
 const INSTALLED_PROVENANCE: &str =
-    "/Applications/Hollow.app/Contents/Resources/build-provenance.json";
+    "/Applications/Burrow.app/Contents/Resources/build-provenance.json";
 const PREVIOUS_PROVENANCE: &str =
-    "/Applications/.Hollow.app.previous/Contents/Resources/build-provenance.json";
+    "/Applications/.Burrow.app.previous/Contents/Resources/build-provenance.json";
 
 /// One install build folder and whether it stays.
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -79,7 +79,7 @@ pub struct Pruned {
 pub struct Facts {
     /// The folder holding the targets (`~/Library/Caches`).
     pub caches: PathBuf,
-    /// `<hollow>-install-target-`.
+    /// `<burrow>-install-target-`.
     pub prefix: String,
     pub journals: PathBuf,
     /// The installed and rollback apps' commits, when readable.
@@ -131,7 +131,7 @@ pub(crate) fn app_commits() -> Vec<(String, String)> {
     .into_iter()
     .filter_map(|(path, what)| match provenance_commit(Path::new(path)) {
         Some(commit) => Some((commit, what.to_string())),
-        // …/Hollow.app/Contents/Resources/build-provenance.json → the bundle.
+        // …/Burrow.app/Contents/Resources/build-provenance.json → the bundle.
         None => Path::new(path)
             .ancestors()
             .nth(3)
@@ -184,7 +184,7 @@ pub(crate) fn same_commit(a: &str, b: &str) -> bool {
 }
 
 /// True when `path` is a folder [`prune_in`] moved aside to delete and
-/// didn't finish (Hollow quit mid-delete): `.<prefix><slug>.deleting-<pid>`,
+/// didn't finish (Burrow quit mid-delete): `.<prefix><slug>.deleting-<pid>`,
 /// a real folder directly in `caches`. Listed for deletion with the rest.
 fn is_leftover(caches: &Path, prefix: &str, path: &Path) -> bool {
     let named = path
@@ -489,7 +489,7 @@ mod tests {
     use std::fs;
     use std::time::Duration;
 
-    const PREFIX: &str = "hollow-install-target-";
+    const PREFIX: &str = "burrow-install-target-";
 
     struct Bed {
         _tmp: tempfile::TempDir,
@@ -549,7 +549,7 @@ mod tests {
 
     /// `id` is `YYYYMMDD-HHMMSS-x`; `startedAt` follows it.
     fn journal_in(bed: &Bed, id: &str, commit: &str, target: &Path, state: &str) {
-        let source = target.join("release/bundle/macos/Hollow.app");
+        let source = target.join("release/bundle/macos/Burrow.app");
         let started = format!(
             "{}-{}-{}T{}:{}:{}.000Z",
             &id[0..4],
@@ -716,7 +716,7 @@ mod tests {
     fn only_real_prefixed_folders_directly_in_caches_count() {
         let bed = bed();
         target(&bed, "real", 1);
-        fs::create_dir_all(bed.caches.join("hollow-build-targets")).unwrap();
+        fs::create_dir_all(bed.caches.join("burrow-build-targets")).unwrap();
         fs::create_dir_all(bed.caches.join("other-install-target-x")).unwrap();
         fs::create_dir_all(bed.caches.join(PREFIX)).unwrap(); // no slug
         fs::write(bed.caches.join(format!("{PREFIX}file")), "x").unwrap();

@@ -62,7 +62,7 @@ test('held-row list items are read, and a held row with no triage outcome fails'
   const text = [
     '## Held rows',
     '',
-    '- BG4: Triage: block. Unblock: a Hollow install exists on main. Owner: Alex.',
+    '- BG4: Triage: block. Unblock: a Burrow install exists on main. Owner: Alex.',
     '- PM1: Triage: block.',
     '- UN2: held for the mini',
     '',
@@ -81,7 +81,7 @@ test('an indented continuation line belongs to the row above it', () => {
     '## Held rows',
     '',
     '- BG4: Triage: block.',
-    '  Unblock: a Hollow install exists on main.',
+    '  Unblock: a Burrow install exists on main.',
     '  Owner: Alex.',
   ].join('\n');
   assert.deepEqual(checkLedger(text), []);

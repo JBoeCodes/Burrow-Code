@@ -47,8 +47,8 @@ describe('grant failures', () => {
   });
   it('words every problem and keeps actions unless the file is gone', () => {
     expect(problemCopy('MISSING')).toBe('File not found');
-    expect(problemCopy('OUTSIDE_ROOTS')).toBe('Outside Hollow’s folders');
-    expect(problemCopy('format')).toBe('This video’s format doesn’t play inside Hollow');
+    expect(problemCopy('OUTSIDE_ROOTS')).toBe('Outside Burrow’s folders');
+    expect(problemCopy('format')).toBe('This video’s format doesn’t play inside Burrow');
     expect(problemCopy('changed')).toMatch(/Still being written/);
     expect(problemHasActions('MISSING')).toBe(false);
     expect(problemHasActions('HIDDEN')).toBe(true);

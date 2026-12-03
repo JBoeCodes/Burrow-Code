@@ -1,7 +1,7 @@
 import { createSignal } from 'solid-js';
 import type { AgentSessionSummary } from '../types';
 
-/** A Hollow session to open in Conversation history (a conversation outside any
+/** A Burrow session to open in Conversation history (a conversation outside any
  *  workspace). `session` is its summary when the sender already found it by
  *  exact key (`session_target`), so Chat can open it even when its own list
  *  (the 300 newest unarchived) doesn't carry it (B·F15). */

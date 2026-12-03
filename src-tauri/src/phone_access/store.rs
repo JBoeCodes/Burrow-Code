@@ -17,10 +17,10 @@
 //! - **Machines** (M2, 2026-11-15, `docs/phone-api/machines.md`): another Mac
 //!   paired through its own window is a [`Device`] of [`DeviceKind::Machine`]
 //!   (`mc-` id, its `machineId`), kept in the record's own `machines` list, not
-//!   `devices`. A Hollow from before M2 doesn't know that list, so it lets no
+//!   `devices`. A Burrow from before M2 doesn't know that list, so it lets no
 //!   machine token in (and drops the list on its next write: the Mac pairs
 //!   again), rather than reading a machine as a phone with a phone's routes.
-//!   Fields a later Hollow adds to the record or a device are kept on write.
+//!   Fields a later Burrow adds to the record or a device are kept on write.
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use chrono::{DateTime, Duration, SecondsFormat, Utc};
@@ -32,7 +32,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-/// The record's file name, in Hollow's companion folder.
+/// The record's file name, in Burrow's companion folder.
 pub(crate) const FILE: &str = "phone.json";
 /// What a pairing code is made of: no 0, 1, I, L or O, so it reads aloud.
 pub(crate) const CODE_ALPHABET: &[u8; 31] = b"23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -42,14 +42,14 @@ pub(crate) const MAX_WRONG_CODES: u32 = 5;
 /// A phone's last-seen time is written at most this often.
 const LAST_SEEN_WRITE_SECS: i64 = 60;
 /// What the record is called in errors.
-const WHAT: &str = "Hollow's record of paired phones";
+const WHAT: &str = "Burrow's record of paired phones";
 
 /// The whole record, as stored.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Record {
     /// Settings, Devices, Companion devices, iPhone app. Off until the person
-    /// turns it on; once on, it starts with Hollow.
+    /// turns it on; once on, it starts with Burrow.
     #[serde(default)]
     pub enabled: bool,
     #[serde(default)]
@@ -67,7 +67,7 @@ pub(crate) struct Record {
     pub new_chat_agent: Option<String>,
     /// Each chat's permission mode as the person chose it in the window
     /// (`[key, mode]`, oldest first, at most [`CHAT_MODES_MAX`]), as the
-    /// window last reported its record (`hollow.chat.modes.v1`): a phone's
+    /// window last reported its record (`burrow.chat.modes.v1`): a phone's
     /// send runs in the mode the window shows for that chat.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub chat_modes: Vec<(String, String)>,
@@ -77,7 +77,7 @@ pub(crate) struct Record {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub chat_modes_plan: bool,
     /// M2: the other Macs paired through the machine window (each of
-    /// [`DeviceKind::Machine`]). Apart from `devices`, so a Hollow from
+    /// [`DeviceKind::Machine`]). Apart from `devices`, so a Burrow from
     /// before M2 never reads one as a phone.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub machines: Vec<Device>,
@@ -85,7 +85,7 @@ pub(crate) struct Record {
     /// (Settings, beside the toggle); None is the default, 5 minutes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approval_wait_secs: Option<u64>,
-    /// Fields a later Hollow adds; kept on write.
+    /// Fields a later Burrow adds; kept on write.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -163,7 +163,7 @@ pub(crate) struct Device {
     /// a revoke. An older `phone.json` has none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approval_keys: Option<ApprovalKeys>,
-    /// Fields a later Hollow adds; kept on write.
+    /// Fields a later Burrow adds; kept on write.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -285,7 +285,7 @@ pub(crate) enum NotLive {
 
 /// What a string-carried refusal says when a revoked phone's request reached
 /// a commit point inside code that returns `String` errors (the send path).
-pub(crate) const REVOKED_TEXT: &str = "This iPhone is no longer paired with Hollow.";
+pub(crate) const REVOKED_TEXT: &str = "This iPhone is no longer paired with Burrow.";
 
 impl std::fmt::Display for NotLive {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -735,7 +735,7 @@ impl Store {
         Ok(Report::Kept)
     }
 
-    /// `hollow serve set-default-mode` (M1 PR 3): the mode a phone's new
+    /// `burrow serve set-default-mode` (M1 PR 3): the mode a phone's new
     /// chat starts in where no window reports one, and the agent it is for.
     /// The person's own command, so it is written whatever the switch says
     /// (a damaged file is moved aside, as Settings would).

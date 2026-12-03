@@ -59,7 +59,7 @@ the inner functions `settings_in`, `view_in`, `save_settings_in` and
 **Job kind** (`job.rs`): deterministic word matching over the first 2 KB of the
 prompt, on word edges, first match wins: review words (review, check this diff)
 lean Review; code words (PR, merge, fix, implement, refactor, build, test,
-`hollow-slot`, ...) lean Code; plan, design, roadmap lean Plan; research, find
+`burrow-slot`, ...) lean Code; plan, design, roadmap lean Plan; research, find
 out, compare lean Research; report, summary, digest, status update lean Report.
 A build workspace leans Code. A question under about 200 characters that ends in
 `?` is a Question. Otherwise an automation is a Report and anything else is a
@@ -69,7 +69,7 @@ shows comes from the same match (`code change`, `review`, `short question`, ...)
 **Origin** (`Origin`): `Person` (the person sent it: attended), `Subagent`
 (another agent started or messaged it, or it has a parent conversation),
 `Automation` (night items, unattended runbook steps, workflows) and `CheckIn`
-(a turn Hollow queued itself, the heartbeat).
+(a turn Burrow queued itself, the heartbeat).
 
 **Effort** (`effort.rs`, K2): Conversation and Question low, Report and Review
 medium, Research, Plan and Code high. A requested effort wins (source `you` for
@@ -95,7 +95,7 @@ import_chat_efforts, inherit_chat_effort}`), keyed by session key, with no
 `sessions` row needed. The window reads and writes it through `chat_efforts_list`,
 `chat_effort_set` and `chat_efforts_import` (`src/store/chatEffortStore.ts` is
 its cache; Default clears the row; New chat starts a fresh conversation and the
-old one keeps its level). The old localStorage `hollow.effort.<key>` values move
+old one keeps its level). The old localStorage `burrow.effort.<key>` values move
 over once at start (the import never overwrites a level Rust has) and are then
 removed. Every turn resolves its requested effort when it runs
 (`chat::resolve_requested_effort`): the send's named effort, else the chat's
@@ -145,7 +145,7 @@ memory) and joins the job's reason in its decision ("review, independent of
 Claude").
 
 **Account and the reserve** (`accounts.rs`): readings are the in-memory ones
-Hollow already keeps (Claude accounts' stream and refresh readings, Codex's
+Burrow already keeps (Claude accounts' stream and refresh readings, Codex's
 passive rate-limit events); nothing here asks a provider. Only enabled Claude
 accounts count; with none enabled, Claude Code's login (where the router then
 runs) is read instead. A window whose reset time has passed, or with no reset
@@ -213,7 +213,7 @@ its chain began as. By project and By account each sum to the total.
 
 ## Overhead (L10)
 
-The CFO's first goal is Hollow's per-turn overhead. A subagent gets the **lean
+The CFO's first goal is Burrow's per-turn overhead. A subagent gets the **lean
 profile** (`chat::lean_subagent`, docs/AGENT_CONTEXT.md, the child row): no
 visual guide, a short capability index, no question-card or next-step guidance;
 the COO and the leads keep the full set. For a Claude subagent's first turn the
@@ -227,10 +227,10 @@ add 6 to 8K new-context tokens to a first turn (9 to 21%) and 8 to 14% cost; the
 lean subagent is within 15% of the terminal on total tokens on both tasks and
 +7 to 18% on new-context tokens. No single layer's removal beat the run-to-run
 noise, and the bench's 1.4 to 3.3 times the terminal's tokens is not explained
-by static layers, which points at Hollow's MCP tool schemas and the context
+by static layers, which points at Burrow's MCP tool schemas and the context
 repeated per tool call. Next: measure with the tools attached, three runs per
 cell, before trimming attended layers. To dump the real layer texts, run
-`envelope_fixture_is_current` with `HOLLOW_DUMP_LAYERS=<dir>`.
+`envelope_fixture_is_current` with `BURROW_DUMP_LAYERS=<dir>`.
 
 ## Where it hooks in
 
@@ -252,7 +252,7 @@ cell, before trimming attended layers. To dump the real layer texts, run
   back to queued with the hold reason (`ClaimVerdict::Defer { held }`, its text
   starting `CFO hold: `) while `unattended_hold` says no account they may start
   on has room. Unattended means a chat row with `unattended`, `parent`,
-  `appDepth` or a non-empty `hostAsker` (Hollow's own check-ins, wakes and
+  `appDepth` or a non-empty `hostAsker` (Burrow's own check-ins, wakes and
   child-completion reports for the COO or a lead), a cron or trigger
   automation, or a retry of one (the retried row's own source decides). Never
   held: the person's sends, Run now, a retry of a Run now, the heartbeat. An

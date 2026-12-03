@@ -16,7 +16,7 @@
 //! generated type cannot disagree unnoticed.
 //!
 //! To regenerate both after changing a type: from `src-tauri/`, run
-//! `HOLLOW_REGENERATE_IPC=1 cargo test --lib ts_bindings`, then commit.
+//! `BURROW_REGENERATE_IPC=1 cargo test --lib ts_bindings`, then commit.
 //!
 //! Where a Rust field is a `String` holding a fixed vocabulary that the
 //! frontend narrows to a union, the field points at one of the TS-only enums
@@ -31,12 +31,12 @@ use ts_rs::{Config, TypeVisitor, TS};
 
 /// Set (to anything) to rewrite the generated file and the fixtures instead
 /// of failing on a difference.
-const REGENERATE: &str = "HOLLOW_REGENERATE_IPC";
+const REGENERATE: &str = "BURROW_REGENERATE_IPC";
 
 const HEADER: &str = "\
 // Generated from the Rust IPC types by src-tauri/src/ts_bindings.rs (ts-rs).
 // Do not edit by hand: change the Rust type, then from src-tauri/ run
-//   HOLLOW_REGENERATE_IPC=1 cargo test --lib ts_bindings
+//   BURROW_REGENERATE_IPC=1 cargo test --lib ts_bindings
 // `cargo test --lib` fails while this file is stale.
 ";
 
@@ -296,7 +296,7 @@ pub(crate) enum SessionPhase {
 }
 
 /// `RunFlag.kind`: which protected file an automated run changed without
-/// Hollow's attribution, or a shared workspace doc it wrote over
+/// Burrow's attribution, or a shared workspace doc it wrote over
 /// (`sharedDoc`) (`run_guard::FLAG_*`).
 #[derive(TS)]
 #[ts(rename_all = "camelCase")]
@@ -545,7 +545,7 @@ const CHAT_EVENT_HEADER: &str = "\
 // Generated from src-tauri/src/chat_event.rs by src-tauri/src/ts_bindings.rs (ts-rs).
 // The `chat-event` payload schema (AG2). Do not edit by hand: change the Rust
 // type, then from src-tauri/ run
-//   HOLLOW_REGENERATE_IPC=1 cargo test --lib ts_bindings
+//   BURROW_REGENERATE_IPC=1 cargo test --lib ts_bindings
 // Nested objects use the frontend's own types, imported here.
 import type { EvidenceReceiptWire, EvidenceRecallItemWire } from '../executionReceipt';
 import type { PauseReason } from '../chatStop';
@@ -928,12 +928,12 @@ fn fixture_work_list_workspaces() {
         title: s("Results view"),
         status: s("active"),
         path: s("workspaces/local-results-view"),
-        cwd: s("/Users/fixture/Hollow/Worktrees/hollow/results-view"),
+        cwd: s("/Users/fixture/Burrow/Worktrees/burrow/results-view"),
         modified: s("2026-10-03T09:00:00Z"),
         build: Some(BuildInfo {
-            repo: s("/Users/fixture/Projects/hollow"),
-            worktree: s("/Users/fixture/Hollow/Worktrees/hollow/results-view"),
-            branch: s("hollow/results-view"),
+            repo: s("/Users/fixture/Projects/burrow"),
+            worktree: s("/Users/fixture/Burrow/Worktrees/burrow/results-view"),
+            branch: s("burrow/results-view"),
             base: s("origin/main"),
             exists: true,
             runs_on: Some(s("runner")),
@@ -988,8 +988,8 @@ fn fixture_tasks() {
         due: Some(s("2026-10-05")),
         effort: None,
         description: s("Generate the frontend's IPC types from Rust."),
-        project_url: Some(s("vault:projects/hollow.md")),
-        project_name: Some(s("Hollow")),
+        project_url: Some(s("vault:projects/burrow.md")),
+        project_name: Some(s("Burrow")),
         days_until_due: Some(2),
         bucket: s("thisweek"),
         vault_path: Some(s("tasks/ship-generated-types.md")),
@@ -1074,7 +1074,7 @@ fn sample_result() -> crate::workspace_results::WorkResult {
             },
         ],
         origin: Some(ResultOrigin {
-            session_key: Some(s("hollow-session-1")),
+            session_key: Some(s("burrow-session-1")),
             run_id: s("run-1"),
             finished_at: s("2026-10-03T08:44:00Z"),
             status: s("success"),
@@ -1226,7 +1226,7 @@ fn fixture_needs_you_list_needs_you() {
         state: s("ready"),
         at: Some(s("2026-10-03T08:46:00Z")),
         workspace_id: Some(s("local-results-view")),
-        session_key: Some(s("hollow-session-1")),
+        session_key: Some(s("burrow-session-1")),
         path: Some(s("workspaces/local-results-view/outputs/brief.md")),
         category: Some(s("document")),
         link: None,
@@ -1319,7 +1319,7 @@ fn fixture_activity_workspace_activity() {
         at: s("2026-10-05T10:05:00Z"),
         status: s("succeeded"),
         title: s("Draft the summary"),
-        session_key: Some(s("hollow-session-1")),
+        session_key: Some(s("burrow-session-1")),
         run_id: Some(s("run-2")),
         receipt_id: Some(s("receipt-0a1b2c3d4e5f60718293a4")),
         path: None,
@@ -1356,7 +1356,7 @@ fn fixture_activity_workspace_activity() {
         at: s("2026-10-05T10:05:00Z"),
         status: s("created"),
         title: s("Summary"),
-        session_key: Some(s("hollow-session-1")),
+        session_key: Some(s("burrow-session-1")),
         run_id: Some(s("run-2")),
         receipt_id: Some(s("receipt-0a1b2c3d4e5f60718293a4")),
         path: Some(s("workspaces/local-results-view/outputs/summary.md")),
@@ -1373,12 +1373,12 @@ fn fixture_activity_workspace_activity() {
         install: None,
     };
     let session = ActivityEvent {
-        id: s("session:hollow-session-1"),
+        id: s("session:burrow-session-1"),
         kind: s("session"),
         at: s("2026-10-05T09:58:00Z"),
         status: s("started"),
         title: s("Quarterly summary"),
-        session_key: Some(s("hollow-session-1")),
+        session_key: Some(s("burrow-session-1")),
         session: Some(ActivitySession {
             agent: s("claude"),
             turns: 2,
@@ -1395,7 +1395,7 @@ fn fixture_activity_workspace_activity() {
         install: Some(ActivityInstall {
             step: s("install"),
             commit: Some(s("63c79a889a21")),
-            branch: Some(s("hollow/quarterly")),
+            branch: Some(s("burrow/quarterly")),
             summary: Some(s("Installed 63c79a88 at 2026-10-04T10:00:00Z; the running app reports the same commit.")),
             matches_running: Some(true),
         }),
@@ -1752,7 +1752,7 @@ fn fixture_history_get_history_run() {
         unattributed: true,
         // A run closed after its process died (Q-R11, 2026-11-15).
         unverified: true,
-        hollow_write: false,
+        burrow_write: false,
     };
     // Created over 2 MiB: History holds no copy, so restore refuses it.
     let large = HistoryChange {
@@ -1777,7 +1777,7 @@ fn fixture_history_get_history_run() {
         also_changed_by: Vec::new(),
         unattributed: false,
         unverified: false,
-        hollow_write: false,
+        burrow_write: false,
     };
     // A Notion-imported note whose earlier side History can't vouch for.
     let mirror = HistoryChange {
@@ -1800,7 +1800,7 @@ fn fixture_history_get_history_run() {
         also_changed_by: Vec::new(),
         unattributed: false,
         unverified: false,
-        hollow_write: false,
+        burrow_write: false,
     };
     let run = HistoryRun {
         id: s("run-20261005-0001"),

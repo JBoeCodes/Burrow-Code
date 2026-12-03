@@ -3,7 +3,7 @@
  *
  * Every HTML surface used to show five policy buttons (Offline, Canvas,
  * Images, HTTPS, Interactive). Now a document opens in its default (Canvas
- * for what an agent wrote in Hollow, Offline for HTML from outside) and asks
+ * for what an agent wrote in Burrow, Offline for HTML from outside) and asks
  * for more only when the browser actually refused something: the frame's
  * runtime reports the refusal (bridge `blocked`), the host shows one
  * permission line, and **Allow** raises the policy just enough
@@ -16,7 +16,7 @@
 import type { ArtifactMode } from '../components/htmlSandbox';
 import type { BlockedWant } from '../canvasBridge';
 
-export const GRANTS_KEY = 'hollow.canvasGrants.v1';
+export const GRANTS_KEY = 'burrow.canvasGrants.v1';
 /** Newest grants kept; older ones are forgotten (the canvas asks again). */
 export const GRANTS_CAP = 300;
 
@@ -61,7 +61,7 @@ export function blockedLine(want: BlockedWant, host: string, what: BlockedWhat):
   const it = what === 'canvas' ? 'This canvas' : what === 'file' ? 'This file' : 'This HTML';
   if (want === 'scripts') {
     return what === 'file'
-      ? 'Scripts in this file are off: it didn’t come from an agent in Hollow.'
+      ? 'Scripts in this file are off: it didn’t come from an agent in Burrow.'
       : 'Scripts in this HTML are off outside workspaces and Chats.';
   }
   // The host is the frame's own report, and Allow opens every website, not
@@ -136,7 +136,7 @@ const OUTPUTS = /(^|\/)workspaces\/[^/]+\/outputs\//;
 const DOT_SEGMENT = /(^|\/)\.{1,2}(\/|$)/;
 
 /** The policy an `.html` file opens in (10-11 B1): Canvas (scripts, no
- *  network) when an agent wrote it in Hollow, either in this conversation
+ *  network) when an agent wrote it in Burrow, either in this conversation
  *  (`agentWrote`: the preview pane's write list) or into a workspace's
  *  `outputs/`; Offline for HTML from anywhere else (sources, downloads,
  *  imports, briefs). */

@@ -398,7 +398,7 @@ test('the CLI writes JSON and Markdown; with no labelled runs it fails', async (
     const ok = spawnSync(process.execPath, [script, FIXTURE, '--json', out], { encoding: 'utf8' });
     assert.equal(ok.status, 0, ok.stderr);
     assert.match(ok.stdout, /## Retrieval labels/);
-    assert.equal(JSON.parse(readFileSync(out, 'utf8')).kind, 'hollow-retrieval-labels');
+    assert.equal(JSON.parse(readFileSync(out, 'utf8')).kind, 'burrow-retrieval-labels');
     writeFileSync(join(dir, 'x.json'), '{}');
     const none = spawnSync(process.execPath, [script, dir], { encoding: 'utf8' });
     assert.equal(none.status, 1);

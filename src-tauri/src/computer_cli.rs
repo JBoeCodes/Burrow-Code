@@ -1,19 +1,19 @@
-//! The shell path to computer control (Cua CU4): `hollow computer`, a hidden
+//! The shell path to computer control (Cua CU4): `burrow computer`, a hidden
 //! subcommand for an agent with no per-run MCP flag (Grok, Antigravity).
 //!
 //! Design: `outputs/cua-computer-use-design-2026-11-15.md`, "Providers". It is
-//! the same server code as `hollow computer-mcp`, driven from a command line:
+//! the same server code as `burrow computer-mcp`, driven from a command line:
 //! each call builds the JSON-RPC message the MCP server would get and runs it
 //! through `computer_mcp::handle_with`, so a call returns the same result for
 //! Claude, Codex or a shell, and the broker's cards, modes, limits and audit
 //! rows are identical (it is the same socket, with the same run proof).
 //!
-//! `hollow computer tools` lists what this run may call; `hollow computer
+//! `burrow computer tools` lists what this run may call; `burrow computer
 //! call <tool> '<json>'` runs one. The run's identity comes from the
 //! environment ([`crate::computer_mcp::broker_env`]): the socket, run, scope,
 //! mode and proof. An agent whose sandbox cannot reach the socket gets an
 //! answer saying so and nothing runs. Until a test turn shows an agent can
-//! reach it, Hollow does not put that environment in its runs
+//! reach it, Burrow does not put that environment in its runs
 //! ([`desktop_unavailable`]): the paid probe is Alex's call.
 
 use crate::agent::AgentKind;
@@ -23,25 +23,25 @@ use std::path::PathBuf;
 
 /// The agent's brief for the shell path (what exists and how to call it).
 #[allow(dead_code)] // put in a Grok or Antigravity run once a probe shows its sandbox reaches the socket
-pub(crate) const CLI_BRIEF: &str = "Desktop tools (see and act) are on the command line: `hollow computer tools` lists what this chat may call, and `hollow computer call <tool> '<json arguments>'` runs one. Nothing else drives the desktop; the sandbox Mac is the default target, and the person is asked on a card where the mode says so.";
+pub(crate) const CLI_BRIEF: &str = "Desktop tools (see and act) are on the command line: `burrow computer tools` lists what this chat may call, and `burrow computer call <tool> '<json arguments>'` runs one. Nothing else drives the desktop; the sandbox Mac is the default target, and the person is asked on a card where the mode says so.";
 
 /// Why an agent can't use the desktop tools in a chat, or `None` when it can.
 /// Claude and Codex have the owned MCP path. Grok and Antigravity would use
 /// this module's command, but whether their sandboxes let them reach the
-/// broker's socket has not been tried (it takes a paid test turn), so Hollow
+/// broker's socket has not been tried (it takes a paid test turn), so Burrow
 /// gives them nothing rather than a path it has not seen work. The agent
 /// picker (CU8) shows this beside the agent.
 pub(crate) fn desktop_unavailable(kind: AgentKind) -> Option<&'static str> {
     match kind {
         AgentKind::Claude | AgentKind::Codex => None,
-        _ => Some("Hollow hasn't confirmed that this agent's sandbox can reach the desktop tools (it takes one test turn). Use Claude or Codex for desktop work."),
+        _ => Some("Burrow hasn't confirmed that this agent's sandbox can reach the desktop tools (it takes one test turn). Use Claude or Codex for desktop work."),
     }
 }
 
-const NO_LINK: &str = "This run has no desktop link (no HOLLOW_COMPUTER_* environment: the chat is in plan mode, Computer control is off, or Hollow hasn't attached it to this agent); nothing ran.\n";
+const NO_LINK: &str = "This run has no desktop link (no BURROW_COMPUTER_* environment: the chat is in plan mode, Computer control is off, or Burrow hasn't attached it to this agent); nothing ran.\n";
 
 fn usage() -> String {
-    "usage: hollow computer tools\n       hollow computer status\n       hollow computer call <tool> '<json arguments>'\n       hollow computer <tool> '<json arguments>'   (shorthand for call)\nRuns the same tools as the hollow_computer MCP server, through Hollow's broker, in this run's permission mode. It needs the run's HOLLOW_COMPUTER_* environment; without it nothing runs.\n".to_string()
+    "usage: burrow computer tools\n       burrow computer status\n       burrow computer call <tool> '<json arguments>'\n       burrow computer <tool> '<json arguments>'   (shorthand for call)\nRuns the same tools as the burrow_computer MCP server, through Burrow's broker, in this run's permission mode. It needs the run's BURROW_COMPUTER_* environment; without it nothing runs.\n".to_string()
 }
 
 /// Render a tool result for a terminal: text as is, an image saved to a PNG
@@ -90,7 +90,7 @@ fn save_image(block: &Value, n: usize, dir: &std::path::Path) -> String {
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     let path = dir.join(format!(
-        "hollow-computer-{}-{nanos:x}-{n}.png",
+        "burrow-computer-{}-{nanos:x}-{n}.png",
         std::process::id()
     ));
     let saved = std::fs::OpenOptions::new()
@@ -161,9 +161,9 @@ async fn run_tool(
     }
 }
 
-/// One command. `args` are what follows `hollow computer`: `tools`, `status`,
+/// One command. `args` are what follows `burrow computer`: `tools`, `status`,
 /// `call <tool> '<json>'`, or a tool's own name as a shorthand for `call`
-/// (`hollow computer click '{"x":1}'`).
+/// (`burrow computer click '{"x":1}'`).
 pub(crate) async fn cli(
     args: &[String],
     ctx: &Context,
@@ -221,7 +221,7 @@ pub fn run_cli() {
         .expect("tokio current-thread runtime");
     let ctx = Context::for_cli();
     let link = BrokerLink::from_env();
-    let dir = std::env::var("HOLLOW_SCRATCH_DIR")
+    let dir = std::env::var("BURROW_SCRATCH_DIR")
         .ok()
         .filter(|d| !d.is_empty())
         .map(PathBuf::from)

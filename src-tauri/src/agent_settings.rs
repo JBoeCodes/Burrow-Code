@@ -57,7 +57,7 @@ pub struct AgentSettings {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(test, ts(optional, as = "Option<crate::ts_bindings::CanvasFrequency>"))]
     pub canvases: Option<String>,
-    /// OB22: the context window Hollow's agents auto-compact against, in
+    /// OB22: the context window Burrow's agents auto-compact against, in
     /// tokens, one of [`COMPACT_WINDOWS`]. ABSENT is off, the default
     /// (J07): each CLI keeps its own threshold. When set, Claude runs get
     /// `CLAUDE_CODE_AUTO_COMPACT_WINDOW` and Codex runs `-c
@@ -82,7 +82,7 @@ pub struct AgentSettings {
     /// workspace's Claude and Codex turns run when it has no choice of its own
     /// (`build_workspaces`' `runs_on`). A vault workspace moves only on its
     /// own choice (`remote_folder::runs_on_for`), never on this. ABSENT is `this-mac`, the default; `runner` (or the old `mac-mini`, M6) runs them on
-    /// the remote runner `hollow-slot --remote` uses
+    /// the remote runner `burrow-slot --remote` uses
     /// (`crate::remote_session`). Anything else saves as the default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(test, ts(optional))]
@@ -101,8 +101,8 @@ pub struct AgentSettings {
     #[cfg_attr(test, ts(optional))]
     pub unattended_runs_on: Option<String>,
     /// Smart routing (2026-11-03): Settings, Devices, Builds and tests,
-    /// where `hollow-slot` runs a turn's build and test commands when a
-    /// runner is set up, the turn's `HOLLOW_SLOT_ROUTE`
+    /// where `burrow-slot` runs a turn's build and test commands when a
+    /// runner is set up, the turn's `BURROW_SLOT_ROUTE`
     /// ([`crate::build_slots::route_env`]). ABSENT is this Mac, the default
     /// since M7 (PER-21, 2026-11-15; it was `auto` before, and setups from
     /// before M7 keep `auto` through [`freeze_runner_defaults`]). `auto`:
@@ -113,7 +113,7 @@ pub struct AgentSettings {
     #[cfg_attr(test, ts(optional))]
     pub builds_on: Option<String>,
     /// Smart routing 7 (2026-11-03): Settings, Advanced, App builds, where
-    /// Build app compiles Hollow. ABSENT is this Mac, the default;
+    /// Build app compiles Burrow. ABSENT is this Mac, the default;
     /// `runner` (or the old `mac-mini`) compiles on the remote runner and signs here
     /// (`self_install::RemoteAppBuild`), falling back to this Mac on any
     /// failure. Anything else saves as the default.
@@ -163,7 +163,7 @@ pub struct AgentSettings {
 pub const RUNNER: &str = "runner";
 
 /// The runner's old name (2026-11-01 to 2026-11-15), still accepted and
-/// still what an installed `hollow-slot` and the phone wire (v1.1) know.
+/// still what an installed `burrow-slot` and the phone wire (v1.1) know.
 pub const LEGACY_RUNNER: &str = "mac-mini";
 
 /// Whether a saved or asked value names the remote runner (`runner`, or the
@@ -172,7 +172,7 @@ pub fn is_runner(value: &str) -> bool {
     matches!(value.trim(), RUNNER | LEGACY_RUNNER)
 }
 
-/// A saved Runs on value as Hollow uses it: the runner (either name) as
+/// A saved Runs on value as Burrow uses it: the runner (either name) as
 /// [`RUNNER`], anything else trimmed and unchanged (so an unknown value
 /// still counts as a choice of its own, as before).
 pub(crate) fn canonical_place(value: &str) -> String {
@@ -237,7 +237,7 @@ pub(crate) fn coo_dispatcher_off() -> bool {
 /// default since M7; Auto decides for each command).
 pub const BUILDS_ON: [&str; 4] = ["this-mac", "auto", RUNNER, LEGACY_RUNNER];
 
-/// Smart routing 7: where Build app compiles Hollow (this Mac, the
+/// Smart routing 7: where Build app compiles Burrow (this Mac, the
 /// default, or the remote runner).
 pub const APP_BUILDS_ON: [&str; 3] = ["this-mac", RUNNER, LEGACY_RUNNER];
 
@@ -328,7 +328,7 @@ pub(crate) fn when_out() -> Option<AgentKind> {
     AgentKind::from_opt(&when_out_choice(settings.when_out.as_deref())?)
 }
 
-/// OB22: the compaction windows Hollow offers, in tokens (300K, 400K,
+/// OB22: the compaction windows Burrow offers, in tokens (300K, 400K,
 /// 600K). Anything else saves as off.
 pub const COMPACT_WINDOWS: [u32; 3] = [300_000, 400_000, 600_000];
 
@@ -343,7 +343,7 @@ fn canvases_choice(value: Option<&str>) -> Option<String> {
     }
 }
 
-/// OB22: the saved compaction window, if it is one Hollow offers. A
+/// OB22: the saved compaction window, if it is one Burrow offers. A
 /// hand-edited other value reads as off, so the CLI keeps its own threshold.
 pub(crate) fn compact_window(settings: &AgentSettings) -> Option<u32> {
     settings
@@ -352,7 +352,7 @@ pub(crate) fn compact_window(settings: &AgentSettings) -> Option<u32> {
 }
 
 /// OB22: the run environment that carries the compaction window to `kind`:
-/// Claude's own `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, or for Codex Hollow's
+/// Claude's own `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, or for Codex Burrow's
 /// carrier [`agent::CODEX_COMPACT_LIMIT_ENV`], which `build_codex` turns
 /// into `-c model_auto_compact_token_limit=<n>` and keeps off the child's
 /// environment. Launch points chain it onto `RunExtras::env`. Empty when the
@@ -473,33 +473,33 @@ pub(crate) fn run_limits(kind: AgentKind) -> RunLimits {
 
 static SETTINGS_LOCK: Lazy<Mutex<()>> = Lazy::new(|| Mutex::new(()));
 
-/// Hollow's app-data folder for vault-independent preferences
-/// (`~/Library/Application Support/com.hollow.app` on macOS): the home of
+/// Burrow's app-data folder for vault-independent preferences
+/// (`~/Library/Application Support/com.burrow.app` on macOS): the home of
 /// `agent-settings.json` and `budgets.json`. Test builds get a per-process
 /// temp folder, so unit tests never read or change the user's live files.
 pub(crate) fn app_data_dir() -> Result<PathBuf, String> {
     #[cfg(test)]
     {
         Ok(crate::test_temp::process_dir(
-            "hollow-agent-settings-tests-",
+            "burrow-agent-settings-tests-",
         ))
     }
     #[cfg(not(test))]
     {
         // A native review build can keep preferences, provider settings and
         // the service registry separate from the installed app. Vault stores
-        // are independently keyed by the HOLLOW_CONFIG vault path.
-        if let Some(path) = std::env::var_os("HOLLOW_APP_DATA_DIR") {
+        // are independently keyed by the BURROW_CONFIG vault path.
+        if let Some(path) = std::env::var_os("BURROW_APP_DATA_DIR") {
             let path = PathBuf::from(path);
             if !path.is_absolute() {
-                return Err("HOLLOW_APP_DATA_DIR must be an absolute path".into());
+                return Err("BURROW_APP_DATA_DIR must be an absolute path".into());
             }
             return Ok(path);
         }
         dirs::data_local_dir()
             .or_else(dirs::data_dir)
             .map(|root| root.join(crate::instance::current().app_data_name()))
-            .ok_or_else(|| "Could not locate Hollow's app data directory.".into())
+            .ok_or_else(|| "Could not locate Burrow's app data directory.".into())
     }
 }
 
@@ -592,7 +592,7 @@ pub(crate) fn normalize(mut settings: AgentSettings) -> Result<AgentSettings, St
         }
     }
     settings.models = models;
-    // Efforts are validated when saved: every agent takes every Hollow
+    // Efforts are validated when saved: every agent takes every Burrow
     // level (`effort::LEVELS`; Codex's old `minimal` is stored as `low`),
     // and a run maps it to what its model takes. Only an unknown level is
     // refused.
@@ -756,7 +756,7 @@ pub(crate) fn freeze_runner_defaults(settings: &mut AgentSettings, runner_set_up
 
 /// [`freeze_runner_defaults`] on the saved file, at launch: one read, and
 /// one atomic write only the first time. An unreadable file or a failed
-/// write is logged and retried at the next launch; it never stops Hollow.
+/// write is logged and retried at the next launch; it never stops Burrow.
 pub fn freeze_runner_defaults_at_launch() {
     let runner_set_up = crate::remote_session::configured_runner().is_some();
     let result = (|| -> Result<bool, String> {
@@ -800,7 +800,7 @@ pub(crate) fn carry_over(prior: &AgentSettings, settings: &mut AgentSettings) {
 
 /// M6 review: a save keeps a field's old `mac-mini` while it still means the
 /// runner, so saving an unrelated field (every save sends the whole object)
-/// never rewrites it, and a Hollow rolled back to before M6 still reads it.
+/// never rewrites it, and a Burrow rolled back to before M6 still reads it.
 /// A field the person changes (this Mac, Auto, Follow Runs on, or the runner
 /// set from absent) is written as normalized, the runner as `runner`.
 /// Overnight and worker chats is kept the same way (since M7 its runner is
@@ -837,7 +837,7 @@ fn write_json_at(path: &Path, value: &impl Serialize, what: &str) -> Result<(), 
 // ── Agent tool switches (Paperclip PR 12) ────────────────────────────────
 //
 // `agent-tools.json` in [`app_data_dir`] holds the Settings "Task tools"
-// and "Hollow app tools" switches (`{"tasksTools": bool, "appTools": bool}`,
+// and "Burrow app tools" switches (`{"tasksTools": bool, "appTools": bool}`,
 // the second from PR A1). It is a separate file so the
 // agent-settings IPC payload is unchanged, and it lives on the backend (not
 // localStorage) because the run-queue pump can admit a scheduled workflow
@@ -851,10 +851,10 @@ pub(crate) const AGENT_TOOLS_FILE: &str = "agent-tools.json";
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct AgentTools {
-    /// Attach the `hollow_tasks` MCP to chats and automations. Default on.
+    /// Attach the `burrow_tasks` MCP to chats and automations. Default on.
     #[serde(default = "default_on")]
     pub tasks_tools: bool,
-    /// Attach the `hollow_app` MCP (PR A1) to chats and automations. Default
+    /// Attach the `burrow_app` MCP (PR A1) to chats and automations. Default
     /// on.
     #[serde(default = "default_on")]
     pub app_tools: bool,
@@ -907,7 +907,7 @@ fn tasks_tools_enabled_at(path: Result<PathBuf, String>) -> bool {
     }
 }
 
-/// Whether the Hollow app tools are on, read like [`tasks_tools_enabled`]: a
+/// Whether the Burrow app tools are on, read like [`tasks_tools_enabled`]: a
 /// missing file means on, a damaged one means off.
 pub(crate) fn app_tools_enabled() -> bool {
     app_tools_enabled_at(agent_tools_path())
@@ -918,13 +918,13 @@ fn app_tools_enabled_at(path: Result<PathBuf, String>) -> bool {
     match path.and_then(|path| read_agent_tools_at(&path)) {
         Ok(tools) => tools.app_tools,
         Err(error) => {
-            eprintln!("[agent-tools] {error}; Hollow app tools stay off until the file is fixed or saved again");
+            eprintln!("[agent-tools] {error}; Burrow app tools stay off until the file is fixed or saved again");
             false
         }
     }
 }
 
-/// Persist the Hollow app tools switch; the task switch keeps its value.
+/// Persist the Burrow app tools switch; the task switch keeps its value.
 pub(crate) fn set_app_tools_enabled(enabled: bool) -> Result<(), String> {
     set_app_tools_enabled_at(&agent_tools_path()?, enabled)
 }
@@ -1125,8 +1125,8 @@ mod tests {
     }
     /// M6 (PER-20): settings saved before the runner's neutral name say
     /// `mac-mini` in each field. They read as the runner (each field's
-    /// choice, the turn's `HOLLOW_SLOT_ROUTE` in the name an older installed
-    /// hollow-slot knows) and reading leaves the file byte for byte. M6
+    /// choice, the turn's `BURROW_SLOT_ROUTE` in the name an older installed
+    /// burrow-slot knows) and reading leaves the file byte for byte. M6
     /// review: a save of an unrelated field keeps each old `mac-mini`; only
     /// a field the person changes is written, the runner as `runner`.
     #[test]
@@ -1161,7 +1161,7 @@ mod tests {
         assert_eq!(
             crate::build_slots::route_env(read.builds_on.as_deref()).1,
             LEGACY_RUNNER,
-            "an older installed hollow-slot reads only mac-mini"
+            "an older installed burrow-slot reads only mac-mini"
         );
         assert_eq!(
             crate::remote_session::unattended_runner_for(
@@ -1341,7 +1341,7 @@ mod tests {
     fn the_runner_defaults_freeze_once_and_keep_saved_choices() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("agent-settings.json");
-        // A file as Hollow wrote it before M7: both absent, an old mac-mini.
+        // A file as Burrow wrote it before M7: both absent, an old mac-mini.
         let before = AgentSettings {
             default_agent: Some("claude".into()),
             runs_on: Some(LEGACY_RUNNER.into()),
@@ -1471,7 +1471,7 @@ mod tests {
         );
         std::fs::write(&path, r#"{"defaultAgent":null,"models":{}}"#).unwrap();
         assert_eq!(read_at(&path).unwrap().canvases, None);
-        // A newer Hollow's value still reads; a turn treats it as the default.
+        // A newer Burrow's value still reads; a turn treats it as the default.
         std::fs::write(&path, r#"{"models":{},"canvases":"always"}"#).unwrap();
         let newer = read_at(&path).unwrap();
         assert_eq!(
@@ -1483,7 +1483,7 @@ mod tests {
     /// OB22: the compaction window is off by default (absent on the wire,
     /// and an older file without the key reads as off), saves only one of
     /// the three offered sizes, and reaches Claude as its env var and Codex
-    /// as Hollow's carrier for the `-c` override; no other agent gets one.
+    /// as Burrow's carrier for the `-c` override; no other agent gets one.
     #[test]
     fn the_compaction_window_is_off_by_default_and_saves_only_offered_sizes() {
         assert_eq!(AgentSettings::default().compact_window, None);
@@ -1553,7 +1553,7 @@ mod tests {
         );
         assert!(compaction_env_with(AgentKind::Antigravity, &on).is_empty());
         assert!(compaction_env_with(AgentKind::Grok, &on).is_empty());
-        // A hand-edited size Hollow doesn't offer reads as off.
+        // A hand-edited size Burrow doesn't offer reads as off.
         let hand = AgentSettings {
             compact_window: Some(123),
             ..Default::default()

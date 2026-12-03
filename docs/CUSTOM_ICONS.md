@@ -49,7 +49,7 @@ revision seen before asking, so a later icon change refuses instead of inheritin
 Preset-to-preset changes remain immediate.
 
 `store/customIcons.ts` shares one thumbnail per target and one app-lifetime change listener.
-The app thumbnail updates HollowMark in the rail's existing 18 px slot and the
+The app thumbnail updates BurrowMark in the rail's existing 18 px slot and the
 document favicon. Separate read guards prevent a late read from undoing Reset or
 changing the other identity. The header's text, layout and accessible name are unchanged.
 `MainAgentIndicator` uses it in the orb, page header and Main agent chat
@@ -61,7 +61,7 @@ Main agent. Stock artwork remains the fallback under read failure.
 `mainAgent` records under the instance's app-data `custom-icons/` directory.
 The vault, application bundle and installer are never changed. `app` is applied
 with NSApplication.setApplicationIconImage on the main thread and restored on
-launch. It affects the Dock while Hollow runs, not Finder or Applications.
+launch. It affects the Dock while Burrow runs, not Finder or Applications.
 The same runtime change updates the menu-bar icon (64 px source, full colour;
 Reset restores the stock macOS template) and existing native window icons where
 the platform displays them. Startup restoration runs after tray creation and holds
@@ -162,7 +162,7 @@ To regenerate stock assets, run `python3 scripts/build-stock-icon.py`
 with Pillow available as an asset-authoring tool. It copies exact 16/32 PNGs,
 builds PNG-backed ICNS/ICO representations, and updates bundle PNGs, sidebar and favicon.
 The ICNS writer preserves PNG bytes instead of iconutil's ARGB conversion at tiny sizes.
-`public/hollow.svg` is the same Fold source. The separate
+`public/burrow.svg` is the same Fold source. The separate
 `src-tauri/icons/tray-template.svg` retains the existing monochrome doorway:
 layered dither would lose clarity at menu-bar size.
 `python3 src-tauri/icons/gen_tray_template.py` renders that SVG with sips.

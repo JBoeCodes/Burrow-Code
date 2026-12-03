@@ -1,4 +1,4 @@
-//! UI freeze watchdog (overnight 11-17, row OC10): evidence when Hollow stops
+//! UI freeze watchdog (overnight 11-17, row OC10): evidence when Burrow stops
 //! answering.
 //!
 //! A frozen window used to leave nothing behind: the only watchdogs were for
@@ -35,7 +35,7 @@
 //!
 //! **Redaction.** The home folder becomes `~` and any other `/Users/<name>`
 //! becomes `/Users/<user>`. Only thread, symbol and library names are kept
-//! (the release binary is stripped, so Hollow's own frames are addresses).
+//! (the release binary is stripped, so Burrow's own frames are addresses).
 //! Nothing from the vault or a chat is ever read.
 //!
 //! Tests inject [`Clock`], [`Beat`] and [`Sampler`], so none of them sleeps
@@ -86,7 +86,7 @@ pub(crate) fn note_exit() {
     EXITING.store(true, Ordering::SeqCst);
 }
 
-/// Whether `HOLLOW_FREEZE_WATCHDOG` turns the watchdog off: `0`, `off`,
+/// Whether `BURROW_FREEZE_WATCHDOG` turns the watchdog off: `0`, `off`,
 /// `false` or `no`, any case.
 pub(crate) fn disabled_by(value: Option<&str>) -> bool {
     value.is_some_and(|v| {
@@ -323,7 +323,7 @@ fn seconds(ms: u64) -> u64 {
 /// The note text for one hang: header, then the reduced stacks.
 pub(crate) fn note_text(stalled_ms: u64, at_ms: u64, stacks: &str) -> String {
     let mut text = format!(
-        "Hollow was unresponsive for at least {} s.\nDetected: {} (UTC)\nBuild: {}\n\n{}",
+        "Burrow was unresponsive for at least {} s.\nDetected: {} (UTC)\nBuild: {}\n\n{}",
         seconds(stalled_ms),
         utc_stamp(at_ms, "%Y-%m-%dT%H:%M:%SZ"),
         env!("CARGO_PKG_VERSION"),
@@ -520,7 +520,7 @@ impl Watchdog {
                     append(
                         &path,
                         &format!(
-                            "\nRecovered: Hollow answered again after about {} s.",
+                            "\nRecovered: Burrow answered again after about {} s.",
                             seconds(stalled_ms)
                         ),
                     );
@@ -690,10 +690,10 @@ impl Sampler for SampleCommand {
     }
 }
 
-/// Start the watchdog thread (GUI only: `hollow serve` has no main loop).
-/// `HOLLOW_FREEZE_WATCHDOG` = `0`, `off`, `false` or `no` turns it off.
+/// Start the watchdog thread (GUI only: `burrow serve` has no main loop).
+/// `BURROW_FREEZE_WATCHDOG` = `0`, `off`, `false` or `no` turns it off.
 pub(crate) fn start(app: tauri::AppHandle) {
-    if disabled_by(std::env::var("HOLLOW_FREEZE_WATCHDOG").ok().as_deref()) {
+    if disabled_by(std::env::var("BURROW_FREEZE_WATCHDOG").ok().as_deref()) {
         return;
     }
     let dir = match crate::agent_settings::app_data_dir() {

@@ -34,7 +34,7 @@ impl MacBook {
             socket_dir: Some(dir.path().to_path_buf()),
             spawner: Arc::new(SshSpawner::with_program(&ssh)),
             ssh: ssh.into_os_string(),
-            pair_command: "hollow serve pair --machine --json".into(),
+            pair_command: "burrow serve pair --machine --json".into(),
             remote_port: rig.port,
             me: Arc::new(|| Ok::<_, String>(me())),
             dial: None,
@@ -405,7 +405,7 @@ async fn cancelling_a_pairing_keeps_nothing_and_frees_the_next_one() {
 }
 
 /// A typed address is checked before ssh runs: junk and loopback are refused
-/// with no ssh call at all, and `host:port` reaches that Hollow port.
+/// with no ssh call at all, and `host:port` reaches that Burrow port.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_typed_address_is_checked_first_and_its_port_is_used() {
     let rig = rig().await;

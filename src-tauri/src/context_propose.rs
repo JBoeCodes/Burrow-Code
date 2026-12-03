@@ -1,10 +1,10 @@
 //! `context.propose_org_change` (context layers CX8): the only way an agent
 //! changes the organization layer (`example-org/org-context`).
 //!
-//! The org clone (`~/Hollow/Context/org`) is read only. A change goes: scan
+//! The org clone (`~/Burrow/Context/org`) is read only. A change goes: scan
 //! every file with the shared scanner (CX1 `scan_rules` for the `org` layer
 //! plus `memory_guard::check`), then, in a **throwaway clone** of the org
-//! repo's remote, branch `hollow/<slug>-<id>` from the default branch, write
+//! repo's remote, branch `burrow/<slug>-<id>` from the default branch, write
 //! the files, one commit (`memory_guard::sync_commit_message`: actor chats
 //! and files), push, and `gh pr create` with the repo's pull request template
 //! filled in and the scan output in the body.
@@ -22,7 +22,7 @@
 //! call; a refusal names the rule id, file and line, never the text.
 //!
 //! **The record.** Each opened PR appends one line to `context-org-prs.jsonl`
-//! in Hollow's app data (url, title, branch, login, identity, status, reason,
+//! in Burrow's app data (url, title, branch, login, identity, status, reason,
 //! chat, time, files, `digest`): the input of CX8b's daily digest
 //! (`context_org_digest.rs`). `digest` is true for an owner PR (merged or still
 //! waiting on checks) and false for a teammate's.
@@ -66,7 +66,7 @@ const MAX_TOTAL_BYTES: usize = 128 * 1024;
 const MAX_TITLE_CHARS: usize = 120;
 const MAX_REASON_CHARS: usize = 800;
 const LABEL_WAITING: &str = "needs owner approval";
-/// The record's file name inside Hollow's app data.
+/// The record's file name inside Burrow's app data.
 pub(crate) const LEDGER_FILE: &str = "context-org-prs.jsonl";
 
 // ---------------------------------------------------------------------------
@@ -245,7 +245,7 @@ pub(crate) struct Request {
     /// The chat the change came from (named in the commit and the record).
     pub chat: Option<String>,
     /// The call is from an attended chat: a chat (not an automation), depth 0
-    /// and not an unattended run. A precondition of every merge by Hollow.
+    /// and not an unattended run. A precondition of every merge by Burrow.
     pub attended: bool,
 }
 
@@ -427,7 +427,7 @@ pub(crate) fn scan(req: &Request) -> Result<Vec<String>, String> {
             blocks.join("; ")
         ));
     }
-    // Hollow's memory scan (injection phrases, stored secrets, invisible
+    // Burrow's memory scan (injection phrases, stored secrets, invisible
     // characters): the text will be read as context by every agent.
     let mut fields: Vec<(&str, &str)> = req
         .files
@@ -514,7 +514,7 @@ fn short_id(seed: &str) -> String {
 }
 
 /// The repo's template with each slot filled; a missing template becomes the
-/// same headings. Always ends with the Hollow section.
+/// same headings. Always ends with the Burrow section.
 fn pr_body(
     template: Option<&str>,
     req: &Request,
@@ -526,11 +526,11 @@ fn pr_body(
     let files: Vec<String> = req.files.iter().map(|f| format!("`{}`", f.path)).collect();
     let scan_text = scan_report.join("\n");
     let reviewed = if owner && attended {
-        "**Reviewed:** opened from the owner's own Hollow chat; Hollow merges it once the checks pass."
+        "**Reviewed:** opened from the owner's own Burrow chat; Burrow merges it once the checks pass."
     } else if owner {
-        "**Reviewed:** opened under the owner's login by an unattended Hollow run; it waits for context.merge_org_change from an attended chat."
+        "**Reviewed:** opened under the owner's login by an unattended Burrow run; it waits for context.merge_org_change from an attended chat."
     } else {
-        "**Reviewed:** not reviewed, because it was opened by an agent through Hollow; the owner approves it before it merges."
+        "**Reviewed:** not reviewed, because it was opened by an agent through Burrow; the owner approves it before it merges."
     };
     let first_reason = req.reason.trim().lines().next().unwrap_or("");
     let base = match template {
@@ -573,14 +573,14 @@ fn pr_body(
         ),
     };
     format!(
-        "{base}\n## Opened by Hollow\n\nGitHub login: `{login}`. Identity: **{}**.{}\n\nScan: Hollow's shared scanner (`scan_rules`, org layer) found no blocking finding in any file, the title or the reason (secrets, computer facts, pay and HR patterns, data files). Only the computer-facts and data-files boxes are ticked: personal details about colleagues are for the reviewer.\n",
+        "{base}\n## Opened by Burrow\n\nGitHub login: `{login}`. Identity: **{}**.{}\n\nScan: Burrow's shared scanner (`scan_rules`, org layer) found no blocking finding in any file, the title or the reason (secrets, computer facts, pay and HR patterns, data files). Only the computer-facts and data-files boxes are ticked: personal details about colleagues are for the reviewer.\n",
         if owner { "owner" } else { "teammate" },
         if owner && attended {
             ""
         } else if owner {
-            " Unattended run: Hollow did not merge this pull request; it waits for context.merge_org_change from an attended chat."
+            " Unattended run: Burrow did not merge this pull request; it waits for context.merge_org_change from an attended chat."
         } else {
-            " Label: needs owner approval. Hollow does not merge this pull request."
+            " Label: needs owner approval. Burrow does not merge this pull request."
         }
     )
 }
@@ -649,13 +649,13 @@ pub(crate) fn propose(env: &Env, req: &Request) -> Result<Outcome, String> {
     {
         return Err("gh is not signed in (no login). Nothing was pushed.".into());
     }
-    // Identity is the login alone; whether Hollow may merge also needs an
+    // Identity is the login alone; whether Burrow may merge also needs an
     // attended caller (`req.attended`).
     let owner = owner_name
         .as_deref()
         .is_some_and(|o| o.eq_ignore_ascii_case(&login));
 
-    let branch = format!("hollow/{}-{}", slug(&req.title), short_id(&req.title));
+    let branch = format!("burrow/{}-{}", slug(&req.title), short_id(&req.title));
     must(
         env.runner,
         "creating the branch",
@@ -801,7 +801,7 @@ fn write_file(dir: &Path, f: &FileChange) -> Result<(), String> {
 }
 
 /// What the pushed pull request must be: the commit that was pushed, the
-/// branch Hollow created and the base it targets.
+/// branch Burrow created and the base it targets.
 #[derive(Debug, Clone)]
 pub(crate) struct Expect {
     pub sha: String,
@@ -944,13 +944,13 @@ fn look(runner: &dyn Runner, dir: &Path, url: &str, expect: &Expect) -> Result<S
     )?;
     let v: Value = serde_json::from_str(&view.stdout)
         .map_err(|_| "the pull request's state was not readable".to_string())?;
-    // TOCTOU: it must still be exactly what Hollow pushed.
+    // TOCTOU: it must still be exactly what Burrow pushed.
     if v["headRefOid"].as_str() != Some(expect.sha.as_str())
         || v["headRefName"].as_str() != Some(expect.branch.as_str())
         || v["baseRefName"].as_str() != Some(expect.base.as_str())
     {
         return Ok(Step::Refuse(
-            "the pull request is no longer the commit, branch and base Hollow pushed".into(),
+            "the pull request is no longer the commit, branch and base Burrow pushed".into(),
         ));
     }
     let required = required_checks(runner, dir, &expect.repo, &expect.base)?;
@@ -1166,13 +1166,13 @@ pub(crate) struct MergeOutcome {
 pub(crate) fn merge_existing(env: &Env, url: &str, attended: bool) -> Result<MergeOutcome, String> {
     if !attended {
         return Err(
-            "Hollow merges only from an attended chat; this is an unattended or nested run. Nothing was merged."
+            "Burrow merges only from an attended chat; this is an unattended or nested run. Nothing was merged."
                 .into(),
         );
     }
     // The URL must be a pull request of the org repo itself (the clone's
     // origin, read raw so a local `insteadOf` can't hide it), and the record
-    // must agree: Hollow never merges in another repo.
+    // must agree: Burrow never merges in another repo.
     let (url_owner, url_repo, _) =
         parse_pr_url(url).ok_or("That is not a GitHub pull request URL. Nothing was merged.")?;
     let url_slug = format!("{url_owner}/{url_repo}");
@@ -1191,7 +1191,7 @@ pub(crate) fn merge_existing(env: &Env, url: &str, attended: bool) -> Result<Mer
         ));
     }
     let opened = read_opened(env.ledger, url)
-        .ok_or("That pull request is not one Hollow opened as the owner (no such line in the record). Nothing was merged.")?;
+        .ok_or("That pull request is not one Burrow opened as the owner (no such line in the record). Nothing was merged.")?;
     if opened.identity != "owner" {
         return Err("That pull request was opened by a teammate's login and waits for the owner. Nothing was merged.".into());
     }
@@ -1351,7 +1351,7 @@ pub(crate) fn record(
     );
 }
 
-/// The record's path in Hollow's app data.
+/// The record's path in Burrow's app data.
 pub(crate) fn ledger_path() -> Result<PathBuf, String> {
     Ok(crate::agent_settings::app_data_dir()?.join(LEDGER_FILE))
 }
@@ -1631,7 +1631,7 @@ mod tests {
         assert_eq!(out.url, "https://github.com/example/org-context/pull/7");
         assert!(out
             .branch
-            .starts_with("hollow/add-the-parking-glossary-entry-"));
+            .starts_with("burrow/add-the-parking-glossary-entry-"));
         assert!(bare_git(&s, &["branch", "--list"]).contains(&out.branch));
         let msg = bare_git(&s, &["log", "-1", "--format=%B", &out.branch]);
         assert!(
@@ -1922,7 +1922,7 @@ mod tests {
     fn a_machine_fact_is_refused_naming_the_rule() {
         let s = scratch();
         let fake = Fake::new("theowner");
-        let text = format!("Config lives in /Users/{}/Hollow.\n", "dev");
+        let text = format!("Config lives in /Users/{}/Burrow.\n", "dev");
         let err = propose(&env(&s, &fake), &request(vec![("systems/x.md", &text)])).unwrap_err();
         assert!(err.contains("machine."), "{err}");
         assert_eq!(*fake.git_calls.borrow(), 0);

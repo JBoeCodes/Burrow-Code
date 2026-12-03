@@ -362,7 +362,7 @@ export function ExecutionReceipt(props: ExecutionReceiptProps) {
             <For each={(outside()?.unknown ?? []).slice(0, 20)}>
               {(group) => (
                 <li class="execution-receipt-row">
-                  {group.count} {unknownLabel(group.label, group.count)} whose effects Hollow can’t see
+                  {group.count} {unknownLabel(group.label, group.count)} whose effects Burrow can’t see
                   <Show when={!props.compact && (group.examples?.length ?? 0) > 0}>
                     <span class="toolcall-extra mono"> · {group.examples!.slice(0, 3).join(' · ')}</span>
                   </Show>
@@ -419,7 +419,7 @@ export function ExecutionReceipt(props: ExecutionReceiptProps) {
           {(line) => (
             <p
               class="execution-receipt-row execution-receipt-compactions"
-              title="The agent summarized its own history to make room. In a chat, Hollow sends it the conversation's task state (goal, rules, steps done) again with the next message."
+              title="The agent summarized its own history to make room. In a chat, Burrow sends it the conversation's task state (goal, rules, steps done) again with the next message."
             >
               <span class="toolcall-verb">Compacted</span>
               <span class="toolcall-extra"> · {line()}</span>

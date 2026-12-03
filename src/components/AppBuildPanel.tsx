@@ -15,7 +15,7 @@ import { watchBuildFreshness } from './buildFreshness';
 const BUILD_DEADLINE_MIN = 45;
 
 /** "Build app" in the Changes pane of a build workspace whose repository is
- *  Hollow (Build PR B5): build the app from the worktree in the background.
+ *  Burrow (Build PR B5): build the app from the worktree in the background.
  *  Since row U10 the finished build waits in the top bar's Update button as
  *  "Local build of <branch>" and installs from there (Restart to update);
  *  this panel only builds, shows what the build brings, and puts the build
@@ -84,13 +84,13 @@ export function AppBuildPanel(props: { workspace: WorkWorkspace; build: AppBuild
   async function start() {
     const behind = props.behind ? `\n\nThis branch is ${count(props.behind, 'commit')} behind ${props.base}, so the build won't have them. Use Update from ${props.base}… first to include them.` : '';
     const ok = await showConfirm({
-      title: 'Build Hollow from this worktree?',
+      title: 'Build Burrow from this worktree?',
       body: `Runs npm run tauri:bundle here in the background, with its own build folder. It takes several minutes and uses one of this Mac’s two build slots. The finished build waits in the Update button in the top bar; nothing is installed until you choose Restart to update there.${behind}`,
       confirmLabel: 'Build app',
     });
     if (!ok) return;
     setError('');
-    try { await trackTask('Build Hollow', () => api.startAppBuild(id()), { detail: build()?.branch ?? undefined }); await refresh(); }
+    try { await trackTask('Build Burrow', () => api.startAppBuild(id()), { detail: build()?.branch ?? undefined }); await refresh(); }
     catch (e) { setError(errMsg(e)); }
   }
   async function stop() {
@@ -105,9 +105,9 @@ export function AppBuildPanel(props: { workspace: WorkWorkspace; build: AppBuild
   }
 
   return (
-    <Show when={build()?.isHollow}>
+    <Show when={build()?.isBurrow}>
       <section class="bc-app" aria-label="Build app" ref={root}>
-        <h3>Hollow app</h3>
+        <h3>Burrow app</h3>
         <Show when={error()}>{msg => <ErrorText class="bc-error" as="div" text={msg()}/>}</Show>
         <Show when={readError()}>{msg => <ErrorText class="bc-error" as="div" text={msg()}/>}</Show>
         <Switch>

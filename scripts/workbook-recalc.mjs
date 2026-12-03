@@ -2,7 +2,7 @@
 //
 // An agent that writes an .xlsx (the invoice-valet skill, for one) can leave a
 // #REF!, a total that skips a row, or a cached value that disagrees with its
-// own formula, and nothing in Hollow recalculates formulas: the app reads
+// own formula, and nothing in Burrow recalculates formulas: the app reads
 // cached values (`xlsx_cells.rs`). This reads the workbook itself, recomputes
 // every formula it understands and compares.
 //
@@ -10,7 +10,7 @@
 //
 // On the Mac mini, from the repository checkout (the job folder holds only what
 // is sent, so the script goes too):
-//   hollow-slot --remote --send scripts/workbook-recalc.mjs --send <book.xlsx> node scripts/workbook-recalc.mjs <book.xlsx>
+//   burrow-slot --remote --send scripts/workbook-recalc.mjs --send <book.xlsx> node scripts/workbook-recalc.mjs <book.xlsx>
 //
 // Findings: an error value cached or computed (#REF!, #DIV/0!, #NAME?, #VALUE!,
 // #N/A, #NUM!, #NULL!), a formula whose text holds #REF!, a circular

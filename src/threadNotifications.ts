@@ -31,7 +31,7 @@ export function chatEvents(prev: ReadonlyMap<string, SessionState> | null, next:
 export interface QuietContext {
   /** The Settings switch. */
   enabled: boolean;
-  /** Hollow is the frontmost, focused window. */
+  /** Burrow is the frontmost, focused window. */
   focused: boolean;
   /** The chat on screen right now, if any. */
   onScreenKey: string | null;
@@ -45,7 +45,7 @@ export interface QuietContext {
 /** Least time between two banners for one chat, so a turn that flaps does not nag. */
 export const MIN_GAP_MS = 20_000;
 
-/** The quiet rules. A chat you are looking at while Hollow is focused is never
+/** The quiet rules. A chat you are looking at while Burrow is focused is never
  *  announced; a subagent never is; one chat is not announced twice inside the gap. */
 export function shouldAnnounce(event: ChatEvent, ctx: QuietContext): boolean {
   if (!ctx.enabled) return false;

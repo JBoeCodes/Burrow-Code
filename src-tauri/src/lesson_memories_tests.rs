@@ -14,7 +14,7 @@ fn lesson(n: u32, memory: &str, kind: &str, completed: Option<&str>) -> TrackerI
         "title": format!("Lesson {n}"),
         "description": format!("Text.\n\n>>> Agent notes\n\nWorkaround memory: `{memory}` in `~/.claude/projects/-Users-old-path-main/memory/`. When the fix is installed, delete that file and its line in `MEMORY.md`.\n\n>>>"),
         "state": {"id": "s", "name": "x", "kind": kind},
-        "labels": ["hollow-lesson"], "teamId": PERSONAL_TEAM_ID,
+        "labels": ["burrow-lesson"], "teamId": PERSONAL_TEAM_ID,
         "updatedAt": "2026-11-15T00:00:00Z", "createdAt": "2026-11-12T00:00:00Z",
         "completedAt": completed
     }))
@@ -418,6 +418,6 @@ fn lesson_issues_are_read_from_the_mirror_ledger() {
 }
 
 #[test]
-fn the_kind_stays_in_hollow_never_a_linear_copy() {
+fn the_kind_stays_in_burrow_never_a_linear_copy() {
     assert!(!crate::tracker::waiting_work::MIRRORED_KINDS.contains(&KIND));
 }

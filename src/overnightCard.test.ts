@@ -22,10 +22,10 @@ describe('overnight card', () => {
   });
 
   it('labels pull requests, commits and failures in words', () => {
-    expect(commitLabel({ repo: 'Hollow', from: 'aaaaaaaa', to: 'cccccccc', runs: 2, at: '' })).toBe('Hollow: aaaaaaaa → cccccccc (2 runs)');
-    expect(commitLabel({ repo: 'Hollow', from: 'a', to: 'b', runs: 1, at: '' })).toBe('Hollow: a → b');
-    expect(prLabel({ repo: 'example-org/hollow-code', number: 451, action: 'merged', at: '', sessionKey: 'k', sessionTitle: 'Overnight lane B' }))
-      .toBe('Merged #451 in example-org/hollow-code · Overnight lane B');
+    expect(commitLabel({ repo: 'Burrow', from: 'aaaaaaaa', to: 'cccccccc', runs: 2, at: '' })).toBe('Burrow: aaaaaaaa → cccccccc (2 runs)');
+    expect(commitLabel({ repo: 'Burrow', from: 'a', to: 'b', runs: 1, at: '' })).toBe('Burrow: a → b');
+    expect(prLabel({ repo: 'example-org/burrow-code', number: 451, action: 'merged', at: '', sessionKey: 'k', sessionTitle: 'Overnight lane B' }))
+      .toBe('Merged #451 in example-org/burrow-code · Overnight lane B');
     expect(prLabel({ repo: null, number: 7, action: 'opened', at: '', sessionKey: 'k', sessionTitle: null })).toBe('Opened #7');
     const f = { status: 'success', resultKind: null, failedChecks: 2, at: '', sessionKey: 'k', sessionTitle: 'Lane A', source: 'chat' };
     expect(failedLabel(f)).toBe('Lane A: 2 checks failed');

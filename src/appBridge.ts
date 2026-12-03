@@ -1,5 +1,5 @@
 /**
- * The webview half of Hollow app tools (`hollow_app`, `src-tauri/src/app_broker.rs`).
+ * The webview half of Burrow app tools (`burrow_app`, `src-tauri/src/app_broker.rs`).
  *
  * PR A2: an agent's changes arrive as events, so what the app shows keeps up
  * with them. `app-session-started` (a session an agent started or messaged)
@@ -48,7 +48,7 @@ import {
   setBackupManagedElsewhere, setNotifFilter, setPaletteRecents, setQuotaOptIn, setRailCollapsed, type NotifFilter,
 } from './store/prefs';
 
-/** Bumped whenever an agent changed Hollow's session list; Conversation
+/** Bumped whenever an agent changed Burrow's session list; Conversation
  *  history's list refetches on it. */
 export const [appSessionsTick, setAppSessionsTick] = createSignal(0);
 
@@ -151,7 +151,7 @@ export const UI_SETTINGS: Record<UiSettingKey, UiSetting> = {
 
 // ── Navigation (PR A4) ──────────────────────────────────────────────────
 
-/** A Hollow session to open in Conversation history; defined in its own module so
+/** A Burrow session to open in Conversation history; defined in its own module so
  *  the workspace store can hand one over too. */
 export { appSessionRequest, setAppSessionRequest } from './store/sessionRequest';
 
@@ -242,7 +242,7 @@ function drainPending(): Promise<string[]> {
  *  the store's old value doesn't overwrite them. */
 export const pendingUiSettingsApplied: Promise<string[]> = drainPending();
 
-// Closing Hollow's window only hides it, so this page usually stays loaded:
+// Closing Burrow's window only hides it, so this page usually stays loaded:
 // drain when the backend says it queued a change, and whenever the window is
 // shown or focused again, never only at the next launch (where a stale value
 // could land over the person's newer edit).
@@ -254,7 +254,7 @@ if (typeof document !== 'undefined') {
   });
 }
 
-// Linear's Custom link (hollow://issue?...): the backend queued a draft; the
+// Linear's Custom link (burrow://issue?...): the backend queued a draft; the
 // handler loads on first use so none of it sits in the App chunk.
 listen('linear-link-pending', () => { void import('./linearLink').then(m => m.openPendingLinearLinks()).catch(() => { /* never blocks the window */ }); }).catch(() => { /* not in tauri */ });
 

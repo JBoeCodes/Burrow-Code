@@ -17,7 +17,7 @@ export const STEP_TITLES: Record<SetupStepId, string> = {
 
 /** One line under each step's title. */
 export const STEP_LINES: Record<SetupStepId, string> = {
-  context: 'Where Hollow reads your context from. The vault is set up; the rest is optional.',
+  context: 'Where Burrow reads your context from. The vault is set up; the rest is optional.',
   find: 'Bring in past conversations and the instruction files your agents already use.',
   sources: 'Tasks and knowledge stay in your vault unless you connect a task tracker.',
   agents: 'Which agents are installed on this Mac and signed in. Nothing to change here.',
@@ -25,7 +25,7 @@ export const STEP_LINES: Record<SetupStepId, string> = {
 };
 
 /** The sheet's title (its dialog name). */
-export const SHEET_TITLE = 'Welcome to Hollow';
+export const SHEET_TITLE = 'Welcome to Burrow';
 export const ACP_REGISTRY_URL = 'https://agentclientprotocol.com/registry';
 
 /** Complete only open fields, preserving old progress and making partial failures retryable. */

@@ -7,7 +7,7 @@ import { appliedText, exportFileName, exportedText, nothingToImportText, preview
 import { errMsg } from '../utils';
 import { flashFooter, showConfirm, trackTask } from './runtime';
 
-const FILTERS = [{ name: 'Hollow settings', extensions: ['json'] }];
+const FILTERS = [{ name: 'Burrow settings', extensions: ['json'] }];
 
 /** Null when the person cancels. In mock mode a fixed path stands in. */
 async function pickTarget(): Promise<string | null> {
@@ -17,7 +17,7 @@ async function pickTarget(): Promise<string | null> {
 }
 
 async function pickSource(): Promise<string | null> {
-  if (isBrowserMockMode()) return '/mock/exports/hollow-settings.json';
+  if (isBrowserMockMode()) return '/mock/exports/burrow-settings.json';
   const picked = await open({ title: 'Import settings', multiple: false, directory: false, filters: FILTERS });
   return typeof picked === 'string' ? picked : null;
 }

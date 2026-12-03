@@ -1,5 +1,5 @@
 //! M2 PR 2: the peer client (`peer_client`, `peer_machines`, `peer_tunnel`)
-//! against this module's rig, which stands in for the other Mac's Hollow:
+//! against this module's rig, which stands in for the other Mac's Burrow:
 //! pairing, every chat call, a route refused, the Host header, a revoked
 //! token, the event stream with a forced disconnect, and pairing over a
 //! stand-in ssh through a real Unix-socket tunnel. No real ssh, data folder
@@ -35,7 +35,7 @@ impl Rig {
         }
     }
 
-    /// What `hollow serve pair --machine --json` would have printed, with
+    /// What `burrow serve pair --machine --json` would have printed, with
     /// the machine window open.
     pub(super) fn open_machine_window(&self) -> PairCode {
         self.ctx.machine_pairing.open_with(CODE, Utc::now());
@@ -84,7 +84,7 @@ fn the_client_speaks_the_servers_peer_api() {
     assert_eq!(
         crate::peer_machines::DEFAULT_REMOTE_PORT,
         server::PORT,
-        "the port a Mac's Hollow answers on there"
+        "the port a Mac's Burrow answers on there"
     );
 }
 
@@ -282,7 +282,7 @@ async fn a_route_a_mac_may_not_use_is_refused_plainly_and_the_host_header_is_set
         let refused = client.call_json("GET", path, None).await.unwrap_err();
         assert_eq!(
             refused,
-            PeerError::Forbidden("Another Mac can't use this through Hollow's link.".into()),
+            PeerError::Forbidden("Another Mac can't use this through Burrow's link.".into()),
             "{path}"
         );
     }
@@ -600,7 +600,7 @@ async fn a_late_cancel_keeps_a_mac_already_paired_and_undoes_a_new_one() {
             ssh: ssh.clone().into_os_string(),
             alias: "host-up".into(),
             more_hosts: vec![],
-            command: "hollow serve pair --machine --json".into(),
+            command: "burrow serve pair --machine --json".into(),
             remote_port: rig.port,
             machines: machines.clone(),
             me: me(),
@@ -662,7 +662,7 @@ async fn pairing_over_ssh_reads_the_code_and_talks_through_a_unix_socket_tunnel(
         ssh: ssh.clone().into_os_string(),
         alias: "host-up".into(),
         more_hosts: vec!["host-down".into(), "host-up".into()],
-        command: "hollow serve pair --machine --json".into(),
+        command: "burrow serve pair --machine --json".into(),
         remote_port: rig.port,
         machines: machines.clone(),
         me: me(),
@@ -693,7 +693,7 @@ async fn pairing_over_ssh_reads_the_code_and_talks_through_a_unix_socket_tunnel(
     let lines: Vec<&str> = args.lines().collect();
     assert!(
         lines[0].contains("BatchMode=yes")
-            && lines[0].contains("-T -- host-up hollow serve pair --machine --json;"),
+            && lines[0].contains("-T -- host-up burrow serve pair --machine --json;"),
         "{}",
         lines[0]
     );
@@ -787,18 +787,18 @@ async fn a_pairing_code_over_an_unreachable_ssh_says_why() {
 }
 
 /// A manual probe against a real Mac (never in the gate): pairs over real ssh
-/// with `HOLLOW_PEER_PROBE_ALIAS`, running `HOLLOW_PEER_PROBE_COMMAND` there
-/// (a `hollow serve pair --machine --json` with its data folder) and reaching
-/// its Hollow on `HOLLOW_PEER_PROBE_PORT`, then lists, reads, tries a refused
+/// with `BURROW_PEER_PROBE_ALIAS`, running `BURROW_PEER_PROBE_COMMAND` there
+/// (a `burrow serve pair --machine --json` with its data folder) and reaching
+/// its Burrow on `BURROW_PEER_PROBE_PORT`, then lists, reads, tries a refused
 /// route and a send to a chat that isn't there, opens the event stream, and
 /// forgets the Mac. The token stays in the test's memory secret store; nothing
 /// printed carries it.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "manual: needs a reachable Mac running hollow serve"]
+#[ignore = "manual: needs a reachable Mac running burrow serve"]
 async fn peer_probe_against_a_real_mac() {
     let var = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("{name} is unset"));
-    let alias = var("HOLLOW_PEER_PROBE_ALIAS");
-    let port: u16 = var("HOLLOW_PEER_PROBE_PORT").parse().unwrap();
+    let alias = var("BURROW_PEER_PROBE_ALIAS");
+    let port: u16 = var("BURROW_PEER_PROBE_PORT").parse().unwrap();
     let dir = peer_tunnel::tests::short_dir();
     let records = tempfile::tempdir().unwrap();
     let machines = Arc::new(Machines::at(records.path()));
@@ -808,7 +808,7 @@ async fn peer_probe_against_a_real_mac() {
             ssh: "ssh".into(),
             alias: alias.clone(),
             more_hosts: vec![],
-            command: var("HOLLOW_PEER_PROBE_COMMAND"),
+            command: var("BURROW_PEER_PROBE_COMMAND"),
             remote_port: port,
             machines: machines.clone(),
             me: ThisMac {

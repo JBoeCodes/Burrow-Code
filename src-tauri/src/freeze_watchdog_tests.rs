@@ -80,18 +80,18 @@ impl Sampler for FakeSampler {
 /// a file read, an idle worker, and a path with the home folder in it.
 fn report() -> String {
     "\
-Analysis of sampling hollow (pid 3634) every 20 milliseconds
-Process:         hollow [3634]
-Path:            /Users/dev/Applications/Hollow.app/Contents/MacOS/hollow
+Analysis of sampling burrow (pid 3634) every 20 milliseconds
+Process:         burrow [3634]
+Path:            /Users/dev/Applications/Burrow.app/Contents/MacOS/burrow
 
 Call graph:
     150 Thread_1   DispatchQueue_1: com.apple.main-thread  (serial)
     + 150 start  (in dyld) + 6688  [0x1836c7e80]
-    +   150 ???  (in hollow)  load address 0x1020a0000 + 0x8c7c  [0x1020a8c7c]
+    +   150 ???  (in burrow)  load address 0x1020a0000 + 0x8c7c  [0x1020a8c7c]
     +     150 -[NSApplication run]  (in AppKit) + 396  [0x18810790c]
-    +       150 read_vault_note  (in /Users/dev/Hollow/Vault/lib.dylib) + 8  [0x1]
+    +       150 read_vault_note  (in /Users/dev/Burrow/Vault/lib.dylib) + 8  [0x1]
     +         150 read  (in libsystem_kernel.dylib) + 8  [0x2]
-    +       3 other_branch  (in hollow) + 4  [0x3]
+    +       3 other_branch  (in burrow) + 4  [0x3]
     150 Thread_2
     + 150 start_wqthread  (in libsystem_pthread.dylib) + 8  [0x4]
     +   150 __workq_kernreturn  (in libsystem_kernel.dylib) + 8  [0x5]
@@ -103,7 +103,7 @@ Sort by top of stack, same collapsed (when >= 5):
         __workq_kernreturn  (in libsystem_kernel.dylib)        150
 
 Binary Images:
-       0x1020a0000 -        0x1020a0a03 +hollow (1) <AAAA> /Users/dev/Applications/Hollow.app/Contents/MacOS/hollow
+       0x1020a0000 -        0x1020a0a03 +burrow (1) <AAAA> /Users/dev/Applications/Burrow.app/Contents/MacOS/burrow
 "
     .to_string()
 }
@@ -197,14 +197,14 @@ fn a_planted_ten_second_block_writes_one_note_with_stacks() {
     assert_eq!(r.second(true), Event::Recovered { seconds: 10 });
     let text = std::fs::read_to_string(&noted[0].1).unwrap();
     assert!(
-        text.starts_with("Hollow was unresponsive for at least 8 s."),
+        text.starts_with("Burrow was unresponsive for at least 8 s."),
         "{text}"
     );
     assert!(text.contains("Main thread, 150 samples"), "{text}");
     assert!(text.contains("read_vault_note"), "{text}");
     assert!(text.contains("Top of stack, all threads:"), "{text}");
     assert!(
-        text.contains("Recovered: Hollow answered again after about"),
+        text.contains("Recovered: Burrow answered again after about"),
         "{text}"
     );
     assert_eq!(r.notes().len(), 1);
@@ -415,7 +415,7 @@ fn the_reducer_keeps_the_main_threads_heaviest_stack_and_the_leaf_summary() {
 #[test]
 fn the_reducer_redacts_the_home_folder_and_any_other_user() {
     let out = reduce(&report(), "/Users/dev");
-    assert!(out.contains("(in ~/Hollow/Vault/lib.dylib)"), "{out}");
+    assert!(out.contains("(in ~/Burrow/Vault/lib.dylib)"), "{out}");
     assert!(!out.contains("dev"), "{out}");
     assert_eq!(
         redact("a /Users/builder/x b /Users/dev/y", "/Users/dev"),

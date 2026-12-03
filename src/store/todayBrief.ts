@@ -29,7 +29,7 @@ function rangeFor(day: string): [string, string] {
   return [localIso(start), localIso(new Date(`${localDateKey(next)}T00:00:00`))];
 }
 
-/** The day's deterministic facts, from what Hollow already reads (no model).
+/** The day's deterministic facts, from what Burrow already reads (no model).
  *  Resources are keyed by the day string, so they load once a day (and on
  *  `refresh`), never on a clock tick. `tick` re-derives soon/past. */
 export function createTodayFacts(day: () => string, tick: () => number = () => 0) {
@@ -125,7 +125,7 @@ export async function loadTodayBrief(day: string) {
 // The facts today's brief was written from (P1-12): a later change shows
 // "Facts changed since h:mm" beside Write it again, instead of passing the
 // old paragraph off as current. A brief from before this has none: no cue.
-const FACTS_KEY = 'hollow.todayBrief.facts';
+const FACTS_KEY = 'burrow.todayBrief.facts';
 const [briefFacts, setBriefFacts] = createSignal<{ date: string; fp: string } | null>((() => {
   try { const v = JSON.parse(localStorage.getItem(FACTS_KEY) ?? 'null'); return v && typeof v.date === 'string' && typeof v.fp === 'string' ? v : null; } catch { return null; }
 })());

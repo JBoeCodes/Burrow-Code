@@ -175,7 +175,7 @@ export function filterOptions(field: FilterField, meta: TrackerTeamMeta | undefi
 }
 
 // Persistence: this window first, then the last choice in any window.
-export const VIEW_KEY = 'hollow.tasks.view';
+export const VIEW_KEY = 'burrow.tasks.view';
 
 /** A saved view as it reads now: anything unknown falls back to the default. */
 export function parseView(text: string | null | undefined): ViewState | null {

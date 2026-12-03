@@ -1,5 +1,5 @@
-//! Keep Hollow running with the lid closed (2026-11-05): Settings,
-//! Connections → Companion devices → iPhone app → Keep Hollow running with
+//! Keep Burrow running with the lid closed (2026-11-05): Settings,
+//! Connections → Companion devices → iPhone app → Keep Burrow running with
 //! the lid closed. Off by default; turning it on is offered only while the
 //! iPhone app is on.
 //!
@@ -12,7 +12,7 @@
 //! - Only system sleep disabled (`pmset -a disablesleep 1`, the root
 //!   domain's `SleepDisabled`, root only, kept across restarts) keeps a
 //!   closed lid awake. While it is set the kernel refuses every sleep,
-//!   `pmset sleepnow` and the Apple menu's included, so Hollow can't put the
+//!   `pmset sleepnow` and the Apple menu's included, so Burrow can't put the
 //!   Mac to sleep on battery by itself.
 //!
 //! **So the switch installs a helper** with one administrator prompt (the
@@ -22,9 +22,9 @@
 //! seconds and whenever its armed folder changes. It disables system sleep
 //! only while
 //! - an empty file `armed.<pid>` in the armed folder ([`ARMED_DIR`]) names a
-//!   process running the Hollow executable the helper was installed for, by
+//!   process running the Burrow executable the helper was installed for, by
 //!   the kernel's path for that pid (`lsof`'s first text file, which a
-//!   process can't change, unlike the name `ps` shows). Hollow keeps one for
+//!   process can't change, unlike the name `ps` shows). Burrow keeps one for
 //!   itself only while the iPhone app is on and a phone is paired
 //!   ([`Lid::sync`]);
 //! - and the Mac is on power, or the person ticked On battery too (baked
@@ -43,9 +43,9 @@
 //! sleeps a closed Mac. It reads no folder and looks up no pid.
 //!
 //! **What that check doesn't stop:** the armed folder's files are the
-//! person's, and Hollow's own MCP servers and reaper run its executable, so
+//! person's, and Burrow's own MCP servers and reaper run its executable, so
 //! while the helper is installed any process of theirs can hold it armed
-//! (for instance by starting Hollow's executable and naming that pid). Only
+//! (for instance by starting Burrow's executable and naming that pid). Only
 //! the plists' power rule limits what that gets: sleep off on power, and on
 //! battery too only with On battery too ticked. The folder itself is root's,
 //! made by the install with an ACL that lets the person add and remove files
@@ -64,7 +64,7 @@
 //! a `"SleepDisabled" = ` line from `ioreg` neither turns sleep off or puts
 //! the Mac to sleep, but both still turn sleep back on with the marker when
 //! sleep shouldn't be off. Neither follows a link: the install goes ahead
-//! only when `/var/db/hollow` is absent or a real
+//! only when `/var/db/burrow` is absent or a real
 //! folder of root's (then made root:wheel 755 with no ACL) and no link
 //! stands at the armed folder, the marker or a last-pass file, and a pass
 //! writes nothing while one does.
@@ -73,24 +73,24 @@
 //! so does the install), so Settings tells a helper that has stopped,
 //! switched off in Login Items or held up, from one that is about to turn
 //! sleep back on, and says Off turns it back on. Settings also compares
-//! both installed plists with the ones this Hollow would write: a helper
+//! both installed plists with the ones this Burrow would write: a helper
 //! from another version, or missing one of its daemons, says so, and Update
 //! the helper (or any change) replaces both with one prompt. Turning the
 //! switch off (a second prompt) removes both, the armed folder and the
 //! last-pass files, and turns sleep back on when the marker says the helper
 //! turned it off. Sleep disabled by anyone else is left alone, and Settings
-//! says so. Beside the helper, Hollow holds an idle-sleep assertion
-//! ([`Caffeinate`]: `caffeinate -i -w <pid>`, gone with Hollow) under the
+//! says so. Beside the helper, Burrow holds an idle-sleep assertion
+//! ([`Caffeinate`]: `caffeinate -i -w <pid>`, gone with Burrow) under the
 //! same conditions.
 //!
-//! **Without Hollow**, an administrator removes it in Terminal with
-//! `sudo launchctl bootout system/com.hollow.app.lid-closed`,
-//! `sudo launchctl bootout system/com.hollow.app.lid-closed-restore` and
-//! `sudo rm /Library/LaunchDaemons/com.hollow.app.lid-closed.plist
-//! /Library/LaunchDaemons/com.hollow.app.lid-closed-restore.plist`, then,
-//! when `/var/db/hollow/lid-closed-sleep-disabled`
+//! **Without Burrow**, an administrator removes it in Terminal with
+//! `sudo launchctl bootout system/com.burrow.app.lid-closed`,
+//! `sudo launchctl bootout system/com.burrow.app.lid-closed-restore` and
+//! `sudo rm /Library/LaunchDaemons/com.burrow.app.lid-closed.plist
+//! /Library/LaunchDaemons/com.burrow.app.lid-closed-restore.plist`, then,
+//! when `/var/db/burrow/lid-closed-sleep-disabled`
 //! exists, `sudo pmset -a disablesleep 0`, and last
-//! `sudo rm -rf "/var/db/hollow"` (only this helper
+//! `sudo rm -rf "/var/db/burrow"` (only this helper
 //! keeps files there).
 //!
 //! The commands are the person's own clicks in the main window. Since L13
@@ -115,38 +115,38 @@ use std::time::{Duration, Instant, SystemTime};
 use super::store::Store;
 
 /// The helper's launchd label.
-pub(crate) const LABEL: &str = "com.hollow.app.lid-closed";
+pub(crate) const LABEL: &str = "com.burrow.app.lid-closed";
 /// The restore check's launchd label.
-pub(crate) const RESTORE_LABEL: &str = "com.hollow.app.lid-closed-restore";
+pub(crate) const RESTORE_LABEL: &str = "com.burrow.app.lid-closed-restore";
 /// Where the helper's plist goes.
-const PLIST: &str = "/Library/LaunchDaemons/com.hollow.app.lid-closed.plist";
+const PLIST: &str = "/Library/LaunchDaemons/com.burrow.app.lid-closed.plist";
 /// Where the restore check's plist goes.
-const RESTORE_PLIST: &str = "/Library/LaunchDaemons/com.hollow.app.lid-closed-restore.plist";
+const RESTORE_PLIST: &str = "/Library/LaunchDaemons/com.burrow.app.lid-closed-restore.plist";
 /// The helper's marker: it turned system sleep off, so it may turn it back
 /// on. Root's folder under `/var/db` (root:wheel 0755, not admin-writable),
 /// kept across restarts as the setting itself is.
-const MARKER: &str = "/var/db/hollow/lid-closed-sleep-disabled";
+const MARKER: &str = "/var/db/burrow/lid-closed-sleep-disabled";
 /// The helper's last pass: root touches it at the end of every pass that
 /// finished (and the install, before the first), so its age tells Settings
 /// whether the helper still runs.
-const BEAT: &str = "/var/db/hollow/lid-closed-last-pass";
+const BEAT: &str = "/var/db/burrow/lid-closed-last-pass";
 /// The restore check's last pass, as [`BEAT`] is the helper's.
-const RESTORE_BEAT: &str = "/var/db/hollow/lid-closed-restore-last-pass";
+const RESTORE_BEAT: &str = "/var/db/burrow/lid-closed-restore-last-pass";
 /// The armed folder: root's (755), made by the install with one ACL entry
 /// that lets the person add and remove files in it, and no subfolders.
-pub(crate) const ARMED_DIR: &str = "/var/db/hollow/lid-closed-armed";
+pub(crate) const ARMED_DIR: &str = "/var/db/burrow/lid-closed-armed";
 /// How often the helper looks, in seconds.
 pub(crate) const TICK_SECS: i64 = 10;
-/// How often Hollow brings its armed file and assertion in line (a phone
+/// How often Burrow brings its armed file and assertion in line (a phone
 /// pairing, a change of power source).
 const SYNC_EVERY: Duration = Duration::from_secs(15);
-/// The armed file's name before Hollow's pid.
+/// The armed file's name before Burrow's pid.
 const ARMED: &str = "armed.";
 /// How long macOS's password prompt may stay open.
 const PROMPT_WAIT: Duration = Duration::from_secs(600);
 
 /// The helper, one pass (`sh -c`, as root): `$1` the armed folder, `$2` the
-/// Hollow executable it serves, `$3` `1` for On battery too, `$4` its
+/// Burrow executable it serves, `$3` `1` for On battery too, `$4` its
 /// marker, `$5` its last-pass file. Absolute paths only. Unplugged without
 /// On battery too it never reads the armed folder; otherwise it reads no
 /// more than four names there, and nothing but names. A pid counts only when
@@ -238,11 +238,11 @@ safe_dir "$pbeat" && [ ! -L "$beat" ] || exit 1
 "#;
 
 /// What the password prompt says, after macOS's own words.
-const WHY_ON: &str = "Hollow wants to keep this Mac awake with its lid closed while your iPhone is paired. It installs a small helper that turns system sleep off only while Hollow asks for it.";
-const WHY_CHANGE: &str = "Hollow wants to change when this Mac stays awake with its lid closed.";
-const WHY_UPDATE: &str = "Hollow wants to update its lid-closed helper to this version.";
+const WHY_ON: &str = "Burrow wants to keep this Mac awake with its lid closed while your iPhone is paired. It installs a small helper that turns system sleep off only while Burrow asks for it.";
+const WHY_CHANGE: &str = "Burrow wants to change when this Mac stays awake with its lid closed.";
+const WHY_UPDATE: &str = "Burrow wants to update its lid-closed helper to this version.";
 const WHY_OFF: &str =
-    "Hollow wants to remove its lid-closed helper and turn system sleep back on if it turned it off.";
+    "Burrow wants to remove its lid-closed helper and turn system sleep back on if it turned it off.";
 
 // ── Paths ────────────────────────────────────────────────────────────────
 
@@ -274,7 +274,7 @@ impl Paths {
         }
     }
 
-    /// Hollow's root-owned folder (`/var/db/hollow`): the marker's, the
+    /// Burrow's root-owned folder (`/var/db/burrow`): the marker's, the
     /// armed folder's and the last-pass files'.
     fn root_dir(&self) -> &Path {
         self.marker.parent().unwrap_or(Path::new("/"))
@@ -328,7 +328,7 @@ pub(crate) fn own_exe() -> String {
         .unwrap_or_default()
 }
 
-/// A LaunchDaemon of Hollow's: `label` runs `args` at load, every
+/// A LaunchDaemon of Burrow's: `label` runs `args` at load, every
 /// [`TICK_SECS`] seconds and, with `watch`, whenever that path changes.
 fn daemon_plist(label: &str, args: &[&str], watch: Option<&Path>) -> Result<Vec<u8>, String> {
     use plist::{Dictionary, Value};
@@ -348,7 +348,7 @@ fn daemon_plist(label: &str, args: &[&str], watch: Option<&Path>) -> Result<Vec<
     }
     dict.insert(
         "AssociatedBundleIdentifiers".into(),
-        Value::Array(vec![Value::String("com.hollow.app".into())]),
+        Value::Array(vec![Value::String("com.burrow.app".into())]),
     );
     let mut out = Vec::new();
     plist::to_writer_xml(&mut out, &Value::Dictionary(dict)).map_err(|e| e.to_string())?;
@@ -364,7 +364,7 @@ pub(crate) fn helper_plist(paths: &Paths, exe: &str, on_battery: bool) -> Result
             "/bin/sh",
             "-c",
             HELPER,
-            "hollow-lid-closed",
+            "burrow-lid-closed",
             &paths.armed.to_string_lossy(),
             exe,
             if on_battery { "1" } else { "0" },
@@ -376,7 +376,7 @@ pub(crate) fn helper_plist(paths: &Paths, exe: &str, on_battery: bool) -> Result
 }
 
 /// The restore check's plist: [`RESTORE`] with its three arguments (no
-/// armed folder, no Hollow), every [`TICK_SECS`] seconds and at load.
+/// armed folder, no Burrow), every [`TICK_SECS`] seconds and at load.
 pub(crate) fn restore_plist(paths: &Paths, on_battery: bool) -> Result<Vec<u8>, String> {
     daemon_plist(
         RESTORE_LABEL,
@@ -384,7 +384,7 @@ pub(crate) fn restore_plist(paths: &Paths, on_battery: bool) -> Result<Vec<u8>, 
             "/bin/sh",
             "-c",
             RESTORE,
-            "hollow-lid-closed-restore",
+            "burrow-lid-closed-restore",
             if on_battery { "1" } else { "0" },
             &paths.marker.to_string_lossy(),
             &paths.restore_beat.to_string_lossy(),
@@ -405,7 +405,7 @@ fn same_plist(path: &Path, xml: &[u8]) -> bool {
     }
 }
 
-/// The helper as installed: its armed folder, the Hollow it serves and its
+/// The helper as installed: its armed folder, the Burrow it serves and its
 /// On battery too.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Installed {
@@ -415,7 +415,7 @@ pub(crate) struct Installed {
 }
 
 /// Read an installed helper's plist (world-readable); `None` when there is
-/// none or it isn't Hollow's.
+/// none or it isn't Burrow's.
 pub(crate) fn read_installed(path: &Path) -> Option<Installed> {
     let value = plist::Value::from_file(path).ok()?;
     let dict = value.as_dictionary()?;
@@ -438,14 +438,14 @@ fn fresh(plist: &Path) -> String {
 }
 
 /// What the install or uninstall says on stderr (macOS's error, then Settings)
-/// when it refuses Hollow's root folder.
+/// when it refuses Burrow's root folder.
 const NOT_ROOTS: &str =
-    "Hollow's folder in /var/db is a link, or not a folder of root's, so Hollow changed nothing.";
+    "Burrow's folder in /var/db is a link, or not a folder of root's, so Burrow changed nothing.";
 /// What it says when a link stands where the helper keeps its files.
-const A_LINK: &str = "A link stands where Hollow's helper keeps its files, so Hollow didn't install or change the helper.";
+const A_LINK: &str = "A link stands where Burrow's helper keeps its files, so Burrow didn't install or change the helper.";
 
 /// The root command that installs (or replaces) the helper and its restore
-/// check. It goes ahead only when Hollow's folder is absent or a real folder
+/// check. It goes ahead only when Burrow's folder is absent or a real folder
 /// owned by root (no link), makes it root:wheel 755 with no ACL, and then
 /// only when no link stands at the armed folder, the marker or a last-pass
 /// file (nobody but root can add one after that). Then the armed folder
@@ -495,7 +495,7 @@ pub(crate) fn install_command(paths: &Paths, helper: &[u8], restore: &[u8]) -> S
 }
 
 /// The root command that removes the helper and its restore check (both
-/// unloaded first), verifies Hollow's root folder is a real root-owned
+/// unloaded first), verifies Burrow's root folder is a real root-owned
 /// directory (never a symlink), turns system sleep back on when the marker
 /// says the helper turned it off (only then, and before the armed folder
 /// goes: a folder a process of the person's makes slow to empty must not
@@ -555,7 +555,7 @@ fn admin_error(stderr: &str) -> String {
     }
 }
 
-// ── What Hollow reads and holds (faked in tests) ─────────────────────────
+// ── What Burrow reads and holds (faked in tests) ─────────────────────────
 
 /// This Mac's power state, read without rights.
 pub(crate) trait Power: Send + Sync {
@@ -613,7 +613,7 @@ impl Admin for MacAdmin {
             .stdout(Stdio::null())
             .stderr(Stdio::piped())
             .spawn()
-            .map_err(|e| format!("Hollow couldn’t ask macOS for your password: {e}"))?;
+            .map_err(|e| format!("Burrow couldn’t ask macOS for your password: {e}"))?;
         let started = Instant::now();
         loop {
             match child.try_wait() {
@@ -631,17 +631,17 @@ impl Admin for MacAdmin {
                 Ok(None) if started.elapsed() > PROMPT_WAIT => {
                     let _ = child.kill();
                     let _ = child.wait();
-                    return Err("macOS’s password prompt stayed open for 10 minutes, so Hollow closed it and changed nothing.".into());
+                    return Err("macOS’s password prompt stayed open for 10 minutes, so Burrow closed it and changed nothing.".into());
                 }
                 Ok(None) => std::thread::sleep(Duration::from_millis(200)),
-                Err(e) => return Err(format!("Hollow lost macOS’s password prompt: {e}")),
+                Err(e) => return Err(format!("Burrow lost macOS’s password prompt: {e}")),
             }
         }
     }
 }
 
-/// `caffeinate -i -w <Hollow's pid>`: the assertion lives as long as the
-/// child, and the child no longer than Hollow.
+/// `caffeinate -i -w <Burrow's pid>`: the assertion lives as long as the
+/// child, and the child no longer than Burrow.
 pub(crate) struct Caffeinate {
     pid: u32,
     child: Mutex<Option<Child>>,
@@ -730,12 +730,12 @@ pub(crate) fn flag(out: &str, key: &str) -> Option<bool> {
 
 // ── The lid ──────────────────────────────────────────────────────────────
 
-/// Settings, ... , Keep Hollow running with the lid closed, as Settings
+/// Settings, ... , Keep Burrow running with the lid closed, as Settings
 /// reads it. The words are the window's (`src/phoneLid.ts`).
 #[derive(Clone, Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PhoneLidStatus {
-    /// This Hollow offers it (macOS, the Hollow that serves the iPhone app).
+    /// This Burrow offers it (macOS, the Burrow that serves the iPhone app).
     pub available: bool,
     pub unavailable_reason: Option<String>,
     /// The helper is installed: the setting is on.
@@ -746,19 +746,19 @@ pub struct PhoneLidStatus {
     pub iphone_on: bool,
     /// The iPhone app is on and a phone is paired.
     pub ready: bool,
-    /// Hollow has armed the helper now.
+    /// Burrow has armed the helper now.
     pub armed: bool,
-    /// Hollow holds its idle-sleep assertion now.
+    /// Burrow holds its idle-sleep assertion now.
     pub holding: bool,
     pub source: Source,
     pub battery_percent: Option<u8>,
     /// System sleep is disabled now; `None` when it couldn't be read.
     pub sleep_disabled: Option<bool>,
-    /// The helper's marker: Hollow's helper turned system sleep off.
-    pub disabled_by_hollow: bool,
+    /// The helper's marker: Burrow's helper turned system sleep off.
+    pub disabled_by_burrow: bool,
     /// The lid is closed now.
     pub lid_closed: Option<bool>,
-    /// The helper serves another copy of Hollow (that copy's path).
+    /// The helper serves another copy of Burrow (that copy's path).
     pub other_copy: Option<String>,
     /// Seconds since the helper's last finished pass ([`BEAT`]'s age);
     /// `None` when there is none.
@@ -766,16 +766,16 @@ pub struct PhoneLidStatus {
     /// Seconds since the restore check's last finished pass
     /// ([`RESTORE_BEAT`]'s age); `None` when there is none.
     pub last_restore_secs: Option<u64>,
-    /// Seconds since this Hollow stopped asking for sleep off (its first
+    /// Seconds since this Burrow stopped asking for sleep off (its first
     /// sync that didn't ask); `None` while it asks.
     pub stopped_asking_secs: Option<u64>,
-    /// The installed plists aren't the two this Hollow writes for them
+    /// The installed plists aren't the two this Burrow writes for them
     /// (another version's scripts or launchd keys, or one of them missing).
     pub outdated: bool,
     /// A change the COO started (`companion.phone_lid_set`) is waiting at
     /// macOS's password prompt or running.
     pub agent_change_pending: bool,
-    /// Why the last change the COO started didn't finish, in Hollow's own
+    /// Why the last change the COO started didn't finish, in Burrow's own
     /// words (never the prompt's output); cleared when the next one starts.
     pub agent_change_error: Option<String>,
 }
@@ -799,8 +799,8 @@ pub(crate) struct Lid {
     reserved: AtomicBool,
     /// Why the last change the COO started didn't finish (fixed words).
     agent_error: Mutex<Option<String>>,
-    /// When this Hollow stopped asking for sleep off: a helper pass that
-    /// finished after it and left sleep off isn't following this Hollow.
+    /// When this Burrow stopped asking for sleep off: a helper pass that
+    /// finished after it and left sleep off isn't following this Burrow.
     quiet_since: Mutex<Option<SystemTime>>,
 }
 
@@ -844,7 +844,7 @@ impl Lid {
     }
 
     /// Keep `armed.<pid>` (and no other armed file) when `on`, else none.
-    /// The folder is the install's: Hollow never makes it.
+    /// The folder is the install's: Burrow never makes it.
     fn arm(&self, on: bool) -> bool {
         let mine = self.mine();
         if let Ok(entries) = std::fs::read_dir(&self.paths.armed) {
@@ -879,7 +879,7 @@ impl Lid {
     }
 
     /// Bring the armed file and the assertion in line: armed while the
-    /// helper serves this Hollow, the iPhone app is on and a phone is
+    /// helper serves this Burrow, the iPhone app is on and a phone is
     /// paired; the assertion held while armed and on power, or with On
     /// battery too. The power source is read only while armed, so with the
     /// setting off the 15-second sync starts no process.
@@ -902,7 +902,7 @@ impl Lid {
         let (_, ready) = (self.phone)();
         let installed = read_installed(&self.paths.plist).filter(|i| i.exe == self.exe);
         let Some(installed) = installed else {
-            // Not installed, or the helper serves another copy of Hollow,
+            // Not installed, or the helper serves another copy of Burrow,
             // whose armed files the rest are: only this copy's own goes.
             let _ = std::fs::remove_file(self.paths.armed.join(self.mine()));
             self.hold.set(false);
@@ -922,8 +922,8 @@ impl Lid {
         }
     }
 
-    /// The installed helper and restore check are the two this Hollow
-    /// writes for the helper's Hollow and On battery too.
+    /// The installed helper and restore check are the two this Burrow
+    /// writes for the helper's Burrow and On battery too.
     fn current(&self, installed: &Installed) -> bool {
         helper_plist(&self.paths, &installed.exe, installed.on_battery)
             .is_ok_and(|xml| same_plist(&self.paths.plist, &xml))
@@ -958,7 +958,7 @@ impl Lid {
             source,
             battery_percent,
             sleep_disabled: root.as_deref().and_then(|r| flag(r, "SleepDisabled")),
-            disabled_by_hollow: self.paths.marker.exists(),
+            disabled_by_burrow: self.paths.marker.exists(),
             lid_closed: root.as_deref().and_then(|r| flag(r, "AppleClamshellState")),
             last_pass_secs: last_pass(&self.paths.beat).map(age),
             last_restore_secs: last_pass(&self.paths.restore_beat).map(age),
@@ -975,7 +975,7 @@ impl Lid {
     }
 
     /// The person's click: on (a new On battery too, or Update the helper)
-    /// installs the helper and restore check this Hollow writes, off
+    /// installs the helper and restore check this Burrow writes, off
     /// removes both, each after one macOS password prompt. Turning it on
     /// needs the iPhone app on; off always works.
     pub(crate) fn set(&self, enabled: bool, on_battery: bool) -> Result<(), String> {
@@ -1039,7 +1039,7 @@ impl Lid {
         }
         let helper = helper_plist(&self.paths, &self.exe, on_battery)?;
         let restore = restore_plist(&self.paths, on_battery)?;
-        // Already these two (the same scripts, Hollow, folder and On
+        // Already these two (the same scripts, Burrow, folder and On
         // battery too): nothing to ask.
         if same_plist(&self.paths.plist, &helper) && same_plist(&self.paths.restore_plist, &restore)
         {
@@ -1123,7 +1123,7 @@ fn unavailable() -> PhoneLidStatus {
         available: false,
         unavailable_reason: Some(if cfg!(target_os = "macos") {
             super::app().err().unwrap_or_else(|| {
-                "Keeping the Mac awake isn’t available in this copy of Hollow.".into()
+                "Keeping the Mac awake isn’t available in this copy of Burrow.".into()
             })
         } else {
             "Keeping the lid closed is for macOS only.".into()
@@ -1132,7 +1132,7 @@ fn unavailable() -> PhoneLidStatus {
     }
 }
 
-/// Keep Hollow running with the lid closed, for Settings (the person's main
+/// Keep Burrow running with the lid closed, for Settings (the person's main
 /// window only).
 #[tauri::command]
 pub async fn phone_lid_status(webview: tauri::Webview) -> Result<PhoneLidStatus, String> {
@@ -1178,30 +1178,30 @@ pub async fn phone_lid_set(
 /// The refusal while a change is under way.
 const BUSY: &str = "macOS is already asking for your password. Answer that prompt first.";
 
-/// A failed change's words for an agent: Hollow's own fixed sentences as
+/// A failed change's words for an agent: Burrow's own fixed sentences as
 /// they are, never what macOS's prompt or the install printed.
 pub(crate) fn agent_lid_error(error: &str) -> String {
     const FIXED: [&str; 5] = [
         BUSY,
         "You cancelled macOS’s password prompt, so nothing changed.",
         "macOS didn’t make the change.",
-        "macOS’s password prompt stayed open for 10 minutes, so Hollow closed it and changed nothing.",
+        "macOS’s password prompt stayed open for 10 minutes, so Burrow closed it and changed nothing.",
         "Turn on the iPhone app first: this keeps the Mac awake only for a paired iPhone.",
     ];
     if FIXED.contains(&error) {
         return error.to_string();
     }
-    "The change didn't finish (lid-failed): macOS or the helper's install refused it. Turning it on or off in Hollow's Settings (Devices, Companion devices, iPhone app) shows the reason.".into()
+    "The change didn't finish (lid-failed): macOS or the helper's install refused it. Turning it on or off in Burrow's Settings (Devices, Companion devices, iPhone app) shows the reason.".into()
 }
 
 /// What the COO's switch says once it has started the change.
-pub(crate) const PROMPT_NOTE: &str = "macOS is showing its password prompt on this Mac now. The person types the Mac's password there (Hollow and agents never see it); nothing changes until they do, and the prompt closes after 10 minutes, changing nothing. Read companion.phone_lid_status afterwards.";
+pub(crate) const PROMPT_NOTE: &str = "macOS is showing its password prompt on this Mac now. The person types the Mac's password there (Burrow and agents never see it); nothing changes until they do, and the prompt closes after 10 minutes, changing nothing. Read companion.phone_lid_status afterwards.";
 
 /// Whether `now` already is `enabled` (and, on, `on_battery`, this
 /// version's daemons): then there is nothing to ask macOS.
 pub(crate) fn already_set(now: &PhoneLidStatus, enabled: bool, on_battery: bool) -> bool {
     if enabled {
-        // A helper serving another copy of Hollow is rebound to this one,
+        // A helper serving another copy of Burrow is rebound to this one,
         // as the window's switch does.
         now.enabled && now.on_battery == on_battery && !now.outdated && now.other_copy.is_none()
     } else {
@@ -1309,7 +1309,7 @@ mod reserve_tests {
             Box::new(Refuses),
             Box::new(NoHold),
             4242,
-            "/Applications/Hollow.app/Contents/MacOS/hollow".into(),
+            "/Applications/Burrow.app/Contents/MacOS/burrow".into(),
             Box::new(|| (true, true)),
         )
     }
@@ -1351,7 +1351,7 @@ mod reserve_tests {
     }
 
     #[test]
-    fn hollows_own_refusals_pass_and_anything_else_is_fixed() {
+    fn burrows_own_refusals_pass_and_anything_else_is_fixed() {
         assert_eq!(agent_lid_error(BUSY), BUSY);
         let cancelled = "You cancelled macOS’s password prompt, so nothing changed.";
         assert_eq!(agent_lid_error(cancelled), cancelled);

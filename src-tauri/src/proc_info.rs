@@ -4,7 +4,7 @@
 //!
 //! Used by the lease liveness check (`automated_history`, PCLIP-018) and the
 //! run-permit pressure gate (`run_permit`, PCLIP-020). Safe in MCP
-//! subprocesses (`hollow team-mcp` takes run permits): nothing here creates a
+//! subprocesses (`burrow team-mcp` takes run permits): nothing here creates a
 //! process group or delivers a signal; `kill(pid, 0)` only probes.
 //!
 //! Every probe returns `None` when the answer cannot be read (an unsupported

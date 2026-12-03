@@ -197,7 +197,7 @@ describe('Library canvas navigation keeps destination state behind the draft gua
       expect(library.resultsType()).toBe('files');
       expect(library.canvasStartWorkspace()).toBe(before.workspace);
       expect(library.canvasOpenRequest()).toBe(before.request);
-      expect(state.saved.get('hollow.library.mode')).toBe('all');
+      expect(state.saved.get('burrow.library.mode')).toBe('all');
     } finally { release(); }
   });
 
@@ -211,11 +211,11 @@ describe('Library canvas navigation keeps destination state behind the draft gua
     try {
       const pending = library.openLibraryLearnings();
       expect(library.libraryMode()).toBe('notes');
-      expect(state.saved.get('hollow.library.mode')).toBe('all');
+      expect(state.saved.get('burrow.library.mode')).toBe('all');
       resolve(allowed);
       await pending;
       expect(library.libraryMode()).toBe(allowed ? 'learnings' : 'notes');
-      expect(state.saved.get('hollow.library.mode')).toBe(allowed ? 'learnings' : 'all');
+      expect(state.saved.get('burrow.library.mode')).toBe(allowed ? 'learnings' : 'all');
     } finally { release(); }
   });
 
@@ -226,7 +226,7 @@ describe('Library canvas navigation keeps destination state behind the draft gua
     library.setLibraryMode('notes', true);
     await library.openLibraryTab(tab);
     expect(library.libraryMode()).toBe(tab);
-    expect(state.saved.get('hollow.library.mode')).toBe(tab);
+    expect(state.saved.get('burrow.library.mode')).toBe(tab);
   });
 
   // #1311 re-review: the palette, links and Library's own tab strip change
@@ -305,7 +305,7 @@ describe('Library canvas navigation keeps destination state behind the draft gua
       expect(library.libraryMode()).toBe(allowed ? 'results' : 'recordings');
       expect(library.resultsType()).toBe(allowed ? 'canvases' : 'all');
       expect(library.canvasOpenRequest()).toBe(request + Number(allowed));
-      expect(state.saved.get('hollow.library.mode')).toBe('all');
+      expect(state.saved.get('burrow.library.mode')).toBe('all');
     } finally { release(); }
   });
 });
@@ -461,7 +461,7 @@ it('rejects a background session belonging to another workspace', async () => {
 describe('launch restore (frontier F4)', () => {
   const load = async () => { vi.resetModules(); return import('./workspaces'); };
   it('reopens the conversation that was on screen', async () => {
-    state.saved.set('hollow.lastConversation', JSON.stringify({ workspaceId: 'alpha', key: 's-alpha' }));
+    state.saved.set('burrow.lastConversation', JSON.stringify({ workspaceId: 'alpha', key: 's-alpha' }));
     state.readConversation.mockResolvedValue({ summary: { ...detail.sessions[0], key: 's-alpha', resumable: 'none' }, turns: [] });
     const ws = await load();
     await ws.restoreLastConversation();
@@ -470,7 +470,7 @@ describe('launch restore (frontier F4)', () => {
     expect(state.cwd).toBe(cwd);
   });
   it('opens the workspace on its newest conversation when the saved one is gone', async () => {
-    state.saved.set('hollow.lastConversation', JSON.stringify({ workspaceId: 'alpha', key: 's-archived' }));
+    state.saved.set('burrow.lastConversation', JSON.stringify({ workspaceId: 'alpha', key: 's-archived' }));
     state.readConversation.mockResolvedValue({ summary: { ...detail.sessions[0], resumable: 'none' }, turns: [] });
     const ws = await load();
     await ws.restoreLastConversation();
@@ -484,7 +484,7 @@ describe('launch restore (frontier F4)', () => {
   // of failing with "belongs to another project".
   it("reopens a project's COO before its first turn", async () => {
     state.read.mockResolvedValue({ ...detail, projectAgentKey: 's-main' });
-    state.saved.set('hollow.lastConversation', JSON.stringify({ workspaceId: 'alpha', key: 's-main' }));
+    state.saved.set('burrow.lastConversation', JSON.stringify({ workspaceId: 'alpha', key: 's-main' }));
     const ws = await load();
     await ws.restoreLastConversation();
     expect(ws.workspaceError()).toBe('');
@@ -496,7 +496,7 @@ describe('launch restore (frontier F4)', () => {
     state.read.mockResolvedValue({ ...detail, projectAgentKey: 's-main' });
     state.sessionTarget.mockResolvedValue({ workspaceId: 'alpha', session: { key: 's-main', cwd, agent: 'claude' } });
     state.readConversation.mockResolvedValue({ summary: { key: 's-main', cwd, agent: 'claude', resumable: 'none' }, turns: [] });
-    state.saved.set('hollow.lastConversation', JSON.stringify({ workspaceId: 'alpha', key: 's-main' }));
+    state.saved.set('burrow.lastConversation', JSON.stringify({ workspaceId: 'alpha', key: 's-main' }));
     const ws = await load();
     await ws.restoreLastConversation();
     expect(ws.workspaceError()).toBe('');
@@ -507,7 +507,7 @@ describe('launch restore (frontier F4)', () => {
     state.read.mockResolvedValue({ ...detail, projectAgentKey: 's-main' });
     state.sessionTarget.mockResolvedValue({ workspaceId: 'beta', session: { key: 's-main', cwd: '/vault/workspaces/beta', agent: 'claude' } });
     state.readConversation.mockResolvedValue({ summary: { ...detail.sessions[0], resumable: 'none' }, turns: [] });
-    state.saved.set('hollow.lastConversation', JSON.stringify({ workspaceId: 'alpha', key: 's-main' }));
+    state.saved.set('burrow.lastConversation', JSON.stringify({ workspaceId: 'alpha', key: 's-main' }));
     const ws = await load();
     await ws.restoreLastConversation();
     expect(ws.workspaceId()).toBe('alpha');
@@ -515,13 +515,13 @@ describe('launch restore (frontier F4)', () => {
     expect(ws.workspaceError()).toBe('');
   });
   it('falls back to Home when the workspace was deleted', async () => {
-    state.saved.set('hollow.lastConversation', JSON.stringify({ workspaceId: 'gone', key: null }));
+    state.saved.set('burrow.lastConversation', JSON.stringify({ workspaceId: 'gone', key: null }));
     state.read.mockRejectedValue(new Error('Workspace not found'));
     const ws = await load();
     await ws.restoreLastConversation();
     expect(ws.workspaceId()).toBeNull();
     expect(ws.workspaceLoading()).toBe(false);
-    expect(state.saved.has('hollow.lastConversation')).toBe(false);
+    expect(state.saved.has('burrow.lastConversation')).toBe(false);
   });
 });
 

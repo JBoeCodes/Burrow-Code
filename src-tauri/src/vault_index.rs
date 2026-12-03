@@ -1,4 +1,4 @@
-//! The semantic vault index — Hollow's "what does this file mean" layer.
+//! The semantic vault index — Burrow's "what does this file mean" layer.
 //!
 //! The vault is the single source of truth for every tab, but on disk it is
 //! one flat folder world: durable human knowledge (`me/`, `domains/`,

@@ -29,7 +29,7 @@ export function recordingsFixture(command: string, args: Record<string, unknown>
   if (command === 'list_recordings') {
     const fetchedAt = new Date().toISOString();
     // `mockRecordingLinksDamaged`: the backend's error for a damaged links file (B·F08).
-    if (localStorage.getItem('mockRecordingLinksDamaged')) throw 'Recording link store was damaged (expected value at line 1 column 1). It was moved to /mock/vault/.hollow/recording-links.json.corrupt-20261002T120000.000Z; a fresh one starts now.';
+    if (localStorage.getItem('mockRecordingLinksDamaged')) throw 'Recording link store was damaged (expected value at line 1 column 1). It was moved to /mock/vault/.burrow/recording-links.json.corrupt-20261002T120000.000Z; a fresh one starts now.';
     if (localStorage.getItem('mockPlaudOff')) return { value: { state: 'notConnected', fetchedAt, source: 'Plaud · read only', recordings: [], unparsed: 0, error: null, links: links() } };
     return { value: { state: 'ok', fetchedAt, source: 'Plaud · read only', recordings: RECS(), unparsed: 0, error: null, links: links() } };
   }

@@ -6,7 +6,7 @@ async function automations(page: import('@playwright/test').Page) {
 
 test('Largest text keeps automation state and routine words whole', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '125'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '125'));
   await page.goto('/?mock=1'); await automations(page);
   const row = page.locator('.workflow-row').first();
   await expect(row).toBeVisible();

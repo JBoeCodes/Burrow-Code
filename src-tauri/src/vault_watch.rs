@@ -1,6 +1,6 @@
 //! Live vault file-watching.
 //!
-//! The vault is the local operating surface for every tab, but Hollow doesn't
+//! The vault is the local operating surface for every tab, but Burrow doesn't
 //! *own* the files — Obsidian, the embedded Claude, the Notion/Plaud/email/
 //! calendar syncs, and a plain text editor all write to the same folders.
 //! Without a watcher the UI mirrors the vault only as of the last fetch, so an

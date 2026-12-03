@@ -24,7 +24,7 @@ test('a set-up tracker shows its team, key, sync times, requests left and Sync n
   await expect(row).toBeVisible();
   await expect(row.getByRole('status').first()).toHaveText('Linear is on and syncing Engineering (ENG).');
   await expect(row).toContainText('Engineering (ENG)');
-  await expect(row).toContainText('Saved in Hollow’s Keychain bundle.');
+  await expect(row).toContainText('Saved in Burrow’s Keychain bundle.');
   await expect(row.locator('.task-tracker-sync')).toContainText('Last sync');
   await expect(row.locator('.task-tracker-sync')).toContainText('ago');
   await expect(row.locator('.task-tracker-sync')).toContainText('2,431 of 2,500 requests left this hour');
@@ -59,7 +59,7 @@ test('a missing key leads, and saving one clears it; Sync now waits for setup', 
   await expect(row.getByRole('button', { name: 'Remove key' })).toHaveCount(0);
   await row.getByRole('textbox', { name: 'Linear API key' }).fill('lin_api_test');
   await row.getByRole('button', { name: 'Save key' }).click();
-  await expect(row.locator('.task-tracker-note')).toHaveText('Key saved in Hollow’s Keychain bundle.');
+  await expect(row.locator('.task-tracker-note')).toHaveText('Key saved in Burrow’s Keychain bundle.');
   await expect(row.getByRole('textbox', { name: 'Linear API key' })).toHaveValue('');
   await expect(row.getByRole('button', { name: 'Sync now' })).toBeEnabled();
 });

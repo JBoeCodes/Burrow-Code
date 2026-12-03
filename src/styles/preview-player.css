@@ -14,7 +14,7 @@
   .preview-mini .preview-player-controls { flex: 1; }
   .preview-mini .preview-pane-bar { padding-inline: var(--sp-2); }
   /* A floating preview leaves the page available at every window size. */
-  @container hollow-window (max-width: 68.75em) {
+  @container burrow-window (max-width: 68.75em) {
     .canvas-split:has(> .preview-pane.preview-mini) > .page { display: flex; }
   }
   @media (forced-colors: active) {

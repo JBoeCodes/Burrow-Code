@@ -32,9 +32,9 @@
 //!
 //! **Which store.** Leased surfaces pass their vault ([`Meter::for_vault`]);
 //! detached GUI one-shots resolve the root [`set_root`] records at startup
-//! ([`Meter::oneshot`]); delegates read `HOLLOW_VAULT_ROOT` from the env
+//! ([`Meter::oneshot`]); delegates read `BURROW_VAULT_ROOT` from the env
 //! team-mcp was spawned with ([`Meter::delegate_from_env`]), never
-//! `HOLLOW_VAULT`, which is the run's cwd. No root means no row, logged once.
+//! `BURROW_VAULT`, which is the run's cwd. No root means no row, logged once.
 
 use crate::agent::{AgentEvent, AgentKind};
 use crate::session_store::{self, db_time, UsageRow};
@@ -104,10 +104,10 @@ impl Surface {
 /// The env team-mcp is spawned with (`team_mcp::delegate_env`), read back by
 /// the delegate's meter. None of these names contain KEY, SECRET or TOKEN, so
 /// Codex's environment filtering passes them through.
-pub const ENV_VAULT_ROOT: &str = "HOLLOW_VAULT_ROOT";
-pub const ENV_RUN_SURFACE: &str = "HOLLOW_RUN_SURFACE";
-pub const ENV_RUN_SCOPE: &str = "HOLLOW_RUN_SCOPE";
-pub const ENV_RUN_ID: &str = "HOLLOW_RUN_ID";
+pub const ENV_VAULT_ROOT: &str = "BURROW_VAULT_ROOT";
+pub const ENV_RUN_SURFACE: &str = "BURROW_RUN_SURFACE";
+pub const ENV_RUN_SCOPE: &str = "BURROW_RUN_SCOPE";
+pub const ENV_RUN_ID: &str = "BURROW_RUN_ID";
 
 /// A checkpoint is written at most this often, and only when the running
 /// total changed.
@@ -153,7 +153,7 @@ pub struct DelegateParent {
     /// The parent's history run id, used to close its orphaned delegates.
     pub run_id: String,
     /// The parent run's scratch folder (Paperclip PR 15a), passed to the
-    /// team server as `HOLLOW_SCRATCH_DIR` (Codex forwards only the
+    /// team server as `BURROW_SCRATCH_DIR` (Codex forwards only the
     /// server's explicit environment); a delegate reuses it after
     /// `scratch::inherited` validates it. `None` when the parent has none.
     pub scratch: Option<PathBuf>,
@@ -189,7 +189,7 @@ enum MeterRoot {
     Vault(PathBuf),
     /// Resolved from [`set_root`] at write time.
     Configured,
-    /// Nowhere to write (a delegate without `HOLLOW_VAULT_ROOT`).
+    /// Nowhere to write (a delegate without `BURROW_VAULT_ROOT`).
     Missing,
 }
 
@@ -248,7 +248,7 @@ impl Meter {
     }
 
     /// A team-mcp delegation, from the server's environment. Only
-    /// `HOLLOW_VAULT_ROOT` names the store; without it nothing is written.
+    /// `BURROW_VAULT_ROOT` names the store; without it nothing is written.
     pub fn delegate_from_env(get: impl Fn(&str) -> Option<String>) -> Self {
         let context = DelegateContext::from_env(get);
         Self {
@@ -559,7 +559,7 @@ impl UsageRun {
     }
 
     /// The hashed label of the account this run used: the account the
-    /// command was given, else (a teammate inside `hollow team-mcp`) the one
+    /// command was given, else (a teammate inside `burrow team-mcp`) the one
     /// its parent passed down, else Claude Code's own login. Only Claude runs
     /// have accounts; every other agent's is unknown.
     fn account_ref(&self) -> Option<String> {
@@ -602,7 +602,7 @@ impl UsageRun {
     pub fn observe(&mut self, evt: &AgentEvent) -> bool {
         // Plan usage, credited to the account this run used (the login's
         // also feeds the Settings, Usage plan card). A no-op outside the
-        // GUI, so inside `hollow team-mcp` too.
+        // GUI, so inside `burrow team-mcp` too.
         if let AgentEvent::RateLimit(quota) = evt {
             crate::claude_accounts::observe_stream(self.claude_account.as_deref(), quota);
         }
@@ -1390,7 +1390,7 @@ pub fn record_refusal(
 
 /// Startup: close every `running` row as `interrupted` (partial when a
 /// checkpoint recorded tokens) and prune rows past the retention window.
-/// Assumes no other Hollow process is live, like
+/// Assumes no other Burrow process is live, like
 /// `automated_history::reconcile_interrupted`; PR 7a gates both on the pump
 /// owner's lock. `except_run` is the run another live process provably holds
 /// the lease for (Paperclip PR 18, `automated_history::foreign_live_owner`,
@@ -1417,7 +1417,7 @@ pub fn outcome_for(ended: crate::process_group::Ended, success: bool) -> LedgerO
     match ended {
         crate::process_group::Ended::Stopped => LedgerOutcome::Cancelled,
         crate::process_group::Ended::TimedOut => LedgerOutcome::Timeout,
-        // A watchdog stall (Paperclip PR 15b) is a Hollow-imposed time bound too;
+        // A watchdog stall (Paperclip PR 15b) is a Burrow-imposed time bound too;
         // the closed outcome vocabulary has no separate value for it.
         crate::process_group::Ended::Stalled => LedgerOutcome::Timeout,
         crate::process_group::Ended::LimitReached => LedgerOutcome::BudgetStopped,
@@ -1885,7 +1885,7 @@ pub(crate) struct SpendContext {
     /// chain's first conversation (a subagent's successor stays that
     /// subagent, under its lead).
     pub handover_origin: HashMap<String, String>,
-    /// Old workspace ids to the ones they became (Move Hollow home): a row
+    /// Old workspace ids to the ones they became (Move Burrow home): a row
     /// recorded under an old id counts under the project's id now.
     pub aliases: crate::workspace_aliases::Aliases,
 }
@@ -2815,7 +2815,7 @@ mod tests {
         let outside = tempfile::tempdir().unwrap();
         let env: HashMap<&str, String> = HashMap::from([
             (
-                "HOLLOW_VAULT",
+                "BURROW_VAULT",
                 outside.path().to_string_lossy().into_owned(),
             ),
             (ENV_VAULT_ROOT, vault.path().to_string_lossy().into_owned()),
@@ -2833,11 +2833,11 @@ mod tests {
         assert_eq!(rows[0].run_id.as_deref(), Some("R1"));
         assert!(usage_rows_since(outside.path(), "").unwrap().is_empty());
 
-        // Without HOLLOW_VAULT_ROOT nothing is written anywhere, and there is
-        // never a fallback to HOLLOW_VAULT (the cwd).
+        // Without BURROW_VAULT_ROOT nothing is written anywhere, and there is
+        // never a fallback to BURROW_VAULT (the cwd).
         let other_vault = tempfile::tempdir().unwrap();
         let meter = Meter::delegate_from_env(|key| {
-            (key == "HOLLOW_VAULT").then(|| other_vault.path().to_string_lossy().into_owned())
+            (key == "BURROW_VAULT").then(|| other_vault.path().to_string_lossy().into_owned())
         });
         UsageRun::begin(meter, Some(AgentKind::Codex), None).finish(LedgerOutcome::Success);
         assert!(usage_rows_since(other_vault.path(), "").unwrap().is_empty());
@@ -3509,7 +3509,7 @@ mod tests {
         std::fs::create_dir_all(&ws).unwrap();
         std::fs::write(
             ws.join("WORKSPACE.md"),
-            "---\nhollow_workspace: 1\ntitle: Payroll\nstatus: active\ndepartment: Finance\n---\n",
+            "---\nburrow_workspace: 1\ntitle: Payroll\nstatus: active\ndepartment: Finance\n---\n",
         )
         .unwrap();
         let attempt = |account: &str| {
@@ -4015,7 +4015,7 @@ mod tests {
         assert_eq!(json["costStatus"], "unknown");
     }
 
-    /// Core startup (`core_boot`, from the GUI's setup and `hollow serve`)
+    /// Core startup (`core_boot`, from the GUI's setup and `burrow serve`)
     /// starts global services, so this pins its order in source. The
     /// needles are split so this test's own text never matches them.
     #[test]
@@ -4312,7 +4312,7 @@ mod tests {
         rows[2].account_ref = acct("work");
         rows[0].workspace_id = Some("payroll".into());
         rows[3].workspace_id = Some("payroll".into());
-        rows[4].workspace_id = Some("hollow".into());
+        rows[4].workspace_id = Some("burrow".into());
         // Antigravity reports no usage: a run with no tokens, metered as unknown.
         rows[5].input_tokens = None;
         rows[5].output_tokens = None;

@@ -63,7 +63,7 @@ describe('plan model (Canvas C5a), on the real workspace plan', () => {
   it('flags the waiting-on-you section', () => {
     expect(p.waitingOnYou?.heading).toBe('Waiting on the user');
     expect(p.sections.filter(s => s.waitingOnYou)).toHaveLength(1);
-    expect(p.waitingOnYou!.open[1].text).toBe('Connect Notion/M365/Superhuman/Wispr/Zoom on claude.ai as `<email>` (<org-account>), then Settings → Connectors → Check again. Notion and M365 also have Hollow\'s own built-in connectors (#241)');
+    expect(p.waitingOnYou!.open[1].text).toBe('Connect Notion/M365/Superhuman/Wispr/Zoom on claude.ai as `<email>` (<org-account>), then Settings → Connectors → Check again. Notion and M365 also have Burrow\'s own built-in connectors (#241)');
   });
 
   it('gives each row its exact line identity', () => {
@@ -125,8 +125,8 @@ describe('plan model (Canvas C5a), other shapes', () => {
     expect(u.sections.map(s => s.heading)).toEqual(['A']);
     expect(u.counts.total).toBe(1);
     expectNothingLost(unclosed, u);
-    const front = readPlan('---\nhollow_plan: 1\n---\n# Plan\n- [ ] a');
-    expect(front.frontmatter).toEqual({ line: 1, endLine: 3, markdown: '---\nhollow_plan: 1\n---' });
+    const front = readPlan('---\nburrow_plan: 1\n---\n# Plan\n- [ ] a');
+    expect(front.frontmatter).toEqual({ line: 1, endLine: 3, markdown: '---\nburrow_plan: 1\n---' });
     expect(front.counts.total).toBe(1);
     const titled = readPlan('# Plan\n\n## Only heading');
     expect(titled.sections).toMatchObject([{ heading: 'Only heading', counts: { total: 0 }, rows: [], notes: [] }]);

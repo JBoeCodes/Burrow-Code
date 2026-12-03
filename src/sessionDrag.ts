@@ -5,7 +5,7 @@
  * the JSX handlers the rail and Conversation history use.
  *
  * - The payload rides in `DataTransfer` under {@link SESSION_DRAG_MIME} as
- *   JSON: `{ kind: 'session', key }` for a Hollow conversation. Another kind
+ *   JSON: `{ kind: 'session', key }` for a Burrow conversation. Another kind
  *   would use the same MIME type and register its own handler; drop targets
  *   never change for a new kind. (The session importers' `external-session`
  *   kind went with From other apps in run 15 P4.)
@@ -13,9 +13,9 @@
  *   workspace id; the handler registered for the payload's kind does the work.
  */
 
-export const SESSION_DRAG_MIME = 'application/x-hollow-session';
+export const SESSION_DRAG_MIME = 'application/x-burrow-session';
 
-/** A Hollow conversation being dragged. */
+/** A Burrow conversation being dragged. */
 export type SessionDragPayload = { kind: 'session'; key: string };
 
 /** Any payload under the MIME type: a `kind` plus that kind's fields. */
@@ -34,7 +34,7 @@ export function registerSessionDropHandler<P extends AnySessionDragPayload>(kind
   return () => { if (handlers.get(kind) === entry) handlers.delete(kind); };
 }
 
-/** Hollow session keys (`agent_sessions::is_safe_session_key`). */
+/** Burrow session keys (`agent_sessions::is_safe_session_key`). */
 const SESSION_KEY = /^s-[a-z0-9-]{1,120}$/;
 
 /** The JSON a drag carries. */

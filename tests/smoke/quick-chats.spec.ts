@@ -19,9 +19,9 @@ async function seed(page: Page) {
   await page.addInitScript(([workspaces, sessions]) => {
     if (sessionStorage.getItem('quickSeeded')) return;
     sessionStorage.setItem('quickSeeded', '1');
-    localStorage.removeItem('hollow.railCollapsed');
-    localStorage.removeItem('hollow.workspace');
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(['alpha-1', 'beta-2']));
+    localStorage.removeItem('burrow.railCollapsed');
+    localStorage.removeItem('burrow.workspace');
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(['alpha-1', 'beta-2']));
     localStorage.setItem('mockWorkspaces', JSON.stringify(workspaces));
     localStorage.setItem('mockWorkspaceSessions', JSON.stringify(sessions));
     const conversations: Record<string, unknown> = {};

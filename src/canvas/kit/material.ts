@@ -6,7 +6,7 @@ let tile: HTMLCanvasElement | undefined, key = '', generation = 0, picture = '';
 /** CSS, SVG and every chart reuse this one device-pixel-snapped source. */
 export function materialTile(): { tile: HTMLCanvasElement; generation: number; size: number; quiet: boolean } | null {
   const root = document.documentElement;
-  const quiet = (window as unknown as { hollowCanvas?: { textureLevel?: string } }).hollowCanvas?.textureLevel === 'quiet';
+  const quiet = (window as unknown as { burrowCanvas?: { textureLevel?: string } }).burrowCanvas?.textureLevel === 'quiet';
   const dpr = Math.max(1, Math.min(4, devicePixelRatio || 1));
   const ink = getComputedStyle(root).getPropertyValue('--hc-muted').trim();
   const next = `${dpr}:${quiet}:${ink}`;
@@ -47,7 +47,7 @@ export function material(): void {
     };
     watchTextures(update);
     addEventListener('resize', update);
-    addEventListener('hollow-theme', update);
+    addEventListener('burrow-theme', update);
     addEventListener('hc-reflow', updatePatterns);
     const dprChange = () => {
       matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { update(); dprChange(); }, { once: true });

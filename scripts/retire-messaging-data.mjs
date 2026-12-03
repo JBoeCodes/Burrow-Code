@@ -3,7 +3,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync
 import { dirname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { assertHollowStopped, resolveVaultFromConfig } from './archive-message-notes.mjs';
+import { assertBurrowStopped, resolveVaultFromConfig } from './archive-message-notes.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const normalize = value => String(value ?? '').trim().toLowerCase();
@@ -84,7 +84,7 @@ export function planRetirement(vault) {
     const before = read(path);
     if (before !== null && isMessageDraft(path, before.toString('utf8'))) add(path, before, null, 'message draft');
   }
-  for (const folder of ['_signature', '.hollow-attachments/email']) {
+  for (const folder of ['_signature', '.burrow-attachments/email']) {
     for (const path of walk(vault, folder)) add(path, read(path), null, 'retired email asset');
   }
   const removed = new Set(writes.filter(x => x.after === null).map(x => x.path));
@@ -102,7 +102,7 @@ export function planRetirement(vault) {
   }
   return writes;
 }
-export function applyRetirement(vault, plan, recoveryRoot, assertStopped = assertHollowStopped) {
+export function applyRetirement(vault, plan, recoveryRoot, assertStopped = assertBurrowStopped) {
   assertStopped();
   const archive = join(resolve(recoveryRoot), `${new Date().toISOString().replaceAll(':', '-')}-${randomUUID().slice(0, 8)}`);
   if (archive.startsWith(resolve(vault) + '/')) throw new Error('Recovery must be outside the vault');
@@ -166,5 +166,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const vault = resolveVaultFromConfig();
   const plan = planRetirement(vault);
   console.log(JSON.stringify({ vault, mode: args.includes('--apply') ? 'apply' : 'dry-run', changes: plan.map(x => ({ path: x.path, reason: x.reason, action: x.after === null ? 'archive' : 'filter' })) }, null, 2));
-  if (args.includes('--apply') && plan.length) console.log(JSON.stringify({ recovery: applyRetirement(vault, plan, join(homedir(), 'Library/Application Support/Hollow/retired-messaging')) }));
+  if (args.includes('--apply') && plan.length) console.log(JSON.stringify({ recovery: applyRetirement(vault, plan, join(homedir(), 'Library/Application Support/Burrow/retired-messaging')) }));
 }

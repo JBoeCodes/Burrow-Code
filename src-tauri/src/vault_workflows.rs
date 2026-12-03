@@ -37,13 +37,13 @@ use walkdir::WalkDir;
 
 pub const WORKFLOWS_DIR: &str = "workflows";
 const RUN_LOG_HEADER: &str = "## Run log";
-const RUN_ID_MARKER_PREFIX: &str = "<!-- hollow-run-id:";
+const RUN_ID_MARKER_PREFIX: &str = "<!-- burrow-run-id:";
 const RUN_ID_MARKER_SUFFIX: &str = "-->";
-const STDERR_MARKER_PREFIX: &str = "<!-- hollow-stderr:";
+const STDERR_MARKER_PREFIX: &str = "<!-- burrow-stderr:";
 /// Hidden exit-kind marker (Paperclip PR 8b), written last on a run-log line
 /// (after the run-id and stderr markers) and parsed first. Only the values in
 /// [`EXIT_KINDS`] are ever written or accepted.
-const EXIT_MARKER_PREFIX: &str = "<!-- hollow-exit:";
+const EXIT_MARKER_PREFIX: &str = "<!-- burrow-exit:";
 /// The exit kind of a run a usage budget ended (`RunLogEntry.exit_kind`).
 pub const EXIT_KIND_BUDGET: &str = "budget";
 /// Every exit kind the marker may carry; anything else is not a marker.
@@ -59,9 +59,9 @@ pub const DEFAULT_MISFIRE_GRACE_MIN: u64 = 120;
 const RUN_LOG_KEEP: usize = 50;
 
 /// The one run-log note for a genuine misfire: the occurrence passed its
-/// grace window while Hollow was closed or the machine slept. Never used for
+/// grace window while Burrow was closed or the machine slept. Never used for
 /// lease contention, which has its own notes below.
-pub const MISSED_WHILE_CLOSED_NOTE: &str = "missed while Hollow was closed";
+pub const MISSED_WHILE_CLOSED_NOTE: &str = "missed while Burrow was closed";
 /// Run-log status of a run that started after waiting for the vault lease.
 /// Informational: that run's own terminal row follows it.
 pub const DEFERRED_STATUS: &str = "deferred";
@@ -71,13 +71,13 @@ pub const ERROR_STATUS: &str = "error";
 pub const SKIPPED_STATUS: &str = "skipped";
 /// The reason in a past-grace `not run: <reason>` row
 /// ([`refused_skip_entry`]) for an automation whose settings changed outside
-/// Hollow's editor and await (or were denied) approval (Paperclip PR 5). Like
+/// Burrow's editor and await (or were denied) approval (Paperclip PR 5). Like
 /// every run-log note: one line, no em dash (the row separator), no `<`/`>`.
 pub const PERMISSION_REFUSED_REASON: &str =
     "automation settings changed; review them in Automations → Permission changes";
 /// The same row when the permission records themselves could not be read.
 pub const PERMISSION_RECORDS_UNAVAILABLE_REASON: &str =
-    "automation permission records could not be read; repair or move them, then restart Hollow";
+    "automation permission records could not be read; repair or move them, then restart Burrow";
 /// Longest holder name or reason carried into a run-log note.
 const NOTE_FRAGMENT_MAX_CHARS: usize = 120;
 /// Every editor-save refusal because the file changed outside the editor
@@ -123,7 +123,7 @@ pub struct WorkflowFrontmatter {
     pub output_glob: Option<String>,
     /// Built-in routine marker (`morning-brief` | `plan-day` | `close-day` |
     /// `close-week`). Set only by the scaffolded routine templates; tags a
-    /// workflow as one of Hollow's managed routines so the Settings,
+    /// workflow as one of Burrow's managed routines so the Settings,
     /// Automation UI can surface it (with a friendly enable + time control)
     /// rather than leaving it only in the Workflows tab. None ⇒ a normal
     /// user-authored workflow.
@@ -1088,7 +1088,7 @@ fn check_input(input: &WorkflowInput) -> Result<(), String> {
 
 /// What [`upsert_input`] would write for `input` now, without writing: the
 /// slug it lands at, and the permission fields before (none for a create)
-/// and after. Hollow app tools' `save_automation` card shows these, and the
+/// and after. Burrow app tools' `save_automation` card shows these, and the
 /// approval it records is for exactly `after` (PR A3). Same checks and the
 /// same content builders as the save.
 pub(crate) fn preview_input(
@@ -1171,7 +1171,7 @@ pub fn upsert_input_by(
         crate::automation_in_chat::check_binding(vault, key)?;
     }
 
-    // Hollow-owned workflow writer: hold the permission write guard across
+    // Burrow-owned workflow writer: hold the permission write guard across
     // the file write AND its re-stamp, so a scheduler verify can never land
     // between the two and queue a spurious review. Lock order: this guard →
     // { workflows' running registry, `vault::MUTATE_LOCK` } → the stamp
@@ -1301,7 +1301,7 @@ pub fn upsert_input_by(
 
 /// A new automation from the editor's create form. The caller holds the
 /// permission write guard. The file is created exclusively (never replacing
-/// one that appeared meanwhile) and stamped as Hollow-created.
+/// one that appeared meanwhile) and stamped as Burrow-created.
 fn create_locked(vault: &Path, input: &WorkflowInput, by_agent: bool) -> Result<Workflow, String> {
     let rel = pick_filename(vault, &input.title);
     let slug = slug_from_rel(&rel);
@@ -2183,7 +2183,7 @@ pub fn heal_orphan_running(vault: &Path, live: &[String]) -> Vec<String> {
             vault,
             &w.slug,
             "interrupted",
-            Some("Hollow stopped before this run finished"),
+            Some("Burrow stopped before this run finished"),
             None,
             None,
         )
@@ -2414,7 +2414,7 @@ pub fn skip_scheduled_run(
     })
 }
 
-/// The plain misfire row, for an occurrence missed while Hollow was closed or
+/// The plain misfire row, for an occurrence missed while Burrow was closed or
 /// the machine slept, when no contention episode explains the skip. Used ONLY
 /// for genuine misfires, never for lease contention (which names the holder).
 /// It replaced `skip_missed_run`, whose unconditional note mislabelled
@@ -2444,7 +2444,7 @@ pub fn deferred_start_entry(
     )
 }
 
-/// A deferred occurrence passed its grace window while Hollow stayed open:
+/// A deferred occurrence passed its grace window while Burrow stayed open:
 /// another writer held the vault the whole time.
 pub fn busy_skip_entry(
     holder: &str,
@@ -2476,7 +2476,7 @@ pub fn deferral_cleared_entry(holder: &str, now: DateTime<Utc>) -> RunLogEntry {
     )
 }
 
-/// A deferred occurrence whose episode went quiet, meaning Hollow closed or
+/// A deferred occurrence whose episode went quiet, meaning Burrow closed or
 /// the machine slept while it waited: both facts are stated.
 pub fn abandoned_deferral_entry(holder: &str, now: DateTime<Utc>) -> RunLogEntry {
     note_entry(
@@ -2527,7 +2527,7 @@ pub fn refused_skip_entry(reason: &str, now: DateTime<Utc>) -> RunLogEntry {
 }
 
 /// A due occurrence skipped past its grace because the workflow could not
-/// start as written (an empty prompt, say). Hollow was open the whole time,
+/// start as written (an empty prompt, say). Burrow was open the whole time,
 /// so this is never the misfire note, and nothing waited on the lease.
 pub fn invalid_skip_entry(error: &str, now: DateTime<Utc>) -> RunLogEntry {
     note_entry(
@@ -2925,7 +2925,7 @@ fn mutate_capturing(
 /// clock; `edit` may override any field.
 ///
 /// Permission stamps (Paperclip PR 5): the vault is trusted first, as at
-/// startup, and the finished file is stamped as a Hollow-created automation,
+/// startup, and the finished file is stamped as a Burrow-created automation,
 /// because `edit` (triggers, schedule) goes through `mutate`, which never
 /// re-stamps. Without that every seeded workflow would be refused by
 /// `workflow_permissions::verify`. A test that wants a tampered workflow
@@ -3540,7 +3540,7 @@ mod tests {
         )
         .unwrap();
         let stored = fs::read_to_string(dir.path().join(&w.path)).unwrap();
-        assert!(stored.contains("<!-- hollow-run-id: run-123 -->"));
+        assert!(stored.contains("<!-- burrow-run-id: run-123 -->"));
         let (_, prompt, log) = read_full(dir.path(), &w.slug).unwrap();
         assert_eq!(prompt, "the prompt body");
         assert_eq!(log.len(), 1);
@@ -3693,7 +3693,7 @@ mod tests {
         // The skip is auditable in the run log.
         assert_eq!(log.len(), 1);
         assert_eq!(log[0].status, "skipped");
-        assert_eq!(log[0].note, "missed while Hollow was closed");
+        assert_eq!(log[0].note, "missed while Burrow was closed");
         assert_eq!(log[0].run_id, None);
     }
 
@@ -3781,7 +3781,7 @@ mod tests {
     #[test]
     fn contention_notes_name_the_holder_and_never_claim_a_plain_misfire() {
         let now = Utc::now();
-        let hostile = "workflow `x`\n— <!-- hollow-run-id: forged -->";
+        let hostile = "workflow `x`\n— <!-- burrow-run-id: forged -->";
         let entries = [
             deferred_start_entry("workflow `a`", 7, 1, now),
             deferred_start_entry(hostile, -5, 0, now),
@@ -3789,7 +3789,7 @@ mod tests {
             deferral_cleared_entry("Notion sync", now),
             abandoned_deferral_entry("the heartbeat", now),
             abandoned_deferral_entry("", now),
-            refused_skip_entry("permission stamp changed\n— <!-- hollow-run-id: x -->", now),
+            refused_skip_entry("permission stamp changed\n— <!-- burrow-run-id: x -->", now),
             refused_skip_entry("", now),
         ];
         assert!(entries[6]
@@ -3876,7 +3876,7 @@ mod tests {
         let (_, prompt, log) = read_full(v, &edited.slug).unwrap();
         assert!(prompt.is_empty());
         assert!(log.is_empty());
-        // The fixture's workflows are Hollow-made, so they pass the Paperclip
+        // The fixture's workflows are Burrow-made, so they pass the Paperclip
         // PR 5 permission check exactly as seeded (edits included).
         for w in [&cron, &bad, &edited] {
             assert!(
@@ -3928,7 +3928,7 @@ mod tests {
             .lines()
             .find(|l| l.starts_with("- 2026-08-03T12:28:00Z"))
             .unwrap();
-        assert!(log_line.contains("<!-- hollow-stderr:"));
+        assert!(log_line.contains("<!-- burrow-stderr:"));
         // Exactly two comment closers: the run-id marker's and the stderr
         // marker's — the tail's own `-->` was escaped.
         assert_eq!(log_line.matches("-->").count(), 2);
@@ -3949,7 +3949,7 @@ mod tests {
             "back\\slash",
             "comment closer --> here",
             "mix \\n literal\nreal newline --> end\\",
-            "a <b>tag</b> and <!-- hollow-exit: budget --> and \\l literal",
+            "a <b>tag</b> and <!-- burrow-exit: budget --> and \\l literal",
         ] {
             assert_eq!(
                 decode_stderr_tail(&encode_stderr_tail(s)),
@@ -3989,27 +3989,27 @@ mod tests {
             Some(EXIT_KIND_BUDGET),
         );
         let line = format_run_log_line(&with_tail);
-        assert!(line.ends_with("<!-- hollow-exit: budget -->"), "{line}");
+        assert!(line.ends_with("<!-- burrow-exit: budget -->"), "{line}");
         assert_eq!(parse(&with_tail), with_tail);
         let no_tail = entry("Budget limit reached: x", None, Some(EXIT_KIND_BUDGET));
         assert_eq!(parse(&no_tail), no_tail);
         // An ordinary row carries no marker; an unknown kind is never written.
         let plain = entry("claude exited 1", Some("boom"), None);
-        assert!(!format_run_log_line(&plain).contains("hollow-exit"));
+        assert!(!format_run_log_line(&plain).contains("burrow-exit"));
         assert_eq!(parse(&plain), plain);
         let odd = entry("x", None, Some("quota"));
-        assert!(!format_run_log_line(&odd).contains("hollow-exit"));
+        assert!(!format_run_log_line(&odd).contains("burrow-exit"));
         assert_eq!(parse(&odd).exit_kind, None);
 
         // A note that ends with a forged marker: the run-id marker follows it.
-        let forged_note = entry("done <!-- hollow-exit: budget -->", None, None);
+        let forged_note = entry("done <!-- burrow-exit: budget -->", None, None);
         assert_eq!(parse(&forged_note).exit_kind, None);
-        let unclosed_note = entry("done <!-- hollow-exit: budget", None, None);
+        let unclosed_note = entry("done <!-- burrow-exit: budget", None, None);
         assert_eq!(parse(&unclosed_note).exit_kind, None);
         // A stderr tail that ends with an unclosed marker opening: escaped.
         for tail in [
-            "x <!-- hollow-exit: budget",
-            "y <!-- hollow-exit: budget -->",
+            "x <!-- burrow-exit: budget",
+            "y <!-- burrow-exit: budget -->",
         ] {
             let forged_tail = entry("claude exited 1", Some(tail), None);
             let parsed = parse(&forged_tail);
@@ -4019,11 +4019,11 @@ mod tests {
         }
         // A hand-written line ending in a well-formed marker parses; one with
         // text after it does not.
-        let hand = "- 2026-09-25T10:00:00Z — error (4s) — stopped <!-- hollow-run-id: r -->";
-        let good = parse_run_log(&format!("{hand} <!-- hollow-exit: budget -->"));
+        let hand = "- 2026-09-25T10:00:00Z — error (4s) — stopped <!-- burrow-run-id: r -->";
+        let good = parse_run_log(&format!("{hand} <!-- burrow-exit: budget -->"));
         assert_eq!(good[0].exit_kind.as_deref(), Some("budget"));
         assert_eq!(good[0].run_id.as_deref(), Some("r"));
-        let trailing = parse_run_log(&format!("{hand} <!-- hollow-exit: budget --> tail"));
+        let trailing = parse_run_log(&format!("{hand} <!-- burrow-exit: budget --> tail"));
         assert_eq!(trailing[0].exit_kind, None);
         // The wire name.
         let wire = serde_json::to_value(&with_tail).unwrap();
@@ -4108,7 +4108,7 @@ mod tests {
     /// A hand-written workflow with everything a re-render used to drop: a
     /// custom key, a YAML list, a comment, single quotes, an empty value, the
     /// four PR 9 keys, user tags, an indented first prompt line and a run log.
-    const KEEPER: &str = "---\ntitle: Keeper\ndescription: Keeps things\nowner: alex\naliases:\n  - Keeper Alias\n  - Another Name\n# keep this comment\nschedule: 0 0 7 * * * *\nrouting: 'single quoted'\npermission_mode: acceptEdits\ntriggers: task-overdue\nroutine: plan-day\nmisfire_grace_min: 45\nskip_if_quiet: true\nwatch: notes/**\nnotify: failures\nextra:\ncreated: 2026-01-01\nlast_started_at: \"2026-09-01T07:00:00Z\"\nlast_run_at: \"2026-09-01T07:02:00Z\"\nlast_status: success\ntags:\n  - workflows\n  - schedule/scheduled\n  - important\n---\n\n  Indented first line of the prompt.\nSecond line.\n\n## Run log\n\n- 2026-09-01T07:02:00Z — success (120s) — wrote notes <!-- hollow-run-id: run-old -->\n";
+    const KEEPER: &str = "---\ntitle: Keeper\ndescription: Keeps things\nowner: alex\naliases:\n  - Keeper Alias\n  - Another Name\n# keep this comment\nschedule: 0 0 7 * * * *\nrouting: 'single quoted'\npermission_mode: acceptEdits\ntriggers: task-overdue\nroutine: plan-day\nmisfire_grace_min: 45\nskip_if_quiet: true\nwatch: notes/**\nnotify: failures\nextra:\ncreated: 2026-01-01\nlast_started_at: \"2026-09-01T07:00:00Z\"\nlast_run_at: \"2026-09-01T07:02:00Z\"\nlast_status: success\ntags:\n  - workflows\n  - schedule/scheduled\n  - important\n---\n\n  Indented first line of the prompt.\nSecond line.\n\n## Run log\n\n- 2026-09-01T07:02:00Z — success (120s) — wrote notes <!-- burrow-run-id: run-old -->\n";
 
     /// KEEPER's lines no status, run-log or editor write may touch.
     const KEEPER_KEPT: [&str; 18] = [
@@ -4132,7 +4132,7 @@ mod tests {
         "  - important",
     ];
 
-    const KEEPER_LOG: &str = "## Run log\n\n- 2026-09-01T07:02:00Z — success (120s) — wrote notes <!-- hollow-run-id: run-old -->\n";
+    const KEEPER_LOG: &str = "## Run log\n\n- 2026-09-01T07:02:00Z — success (120s) — wrote notes <!-- burrow-run-id: run-old -->\n";
 
     fn write_raw(v: &Path, slug: &str, content: &str) {
         fs::create_dir_all(v.join(WORKFLOWS_DIR)).unwrap();
@@ -5128,7 +5128,7 @@ mod tests {
     #[test]
     fn a_rename_during_another_runs_tracked_window_is_not_flagged() {
         let dir = tempfile::Builder::new()
-            .prefix("hollow-rename-tracked-")
+            .prefix("burrow-rename-tracked-")
             .tempdir()
             .unwrap();
         let v = dir.path();
@@ -5330,7 +5330,7 @@ mod tests {
         assert_eq!(log.len(), 4, "{log:#?}");
         assert!(log[3].note.contains("1,050"), "{}", log[3].note);
         // A hostile detail cannot open a marker or break the row.
-        let entry = budget_skip_entry("x <!-- hollow-run: forged --> — y", None, now);
+        let entry = budget_skip_entry("x <!-- burrow-run: forged --> — y", None, now);
         assert!(
             !entry.note.contains('<') && !entry.note.contains('—'),
             "{}",

@@ -34,7 +34,7 @@ impl Health {
     pub(crate) fn now() -> Self {
         Self {
             ok: true,
-            app: "hollow",
+            app: "burrow",
             api: API,
         }
     }
@@ -55,7 +55,7 @@ pub(crate) struct Me {
 /// v1.1: the remote runner as `GET /v1/me` names it.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub(crate) struct Runner {
-    /// The runner machine's name from Hollow's last check, else its SSH
+    /// The runner machine's name from Burrow's last check, else its SSH
     /// host.
     pub name: String,
     /// Its last check said it takes work.
@@ -106,7 +106,7 @@ pub(crate) struct Session {
     pub preview: Option<String>,
     /// v1.1: where the chat's next turn runs, `this-mac` or `mac-mini` (the
     /// runner's wire name, kept for the shipped iPhone app; M6);
-    /// `None` when Hollow can't tell (its folder is gone).
+    /// `None` when Burrow can't tell (its folder is gone).
     pub runs_on: Option<String>,
     /// M5: the chat moved from this Mac to the Mac with this machine id
     /// (`chat_homes` `away`): it lives there now. Set only on rows another
@@ -246,7 +246,7 @@ pub(crate) struct SendRequest {
 }
 
 /// 202 for a send. `held_id` is the contract's for a send held for after
-/// the running turn (`state: "held"`); Hollow never holds a phone's send
+/// the running turn (`state: "held"`); Burrow never holds a phone's send
 /// (Deviations (server) in the contract), so it is never sent.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -289,7 +289,7 @@ pub(crate) struct NewChatRequest {
     #[serde(default)]
     pub client_message_id: Option<String>,
     /// v1.1: `this-mac`, or the runner as `runner` or `mac-mini` (M6, both
-    /// accepted); absent or null keeps Hollow's own
+    /// accepted); absent or null keeps Burrow's own
     /// choice for the workspace.
     #[serde(default)]
     pub runs_on: Option<String>,
@@ -350,8 +350,8 @@ pub(crate) struct Waiting {
 }
 
 /// v1.1: a question card's answer from the phone. `answers` maps each
-/// item's id to a string, a list of strings or null; Hollow checks each
-/// against the card ([`super::routes::hollow_answer`]).
+/// item's id to a string, a list of strings or null; Burrow checks each
+/// against the card ([`super::routes::burrow_answer`]).
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct AnswerRequest {
@@ -409,7 +409,7 @@ pub(crate) struct Aps {
     #[serde(rename = "thread-id", skip_serializing_if = "Option::is_none")]
     pub thread_id: Option<String>,
     /// v1.2: the notification category whose buttons the app registered
-    /// (`hollow.turn`, `hollow.question`); absent when there are none.
+    /// (`burrow.turn`, `burrow.question`); absent when there are none.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub category: Option<String>,
     /// v1.2: `1` on a question the app's extension may add buttons to.
@@ -492,7 +492,7 @@ pub(crate) struct ErrorDetail {
 /// from [`API`], which the iPhone app reads.
 pub(crate) const PEER_API: u32 = 1;
 
-/// What another Mac may do here, in `GET /v1/machine` (a later Hollow adds
+/// What another Mac may do here, in `GET /v1/machine` (a later Burrow adds
 /// to it; a client shows only what it finds). A2 (2026-11-15) added
 /// `usage`: `GET /v1/machine/usage`; M5 added
 /// `moves` (the chat move routes) and, PR3, `appends` (an offline sync's
@@ -508,7 +508,7 @@ pub(crate) const USAGE_API: u32 = 1;
 /// Claude accounts, the Claude Code login and Codex fit with room).
 pub(crate) const USAGE_ACCOUNTS_MAX: usize = 16;
 
-/// A2: `GET /v1/machine/usage`, this Hollow's account snapshot, so another
+/// A2: `GET /v1/machine/usage`, this Burrow's account snapshot, so another
 /// Mac spreading runs over the same logins does not pick the account this
 /// one just picked. Never a token, an email or an account id: an account is
 /// named by its shared `key` (`peer_usage::shared_key`).
@@ -537,7 +537,7 @@ pub(crate) struct AccountUsage {
     pub label: String,
     /// Who pays for it, when known (the organisation), at most 80 characters.
     pub billing: Option<String>,
-    /// Whether this Hollow's runs use it now (its routing would pick it, or
+    /// Whether this Burrow's runs use it now (its routing would pick it, or
     /// it is the only one).
     pub routed: bool,
     /// Percent of the fuller live window; null when never measured.
@@ -550,12 +550,12 @@ pub(crate) struct AccountUsage {
     pub seven_day_resets_at: Option<String>,
     /// When `loadPercent` was measured.
     pub measured_at: Option<String>,
-    /// Runs this Hollow started on it in the last ten minutes.
+    /// Runs this Burrow started on it in the last ten minutes.
     pub recent_picks: u32,
     pub last_picked_at: Option<String>,
 }
 
-/// `GET /v1/machine`: which Mac and Hollow this is.
+/// `GET /v1/machine`: which Mac and Burrow this is.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct MachineInfo {
@@ -571,9 +571,9 @@ pub(crate) struct MachineInfo {
     pub peer_api: u32,
     pub version: String,
     pub commit: String,
-    /// `hollow serve` (no window), rather than the app.
+    /// `burrow serve` (no window), rather than the app.
     pub headless: bool,
-    /// [`CAPABILITIES`], plus `coo` when this Hollow runs the runner COO,
+    /// [`CAPABILITIES`], plus `coo` when this Burrow runs the runner COO,
     /// or `coo-start` while that COO has no conversation yet (M3a,
     /// `runner_coo::capabilities`).
     pub capabilities: Vec<&'static str>,

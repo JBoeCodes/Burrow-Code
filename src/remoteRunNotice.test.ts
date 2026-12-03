@@ -36,8 +36,8 @@ describe('the remote runner notices', () => {
       "An earlier turn's changes that never came back are here now (1 file).",
     );
     // Overnight P3L-5: a dead run's copy that couldn't be kept for an hour.
-    expect(remoteRunNotice({ type: 'remoteRun', phase: 'start', host: 'runner-host', scope: 'folder', aside: ['/Users/runner/hollow-remote/aside/w-1a2b-1793612265-411'] })).toBe(
-      "Running on the runner (runner-host) in its own copy of this workspace's folder. Tools, History and Stop stay on this Mac. What a turn that stopped there left couldn't be brought back for an hour, so the runner kept it aside at /Users/runner/hollow-remote/aside/w-1a2b-1793612265-411 (for up to 14 days) and started fresh.",
+    expect(remoteRunNotice({ type: 'remoteRun', phase: 'start', host: 'runner-host', scope: 'folder', aside: ['/Users/runner/burrow-remote/aside/w-1a2b-1793612265-411'] })).toBe(
+      "Running on the runner (runner-host) in its own copy of this workspace's folder. Tools, History and Stop stay on this Mac. What a turn that stopped there left couldn't be brought back for an hour, so the runner kept it aside at /Users/runner/burrow-remote/aside/w-1a2b-1793612265-411 (for up to 14 days) and started fresh.",
     );
     expect(remoteRunNotice({ type: 'remoteRun', phase: 'start', host: 'runner-host', aside: [] })).not.toContain('aside');
     // Overnight P3L-4: a result on a base this Mac never sent, as copies only.
@@ -100,14 +100,14 @@ describe('the remote runner notices', () => {
   });
 });
 
-describe('a Hollow that quit and its runs on the runner (overnight R1)', () => {
+describe('a Burrow that quit and its runs on the runner (overnight R1)', () => {
   it('says Continue picked the run up, and how an earlier turn came back', () => {
     expect(remoteRunNotice({ type: 'remoteRun', phase: 'start', host: 'runner-host', scope: 'worktree', reattached: true }))
-      .toBe('Picked up the turn that was still running on the runner (runner-host) when Hollow quit: the rest of its output follows, and its work comes back to this worktree when it ends. Tools, History and Stop stay on this Mac.');
+      .toBe('Picked up the turn that was still running on the runner (runner-host) when Burrow quit: the rest of its output follows, and its work comes back to this worktree when it ends. Tools, History and Stop stay on this Mac.');
     expect(remoteRunNotice({ type: 'remoteRun', phase: 'start', host: 'runner-host', scope: 'folder', reattached: true }))
       .toContain("comes back to this workspace's folder when it ends");
     expect(remoteRunNotice({ type: 'remoteRun', phase: 'back', host: 'runner-host', outcome: 'applied', head: '0123456789abcdef', earlier: true }))
-      .toBe("The turn that was running on the runner (runner-host) when Hollow quit was stopped there before this one. The runner's work is back in this worktree (HEAD 01234567).");
+      .toBe("The turn that was running on the runner (runner-host) when Burrow quit was stopped there before this one. The runner's work is back in this worktree (HEAD 01234567).");
     expect(remoteRunNotice({ type: 'remoteRun', phase: 'back', host: 'runner-host', outcome: 'applied', head: '0123456789abcdef' }))
       .toBe("The runner's work is back in this worktree (HEAD 01234567).");
   });
@@ -142,7 +142,7 @@ describe('a self-hosted turn whose Runs on is the runner (self-hosted models Q7)
   it('says it runs here and why, and never that the runner might take it later', () => {
     const qwen = { model: 'Qwen3.8 27B', signIn: 'gcloud' as const };
     expect(remoteRunNotice({ type: 'remoteRun', phase: 'stayed', host: 'runner-host', selfHosted: qwen })).toBe(
-      "The runner (runner-host) can't use Qwen3.8 27B: Hollow serves it through this Mac's local forwarder and signs in with this Mac's gcloud, so this turn runs on this Mac.",
+      "The runner (runner-host) can't use Qwen3.8 27B: Burrow serves it through this Mac's local forwarder and signs in with this Mac's gcloud, so this turn runs on this Mac.",
     );
     // Q7 review: Runs on is the runner but none is set up: its own sentence,
     // never a login the runner lacks.
@@ -152,10 +152,10 @@ describe('a self-hosted turn whose Runs on is the runner (self-hosted models Q7)
       expect(none).not.toContain('login');
     }
     expect(remoteRunNotice({ type: 'remoteRun', phase: 'stayed', host: 'runner-host', selfHosted: { model: 'Llama', signIn: 'command' } })).toBe(
-      "The runner (runner-host) can't use Llama: Hollow serves it through this Mac's local forwarder and signs in with its token command on this Mac, so this turn runs on this Mac.",
+      "The runner (runner-host) can't use Llama: Burrow serves it through this Mac's local forwarder and signs in with its token command on this Mac, so this turn runs on this Mac.",
     );
     expect(remoteRunNotice({ type: 'remoteRun', phase: 'stayed', host: 'runner-host', selfHosted: { model: 'Local', signIn: 'none' } })).toBe(
-      "The runner (runner-host) can't use Local: Hollow serves it through this Mac's local forwarder, so this turn runs on this Mac.",
+      "The runner (runner-host) can't use Local: Burrow serves it through this Mac's local forwarder, so this turn runs on this Mac.",
     );
     for (const signIn of ['gcloud', 'command', 'none', null] as const) {
       const line = remoteRunNotice({ type: 'remoteRun', phase: 'stayed', host: 'runner-host', reason: 'ignored', selfHosted: { model: 'Qwen3.8 27B', signIn } });
@@ -174,19 +174,19 @@ describe('a self-hosted turn whose Runs on is the runner (self-hosted models Q7)
       remoteRunNotice({ type: 'remoteRun', phase: 'stayed', host, selfHosted: { ...qwen, leftOnRunner } });
     // A failed return, or a run that is gone: only a turn there brings it back.
     expect(line('runner')).toBe(
-      "The runner (runner-host) can't use Qwen3.8 27B: Hollow serves it through this Mac's local forwarder and signs in with this Mac's gcloud, so this turn runs on this Mac. Work an earlier turn left on the runner stays there until a turn there on a model that isn't self-hosted brings it back.",
+      "The runner (runner-host) can't use Qwen3.8 27B: Burrow serves it through this Mac's local forwarder and signs in with this Mac's gcloud, so this turn runs on this Mac. Work an earlier turn left on the runner stays there until a turn there on a model that isn't self-hosted brings it back.",
     );
     // The runner didn't answer, or (Q7 follow-up) wasn't asked because it
     // didn't answer minutes ago: the next message here tries again.
     expect(line('pending')).toBe(
-      "The runner (runner-host) can't use Qwen3.8 27B: Hollow serves it through this Mac's local forwarder and signs in with this Mac's gcloud, so this turn runs on this Mac. The turn that was running on the runner when Hollow quit wasn't brought back: the runner didn't answer (or wasn't asked, because it didn't answer minutes ago), so its work is still there and it may still be running; a later message in this chat brings it back once the runner answers.",
+      "The runner (runner-host) can't use Qwen3.8 27B: Burrow serves it through this Mac's local forwarder and signs in with this Mac's gcloud, so this turn runs on this Mac. The turn that was running on the runner when Burrow quit wasn't brought back: the runner didn't answer (or wasn't asked, because it didn't answer minutes ago), so its work is still there and it may still be running; a later message in this chat brings it back once the runner answers.",
     );
     expect(line('pending')).not.toContain("couldn't be reached");
     expect(line('pending')).not.toContain('Claude model');
     expect(line('runner', '')).toContain('either way, so this turn runs here. Work an earlier turn left on the runner stays there');
     for (const leftOnRunner of [null, undefined]) {
       expect(line(leftOnRunner)).not.toContain('earlier turn');
-      expect(line(leftOnRunner)).not.toContain('when Hollow quit');
+      expect(line(leftOnRunner)).not.toContain('when Burrow quit');
     }
   });
 });

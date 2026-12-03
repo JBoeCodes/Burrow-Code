@@ -1,4 +1,4 @@
-//! An approval is for one exact action (ND6, 2026-11-20; Hollow's own design).
+//! An approval is for one exact action (ND6, 2026-11-20; Burrow's own design).
 //!
 //! A card's Allow is bound to a fingerprint of the call it showed: the tool
 //! (or action id) and its canonical arguments. The broker recomputes the

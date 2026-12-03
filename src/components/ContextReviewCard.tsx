@@ -1,4 +1,4 @@
-/** The review card for everything Hollow found that could become context
+/** The review card for everything Burrow found that could become context
  *  (CX20): the context scan's instruction and memory files and the org facts
  *  chats queued. Each item is decided on its own (Accept, Change layer,
  *  Skip); there is no select-all and no bulk accept. Lazy: Library,
@@ -137,7 +137,7 @@ export function ContextReviewCard(props: { scanId?: string | null; showScan?: bo
 
   return <section class="context-review" aria-label="Found context">
     <h3>Found context</h3>
-    <p class="settings-row-v">Instructions and memory Hollow found on this Mac, and org facts learned in chats. Nothing is copied until you accept one item.</p>
+    <p class="settings-row-v">Instructions and memory Burrow found on this Mac, and org facts learned in chats. Nothing is copied until you accept one item.</p>
     <Show when={props.showScan !== false}>
       <div class="work-actions">
         <button class="btn small" disabled={scan().state === 'scanning'} onClick={() => void startScan()}>{scan().state === 'scanning' ? 'Scanning' : 'Scan this Mac'}</button>

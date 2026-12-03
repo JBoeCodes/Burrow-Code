@@ -43,7 +43,7 @@
       }
     ],
     "origin": {
-      "sessionKey": "hollow-session-1",
+      "sessionKey": "burrow-session-1",
       "runId": "run-1",
       "finishedAt": "2026-10-03T08:44:00Z",
       "status": "success",

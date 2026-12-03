@@ -19,10 +19,10 @@ async function seed(page: Page, workspaces: Record<string, unknown>[] = DEFAULT_
   await page.addInitScript(() => {
     if (sessionStorage.getItem('railSeeded')) return;
     sessionStorage.setItem('railSeeded', '1');
-    localStorage.removeItem('hollow.railCollapsed');
-    localStorage.removeItem('hollow.workspace');
+    localStorage.removeItem('burrow.railCollapsed');
+    localStorage.removeItem('burrow.workspace');
     // Workspaces used here, listed first; then any other with conversations.
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(['alpha-1', 'beta-2', 'notion-abc00000000000000000000000000000']));
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(['alpha-1', 'beta-2', 'notion-abc00000000000000000000000000000']));
   });
   await page.addInitScript(([workspaces, sessions]) => {
     if (sessionStorage.getItem('railSeededData')) return;
@@ -60,7 +60,7 @@ test.beforeEach(async ({}, info) => { test.skip(info.project.name.includes('narr
 
 test('Working counts background projects and keeps the opened project outside its fold', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.removeItem('hollow.railSections.v1');
+    localStorage.removeItem('burrow.railSections.v1');
     localStorage.setItem('mockRunQueue', JSON.stringify([{ id: 900, source: 'chat', sourceId: 's-20260926-bbbb0000', label: 'Beta work', status: 'running', priority: 0, attempt: 1, coalescedCount: 0, requestedAt: '2026-11-16T12:00:00Z', cancelRequested: false }]));
   });
   await seed(page);
@@ -262,7 +262,7 @@ test('workspace menu renames and hides from the rail; legacy Notion workspaces e
 test('only workspaces with a conversation are in the rail; opening one moves it first', async ({ page }) => {
   await seed(page);
   await page.evaluate(() => {
-    localStorage.removeItem('hollow.railWorkspaces');
+    localStorage.removeItem('burrow.railWorkspaces');
     const all = JSON.parse(localStorage.getItem('mockWorkspaces') ?? '[]');
     all.push({ id: 'gamma-3', title: 'Gamma', status: 'active', path: 'workspaces/gamma-3', cwd: '/Users/fixture/vault/workspaces/gamma-3', modified: '2026-09-28T12:00:00Z' });
     localStorage.setItem('mockWorkspaces', JSON.stringify(all));
@@ -285,7 +285,7 @@ test('a long workspace list scrolls inside the rail; the bottom tool bar stays o
   await page.evaluate(() => {
     const all = JSON.parse(localStorage.getItem('mockWorkspaces') ?? '[]');
     const sessions = JSON.parse(localStorage.getItem('mockWorkspaceSessions') ?? '[]');
-    const used: string[] = JSON.parse(localStorage.getItem('hollow.railWorkspaces') ?? '[]');
+    const used: string[] = JSON.parse(localStorage.getItem('burrow.railWorkspaces') ?? '[]');
     for (let i = 0; i < 14; i++) {
       const id = `extra-${i}`;
       const cwd = `/Users/fixture/vault/workspaces/${id}`;
@@ -296,7 +296,7 @@ test('a long workspace list scrolls inside the rail; the bottom tool bar stays o
     }
     localStorage.setItem('mockWorkspaces', JSON.stringify(all));
     localStorage.setItem('mockWorkspaceSessions', JSON.stringify(sessions));
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(used));
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(used));
   });
   await page.reload();
   // The newest 8 (and any pinned), no Show N more since L1 (11-12).
@@ -453,18 +453,18 @@ test('launch reopens the last conversation; a gone one opens its workspace, a go
   await expect(page.locator('.chat-main')).toContainText('Answer for Review pricing');
   await expect(row(page, 'Alpha')).toHaveAttribute('aria-current', 'true');
 
-  await page.evaluate(() => localStorage.setItem('hollow.lastConversation', JSON.stringify({ workspaceId: 'alpha-1', key: 's-20260926-gone0001' })));
+  await page.evaluate(() => localStorage.setItem('burrow.lastConversation', JSON.stringify({ workspaceId: 'alpha-1', key: 's-20260926-gone0001' })));
   await page.reload();
   await expect(page.locator('.work-header h1')).toHaveText('Alpha');
   await expect(page.locator('.chat-main')).toContainText('Answer for Draft the launch memo');
 
-  await page.evaluate(() => localStorage.setItem('hollow.lastConversation', JSON.stringify({ workspaceId: 'deleted-9', key: 's-20260926-aaaa0001' })));
+  await page.evaluate(() => localStorage.setItem('burrow.lastConversation', JSON.stringify({ workspaceId: 'deleted-9', key: 's-20260926-aaaa0001' })));
   await page.reload();
   await expect(page.locator('.work-header h1')).toHaveText('Projects');
   await expect(page.locator('.work-error')).toHaveCount(0);
   // The gone record is dropped once the launch restore settles, which can
   // land after Home draws under a loaded machine: poll, don't read once.
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('hollow.lastConversation'))).toBeNull();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('burrow.lastConversation'))).toBeNull();
 });
 
 test('⌘N starts a conversation in the open workspace; the palette asks which workspace (frontier F4)', async ({ page }) => {

@@ -1,7 +1,7 @@
 import { createSignal, untrack } from 'solid-js';
 
 // The App's single focus detector owns this state. Do not substitute
-// document.hidden: an uncovered Hollow window can still be behind Terminal.
+// document.hidden: an uncovered Burrow window can still be behind Terminal.
 const [windowAway, writeAway] = createSignal(false);
 export { windowAway };
 const timers = new Set<NoticeTimer>();

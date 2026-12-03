@@ -411,7 +411,7 @@ export function createWorkflowEditor(props: WorkflowEditorProps) {
   async function deleteThis() {
     const ok = await showConfirm({
       title: `Delete automation "${title()}"?`,
-      body: 'This removes the automation’s file from your Hollow folder, including its run history.',
+      body: 'This removes the automation’s file from your Burrow folder, including its run history.',
       confirmLabel: 'Delete',
       danger: true,
     });

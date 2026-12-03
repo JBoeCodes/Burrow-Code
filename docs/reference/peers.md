@@ -1,6 +1,6 @@
 # Peers: opening another Mac's chats
 
-M2 (2026-11-15): this Mac (the MacBook) pairs with another Mac's Hollow (the mini) and opens and steers its chats.
+M2 (2026-11-15): this Mac (the MacBook) pairs with another Mac's Burrow (the mini) and opens and steers its chats.
 The wire contract, the server side and the client's tunnel and HTTP layer are in
 [docs/phone-api/machines.md](../phone-api/machines.md); this page is the commands and the webview's stores on top.
 The link's reconnect rules (one retry owner, jittered backoff, liveness, a send or card answer retried once with
@@ -14,24 +14,24 @@ for `peer_usage.rs` so spreading runs over accounts doesn't double-book one the 
 The other exception is M5's move of a whole chat, its history sent once
 ([Moving a chat here](../phone-api/machines.md#moving-a-chat-here-m5)).
 
-**Different builds (AG8, 2026-11-17):** the MacBook and the mini often run different Hollow builds. A stream's
+**Different builds (AG8, 2026-11-17):** the MacBook and the mini often run different Burrow builds. A stream's
 `hello` names the server's `build` and its event kinds; `peer_client::read_hello` turns an `api` other than 1 into
-an `update-needed` notice that says which side is newer, and a frame kind this Hollow doesn't know is dropped with
+an `update-needed` notice that says which side is newer, and a frame kind this Burrow doesn't know is dropped with
 one log line per kind per stream (`DroppedEvents`), never shown in the chat
 ([the calling Mac](../phone-api/machines.md#the-calling-mac-pr-2), Events). AG5 (same day): a reconnect sends `Last-Event-ID`
 and skips the refetch when the peer replays (`hello.resumed`); an older peer or a `resync` falls back to the refetch.
 
 ## Commands (`src-tauri/src/commands/peer_api.rs`)
 
-Every command answers Hollow's main window only and rejects with a `PeerFailure`
+Every command answers Burrow's main window only and rejects with a `PeerFailure`
 `{code, message, state, attemptsLeft}` (`code` one of `offline`, `pairing-needed`, `update-needed`, `forbidden`,
 `pairing-closed`, `wrong-code`, `not-found`, `busy`, `question-closed`, `bad-request`, `too-large`, `misdirected`,
 `unavailable`, `local`, `internal`; `state` the Mac's `PeerState` after it).
 
 | Command | Tier | What it does |
 |---|---|---|
-| `peer_machines(check?)` | plumbing | `PeerMachinesView`: `thisMac` (local rows' home), each paired Mac as `PeerMachine` (record fields, `state`, `message`, `checkedAt`, the `alias` its tunnel is up through, and since the M5 UI `moves`: its last `GET /v1/machine` listed `moves`, kept in the record's `capabilities`), `suggestedAlias` (the runner in `~/.config/hollow/slot-remote`), and `moveTo` / `sleepTo` (the machine ids Move to runner and the sleep move would pick, `pick_for_move` / `pick_runner`, each only when that Mac lists `moves`). `check` asks each Mac `GET /v1/machine` first, skipping a tunnel's backoff |
-| `peer_pair(alias)` | user-only | `alias` is what was typed in Pair a Mac: an ssh alias, `user@host`, a tailnet or dotted name or IPv4 address, each with an optional `:port` (the port Hollow answers on there, default 47680). `parse_pair_address` refuses URLs and paths, IPv6, loopback (`localhost`, `127.x`), `0.0.0.0`, broadcast, multicast, half-written IPv4 and ports outside 1 to 65535; the Mac is then reached only by the ssh login below (no new route, no fetch of a typed URL). One pairing at a time. `ssh <alias> hollow serve pair --machine --json`, the Mac's tunnel, `POST /v1/machines/pair`; the record and Keychain token |
+| `peer_machines(check?)` | plumbing | `PeerMachinesView`: `thisMac` (local rows' home), each paired Mac as `PeerMachine` (record fields, `state`, `message`, `checkedAt`, the `alias` its tunnel is up through, and since the M5 UI `moves`: its last `GET /v1/machine` listed `moves`, kept in the record's `capabilities`), `suggestedAlias` (the runner in `~/.config/burrow/slot-remote`), and `moveTo` / `sleepTo` (the machine ids Move to runner and the sleep move would pick, `pick_for_move` / `pick_runner`, each only when that Mac lists `moves`). `check` asks each Mac `GET /v1/machine` first, skipping a tunnel's backoff |
+| `peer_pair(alias)` | user-only | `alias` is what was typed in Pair a Mac: an ssh alias, `user@host`, a tailnet or dotted name or IPv4 address, each with an optional `:port` (the port Burrow answers on there, default 47680). `parse_pair_address` refuses URLs and paths, IPv6, loopback (`localhost`, `127.x`), `0.0.0.0`, broadcast, multicast, half-written IPv4 and ports outside 1 to 65535; the Mac is then reached only by the ssh login below (no new route, no fetch of a typed URL). One pairing at a time. `ssh <alias> burrow serve pair --machine --json`, the Mac's tunnel, `POST /v1/machines/pair`; the record and Keychain token |
 | `peer_forget(machineId)` | user-only | `DELETE /v1/machines/me` when it answers within 15 s, then the record, token, streams and tunnel go here, and (M5 PR2) every chat still moving to that Mac is released to this one; in `commands/chat_move_api.rs` since M5 PR2 |
 | `peer_reorder_hosts(machineId, hosts)` | user-only | the aliases and their order (Settings adds and removes them through it too: 1 to 8 SSH names, each once, checked by `peer_machines::check_hosts`); the next try skips the backoff |
 | `peer_pair_cancel()` | user-only | Cancel on the Pairing step: stops the one pairing in flight (`PairCancel`: the ssh code read ends, the made tunnel stops opening; a trade that already went through is unpaired there and forgotten here, record and token). Nothing is kept. `true` when one was running |
@@ -51,7 +51,7 @@ M5 PR2 adds the person's own chat moves (`src-tauri/src/commands/chat_move_api.r
 
 | Command | Tier | What it does |
 |---|---|---|
-| `chat_move_to_runner(key, expect?)` | user-only | Move to runner: the paired Mac `~/.config/hollow/slot-remote`'s alias reaches, else the only paired Mac (several with none matching is refused, naming the alias and the aliases compared); `expect` (the window's `moveTo`) refuses, moving nothing, when the pick is another Mac now; it must answer within 2 s and list `moves`; a running turn is asked to stop at its next safe point and stopped outright after 30 s; the chat is sent (`chat_move_send`) and, if a turn was running, gets one continuation there |
+| `chat_move_to_runner(key, expect?)` | user-only | Move to runner: the paired Mac `~/.config/burrow/slot-remote`'s alias reaches, else the only paired Mac (several with none matching is refused, naming the alias and the aliases compared); `expect` (the window's `moveTo`) refuses, moving nothing, when the pick is another Mac now; it must answer within 2 s and list `moves`; a running turn is asked to stop at its next safe point and stopped outright after 30 s; the chat is sent (`chat_move_send`) and, if a turn was running, gets one continuation there |
 | `chat_move_keep_here(key)` | user-only | Keep it here on a `leaving` chat: the move's `DELETE` settles it at once when that Mac answers, else the move waits `aborting` for the next contact |
 | `chat_move_release_here(key)` | user-only | Release here, after the window's confirm, on a chat stuck `leaving`: `chat_move::force_release`; that Mac may keep a copy |
 | `chat_continue_offline(key)` | user-only | M5 PR3: Continue here offline on a chat that moved to another Mac (`away`): a new chat of this Mac's (`forkKind` `offline`) with this Mac's copy of its turns; it syncs there on the next contact (`chat_offline`, [Offline sync](../phone-api/machines.md#offline-sync-m5-pr3)). Answers the new chat's key, the same one while it hasn't synced |
@@ -61,7 +61,7 @@ M5 PR2 adds the person's own chat moves (`src-tauri/src/commands/chat_move_api.r
 When this Mac sleeps, running chats move without a command only when the person turned that on (`chat_move_trigger`,
 setting `moveOnSleep`, absent or unreadable = off) and the runner is paired: see
 [Moving a chat here](../phone-api/machines.md#moving-a-chat-here-m5). Only the runner takes those chats: the paired Mac
-whose aliases include `~/.config/hollow/slot-remote`'s (the runner account's alias may differ from the one a Hollow pairing
+whose aliases include `~/.config/burrow/slot-remote`'s (the runner account's alias may differ from the one a Burrow pairing
 used, so the person's own Move to runner also takes the only paired Mac). Forget this Mac releases the chats still moving to it (`leaving`,
 `aborting`), even when unpairing fails; a chat that already moved there stays `away`, "moved to a Mac you forgot"
 (it runs there; the chat's notice and its Quick chats badge say so).
@@ -167,7 +167,7 @@ Every piece is lazy; the shell pays Rail's one `lazy()` line and one launch call
   only, Enter sends, Stop while it runs; an answer holds the card until it closes there; busy keeps the draft and says so; offline or ended disables both with the
   reason (Retry reopens).
 - **Library, Conversations** (`ConversationHistory.tsx` with the lazy `RemoteConversations.tsx`, M2 leftovers
-  2026-11-15): the list switch reads Hollow, Archived and one "On <Mac>" per paired Mac, named from the registry
+  2026-11-15): the list switch reads Burrow, Archived and one "On <Mac>" per paired Mac, named from the registry
   (`libraryMacs`). "On <Mac>" lists every chat of that Mac held in memory (`libraryRows`: newest first, the search box
   filters title and preview, only the project's when the list is one project's), with the Mac's state sentence and
   Retry or Cancel while it is unreachable or connecting. A project's list (its ⋯, Open in Conversation history)
@@ -201,7 +201,7 @@ The controls on M5 PR2's commands. Words: `src/store/chatMoveWords.ts` (pure, `c
 `src/store/chatMoves.ts` (lazy); the shell keeps two signals, `src/store/moveFlags.ts` (`moveRunner`, the name of
 `moveTo`'s Mac, and `chatHomes`, filled by `peerSessions`' machines view and by `loadChatHomes`). The homes read
 (`chat_move_homes`) runs only while a Mac is paired or the last read found records (`localStorage`
-`hollow.chatHomes`), so a plain launch makes no extra call; while any chat is `leaving` it is read again every 30 s.
+`burrow.chatHomes`), so a plain launch makes no extra call; while any chat is `leaving` it is read again every 30 s.
 
 - **Move to runner** (one at a time per chat: `movingKeys`, the menu reads "(moving)" meanwhile): the conversation menu (`workspaceMenu.ts`: the ⋯ beside an open chat's name, a Quick chats
   row's right-click, Library, Conversations) lists it while `moveTo` is set, disabled "(moving)", "(moved)" or

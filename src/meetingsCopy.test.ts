@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CALENDAR_SOURCE, KEPT_COPIES, MEETINGS_ACCESS, PLAUD_FOR_AGENTS, RECORDINGS_IN_HOLLOW } from './meetingsCopy';
+import { CALENDAR_SOURCE, KEPT_COPIES, MEETINGS_ACCESS, PLAUD_FOR_AGENTS, RECORDINGS_IN_BURROW } from './meetingsCopy';
 import { SOURCE_COLLECTIONS } from './sourceCatalog';
 import settings from './pages/Settings.tsx?raw';
 import brief from '../src-tauri/src/chat.rs?raw';
@@ -11,12 +11,12 @@ const sources = import.meta.glob(['./**/*.ts', './**/*.tsx', '!./**/*.test.ts', 
 // provider-agnostic calendar line, in Settings, Library and the agent brief.
 describe('meetings and recordings copy (P1-20)', () => {
   it('names both Plaud accesses and where calendar comes from', () => {
-    expect(RECORDINGS_IN_HOLLOW).toMatch(/^Recordings in Hollow /);
-    expect(RECORDINGS_IN_HOLLOW).toContain('Keep a transcript copy');
+    expect(RECORDINGS_IN_BURROW).toMatch(/^Recordings in Burrow /);
+    expect(RECORDINGS_IN_BURROW).toContain('Keep a transcript copy');
     expect(PLAUD_FOR_AGENTS).toMatch(/^Plaud tools for agents /);
     expect(PLAUD_FOR_AGENTS).toContain('its own sign-in');
     expect(CALENDAR_SOURCE).toBe('Calendar comes from the source you connect in Settings → Connectors.');
-    expect(MEETINGS_ACCESS).toBe(`${RECORDINGS_IN_HOLLOW} ${PLAUD_FOR_AGENTS} ${CALENDAR_SOURCE}`);
+    expect(MEETINGS_ACCESS).toBe(`${RECORDINGS_IN_BURROW} ${PLAUD_FOR_AGENTS} ${CALENDAR_SOURCE}`);
   });
   it('is the Library collections’ wording; Settings’ Recordings subhead is one line (Settings PR 6)', () => {
     expect(settings).toContain('<SettingsSubhead title="Recordings" hint="Plaud recordings and your calendar, separate from agent access." />');

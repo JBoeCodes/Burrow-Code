@@ -18,7 +18,7 @@ export function useSavedIcon(target: IconTarget, record: CustomIcon | null) {
     setAppIcon(url);
     const link = typeof document === 'undefined' ? null : document.querySelector<HTMLLinkElement>('link[rel="icon"]');
     if(link) {
-      stockFavicon ??= { href: link.getAttribute('href') ?? '/hollow-32.png', type: link.type };
+      stockFavicon ??= { href: link.getAttribute('href') ?? '/burrow-32.png', type: link.type };
       link.href = url ?? stockFavicon.href;
       link.type = url ? 'image/png' : stockFavicon.type;
     }

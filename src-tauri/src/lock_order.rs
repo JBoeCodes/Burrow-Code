@@ -27,7 +27,7 @@
 //!
 //! 1. **Admission (cross-process, refused rather than waited on).** The
 //!    full-vault run lease (`automated_history`: the O_EXCL
-//!    `.hollow-history/active-run.nosync` file plus the `Leases/{vault}.lock` flock
+//!    `.burrow-history/active-run.nosync` file plus the `Leases/{vault}.lock` flock
 //!    from `lease_lock`), the run queue owner flock (`run_pump`, held for the
 //!    life of the process) and the run permits (`run_permit`, flock slots
 //!    polled within a bounded wait; a permit holder never waits on the lease
@@ -115,12 +115,12 @@
 //! the vault mutate lock) and the
 //! O_EXCL lease file; SQLite has its own locking. Everything else above is
 //! in-process.
-//! Writers that ignore Hollow's locks (Obsidian, an agent's own file tools)
+//! Writers that ignore Burrow's locks (Obsidian, an agent's own file tools)
 //! are only caught by compare-and-swap and the no-replace renames, never by
 //! a lock.
 //!
 //! **The mutate flock waits a bounded time.** If another process holds it
-//! for longer than `vault::MUTATE_PROCESS_WAIT` (a hung writer), Hollow logs
+//! for longer than `vault::MUTATE_PROCESS_WAIT` (a hung writer), Burrow logs
 //! it and carries on under the in-process lock alone rather than freeze the
 //! UI; a stuck flock can therefore never deadlock two processes.
 //!

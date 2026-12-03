@@ -27,7 +27,7 @@ export interface SettingsPageEntry {
 }
 
 export const SETTINGS_PAGE_ENTRIES: readonly SettingsPageEntry[] = [
-  { label: 'Learnings review', keywords: 'learnings learning memories memory suggestions approve reject saved replaced review what hollow learned', page: 'Library', tab: 'Learnings', open: () => void import('../store/libraryMode').then(m => m.openLibraryLearnings()) },
+  { label: 'Learnings review', keywords: 'learnings learning memories memory suggestions approve reject saved replaced review what burrow learned', page: 'Library', tab: 'Learnings', open: () => void import('../store/libraryMode').then(m => m.openLibraryLearnings()) },
   { label: 'Automation schedules', keywords: 'schedule scheduled when runs nightly daily cron time recurring automations workflows', page: 'Automations', open: () => void import('../store/automationsViews').then(m => m.openAutomationsView()) },
   // What moved here from Settings in PR 4: built from the resolver's one list
   // (`MOVED_LABELS`), so a search hit and an old deep link can't disagree.

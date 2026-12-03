@@ -6,7 +6,7 @@
 //! say "Blocked: needs Alex's choice of X" without the transcript.
 //!
 //! Only the answer's last line counts (a trailing fenced block, such as the
-//! composer's `hollow-next` suggestion, is skipped), optionally after
+//! composer's `burrow-next` suggestion, is skipped), optionally after
 //! `Status:` and list or emphasis marks. A missing or unreadable line is
 //! [`Outcome::Unknown`]: never done. Pure, so any surface that shows a
 //! child (#1047's task cards included) can reuse [`parse`].
@@ -49,7 +49,7 @@ impl Outcome {
 
 /// The status line of `answer`, or [`Outcome::Unknown`]: its last line
 /// outside fenced blocks, tracked from the top (a fence closes only with a
-/// run of the same mark at least as long), so a trailing `hollow-next`
+/// run of the same mark at least as long), so a trailing `burrow-next`
 /// block is skipped and an answer that ends inside an unclosed fence has no
 /// status (its end is code, not the child's word).
 pub fn parse(answer: &str) -> Outcome {
@@ -161,7 +161,7 @@ mod tests {
     #[test]
     fn a_trailing_fenced_block_is_skipped() {
         let answer =
-            "Fixed it.\nPartial: one test still flakes\n\n```hollow-next\nRun the gate\n```\n";
+            "Fixed it.\nPartial: one test still flakes\n\n```burrow-next\nRun the gate\n```\n";
         assert_eq!(
             parse(answer),
             Outcome::Partial("one test still flakes".into())
@@ -198,7 +198,7 @@ mod tests {
             "Partially done, see above.",
             "The build is done",
             "Status: fine",
-            "```hollow-next\nNext\n```",
+            "```burrow-next\nNext\n```",
         ] {
             assert_eq!(parse(answer), Outcome::Unknown, "{answer:?}");
         }

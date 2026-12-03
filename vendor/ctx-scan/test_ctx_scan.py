@@ -2,7 +2,7 @@
 
     /usr/bin/python3 -m unittest discover -s tools/ctx-scan -p 'test_*.py'
 
-They read the same fixtures/expected.json and fixtures/cases.json that Hollow's
+They read the same fixtures/expected.json and fixtures/cases.json that Burrow's
 Rust tests read, so the two scanners can't drift apart.
 """
 
@@ -149,7 +149,7 @@ class Rules(unittest.TestCase):
         self.rules = ctx.Rules(ctx.default_rules_path())
 
     def test_every_pattern_stays_in_the_shared_syntax(self):
-        # Hollow compiles these with Rust's regex crate: no lookaround,
+        # Burrow compiles these with Rust's regex crate: no lookaround,
         # no backreferences, inline flags only at the start or scoped.
         import re
         banned = ["(?=", "(?!", "(?<=", "(?<!", "\\1", "\\2", "(?P=", "*+", "++", "?+"]
@@ -228,10 +228,10 @@ class Cli(unittest.TestCase):
         self.assertEqual(run_cli(["--no-config", "--layer", "project", "--fail-on", "warn", self.tmp])[0], 1)
 
     def test_config_sets_layer_fail_on_disable_and_allow(self):
-        self.write("notes.md", "Runs on the MacBook Air.\nrun it through hollow-slot\n")
+        self.write("notes.md", "Runs on the MacBook Air.\nrun it through burrow-slot\n")
         self.write("docs/example.md", "Edit ~/.claude/settings.json.\n")
         self.write(".context-scan.yml",
-                   "# test config\nlayer: org\nfail_on: warn\ndisable:\n  - machine.hollow_slot\n"
+                   "# test config\nlayer: org\nfail_on: warn\ndisable:\n  - machine.burrow_slot\n"
                    "allow:\n  - \"notes.md machine.macbook the doc is about the scanner\"\n"
                    "  - docs/* machine portable examples\n")
         code, out, _ = run_cli(["--all-files", self.tmp])

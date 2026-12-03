@@ -69,7 +69,7 @@
 .chat-main .turn.assistant .turn-content { max-width: 100%; }
 .chat-main .turn.user { margin-bottom: var(--sp-3); }
 .chat-main .turn.user .turn-content { flex-direction: column; align-items: flex-start; }
-/* Hollow's own wake note keeps the full width it had, and its own Copy in
+/* Burrow's own wake note keeps the full width it had, and its own Copy in
    its corner, shown on hover or focus. */
 .chat-main .turn.user .chat-host-note { align-self: stretch; }
 .chat-main .turn.user > .turn-copy { top: var(--sp-2); right: var(--sp-2); left: auto; font-family: var(--ui); font-size: var(--fs-caption); width: 24px; height: 24px; padding: 0; display: inline-grid; place-items: center; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--muted); opacity: 0; transition: opacity var(--t-fast); text-transform: none; letter-spacing: 0; }
@@ -143,10 +143,10 @@
 @container chat-column (max-width: 650px) {
   .chat-main .chat-scroll { padding: var(--sp-5); }
 }
-@container hollow-window (max-width: 68.75em) {
+@container burrow-window (max-width: 68.75em) {
   .chat-skills-link { display: none; }
 }
-@container hollow-window (max-width: 53.75em) {
+@container burrow-window (max-width: 53.75em) {
   .chat-workspace .chat-aside { width: 100%; flex: 1; border-right: 0; }
   .chat-workspace.history-open .chat-main { display: none; }
   .chat-workspace .chat-aside > .resize-handle { display: none; }

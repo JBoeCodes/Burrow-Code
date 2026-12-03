@@ -115,7 +115,7 @@ describe('finished-run fold (frontier F5)', () => {
   });
 
   it('keeps the text just before a question card visible when a later line is the answer', () => {
-    const card = 'mcp__hollow_questions__ask_user_questions';
+    const card = 'mcp__burrow_questions__ask_user_questions';
     const turns = [
       user(),
       asst('Let me look.', ['done']),
@@ -132,14 +132,14 @@ describe('finished-run fold (frontier F5)', () => {
     expect(runFolds(headed, idle).get(1)).toMatchObject({ answer: 3, preface: 1 });
     expect(foldRoles(runFolds(headed, idle), headed).get(1)).toBe('head-answer');
     // A fenced card counts, and a preface that is already the answer needs no second row.
-    const fenced = [user(), asst('Which layout?\n```hollow-questions\n{}\n```', ['done'])];
+    const fenced = [user(), asst('Which layout?\n```burrow-questions\n{}\n```', ['done'])];
     expect(runFolds(fenced, idle).get(1)).toMatchObject({ answer: 1, preface: null });
     // A reply with no card does not grow a preface.
     expect(runFolds([user(), asst('Look.', ['done']), asst('Done.')], idle).get(1)?.preface).toBeNull();
   });
 
   it('keeps the explanation when the card is only a hidden fence', () => {
-    const fence = '```hollow-questions\n{"questions":[]}\n```';
+    const fence = '```burrow-questions\n{"questions":[]}\n```';
     const split = [
       user(),
       asst('Let me look.', ['done']),
@@ -151,12 +151,12 @@ describe('finished-run fold (frontier F5)', () => {
     expect([0, 1, 2, 3].map(i => roles.get(i) ?? 'normal')).toEqual(['normal', 'head-answer', 'answer', 'hidden']);
     const later = [...split, asst('Sent.')];
     expect(runFolds(later, idle).get(1)).toMatchObject({ answer: 4, preface: 2 });
-    const nextOnly = [user(), asst('Look.', ['done']), asst('The answer.'), asst('```hollow-next\nNext\n```')];
+    const nextOnly = [user(), asst('Look.', ['done']), asst('The answer.'), asst('```burrow-next\nNext\n```')];
     expect(runFolds(nextOnly, idle).get(1)).toMatchObject({ answer: 2, preface: null });
   });
 
   it('does not keep a preface when the question call was not posted', () => {
-    const card = 'mcp__hollow_questions__ask_user_questions';
+    const card = 'mcp__burrow_questions__ask_user_questions';
     const rejected = [
       user(),
       asst('Let me look.', ['done']),

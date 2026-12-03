@@ -113,7 +113,7 @@ export const HOST_CONTRACT: Readonly<Record<CanvasHost, HostTerms>> = {
       expand: on('Expand grows it in place; Open source chat opens where it was made.'),
       pin: on('Unpin. Update to vN replaces a stale pin only after the new revision and its hash are verified. Pin menus offer Replace and Unpin; success shows a four-second notice with Show.'),
       compare: off('A pin keeps one exact version; compare versions in the gallery.'),
-      permission: on('Head tag: Read-only local data. A pin gets only values Hollow reads on this Mac and never inherits an internet permission.'),
+      permission: on('Head tag: Read-only local data. A pin gets only values Burrow reads on this Mac and never inherits an internet permission.'),
       answer: off('A pin is a snapshot; an ask-canvas is answered in its source conversation (Open source chat).'),
       accept: NO_ACCEPT_HERE,
     },
@@ -159,10 +159,10 @@ export interface PermissionTag { kind: PermissionKind; text: string; detail: str
  */
 export function permissionTag(mode: PermissionMode, base: PermissionMode, localOnly: boolean, what = 'canvas'): PermissionTag {
   if (localOnly) {
-    return { kind: 'local', text: 'Read-only local data', detail: `This pinned ${what} gets only values Hollow reads on this Mac. It can’t reach the internet or change anything.` };
+    return { kind: 'local', text: 'Read-only local data', detail: `This pinned ${what} gets only values Burrow reads on this Mac. It can’t reach the internet or change anything.` };
   }
   if (mode === 'offline') return { kind: 'none', text: 'No scripts · no internet', detail: `This ${what} runs no scripts and can’t reach the internet.` };
-  if (mode === 'canvas') return { kind: 'scripts', text: 'Scripts on · no internet', detail: `This ${what}’s scripts run in a sandbox, apart from Hollow. It can’t reach the internet. ⋯ → Allow internet to change that.` };
+  if (mode === 'canvas') return { kind: 'scripts', text: 'Scripts on · no internet', detail: `This ${what}’s scripts run in a sandbox, apart from Burrow. It can’t reach the internet. ⋯ → Allow internet to change that.` };
   const allowed = mode !== base;
   return {
     kind: 'internet',
@@ -183,7 +183,7 @@ export type CanvasStoreKind = 'workspace' | 'quick' | 'conversation' | null;
  */
 export function savedWords(s: { store: CanvasStoreKind; saved: boolean; revision: number | null; latest: number | null }): { text: string; detail: string } {
   if (s.saved) {
-    if (s.store === 'conversation') return { text: 'Saved with this conversation', detail: 'Kept in Hollow’s app data with this conversation, with its last 30 versions.' };
+    if (s.store === 'conversation') return { text: 'Saved with this conversation', detail: 'Kept in Burrow’s app data with this conversation, with its last 30 versions.' };
     if (s.store === 'quick') return { text: 'Saved with the COO', detail: 'Kept in the COO’s chats folder (outputs/canvases), with its last 30 versions.' };
     return { text: 'Saved in this workspace', detail: 'Kept in this workspace’s outputs/canvases, with its last 30 versions.' };
   }

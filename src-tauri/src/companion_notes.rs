@@ -31,7 +31,7 @@
 //! problem that can't clear by itself (not UTF-8, a folder, a locked file, a
 //! bad path) is refused, so one bad op never stalls the queue.
 //!
-//! **Once.** The ledger records each op after it applies; if Hollow stops in
+//! **Once.** The ledger records each op after it applies; if Burrow stops in
 //! between, the op comes again. Each kind can tell it already happened: a
 //! created note carries `companion-op: <opId>` in its front matter, appended
 //! lines end with an invisible `<!-- op:<opId> -->`, and an edit whose result
@@ -169,7 +169,7 @@ fn in_scope(vault: &Path, store: &Store, rel: &str, kinds: &[&str]) -> Result<()
     }
     if work_only && !scope.include_work_data {
         return Err(refused(format!(
-            "`{rel}` is work data, which this Hollow keeps off its devices"
+            "`{rel}` is work data, which this Burrow keeps off its devices"
         )));
     }
     if let Some(ws) = workspace {
@@ -179,7 +179,7 @@ fn in_scope(vault: &Path, store: &Store, rel: &str, kinds: &[&str]) -> Result<()
                 .any(|w| w.id == ws && (w.personal || scope.include_work_data));
         if !shared {
             return Err(refused(format!(
-                "workspace `{ws}` isn't one this Hollow shares with its devices"
+                "workspace `{ws}` isn't one this Burrow shares with its devices"
             )));
         }
     }
@@ -884,8 +884,8 @@ mod tests {
         write("notes/idea.md", "---\ntitle: Idea\n---\n\nFirst.\n");
         write("library/work/secret.md", "work");
         write("me/Identity.md", "me");
-        write("workspaces/hollow-1/WORKSPACE.md", "---\ntitle: hollow\n---\n\n# hollow\n\n## Current context\n\n- earlier\n\n## Decisions\n\n- d\n");
-        write("workspaces/hollow-1/PLAN.md", "# Plan\n\n- [ ] one\n");
+        write("workspaces/burrow-1/WORKSPACE.md", "---\ntitle: burrow\n---\n\n# burrow\n\n## Current context\n\n- earlier\n\n## Decisions\n\n- d\n");
+        write("workspaces/burrow-1/PLAN.md", "# Plan\n\n- [ ] one\n");
         write("workspaces/w-2/WORKSPACE.md", "---\ntitle: atlas2.0\n---\n");
         let store_dir = tempfile::tempdir().unwrap();
         let store = Store::at(store_dir.path().to_path_buf());
@@ -893,7 +893,7 @@ mod tests {
             &store,
             &companion_docs::Scope {
                 include_work_data: false,
-                personal_workspaces: vec!["hollow-1".into()],
+                personal_workspaces: vec!["burrow-1".into()],
                 seeded_at: Some("x".into()),
             },
         )
@@ -1076,11 +1076,11 @@ mod tests {
             &s.store,
             &s.device,
             OP,
-            &payload(json!({ "workspace": "hollow-1", "file": "brief", "text": "Called\nJordan" })),
+            &payload(json!({ "workspace": "burrow-1", "file": "brief", "text": "Called\nJordan" })),
             now,
         ));
         let brief =
-            std::fs::read_to_string(s.vault.path().join("workspaces/hollow-1/WORKSPACE.md"))
+            std::fs::read_to_string(s.vault.path().join("workspaces/burrow-1/WORKSPACE.md"))
                 .unwrap();
         let ctx = brief.find("## Current context").unwrap();
         let dec = brief.find("## Decisions").unwrap();
@@ -1092,11 +1092,11 @@ mod tests {
             &s.store,
             &s.device,
             OP,
-            &payload(json!({ "workspace": "hollow-1", "file": "plan", "text": "Buy milk" })),
+            &payload(json!({ "workspace": "burrow-1", "file": "plan", "text": "Buy milk" })),
             now,
         ));
         let plan =
-            std::fs::read_to_string(s.vault.path().join("workspaces/hollow-1/PLAN.md")).unwrap();
+            std::fs::read_to_string(s.vault.path().join("workspaces/burrow-1/PLAN.md")).unwrap();
         assert!(
             plan.contains("## From your devices\n\n- [ ] Buy milk (Safari, "),
             "{plan}"
@@ -1124,7 +1124,7 @@ mod tests {
             ),
             (json!({ "ref": "tasks/a.md", "text": "x" }), "is a task"),
             (
-                json!({ "ref": "workspaces/hollow-1/PLAN.md", "text": "x" }),
+                json!({ "ref": "workspaces/burrow-1/PLAN.md", "text": "x" }),
                 "is a workspace",
             ),
         ] {
@@ -1146,7 +1146,7 @@ mod tests {
             &payload(json!({ "workspace": "w-2", "file": "plan", "text": "x" })),
             now,
         ));
-        assert!(m.contains("isn't one this Hollow shares"), "{m}");
+        assert!(m.contains("isn't one this Burrow shares"), "{m}");
         #[cfg(unix)]
         {
             std::os::unix::fs::symlink(v.join("me/Identity.md"), v.join("notes/me.md")).unwrap();
@@ -1191,10 +1191,10 @@ mod tests {
         receipt(note_append(v, &s.store, &s.device, OP, &append, now));
         let text = std::fs::read_to_string(v.join("notes/idea.md")).unwrap();
         assert_eq!(text.matches("Again").count(), 1, "{text}");
-        let line = payload(json!({ "workspace": "hollow-1", "file": "plan", "text": "Milk" }));
+        let line = payload(json!({ "workspace": "burrow-1", "file": "plan", "text": "Milk" }));
         receipt(workspace_append(v, &s.store, &s.device, OP, &line, now));
         receipt(workspace_append(v, &s.store, &s.device, OP, &line, now));
-        let plan = std::fs::read_to_string(v.join("workspaces/hollow-1/PLAN.md")).unwrap();
+        let plan = std::fs::read_to_string(v.join("workspaces/burrow-1/PLAN.md")).unwrap();
         assert_eq!(plan.matches("Milk").count(), 1, "{plan}");
         // An edit already on disk counts as applied, not as a conflict.
         let cur = std::fs::read_to_string(v.join("notes/idea.md")).unwrap();

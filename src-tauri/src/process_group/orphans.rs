@@ -1,28 +1,28 @@
-//! Runs that outlive the Hollow process that started them (R2).
+//! Runs that outlive the Burrow process that started them (R2).
 //!
 //! [`GroupGuard`](super::GroupGuard) ends a run's processes only while the
-//! Hollow driving it is alive. When Hollow quits, crashes or is relaunched by
+//! Burrow driving it is alive. When Burrow quits, crashes or is relaunched by
 //! an install mid-turn, the agent CLI is reparented to launchd and keeps
 //! working: on 2026-09-29 such an "ended" turn merged PR #215 and merged main
 //! into a branch while the new turn was doing the same. So:
 //!
 //! 1. **The run ledger.** Every isolated guard adopted in the GUI process is
 //!    appended to `{app data}/run-ledger.json` ([`LEDGER_FILE`], under
-//!    `HOLLOW_APP_DATA_DIR` when set) as a [`LedgerEntry`]
+//!    `BURROW_APP_DATA_DIR` when set) as a [`LedgerEntry`]
 //!    `{runId, tag, pid, startTime, bootAt, ownerPid, ownerStart}` and
 //!    removed when the guard settles (or after its drop sweep). Writes are
 //!    whole-file atomic rewrites (temp file, fsync, rename) under a process
-//!    mutex and an `flock` on `run-ledger.json.lock`, since a second Hollow (a
+//!    mutex and an `flock` on `run-ledger.json.lock`, since a second Burrow (a
 //!    dev build beside the installed app) may share the directory. A missing
 //!    file is empty; an unreadable one is logged and replaced at the next
 //!    write; a malformed entry is dropped on its own.
 //! 2. **The boot sweep** ([`start_at_boot`], `lib.rs` setup, before history
 //!    reconciliation and `run_queue::recover_at_startup`). An entry is stale
-//!    only when its owner Hollow is provably gone: its pid is dead, or alive
+//!    only when its owner Burrow is provably gone: its pid is dead, or alive
 //!    with a different start time. This process's own entries and a live
-//!    foreign Hollow's are never touched. For each stale entry, a process is
+//!    foreign Burrow's are never touched. For each stale entry, a process is
 //!    the run's when its environment carries that entry's exact
-//!    `HOLLOW_RUN_TAG=<32 hex>` token, or when it is the recorded leader pid
+//!    `BURROW_RUN_TAG=<32 hex>` token, or when it is the recorded leader pid
 //!    AND still has the recorded start time; the groups those processes lead
 //!    or sit in are signalled whole, as [`GroupGuard::settle`] does. Then the
 //!    same sequence: SIGTERM, the grace period, SIGKILL from a fresh scan,
@@ -38,10 +38,10 @@
 //!    `RunEvent::Exit` could run. The GUI takes them over at setup, runs the
 //!    same quit settle (and the services stop) once, then asks Tauri to
 //!    exit. A second signal while settling exits at once. SIGHUP is left
-//!    alone when Hollow started with it ignored (`nohup`).
+//!    alone when Burrow started with it ignored (`nohup`).
 //! 5. **The crash reaper** ([`super::reaper`], A·R8): a crash (a panic, which
 //!    aborts in release, or a SIGKILL) runs no code at all, so a tiny
-//!    `hollow reaper` child started at setup waits for this process to exit
+//!    `burrow reaper` child started at setup waits for this process to exit
 //!    and sweeps its entries right away instead of at the next launch.
 //!
 //! Never matched: an untagged process, a process carrying some other tag
@@ -76,7 +76,7 @@ pub(crate) const LEDGER_FILE: &str = "run-ledger.json";
 /// Appended to an interrupted run-queue row whose leftovers the boot sweep
 /// stopped.
 pub(crate) const LEFTOVER_STOPPED_NOTE: &str =
-    "An earlier turn was still running after Hollow restarted; it was stopped.";
+    "An earlier turn was still running after Burrow restarted; it was stopped.";
 /// The whole quit settle, scans included.
 pub(crate) const QUIT_BUDGET: Duration = Duration::from_secs(3);
 const LEDGER_VERSION: u32 = 1;
@@ -89,10 +89,10 @@ const UNJUDGED_MAX_AGE_DAYS: i64 = 14;
 /// A dead leader's group is searched for survivors ([`group_survivors`])
 /// only when that leader started at most this long before the scan. With
 /// the reaper and the quit settle, a real survivor is found seconds after
-/// its Hollow exits; past this, a leaderless group with the recorded id is
+/// its Burrow exits; past this, a leaderless group with the recorded id is
 /// more likely a reused one than the run's.
 const SURVIVOR_WINDOW: Duration = Duration::from_secs(6 * 60 * 60);
-/// How long a ledger write waits for another Hollow's `flock` before
+/// How long a ledger write waits for another Burrow's `flock` before
 /// writing anyway (the lock only narrows a race between two processes).
 const FLOCK_WAIT: Duration = Duration::from_secs(1);
 
@@ -103,16 +103,16 @@ pub(crate) struct LedgerEntry {
     /// The history run id (a run-queue row's `history_run_id`), when known.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) run_id: Option<String>,
-    /// The run's `HOLLOW_RUN_TAG` (32 lowercase hex); the entry's key.
+    /// The run's `BURROW_RUN_TAG` (32 lowercase hex); the entry's key.
     pub(crate) tag: String,
     /// The leader's pid (also its process-group id).
     pub(crate) pid: i32,
     /// The leader's start stamp (`proc_info::process_start_micros`).
     #[serde(default)]
     pub(crate) start_time: Option<u64>,
-    /// When the owning Hollow process started.
+    /// When the owning Burrow process started.
     pub(crate) boot_at: DateTime<Utc>,
-    /// The owning Hollow process, and its start stamp.
+    /// The owning Burrow process, and its start stamp.
     pub(crate) owner_pid: i32,
     #[serde(default)]
     pub(crate) owner_start: Option<u64>,
@@ -136,7 +136,7 @@ struct LedgerDoc {
     entries: Vec<serde_json::Value>,
 }
 
-/// The Hollow process a ledger belongs to.
+/// The Burrow process a ledger belongs to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Boot {
     pub(crate) at: DateTime<Utc>,
@@ -159,9 +159,9 @@ impl Boot {
 pub(crate) enum Owner {
     /// This process (this boot).
     ThisProcess,
-    /// Another Hollow that is still running.
+    /// Another Burrow that is still running.
     Live,
-    /// Its Hollow is gone: the entry is swept.
+    /// Its Burrow is gone: the entry is swept.
     Gone,
     /// Liveness could not be read: left alone.
     Unknown,
@@ -188,7 +188,7 @@ pub(crate) fn owner_of(entry: &LedgerEntry, boot: &Boot) -> Owner {
     }
 }
 
-/// The run ledger of one Hollow process.
+/// The run ledger of one Burrow process.
 pub struct Ledger {
     path: PathBuf,
     boot: Boot,
@@ -428,7 +428,7 @@ pub(crate) struct BootSweep {
 }
 
 /// GUI setup, first thing: install the global ledger and end what earlier,
-/// dead Hollow processes left running. Blocks (on a helper thread, outside
+/// dead Burrow processes left running. Blocks (on a helper thread, outside
 /// the async runtime) until the sweep finishes: one file read when the
 /// ledger has nothing stale, up to about 6 s when leftovers ignore SIGTERM.
 /// Returns the history run ids whose leftovers were stopped.
@@ -463,14 +463,14 @@ pub(crate) fn start_at_boot(boot_at: DateTime<Utc>) -> HashSet<String> {
     }
 }
 
-/// End the processes of every entry whose owner Hollow is gone, then drop
+/// End the processes of every entry whose owner Burrow is gone, then drop
 /// those entries. A failed process scan keeps them for the next launch.
 #[cfg(unix)]
 pub(crate) async fn sweep_previous(ledger: &Ledger, t: &Timings) -> BootSweep {
     sweep_judged(ledger, t, |entry| owner_of(entry, &ledger.boot)).await
 }
 
-/// The crash reaper's sweep ([`super::reaper`]): end the runs of the Hollow
+/// The crash reaper's sweep ([`super::reaper`]): end the runs of the Burrow
 /// `parent` that just exited, and nobody else's. `parent_start` is its start
 /// stamp, read while it was provably alive (it was still the reaper's
 /// parent): an entry with that owner and stamp is swept without a liveness
@@ -485,7 +485,7 @@ pub(crate) async fn sweep_exited(
 ) -> BootSweep {
     sweep_judged(ledger, t, |entry| {
         if entry.owner_pid != parent {
-            // Another Hollow's entry: not this reaper's to judge.
+            // Another Burrow's entry: not this reaper's to judge.
             Owner::Live
         } else if parent_start.is_some() && entry.owner_start == parent_start {
             Owner::Gone
@@ -536,7 +536,7 @@ async fn sweep_judged(
             continue;
         }
         log(&format!(
-            "stopped {} process(es) left running by run {} (leader pid {}, Hollow pid {} started {}): pids {:?}, {}",
+            "stopped {} process(es) left running by run {} (leader pid {}, Burrow pid {} started {}): pids {:?}, {}",
             done.pids.len(),
             done.entry.run_id.as_deref().unwrap_or("(no run id)"),
             done.entry.pid,
@@ -616,7 +616,7 @@ pub(crate) fn quit_timings() -> Timings {
 pub(crate) struct QuitSignals {
     term: tokio::signal::unix::Signal,
     int: tokio::signal::unix::Signal,
-    /// `None` when Hollow started with SIGHUP ignored (`nohup`): it stays
+    /// `None` when Burrow started with SIGHUP ignored (`nohup`): it stays
     /// ignored, so a closing terminal never quits it.
     hup: Option<tokio::signal::unix::Signal>,
 }
@@ -662,7 +662,7 @@ async fn recv_some(signal: Option<&mut tokio::signal::unix::Signal>) -> Option<(
 }
 
 /// Whether `sig`'s disposition is "ignore" right now. Read before anything
-/// installs a handler, so it reflects how Hollow was started.
+/// installs a handler, so it reflects how Burrow was started.
 #[cfg(unix)]
 fn signal_ignored(sig: libc::c_int) -> bool {
     // SAFETY: an all-zero `sigaction` is a valid value, and a null new
@@ -767,7 +767,7 @@ fn group_survivors(entry: &LedgerEntry, rows: &[Proc]) -> HashMap<i32, String> {
 }
 
 /// Whether a dead leader's group may still hold the run's processes (all
-/// times in µs since the epoch): the owning Hollow and the leader both
+/// times in µs since the epoch): the owning Burrow and the leader both
 /// started after this machine booted, and the leader at most
 /// [`SURVIVOR_WINDOW`] before `now`.
 #[cfg(unix)]
@@ -903,7 +903,7 @@ mod tests {
         Boot::this_process(Utc::now())
     }
 
-    /// A Hollow process that has exited: a reaped child's pid.
+    /// A Burrow process that has exited: a reaped child's pid.
     async fn dead_boot() -> Boot {
         let mut child = Command::new("/usr/bin/true").spawn().expect("spawn true");
         let pid = child.id().unwrap() as i32;
@@ -916,7 +916,7 @@ mod tests {
     }
 
     fn helper_env(exe: &str) -> [(&str, &str); 2] {
-        [("HOLLOW_TEST_EXE", exe), ("HOLLOW_TEST_SLEEP_SECS", "60")]
+        [("BURROW_TEST_EXE", exe), ("BURROW_TEST_SLEEP_SECS", "60")]
     }
 
     /// The tagged helper, detached into its own group and reparented to
@@ -1055,7 +1055,7 @@ mod tests {
         let main = include_str!("../main.rs");
         assert!(has(
             main,
-            concat!("Some(\"reaper\") => return hollow_lib::", "run_reaper()")
+            concat!("Some(\"reaper\") => return burrow_lib::", "run_reaper()")
         ));
         assert_eq!(super::super::reaper::SUBCOMMAND, "reaper");
         let services = include_str!("../services.rs");
@@ -1063,9 +1063,9 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn boot_sweep_ends_a_dead_hollows_tagged_run_and_nothing_else() {
+    async fn boot_sweep_ends_a_dead_burrows_tagged_run_and_nothing_else() {
         let dir = tempfile::tempdir().unwrap();
-        // The earlier Hollow: it adopted the run, then died without settling
+        // The earlier Burrow: it adopted the run, then died without settling
         // (forget the guard: no settle, no Drop).
         let earlier = temp_ledger(&dir, dead_boot().await);
         let (guard, _child, orphan) = tagged_orphan(earlier, "run-left-behind").await;
@@ -1199,7 +1199,7 @@ mod tests {
             "entries": [
                 serde_json::to_value(&good).unwrap(),
                 { "tag": "not-hex", "pid": 5, "bootAt": Utc::now(), "ownerPid": 1 },
-                { "tag": "HOLLOW_RUN_TAG=", "pid": "x" },
+                { "tag": "BURROW_RUN_TAG=", "pid": "x" },
                 { "tag": "", "pid": 0, "bootAt": Utc::now(), "ownerPid": 1 },
             ],
         });
@@ -1367,9 +1367,9 @@ mod tests {
     }
 
     /// The ledger the helper processes below use.
-    const LEDGER_ENV: &str = "HOLLOW_TEST_LEDGER";
+    const LEDGER_ENV: &str = "BURROW_TEST_LEDGER";
     /// The pid the reaper helper watches.
-    const PARENT_ENV: &str = "HOLLOW_TEST_REAPER_PARENT";
+    const PARENT_ENV: &str = "BURROW_TEST_REAPER_PARENT";
     /// The line a helper prints once its run is live.
     const READY: &str = "HELPER_READY";
 
@@ -1384,7 +1384,7 @@ mod tests {
             "--test-threads=1",
             "--nocapture",
         ])
-        .env("HOLLOW_TEST_EXE", &exe)
+        .env("BURROW_TEST_EXE", &exe)
         .env(LEDGER_ENV, ledger)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
@@ -1414,7 +1414,7 @@ mod tests {
         ready
     }
 
-    /// Helper process: a Hollow with a live run that gets a quit signal.
+    /// Helper process: a Burrow with a live run that gets a quit signal.
     #[tokio::test]
     #[ignore = "helper process for the quit-signal test"]
     async fn quit_signal_helper() {
@@ -1430,7 +1430,7 @@ mod tests {
         settle_on_signal(signals, settle, |signal| std::process::exit(128 + signal)).await;
     }
 
-    /// Helper process: a Hollow started under `nohup` (SIGHUP ignored).
+    /// Helper process: a Burrow started under `nohup` (SIGHUP ignored).
     #[tokio::test]
     #[ignore = "helper process for the nohup test"]
     async fn nohup_helper() {
@@ -1445,46 +1445,46 @@ mod tests {
         settle_on_signal(signals, || {}, |signal| std::process::exit(128 + signal)).await;
     }
 
-    /// Wave 2 review nit: a Hollow started with SIGHUP ignored keeps it
+    /// Wave 2 review nit: a Burrow started with SIGHUP ignored keeps it
     /// ignored (a closing terminal doesn't quit it), while SIGTERM still
     /// settles and exits.
     #[tokio::test]
-    async fn sighup_stays_ignored_when_hollow_started_ignoring_it() {
+    async fn sighup_stays_ignored_when_burrow_started_ignoring_it() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join(LEDGER_FILE);
-        let mut hollow = helper_process("process_group::orphans::tests::nohup_helper", &path);
-        read_ready(&mut hollow, Duration::from_secs(20)).await;
-        let pid = hollow.id().unwrap() as i32;
+        let mut burrow = helper_process("process_group::orphans::tests::nohup_helper", &path);
+        read_ready(&mut burrow, Duration::from_secs(20)).await;
+        let pid = burrow.id().unwrap() as i32;
         // SAFETY: signalling the helper this test started.
         unsafe { libc::kill(pid, libc::SIGHUP) };
-        let hung_up = tokio::time::timeout(Duration::from_millis(700), hollow.wait()).await;
+        let hung_up = tokio::time::timeout(Duration::from_millis(700), burrow.wait()).await;
         assert!(hung_up.is_err(), "SIGHUP quit it: {hung_up:?}");
         // SAFETY: same helper, still running.
         unsafe { libc::kill(pid, libc::SIGTERM) };
-        let status = tokio::time::timeout(Duration::from_secs(10), hollow.wait())
+        let status = tokio::time::timeout(Duration::from_secs(10), burrow.wait())
             .await
             .expect("exits")
             .expect("waited");
         assert_eq!(status.code(), Some(128 + libc::SIGTERM), "{status:?}");
     }
 
-    /// A SIGTERM no longer kills Hollow before its runs are settled (A·R8):
+    /// A SIGTERM no longer kills Burrow before its runs are settled (A·R8):
     /// the live run's processes are ended and its entry removed, then
-    /// Hollow exits through the settle (code 128 + 15, not death by signal).
+    /// Burrow exits through the settle (code 128 + 15, not death by signal).
     #[tokio::test]
     async fn a_quit_signal_settles_live_runs_before_exiting() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join(LEDGER_FILE);
-        let mut hollow = helper_process("process_group::orphans::tests::quit_signal_helper", &path);
-        let orphan: i32 = read_ready(&mut hollow, Duration::from_secs(20))
+        let mut burrow = helper_process("process_group::orphans::tests::quit_signal_helper", &path);
+        let orphan: i32 = read_ready(&mut burrow, Duration::from_secs(20))
             .await
             .parse()
             .unwrap();
         let recorded = Ledger::new(path.clone(), now_boot()).read();
         let alive_before = is_running(orphan).await;
         // SAFETY: signalling the helper this test started.
-        unsafe { libc::kill(hollow.id().unwrap() as i32, libc::SIGTERM) };
-        let status = tokio::time::timeout(Duration::from_secs(10), hollow.wait()).await;
+        unsafe { libc::kill(burrow.id().unwrap() as i32, libc::SIGTERM) };
+        let status = tokio::time::timeout(Duration::from_secs(10), burrow.wait()).await;
         let gone = wait_gone(orphan, Duration::from_secs(1)).await;
         let left = Ledger::new(path, now_boot()).read();
         cleanup(&[orphan]);
@@ -1497,14 +1497,14 @@ mod tests {
             Some(128 + libc::SIGTERM),
             "exited through the settle, not killed by the signal: {status:?}"
         );
-        assert!(gone, "the run's processes were ended before Hollow exited");
+        assert!(gone, "the run's processes were ended before Burrow exited");
         assert!(left.is_empty(), "and its entry removed");
     }
 
-    /// Helper process: a Hollow with a live run and a reaper, that crashes.
+    /// Helper process: a Burrow with a live run and a reaper, that crashes.
     #[tokio::test]
     #[ignore = "helper process for the crash reaper test"]
-    async fn crashing_hollow_helper() {
+    async fn crashing_burrow_helper() {
         let Ok(path) = std::env::var(LEDGER_ENV) else {
             return;
         };
@@ -1525,7 +1525,7 @@ mod tests {
         unsafe { libc::kill(std::process::id() as i32, libc::SIGKILL) };
     }
 
-    /// Helper process: the crash reaper, as `hollow reaper` runs it.
+    /// Helper process: the crash reaper, as `burrow reaper` runs it.
     #[test]
     #[ignore = "helper process for the crash reaper test"]
     fn reaper_helper() {
@@ -1536,25 +1536,25 @@ mod tests {
         super::super::reaper::run(parent.parse().expect("parent pid"), path.into());
     }
 
-    /// A crash runs no code, so the reaper ends the crashed Hollow's runs
+    /// A crash runs no code, so the reaper ends the crashed Burrow's runs
     /// right away instead of leaving them to the next launch (A·R8).
     #[tokio::test]
-    async fn a_crashed_hollows_reaper_ends_its_runs() {
+    async fn a_crashed_burrows_reaper_ends_its_runs() {
         use std::os::unix::process::ExitStatusExt as _;
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join(LEDGER_FILE);
-        let mut hollow = helper_process(
-            "process_group::orphans::tests::crashing_hollow_helper",
+        let mut burrow = helper_process(
+            "process_group::orphans::tests::crashing_burrow_helper",
             &path,
         );
-        let ready = read_ready(&mut hollow, Duration::from_secs(20)).await;
+        let ready = read_ready(&mut burrow, Duration::from_secs(20)).await;
         let pids: Vec<i32> = ready
             .split_whitespace()
             .map(|pid| pid.parse().unwrap())
             .collect();
         let (orphan, reaper) = (pids[0], pids[1]);
         let recorded = Ledger::new(path.clone(), now_boot()).read();
-        let status = tokio::time::timeout(Duration::from_secs(10), hollow.wait()).await;
+        let status = tokio::time::timeout(Duration::from_secs(10), burrow.wait()).await;
         let gone = wait_gone(orphan, Duration::from_secs(10)).await;
         let reaper_done = wait_gone(reaper, Duration::from_secs(10)).await;
         let left = Ledger::new(path, now_boot()).read();
@@ -1563,7 +1563,7 @@ mod tests {
         let status = status.expect("ends").expect("waited");
         assert_eq!(status.signal(), Some(libc::SIGKILL), "a crash: {status:?}");
         assert_eq!(recorded.len(), 1, "the run was recorded");
-        assert!(gone, "the reaper ended the crashed Hollow's run");
+        assert!(gone, "the reaper ended the crashed Burrow's run");
         assert!(reaper_done, "and then exited");
         assert!(left.is_empty(), "removing the run's entry");
     }

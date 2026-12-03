@@ -1,4 +1,4 @@
-// Hollow updates Worker (design sections 4 and 11, row U3). Serves, from the
+// Burrow updates Worker (design sections 4 and 11, row U3). Serves, from the
 // R2 bucket bound as `UPDATES`:
 //
 //   GET|HEAD /channels/<main|nightly>.json         bearer token, channel allowed
@@ -35,9 +35,9 @@ const BUILD_PATH = /^\/builds\/([0-9.]+)\/([A-Za-z.]+)$/;
 const INSTALL_PATH = /^\/install\/([A-Za-z0-9_-]+)$/;
 
 const CONTENT_TYPES = /** @type {Record<string, string>} */ ({
-  'Hollow.app.tar.gz': 'application/gzip',
-  'Hollow.app.tar.gz.sig': 'text/plain; charset=utf-8',
-  'Hollow.dmg': 'application/x-apple-diskimage',
+  'Burrow.app.tar.gz': 'application/gzip',
+  'Burrow.app.tar.gz.sig': 'text/plain; charset=utf-8',
+  'Burrow.dmg': 'application/x-apple-diskimage',
   'notes.json': 'application/json; charset=utf-8',
 });
 
@@ -122,7 +122,7 @@ function textResponse(request, status, body, extra = {}) {
 
 /** The one 401 every token failure gets. @param {Request} request */
 function unauthorized(request) {
-  return textResponse(request, 401, BODIES.unauthorized, { 'WWW-Authenticate': 'Bearer realm="hollow-updates"' });
+  return textResponse(request, 401, BODIES.unauthorized, { 'WWW-Authenticate': 'Bearer realm="burrow-updates"' });
 }
 
 /**
@@ -152,7 +152,7 @@ export function createHandler({ now = Date.now, ttlMs = DEFAULT_PEOPLE_TTL_MS, e
     const header = request.headers.get('Authorization');
     const queryTokens = url.searchParams.getAll('token');
     if (queryTokens.length === 0) return bearerToken(header);
-    const dmg = route.kind === 'build' && route.file === 'Hollow.dmg';
+    const dmg = route.kind === 'build' && route.file === 'Burrow.dmg';
     if (!dmg || header !== null || queryTokens.length !== 1 || !isToken(queryTokens[0])) return null;
     return queryTokens[0];
   }
@@ -178,7 +178,7 @@ export function createHandler({ now = Date.now, ttlMs = DEFAULT_PEOPLE_TTL_MS, e
       'Cache-Control': viaQuery ? 'no-store' : 'private, max-age=3600',
       'Accept-Ranges': 'bytes',
     };
-    if (file === 'Hollow.dmg' || file === 'Hollow.app.tar.gz') extra['Content-Disposition'] = `attachment; filename="${file}"`;
+    if (file === 'Burrow.dmg' || file === 'Burrow.app.tar.gz') extra['Content-Disposition'] = `attachment; filename="${file}"`;
     const withObject = (/** @type {R2ObjectLike} */ object, /** @type {Record<string, string>} */ more = {}) => {
       const headers = baseHeaders({ ...extra, ...more });
       if (object.httpEtag) headers.set('ETag', object.httpEtag);
@@ -249,10 +249,10 @@ export function createHandler({ now = Date.now, ttlMs = DEFAULT_PEOPLE_TTL_MS, e
     let dmgPath = null;
     const manifest = await completeManifest(bucket, channel);
     if (manifest) {
-      const dmg = await bucket.head(buildKey(manifest.version, 'Hollow.dmg'));
+      const dmg = await bucket.head(buildKey(manifest.version, 'Burrow.dmg'));
       if (dmg && dmg.size > 0) {
         version = manifest.version;
-        dmgPath = buildPath(manifest.version, 'Hollow.dmg');
+        dmgPath = buildPath(manifest.version, 'Burrow.dmg');
       }
     }
     const headers = baseHeaders({

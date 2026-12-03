@@ -1,39 +1,39 @@
-//! Which Hollow this process is: the everyday app (`com.hollow.app`) or a
-//! side-by-side **candidate** (`com.hollow.app.<label>`, merged plan step 0),
+//! Which Burrow this process is: the everyday app (`com.burrow.app`) or a
+//! side-by-side **candidate** (`com.burrow.app.<label>`, merged plan step 0),
 //! read once from the running bundle's `Info.plist`.
 //!
 //! macOS already keys a bundle's WebKit storage, preferences, notifications
-//! and privacy grants by its identifier. Hollow's own stores outside the vault
-//! did not follow it: they were spelled `Hollow`, `hollow`, `com.hollow.app`
-//! and `com.hollow.secrets` at each call site, so a review build with a new
+//! and privacy grants by its identifier. Burrow's own stores outside the vault
+//! did not follow it: they were spelled `Burrow`, `burrow`, `com.burrow.app`
+//! and `com.burrow.secrets` at each call site, so a review build with a new
 //! identifier still shared the everyday app's session store, broker sockets,
 //! Keychain item, worktrees and config. Every such name now comes from here:
 //!
 //! | Store | Everyday | Candidate `<label>` |
 //! |---|---|---|
-//! | app data (`agent_settings::app_data_dir`) | `~/Library/Application Support/com.hollow.app` | `…/com.hollow.app.<label>` |
-//! | support folder (Sessions, indexes, leases, permits, heartbeat, config, themes) | `…/Application Support/Hollow` | `…/Application Support/Hollow-<label>` |
-//! | caches (broker sockets, build targets) and `~/.cache` | `hollow` | `hollow-<label>` |
-//! | logs | `~/Library/Logs/Hollow` | `~/Library/Logs/Hollow-<label>` |
-//! | Keychain service | `com.hollow.secrets` | `com.hollow.secrets.<label>`, no legacy import |
-//! | worktree root default | `~/Hollow/Worktrees` | `~/Hollow-<label>/Worktrees` |
+//! | app data (`agent_settings::app_data_dir`) | `~/Library/Application Support/com.burrow.app` | `…/com.burrow.app.<label>` |
+//! | support folder (Sessions, indexes, leases, permits, heartbeat, config, themes) | `…/Application Support/Burrow` | `…/Application Support/Burrow-<label>` |
+//! | caches (broker sockets, build targets) and `~/.cache` | `burrow` | `burrow-<label>` |
+//! | logs | `~/Library/Logs/Burrow` | `~/Library/Logs/Burrow-<label>` |
+//! | Keychain service | `com.burrow.secrets` | `com.burrow.secrets.<label>`, no legacy import |
+//! | worktree root default | `~/Burrow/Worktrees` | `~/Burrow-<label>/Worktrees` |
 //!
-//! A candidate also reads config only from `$HOLLOW_CONFIG` or its own support
+//! A candidate also reads config only from `$BURROW_CONFIG` or its own support
 //! folder ([`crate::config`]), refuses a vault or projects folder that overlaps
 //! the everyday vault ([`refuse_everyday_vault`]), never installs itself over
-//! `/Applications/Hollow.app` ([`crate::self_install`]), skips the global
+//! `/Applications/Burrow.app` ([`crate::self_install`]), skips the global
 //! shortcuts and login item, and starts no background agent on its own
 //! ([`background_agents_allowed`]). A process outside a bundle (`tauri dev`,
 //! `cargo run`, tests) is the everyday instance, as before.
 //!
-//! This separates Hollow's state, not the user account: agent CLIs and their
+//! This separates Burrow's state, not the user account: agent CLIs and their
 //! sign-ins, `~/.claude/skills`, Claude Code's claude.ai connectors and every
 //! file an agent's shell can reach are still shared. See docs/history/TEST_BED.md.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-pub const EVERYDAY_ID: &str = "com.hollow.app";
+pub const EVERYDAY_ID: &str = "com.burrow.app";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Instance {
@@ -51,7 +51,7 @@ impl Instance {
         }
     }
 
-    /// `com.hollow.app` is the everyday app; `com.hollow.app.<label>` is a
+    /// `com.burrow.app` is the everyday app; `com.burrow.app.<label>` is a
     /// candidate called `<label>`; any other identifier is a candidate named
     /// after the whole identifier. Labels keep `[a-z0-9-]` only.
     pub fn from_identifier(identifier: &str) -> Self {
@@ -96,12 +96,12 @@ impl Instance {
 
     /// Folder name under Application Support, Logs and the config dir.
     pub fn support_name(&self) -> String {
-        self.suffixed("Hollow", '-')
+        self.suffixed("Burrow", '-')
     }
 
     /// Folder name under `~/Library/Caches` and `~/.cache`.
     pub fn cache_name(&self) -> String {
-        self.suffixed("hollow", '-')
+        self.suffixed("burrow", '-')
     }
 
     /// The app-data folder name: the identifier itself.
@@ -162,10 +162,10 @@ pub fn bundle_identifier(exe: &Path) -> Option<String> {
         .map(str::to_string)
 }
 
-/// A review launch: a candidate bundle, or the older `HOLLOW_APP_DATA_DIR`
+/// A review launch: a candidate bundle, or the older `BURROW_APP_DATA_DIR`
 /// recipe. Neither takes the everyday app's global shortcuts or login item.
 pub fn is_review_launch() -> bool {
-    review_launch_for(current(), std::env::var_os("HOLLOW_APP_DATA_DIR").is_some())
+    review_launch_for(current(), std::env::var_os("BURROW_APP_DATA_DIR").is_some())
 }
 
 pub fn review_launch_for(instance: &Instance, app_data_override: bool) -> bool {
@@ -174,12 +174,12 @@ pub fn review_launch_for(instance: &Instance, app_data_override: bool) -> bool {
 
 /// Whether background agents (the silent heartbeat, "Keep learning") may
 /// start runs on their own. Always for the everyday app; a candidate only when
-/// launched with `HOLLOW_CANDIDATE_BACKGROUND=1`, so the test bed never spends
+/// launched with `BURROW_CANDIDATE_BACKGROUND=1`, so the test bed never spends
 /// on the user's accounts unprompted.
 pub fn background_agents_allowed() -> bool {
     background_allowed_for(
         current(),
-        std::env::var("HOLLOW_CANDIDATE_BACKGROUND").ok().as_deref(),
+        std::env::var("BURROW_CANDIDATE_BACKGROUND").ok().as_deref(),
     )
 }
 
@@ -200,27 +200,27 @@ pub fn may_change_shared_setup() -> bool {
 pub fn tray_tooltip(instance: &Instance, identity: &crate::app_menu::BuildIdentity) -> String {
     match &instance.label {
         None => identity.short_text(),
-        Some(label) => format!("Hollow review copy ({label})"),
+        Some(label) => format!("Burrow review copy ({label})"),
     }
 }
 
 /// What a review launch says when asked to update or restore an agent CLI.
 pub const REVIEW_AGENT_CLI_REFUSAL: &str =
-    "This is a review copy of Hollow: the agent CLIs are shared with the everyday app, so update them there.";
+    "This is a review copy of Burrow: the agent CLIs are shared with the everyday app, so update them there.";
 
 /// What a review launch says when asked to open at login.
 pub const REVIEW_LOGIN_ITEM_REFUSAL: &str =
-    "This is a review copy of Hollow: only the everyday app can open at login.";
+    "This is a review copy of Burrow: only the everyday app can open at login.";
 
 /// Set only by the retired test bed (docs/history/TEST_BED.md); kept pending
 /// an owner call. A candidate launched with
-/// `HOLLOW_CANDIDATE_AGENT_BIN=<absolute folder>` runs the agent CLIs it
+/// `BURROW_CANDIDATE_AGENT_BIN=<absolute folder>` runs the agent CLIs it
 /// finds there in place of the installed ones, so the bed can drive a turn
 /// with a fake CLI that prints nothing and bills no account. Agent CLIs
 /// resolve from fixed install locations before `$PATH` (a Finder-launched
 /// app has the bare system PATH), so a fake placed first on `$PATH` is never
 /// reached. The everyday app ignores the variable.
-pub const CANDIDATE_AGENT_BIN_ENV: &str = "HOLLOW_CANDIDATE_AGENT_BIN";
+pub const CANDIDATE_AGENT_BIN_ENV: &str = "BURROW_CANDIDATE_AGENT_BIN";
 
 /// The fake-agent folder this candidate was launched with, if any.
 pub fn candidate_agent_dir() -> Option<PathBuf> {
@@ -257,13 +257,13 @@ fn candidate_agent_bin_in(dir: &Path, name: &str) -> Option<PathBuf> {
 
 /// Set only by the retired test bed (docs/history/TEST_BED.md); kept pending
 /// an owner call. A candidate launched with
-/// `HOLLOW_CANDIDATE_JEV_ENDPOINT=http://127.0.0.1:<port>/…` sends every
+/// `BURROW_CANDIDATE_JEV_ENDPOINT=http://127.0.0.1:<port>/…` sends every
 /// Jev request (`jev::endpoint`) to that loopback fake instead of TypeSafe,
 /// so a bed row can switch Jev on with a dummy key and never reach the
 /// network. Only a plain-http URL to a literal loopback IP is honoured
 /// (not `localhost`, a name the system resolver answers); the everyday app
 /// ignores the variable.
-pub const CANDIDATE_JEV_ENDPOINT_ENV: &str = "HOLLOW_CANDIDATE_JEV_ENDPOINT";
+pub const CANDIDATE_JEV_ENDPOINT_ENV: &str = "BURROW_CANDIDATE_JEV_ENDPOINT";
 
 /// The loopback Jev endpoint this candidate was launched with, if any.
 pub fn candidate_jev_endpoint() -> Option<String> {
@@ -290,7 +290,7 @@ pub fn candidate_jev_endpoint_for(
 /// `raw` as a loopback Jev endpoint: `http://` to the literal IP 127.0.0.1
 /// or `[::1]` (never a host name, `localhost` included), no credentials.
 /// The one rule for the bed candidate's fake ([`candidate_jev_endpoint_for`])
-/// and `hollow jev-study --endpoint` (`jev_study`).
+/// and `burrow jev-study --endpoint` (`jev_study`).
 pub fn loopback_jev_url(raw: &str) -> Option<String> {
     let url = reqwest::Url::parse(raw.trim()).ok()?;
     // The parser writes an IP host in its canonical form (`127.1` is
@@ -302,20 +302,20 @@ pub fn loopback_jev_url(raw: &str) -> Option<String> {
 
 // ── Roots ────────────────────────────────────────────────────────────────
 
-/// `hollow serve --data-dir <dir>`: the support and cache roots live under
-/// `<dir>` too, so a serve beside this Mac's own Hollow shares none of its
+/// `burrow serve --data-dir <dir>`: the support and cache roots live under
+/// `<dir>` too, so a serve beside this Mac's own Burrow shares none of its
 /// stores (M1 PR 2 review). Never set in the app.
 static ISOLATED: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
 /// Move [`support_dir`] to `<dir>/Support` and the cache roots under
-/// `<dir>/Caches` for the rest of the process (`hollow serve --data-dir`),
+/// `<dir>/Caches` for the rest of the process (`burrow serve --data-dir`),
 /// before any store opens.
 pub(crate) fn isolate_under(dir: &Path) {
     let _ = ISOLATED.set(dir.to_path_buf());
 }
 
-/// `~/Library/Application Support/<Hollow|Hollow-label>` (`dirs::data_dir`),
-/// or `<dir>/Support` under `hollow serve --data-dir` ([`isolate_under`]).
+/// `~/Library/Application Support/<Burrow|Burrow-label>` (`dirs::data_dir`),
+/// or `<dir>/Support` under `burrow serve --data-dir` ([`isolate_under`]).
 pub fn support_dir() -> Option<PathBuf> {
     if let Some(dir) = ISOLATED.get() {
         return Some(dir.join("Support"));
@@ -336,26 +336,26 @@ fn cache_root() -> PathBuf {
     dirs::cache_dir().unwrap_or_else(std::env::temp_dir)
 }
 
-/// `~/Library/Caches/<hollow|hollow-label>`, else the temp dir.
+/// `~/Library/Caches/<burrow|burrow-label>`, else the temp dir.
 pub fn cache_dir() -> PathBuf {
     cache_root().join(current().cache_name())
 }
 
-/// A sibling cache folder such as `hollow-build-targets`, suffixed per instance.
+/// A sibling cache folder such as `burrow-build-targets`, suffixed per instance.
 pub fn cache_sibling(stem: &str) -> PathBuf {
     let name = match &current().label {
-        None => format!("hollow-{stem}"),
-        Some(label) => format!("hollow-{label}-{stem}"),
+        None => format!("burrow-{stem}"),
+        Some(label) => format!("burrow-{label}-{stem}"),
     };
     cache_root().join(name)
 }
 
-/// `~/.cache/<hollow|hollow-label>`.
+/// `~/.cache/<burrow|burrow-label>`.
 pub fn dot_cache_dir(home: &Path) -> PathBuf {
     home.join(".cache").join(current().cache_name())
 }
 
-/// `~/Library/Logs/<Hollow|Hollow-label>`.
+/// `~/Library/Logs/<Burrow|Burrow-label>`.
 pub fn logs_dir(home: &Path) -> PathBuf {
     home.join("Library/Logs").join(current().support_name())
 }
@@ -363,11 +363,11 @@ pub fn logs_dir(home: &Path) -> PathBuf {
 // ── The everyday vault ───────────────────────────────────────────────────
 
 /// The vault the everyday app is configured with, read from the config files
-/// it looks in (not `$HOLLOW_CONFIG`, which belongs to this launch).
+/// it looks in (not `$BURROW_CONFIG`, which belongs to this launch).
 pub fn everyday_vault(home: &Path) -> Option<PathBuf> {
     let candidates = [
-        home.join(".config/Hollow/config.json"),
-        home.join("Library/Application Support/Hollow/config.json"),
+        home.join(".config/Burrow/config.json"),
+        home.join("Library/Application Support/Burrow/config.json"),
     ];
     candidates.iter().find_map(|path| {
         let text = std::fs::read_to_string(path).ok()?;
@@ -403,7 +403,7 @@ pub fn refuse_everyday_vault_for(
     let everyday = everyday_vault(home)?;
     folders.iter().find(|folder| overlaps(folder, &everyday)).map(|folder| {
         format!(
-            "This is a candidate build ({}). It will not open {} because it overlaps the everyday Hollow vault {}. Point HOLLOW_CONFIG at a synthetic vault.",
+            "This is a candidate build ({}). It will not open {} because it overlaps the everyday Burrow vault {}. Point BURROW_CONFIG at a synthetic vault.",
             instance.identifier,
             folder.display(),
             everyday.display()
@@ -473,10 +473,10 @@ mod tests {
     fn the_everyday_identifier_keeps_every_existing_name() {
         let i = Instance::from_identifier(EVERYDAY_ID);
         assert!(!i.is_candidate());
-        assert_eq!(i.support_name(), "Hollow");
-        assert_eq!(i.cache_name(), "hollow");
-        assert_eq!(i.app_data_name(), "com.hollow.app");
-        assert_eq!(i.secret_service(), "com.hollow.secrets");
+        assert_eq!(i.support_name(), "Burrow");
+        assert_eq!(i.cache_name(), "burrow");
+        assert_eq!(i.app_data_name(), "com.burrow.app");
+        assert_eq!(i.secret_service(), "com.burrow.secrets");
         assert!(i.imports_legacy_secrets());
         assert_eq!(
             current(),
@@ -487,13 +487,13 @@ mod tests {
 
     #[test]
     fn a_candidate_identifier_renames_every_store() {
-        let c = Instance::from_identifier("com.hollow.app.candidate");
+        let c = Instance::from_identifier("com.burrow.app.candidate");
         let e = Instance::everyday();
         assert_eq!(c.label.as_deref(), Some("candidate"));
-        assert_eq!(c.support_name(), "Hollow-candidate");
-        assert_eq!(c.cache_name(), "hollow-candidate");
-        assert_eq!(c.app_data_name(), "com.hollow.app.candidate");
-        assert_eq!(c.secret_service(), "com.hollow.secrets.candidate");
+        assert_eq!(c.support_name(), "Burrow-candidate");
+        assert_eq!(c.cache_name(), "burrow-candidate");
+        assert_eq!(c.app_data_name(), "com.burrow.app.candidate");
+        assert_eq!(c.secret_service(), "com.burrow.secrets.candidate");
         assert!(
             !c.imports_legacy_secrets(),
             "legacy Keychain items are the everyday app's"
@@ -515,7 +515,7 @@ mod tests {
 
     #[test]
     fn a_candidate_runs_no_background_agent_unless_asked() {
-        let candidate = Instance::from_identifier("com.hollow.app.candidate");
+        let candidate = Instance::from_identifier("com.burrow.app.candidate");
         assert!(!background_allowed_for(&candidate, None));
         assert!(!background_allowed_for(&candidate, Some("true")));
         assert!(background_allowed_for(&candidate, Some("1")));
@@ -528,7 +528,7 @@ mod tests {
     #[test]
     fn odd_identifiers_become_safe_labels() {
         assert_eq!(
-            Instance::from_identifier("com.hollow.app.Studio Review")
+            Instance::from_identifier("com.burrow.app.Studio Review")
                 .label
                 .as_deref(),
             Some("studio-review")
@@ -540,7 +540,7 @@ mod tests {
             Some("com-example-other")
         );
         assert_eq!(
-            Instance::from_identifier("com.hollow.app.../")
+            Instance::from_identifier("com.burrow.app.../")
                 .label
                 .as_deref(),
             Some("candidate")
@@ -551,31 +551,31 @@ mod tests {
     #[test]
     fn the_bundle_identifier_is_read_from_the_enclosing_app() {
         let dir = tempfile::tempdir().unwrap();
-        let macos = dir.path().join("Hollow Candidate.app/Contents/MacOS");
+        let macos = dir.path().join("Burrow Candidate.app/Contents/MacOS");
         std::fs::create_dir_all(&macos).unwrap();
         let mut dict = plist::Dictionary::new();
         dict.insert(
             "CFBundleIdentifier".into(),
-            plist::Value::String("com.hollow.app.candidate".into()),
+            plist::Value::String("com.burrow.app.candidate".into()),
         );
         plist::Value::Dictionary(dict)
             .to_file_xml(macos.parent().unwrap().join("Info.plist"))
             .unwrap();
-        let exe = macos.join("hollow");
+        let exe = macos.join("burrow");
         std::fs::write(&exe, b"").unwrap();
         assert_eq!(
             bundle_identifier(&exe).as_deref(),
-            Some("com.hollow.app.candidate")
+            Some("com.burrow.app.candidate")
         );
         // Outside a bundle (cargo run, tauri dev): no identifier, so everyday.
-        let loose = dir.path().join("hollow");
+        let loose = dir.path().join("burrow");
         std::fs::write(&loose, b"").unwrap();
         assert_eq!(bundle_identifier(&loose), None);
     }
 
     fn home_with_everyday_vault(vault: &Path) -> tempfile::TempDir {
         let home = tempfile::tempdir().unwrap();
-        let cfg = home.path().join("Library/Application Support/Hollow");
+        let cfg = home.path().join("Library/Application Support/Burrow");
         std::fs::create_dir_all(&cfg).unwrap();
         std::fs::write(
             cfg.join("config.json"),
@@ -588,12 +588,12 @@ mod tests {
     #[test]
     fn a_candidate_refuses_the_everyday_vault_and_anything_overlapping_it() {
         let root = tempfile::tempdir().unwrap();
-        let real = root.path().join("hollow-vault");
+        let real = root.path().join("burrow-vault");
         let synthetic = root.path().join("candidate-vault");
         std::fs::create_dir_all(real.join("workspaces")).unwrap();
         std::fs::create_dir_all(&synthetic).unwrap();
         let home = home_with_everyday_vault(&real);
-        let candidate = Instance::from_identifier("com.hollow.app.candidate");
+        let candidate = Instance::from_identifier("com.burrow.app.candidate");
 
         assert!(refuse_everyday_vault_for(&candidate, home.path(), &[&synthetic]).is_none());
         for bad in [
@@ -618,7 +618,7 @@ mod tests {
 
     #[test]
     fn only_a_candidate_takes_the_fake_agent_folder() {
-        let candidate = Instance::from_identifier("com.hollow.app.candidate");
+        let candidate = Instance::from_identifier("com.burrow.app.candidate");
         let folder = std::ffi::OsStr::new("/bed/fake-agent/bin");
         assert_eq!(
             candidate_agent_dir_for(&candidate, Some(folder)),
@@ -651,7 +651,7 @@ mod tests {
 
     #[test]
     fn only_a_candidate_honours_a_loopback_jev_endpoint() {
-        let candidate = Instance::from_identifier("com.hollow.app.candidate");
+        let candidate = Instance::from_identifier("com.burrow.app.candidate");
         let fake = std::ffi::OsStr::new("http://127.0.0.1:47613/v1/systemone");
         assert_eq!(
             candidate_jev_endpoint_for(&candidate, Some(fake)).as_deref(),
@@ -758,20 +758,20 @@ mod tests {
     #[test]
     fn a_review_launch_never_changes_shared_setup() {
         let everyday = Instance::from_identifier(EVERYDAY_ID);
-        let candidate = Instance::from_identifier("com.hollow.app.vn1014");
+        let candidate = Instance::from_identifier("com.burrow.app.vn1014");
         assert!(!review_launch_for(&everyday, false));
         assert!(review_launch_for(&candidate, false));
-        // The older HOLLOW_APP_DATA_DIR recipe is a review launch too.
+        // The older BURROW_APP_DATA_DIR recipe is a review launch too.
         assert!(review_launch_for(&everyday, true));
         let identity =
             crate::app_menu::parse_identity(r#"{"version":"0.5.15","commit":"e928b5bd"}"#, "0");
         assert_eq!(
             tray_tooltip(&everyday, &identity),
-            "Hollow 0.5.15 · e928b5b"
+            "Burrow 0.5.15 · e928b5b"
         );
         assert_eq!(
             tray_tooltip(&candidate, &identity),
-            "Hollow review copy (vn1014)"
+            "Burrow review copy (vn1014)"
         );
     }
 }

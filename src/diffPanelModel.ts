@@ -84,7 +84,7 @@ export function scopeChoices(turns: readonly { ord: number; before: string; afte
 // when the file changes again it is unviewed on its own.
 
 export type ViewedStore = Record<string, Record<string, string>>;
-export const VIEWED_KEY = 'hollow.diffViewed';
+export const VIEWED_KEY = 'burrow.diffViewed';
 const MAX_FOLDERS = 20;
 const MAX_ENTRIES = 500;
 

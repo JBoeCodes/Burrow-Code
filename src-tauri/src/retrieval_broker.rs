@@ -80,10 +80,10 @@
 //! the broker's second half (`source_evidence`, re-exported here as
 //! [`select_attached`] and [`read_source`]): query-centred chunks of every
 //! attached file past a relevance floor share one 24 KB budget, and
-//! `hollow_vault`'s `read_source`
+//! `burrow_vault`'s `read_source`
 //! reads the rest of an attached or retrieved file in bounded ranges.
 //!
-//! The `hollow_vault` subprocess has no semantic index or embedder, so
+//! The `burrow_vault` subprocess has no semantic index or embedder, so
 //! `search_vault` is always lexical; when the app blends semantic
 //! candidates, its automatic retrieval can rank differently from
 //! `search_vault` for the same query, and the manifest says why.
@@ -159,7 +159,7 @@ impl Scope {
         }
     }
 
-    /// A project named by the caller (`HOLLOW_VAULT_SCOPE`, a test), or all.
+    /// A project named by the caller (`BURROW_VAULT_SCOPE`, a test), or all.
     pub fn explicit(project: Option<&str>) -> Self {
         match project.map(str::trim).filter(|p| !p.is_empty()) {
             Some(id) => Scope {
@@ -236,7 +236,7 @@ const DISCONNECTED_PREFIX: &str = "local-";
 ///    project (`git-worktree`).
 ///
 /// The one rule for automatic retrieval, `search_vault`
-/// (`HOLLOW_VAULT_SCOPE`), the `vault.retrieve` action and the manifest.
+/// (`BURROW_VAULT_SCOPE`), the `vault.retrieve` action and the manifest.
 pub fn resolve_scope(vault: &Path, cwd: &Path) -> Scope {
     let projects: Vec<(String, PathBuf)> = crate::directory_connections::projects(vault)
         .into_iter()
@@ -709,7 +709,7 @@ pub struct Ranked {
     pub vault_notices: Vec<String>,
     pub stats: RetrievalStats,
     /// What made the request historical (`note_lifecycle::history_cue`):
-    /// Hollow's own word for it, never the request's text.
+    /// Burrow's own word for it, never the request's text.
     pub history: Option<&'static str>,
     /// The lifecycle policy's decisions on the candidate set (F7).
     pub lifecycle: Vec<crate::run_manifest::LifecycleDecision>,
@@ -780,7 +780,7 @@ impl Pending {
         let (vault, query) = (vault.to_path_buf(), query.to_string());
         let started = Instant::now();
         std::thread::Builder::new()
-            .name("hollow-semantic".into())
+            .name("burrow-semantic".into())
             .spawn(move || {
                 let found = semantic_in_process(&vault, &query);
                 let _ = tx.send((found, crate::prep_timing::Mark::since(started)));
@@ -826,7 +826,7 @@ impl Pending {
 }
 
 /// [`retrieve`] without the semantic half, which `reason` explains (the
-/// `hollow_vault` subprocess has no semantic index or embedder).
+/// `burrow_vault` subprocess has no semantic index or embedder).
 pub fn retrieve_lexical(req: &Request, reason: &str) -> Ranked {
     let vault = req.vault;
     retrieve_with(
@@ -2299,7 +2299,7 @@ mod tests {
         }
     }
 
-    /// Review fix (F7): the policy is for learnings only. Hollow files a
+    /// Review fix (F7): the policy is for learnings only. Burrow files a
     /// replaced project as `projects/superseded/<name>.md` with `status:
     /// superseded`, and ADR-style notes and Notion pages keep a Superseded
     /// status or a `superseded_by` link of their own. A current-state

@@ -2,7 +2,7 @@
 //! (CD1, from chrome-devtools-mcp): a pinned version, and every telemetry,
 //! update-check and lookup opt-out preset. A connector that sends usage
 //! statistics by default is a connector that sends them the day it is added;
-//! the table is how Hollow notices, and the Computer control Doctor reports
+//! the table is how Burrow notices, and the Computer control Doctor reports
 //! each missing opt-out with its fix.
 //!
 //! Configuration only: nothing here edits a connector. Flag and variable names

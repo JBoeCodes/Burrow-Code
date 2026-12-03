@@ -1,4 +1,4 @@
-/** Hollow Canvas Kit entry (kit@1). Bundled and minified by
+/** Burrow Canvas Kit entry (kit@1). Bundled and minified by
  *  `scripts/build-canvas-kit.mjs` into `generated/kit.min.js`, which every
  *  artifact document inlines after the host runtime. Registration order
  *  follows `KIT_COMPONENTS`. */
@@ -49,19 +49,19 @@ const ELEMENTS: Record<KitComponent, CustomElementConstructor> = {
 // the baked tokens, and again whenever the runtime applies a theme message
 // (this listener is registered before any chart's, so charts redraw after).
 syncScheme();
-addEventListener('hollow-theme', syncScheme);
+addEventListener('burrow-theme', syncScheme);
 
 for (const name of KIT_COMPONENTS) define(name, ELEMENTS[name]);
 material();
 
 // The host's init carries the canvas's saved state: rendered components
 // restore the view the person left (tab, sort, open details).
-addEventListener('hollow-init', () => {
+addEventListener('burrow-init', () => {
   for (const el of Array.from(document.querySelectorAll('[data-hc-ready]'))) if (el instanceof KitElement) el._restore();
 });
 
 try {
-  Object.defineProperty(window, 'HollowKit', {
+  Object.defineProperty(window, 'BurrowKit', {
     value: Object.freeze({ version: KIT_VERSION, components: Object.freeze(KIT_COMPONENTS.slice()) }),
   });
 } catch {

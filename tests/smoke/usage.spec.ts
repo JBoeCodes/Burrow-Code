@@ -44,7 +44,7 @@ test('Settings → Usage separates missing run costs from known zero cap spend',
   // queue went (COO rebuild S6, 11-10), so it says so instead of a $0.
   // Settings PR 8: the caps sit on Limits.
   await showUsageTab(page, 'Limits');
-  const caps = panel.getByRole('list', { name: 'Caps Hollow keeps for you' });
+  const caps = panel.getByRole('list', { name: 'Caps Burrow keeps for you' });
   await expect(caps.locator('[data-cap="overnight"]')).toContainText('Spend per night isn’t shown here');
   await expect(caps.locator('[data-cap="overnight"]')).not.toContainText(ZERO_DOLLARS);
   // Preserve the whole-panel guard, excluding only the fixed cap list.

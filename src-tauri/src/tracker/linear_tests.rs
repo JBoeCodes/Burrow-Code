@@ -726,7 +726,7 @@ async fn a_refused_key_reads_as_auth_and_no_error_carries_the_key() {
     assert_eq!(
         hostile,
         TrackerError::Provider("an unrecognized error at issueLabels".into()),
-        "an unknown code and path words Hollow didn't send are left out"
+        "an unknown code and path words Burrow didn't send are left out"
     );
     let unseen = adapter.members().await.unwrap_err();
     assert!(
@@ -757,7 +757,7 @@ async fn an_issue_maps_every_detail_field() {
     node["cycle"] =
         json!({ "id": "cy1", "number": 12.0, "name": null, "startsAt": T0, "endsAt": T1 });
     node["projectMilestone"] = json!({ "id": "m1", "name": "Beta", "targetDate": "2026-12-01", "project": { "id": "p1" } });
-    node["labels"]["nodes"] = json!([{ "name": "Bug" }, { "name": "Hollow" }]);
+    node["labels"]["nodes"] = json!([{ "name": "Bug" }, { "name": "Burrow" }]);
     node["children"]["nodes"] = json!([other_side("ENG-8")]);
     node["relations"]["nodes"] = json!([
         { "type": "blocks", "relatedIssue": other_side("ENG-9") },
@@ -802,7 +802,7 @@ async fn an_issue_maps_every_detail_field() {
         (milestone.name.as_str(), milestone.project_id.as_deref()),
         ("Beta", Some("p1"))
     );
-    assert_eq!(issue.labels, vec!["Bug", "Hollow"]);
+    assert_eq!(issue.labels, vec!["Bug", "Burrow"]);
     assert_eq!(issue.children, vec!["ENG-8"]);
     let relation = |kind, key: &str| TrackerRelation {
         kind,
@@ -1010,8 +1010,8 @@ fn the_adapter_needs_this_provider_the_api_transport_a_team_and_a_key() {
 /// The read-only live smoke (overnight board rule 8). On this Mac only, the
 /// key read into the environment inside one command:
 ///
-/// `LINEAR_API_KEY="$(security find-generic-password -s hollow-linear -a default -w)"
-/// TRACKER_SMOKE_TEAM=<team id> hollow-slot --here cargo test --lib
+/// `LINEAR_API_KEY="$(security find-generic-password -s burrow-linear -a default -w)"
+/// TRACKER_SMOKE_TEAM=<team id> burrow-slot --here cargo test --lib
 /// tracker::linear::tests::live_read_only_smoke -- --ignored --nocapture`
 ///
 /// It calls reads only and prints counts, points and schema checks, never
@@ -1397,7 +1397,7 @@ async fn an_issue_history_maps_each_kind_of_change_oldest_first() {
           "fromPriority": 0, "toPriority": 2,
           "addedLabels": [{ "name": "Bug" }], "removedLabels": [{ "name": "Idea" }] },
         { "id": "h2", "createdAt": "2026-11-08T05:10:00.000Z", "actor": null,
-          "fromProject": null, "toProject": { "name": "Hollow" },
+          "fromProject": null, "toProject": { "name": "Burrow" },
           "fromTitle": "Old title", "toTitle": "New title", "updatedDescription": true },
         { "id": "h4", "createdAt": T1, "actor": { "name": "Ana" },
           "fromPriority": 2, "toPriority": 2, "addedLabels": [], "removedLabels": null }
@@ -1450,7 +1450,7 @@ async fn an_issue_history_maps_each_kind_of_change_oldest_first() {
     assert_eq!(project.actor, None, "an automation has no name");
     assert_eq!(
         (project.from.as_deref(), project.to.as_deref()),
-        (None, Some("Hollow"))
+        (None, Some("Burrow"))
     );
     let title = by("h2:title");
     assert_eq!(
@@ -1501,10 +1501,10 @@ async fn a_malformed_history_field_is_ignored_and_a_node_with_no_valid_change_is
         // Junk label entries are dropped; a node with only junk is skipped.
         { "id": "m3", "createdAt": T0, "addedLabels": [7, null, { "name": 3 }], "removedLabels": "Bug" },
         { "id": "m4", "createdAt": T0, "toPriority": "high", "fromTitle": 5, "toTitle": "x",
-          "toAssignee": [1], "toProject": "Hollow" },
+          "toAssignee": [1], "toProject": "Burrow" },
         // One bad field does not hide the valid one beside it.
         { "id": "m5", "createdAt": T1, "toState": 42, "fromProject": null,
-          "toProject": { "name": "Hollow" },
+          "toProject": { "name": "Burrow" },
           "addedLabels": [7, { "name": "Bug" }, { "name": 3 }] },
         // A valid node still maps.
         { "id": "ok", "createdAt": T1, "fromState": { "name": "Todo", "type": "unstarted" },
@@ -1628,7 +1628,7 @@ async fn a_create_naming_another_team_is_refused_before_any_request() {
 async fn a_write_asks_for_the_organization_once_and_refuses_another() {
     let org = |id: &'static str| {
         stub::serve(move |req| match req.operation().as_deref() {
-            Some("HollowOrgGuard") => {
+            Some("BurrowOrgGuard") => {
                 StubReply::data(json!({ "viewer": { "organization": { "id": id } } }))
             }
             Some("IssueCreate") => StubReply::data(
@@ -1655,7 +1655,7 @@ async fn a_write_asks_for_the_organization_once_and_refuses_another() {
         .iter()
         .filter_map(|r| r.operation())
         .collect();
-    assert_eq!(ops, ["HollowOrgGuard"], "no write was sent");
+    assert_eq!(ops, ["BurrowOrgGuard"], "no write was sent");
 
     let ours = org(crate::tracker::graphql::ORG_ID).await;
     let a = LinearAdapter::with_url(&ours.url, TEAM, KEY)
@@ -1676,7 +1676,7 @@ async fn a_write_asks_for_the_organization_once_and_refuses_another() {
         .collect();
     assert_eq!(
         ops,
-        ["HollowOrgGuard", "IssueCreate", "IssueCreate"],
+        ["BurrowOrgGuard", "IssueCreate", "IssueCreate"],
         "asked once"
     );
 }
@@ -1703,28 +1703,28 @@ async fn a_missing_create_is_absent_only_when_the_key_sees_other_teams() {
     assert!(matches!(found, Err(TrackerError::Provider(_))), "{found:?}");
 }
 
-// ---- T1: team routing and Hollow's labels ------------------------------------
+// ---- T1: team routing and Burrow's labels ------------------------------------
 
 #[test]
-fn team_for_routes_tracked_work_to_ai_and_hollow_only_work_to_hol() {
+fn team_for_routes_tracked_work_to_ai_and_burrow_only_work_to_hol() {
     assert_eq!(team_for(Work::Tracked, None), Ok(TEAM_ID));
-    assert_eq!(team_for(Work::HollowOnly, None), Ok(PERSONAL_TEAM_ID));
+    assert_eq!(team_for(Work::BurrowOnly, None), Ok(PERSONAL_TEAM_ID));
     assert_eq!(team_for(Work::Tracked, Some("  ")), Ok(TEAM_ID));
     // A named allowed team wins, by key (any case) or id.
     assert_eq!(team_for(Work::Tracked, Some("per")), Ok(PERSONAL_TEAM_ID));
-    assert_eq!(team_for(Work::HollowOnly, Some("ENG")), Ok(TEAM_ID));
-    assert_eq!(team_for(Work::HollowOnly, Some(TEAM_ID)), Ok(TEAM_ID));
-    // A HOL-only label marks Hollow-only work; needs-review lives in both.
-    assert_eq!(Work::of_labels(&["Commitment".into()]), Work::HollowOnly);
-    assert_eq!(Work::of_labels(&["hollow-lesson".into()]), Work::HollowOnly);
-    assert_eq!(Work::of_labels(&["agent".into()]), Work::HollowOnly);
+    assert_eq!(team_for(Work::BurrowOnly, Some("ENG")), Ok(TEAM_ID));
+    assert_eq!(team_for(Work::BurrowOnly, Some(TEAM_ID)), Ok(TEAM_ID));
+    // A HOL-only label marks Burrow-only work; needs-review lives in both.
+    assert_eq!(Work::of_labels(&["Commitment".into()]), Work::BurrowOnly);
+    assert_eq!(Work::of_labels(&["burrow-lesson".into()]), Work::BurrowOnly);
+    assert_eq!(Work::of_labels(&["agent".into()]), Work::BurrowOnly);
     assert_eq!(Work::of_labels(&["needs-review".into()]), Work::Tracked);
     assert_eq!(Work::of_labels(&[]), Work::Tracked);
 }
 
 #[test]
 fn team_for_refuses_lp_pro_and_every_other_team() {
-    for work in [Work::Tracked, Work::HollowOnly] {
+    for work in [Work::Tracked, Work::BurrowOnly] {
         for named in [
             "LP",
             "lp",
@@ -1736,7 +1736,7 @@ fn team_for_refuses_lp_pro_and_every_other_team() {
         ] {
             let error = team_for(work, Some(named)).unwrap_err();
             assert!(
-                error.contains("Hollow works only with") && error.contains("Nothing was sent"),
+                error.contains("Burrow works only with") && error.contains("Nothing was sent"),
                 "{named}: {error}"
             );
         }
@@ -1748,11 +1748,11 @@ fn labels_for_each_team_follow_d8() {
     assert_eq!(labels_for(TEAM_ID), ["needs-review", "commitment"]);
     assert_eq!(
         labels_for(PERSONAL_TEAM_ID),
-        ["needs-review", "commitment", "agent", "hollow-lesson"]
+        ["needs-review", "commitment", "agent", "burrow-lesson"]
     );
     assert!(labels_for(OTHER).is_empty());
     // Only a team commitment (T3e) is a HOL-default label AI keeps too.
-    for own in HOLLOW_ONLY_LABELS {
+    for own in BURROW_ONLY_LABELS {
         assert!(
             HOL_LABELS.contains(own) && (*own == "commitment") == AI_LABELS.contains(own),
             "{own}"

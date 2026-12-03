@@ -11,7 +11,7 @@ import {
 } from './kit/palette';
 
 const rgb = (hex: string): Rgb => parseColor(hex)!;
-/** Hollow's chart surfaces: --surface-card in the light and dark blocks. */
+/** Burrow's chart surfaces: --surface-card in the light and dark blocks. */
 const token = (block: RegExp, name: string) => {
   const body = block.exec(TOKENS_CSS)![1];
   return new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, 'i').exec(body)![1];
@@ -172,7 +172,7 @@ describe('kit chart palette (dataviz rules)', () => {
     expect(KIT_CSS).toContain(`:root[data-hc-scheme=dark]{${dark}}`);
   });
 
-  it('every dark step clears 3:1 on Hollow\'s dark card; light steps under 3:1 are the known relief slots', () => {
+  it('every dark step clears 3:1 on Burrow\'s dark card; light steps under 3:1 are the known relief slots', () => {
     expect(LIGHT_SURFACE.toLowerCase()).toBe('#ffffff');
     for (const c of SERIES_DARK) expect(contrast(rgb(c), rgb(DARK_SURFACE)), c).toBeGreaterThanOrEqual(3);
     const low = SERIES_LIGHT.filter(c => contrast(rgb(c), rgb(LIGHT_SURFACE)) < 3);
@@ -193,7 +193,7 @@ describe('kit chart palette (dataviz rules)', () => {
 describe('kit bundle constraints for K2', () => {
   it('never relies on ResizeObserver (dead in sandboxed WKWebView frames), and redraws on theme and reflow', () => {
     expect(KIT_JS).not.toContain('ResizeObserver');
-    expect(KIT_JS).toContain('"hollow-theme"');
+    expect(KIT_JS).toContain('"burrow-theme"');
     expect(KIT_JS).toContain('"hc-reflow"');
     expect(KIT_JS).toContain('devicePixelRatio');
   });

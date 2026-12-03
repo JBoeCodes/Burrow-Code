@@ -71,7 +71,7 @@ export function accessMenuItems<M extends string>(props: {
   danger: Record<M, boolean>;
   locked: boolean;
   note: string;
-  /** A last read-only line (Hollow's own cards on top of the mode). */
+  /** A last read-only line (Burrow's own cards on top of the mode). */
   footer?: string;
   onPick: (mode: M) => void;
 }): ActionMenuItem[] {

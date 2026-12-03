@@ -6,7 +6,7 @@
 //!
 //! **Two sources, stream first.**
 //!
-//! 1. The primary source is the last `rate_limit_event` Hollow's own Claude
+//! 1. The primary source is the last `rate_limit_event` Burrow's own Claude
 //!    runs printed. Claude Code 2.1.280 emits one near the start of every
 //!    `stream-json` run (all four recorded fixtures carry exactly one), and
 //!    again whenever the state it reads from an API response's headers
@@ -36,7 +36,7 @@
 //!    only when the user asks: the first time the card is shown with nothing
 //!    current, or on Refresh (`force`), at most once per
 //!    [`MIN_FETCH_INTERVAL_SECS`]. The CLI's own call may refresh its OAuth
-//!    token on a 401; Hollow's never does (see below).
+//!    token on a 401; Burrow's never does (see below).
 //!
 //! **A window past its `resetsAt` is not shown.** Its number describes the
 //! window that just ended (the CLI drops such windows from its own
@@ -47,7 +47,7 @@
 //! (`Claude Code-credentials[-<sha256(dir)[..8]>]`, account `$USER`), read
 //! with `/usr/bin/security find-generic-password -a <acct> -w -s <service>`,
 //! the same command the CLI uses, through `process_group::run_to_completion`
-//! (GUI-owned, settled). **Hollow never refreshes Claude Code's OAuth token**:
+//! (GUI-owned, settled). **Burrow never refreshes Claude Code's OAuth token**:
 //! an expired token hides the card. Refreshing would rotate the refresh token
 //! under the CLI's feet.
 //!
@@ -56,7 +56,7 @@
 //! unexpected body, hides the card and sets `disabled` for the rest of the
 //! process: the snapshot is cleared, stream events are ignored and nothing is
 //! retried, so it can never prompt twice. The only retry is restarting
-//! Hollow. An alternate-provider environment (API key, Bedrock, Vertex,
+//! Burrow. An alternate-provider environment (API key, Bedrock, Vertex,
 //! Foundry, a custom base URL or auth token) hides it too, and so does PR 6's
 //! billing probe classifying the account as API. The Keychain is read only
 //! when that probe found positive subscription evidence; an unknown account
@@ -104,7 +104,7 @@ const USAGE_BASE: &str = "https://api.anthropic.com";
 const USAGE_PATH: &str = "/api/oauth/usage";
 /// The `anthropic-beta` value the CLI sends with a claude.ai OAuth bearer.
 const OAUTH_BETA: &str = "oauth-2025-04-20";
-const USER_AGENT: &str = concat!("Hollow/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("Burrow/", env!("CARGO_PKG_VERSION"));
 /// The CLI's own timeouts: 2 s for the Keychain read, 5 s for the request.
 const KEYCHAIN_LIMIT: Duration = Duration::from_secs(2);
 const FETCH_TIMEOUT: Duration = Duration::from_secs(5);
@@ -130,7 +130,7 @@ pub const WEEKLY_SCOPED_PREFIX: &str = "weekly_scoped:";
 /// The endpoint windows the card shows, in display order.
 const ENDPOINT_WINDOWS: [&str; 4] = [FIVE_HOUR, SEVEN_DAY, SEVEN_DAY_OPUS, SEVEN_DAY_SONNET];
 
-/// An API key in Hollow's environment: Claude bills the key, not a plan.
+/// An API key in Burrow's environment: Claude bills the key, not a plan.
 /// PR 6's `usage::claude_env::alt_provider` covers the other alternate
 /// providers (Bedrock, Vertex, Foundry, an auth token, a base URL) and leaves
 /// the key to its own probe, so it is checked here beside it.
@@ -162,7 +162,7 @@ pub struct ClaudeQuotaWindow {
     /// RFC 3339 UTC.
     pub resets_at: Option<String>,
     pub source: QuotaSource,
-    /// When Hollow saw this value (RFC 3339 UTC), so the card can show its age.
+    /// When Burrow saw this value (RFC 3339 UTC), so the card can show its age.
     pub observed_at: String,
 }
 
@@ -566,7 +566,7 @@ fn accept_oauth(oauth: StoredOauth, now_ms: i64) -> Option<Credential> {
 
 /// Read Claude Code's login from the Keychain. Exit 44 is "not found"; any
 /// failure is an `Err` that the caller turns into "hidden for the session".
-/// `hollow serve` never reads it (M1 PR 3): a headless Mac has no login
+/// `burrow serve` never reads it (M1 PR 3): a headless Mac has no login
 /// Keychain to ask, so the card is simply hidden there.
 #[cfg(target_os = "macos")]
 async fn read_credential(service: &str, account: &str, now_ms: i64) -> Result<Credential, String> {
@@ -600,9 +600,9 @@ async fn read_credential(service: &str, account: &str, now_ms: i64) -> Result<Cr
         .ok_or_else(|| "Claude Code's stored login is expired or unreadable".to_string())
 }
 
-/// Why `hollow serve` reads no Claude Code login from the Keychain.
+/// Why `burrow serve` reads no Claude Code login from the Keychain.
 pub(crate) const SERVE_NO_KEYCHAIN: &str =
-    "hollow serve reads no Keychain; Claude Code's login stays with the CLI";
+    "burrow serve reads no Keychain; Claude Code's login stays with the CLI";
 
 // ── HTTP ────────────────────────────────────────────────────────────────────
 
@@ -837,7 +837,7 @@ impl QuotaState {
         self.disabled.store(true, Ordering::SeqCst);
         self.lock().held.clear();
         eprintln!(
-            "[claude-quota] plan usage hidden until Hollow restarts: {}",
+            "[claude-quota] plan usage hidden until Burrow restarts: {}",
             crate::claude_runner::redact(reason)
         );
     }
@@ -851,7 +851,7 @@ pub fn register_gui() {
     STATE.register();
 }
 
-/// Record a `rate_limit_event` from one of Hollow's own Claude runs. Cheap
+/// Record a `rate_limit_event` from one of Burrow's own Claude runs. Cheap
 /// and non-blocking beyond a copy under a leaf lock; safe inside
 /// `process_group::drive` callbacks while a run holds the vault lease.
 pub fn observe_stream(quota: &StreamQuota) {
@@ -874,7 +874,7 @@ pub fn login_view() -> Option<ClaudeQuota> {
 /// user's claude.ai connectors and check whether each is signed in.
 pub(crate) async fn login_bearer() -> Result<reqwest::header::HeaderValue, String> {
     if !STATE.registered.load(Ordering::SeqCst) {
-        return Err("claude.ai sign-in is only read by the Hollow app".to_string());
+        return Err("claude.ai sign-in is only read by the Burrow app".to_string());
     }
     #[cfg(not(target_os = "macos"))]
     {
@@ -893,7 +893,7 @@ pub(crate) async fn login_bearer() -> Result<reqwest::header::HeaderValue, Strin
 }
 
 /// An HTTP client for Anthropic calls made with the login: no redirects,
-/// Hollow's user agent, the given timeout.
+/// Burrow's user agent, the given timeout.
 pub(crate) fn login_client(timeout: Duration) -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
@@ -936,7 +936,7 @@ pub(crate) async fn get_with_login(path: &str, beta: &str) -> Result<Value, Stri
 /// card outright, and only positive subscription evidence
 /// (`oauthAccount.billingType` in Claude Code's account file) permits the
 /// Keychain read, so an API or unknown user is never prompted. An unknown
-/// account still shows stream observations from Hollow's own runs.
+/// account still shows stream observations from Burrow's own runs.
 pub async fn get(force: bool) -> Option<ClaudeQuota> {
     use crate::usage::Billing;
     // Unregistered (an MCP subprocess, a test): nothing, not even the probe.
@@ -1456,7 +1456,7 @@ mod tests {
             TOKEN.to_ascii_lowercase()
         )));
         assert!(request.contains("anthropic-beta: oauth-2025-04-20"));
-        assert!(request.contains("user-agent: hollow/"));
+        assert!(request.contains("user-agent: burrow/"));
 
         let mut errors = Vec::new();
         for (response, why) in [

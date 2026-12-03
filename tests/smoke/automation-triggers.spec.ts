@@ -21,7 +21,7 @@ async function seed(page: Page) {
     if (sessionStorage.getItem('triggersSeeded')) return;
     sessionStorage.setItem('triggersSeeded', '1');
     localStorage.setItem('mockWorkspaces', JSON.stringify(list));
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(['alpha-1', 'beta-2']));
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(['alpha-1', 'beta-2']));
   }, [[workspace('alpha-1', 'Alpha'), workspace('beta-2', 'Beta')]] as const);
   await page.goto('/?mock=1');
 }

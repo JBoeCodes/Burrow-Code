@@ -76,7 +76,7 @@ const PROSE = Array.from({ length: 60 }, (_, i) => `Closing paragraph ${i + 1} o
 
 for (const tools of [false, true]) test(`short transcript jump stays above content ${tools ? 'with' : 'without'} conversation tools`, async ({ page }) => {
   await page.setViewportSize({ width: 720, height: 480 });
-  await page.addInitScript(() => localStorage.setItem('hollow.studio.textScale', '125'));
+  await page.addInitScript(() => localStorage.setItem('burrow.studio.textScale', '125'));
   await installEventBridge(page);
   await openChat(page);
   await page.locator('.library-conversations').getByRole('button', { name: 'New chat', exact: true }).click();
@@ -168,11 +168,11 @@ test('Teach keeps a half-written draft', async ({ page }) => {
   await expect(answer.getByRole('button', { name: 'Useful', exact: true })).toHaveCount(1);
   await expect(answer.getByRole('button', { name: 'Not useful', exact: true })).toHaveCount(1);
   await answer.getByRole('button', { name: 'More actions', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Teach Hollow…', exact: true }).click();
-  await expect(composer).toHaveValue(/^abc\n\nTeach Hollow from this exchange/);
+  await page.getByRole('menuitem', { name: 'Teach Burrow…', exact: true }).click();
+  await expect(composer).toHaveValue(/^abc\n\nTeach Burrow from this exchange/);
   await answer.getByRole('button', { name: 'More actions', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Teach Hollow…', exact: true }).click();
-  expect((await composer.inputValue()).match(/Teach Hollow/g)).toHaveLength(1);
+  await page.getByRole('menuitem', { name: 'Teach Burrow…', exact: true }).click();
+  expect((await composer.inputValue()).match(/Teach Burrow/g)).toHaveLength(1);
   expect(await callCount(page, 'chat_send')).toBe(1);
 });
 
@@ -251,14 +251,14 @@ test('Copy conversation puts the whole conversation on the clipboard as Markdown
   await emit(page, { type: 'assistantText', text: 'First answer.', ...tag });
   await emit(page, { type: 'done', sessionId: null, ...tag });
   tag = await startTurn(page, 'Second question', 'run-copy-2');
-  await emit(page, { type: 'assistantText', text: 'Second answer.\n\n```hollow-next\nShip it\n```', ...tag });
+  await emit(page, { type: 'assistantText', text: 'Second answer.\n\n```burrow-next\nShip it\n```', ...tag });
   await emit(page, { type: 'done', sessionId: null, ...tag });
   await page.getByRole('button', { name: 'Actions for this conversation', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Copy conversation (Markdown)', exact: true }).click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { copied?: string }).copied ?? '')).toContain('## You\n\nFirst question');
   const copied = await page.evaluate(() => (window as unknown as { copied: string }).copied);
   expect(copied).toContain('## Claude\n\nSecond answer.');
-  expect(copied).not.toContain('hollow-next');
+  expect(copied).not.toContain('burrow-next');
 });
 
 test('Preferences opens Settings at Knowledge', async ({ page }) => {

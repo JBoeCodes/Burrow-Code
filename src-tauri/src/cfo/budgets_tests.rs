@@ -350,7 +350,7 @@ fn a_project_past_its_budget_holds_its_unattended_work() {
     std::fs::create_dir_all(&folder).unwrap();
     std::fs::write(
         folder.join("WORKSPACE.md"),
-        "---\nhollow_workspace: 1\ntitle: \"Project A\"\nstatus: active\n---\n\n# Project A\n",
+        "---\nburrow_workspace: 1\ntitle: \"Project A\"\nstatus: active\n---\n\n# Project A\n",
     )
     .unwrap();
     let now = Utc.with_ymd_and_hms(2026, 11, 10, 13, 0, 0).unwrap();

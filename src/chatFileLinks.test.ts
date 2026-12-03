@@ -169,7 +169,7 @@ describe('fileHrefFromCode (an inline-code path carries its cited lines)', () =>
     expect(click('README.md:12')).toEqual({ path: '/ws/README.md', line: 12 });
     expect(click('~/a.md:5')).toEqual({ path: '/Users/me/a.md', line: 5 });
     expect(click('notes/plan.md')).toEqual({ path: '/ws/notes/plan.md' });
-    // A Windows path still reads as a `C:` link, which Hollow can't open.
+    // A Windows path still reads as a `C:` link, which Burrow can't open.
     expect(fileHrefFromCode('C:\\a\\b.ts:12')).toBe('C:\\a\\b.ts#L12');
     expect(click('C:\\a\\b.ts:12')).toBeNull();
   });

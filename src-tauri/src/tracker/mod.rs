@@ -1,14 +1,14 @@
 //! The task tracker: provider-neutral types, the adapter trait and its
 //! errors (overhaul A2; contract `docs/TRACKER_SYNC.md`).
 //!
-//! Hollow's projects and tasks live in a tracker (Linear, team ENG only, since
+//! Burrow's projects and tasks live in a tracker (Linear, team ENG only, since
 //! 2026-11-07); the vault mirrors them. Everything outside this module says
 //! `tracker`: names, types, IPC, config, vault keys and copy. A provider's
 //! name appears only inside its adapter file and in its display name, so a
 //! second provider needs a new adapter file and nothing else.
 //!
 //! - [`settings`]: the tolerant `tracker` config block and the API key
-//!   (Hollow's one Keychain bundle, plus the one-click copy from a
+//!   (Burrow's one Keychain bundle, plus the one-click copy from a
 //!   provider's own Keychain item).
 //! - [`ipc`]: the shapes the Settings panel and the Tasks page read.
 //! - [`linear`]: the Linear adapter (`LinearAdapter`, the trait over
@@ -20,7 +20,7 @@
 //! - [`decision_log`]: a decision record's build log comment (DR1b), through
 //!   the same dry-run gate and outbox.
 //! - [`status`]: the Friday status per tracked project (A18), written into
-//!   Hollow, with an optional project status update in the tracker.
+//!   Burrow, with an optional project status update in the tracker.
 //!
 //! Done/open logic reads a state's [`StateKind`], never its name, so a
 //! provider's own words ("Delivered", "In Review") never matter.
@@ -66,7 +66,7 @@ pub(crate) fn adapter_for(
 }
 
 /// The same adapter with a key the caller read (the importer reads the
-/// provider's own Keychain item without copying it into Hollow's bundle).
+/// provider's own Keychain item without copying it into Burrow's bundle).
 pub(crate) fn adapter_with_key(
     config: &settings::TrackerConfig,
     key: &str,
@@ -136,7 +136,7 @@ impl StateKind {
         }
     }
 
-    /// Done for Hollow's purposes (hours saved, due lists): completed only.
+    /// Done for Burrow's purposes (hours saved, due lists): completed only.
     pub fn is_done(self) -> bool {
         self == StateKind::Completed
     }
@@ -211,7 +211,7 @@ impl TrackerUser {
     }
 }
 
-/// The one team Hollow may read and write. Every query names it; any node
+/// The one team Burrow may read and write. Every query names it; any node
 /// from another team is dropped before it reaches the vault.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
@@ -297,7 +297,7 @@ pub struct TrackerLink {
     pub created_at: Option<String>,
 }
 
-/// One comment. Read-only in Hollow (owned by the tracker); writing one from
+/// One comment. Read-only in Burrow (owned by the tracker); writing one from
 /// the issue detail is its own row (B5).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
@@ -435,7 +435,7 @@ pub struct TrackerIssue {
     pub created_at: String,
     /// When the issue last reached a completed state (RFC 3339; G4's "Done
     /// after the run started"). None when it isn't Done, or for an issue
-    /// mirrored before Hollow read this field (it fills at its next sync).
+    /// mirrored before Burrow read this field (it fills at its next sync).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(test, ts(optional))]
     pub completed_at: Option<String>,
@@ -492,7 +492,7 @@ pub struct TrackerProject {
     pub links: Vec<TrackerLink>,
 }
 
-/// An issue field Hollow may write. The vault key is [`Field::key`].
+/// An issue field Burrow may write. The vault key is [`Field::key`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(rename = "TrackerField"))]
 #[serde(rename_all = "camelCase")]
@@ -550,7 +550,7 @@ impl Field {
     }
 }
 
-/// Task-file keys the tracker owns and Hollow never pushes: a local edit to
+/// Task-file keys the tracker owns and Burrow never pushes: a local edit to
 /// one is restored on the next pass (design section 5).
 pub const READ_ONLY_KEYS: &[&str] = &[
     "creator",
@@ -607,7 +607,7 @@ pub struct NewIssue {
     /// serialized, so a shared-team request keeps its old journal key).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub team_id: Option<String>,
-    /// The issue's id, chosen by Hollow (a UUID v4) and kept in the create
+    /// The issue's id, chosen by Burrow (a UUID v4) and kept in the create
     /// journal before the request (Q-R22): the provider refuses a second
     /// create with it, and recovery reads that one issue. Never read from or
     /// written to JSON, so no caller supplies it and journal keys keep.
@@ -615,7 +615,7 @@ pub struct NewIssue {
     pub id: Option<String>,
 }
 
-/// Where a create sent with Hollow's own issue id landed (Q-R22).
+/// Where a create sent with Burrow's own issue id landed (Q-R22).
 #[derive(Debug, Clone)]
 pub enum CreateLanding {
     /// In the scoped team, read in full.
@@ -838,13 +838,13 @@ impl std::fmt::Display for TrackerError {
                 "The task tracker refused the saved API key. Save a new one in Settings, Sources, Task tracker.",
             ),
             TrackerError::OutOfScope => f.write_str(
-                "That item belongs to another team; Hollow only reads and writes its own team.",
+                "That item belongs to another team; Burrow only reads and writes its own team.",
             ),
             TrackerError::RateLimited { reset_at: Some(at) } => {
-                write!(f, "The task tracker asked Hollow to slow down until {at}.")
+                write!(f, "The task tracker asked Burrow to slow down until {at}.")
             }
             TrackerError::RateLimited { reset_at: None } => {
-                f.write_str("The task tracker asked Hollow to slow down; it will try again shortly.")
+                f.write_str("The task tracker asked Burrow to slow down; it will try again shortly.")
             }
             TrackerError::Conflict { .. } => f.write_str(
                 "The task tracker changed this item at the same time; its version was kept.",
@@ -878,7 +878,7 @@ pub trait TrackerAdapter: Send + Sync {
     fn for_team(&self, _team: &str) -> Option<Result<Box<dyn TrackerAdapter>, TrackerError>> {
         None
     }
-    /// The issue fields this provider accepts from Hollow.
+    /// The issue fields this provider accepts from Burrow.
     fn writable_fields(&self) -> &[Field];
     /// The rate-limit reading after the last request, when the provider sends one.
     fn rate(&self) -> Option<RateBudget>;
@@ -1027,7 +1027,7 @@ pub trait TrackerAdapter: Send + Sync {
     }
 
     fn create_issue(&self, issue: NewIssue) -> TrackerFuture<'_, TrackerIssue>;
-    /// Where a create sent with Hollow's own issue id landed (Q-R22): read
+    /// Where a create sent with Burrow's own issue id landed (Q-R22): read
     /// by that id in any team, id and team only, so a moved issue is told
     /// apart from one that never arrived. Only a complete, well-formed empty
     /// answer is [`CreateLanding::Absent`]; anything unclear is an error.

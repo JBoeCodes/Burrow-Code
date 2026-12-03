@@ -16,7 +16,7 @@
 //!    Health, religion, sexual orientation or gender identity, political
 //!    views, immigration status, ethnicity, criminal record, personal
 //!    finances and union membership are saved only when the person asks in
-//!    their own words ("remember that", Teach Hollow). This holds for an
+//!    their own words ("remember that", Teach Burrow). This holds for an
 //!    agent's proposal and for automatic capture.
 //! 3. **Tentative until a second message repeats it** ([`sight`]). An
 //!    automatic capture is first only a *sighting* in an app-data sidecar,
@@ -145,12 +145,12 @@ pub(crate) fn vet_agent_proposal(
         );
         if let Some(topic) = sensitive_topic(&all) {
             return Err(format!(
-                "This touches {topic}. Hollow saves that only when you ask in your own words (\"remember that ...\", Teach Hollow). Nothing queued."
+                "This touches {topic}. Burrow saves that only when you ask in your own words (\"remember that ...\", Teach Burrow). Nothing queued."
             ));
         }
     }
     let Some(words) = words else {
-        return Err("A learning has to quote a message you wrote in this chat, and this run has none Hollow still holds (an unattended run or another agent's chat teaches nothing). Mention it in your report instead. Nothing queued.".into());
+        return Err("A learning has to quote a message you wrote in this chat, and this run has none Burrow still holds (an unattended run or another agent's chat teaches nothing). Mention it in your report instead. Nothing queued.".into());
     };
     let quoted = person_quote(words, &payload.evidence_excerpt)
         || (asked && person_quote(words, &payload.statement));
@@ -302,7 +302,7 @@ fn sight_in(
     seen
 }
 
-/// Every sighting, newest last: tentative ones are what Hollow has seen once.
+/// Every sighting, newest last: tentative ones are what Burrow has seen once.
 /// (Each first sighting also shows in the day's memory change report as
 /// `tentative`; a Memory view reading this list is a later row.)
 #[cfg(test)]

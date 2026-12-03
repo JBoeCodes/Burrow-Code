@@ -116,7 +116,7 @@ export function latestRunIsBudgetStop(log: readonly { at: string; exitKind: stri
 }
 
 /** A workflow's `lastError` from a budget stop (the list has no run log;
- *  the message is Hollow's own, never agent text). */
+ *  the message is Burrow's own, never agent text). */
 export function isBudgetStopError(error: string | null | undefined): boolean {
   return !!error && error.startsWith(BUDGET_STOP_PREFIX);
 }

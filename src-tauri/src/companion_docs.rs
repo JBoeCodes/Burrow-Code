@@ -1,12 +1,12 @@
 //! Companion backend v2 (overnight 10-12/13, lane H): what of the vault the
 //! homelab backend may copy, beyond the task mirror of [`companion_bridge`].
-//! Design: the `hollow-companion` repo's `docs/BACKEND_V2.md`.
+//! Design: the `burrow-companion` repo's `docs/BACKEND_V2.md`.
 //!
 //! - **Scope.** Personal by default. `<support>/Companion/scope.json` holds
 //!   "include work data" (off) and the personal-workspace list. Only the
 //!   person's Settings changes it: front matter can opt a workspace *out*
 //!   (`scope: work`) but never in, because agents edit `WORKSPACE.md` freely.
-//!   The list is seeded once with Hollow's own and clearly personal
+//!   The list is seeded once with Burrow's own and clearly personal
 //!   workspaces; new workspaces stay off until added.
 //! - **Rules.** The same path rules as the daemon's `server/src/docs.rs`
 //!   (allowlist: notes, library notes, a personal workspace's brief, plan,
@@ -60,7 +60,7 @@ impl Scope {
 /// Titles (lower case) of workspaces that default to personal scope (anything
 /// uncertain stays off until enabled in Settings).
 const SEED_TITLES: &[&str] = &[
-    "hollow",
+    "burrow",
     "personal",
     "notes",
     "journal",
@@ -68,9 +68,9 @@ const SEED_TITLES: &[&str] = &[
     "scratch",
     "second-brain",
 ];
-/// Title fragments of Hollow's own build and release workspaces.
+/// Title fragments of Burrow's own build and release workspaces.
 const SEED_TITLE_PARTS: &[&str] = &[
-    "hollow",
+    "burrow",
     "canvas",
     "release",
     "light trails",
@@ -282,7 +282,7 @@ pub(crate) fn work_ids(vault: &Path) -> std::collections::HashSet<String> {
         .collect()
 }
 
-/// The first personal list: Hollow's own workspaces and the clearly personal
+/// The first personal list: Burrow's own workspaces and the clearly personal
 /// projects, never anything marked as work.
 pub(crate) fn seed(vault: &Path) -> Vec<String> {
     let empty = Scope {
@@ -760,19 +760,19 @@ mod tests {
         write(r, "drafts/heartbeat/d.md", "draft");
         write(
             r,
-            "workspaces/hollow-1/WORKSPACE.md",
-            "---\ntitle: hollow\nstatus: active\n---\n",
+            "workspaces/burrow-1/WORKSPACE.md",
+            "---\ntitle: burrow\nstatus: active\n---\n",
         );
-        write(r, "workspaces/hollow-1/PLAN.md", "plan");
-        write(r, "workspaces/hollow-1/outputs/r.md", "report");
-        write(r, "workspaces/hollow-1/outputs/c.canvas.html", "<html>");
+        write(r, "workspaces/burrow-1/PLAN.md", "plan");
+        write(r, "workspaces/burrow-1/outputs/r.md", "report");
+        write(r, "workspaces/burrow-1/outputs/c.canvas.html", "<html>");
         write(
             r,
-            "workspaces/hollow-1/sources/recording-1-x.md",
+            "workspaces/burrow-1/sources/recording-1-x.md",
             "transcript",
         );
-        write(r, "workspaces/hollow-1/sessions/s.md", "session");
-        write(r, "workspaces/hollow-1/.hollow-attachments/a.md", "att");
+        write(r, "workspaces/burrow-1/sessions/s.md", "session");
+        write(r, "workspaces/burrow-1/.burrow-attachments/a.md", "att");
         write(
             r,
             "workspaces/rel-2/WORKSPACE.md",
@@ -792,12 +792,12 @@ mod tests {
         write(
             r,
             "workspaces/x-4/WORKSPACE.md",
-            "---\ntitle: hollow\nscope: work\n---\n",
+            "---\ntitle: burrow\nscope: work\n---\n",
         );
         write(
             r,
             "workspaces/m-5/WORKSPACE.md",
-            "---\ntitle: hollow\nmerged_into: hollow-1\n---\n",
+            "---\ntitle: burrow\nmerged_into: burrow-1\n---\n",
         );
         write(
             r,
@@ -837,7 +837,7 @@ mod tests {
         write(
             v.path(),
             "workspaces/quick-chats/WORKSPACE.md",
-            "---\nhollow_workspace: 1\nkind: quick\ntitle: \"Quick chats\"\n---\n\n# Quick chats\n",
+            "---\nburrow_workspace: 1\nkind: quick\ntitle: \"Quick chats\"\n---\n\n# Quick chats\n",
         );
         let scope = Scope {
             include_work_data: false,
@@ -854,11 +854,11 @@ mod tests {
     }
 
     #[test]
-    fn the_seed_takes_hollow_and_personal_workspaces_never_work() {
+    fn the_seed_takes_burrow_and_personal_workspaces_never_work() {
         let v = vault();
         let seeded = seed(v.path());
         let set: std::collections::BTreeSet<&str> = seeded.iter().map(String::as_str).collect();
-        assert_eq!(set, ["hollow-1", "rel-2"].into_iter().collect());
+        assert_eq!(set, ["burrow-1", "rel-2"].into_iter().collect());
     }
 
     #[test]
@@ -867,7 +867,7 @@ mod tests {
         let scope = Scope {
             include_work_data: false,
             personal_workspaces: vec![
-                "hollow-1".into(),
+                "burrow-1".into(),
                 "w-3".into(),
                 "notion-34db".into(),
                 "x-4".into(),
@@ -885,10 +885,10 @@ mod tests {
             vec![
                 "library/notes/daily.md",
                 "notes/idea.md",
-                "workspaces/hollow-1/PLAN.md",
-                "workspaces/hollow-1/WORKSPACE.md",
-                "workspaces/hollow-1/outputs/r.md",
-                "workspaces/hollow-1/sources/recording-1-x.md",
+                "workspaces/burrow-1/PLAN.md",
+                "workspaces/burrow-1/WORKSPACE.md",
+                "workspaces/burrow-1/outputs/r.md",
+                "workspaces/burrow-1/sources/recording-1-x.md",
             ]
         );
     }
@@ -917,7 +917,7 @@ mod tests {
             "me/Identity.md",
             "drafts/heartbeat/d.md",
             "tasks/a.md",
-            "workspaces/hollow-1/sessions/s.md",
+            "workspaces/burrow-1/sessions/s.md",
             "library/records/people/ada.md",
             "library/records/meetings/2026/note.md",
             "workspaces/linear-acme-abcd1234/WORKSPACE.md",
@@ -945,7 +945,7 @@ mod tests {
         for include_work_data in [false, true] {
             let scope = Scope {
                 include_work_data,
-                personal_workspaces: vec!["linear-acme-abcd1234".into(), "hollow-1".into()],
+                personal_workspaces: vec!["linear-acme-abcd1234".into(), "burrow-1".into()],
                 seeded_at: None,
             };
             let mut cache = HashCache::default();
@@ -984,13 +984,13 @@ mod tests {
         let r = v.path();
         std::os::unix::fs::symlink(
             r.join("library/work"),
-            r.join("workspaces/hollow-1/outputs/linked"),
+            r.join("workspaces/burrow-1/outputs/linked"),
         )
         .unwrap();
         std::os::unix::fs::symlink(r.join("me/Identity.md"), r.join("notes/me.md")).unwrap();
         let scope = Scope {
             include_work_data: false,
-            personal_workspaces: vec!["hollow-1".into()],
+            personal_workspaces: vec!["burrow-1".into()],
             seeded_at: None,
         };
         let mut cache = HashCache::default();
@@ -1086,7 +1086,7 @@ mod tests {
         std::os::unix::fs::symlink(r.join("library/work"), r.join("library/notes")).unwrap();
         let scope = Scope {
             include_work_data: false,
-            personal_workspaces: vec!["linked-7".into(), "hollow-1".into()],
+            personal_workspaces: vec!["linked-7".into(), "burrow-1".into()],
             seeded_at: None,
         };
         let mut cache = HashCache::default();
@@ -1101,7 +1101,7 @@ mod tests {
                 .all(|p| !p.starts_with("workspaces/linked-7") && !p.starts_with("library/notes")),
             "{paths:?}"
         );
-        assert!(paths.contains(&"workspaces/hollow-1/PLAN.md".to_string()));
+        assert!(paths.contains(&"workspaces/burrow-1/PLAN.md".to_string()));
     }
 
     #[test]
@@ -1156,7 +1156,7 @@ mod tests {
         write(
             r,
             "workspaces/linear-old-10/WORKSPACE.md",
-            "---\ntitle: Old\nmerged_into: hollow-1\n---\n",
+            "---\ntitle: Old\nmerged_into: burrow-1\n---\n",
         );
         let sorted = |set: std::collections::HashSet<String>| {
             let mut ids: Vec<String> = set.into_iter().collect();
@@ -1165,13 +1165,13 @@ mod tests {
         };
         assert_eq!(
             sorted(shown_on_devices(r, false)),
-            ["hollow-1", "new-6", "rel-2"]
+            ["burrow-1", "new-6", "rel-2"]
         );
         assert_eq!(
             sorted(shown_on_devices(r, true)),
             [
                 "big-7",
-                "hollow-1",
+                "burrow-1",
                 "m-5",
                 "new-6",
                 "nobrief-9",
@@ -1182,7 +1182,7 @@ mod tests {
                 "x-4"
             ]
         );
-        assert!(never_on_devices("Linear-Acme") && !never_on_devices("hollow-1"));
+        assert!(never_on_devices("Linear-Acme") && !never_on_devices("burrow-1"));
         // A personal workspace id up to the folder rule's 120 characters is
         // shown too (delta review: the device scope's 96 left it out).
         let long_id = format!("personal-{}", "a".repeat(100));

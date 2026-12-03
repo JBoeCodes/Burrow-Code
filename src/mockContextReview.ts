@@ -44,7 +44,7 @@ function scanItem(id: string, over: Partial<ContextReviewItem> & { relPath: stri
     skipped: skipped.has(id),
     choices: [
       choice('personal', personal, !connected ? 'no-personal-root' : written.has(personal) ? 'target-exists' : null),
-      choice('project', user ? null : `${HOME}/Hollow/Projects/pricing-study`, user ? 'not-a-project-file' : null),
+      choice('project', user ? null : `${HOME}/Burrow/Projects/pricing-study`, user ? 'not-a-project-file' : null),
       choice('org', `ai-tools/imported/${agentDir}/${over.relPath.replace(/^\./, '')}`, connected ? null : 'no-org-root'),
     ],
     ...over,
@@ -54,12 +54,12 @@ function scanItem(id: string, over: Partial<ContextReviewItem> & { relPath: stri
 /** A Claude Code auto-memory entry with its PX6 sort. */
 function memoryItem(id: string, file: string, excerpt: string, sort: NonNullable<ContextReviewItem['sort']>): ContextReviewItem {
   const connected = get('mockContextLayers') === 'connected';
-  const relPath = `projects/-Users-mock-Hollow-Projects-pricing-study/memory/${file}`;
+  const relPath = `projects/-Users-mock-Burrow-Projects-pricing-study/memory/${file}`;
   const home = `home/mock-mac/${file}`;
   const base = scanItem(id, { relPath, kind: 'memory', excerpt, proposedLayer: sort.layer, sort });
   const choices: ContextReviewChoice[] = [
     base.choices[0],
-    choice('project', '-Users-mock-Hollow-Projects-pricing-study'),
+    choice('project', '-Users-mock-Burrow-Projects-pricing-study'),
     base.choices[2],
     choice('home', home, !connected ? 'no-personal-root' : written.has(home) ? 'target-exists' : null),
   ];
@@ -75,7 +75,7 @@ function items(): ContextReviewItem[] {
       scanItem('ctx-c20a00000002', { relPath: 'commands/ship.md', kind: 'command', excerpt: 'Ship the branch once the gate passes and the PR is green.' }),
       scanItem('ctx-c20a00000003', { relPath: 'memory/keys.md', kind: 'memory', withheld: 'secret', secretLike: true, blocked: 'secret', flags: [{ rule: 'anthropic-key', group: 'secret', severity: 'block', line: 2 }] }),
       scanItem('ctx-c20a00000004', { relPath: 'AGENTS.md', agent: 'codex', rootLabel: 'Codex', path: `${HOME}/.codex/AGENTS.md`, excerpt: 'Use tabs. Run the tests before every commit. Keep replies short.', duplicateOf: 'ctx-c20a00000001' }),
-      scanItem('ctx-c20a00000005', { relPath: 'CLAUDE.md', scope: 'project', agent: 'claudeCode', rootLabel: 'pricing-study', path: `${HOME}/Hollow/Projects/pricing-study/CLAUDE.md`, excerpt: 'This project builds with make and deploys from main.' }),
+      scanItem('ctx-c20a00000005', { relPath: 'CLAUDE.md', scope: 'project', agent: 'claudeCode', rootLabel: 'pricing-study', path: `${HOME}/Burrow/Projects/pricing-study/CLAUDE.md`, excerpt: 'This project builds with make and deploys from main.' }),
       memoryItem('ctx-c20a00000006', 'runner.md', 'The mac mini runner keeps its data on the external SSD; check free space first.', {
         layer: 'home', rule: 'disk-runner', reason: 'Home by rules disk-runner and named-machine: it names disks, cores, memory or runners and names this Mac or another machine (4 signs).',
       }),
@@ -126,7 +126,7 @@ export function mockContextReviewCommand(command: string, args: Record<string, u
       const layer = args.layer as ContextReviewLayer;
       const item = items().find(i => i.id === id);
       if (!item) throw new Error('That item is no longer here; scan again.');
-      if (item.blocked) throw new Error('This file looks like it holds a secret, so Hollow won\'t copy it anywhere.');
+      if (item.blocked) throw new Error('This file looks like it holds a secret, so Burrow won\'t copy it anywhere.');
       const c = item.choices.find(x => x.layer === layer);
       if (!c || c.disabled) throw new Error('That layer can\'t take this item.');
       accepted.add(id);

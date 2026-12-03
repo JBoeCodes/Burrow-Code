@@ -36,16 +36,16 @@ fn s(p: &Path) -> &str {
 #[test]
 fn a_tilde_root_expands_and_may_not_exist_yet() {
     let f = fixture();
-    let got = cr::normalize_root("~/Hollow/Context/personal", &f.home).unwrap();
-    assert_eq!(got, f.home.join("Hollow/Context/personal"));
-    let got = cr::normalize_root(&format!("{}//Hollow/Context/org/", s(&f.home)), &f.home).unwrap();
-    assert_eq!(got, f.home.join("Hollow/Context/org"));
+    let got = cr::normalize_root("~/Burrow/Context/personal", &f.home).unwrap();
+    assert_eq!(got, f.home.join("Burrow/Context/personal"));
+    let got = cr::normalize_root(&format!("{}//Burrow/Context/org/", s(&f.home)), &f.home).unwrap();
+    assert_eq!(got, f.home.join("Burrow/Context/org"));
 }
 
 #[test]
 fn a_relative_or_other_users_root_is_refused() {
     let f = fixture();
-    for bad in ["Hollow/Context", "./x", "~other/x"] {
+    for bad in ["Burrow/Context", "./x", "~other/x"] {
         assert_eq!(
             cr::normalize_root(bad, &f.home),
             Err(PathError::NotAbsolute),
@@ -59,13 +59,13 @@ fn a_relative_or_other_users_root_is_refused() {
 #[test]
 fn dot_dot_and_dot_parts_are_refused_even_when_they_would_land_inside() {
     let f = fixture();
-    let inside = format!("{}/Hollow/../Hollow/Context", s(&f.home));
+    let inside = format!("{}/Burrow/../Burrow/Context", s(&f.home));
     assert_eq!(
         cr::normalize_root(&inside, &f.home),
         Err(PathError::BadPart)
     );
     assert_eq!(
-        cr::normalize_root("~/Hollow/./Context", &f.home),
+        cr::normalize_root("~/Burrow/./Context", &f.home),
         Err(PathError::BadPart)
     );
     assert_eq!(cr::normalize_root("~/..", &f.home), Err(PathError::BadPart));
@@ -126,8 +126,8 @@ fn a_symlinked_parent_is_resolved_once_so_the_saved_path_has_none() {
     let f = fixture();
     let real = f.base.join("real");
     fs::create_dir_all(&real).unwrap();
-    symlink(&real, f.home.join("Hollow")).unwrap();
-    let got = cr::normalize_root("~/Hollow/Context/org", &f.home).unwrap();
+    symlink(&real, f.home.join("Burrow")).unwrap();
+    let got = cr::normalize_root("~/Burrow/Context/org", &f.home).unwrap();
     assert_eq!(got, real.join("Context/org"));
 }
 
@@ -423,12 +423,12 @@ fn set_root_saves_the_resolved_path_and_unsets_on_blank() {
         &path,
         &f.home,
         Layer::Personal,
-        Some("~/Hollow/Context/personal"),
+        Some("~/Burrow/Context/personal"),
     )
     .unwrap();
     assert_eq!(
         saved.personal.as_deref(),
-        Some(s(&f.home.join("Hollow/Context/personal")))
+        Some(s(&f.home.join("Burrow/Context/personal")))
     );
     assert_eq!(saved.org, None);
     assert_eq!(cr::settings_at(&path), saved);
@@ -447,7 +447,7 @@ fn set_root_saves_the_resolved_path_and_unsets_on_blank() {
 fn a_refused_root_leaves_the_saved_one_alone() {
     let f = fixture();
     let path = f.base.join("app/context-roots.json");
-    cr::set_root_at(&path, &f.home, Layer::Org, Some("~/Hollow/Context/org")).unwrap();
+    cr::set_root_at(&path, &f.home, Layer::Org, Some("~/Burrow/Context/org")).unwrap();
     let before = fs::read_to_string(&path).unwrap();
     assert_eq!(
         cr::set_root_at(&path, &f.home, Layer::Org, Some("~/../x")),
@@ -505,14 +505,14 @@ fn personal_and_org_may_not_be_the_same_or_nested() {
         &path,
         &f.home,
         Layer::Personal,
-        Some("~/Hollow/Context/personal"),
+        Some("~/Burrow/Context/personal"),
     )
     .unwrap();
     for bad in [
-        "~/Hollow/Context/personal",
-        "~/Hollow/Context/personal/org",
-        "~/Hollow/Context",
-        "~/Hollow",
+        "~/Burrow/Context/personal",
+        "~/Burrow/Context/personal/org",
+        "~/Burrow/Context",
+        "~/Burrow",
     ] {
         assert_eq!(
             cr::set_root_at(&path, &f.home, Layer::Org, Some(bad)),
@@ -521,7 +521,7 @@ fn personal_and_org_may_not_be_the_same_or_nested() {
         );
     }
     // APFS is case-insensitive: another case is the same folder.
-    for bad in ["~/hollow/context/PERSONAL", "~/HOLLOW"] {
+    for bad in ["~/burrow/context/PERSONAL", "~/BURROW"] {
         assert_eq!(
             cr::set_root_at(&path, &f.home, Layer::Org, Some(bad)),
             Err(PathError::Overlap),
@@ -533,7 +533,7 @@ fn personal_and_org_may_not_be_the_same_or_nested() {
         &path,
         &f.home,
         Layer::Org,
-        Some("~/Hollow/Context/personal-org"),
+        Some("~/Burrow/Context/personal-org"),
     )
     .unwrap();
 }
@@ -555,12 +555,12 @@ fn root_is_none_until_the_saved_folder_exists_and_none_if_it_turns_into_a_symlin
 }
 
 #[test]
-fn the_default_root_is_under_hollow_context() {
+fn the_default_root_is_under_burrow_context() {
     let home = cr::default_root(Layer::Personal).unwrap();
-    assert!(home.ends_with("Hollow/Context/personal"), "{home:?}");
+    assert!(home.ends_with("Burrow/Context/personal"), "{home:?}");
     assert!(cr::default_root(Layer::Org)
         .unwrap()
-        .ends_with("Hollow/Context/org"));
+        .ends_with("Burrow/Context/org"));
     assert_eq!(Layer::ALL.map(Layer::as_str), ["personal", "org"]);
 }
 
@@ -632,7 +632,7 @@ fn a_slug_is_suggested_from_the_macs_name() {
 #[test]
 fn machine_json_round_trips_and_keeps_unknown_fields() {
     let f = fixture();
-    let path = f.base.join("config/hollow/machine.json");
+    let path = f.base.join("config/burrow/machine.json");
     assert_eq!(cr::machine_slug_at(&path), None);
     assert_eq!(
         cr::set_machine_slug_at(&path, Some("macbook-pro")),
@@ -664,7 +664,7 @@ fn machine_json_round_trips_and_keeps_unknown_fields() {
 #[test]
 fn a_bad_slug_or_bad_machine_file_is_refused_and_left_alone() {
     let f = fixture();
-    let path = f.base.join("config/hollow/machine.json");
+    let path = f.base.join("config/burrow/machine.json");
     assert!(matches!(
         cr::set_machine_slug_at(&path, Some("Mac Mini")),
         Err(PathError::BadSlug(_))
@@ -683,13 +683,13 @@ fn a_bad_slug_or_bad_machine_file_is_refused_and_left_alone() {
 }
 
 /// M2: the machine id is written once, kept by the slug's writer (which is
-/// how a Hollow that knows only the slug writes the file: `MachineFile`
+/// how a Burrow that knows only the slug writes the file: `MachineFile`
 /// keeps unknown fields), and never replaced; a hand-edited file is refused
 /// and left alone.
 #[test]
 fn the_machine_id_is_written_once_and_kept_by_every_writer() {
     let f = fixture();
-    let path = f.base.join("config/hollow/machine.json");
+    let path = f.base.join("config/burrow/machine.json");
     assert_eq!(cr::machine_id_at(&path), None);
     let id = cr::ensure_machine_id_at(&path).unwrap();
     assert!(id.starts_with("m-") && id.len() == 18, "{id}");
@@ -721,7 +721,7 @@ fn the_machine_id_is_written_once_and_kept_by_every_writer() {
         serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
     assert_eq!(value["slug"], "mini");
     assert_eq!(value["later"], serde_json::json!([1]));
-    // An id Hollow never writes is replaced; a hand edit is refused.
+    // An id Burrow never writes is replaced; a hand edit is refused.
     fs::write(&path, r#"{"machineId": "M-NOT-OURS"}"#).unwrap();
     assert_eq!(cr::machine_id_at(&path), None);
     assert!(cr::ensure_machine_id_at(&path).unwrap().starts_with("m-"));

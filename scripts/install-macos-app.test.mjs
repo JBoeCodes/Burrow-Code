@@ -22,24 +22,24 @@ import {
 } from './install-macos-app.mjs';
 
 // Fake bundles: Contents/marker.json says who the bundle is and whether it
-// verifies; Contents/MacOS/hollow carries its build tag.
+// verifies; Contents/MacOS/burrow carries its build tag.
 function bed(t) {
-  const root = mkdtempSync(join(realpathSync(tmpdir()), 'hollow-install-'));
+  const root = mkdtempSync(join(realpathSync(tmpdir()), 'burrow-install-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const profile = { appName: 'Hollow', bundleId: 'com.hollow.app', installDir: join(root, 'Applications') };
+  const profile = { appName: 'Burrow', bundleId: 'com.burrow.app', installDir: join(root, 'Applications') };
   mkdirSync(profile.installDir);
   const make = (path, tag, { bad = false, failWhenInstalled = false, bundleId = profile.bundleId } = {}) => {
     mkdirSync(join(path, 'Contents', 'MacOS'), { recursive: true });
-    writeFileSync(join(path, 'Contents', 'MacOS', 'hollow'), tag);
+    writeFileSync(join(path, 'Contents', 'MacOS', 'burrow'), tag);
     writeFileSync(join(path, 'Contents', 'marker.json'), JSON.stringify({ tag, bad, failWhenInstalled, bundleId }));
     return path;
   };
-  const build = (tag, opts) => make(join(root, 'builds', tag, 'Hollow.app'), tag, opts);
+  const build = (tag, opts) => make(join(root, 'builds', tag, 'Burrow.app'), tag, opts);
   const marker = (path) => JSON.parse(readFileSync(join(path, 'Contents', 'marker.json'), 'utf8'));
   const tagOf = (path) => (existsSync(path) ? marker(path).tag : null);
   const p = layout(profile);
   const ops = {
-    identity: (b) => ({ version: '0.5.3', bundleId: marker(b).bundleId, executable: 'hollow' }),
+    identity: (b) => ({ version: '0.5.3', bundleId: marker(b).bundleId, executable: 'burrow' }),
     verify(b) {
       if (marker(b).bad || (marker(b).failWhenInstalled && b === p.installed)) throw new Error(`${marker(b).tag} does not verify`);
       return `EMBED_SELFTEST_OK ${marker(b).tag}`;
@@ -114,7 +114,7 @@ test('a release-stamped build installs; a version that is neither package.json n
 });
 
 test('acceptedVersions: package.json, the stamp of HEAD, and the stamp of the commit the bundle records', (t) => {
-  const root = mkdtempSync(join(realpathSync(tmpdir()), 'hollow-accepted-'));
+  const root = mkdtempSync(join(realpathSync(tmpdir()), 'burrow-accepted-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   writeFileSync(join(root, 'package.json'), JSON.stringify({ version: '0.5.15' }));
   const built = 'b'.repeat(40);
@@ -128,7 +128,7 @@ test('acceptedVersions: package.json, the stamp of HEAD, and the stamp of the co
   };
   assert.deepEqual(acceptedVersions(root, { git }), ['0.5.15', '0.6.1553']);
   // Built at 1552, then a docs-only commit moved HEAD to 1553.
-  const bundle = join(root, 'Hollow.app');
+  const bundle = join(root, 'Burrow.app');
   mkdirSync(join(bundle, 'Contents', 'Resources'), { recursive: true });
   const provenance = (commit) => writeFileSync(join(bundle, 'Contents', 'Resources', 'build-provenance.json'), JSON.stringify({ commit }));
   provenance(built);
@@ -270,7 +270,7 @@ test('the kept backup is not a duplicate app, even while Spotlight still lists i
   assert.deepEqual(duplicateApps(`${p.installed}\n${p.previous}\n`, profile), []);
   assert.deepEqual(duplicateApps(`${p.installed}\n${p.swap}\n${p.discard}\n${p.staged}`, profile), []);
   // A real second copy still fails the install.
-  assert.deepEqual(duplicateApps(`${p.installed}\n/Users/x/Downloads/Hollow.app\n`, profile), ['/Users/x/Downloads/Hollow.app']);
+  assert.deepEqual(duplicateApps(`${p.installed}\n/Users/x/Downloads/Burrow.app\n`, profile), ['/Users/x/Downloads/Burrow.app']);
 });
 
 test('the installer waits for an app that is quitting, and refuses one that stays up', (t) => {
@@ -299,13 +299,13 @@ test('the installer waits for an app that is quitting, and refuses one that stay
   assert.equal(c3.now(), 0);
 });
 
-// Review B·F02: a Hollow opened two seconds into the 30f3896e install, after
+// Review B·F02: a Burrow opened two seconds into the 30f3896e install, after
 // the installer's wait but before the swap, kept running the old binary.
 test('an app opened during the install is refused right before the swap, and nothing moves', (t) => {
   const { profile, p, build, ops, state, quiet } = bed(t);
   install(profile, build('a'), quiet);
   install(profile, build('b'), quiet);
-  // Nothing runs while the installer waits; Hollow opens while the current
+  // Nothing runs while the installer waits; Burrow opens while the current
   // app is being verified for the rotation.
   let opened = false;
   let cleaned = 0;
@@ -357,12 +357,12 @@ test('a successful install reports the installed commit and when it was swapped'
 });
 
 test('the app-process probe keeps the app and drops its subcommands', () => {
-  const exe = '/Applications/Hollow.app/Contents/MacOS/hollow';
+  const exe = '/Applications/Burrow.app/Contents/MacOS/burrow';
   const ps = [
     `  4034 Fri Oct  2 15:07:58 2026     ${exe}`,
     `  4040 Fri Oct  2 15:08:01 2026     ${exe} team-mcp`,
     `  4050 Fri Oct  2 15:09:12 2026     ${exe} -NSDocumentRevisionsDebugMode YES`,
-    `  4060 Fri Oct  2 15:09:12 2026     /Applications/Hollow Candidate.app/Contents/MacOS/hollow`,
+    `  4060 Fri Oct  2 15:09:12 2026     /Applications/Burrow Candidate.app/Contents/MacOS/burrow`,
     '     1 Mon Sep 21 21:34:43 2026     /sbin/launchd',
   ].join('\n');
   assert.deepEqual(appProcesses(ps, exe), [
@@ -479,7 +479,7 @@ test('a second installer refuses while one holds the lock, and leaves the build 
   let cleaned = 0;
   const { report, failure } = runInstall(profile, build('b'), { ops: { ...ops, cleanupBuild: () => { cleaned += 1; } }, log() {}, installId: 'second' });
   assert.ok(failure);
-  assert.match(report.reason, new RegExp(`another Hollow installer is running \\(pid ${process.pid}, install first\\)`));
+  assert.match(report.reason, new RegExp(`another Burrow installer is running \\(pid ${process.pid}, install first\\)`));
   assert.equal(report.installed, 'no');
   assert.equal(cleaned, 0, 'the build bundle may be what the first install is copying');
   assert.deepEqual(state(), { installed: 'a', previous: null, leftovers: [] });
@@ -518,7 +518,7 @@ test('two installers taking over one dead lock: the slower never deletes the fas
   };
   assert.throws(
     () => acquireLock(dir, { profile, installId: 'b', pid: 2222, alive: aliveForB, log() {} }),
-    /another Hollow installer is running \(pid 1111, install a\)/,
+    /another Burrow installer is running \(pid 1111, install a\)/,
   );
   assert.ok(first, 'A took the lock over');
   assert.equal(readJson(first.path).installId, 'a', 'A still holds the lock it took');
@@ -540,10 +540,10 @@ test('a takeover claim left by an installer that died mid-takeover is cleared', 
   lock.release();
 });
 
-test('a candidate bed moved by HOLLOW_TEST_BED keeps its own lock and journals', () => {
+test('a candidate bed moved by BURROW_TEST_BED keeps its own lock and journals', () => {
   const home = '/Users/someone';
-  const base = `${home}/Library/Application Support/com.hollow.app.candidate`;
-  assert.equal(candidateStateDir(`${home}/Hollow-candidate`, home), `${base}/installer`, 'the default bed keeps its folder');
+  const base = `${home}/Library/Application Support/com.burrow.app.candidate`;
+  assert.equal(candidateStateDir(`${home}/Burrow-candidate`, home), `${base}/installer`, 'the default bed keeps its folder');
   const a = candidateStateDir('/tmp/bed-a', home);
   const b = candidateStateDir('/tmp/bed-b', home);
   assert.match(a, new RegExp(`^${base.replace(/[.]/g, '\\.')}/installer-[0-9a-f]{12}$`));
@@ -553,7 +553,7 @@ test('a candidate bed moved by HOLLOW_TEST_BED keeps its own lock and journals',
 
 /** An interrupted install's journal, as a crash would leave it. */
 function crashedJournal(profile, id, { plan, movesDone, state }) {
-  const journal = openJournal(installStateDir(profile), profile, { id, source: '/builds/new/Hollow.app' });
+  const journal = openJournal(installStateDir(profile), profile, { id, source: '/builds/new/Burrow.app' });
   Object.assign(journal.record, { plan, movesDone, state, steps: [{ step: 'prepared', at: 'then' }] });
   journal.save();
   return journal.path;
@@ -635,7 +635,7 @@ test('when putting the apps back fails too, the report says unknown, never ok', 
     ...ops,
     cleanupBuild() {},
     verify(b, exe) {
-      if (b === p.installed && readFileSync(join(b, 'Contents', 'MacOS', 'hollow'), 'utf8') === 'c') {
+      if (b === p.installed && readFileSync(join(b, 'Contents', 'MacOS', 'burrow'), 'utf8') === 'c') {
         rmSync(p.previous, { recursive: true, force: true });
         throw new Error('c does not verify');
       }
@@ -671,5 +671,5 @@ test('the reopen check adds healthy (or running-mismatch) to the journal', (t) =
   held.release();
   assert.equal(ran, false);
   assert.equal(blocked.runningMatches, false);
-  assert.match(blocked.runningReason, /another Hollow installer is running/);
+  assert.match(blocked.runningReason, /another Burrow installer is running/);
 });

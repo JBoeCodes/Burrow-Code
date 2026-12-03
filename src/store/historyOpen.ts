@@ -21,7 +21,7 @@ export async function readHistoryConversation(key: string, current: () => boolea
 }
 
 /** A Claude history row left open before run 15 P4 removed that tab: a
- *  native Claude Code session id with no Hollow conversation key and
+ *  native Claude Code session id with no Burrow conversation key and
  *  nothing on screen. It can't be listed or shown any more, so its id is
  *  cleared (the draft stays) and the next send starts a new conversation,
  *  as the screen says, instead of quietly continuing the old transcript.
@@ -32,7 +32,7 @@ export function retireLegacyHistorySelection(): boolean {
   return true;
 }
 
-/** A conversation picked in Conversation history: a Hollow conversation
+/** A conversation picked in Conversation history: a Burrow conversation
  *  (`key`) or a legacy Claude Code transcript (`key` null, `sessionId` set). */
 export interface HistoryOpenTarget {
   key: string | null;

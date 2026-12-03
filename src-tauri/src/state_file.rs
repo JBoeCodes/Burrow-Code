@@ -1,4 +1,4 @@
-//! Fail-closed reads of Hollow's own JSON state and sidecar files (merged
+//! Fail-closed reads of Burrow's own JSON state and sidecar files (merged
 //! plan slice 4, review B·F08).
 //!
 //! A store that is read, changed and written back must never mistake a file
@@ -104,7 +104,7 @@ pub(crate) fn left_damaged(path: &Path, what: &str, why: &str) -> String {
     let at = path.display();
     format!(
         "{what} is damaged ({why}). It was left as is at {at}; nothing was moved or overwritten. \
-         Opening it in Hollow moves it aside and says where."
+         Opening it in Burrow moves it aside and says where."
     )
 }
 

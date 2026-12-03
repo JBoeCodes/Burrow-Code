@@ -48,7 +48,7 @@ mod tests {
     #[test]
     fn refuses_tilde_and_relative_targets() {
         for bad in [
-            "~/Library/Caches/hollow-app-a1-target",
+            "~/Library/Caches/burrow-app-a1-target",
             "~",
             "~dev/target",
             "/Users/dev/w/src-tauri/~/Library/Caches/t",
@@ -66,7 +66,7 @@ mod tests {
     fn accepts_absolute_targets_and_unset() {
         for good in [
             "",
-            "/Users/dev/Library/Caches/hollow-overnight-a",
+            "/Users/dev/Library/Caches/burrow-overnight-a",
             "/Users/dev/Library/Mobile Documents/com~apple~CloudDocs/t",
             "/tmp/a~b",
         ] {
@@ -77,11 +77,11 @@ mod tests {
     #[test]
     fn out_dir_under_a_tilde_folder_is_refused() {
         assert!(out_dir_problem(
-            "/Users/dev/w/src-tauri/~/Library/Caches/t/debug/build/hollow-1/out"
+            "/Users/dev/w/src-tauri/~/Library/Caches/t/debug/build/burrow-1/out"
         )
         .is_some());
         assert_eq!(
-            out_dir_problem("/Users/dev/Library/Caches/t/debug/build/hollow-1/out"),
+            out_dir_problem("/Users/dev/Library/Caches/t/debug/build/burrow-1/out"),
             None
         );
     }

@@ -36,7 +36,7 @@ export function deliveryRows(input: { status: BuildStatus | null; build: AppBuil
   else if (pr && /closed/i.test(pr.state)) rows.push({ step: 'published', state: 'failed', evidence: `PR #${pr.number} closed without merging` });
   else rows.push({ step: 'published', state: 'pending', evidence: s.upstream && !s.unpushed && s.ahead ? 'Pushed; no pull request' : 'Not pushed' });
   rows.push(pr && /merged/i.test(pr.state) ? { step: 'merged', state: 'done', evidence: `PR #${pr.number} merged` } : { step: 'merged', state: 'pending', evidence: 'Not merged' });
-  if (b?.isHollow) {
+  if (b?.isBurrow) {
     if (b.state === 'building') rows.push({ step: 'built', state: 'current', evidence: 'Building now' });
     else if (b.state === 'failed') rows.push({ step: 'built', state: 'failed', evidence: b.error ?? 'The last build failed' });
     else if (b.state === 'built' && b.commit) rows.push({ step: 'built', state: sameCommit(b.commit, s.head) ? 'done' : 'pending', evidence: sameCommit(b.commit, s.head) ? `Built from ${short(b.commit)}` : `Last build is from ${short(b.commit)}, not ${short(s.head)}` });

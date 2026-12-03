@@ -53,7 +53,7 @@ import '../styles/chat-canvas.css';
  *     (see tauri.conf.json). Everything else stays locked down.
  *
  * The wrapper inherits a handful of the app's theme tokens as `--app-*` CSS
- * variables so artifacts visually match Hollow without being able to mutate it.
+ * variables so artifacts visually match Burrow without being able to mutate it.
  */
 
 const MAX_H = 640;
@@ -88,7 +88,7 @@ export interface AskBridge {
   /** This view's own refusal (`not-current`, `unavailable`), or null. */
   refusal: () => DraftRefusal | null;
   /** Send the answers as the person's next message (question cards,
-   *  2026-10-14). Called only after Hollow's own Send was clicked and the
+   *  2026-10-14). Called only after Burrow's own Send was clicked and the
    *  frame answered that click's `collect`. Resolves null once sent, else
    *  the refusal. */
   send: (d: { answers: DraftAnswers; summary: string }) => Promise<DraftRefusal | null>;
@@ -96,7 +96,7 @@ export interface AskBridge {
   label: string;
   /** An earlier revision shown read-only: no Send at all. */
   past?: boolean;
-  /** Answers Hollow holds for this revision (P1-33), the same in every copy:
+  /** Answers Burrow holds for this revision (P1-33), the same in every copy:
    *  queued for after the running turn, or a Send that didn't go. */
   hold?: () => AskHold | null;
   /** Take them back: drop the hold; the answers stay in the canvas. */
@@ -334,7 +334,7 @@ export function HtmlArtifact(props: HtmlArtifactProps) {
   // Bridge `drafted`/`answered` (C4): posted to whichever frame is live now.
   const post = (m: unknown) => { try { frame?.contentWindow?.postMessage(m, '*'); } catch { /* frame gone */ } };
   createEffect(() => { const values = props.liveData?.(); if (values) post({ __hc: 1, kind: 'live-data', values }); });
-  // Ask-canvas Send (question cards, 2026-10-14): Hollow's own button,
+  // Ask-canvas Send (question cards, 2026-10-14): Burrow's own button,
   // under the frame. Its click posts `collect` with a fresh nonce; only the
   // frame's reply carrying that nonce, within COLLECT_TIMEOUT_MS, is sent.
   // A draft the frame posts on its own is refused (`unrequested`), so no
@@ -456,7 +456,7 @@ export function HtmlArtifact(props: HtmlArtifactProps) {
     const r = acceptFrameMessage(e, frame, props.bridge?.canvasId ?? null);
     if (!r.ok && r.reason !== 'source' && r.reason !== 'origin') {
       refused(e.data, r.reason);
-      // A reply to Hollow's Send that isn't valid for this canvas: say so
+      // A reply to Burrow's Send that isn't valid for this canvas: say so
       // under the frame. Never sends.
       const kind = (e.data as { kind?: unknown } | null)?.kind;
       if (collecting && (kind === 'draft' || kind === 'ask-invalid')) {
@@ -600,7 +600,7 @@ export function HtmlArtifact(props: HtmlArtifactProps) {
           something this view can grant (no policy buttons). */}
       <Show when={view() === 'preview' && ((!props.sourceView && !props.localOnly && asked()) || fallbackNote())}>
         <div class="artifact-ask" role="status" data-want={asked()?.want ?? 'fallback'}>
-          <Show when={asked()} fallback={<span class="artifact-ask-text">Scripts run only in the Hollow app; showing this without them.</span>}>
+          <Show when={asked()} fallback={<span class="artifact-ask-text">Scripts run only in the Burrow app; showing this without them.</span>}>
             {(a) => <>
               <span class="artifact-ask-text">{blockedLine(a().want, a().host, what())}</span>
               <button type="button" class="btn small" onClick={allow}>{a().want === 'scripts' ? 'Run scripts' : 'Allow'}</button>

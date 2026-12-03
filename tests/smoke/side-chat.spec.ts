@@ -13,10 +13,10 @@ async function seed(page: Page) {
   await page.addInitScript(([m, c]) => {
     if (sessionStorage.getItem('sideChatSeeded')) return;
     sessionStorage.setItem('sideChatSeeded', '1');
-    localStorage.removeItem('hollow.railCollapsed');
-    localStorage.removeItem('hollow.workspace');
-    localStorage.removeItem('hollow.sideChatOpen');
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(['alpha-1']));
+    localStorage.removeItem('burrow.railCollapsed');
+    localStorage.removeItem('burrow.workspace');
+    localStorage.removeItem('burrow.sideChatOpen');
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(['alpha-1']));
     localStorage.setItem('mockWorkspaces', JSON.stringify([{ id: 'alpha-1', title: 'Alpha', status: 'active', path: 'workspaces/alpha-1', cwd: c, modified: '2026-09-26T12:00:00Z' }]));
     localStorage.setItem('mockWorkspaceSessions', JSON.stringify([m]));
     const mm = m as { key: string; createdAt: string };

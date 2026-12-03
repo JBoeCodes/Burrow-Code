@@ -3,7 +3,7 @@
 //! **Closed:** no process runs the installed (or previous) bundle's
 //! executable itself (`ps` args equal to the executable, or it followed by a
 //! `-flag`; a subcommand child and this installer don't count). The helper
-//! is started as Hollow quits, so it waits up to the quit timeout first,
+//! is started as Burrow quits, so it waits up to the quit timeout first,
 //! like the `.mjs`'s `waitUntilQuit`.
 //!
 //! **Started (decided for U4):** after `open -n`, an app process of the
@@ -86,13 +86,13 @@ pub(crate) fn wait_until_quit(
     let deadline = deps.clock.now_ms() + timing.quit_ms;
     loop {
         let seen = running(exes, deps)
-            .map_err(|e| format!("could not check that Hollow is closed: {e}"))?;
+            .map_err(|e| format!("could not check that Burrow is closed: {e}"))?;
         if seen.is_empty() {
             return Ok(());
         }
         if deps.clock.now_ms() >= deadline {
             return Err(format!(
-                "Hollow is still running (pid {}) after {} s, so nothing was swapped; quit it and try again",
+                "Burrow is still running (pid {}) after {} s, so nothing was swapped; quit it and try again",
                 pids(&seen),
                 timing.quit_ms / 1000
             ));
@@ -102,7 +102,7 @@ pub(crate) fn wait_until_quit(
 }
 
 /// A process this installer's launch started: its pid and start stamp,
-/// so a TERM never reaches a reused pid or a Hollow it did not start.
+/// so a TERM never reaches a reused pid or a Burrow it did not start.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Ours {
     pub(crate) pid: i32,
@@ -115,7 +115,7 @@ pub(crate) struct Ours {
 ///
 /// `launched_ms` is when this attempt opened the app: a process that
 /// started after it (one that appeared after the start timeout) is named as
-/// a late start of this launch, not as another Hollow.
+/// a late start of this launch, not as another Burrow.
 pub(crate) fn stop(
     exe: &Path,
     ours: &[Ours],
@@ -159,13 +159,13 @@ pub(crate) fn stop(
     let mut problems = Vec::new();
     if !late.is_empty() {
         problems.push(format!(
-            "a Hollow process (pid {}) started after the reopen check gave up on it; it was left running",
+            "a Burrow process (pid {}) started after the reopen check gave up on it; it was left running",
             pids(&late)
         ));
     }
     if !foreign.is_empty() {
         problems.push(format!(
-            "another Hollow (pid {}) that was running before this launch was left alone",
+            "another Burrow (pid {}) that was running before this launch was left alone",
             pids(&foreign)
         ));
     }
@@ -218,12 +218,12 @@ impl Start {
             ),
             Start::LaunchFailed(why) => format!("could not open the app: {why}"),
             Start::NeverSettled => format!(
-                "no Hollow process stayed up {} s within {} s (each one exited and another started)",
+                "no Burrow process stayed up {} s within {} s (each one exited and another started)",
                 timing.settle_ms / 1000,
                 timing.watch_cap_ms() / 1000
             ),
             Start::NeverAppeared => format!(
-                "no Hollow process appeared within {} s",
+                "no Burrow process appeared within {} s",
                 timing.appear_ms / 1000
             ),
             Start::Exited { pid, after_ms } => {

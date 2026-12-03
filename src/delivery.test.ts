@@ -3,7 +3,7 @@ import { deliveryRows } from './delivery';
 import type { AppBuildStatus, BuildStatus, SelfInstallReceipt } from './workspaceTypes';
 
 const status = (over: Partial<BuildStatus> = {}): BuildStatus => ({ blocked: null, worktree: '/w', branch: 'feat/x', base: 'origin/main', head: 'abcdef1234567', ahead: 2, behind: 0, upstream: 'origin/feat/x', unpushed: 0, files: [], moreFiles: 0, commits: [], pr: { url: 'u', state: 'OPEN', number: 12 }, goal: '', ...over });
-const build = (over: Partial<AppBuildStatus> = {}): AppBuildStatus => ({ blocked: null, workspaceId: 'w', isHollow: true, state: 'built', otherJob: null, log: null, logTail: '', startedAt: null, finishedAt: null, error: null, commit: 'abcdef1', branch: 'feat/x', ...over });
+const build = (over: Partial<AppBuildStatus> = {}): AppBuildStatus => ({ blocked: null, workspaceId: 'w', isBurrow: true, state: 'built', otherJob: null, log: null, logTail: '', startedAt: null, finishedAt: null, error: null, commit: 'abcdef1', branch: 'feat/x', ...over });
 const receipt = (over: Partial<SelfInstallReceipt> = {}): SelfInstallReceipt => ({ result: { id: 'r1', ok: true, startedAt: '', finishedAt: '', commit: 'abcdef12', branch: 'feat/x', log: '', message: '' }, acknowledged: true, runningCommit: 'abcdef1234567', runningDirty: false, matchesRunning: true, summary: '', ...over });
 const state = (rows: ReturnType<typeof deliveryRows>, step: string) => rows.find(r => r.step === step)?.state;
 
@@ -49,7 +49,7 @@ describe('delivery record (next-level P20)', () => {
     expect(rows.find(r => r.step === 'committed')).toEqual({ step: 'committed', state: 'done', evidence: 'Merged into origin/main with PR #12' });
     expect(state(deliveryRows({ status: status({ ahead: 0, pr: null }), build: build(), receipt: null }), 'committed')).toBe('pending');
   });
-  it('non-Hollow repositories stop at merged', () => {
-    expect(deliveryRows({ status: status(), build: build({ isHollow: false }), receipt: null }).map(r => r.step)).toEqual(['local', 'committed', 'published', 'merged']);
+  it('non-Burrow repositories stop at merged', () => {
+    expect(deliveryRows({ status: status(), build: build({ isBurrow: false }), receipt: null }).map(r => r.step)).toEqual(['local', 'committed', 'published', 'merged']);
   });
 });

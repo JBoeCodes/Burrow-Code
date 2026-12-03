@@ -3,7 +3,7 @@ import { createSignal } from 'solid-js';
 /** Project colors the person picked (t3code parity 4.4, A8): project id to color
  *  id, kept on this Mac only. A project with no entry uses its default color
  *  (`projectIconColors.ts`). */
-const KEY = 'hollow.projectColors';
+const KEY = 'burrow.projectColors';
 
 function read(): Record<string, string> {
   try {

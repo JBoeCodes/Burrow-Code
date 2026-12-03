@@ -7,17 +7,17 @@
 //! zero failures), and the review state (draft / ready / accepted, plus
 //! `changed` when the file no longer matches the accepted hash).
 //!
-//! Review records are local and versioned: `{workspace}/.hollow/results.json`
+//! Review records are local and versioned: `{workspace}/.burrow/results.json`
 //! (dot-prefixed, so the workspace file walk, the vault watcher and agents'
 //! listings skip it). Accepting is compare-and-swap on the content hash the
 //! user was looking at, and keeps a snapshot of that exact text in
-//! `.hollow/results/<sha256>.txt` (text files up to 2 MiB) so a later edit can
+//! `.burrow/results/<sha256>.txt` (text files up to 2 MiB) so a later edit can
 //! be compared with what was accepted. A file's timestamp is never approval,
 //! and accepting publishes nothing.
 //!
 //! Only a person accepts (owner decision 3, merged plan slice 4, B·F05).
-//! Every write names its [`Reviewer`]: the user in Hollow's window, or an
-//! agent/automation run through `hollow_app`, which may mark a result draft
+//! Every write names its [`Reviewer`]: the user in Burrow's window, or an
+//! agent/automation run through `burrow_app`, which may mark a result draft
 //! or ready for review and is refused `accepted`. It also cannot change the
 //! review of a version the user accepted while those bytes are still on
 //! disk; once the file changes it may mark the revision. An acceptance reads the
@@ -80,9 +80,9 @@ pub struct ReviewEvent {
 /// Who records a review. Only [`Reviewer::Person`] may accept.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Reviewer {
-    /// The user, in Hollow's own window (the Results view's Tauri command).
+    /// The user, in Burrow's own window (the Results view's Tauri command).
     Person,
-    /// An agent or automation run (`hollow_app`, MCP, workflow code): it may
+    /// An agent or automation run (`burrow_app`, MCP, workflow code): it may
     /// only mark a result draft or ready for review.
     Agent { run_id: String },
 }
@@ -153,7 +153,7 @@ struct Store {
     /// Keyed by the path relative to the workspace folder (`outputs/x.md`).
     #[serde(default)]
     results: BTreeMap<String, ReviewRecord>,
-    /// Unknown fields from a newer Hollow survive a round trip.
+    /// Unknown fields from a newer Burrow survive a round trip.
     #[serde(flatten)]
     extra: BTreeMap<String, serde_json::Value>,
 }
@@ -230,10 +230,10 @@ fn now() -> String {
 }
 
 fn store_path(dir: &Path) -> PathBuf {
-    dir.join(".hollow").join("results.json")
+    dir.join(".burrow").join("results.json")
 }
 fn snapshot_path(dir: &Path, sha: &str) -> PathBuf {
-    dir.join(".hollow")
+    dir.join(".burrow")
         .join("results")
         .join(format!("{sha}.txt"))
 }
@@ -1276,7 +1276,7 @@ mod tests {
 
     #[test]
     fn a_page_review_lists_once_without_its_capture_images() {
-        let dir = crate::test_temp::process_dir("hollow-results-review-");
+        let dir = crate::test_temp::process_dir("burrow-results-review-");
         let reviews = dir.join("outputs/reviews");
         std::fs::create_dir_all(reviews.join("pricing")).unwrap();
         std::fs::write(
@@ -1328,7 +1328,7 @@ mod tests {
         assert_eq!(
             title_of(
                 "outputs/reviews/pricing.annotations.json",
-                r#"{"hollowReview":1,"id":"x","title":"Pricing page"}"#
+                r#"{"burrowReview":1,"id":"x","title":"Pricing page"}"#
             ),
             "Pricing page"
         );
@@ -1405,7 +1405,7 @@ mod tests {
         assert!(snap.contains("Draft one."));
         // The review store is not a workspace file and not an output.
         let detail = workspaces::read(root.path(), &w.id).unwrap();
-        assert!(detail.files.iter().all(|f| !f.name.starts_with(".hollow")));
+        assert!(detail.files.iter().all(|f| !f.name.starts_with(".burrow")));
     }
 
     /// Owner decision 3 (merged plan slice 4, B·F05): an agent or
@@ -1585,7 +1585,7 @@ mod tests {
                     deletions: None,
                     not_recoverable: false,
                     also_changed_by: Vec::new(),
-                    hollow_write: false,
+                    burrow_write: false,
                 }],
                 checks: vec![crate::evidence::ReceiptCheck {
                     command: "npm test".into(),
@@ -1684,7 +1684,7 @@ mod tests {
         )
         .is_err());
         let dir = Path::new(&w.cwd).to_path_buf();
-        std::fs::create_dir_all(dir.join(".hollow")).unwrap();
+        std::fs::create_dir_all(dir.join(".burrow")).unwrap();
         std::fs::write(
             store_path(&dir),
             r#"{"schemaVersion":1,"results":{},"future":{"keep":true}}"#,
@@ -1711,7 +1711,7 @@ mod tests {
         let dir = Path::new(&w.cwd).to_path_buf();
         let a = format!("{}/outputs/a.md", w.path);
         std::fs::write(dir.join("outputs/a.md"), "# A").unwrap();
-        std::fs::create_dir_all(dir.join(".hollow")).unwrap();
+        std::fs::create_dir_all(dir.join(".burrow")).unwrap();
         // Not JSON, not even UTF-8: before B·F08 this read as an empty store
         // and the next review replaced it with no copy kept.
         let damaged = b"{\"results\": \xff".to_vec();
@@ -1758,7 +1758,7 @@ mod tests {
         let (root, w) = setup();
         let dir = Path::new(&w.cwd).to_path_buf();
         std::fs::write(dir.join("outputs/a.md"), "# A").unwrap();
-        std::fs::create_dir_all(dir.join(".hollow")).unwrap();
+        std::fs::create_dir_all(dir.join(".burrow")).unwrap();
         std::fs::write(store_path(&dir), "{not json").unwrap();
         let err = list(root.path(), &w.id).unwrap_err();
         assert!(err.contains("Results review state was damaged"), "{err}");
@@ -1814,7 +1814,7 @@ mod tests {
         let (root, w) = setup();
         let dir = Path::new(&w.cwd).to_path_buf();
         std::fs::write(dir.join("outputs/a.md"), "# A").unwrap();
-        std::fs::create_dir_all(dir.join(".hollow")).unwrap();
+        std::fs::create_dir_all(dir.join(".burrow")).unwrap();
         let damaged = b"{\"results\": \xff".to_vec();
         std::fs::write(store_path(&dir), &damaged).unwrap();
         let err = list_unattended(root.path(), &w.id).unwrap_err();
@@ -1887,7 +1887,7 @@ mod tests {
         let (root, w) = setup();
         let dir = Path::new(&w.cwd).to_path_buf();
         std::fs::write(dir.join("outputs/a.md"), "# A").unwrap();
-        std::fs::create_dir_all(dir.join(".hollow")).unwrap();
+        std::fs::create_dir_all(dir.join(".burrow")).unwrap();
         let damaged = b"{\"results\": \xff".to_vec();
         std::fs::write(store_path(&dir), &damaged).unwrap();
         let d = digests(root.path(), std::slice::from_ref(&w.id)).unwrap();
@@ -2239,7 +2239,7 @@ mod tests {
                 deletions: None,
                 not_recoverable: false,
                 also_changed_by: Vec::new(),
-                hollow_write: false,
+                burrow_write: false,
             }],
             ..Default::default()
         };

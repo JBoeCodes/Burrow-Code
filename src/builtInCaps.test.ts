@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { builtInCaps, capState, parseCapInput } from './builtInCaps';
 
-/** P1-07: the caps Hollow keeps for you, listed above your own budgets. */
+/** P1-07: the caps Burrow keeps for you, listed above your own budgets. */
 describe('built-in caps', () => {
   const full = {
     main: { spentUsd: 12.4, capUsd: 100 },

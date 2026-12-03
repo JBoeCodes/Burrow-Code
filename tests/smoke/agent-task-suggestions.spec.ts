@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './fixtures/test';
 import { openReviews, railButton, reviewLink, waitingPanel } from './waiting';
 
-// Paperclip PR 12: a task an agent proposed through hollow_tasks
+// Paperclip PR 12: a task an agent proposed through burrow_tasks
 // (`propose_tasks`) is an `agent_task` review item. It lives with the other
 // task suggestions in Tasks → Task suggestions, edits like them, and
 // accepting it creates the task (the backend's shared idempotent create) and

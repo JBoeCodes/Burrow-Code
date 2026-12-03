@@ -1,4 +1,4 @@
-//! "Visual answers in Hollow" (Canvas C3 wave 2 C4, plan §7): the one
+//! "Visual answers in Burrow" (Canvas C3 wave 2 C4, plan §7): the one
 //! visual-answer prompt every chat gets, with every provider (Claude, Codex,
 //! Grok, Antigravity), in every chat type. It replaced the old HTML preference
 //! prompt (quick and non-workspace chats only). Whiteboards were removed on
@@ -19,7 +19,7 @@
 //! The text is constant per [`CanvasFrequency`] and [`Asking`], and it is
 //! part of the appended system prompt the resume fingerprint hashes, so
 //! editing it, or a chat changing its Canvases choice, starts each affected
-//! native session fresh once (with Hollow's retained conversation context).
+//! native session fresh once (with Burrow's retained conversation context).
 //!
 //! **Where the formats go** (agent effectiveness F6, wave 3 · G1). The
 //! formats (the canvas guide, the kit reference and the ask-canvas guide:
@@ -28,17 +28,17 @@
 //! helps the appended prompt keeps only the decision rule, the "how often"
 //! line, the prose rule, the ask "when" line and where the guide is
 //! ([`visual_prompt`], about 2 KB; at Off only the first three), and the guide reaches the agent in a
-//! turn's message instead, as a `<hollow-visual-guide>` block
-//! ([`guide_block`]), when [`visual_cue`] finds the request visual (Hollow's
+//! turn's message instead, as a `<burrow-visual-guide>` block
+//! ([`guide_block`]), when [`visual_cue`] finds the request visual (Burrow's
 //! own cue words, several numbers, a named data file) or the guide file
 //! couldn't be written, once per native session ([`delivery`]). Every chat
-//! turn also writes it to `$HOLLOW_SCRATCH_DIR/hollow-visual-guide.md`
+//! turn also writes it to `$BURROW_SCRATCH_DIR/burrow-visual-guide.md`
 //! ([`write_guide_file`]), which the capability index names, so an agent
 //! can read it whenever it wants to draw. The per-turn block is not in the
 //! fingerprint: whether a turn looks visual never restarts a session.
 
 /// The prompt's heading, once per chat prompt.
-pub(crate) const HEADING: &str = "# Visual answers in Hollow";
+pub(crate) const HEADING: &str = "# Visual answers in Burrow";
 /// The canvas guide: fence, id rule, saving, the Canvas sandbox.
 pub(crate) const CANVAS_GUIDE: &str = include_str!("canvas_prompt.md");
 /// The kit@1 reference (about 2 KB), pinned to the kit manifest.
@@ -98,11 +98,11 @@ impl CanvasFrequency {
 /// ask-canvas guide says to use one (Canvas C4 A3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Asking {
-    /// The `hollow_questions` tool is attached (Claude, Codex): question
+    /// The `burrow_questions` tool is attached (Claude, Codex): question
     /// cards for simple choices, an ask-canvas when the answer is visual.
     Cards,
-    /// No owned MCP, only a fenced `hollow-questions` block at the end of a
-    /// reply (Grok, Antigravity; `src/hollowCards.ts`): an ask-canvas instead
+    /// No owned MCP, only a fenced `burrow-questions` block at the end of a
+    /// reply (Grok, Antigravity; `src/burrowCards.ts`): an ask-canvas instead
     /// of a question card.
     Fenced,
     /// No question channel at all: an ask-canvas is the way to ask.
@@ -124,7 +124,7 @@ impl Asking {
 
 /// A turn's frequency: the chat's own choice when it made one, else the
 /// saved setting, else the default. An unknown value at either level is
-/// skipped, never an error (an older Hollow reading a newer file).
+/// skipped, never an error (an older Burrow reading a newer file).
 pub(crate) fn resolve(chat: Option<&str>, setting: Option<&str>) -> CanvasFrequency {
     chat.and_then(CanvasFrequency::parse)
         .or_else(|| setting.and_then(CanvasFrequency::parse))
@@ -178,11 +178,11 @@ pub(crate) fn steady(
 }
 
 const FORMS_WITH_CANVASES: &str = "\
-Hollow's chat renders more than text. Choose the form for each reply:
+Burrow's chat renders more than text. Choose the form for each reply:
 
 - Plain text (Markdown) for short, conversational or single-fact replies, \
 and whenever a visual would add nothing.
-- A canvas (a `hollow-canvas` fence) for status, numbers, \
+- A canvas (a `burrow-canvas` fence) for status, numbers, \
 comparisons, plans, timelines and choices: something the person takes in at \
 a glance.
 - A canvas with an `hc-flow` diagram for relationships and flows: \
@@ -205,7 +205,7 @@ short or purely conversational, add one canvas that shows its substance: the \
 status, the numbers, the options, the plan or the timeline.";
 
 const HOW_OFTEN_OFF: &str = "\
-How often (the person's Canvases setting): off. Do not write `hollow-canvas` \
+How often (the person's Canvases setting): off. Do not write `burrow-canvas` \
 or html fences in this chat, not even for a diagram.";
 
 const PROSE_TOO: &str = "\
@@ -235,11 +235,11 @@ reviewing a layout.";
 
 const ASK_WHEN_FENCED: &str = "\
 Ask only when you are blocked on a decision only the person can make. This \
-chat has no question-card tool (Hollow can't attach its tools to this \
+chat has no question-card tool (Burrow can't attach its tools to this \
 provider), so ask with an ask-canvas instead of a question card: for \
 choosing among options and whenever the answer is visual (ranking, ranges, a \
 trade-off matrix, picking on a chart, reviewing a layout). Keep a fenced \
-`hollow-questions` block (see \"Asking the user\") for a single yes or no.";
+`burrow-questions` block (see \"Asking the user\") for a single yes or no.";
 
 const ASK_WHEN_NO_CARDS: &str = "\
 Ask only when you are blocked on a decision only the person can make. This \
@@ -266,22 +266,22 @@ fn ask_guide(asking: Asking) -> String {
 }
 
 /// The visual guide's file in a chat turn's scratch folder.
-pub(crate) const GUIDE_FILE: &str = "hollow-visual-guide.md";
+pub(crate) const GUIDE_FILE: &str = "burrow-visual-guide.md";
 /// Where an agent reads the guide, as the prompts name it (only the
 /// variable, never the turn's path: the appended prompt stays byte-stable).
-pub(crate) const GUIDE_PATH: &str = "$HOLLOW_SCRATCH_DIR/hollow-visual-guide.md";
+pub(crate) const GUIDE_PATH: &str = "$BURROW_SCRATCH_DIR/burrow-visual-guide.md";
 /// The per-turn block's tags.
-pub(crate) const GUIDE_TAG: &str = "hollow-visual-guide";
+pub(crate) const GUIDE_TAG: &str = "burrow-visual-guide";
 const GUIDE_TITLE: &str = "# The visual guide";
 
 /// The compact prompt's last paragraph at When it helps: where the formats
 /// are.
 const WHERE_THE_FORMATS_ARE: &str = "\
-The formats (a `hollow-canvas` fence and the kit@1 elements, `hc-flow` \
-diagrams included, and ask-canvases) are in Hollow's visual guide. Hollow adds it to a \
-turn whose request looks visual, as a <hollow-visual-guide> block, once per \
+The formats (a `burrow-canvas` fence and the kit@1 elements, `hc-flow` \
+diagrams included, and ask-canvases) are in Burrow's visual guide. Burrow adds it to a \
+turn whose request looks visual, as a <burrow-visual-guide> block, once per \
 conversation; you can read it at any time at \
-$HOLLOW_SCRATCH_DIR/hollow-visual-guide.md. Read it before you write one of \
+$BURROW_SCRATCH_DIR/burrow-visual-guide.md. Read it before you write one of \
 these fences unless it is already in this conversation: never write one from \
 memory.";
 
@@ -320,7 +320,7 @@ fn formats(frequency: CanvasFrequency, asking: Asking) -> String {
     )
 }
 
-/// The appended prompt's "Visual answers in Hollow" for `frequency`, in a
+/// The appended prompt's "Visual answers in Burrow" for `frequency`, in a
 /// chat that asks through `asking`. Byte-stable for the same input (the
 /// resume fingerprint hashes it). At Most replies it carries the whole
 /// visual guide, as before G1; at When it helps, the decision rule, the
@@ -352,12 +352,12 @@ pub(crate) fn visual_guide(frequency: CanvasFrequency, asking: Asking) -> String
         return String::new();
     }
     format!(
-        "{GUIDE_TITLE}\n\nThe formats for visual answers in Hollow (see \"Visual answers in Hollow\" for when to use each).\n\n{}\n",
+        "{GUIDE_TITLE}\n\nThe formats for visual answers in Burrow (see \"Visual answers in Burrow\" for when to use each).\n\n{}\n",
         formats(frequency, asking)
     )
 }
 
-/// The guide as one turn's `<hollow-visual-guide>` block, ahead of the
+/// The guide as one turn's `<burrow-visual-guide>` block, ahead of the
 /// caller's text in the message.
 pub(crate) fn guide_block(guide: &str) -> String {
     format!("<{GUIDE_TAG}>\n{}\n</{GUIDE_TAG}>\n\n", guide.trim_end())
@@ -380,8 +380,8 @@ pub(crate) fn write_guide_file(dir: Option<&std::path::Path>, guide: &str) -> bo
     }
 }
 
-/// Hollow's own words that make a request visual (whole words, any case):
-/// the shapes "Visual answers in Hollow" draws for. Kept to forms of a
+/// Burrow's own words that make a request visual (whole words, any case):
+/// the shapes "Visual answers in Burrow" draws for. Kept to forms of a
 /// word, never a prefix, so "planet", "boarding" or "graphql" don't count.
 const CUE_WORDS: &[&str] = &[
     "architecture",
@@ -477,7 +477,7 @@ fn is_data_file(name: &str) -> bool {
         .is_some_and(|(stem, ext)| !stem.is_empty() && DATA_EXTENSIONS.contains(&ext))
 }
 
-/// Why a request looks visual, in Hollow's own words (never the request's
+/// Why a request looks visual, in Burrow's own words (never the request's
 /// text): the cue word it used, `numbers` (at least [`CUE_NUMBERS`]) or
 /// `data file` (a named `.csv`, `.xlsx`, … in the request or its
 /// entities). `None`: a plain request. Deterministic and local.
@@ -615,7 +615,7 @@ mod tests {
     const ASK_FIELD_TS: &str = include_str!("../../src/canvas/kit/ask/field.ts");
     const ASK_ANSWER_TS: &str = include_str!("../../src/canvas/askAnswer.ts");
     const BRIDGE_TS: &str = include_str!("../../src/canvasBridge.ts");
-    const HOLLOW_CARDS_TS: &str = include_str!("../../src/hollowCards.ts");
+    const BURROW_CARDS_TS: &str = include_str!("../../src/burrowCards.ts");
     /// Each ask element's source, where its attributes are read.
     const ASK_SOURCES: [(&str, &str); 9] = [
         (
@@ -823,14 +823,14 @@ mod tests {
         assert!(helps.contains(&format!("<{GUIDE_TAG}>")));
         assert!(!off.contains(GUIDE_PATH), "Off has no guide to point to");
         for prompt in [&helps, &most, &off] {
-            assert!(!prompt.contains("hollow-whiteboard"), "boards are gone");
+            assert!(!prompt.contains("burrow-whiteboard"), "boards are gone");
             for word in [" board", " boards", "whiteboard", "Board"] {
                 assert!(!prompt.contains(word), "{word:?}");
             }
         }
         assert!(helps.contains("Canvases setting): when it helps."));
         assert!(most.contains("Canvases setting): most replies."));
-        assert!(off.contains("Canvases setting): off. Do not write `hollow-canvas`"));
+        assert!(off.contains("Canvases setting): off. Do not write `burrow-canvas`"));
         assert!(most.contains(CANVAS_GUIDE.trim_end()));
         assert!(!helps.contains(CANVAS_GUIDE.trim_end()));
         for asking in ALL_ASKING {
@@ -839,7 +839,7 @@ mod tests {
             assert!(guide.contains(KIT_REFERENCE.trim_end()));
             assert!(guide.contains(ASK_GUIDE.trim_end()));
             assert!(guide.ends_with(&format!("{}\n", ASK_GUIDE.trim_end())));
-            assert!(!guide.contains("hollow-whiteboard"));
+            assert!(!guide.contains("burrow-whiteboard"));
             assert_eq!(
                 whole(CanvasFrequency::Helps, asking)
                     .replace(&visual_prompt(CanvasFrequency::Helps, asking), ""),
@@ -859,7 +859,7 @@ mod tests {
             ));
         }
         for prompt in [&helps, &most] {
-            assert!(prompt.contains("- A canvas (a `hollow-canvas` fence"));
+            assert!(prompt.contains("- A canvas (a `burrow-canvas` fence"));
             assert!(prompt.contains("- A canvas with an `hc-flow` diagram"));
             assert!(prompt.contains("- An ask-canvas when"));
         }
@@ -965,7 +965,7 @@ mod tests {
         assert!(!crate::canvas_fence::valid_canvas_id("Release"));
         // The example in the guide is a valid, closed canvas.
         let example = CANVAS_GUIDE
-            .split("```hollow-canvas\n")
+            .split("```burrow-canvas\n")
             .nth(1)
             .and_then(|rest| rest.split("\n```").next())
             .expect("an example fence");
@@ -1016,13 +1016,13 @@ mod tests {
         // Markdown never breaks a pin.
         let p = flat(&whole(CanvasFrequency::Helps, Asking::Cards));
         for fact in [
-            "in Hollow's sandbox; no modes to pick",
+            "in Burrow's sandbox; no modes to pick",
             "Your inline `<script>` and `<style>` run",
             "There is no network: no fetch, no CDN",
             "Only data: and blob: images load.",
             "No forms, popups, workers, frames or plugins.",
             "after the person confirms the exact address",
-            "Hollow asks the person whether this canvas may reach the internet. Never rely on that: inline what you need.",
+            "Burrow asks the person whether this canvas may reach the internet. Never rely on that: inline what you need.",
             "outside workspaces and Chats its scripts stay off",
             "Always state the answer in prose too.",
         ] {
@@ -1096,7 +1096,7 @@ mod tests {
         assert!(ASK_MODEL_TS.contains(r"const recommended = /^\*\s+/.test(t);"));
         // The example is one valid ask-canvas.
         let example = ASK_GUIDE
-            .split("```hollow-canvas\n")
+            .split("```burrow-canvas\n")
             .nth(1)
             .and_then(|rest| rest.split("\n```").next())
             .expect("an example fence");
@@ -1108,22 +1108,22 @@ mod tests {
     }
 
     /// What the guide says about an ask-canvas's answer is what the chat does
-    /// (C4 A2; question cards, 2026-10-14): Hollow's own Send under the
+    /// (C4 A2; question cards, 2026-10-14): Burrow's own Send under the
     /// canvas sends the answers straight to the agent, the message carries `Answered canvas "<id>":` lines and the exact JSON in
-    /// a `hollow-canvas-answer` block, the lines may be cut short, and the
+    /// a `burrow-canvas-answer` block, the lines may be cut short, and the
     /// canvas locks once sent. And each chat is told the right way to ask
     /// for its channel: question cards for simple choices where the tool is
     /// attached; an ask-canvas instead of a question card for Grok and
-    /// Antigravity, which can't take Hollow's tools.
+    /// Antigravity, which can't take Burrow's tools.
     #[test]
     fn the_ask_canvas_claims_match_the_chat() {
         let guide = flat(ASK_GUIDE);
         for fact in [
-            "Hollow draws the Send button under the canvas; a canvas script can't send.",
-            "When the person presses it, Hollow sends the answers straight to you.",
+            "Burrow draws the Send button under the canvas; a canvas script can't send.",
+            "When the person presses it, Burrow sends the answers straight to you.",
             "`Answered canvas \"<id>\":`",
             "`- label: value` line per answer (cut short when long)",
-            "`hollow-canvas-answer` block holding `{\"canvasId\", \"revision\", \"answers\"}` as JSON",
+            "`burrow-canvas-answer` block holding `{\"canvasId\", \"revision\", \"answers\"}` as JSON",
             "maps each field's `name` to its value",
             "Once sent, the canvas locks",
             "end your turn after the fence",
@@ -1135,14 +1135,14 @@ mod tests {
         assert!(ASK_ANSWER_TS.contains(
             "const json = JSON.stringify({ canvasId: answer.canvasId, revision: answer.revision, answers: answer.answers });"
         ));
-        assert!(ASK_ANSWER_TS.contains("export const ANSWER_FENCE = 'hollow-canvas-answer';"));
-        assert_eq!(crate::next_step::CANVAS_ANSWER_LANG, "hollow-canvas-answer");
+        assert!(ASK_ANSWER_TS.contains("export const ANSWER_FENCE = 'burrow-canvas-answer';"));
+        assert_eq!(crate::next_step::CANVAS_ANSWER_LANG, "burrow-canvas-answer");
         assert!(
             BRIDGE_TS.contains("draftSummaryChars: 500,"),
             "lines cut at 500"
         );
         assert!(BRIDGE_TS.contains("kind: 'answered'"), "the lock");
-        // Question cards, 2026-10-14: the frame answers only Hollow's own
+        // Question cards, 2026-10-14: the frame answers only Burrow's own
         // Send (`collect`), and the host sends what it gets. Overnight 10
         // A7: the kit hears `collect` first (capture phase) and stops it
         // there, so a canvas script never answers it.
@@ -1167,17 +1167,17 @@ mod tests {
         assert!(cards.contains("Use a question card (`ask_user_questions`, see \"Asking the user\") for simple choices"));
         assert!(cards.contains("Use an ask-canvas when the answer is visual"));
         assert!(fenced.contains("so ask with an ask-canvas instead of a question card"));
-        assert!(fenced.contains("Keep a fenced `hollow-questions` block"));
+        assert!(fenced.contains("Keep a fenced `burrow-questions` block"));
         for p in [&fenced, &none] {
             assert!(!p.contains("ask_user_questions"), "no tool it lacks");
         }
-        assert!(!none.contains("hollow-questions"));
+        assert!(!none.contains("burrow-questions"));
         assert_eq!(Asking::of(true, false), Asking::Cards);
         assert_eq!(Asking::of(true, true), Asking::Cards);
         assert_eq!(Asking::of(false, true), Asking::Fenced);
         assert_eq!(Asking::of(false, false), Asking::NoCards);
         // Fenced is the chat with no owned MCP: Grok and Antigravity.
-        assert!(HOLLOW_CARDS_TS.contains("const NO_OWNED_MCP = new Set(['antigravity', 'grok']);"));
+        assert!(BURROW_CARDS_TS.contains("const NO_OWNED_MCP = new Set(['antigravity', 'grok']);"));
         assert!(crate::source_pins::contains(
             include_str!("mcp_attach.rs"),
             "Surface::Chat => caps.questions_fenced = true,"
@@ -1221,9 +1221,9 @@ mod tests {
         }
     }
 
-    /// G1: what makes a request visual is Hollow's own list of words (whole
+    /// G1: what makes a request visual is Burrow's own list of words (whole
     /// words, never a prefix), four or more numbers, or a named data file;
-    /// the cue is Hollow's word, never the request's text.
+    /// the cue is Burrow's word, never the request's text.
     #[test]
     fn a_visual_request_is_told_from_a_plain_one() {
         for (request, cue) in [
@@ -1256,7 +1256,7 @@ mod tests {
             if let Some(word) = got {
                 assert!(
                     CUE_WORDS.contains(&word) || ["numbers", "data file"].contains(&word),
-                    "{word} is Hollow's own"
+                    "{word} is Burrow's own"
                 );
             }
         }

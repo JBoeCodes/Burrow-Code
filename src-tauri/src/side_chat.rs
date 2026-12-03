@@ -60,7 +60,7 @@ fn refuse(message: &str) -> String {
 }
 
 /// The highest mode a side chat of `parent` may run in: the parent's last
-/// recorded mode, or Hollow's default when it recorded none.
+/// recorded mode, or Burrow's default when it recorded none.
 pub(crate) fn ceiling(vault: &Path, parent: &str) -> &'static str {
     crate::app_mcp::own_mode(
         session_store::last_permission(vault, parent)

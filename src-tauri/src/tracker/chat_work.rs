@@ -1,5 +1,5 @@
 //! Real work gets an issue (two-Macs T3a, 2026-11-15; decision c5 of
-//! `workspaces/main/outputs/hollow-next-build-decisions-2026-11-14.md`).
+//! `workspaces/main/outputs/burrow-next-build-decisions-2026-11-14.md`).
 //!
 //! A person's own chat (top level, attended, not the COO's or a project
 //! lead's conversation, never a subagent: those are [`super::work`]'s) that
@@ -10,7 +10,7 @@
 //!
 //! Settings' "Track agent work" (`tracker.trackAgentWork`) decides what
 //! happens to a chat that qualifies: `off` nothing; `dryRun` (the default)
-//! one audit row saying what Hollow would file (`tracker_write`, action
+//! one audit row saying what Burrow would file (`tracker_write`, action
 //! `create`, outcome `skipped`, detail starting "Dry run:"), nothing sent;
 //! `on` a link with `linked_by` `chat` and the run's facts (create, Started,
 //! Outcome), sent by the agent work outbox ([`super::work_outbox`]) under
@@ -20,7 +20,7 @@
 //!
 //! Where it goes is T1's rule ([`super::linear::team_for`]): a chat in a
 //! workspace that names its tracker project is tracked work, filed in team
-//! AI in that project; any other chat is Hollow-only work, filed in team
+//! AI in that project; any other chat is Burrow-only work, filed in team
 //! HOL with its `agent` label (refused, and audited once, when HOL isn't set
 //! up). The R3 guard and the adapters still refuse every other team.
 
@@ -212,8 +212,8 @@ pub(crate) enum Destination {
 }
 
 /// T1's rule for a chat in `place`: a tracked project's chat is tracked
-/// work (AI), any other is Hollow-only (HOL). `Err` when that team isn't
-/// one Hollow may file in here.
+/// work (AI), any other is Burrow-only (HOL). `Err` when that team isn't
+/// one Burrow may file in here.
 pub(crate) fn destination(place: &Place, running: &Running) -> Result<Destination, String> {
     let (work, dest) = match place {
         Place::Tracked(project) => (
@@ -222,13 +222,13 @@ pub(crate) fn destination(place: &Place, running: &Running) -> Result<Destinatio
                 project: project.clone(),
             },
         ),
-        Place::QuickChats | Place::Untracked => (Work::HollowOnly, Destination::Hol),
+        Place::QuickChats | Place::Untracked => (Work::BurrowOnly, Destination::Hol),
     };
     if running.linear {
         linear::team_for(work, None)?;
     }
     if dest == Destination::Hol && !running.hol {
-        return Err("Hollow-only work goes to team Personal (HOL), which isn't set up here, so this chat gets no issue.".into());
+        return Err("Burrow-only work goes to team Personal (HOL), which isn't set up here, so this chat gets no issue.".into());
     }
     Ok(dest)
 }
@@ -243,7 +243,7 @@ pub(crate) fn description(
     status: &str,
 ) -> String {
     format!(
-        "A {} chat in {} (Hollow chat session {session_key}); its first real-work turn ended with status {status}.\n\n+++ Agent notes\n\nCreated by Hollow for a chat's real work (Settings, Track agent work). Hollow posts the chat's Started and Outcome comments here; quick questions and checks get no issue. The chat's own words stay in Hollow.\n\n+++",
+        "A {} chat in {} (Burrow chat session {session_key}); its first real-work turn ended with status {status}.\n\n+++ Agent notes\n\nCreated by Burrow for a chat's real work (Settings, Track agent work). Burrow posts the chat's Started and Outcome comments here; quick questions and checks get no issue. The chat's own words stay in Burrow.\n\n+++",
         kind.as_str(),
         workspace_id.map_or_else(|| "no workspace".to_string(), |id| format!("workspace {id}")),
     )
@@ -391,7 +391,7 @@ pub(crate) fn after_turn(
         audit(
             "skipped",
             format!(
-                "Dry run: Hollow would file this {} chat as an issue in team {team_key}; nothing was sent.",
+                "Dry run: Burrow would file this {} chat as an issue in team {team_key}; nothing was sent.",
                 kind.as_str()
             ),
         );

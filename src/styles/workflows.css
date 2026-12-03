@@ -131,7 +131,7 @@
   overflow-y: auto;
 }
 
-@container hollow-window (max-width: 53.75em) {
+@container burrow-window (max-width: 53.75em) {
   .workflows-split { flex-direction: column; }
   .workflows-split > .split-aside {
     width: 100%;
@@ -648,7 +648,7 @@
 }
 
 /* Past-due next-run readout — this occurrence has not started yet, because
-   Hollow was closed or another automated run holds the vault; the scheduler
+   Burrow was closed or another automated run holds the vault; the scheduler
    starts it once free (within grace) or skips + reschedules it. */
 .workflow-next-warn { color: var(--warning); }
 /* B04: the unreadable-schedule line under the Schedule stat; its Details toggle wraps below it. */
@@ -761,7 +761,7 @@
    this file from the shell layer. They keep their old order, so a later rule
    still wins a tie; the declarations they overrode were deleted. */
 .workflows-split .split-aside { background: var(--surface-soft); border-color: var(--hairline-soft); box-shadow: none; width: 280px; }
-@container hollow-window (max-width: 68.75em) {
+@container burrow-window (max-width: 68.75em) {
   .workflows-split { display:flex; flex-direction:column; min-height:0; overflow:hidden; }
   .workflows-split .split-aside { display:none; }
   .workflows-split.workflow-browsing .split-aside { display:flex; width:100%; flex:1; min-height:0; border:0; }
@@ -811,7 +811,7 @@
 .workflow-outcome-retry { display: grid; gap: var(--sp-1); justify-items: start; }
 .workflow-outcome-retry p { margin: 0; color: var(--body-strong); font-size: var(--fs-meta); max-width: var(--measure); }
 .workflow-outcome-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-@container hollow-window (max-width: 53.75em) { .workflow-outcome-line { grid-template-columns: 1fr; gap: 0; } }
+@container burrow-window (max-width: 53.75em) { .workflow-outcome-line { grid-template-columns: 1fr; gap: 0; } }
 .workflow-latest { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
 .workflow-latest-head { display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; }
 .workflow-latest-head h3 { margin: 0; font: 600 var(--fs-md) var(--ui); color: var(--ink); }

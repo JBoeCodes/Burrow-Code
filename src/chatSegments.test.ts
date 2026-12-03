@@ -27,19 +27,19 @@ describe('parseSegments', () => {
   });
 
   it('keeps attributed reserved fences visible as code, never hidden or executable', () => {
-    for (const lang of ['hollow-next', 'hollow-questions', 'hollow-canvas', 'hollow-whiteboard']) {
+    for (const lang of ['burrow-next', 'burrow-questions', 'burrow-canvas', 'burrow-whiteboard']) {
       expect(parseSegments('```' + lang + ' title="a"\nsource\n```\nAfter')).toEqual([
         { kind: 'code', lang, code: 'source' }, { kind: 'md', text: 'After' },
       ]);
     }
   });
 
-  it('drops hollow-questions fences (the card renders them)', () => {
-    expect(parseSegments('Pick one:\n```hollow-questions\n{"questions":[]}\n```\nThanks')).toEqual([
+  it('drops burrow-questions fences (the card renders them)', () => {
+    expect(parseSegments('Pick one:\n```burrow-questions\n{"questions":[]}\n```\nThanks')).toEqual([
       { kind: 'md', text: 'Pick one:' },
       { kind: 'md', text: 'Thanks' },
     ]);
-    expect(parseSegments('```hollow-questions\n{}\n```')).toEqual([]);
+    expect(parseSegments('```burrow-questions\n{}\n```')).toEqual([]);
     // Other fences are unchanged.
     expect(parseSegments('```json\n{}\n```')).toEqual([{ kind: 'code', lang: 'json', code: '{}' }]);
   });
@@ -205,15 +205,15 @@ describe('reuseSettledSegments', () => {
 
 describe('the suggested next message block', () => {
   it('is hidden from the transcript, closed or still streaming', () => {
-    expect(parseSegments('Done.\n\n```hollow-next\nShip it\n```')).toEqual([{ kind: 'md', text: 'Done.\n' }]);
-    expect(parseSegments('Done.\n```hollow-next\nShi')).toEqual([{ kind: 'md', text: 'Done.' }]);
-    expect(parseSegments('Done.\n```hollow-ne')).toEqual([{ kind: 'md', text: 'Done.' }]);
-    expect(parseSegments('```hollow\nx\n```')).toEqual([{ kind: 'code', lang: 'hollow', code: 'x' }]);
+    expect(parseSegments('Done.\n\n```burrow-next\nShip it\n```')).toEqual([{ kind: 'md', text: 'Done.\n' }]);
+    expect(parseSegments('Done.\n```burrow-next\nShi')).toEqual([{ kind: 'md', text: 'Done.' }]);
+    expect(parseSegments('Done.\n```burrow-ne')).toEqual([{ kind: 'md', text: 'Done.' }]);
+    expect(parseSegments('```burrow\nx\n```')).toEqual([{ kind: 'code', lang: 'burrow', code: 'x' }]);
   });
 
   it('splits out of the text for copying, leaving other fences whole', () => {
-    expect(splitNextFence('Done.\n\n```hollow-next\nShip it\n```\n')).toEqual({ text: 'Done.', blocks: [['Ship it']] });
-    const quoted = 'Example:\n````md\n```hollow-next\nShip it\n```\n````';
+    expect(splitNextFence('Done.\n\n```burrow-next\nShip it\n```\n')).toEqual({ text: 'Done.', blocks: [['Ship it']] });
+    const quoted = 'Example:\n````md\n```burrow-next\nShip it\n```\n````';
     expect(splitNextFence(quoted)).toEqual({ text: quoted, blocks: [] });
     expect(splitNextFence('plain')).toEqual({ text: 'plain', blocks: [] });
   });
@@ -227,51 +227,51 @@ describe('hidden blocks: the golden cases Rust shares (Canvas C6 P1)', () => {
   }
 });
 
-describe('hollow-canvas fences (Canvas C3)', () => {
+describe('burrow-canvas fences (Canvas C3)', () => {
   const body = '<hc-canvas id="release-status" title="Release status">\n  <p>29 checks</p>\n</hc-canvas>';
 
   it('are a visible canvas segment that knows whether the fence has closed', () => {
-    expect(parseSegments(`Status:\n\`\`\`hollow-canvas\n${body}\n\`\`\`\nDone.`)).toEqual([
+    expect(parseSegments(`Status:\n\`\`\`burrow-canvas\n${body}\n\`\`\`\nDone.`)).toEqual([
       { kind: 'md', text: 'Status:' },
-      { kind: 'canvas', lang: 'hollow-canvas', code: body, closed: true },
+      { kind: 'canvas', lang: 'burrow-canvas', code: body, closed: true },
       { kind: 'md', text: 'Done.' },
     ]);
-    expect(parseSegments(`Status:\n~~~HOLLOW-CANVAS\n<hc-canvas id="a"`)).toEqual([
+    expect(parseSegments(`Status:\n~~~BURROW-CANVAS\n<hc-canvas id="a"`)).toEqual([
       { kind: 'md', text: 'Status:' },
-      { kind: 'canvas', lang: 'hollow-canvas', code: '<hc-canvas id="a"', closed: false },
+      { kind: 'canvas', lang: 'burrow-canvas', code: '<hc-canvas id="a"', closed: false },
     ]);
   });
 
   it('never flash as a code block while the language is still being typed', () => {
-    expect(parseSegments('Status:\n```hollow-canv')).toEqual([
+    expect(parseSegments('Status:\n```burrow-canv')).toEqual([
       { kind: 'md', text: 'Status:' },
-      { kind: 'canvas', lang: 'hollow-canvas', code: '', closed: false },
+      { kind: 'canvas', lang: 'burrow-canvas', code: '', closed: false },
     ]);
     // A finished fence with a near-miss language is just code.
-    expect(parseSegments('```hollow-canv\nx\n```')).toEqual([{ kind: 'code', lang: 'hollow-canv', code: 'x' }]);
+    expect(parseSegments('```burrow-canv\nx\n```')).toEqual([{ kind: 'code', lang: 'burrow-canv', code: 'x' }]);
     // The hidden fences' own typing hold still wins for their prefixes.
-    expect(parseSegments('Done.\n```hollow-')).toEqual([{ kind: 'md', text: 'Done.' }]);
+    expect(parseSegments('Done.\n```burrow-')).toEqual([{ kind: 'md', text: 'Done.' }]);
   });
 
   it('change identity when the fence closes, so the row moves from drawing to ready', () => {
-    const open: Segment = { kind: 'canvas', lang: 'hollow-canvas', code: body, closed: false };
-    const closed: Segment = { kind: 'canvas', lang: 'hollow-canvas', code: body, closed: true };
+    const open: Segment = { kind: 'canvas', lang: 'burrow-canvas', code: body, closed: false };
+    const closed: Segment = { kind: 'canvas', lang: 'burrow-canvas', code: body, closed: true };
     expect(sameSeg(open, closed)).toBe(false);
     expect(sameSeg(closed, { ...closed })).toBe(true);
-    const next = reuseSettledSegments([open], parseSegments(`\`\`\`hollow-canvas\n${body}\n\`\`\``));
+    const next = reuseSettledSegments([open], parseSegments(`\`\`\`burrow-canvas\n${body}\n\`\`\``));
     expect(next[0]).not.toBe(open);
   });
 
   it('a finished canvas keeps its row when the turn settles; everything else is rebuilt', () => {
-    const src = `Intro\n\`\`\`hollow-canvas\n${body}\n\`\`\`\n\`\`\`html\n<p>x</p>\n\`\`\``;
+    const src = `Intro\n\`\`\`burrow-canvas\n${body}\n\`\`\`\n\`\`\`html\n<p>x</p>\n\`\`\``;
     const prev = parseSegments(src);
     const next = reuseFinishedCanvases(prev, parseSegments(src));
     expect(next[0]).not.toBe(prev[0]);
     expect(next[1]).toBe(prev[1]);
     expect(next[2]).not.toBe(prev[2]);
     // An unfinished canvas is rebuilt, and nothing jumps an index.
-    const streaming = parseSegments(`\`\`\`hollow-canvas\n${body}`);
-    expect(reuseFinishedCanvases(streaming, parseSegments(`\`\`\`hollow-canvas\n${body}`))[0]).not.toBe(streaming[0]);
+    const streaming = parseSegments(`\`\`\`burrow-canvas\n${body}`);
+    expect(reuseFinishedCanvases(streaming, parseSegments(`\`\`\`burrow-canvas\n${body}`))[0]).not.toBe(streaming[0]);
     expect(reuseFinishedCanvases(prev, parseSegments('Intro'))).toHaveLength(1);
   });
 });
@@ -280,7 +280,7 @@ describe('an old whiteboard fence (whiteboards removed 2026-10-07)', () => {
   it('shows as a one-line notice and its JSON source, never drawn and never lost', () => {
     const board = '{"version":2,"title":"Flow","elements":[{"id":"a","type":"rect","label":"A"}]}';
     for (const fence of ['```', '~~~']) {
-      const segs = parseSegments(`Before.\n\n${fence}hollow-whiteboard\n${board}\n${fence}\nAfter.`);
+      const segs = parseSegments(`Before.\n\n${fence}burrow-whiteboard\n${board}\n${fence}\nAfter.`);
       expect(segs).toEqual([
         { kind: 'md', text: 'Before.\n' },
         { kind: 'md', text: RETIRED_BOARD_NOTE },
@@ -288,7 +288,7 @@ describe('an old whiteboard fence (whiteboards removed 2026-10-07)', () => {
         { kind: 'md', text: 'After.' },
       ]);
     }
-    expect(RETIRED_BOARD_FENCE).toBe('hollow-whiteboard');
+    expect(RETIRED_BOARD_FENCE).toBe('burrow-whiteboard');
     expect(RETIRED_BOARD_NOTE).toMatch(/removed/);
   });
 });

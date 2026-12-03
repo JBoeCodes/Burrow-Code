@@ -53,7 +53,7 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new() -> Result<Self, String> {
         let path = std::env::temp_dir().join(format!(
-            "hollow-codex-transform-{:032x}",
+            "burrow-codex-transform-{:032x}",
             rand::random::<u128>()
         ));
         let mut builder = std::fs::DirBuilder::new();
@@ -247,7 +247,7 @@ fn transform_outcome(ended: &Result<String, Interrupted>, spawned: bool) -> Ledg
 /// returns, so a timeout or stop ends everything the CLI started instead of
 /// only dropping a future; the outcome is the weakest step's. Writes exactly
 /// one usage row for `meter` (Codex is unpriced; billing is read from
-/// Hollow's own environment, since `--ignore-user-config` drops user config).
+/// Burrow's own environment, since `--ignore-user-config` drops user config).
 pub async fn run(
     prompt: &str,
     model: Option<&str>,
@@ -557,7 +557,7 @@ mod tests {
         assert!(catalog_output.status.success());
         let source: Value = serde_json::from_slice(&catalog_output.stdout).unwrap();
         let model = source["models"][0]["slug"].as_str().unwrap();
-        for requested in [Some(model), None, Some("hollow-qualification-custom-model")] {
+        for requested in [Some(model), None, Some("burrow-qualification-custom-model")] {
             let catalog = transform_catalog(&catalog_output.stdout, requested).unwrap();
             let path = scratch.0.join("models.json");
             std::fs::write(&path, serde_json::to_vec(&catalog).unwrap()).unwrap();
@@ -596,8 +596,8 @@ mod tests {
             let home = scratch.0.join("codex-home");
             std::fs::create_dir_all(&home).unwrap();
             command.env("CODEX_HOME", &home);
-            command.arg("-c").arg("model_provider=\"hollow-fixture\"");
-            command.arg("-c").arg(format!("model_providers.hollow-fixture={{name=\"Local fixture\",base_url=\"http://127.0.0.1:{port}/v1\",wire_api=\"responses\",requires_openai_auth=false,request_max_retries=0}}"));
+            command.arg("-c").arg("model_provider=\"burrow-fixture\"");
+            command.arg("-c").arg(format!("model_providers.burrow-fixture={{name=\"Local fixture\",base_url=\"http://127.0.0.1:{port}/v1\",wire_api=\"responses\",requires_openai_auth=false,request_max_retries=0}}"));
             let mut child = command.spawn().unwrap();
             child
                 .stdin
@@ -680,15 +680,15 @@ mod tests {
             let events = [
                 (
                     "response.created",
-                    r#"{"type":"response.created","response":{"id":"resp_hollow"}}"#,
+                    r#"{"type":"response.created","response":{"id":"resp_burrow"}}"#,
                 ),
                 (
                     "response.output_item.done",
-                    r#"{"type":"response.output_item.done","item":{"type":"message","role":"assistant","id":"msg_hollow","content":[{"type":"output_text","text":"{\"result\":true}"}]}}"#,
+                    r#"{"type":"response.output_item.done","item":{"type":"message","role":"assistant","id":"msg_burrow","content":[{"type":"output_text","text":"{\"result\":true}"}]}}"#,
                 ),
                 (
                     "response.completed",
-                    r#"{"type":"response.completed","response":{"id":"resp_hollow","usage":{"input_tokens":3,"input_tokens_details":null,"output_tokens":4,"output_tokens_details":null,"total_tokens":7}}}"#,
+                    r#"{"type":"response.completed","response":{"id":"resp_burrow","usage":{"input_tokens":3,"input_tokens_details":null,"output_tokens":4,"output_tokens_details":null,"total_tokens":7}}}"#,
                 ),
             ];
             let body: String = events
@@ -710,8 +710,8 @@ mod tests {
         let home = scratch.0.join("codex-home");
         std::fs::create_dir_all(&home).unwrap();
         command.env("CODEX_HOME", &home);
-        command.arg("-c").arg("model_provider=\"hollow-fixture\"");
-        command.arg("-c").arg(format!("model_providers.hollow-fixture={{name=\"Local fixture\",base_url=\"http://127.0.0.1:{port}/v1\",wire_api=\"responses\",requires_openai_auth=false,request_max_retries=0,stream_max_retries=0}}"));
+        command.arg("-c").arg("model_provider=\"burrow-fixture\"");
+        command.arg("-c").arg(format!("model_providers.burrow-fixture={{name=\"Local fixture\",base_url=\"http://127.0.0.1:{port}/v1\",wire_api=\"responses\",requires_openai_auth=false,request_max_retries=0,stream_max_retries=0}}"));
         let mut child = command.spawn().unwrap();
         child
             .stdin

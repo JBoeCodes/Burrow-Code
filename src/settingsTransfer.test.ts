@@ -18,7 +18,7 @@ const preview: SettingsImportPreview = {
 
 describe('settings export/import words', () => {
   it('names the file by local date', () => {
-    expect(exportFileName(new Date(2026, 9, 10, 23, 59))).toBe('hollow-settings-2026-10-10.json');
+    expect(exportFileName(new Date(2026, 9, 10, 23, 59))).toBe('burrow-settings-2026-10-10.json');
   });
 
   it('says what was exported and that secrets never travel', () => {

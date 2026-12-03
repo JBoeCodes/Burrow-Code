@@ -18,7 +18,7 @@ use tauri::State;
 fn staging() -> Result<Staging, String> {
     staging::default_root()
         .map(Staging::new)
-        .ok_or_else(|| "Hollow has no app support folder for staged scans.".to_string())
+        .ok_or_else(|| "Burrow has no app support folder for staged scans.".to_string())
 }
 
 /// The card's items: scan `scan_id`'s proposals (else the newest scan's)
@@ -81,7 +81,7 @@ pub async fn context_review_accept(
         };
         let ledger = crate::context_propose::ledger_path()?;
         let work = std::env::temp_dir().join(format!(
-            "hollow-org-propose-{}",
+            "burrow-org-propose-{}",
             std::process::id()
         ));
         let propose = |req: &crate::context_propose::Request| {

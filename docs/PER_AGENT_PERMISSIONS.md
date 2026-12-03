@@ -1,13 +1,13 @@
 # Per-agent permission modes
 
 Since 2026-11-12 a chat's permission menu shows the chat's own agent's native
-modes, with that agent's real names. Hollow keeps one canonical set underneath
+modes, with that agent's real names. Burrow keeps one canonical set underneath
 (`plan`, `default`, `acceptEdits`, `auto`, `bypassPermissions`,
 `app_mcp::PERMISSION_MODES`, weakest first) and passes each straight to the
 agent's CLI; the names are presentation only. The argv per mode is the table in
 [agent-tools → Permission modes across agents](reference/agent-tools.md#permission-modes-across-agents-2026-10-02).
 
-Hollow's own cards (delete, send, secrets, install, the always-ask list) sit on
+Burrow's own cards (delete, send, secrets, install, the always-ask list) sit on
 top of every mode and are unchanged: `app_actions::asks_in_mode`,
 `mode_contract::cards`.
 
@@ -69,10 +69,10 @@ second check, and names its mode's sandbox unless that argv carries the profile
 thread with neither:
 
 ```
--c default_permissions="hollow_auto"
--c permissions.hollow_auto.extends=":workspace"
--c permissions.hollow_auto.filesystem={"<extra_dirs>"="write","<common>/worktrees/<name>"="write","<common>/objects"="write","<common>/refs"="write","<common>/logs"="write","<common>/worktrees/<name>/commondir"="read","<common>/worktrees/<name>/gitdir"="read","<common>/worktrees/<name>/config.worktree"="read","<worktree>/*/.git"="deny","<worktree>/*/**/.git"="deny"}
--c permissions.hollow_auto.network.enabled=true
+-c default_permissions="burrow_auto"
+-c permissions.burrow_auto.extends=":workspace"
+-c permissions.burrow_auto.filesystem={"<extra_dirs>"="write","<common>/worktrees/<name>"="write","<common>/objects"="write","<common>/refs"="write","<common>/logs"="write","<common>/worktrees/<name>/commondir"="read","<common>/worktrees/<name>/gitdir"="read","<common>/worktrees/<name>/config.worktree"="read","<worktree>/*/.git"="deny","<worktree>/*/**/.git"="deny"}
+-c permissions.burrow_auto.network.enabled=true
 ```
 
 The two `deny` globs mean **no nested `.git` can be created** under the worktree
@@ -95,10 +95,10 @@ with **only** the nested-`.git` deny and the network off, in place of `-s
 workspace-write` (no `-s`, no `sandbox_mode`, no thread `sandbox`, like Auto's):
 
 ```
--c default_permissions="hollow_auto"
--c permissions.hollow_auto.extends=":workspace"
--c permissions.hollow_auto.filesystem={"<cwd>/*/.git"="deny","<cwd>/*/**/.git"="deny"}
--c permissions.hollow_auto.network.enabled=false
+-c default_permissions="burrow_auto"
+-c permissions.burrow_auto.extends=":workspace"
+-c permissions.burrow_auto.filesystem={"<cwd>/*/.git"="deny","<cwd>/*/**/.git"="deny"}
+-c permissions.burrow_auto.network.enabled=false
 ```
 
 No roots, no git folder, no network: what these modes could write is unchanged,
@@ -137,7 +137,7 @@ from the 2026-11-12 report, N22: keep as is, documented):
 
 **Branch switch.** An Auto turn may switch branches in its worktree. The index
 guard's allowed set of submodule entries is fixed at the worktree's first arm, so
-after a switch to a branch that has a submodule the first `HEAD` lacked, Hollow
+after a switch to a branch that has a submodule the first `HEAD` lacked, Burrow
 unstages that gitlink while it runs (files untouched; `git restore --staged`, or
 restart the worktree's guard). Refreshing the set from the current `HEAD` was
 rejected: the turn can write `HEAD`, so a refreshed set is forgeable. **Refs.**
@@ -170,8 +170,8 @@ person's cards and review of what lands (the PR) stay the control, not the sandb
   `<common>` is not `/`, the home folder or above it, and holds none of the
   chat's `extra_dirs` (a repository around the vault is not a build's); and
   `objects`, `refs` and `logs` don't lead out of `<common>`. A main checkout or a
-  submodule gets no git folder. The checks read only Hollow-chosen paths plus
-  those files: `agent.rs` has no vault, so Hollow's own build-workspace binding
+  submodule gets no git folder. The checks read only Burrow-chosen paths plus
+  those files: `agent.rs` has no vault, so Burrow's own build-workspace binding
   isn't consulted yet (a follow-up could pass it through `RunExtras`).
 - Measured under the narrowed roots (`codex sandbox`, codex-cli 0.167.2, a
   linked worktree with a `git daemon` remote on loopback): commit, new branch,
@@ -189,29 +189,29 @@ person's cards and review of what lands (the PR) stay the control, not the sandb
   reviews 2026-11-12). The worktree's own git folder is writable, and it holds
   `commondir` and `gitdir`, which git reads on every call. An Auto turn could
   point `commondir` at a decoy folder whose `config` sets `core.fsmonitor`, and
-  the next unsandboxed git in that worktree (Hollow's or the person's) would run
+  the next unsandboxed git in that worktree (Burrow's or the person's) would run
   it (probed: it does). So when a local Codex Auto command is built:
-  - If either file's text isn't git's own (left while no guard ran: Hollow quit
-    or crashed, and Codex can outlive it), Hollow writes git's own text back
+  - If either file's text isn't git's own (left while no guard ran: Burrow quit
+    or crashed, and Codex can outlive it), Burrow writes git's own text back
     (`../..` and `<cwd>/.git`), derived from `<cwd>/.git` alone (`dot_layout`:
     `worktrees/<name>`, outside the working folder, a real common folder and the
     other checks), never from `commondir` or the back-pointer, so both files
     broken at once are repaired too. The one exception: a back-pointer naming
     another live worktree whose `.git` claims this git folder is left alone, and
     nothing is granted.
-  - Hollow then snapshots that canonical text only. A guard thread puts both
-    files back every 200 ms while Hollow runs, whatever way the turn ends. A
+  - Burrow then snapshots that canonical text only. A guard thread puts both
+    files back every 200 ms while Burrow runs, whatever way the turn ends. A
     rewrite, a symlink or a folder in their place all count.
-  - Hollow runs unsandboxed, so the guard never follows a link: it reads with
+  - Burrow runs unsandboxed, so the guard never follows a link: it reads with
     `O_NOFOLLOW` and writes a fresh `create_new` temp file beside the target,
     then renames it over the entry (a rename replaces a planted symlink itself,
     never its target; a folder in the way is removed with `remove_dir_all`,
     which doesn't follow links).
-  - Hollow's own git in that worktree (`build_workspaces::git_command` sets
+  - Burrow's own git in that worktree (`build_workspaces::git_command` sets
     `GIT_DIR`, `GIT_COMMON_DIR` and `GIT_WORK_TREE`, `repo_diff` sets
     `GIT_COMMON_DIR`) puts the files back first and is pinned to the recorded
     folders, so it never reads `commondir`. With no snapshot (no Auto turn
-    since Hollow started), `build_workspaces::git_command` still pins a linked
+    since Burrow started), `build_workspaces::git_command` still pins a linked
     worktree from `<cwd>/.git` alone (`worktree_git_pins`), and gives a linked
     worktree whose structure doesn't hold (no real common folder,
     `worktreeConfig` on) no git at all (`GIT_DIR` set to a folder that can't
@@ -219,7 +219,7 @@ person's cards and review of what lands (the PR) stay the control, not the sandb
     without a snapshot isn't pinned this way; it already forces
     `core.fsmonitor=false` and `core.hooksPath=/dev/null` on the command line.
   - A guard pass does its file work outside the lock (a slow volume must not
-    stall every Hollow git call); a `forget` (before `git worktree remove`)
+    stall every Burrow git call); a `forget` (before `git worktree remove`)
     sets the snapshot's flag, checked right before each write, so it can't be
     undone mid-pass.
 - **Index and submodule route** (review 2026-11-12). The working folder is
@@ -227,8 +227,8 @@ person's cards and review of what lands (the PR) stay the control, not the sandb
   (`git update-index --add --cacheinfo 160000,<sha>,sub`) and write `sub/.git`
   naming a decoy whose `config` sets `core.fsmonitor` (Codex protects only the
   top-level `.git`). Plain `git status` then starts a child git in `sub/` and
-  runs it (probed: it does). Every Hollow git through `build_workspaces::git_command`
-  (Changes, Commit, Push, Update, worktree hygiene, self install, the Hollow
+  runs it (probed: it does). Every Burrow git through `build_workspaces::git_command`
+  (Changes, Commit, Push, Update, worktree hygiene, self install, the Burrow
   repo) runs with `-c core.fsmonitor=false -c diff.ignoreSubmodules=all
   -c submodule.recurse=false -c status.submoduleSummary=false`, which git
   forwards to any child git; hooks stay on. No caller needs submodule
@@ -245,7 +245,7 @@ person's cards and review of what lands (the PR) stay the control, not the sandb
   added. `repo_diff` already runs with `core.fsmonitor=false` and
   `--ignore-submodules=all`. `remote_folder`'s git runs in the vault folder
   copies, not build worktrees, and is unchanged. Since 2026-11-13 (Q-R7) two
-  more of Hollow's own unsandboxed git callers carry the same flags: every
+  more of Burrow's own unsandboxed git callers carry the same flags: every
   local git of the remote runner preparation and apply
   (`remote_session::git_env`: the snapshot's `status` and `add -A`, the
   apply's `read-tree`, `reset` and the rest, with their own `GIT_*` overrides
@@ -271,21 +271,21 @@ person's cards and review of what lands (the PR) stay the control, not the sandb
   since 2026-11-13 (Q-R6): the profile makes `<gitdir>/config.worktree`
   read-only whether or not it exists (create, rename-over and symlink refused,
   commits still pass, probed with `codex sandbox`, codex-cli 0.167.2).
-  - Before Hollow's own `git worktree remove` (and the create rollback) and
+  - Before Burrow's own `git worktree remove` (and the create rollback) and
     `git worktree prune` (`build_workspaces`), the snapshot is dropped
     (`forget_codex_worktree_guard`: that worktree, or the repository's worktrees
     whose folder is gone), so the guard can't recreate files git is deleting.
-    Hollow runs no `worktree move` or `repair`.
+    Burrow runs no `worktree move` or `repair`.
   - Since the profile above, `commondir` and `gitdir` are **read-only to the turn**
     (a write is refused, probed live), so the guard above is the second layer:
     it covers the `workspace-write` fallback (a glob character in a path) and a
-    `commondir` left by an older Hollow. Residuals of the fallback only: the
+    `commondir` left by an older Burrow. Residuals of the fallback only: the
     person's own git can read a tampered `commondir` for at most
-    one guard pass (200 ms). The guard keeps restoring for as long as Hollow
+    one guard pass (200 ms). The guard keeps restoring for as long as Burrow
     runs, not only while a turn is live, so a `git worktree move` or `repair`
-    the person runs by hand in a guarded worktree is reverted until Hollow
+    the person runs by hand in a guarded worktree is reverted until Burrow
     restarts. The snapshots live in memory, so a tamper in the last pass before
-    Hollow quits stays until the next Auto spawn there repairs it. Hollow callers
+    Burrow quits stays until the next Auto spawn there repairs it. Burrow callers
     that run git in the worktree without these helpers (`remote_folder`'s
     `git_run`) aren't pinned and read the files as they are (put back within a
     pass).
@@ -307,7 +307,7 @@ person's cards and review of what lands (the PR) stay the control, not the sandb
        the submodule (probed: the control runs the payload). So the guard also
        scans the index whenever its length or mtime changes
        (`scrub_planted_gitlinks`): any `160000` entry that `HEAD`'s tree didn't
-       have when the worktree was armed is removed with Hollow's git
+       have when the worktree was armed is removed with Burrow's git
        (`update-index --force-remove`, `SUBMODULE_SAFE`, pinned folders), and
        arming removes one left while no guard ran. An embedded repository that
        `git add -A` stages by accident is removed the same way, and so is a
@@ -329,11 +329,11 @@ person's cards and review of what lands (the PR) stay the control, not the sandb
     the scrub is the defence for that route: it removes the planted entry on a copy
     of the index renamed over it, which a held `index.lock` can't stop. The
     allowed set is fixed at the first arm, so a person who switches that worktree
-    to a branch with a submodule the first `HEAD` lacked sees Hollow unstage it
-    while Hollow runs (the folder is untouched; `git restore --staged` or a
+    to a branch with a submodule the first `HEAD` lacked sees Burrow unstage it
+    while Burrow runs (the folder is untouched; `git restore --staged` or a
     restart of the worktree's guard fixes it).
   - **Routes still open, by name:** (a) a moved-in decoy plus a planted `160000` entry (and a `.gitmodules` `ignore = none`, which beats the config) can sit in the
-    index for up to one guard pass (200 ms) or until the next Auto spawn if Hollow
+    index for up to one guard pass (200 ms) or until the next Auto spawn if Burrow
     quit or crashed first; during that time the person's `git status`, `add -A` or `commit -a` would run it. (b) A submodule the worktree
     had when first armed is never touched, so a decoy made in a non-Auto turn at a
     real submodule's path runs as in any repository with submodules; a thread
@@ -344,11 +344,11 @@ person's cards and review of what lands (the PR) stay the control, not the sandb
     grant above. Everything else a planted git-folder file could run (`hooks`,
     `config`, `info`, `commondir`, `gitdir`) is read-only or outside the grant.
 - Network on lets git, `gh`, package registries and the Mac mini runner work, so
-  `hollow-slot` in an Auto Codex turn reaches the runner instead of falling back
+  `burrow-slot` in an Auto Codex turn reaches the runner instead of falling back
   to this Mac. In Auto it also applies to remote runner turns, by design: the
   runner's `runner` account holds Alex's GitHub and gcloud logins.
 - Codex 0.167.2 writes these paths into its macOS sandbox profile unescaped, so
-  Hollow leaves out any folder whose path contains a double quote or control
+  Burrow leaves out any folder whose path contains a double quote or control
   character; it stays readable.
 - A remote runner turn gets only the runner's copy of the folders, never this
   Mac's paths, and no git folders.
@@ -362,21 +362,21 @@ worktree a write, a vault-folder write, a commit, a new branch and a loopback
 connect pass; a write outside the roots and writes to the shared `hooks/` and
 `config` are refused; under accept edits all but the worktree write are
 refused). It skips itself when `codex` or seatbelt is missing.
-The live test now runs the profile (`-P hollow_auto`, its `-c` values verbatim from
+The live test now runs the profile (`-P burrow_auto`, its `-c` values verbatim from
 `build_codex`) and checks the commit, branch and network pass while a `commondir`
 or `gitdir` write is refused. `no_profile_without_a_checked_worktree_git_folder`
 covers the fallbacks and
 `arming_the_guard_sets_ignore_submodules_and_plain_git_no_longer_runs_a_planted_fsmonitor`
 runs real git against a planted gitlink and decoy (controls included).
 `a_forged_or_odd_dot_git_grants_codex_auto_nothing` covers the forged layouts,
-`a_tampered_worktree_commondir_is_put_back_and_hollows_git_ignores_it` the
+`a_tampered_worktree_commondir_is_put_back_and_burrows_git_ignores_it` the
 `commondir` guard (it fails with the pin removed),
 `a_commondir_through_a_symlink_is_refused_then_repaired_never_snapshotted`,
 `the_guard_never_writes_through_a_planted_symlink` and
 `forgetting_a_worktree_drops_its_guard` the final review's three cases,
-`both_git_files_broken_hollows_git_runs_no_payload_and_the_spawn_repairs_them`
+`both_git_files_broken_burrows_git_runs_no_payload_and_the_spawn_repairs_them`
 and `a_guard_pass_never_restores_a_forgotten_worktree` the last two,
-`a_planted_submodule_in_the_index_runs_nothing_from_hollows_git` and
+`a_planted_submodule_in_the_index_runs_nothing_from_burrows_git` and
 `the_sibling_exception_reads_a_relative_back_pointer_and_worktree_config_is_a_key`
 the final round, and the
 live fixture shows the turn can rewrite `commondir` and the guard puts it back.
@@ -390,7 +390,7 @@ paid call, which this row did not make). What was checked for free: `~/.grok/doc
 says child-network blocking in `read-only` and `strict` is **Linux only (seccomp)
 and a no-op on macOS**, and `workspace` allows network. So on this Mac the
 `--sandbox read-only` Grok runs (plan, default) are expected to reach the network
-from a command, unlike Codex's. Hollow's `grok_sandbox` leans on filesystem write
+from a command, unlike Codex's. Burrow's `grok_sandbox` leans on filesystem write
 limits only; the network is not a limit it relies on. To settle it with one cheap
 turn later: `nc -l 127.0.0.1 PORT` in one shell and
 `grok --sandbox read-only -p "run: nc -z 127.0.0.1 PORT; echo rc=$?" --always-approve --max-turns 2`
@@ -399,7 +399,7 @@ connect.
 
 ## A chat keeps its own mode
 
-Turns Hollow runs for a chat without the person typing run in the chat's own
+Turns Burrow runs for a chat without the person typing run in the chat's own
 last mode (`session_store::last_permission`, `app_mcp::own_mode`; accept edits
 only when none is recorded): COO wakes and check-ins, child-completion turns,
 `wake_me` wakes, event triggers, automation-in-chat turns, `send_to_session`,
@@ -408,7 +408,7 @@ caller may only lower it (`app_mcp::lowered`).
 
 Accepted consequence (owner's decision, 2026-11-12): a send from a chat in a
 weaker mode, or an unattended check-in or event trigger, can run a bypass chat
-in bypass. Hollow's cards (always-ask actions, auto's asked classes, external
+in bypass. Burrow's cards (always-ask actions, auto's asked classes, external
 confirms) and `unattended::SAFE` still apply to that turn; the caller's mode
 does not cap it.
 
@@ -416,19 +416,19 @@ does not cap it.
 |---|---|
 | COO wake, check-in, event trigger (`main_agent::wake_mode`) | the thread's own mode |
 | `wake_me` wake (`woken_mode`) | the conversation's current mode, never above the turn that asked |
-| Automation in a chat (`turn_mode`, `named_mode`) | the chat's own mode, lowered when the automation's file names a weaker mode (acceptEdits included); a file that names none never lowers it. Saving an automation always writes `permission_mode` (acceptEdits when it was left empty), so an automation saved from Hollow caps its turn at accept edits; only a hand-written file without the key follows the chat's mode. This safe-side cap is kept on purpose |
+| Automation in a chat (`turn_mode`, `named_mode`) | the chat's own mode, lowered when the automation's file names a weaker mode (acceptEdits included); a file that names none never lowers it. Saving an automation always writes `permission_mode` (acceptEdits when it was left empty), so an automation saved from Burrow caps its turn at accept edits; only a hand-written file without the key follows the chat's mode. This safe-side cap is kept on purpose |
 | `send_to_session` (`send_mode_lifted`) | the target's own mode, or the sender's own when that is stronger (2026-11-20: a chat sender, not unattended, not plan; on another agent held to what the sender's mode could do, `agent::inherited_mode`; receipt `inheritedMode`); optional `permission` may only lower it (a stronger one is refused); a caller in plan sends in plan; a mode the running conversation's agent can't run is never queued, judged by the agent of the chain's current conversation (`mode_agent`, `send_mode_for_agent`) |
 | Held agent send (`refreshed_agent_input`) | the conversation's mode when it goes, lowered by the sender's stored `HeldInput.modeCap`, and kept at the sender's `HeldInput.modeLift` while that is stronger than the conversation's own |
 | Fresh follow-up, routed send (`routed_settings`) | the chain's current conversation's own mode, lowered by the send's mode |
 | Handover successor (`handover_mode`, `handover_mode_for_agent`) | the chat's own mode, never above the turn handing over; a successor on another agent (named, or the app default) inherits it from the chat's agent through `agent::inherited_mode` (below), so Grok or Antigravity get acceptEdits instead of auto, a Claude `default` or `acceptEdits` chat's Codex successor runs plan, and the result's `modeNote` says so |
 
-Unattended turns still obey the standing orders, which sit in Hollow's cards and
+Unattended turns still obey the standing orders, which sit in Burrow's cards and
 `unattended::SAFE`, not in the mode. They still start chats at most in accept
 edits (`main_agent::UNATTENDED_START_CAP`, `app_sessions::unattended_start_mode`).
 
 ## An inherited mode never gains capability across agents
 
-A chat Hollow starts with a mode it inherited rather than one named for its
+A chat Burrow starts with a mode it inherited rather than one named for its
 agent (`sessions.start` without `permission`, `sessions.handover` to another
 agent, the phone's new chat, a teammate through `team_mcp::delegate_grant`)
 never does more than the parent's mode could do on the parent's agent (Q-R3,
@@ -453,7 +453,7 @@ it); checked (beyond the folder, each action judged by a classifier or
 reviewer); unchecked (no sandbox, no check).
 
 The child runs, among its agent's modes it can run whose capability is within
-the parent's on both axes and that sit no higher in Hollow's own layer than the
+the parent's on both axes and that sit no higher in Burrow's own layer than the
 parent's mode (cards and connectors: plan, then default and acceptEdits, then
 auto, then bypass), the one that reaches furthest, then runs commands, then the
 parent's mode itself, then the strongest (`agent::capped_mode`). Every agent's
@@ -489,7 +489,7 @@ one reads the most restrictive way, and with no report at all the chat starts in
 its own agent's acceptEdits. A workflow caller reads on the agent its run was
 spawned on, a budget fallback's included (`app_broker::set_workflow_run_agent`,
 read by `caller_agent`), never its file's; an unrecorded run is unknown. A
-teammate reads on `HOLLOW_PRIMARY_AGENT`.
+teammate reads on `BURROW_PRIMARY_AGENT`.
 
 Named modes are checked on both axes too. A named `permission` on a named agent
 asks the start card when it can do more than the caller's own mode, even at an
@@ -499,7 +499,7 @@ in `default` asks; a named `auto` for Grok counts as bypass). A named
 when it fits the caller's capability (joined with the named mode's on Claude
 when it is stronger by rank: its card was asked then, in Claude's canonical
 names) and lowered only when it doesn't, never raised
-(`agent::named_mode_within`); the `modeNote` says to name the agent so Hollow
+(`agent::named_mode_within`); the `modeNote` says to name the agent so Burrow
 can ask (`start_mode_for_agent`). A send never queues Antigravity's auto.
 The phone's send that moves an existing chat onto another agent with no mode
 named, and a "When an agent runs out" continuation on another agent

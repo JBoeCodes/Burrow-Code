@@ -28,7 +28,7 @@ function item(overrides: Partial<ReviewInboxItem> = {}): ReviewInboxItem {
 
 describe('workflow permission reviews', () => {
   it('detects refusals by their prefix, from strings and errors', () => {
-    const refusal = `${WORKFLOW_REVIEW_REFUSAL_PREFIX} “Close my day” was changed outside Hollow's automation editor.`;
+    const refusal = `${WORKFLOW_REVIEW_REFUSAL_PREFIX} “Close my day” was changed outside Burrow's automation editor.`;
     expect(isPermissionRefusal(refusal)).toBe(true);
     expect(isPermissionRefusal(new Error(refusal))).toBe(true);
     expect(isPermissionRefusal('workflow close-my-day is already running')).toBe(false);
@@ -74,9 +74,9 @@ describe('workflow permission reviews', () => {
     expect(runFlagLine({ kind: 'workflow', path: 'workflows/x.md', changeType: 'modify', detail: 'permission mode' }))
       .toBe('Automation settings · workflows/x.md · modify · permission mode');
     expect(runFlagLine({ kind: 'stateFile', path: '.review-queue.json', changeType: 'modify', detail: null }))
-      .toBe('Hollow state file · .review-queue.json · modify');
-    expect(runFlagLine({ kind: 'historyManifest', path: '.hollow-history/runs/r.json', changeType: null, detail: null }))
-      .toBe('History record · .hollow-history/runs/r.json');
+      .toBe('Burrow state file · .review-queue.json · modify');
+    expect(runFlagLine({ kind: 'historyManifest', path: '.burrow-history/runs/r.json', changeType: null, detail: null }))
+      .toBe('History record · .burrow-history/runs/r.json');
     expect(runFlagLine({ kind: 'sharedDoc', path: 'workspaces/w/PLAN.md', changeType: 'modify', detail: 'merged back' }))
       .toBe('Shared workspace file · workspaces/w/PLAN.md · modify · merged back');
   });

@@ -65,7 +65,7 @@ describe('paths', () => {
 
   it('finds an original inside the vault, ignoring /private and refusing a sibling folder', () => {
     expect(vaultRelativePath('/Users/x/vault/library/a.md', '/Users/x/vault')).toBe('library/a.md');
-    expect(vaultRelativePath('/private/tmp/hollow/vault/library/a.md', '/tmp/hollow/vault/')).toBe('library/a.md');
+    expect(vaultRelativePath('/private/tmp/burrow/vault/library/a.md', '/tmp/burrow/vault/')).toBe('library/a.md');
     expect(vaultRelativePath('/Users/x/vault-old/a.md', '/Users/x/vault')).toBeNull();
     expect(vaultRelativePath('/Users/x/Downloads/a.md', '/Users/x/vault')).toBeNull();
     expect(vaultRelativePath('/Users/x/vault/../a.md', '/Users/x/vault')).toBeNull();

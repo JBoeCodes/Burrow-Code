@@ -6,7 +6,7 @@ no-store responses and send idempotency use the existing v1 guards.
 ## Read choices
 
 `GET /v1/chat-controls?agent=codex` returns the installed agents and the selected
-agent's model suggestions. Omit agent to select Hollow's default. Unknown or
+agent's model suggestions. Omit agent to select Burrow's default. Unknown or
 unavailable agents return 400. Models come from the Mac's existing catalog;
 source and warning describe its freshness. Custom model IDs remain supported.
 
@@ -41,7 +41,7 @@ answers continue using the existing chat settings.
 - Agent must be installed. The COO's workspace (`main`) takes any installed
   agent like every other since COO rebuild L6 (2026-11-10); it no longer
   forces or requires Claude.
-- Effort is low, medium, high, xhigh or max. Hollow maps it to the closest level
+- Effort is low, medium, high, xhigh or max. Burrow maps it to the closest level
   the model supports, as on the Mac. It travels with the queued turn and does
   not change the saved agent preference.
 - Permission mode is plan, acceptEdits, auto or bypassPermissions. The Mac
@@ -49,8 +49,8 @@ answers continue using the existing chat settings.
   Pairing authorizes the same permission choices as the person's composer.
   The UI explains the choice and labels Bypass all as unrestricted.
 - Native resumption requires the same agent, unchanged model and compatible
-  permission class. Otherwise the turn starts fresh with Hollow's retained
-  conversation context, keeping the same Hollow chat key.
+  permission class. Otherwise the turn starts fresh with Burrow's retained
+  conversation context, keeping the same Burrow chat key.
 - Invalid controls return 400 without queueing. A busy chat remains 409.
   Reusing clientMessageId after acceptance with valid controls returns the
   original result. Clients lock settings while an outcome remains unknown;
@@ -59,7 +59,7 @@ answers continue using the existing chat settings.
 Workspace and Runs on selection remain the existing new-chat fields.
 An older Mac returns 404 for the choices route. The iPhone retains its existing
 agent/workspace/send controls and explains that additional settings need a
-Hollow update. Explicit controls are preflighted again before Send; a 404 stops
+Burrow update. Explicit controls are preflighted again before Send; a 404 stops
 the send, clears pending choices and keeps the draft with a visible notice.
 An earlier send with an unknown outcome keeps its choices and retry identity
 even if this capability check fails, so recovery cannot create a second chat.
@@ -76,7 +76,7 @@ The What's new heading for inherited send settings and the matching
 
 The Main provider pre-check follows the production sender's workspace lookup.
 A missing workspace brief alone does not block a legacy phone send. Main model
-picks require Claude. Controls do not change Hollow's global settings.
+picks require Claude. Controls do not change Burrow's global settings.
 
 Controls and attachment ids share the send routes. Keep both validations,
 the attachment blocks, and the native-session reset policy. Attachment

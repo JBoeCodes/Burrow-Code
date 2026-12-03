@@ -27,7 +27,7 @@ export function themesDirPathOnce(): Promise<string> {
 
 /// Picker for the active theme — a swatch-preview gallery. The stock
 /// light + dark palettes always appear first, followed by any custom
-/// `*.theme` files in `~/Library/Application Support/Hollow/themes/`.
+/// `*.theme` files in `~/Library/Application Support/Burrow/themes/`.
 /// Editing or creating a theme opens an inline textarea editor; save
 /// round-trips through the backend parser so syntax errors surface
 /// immediately.
@@ -410,8 +410,8 @@ color15 = "#000000"
 
 const OTHER_FONT = '__other__';
 
-/// Interface and code font (parity 4.7, A15): Hollow's own, a system stack, or
-/// a family name typed in. A name that is not installed falls back to Hollow's.
+/// Interface and code font (parity 4.7, A15): Burrow's own, a system stack, or
+/// a family name typed in. A name that is not installed falls back to Burrow's.
 function FontRow(props: { kind: FontKind; title: string; hint: string }) {
   const choice = () => props.kind === 'ui' ? uiFont() : codeFont();
   const typed = () => choice().startsWith(CUSTOM_PREFIX) ? choice().slice(CUSTOM_PREFIX.length) : '';
@@ -454,7 +454,7 @@ function FontRow(props: { kind: FontKind; title: string; hint: string }) {
 export function FontRows() {
   return (
     <>
-      <FontRow kind="ui" title="Text font" hint="The font for labels, lists and messages. Default is Hollow’s own." />
+      <FontRow kind="ui" title="Text font" hint="The font for labels, lists and messages. Default is Burrow’s own." />
       <FontRow kind="code" title="Code font" hint="The font for code, files and the terminal-style text." />
     </>
   );

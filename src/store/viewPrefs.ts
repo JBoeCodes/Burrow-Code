@@ -12,8 +12,8 @@ function write(key: string, on: boolean, fallback: boolean) {
   try { if (on === fallback) localStorage.removeItem(key); else localStorage.setItem(key, on ? '1' : '0'); } catch { /* memory holds it */ }
 }
 
-const WRAP_KEY = 'hollow.diff.wrap';
-const NUMBERS_KEY = 'hollow.diff.numbers';
+const WRAP_KEY = 'burrow.diff.wrap';
+const NUMBERS_KEY = 'burrow.diff.numbers';
 /** Wrap long diff lines (on by default); off scrolls each hunk sideways. */
 export const [diffWrap, setDiffWrapSignal] = createSignal(read(WRAP_KEY, true));
 /** Show old and new line numbers in a diff (on by default). */
@@ -28,7 +28,7 @@ applyDiff();
 export function setDiffWrap(on: boolean) { setDiffWrapSignal(on); write(WRAP_KEY, on, true); applyDiff(); }
 export function setDiffNumbers(on: boolean) { setDiffNumbersSignal(on); write(NUMBERS_KEY, on, true); applyDiff(); }
 
-const LINK_KEY = 'hollow.links.target';
+const LINK_KEY = 'burrow.links.target';
 export type LinkTarget = 'preview' | 'browser';
 /** Where a web link in a reply opens: the Preview pane's web mode (default) or the Mac's default browser. ⌘ or Shift reverses it per click. */
 export const [linkTarget, setLinkTargetSignal] = createSignal<LinkTarget>((() => {

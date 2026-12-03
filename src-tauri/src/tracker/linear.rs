@@ -9,7 +9,7 @@
 //!   only; a node that still carries another team is dropped (one log line,
 //!   ids only). A mutation first reads its target through the same team
 //!   filter and refuses with [`TrackerError::OutOfScope`] when nothing comes
-//!   back, so Hollow never reads another team's issue even to check it, and
+//!   back, so Burrow never reads another team's issue even to check it, and
 //!   the mutation's reply is checked again. A project shared with another
 //!   team is read but never written.
 //! - **Rate limits.** Every reply's `X-RateLimit-*` headers land in
@@ -53,27 +53,27 @@ pub const API_URL: &str = "https://api.linear.app/graphql";
 
 /// The Keychain item holding the team-restricted API key (service, account),
 /// created by hand on 2026-11-07. Settings' "Use the key saved in Keychain"
-/// copies it into Hollow's own bundle once.
-pub const KEYCHAIN_ITEM: (&str, &str) = ("hollow-linear", "default");
+/// copies it into Burrow's own bundle once.
+pub const KEYCHAIN_ITEM: (&str, &str) = ("burrow-linear", "default");
 
 /// Transports this adapter offers: the GraphQL API with an API key, or
-/// Linear's MCP server over Hollow's `linear` sign-in (the fallback, A4).
+/// Linear's MCP server over Burrow's `linear` sign-in (the fallback, A4).
 pub const TRANSPORTS: &[&str] = &["graphql", "mcp"];
 
 /// The shared team (Engineering, key `ENG`): real project work, seen by
-/// the department. Hollow's primary team and the only one a config may
+/// the department. Burrow's primary team and the only one a config may
 /// name as `teamId`.
 pub const TEAM_ID: &str = "11111111-1111-4111-8111-111111111111";
 /// The shared team's key.
 pub const TEAM_KEY: &str = "ENG";
 /// The personal team (Personal, key `PER`, 2026-11-12): items that only
-/// involve Alex and Hollow. Opt-in through the config's
+/// involve Alex and Burrow. Opt-in through the config's
 /// `personalTeamId`; the second and last team an adapter accepts.
 pub const PERSONAL_TEAM_ID: &str = "22222222-2222-4222-8222-222222222222";
 /// The personal team's key.
 pub const PERSONAL_TEAM_KEY: &str = "PER";
 /// Why another team is refused, in plain words.
-pub const TEAM_ONLY: &str = "Hollow works only with team Engineering and team Personal.";
+pub const TEAM_ONLY: &str = "Burrow works only with team Engineering and team Personal.";
 
 /// The key of an allowed team by its id (`ENG`, `PER`).
 pub fn team_key_of(id: &str) -> Option<&'static str> {
@@ -84,7 +84,7 @@ pub fn team_key_of(id: &str) -> Option<&'static str> {
     }
 }
 
-/// Whether `id` is one of the two teams Hollow may touch (by id).
+/// Whether `id` is one of the two teams Burrow may touch (by id).
 pub fn team_allowed(id: &str) -> bool {
     id == TEAM_ID || id == PERSONAL_TEAM_ID
 }
@@ -106,22 +106,22 @@ pub fn allowed_team(text: &str) -> Option<&'static str> {
 pub enum Work {
     /// Real project work the department sees (team AI).
     Tracked,
-    /// Work that involves only Alex and Hollow: Hollow's own build
+    /// Work that involves only Alex and Burrow: Burrow's own build
     /// items, agent bookkeeping, his private commitments (team PER).
-    HollowOnly,
+    BurrowOnly,
 }
 
 impl Work {
-    /// Hollow-only when any label is one only team PER keeps
-    /// ([`HOLLOW_ONLY_LABELS`], any case); tracked otherwise.
+    /// Burrow-only when any label is one only team PER keeps
+    /// ([`BURROW_ONLY_LABELS`], any case); tracked otherwise.
     pub fn of_labels(labels: &[String]) -> Work {
-        let hollow_only = labels.iter().any(|label| {
-            HOLLOW_ONLY_LABELS
+        let burrow_only = labels.iter().any(|label| {
+            BURROW_ONLY_LABELS
                 .iter()
                 .any(|own| own.eq_ignore_ascii_case(label.trim()))
         });
-        if hollow_only {
-            Work::HollowOnly
+        if burrow_only {
+            Work::BurrowOnly
         } else {
             Work::Tracked
         }
@@ -129,7 +129,7 @@ impl Work {
 }
 
 /// Team routing (two-Macs T1, 2026-11-15). The rule: tracked work goes to
-/// team ENG and Hollow-only work to team PER; a team the request names wins
+/// team ENG and Burrow-only work to team PER; a team the request names wins
 /// when it is AI or HOL (by key, any case, or id), and any other team (LP,
 /// PRO, the rest) is refused. Returns the team id.
 pub fn team_for(work: Work, named: Option<&str>) -> Result<&'static str, String> {
@@ -137,21 +137,21 @@ pub fn team_for(work: Work, named: Option<&str>) -> Result<&'static str, String>
         Some(name) => allowed_team(name).ok_or_else(|| format!("{TEAM_ONLY} Nothing was sent.")),
         None => Ok(match work {
             Work::Tracked => TEAM_ID,
-            Work::HollowOnly => PERSONAL_TEAM_ID,
+            Work::BurrowOnly => PERSONAL_TEAM_ID,
         }),
     }
 }
 
 /// Labels that route an unnamed create to team PER (D8 and two-Macs T2,
-/// 2026-11-12): a commitment, agent bookkeeping and a Hollow lesson involve
-/// only Alex and Hollow by default. A commitment that involves the team
+/// 2026-11-12): a commitment, agent bookkeeping and a Burrow lesson involve
+/// only Alex and Burrow by default. A commitment that involves the team
 /// lands in AI too (T3e), so AI also keeps `commitment`.
-pub const HOLLOW_ONLY_LABELS: &[&str] = &["commitment", "agent", "hollow-lesson"];
-/// The labels Hollow keeps in team ENG: `needs-review` on shared issues
+pub const BURROW_ONLY_LABELS: &[&str] = &["commitment", "agent", "burrow-lesson"];
+/// The labels Burrow keeps in team ENG: `needs-review` on shared issues
 /// waiting on him (D8) and `commitment` on a team commitment of his (T3e).
 pub const AI_LABELS: &[&str] = &["needs-review", "commitment"];
-/// The labels Hollow keeps in team PER.
-pub const HOL_LABELS: &[&str] = &["needs-review", "commitment", "agent", "hollow-lesson"];
+/// The labels Burrow keeps in team PER.
+pub const HOL_LABELS: &[&str] = &["needs-review", "commitment", "agent", "burrow-lesson"];
 
 /// The labels `tracker.ensure_labels` keeps in a team, by its id (none for
 /// a team that isn't AI or HOL).
@@ -211,7 +211,7 @@ const PROJECT_FIELDS: &str =
 const VIEWER_QUERY: &str = "query Viewer { viewer { id name email } }";
 const TEAM_QUERY: &str = "query Team($team: String!) { team(id: $team) { id key name } }";
 const ISSUE_TARGET_QUERY: &str = "query IssueTarget($filter: IssueFilter) { issues(filter: $filter, first: 1, includeArchived: true) { nodes { id identifier team { id } } } }";
-/// Q-R22's read-back of a create by Hollow's own id. It names no team on
+/// Q-R22's read-back of a create by Burrow's own id. It names no team on
 /// purpose, so an issue moved to another team is told apart from one that
 /// never arrived; it selects only the id and the team id.
 const TEAMS_VISIBLE_QUERY: &str = "query TeamsVisible { teams(first: 250) { nodes { id } } }";
@@ -232,7 +232,7 @@ const FILE_UPLOAD_MUTATION: &str = "mutation FileUpload($contentType: String!, $
 /// A19: the uploaded file on an issue. Linear updates the attachment with
 /// the same URL on the same issue rather than adding a second.
 const ATTACHMENT_CREATE_MUTATION: &str = "mutation AttachmentCreate($input: AttachmentCreateInput!) { attachmentCreate(input: $input) { success attachment { id title url sourceType createdAt issue { id team { id } } } } }";
-/// The largest file Hollow uploads (a canvas is a few hundred KB at most).
+/// The largest file Burrow uploads (a canvas is a few hundred KB at most).
 pub(crate) const UPLOAD_MAX_BYTES: usize = 10 * 1024 * 1024;
 
 /// An issue's fields, with its nested lists read `nested` at a time.
@@ -501,7 +501,7 @@ impl LinearAdapter {
     }
 
     /// The adapter the saved settings describe: this provider, the API key
-    /// transport, a team, and the key in Hollow's Keychain bundle.
+    /// transport, a team, and the key in Burrow's Keychain bundle.
     pub fn from_config(config: &TrackerConfig) -> Result<Self, TrackerError> {
         Self::configured(config, settings::saved_key(PROVIDER).map_err(|_| ()))
     }
@@ -870,7 +870,7 @@ impl LinearAdapter {
 
     /// The id of a mutation's target issue when it is in the team. Another
     /// team's issue and a missing one look the same from inside the team,
-    /// and Hollow never reads outside it to tell them apart: both refuse.
+    /// and Burrow never reads outside it to tell them apart: both refuse.
     async fn target_issue(&self, id_or_key: &str) -> Result<String, TrackerError> {
         let data = self
             .post(
@@ -1774,7 +1774,7 @@ fn new_issue_input(issue: &NewIssue, team_id: &str) -> Value {
     if !issue.label_ids.is_empty() {
         input.insert("labelIds".into(), json!(issue.label_ids));
     }
-    // Hollow's own id (Q-R22): Linear refuses a second create with it.
+    // Burrow's own id (Q-R22): Linear refuses a second create with it.
     if let Some(id) = &issue.id {
         input.insert("id".into(), json!(id));
     }
@@ -1782,7 +1782,7 @@ fn new_issue_input(issue: &NewIssue, team_id: &str) -> Value {
 }
 
 /// `IssueUpdateInput`: only the touched fields; `Some(None)` sends null to
-/// clear one. Never a team (an issue doesn't move teams from Hollow).
+/// clear one. Never a team (an issue doesn't move teams from Burrow).
 fn issue_patch_input(patch: &IssuePatch) -> Value {
     let fields = [
         ("title", patch.title.as_ref().map(|v| json!(v))),
@@ -1872,7 +1872,7 @@ const KNOWN_CODES: &[&str] = &[
 /// most with 200 or 400), then the HTTP status. Nothing the server wrote
 /// reaches the error's text (a message can echo what was sent, an issue's
 /// title or the key): a provider error names a known code and the path's
-/// fields that appear in `query`, the text Hollow itself sent.
+/// fields that appear in `query`, the text Burrow itself sent.
 fn classify(status: u16, body: Option<&Value>, query: &str) -> Option<TrackerError> {
     let first = body
         .and_then(|body| body.get("errors"))
@@ -1908,7 +1908,7 @@ fn classify(status: u16, body: Option<&Value>, query: &str) -> Option<TrackerErr
 }
 
 /// `INVALID_INPUT at issueUpdate`: a known code, and the GraphQL path's
-/// fields that are words of the query Hollow sent; nothing else the server
+/// fields that are words of the query Burrow sent; nothing else the server
 /// wrote.
 fn described(code: &str, path: Option<&Value>, query: &str) -> String {
     let code = if KNOWN_CODES.contains(&code) {
@@ -2178,7 +2178,7 @@ fn comment_from(value: &Value) -> Option<TrackerComment> {
 }
 
 /// One Linear history entry as an event per field it changed. An entry with
-/// none of the fields Hollow shows (a cycle, an estimate, a link) gives none.
+/// none of the fields Burrow shows (a cycle, an estimate, a link) gives none.
 fn history_events(entry: &Value) -> Vec<TrackerHistoryEvent> {
     let Some(id) = opt_str(entry, "id") else {
         return Vec::new();

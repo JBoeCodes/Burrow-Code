@@ -117,7 +117,7 @@ pub fn computer_denied_apps() -> Vec<DeniedApp> {
 /// call: the broker reads the file per request.
 #[tauri::command]
 pub fn computer_set_app_allowed(label: String, allowed: bool) -> Result<Vec<DeniedApp>, String> {
-    let dir = crate::instance::support_dir().ok_or("Hollow's support folder isn't available")?;
+    let dir = crate::instance::support_dir().ok_or("Burrow's support folder isn't available")?;
     set_app_allowed_in(&dir, &label, allowed)
 }
 
@@ -138,7 +138,7 @@ pub(crate) fn set_app_allowed_in(
 /// Settings, Computer control. An unreadable file is an error the sheet shows.
 #[tauri::command]
 pub fn host_scope_agent_denied() -> Result<Vec<crate::host_scope::AgentDenyEntry>, String> {
-    let dir = crate::instance::support_dir().ok_or("Hollow's support folder isn't available")?;
+    let dir = crate::instance::support_dir().ok_or("Burrow's support folder isn't available")?;
     crate::host_scope::read_agent_deny(&dir)
 }
 
@@ -148,7 +148,7 @@ pub fn host_scope_agent_denied() -> Result<Vec<crate::host_scope::AgentDenyEntry
 pub fn host_scope_remove_agent_deny(
     pattern: String,
 ) -> Result<Vec<crate::host_scope::AgentDenyEntry>, String> {
-    let dir = crate::instance::support_dir().ok_or("Hollow's support folder isn't available")?;
+    let dir = crate::instance::support_dir().ok_or("Burrow's support folder isn't available")?;
     crate::host_scope::remove_agent_deny_in(&dir, &pattern)
 }
 

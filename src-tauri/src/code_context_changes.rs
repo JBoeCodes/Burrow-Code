@@ -52,7 +52,7 @@ const IMPORT_FILES_CAP: usize = 200;
 const PATCH_CHUNK: usize = 200;
 
 /// The measured miss rate (docs/CODE_CONTEXT.md, "affected_tests evaluation").
-pub(crate) const MISS_RATE: &str = "Measured 2026-11-18 on 10 merged Hollow PRs: 0 of the 63 tests they added or changed went unlisted (2 only through same-file or same-module filters), and 3 breaks on purpose had all 16 failing tests listed. A small sample of tests near each change: expect misses elsewhere.";
+pub(crate) const MISS_RATE: &str = "Measured 2026-11-18 on 10 merged Burrow PRs: 0 of the 63 tests they added or changed went unlisted (2 only through same-file or same-module filters), and 3 breaks on purpose had all 16 failing tests listed. A small sample of tests near each change: expect misses elsewhere.";
 
 /// Definition kinds that hold other definitions: dropped from a hunk's
 /// symbols when a definition inside them is touched too.

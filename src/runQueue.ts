@@ -12,7 +12,7 @@ export const PERMISSION_REFUSED_NOTE =
   'automation settings changed; review them in Automations → Permission changes';
 /** Mirrors Rust `vault_workflows::PERMISSION_RECORDS_UNAVAILABLE_REASON`. */
 export const PERMISSION_UNAVAILABLE_NOTE =
-  'automation permission records could not be read; repair or move them, then restart Hollow';
+  'automation permission records could not be read; repair or move them, then restart Burrow';
 /** Mirrors Rust `LeaseHolder::Stale.describe()`. */
 export const STALE_HOLDER = 'a stale lease left by an earlier run';
 
@@ -71,7 +71,7 @@ export function waitingText(item: RunQueueItem): string {
   if (readsWorking(item)) return 'Preparing';
   if (item.waitingHolder) {
     if (item.waitingHolder === STALE_HOLDER) {
-      return `Waiting for ${STALE_HOLDER} (restart Hollow to reconcile it)`;
+      return `Waiting for ${STALE_HOLDER} (restart Burrow to reconcile it)`;
     }
     return `Waiting for ${item.waitingHolder}`;
   }

@@ -37,7 +37,7 @@ import { MissionTracks } from './MissionTracks';
 import '../styles/mission-control.css';
 
 type View = 'tracks' | 'orbit' | 'list';
-const VIEW_KEY = 'hollow.missionView';
+const VIEW_KEY = 'burrow.missionView';
 const VIEWS: readonly { value: View; label: string }[] = [{ value: 'tracks', label: 'Tracks' }, { value: 'orbit', label: 'Orbit' }, { value: 'list', label: 'List' }];
 
 const STATUS: Record<CardStatus, { label: string; tone: string }> = {

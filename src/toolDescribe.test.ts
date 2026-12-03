@@ -31,45 +31,45 @@ describe('describeTool', () => {
   });
 
   it('shows what an MCP call acted on, not only its server', () => {
-    expect(describeTool('mcp__hollow_app__read_session', { key: 's-20260927-1cdaa6a0', lastTurns: 2 }))
-      .toMatchObject({ verb: 'Read a conversation', target: 's-20260927-1cdaa6a0', extra: 'via hollow app' });
+    expect(describeTool('mcp__burrow_app__read_session', { key: 's-20260927-1cdaa6a0', lastTurns: 2 }))
+      .toMatchObject({ verb: 'Read a conversation', target: 's-20260927-1cdaa6a0', extra: 'via burrow app' });
     // Searched or read by turn number (repo features R4).
-    expect(describeTool('mcp__hollow_app__read_session', { key: 's-1', query: ' invoice total ', fromTurn: 2 }))
+    expect(describeTool('mcp__burrow_app__read_session', { key: 's-1', query: ' invoice total ', fromTurn: 2 }))
       .toMatchObject({ verb: 'Read a conversation', target: 's-1', extra: 'find “invoice total”' });
-    expect(describeTool('mcp__hollow_app__read_session', { key: 's-1', query: 'x'.repeat(60) }).extra)
+    expect(describeTool('mcp__burrow_app__read_session', { key: 's-1', query: 'x'.repeat(60) }).extra)
       .toBe(`find “${'x'.repeat(39)}…”`);
     // Cut by code points: an emoji at the cut stays whole (R4 review).
-    expect(describeTool('mcp__hollow_app__read_session', { key: 's-1', query: `${'x'.repeat(38)}😀😀😀` }).extra)
+    expect(describeTool('mcp__burrow_app__read_session', { key: 's-1', query: `${'x'.repeat(38)}😀😀😀` }).extra)
       .toBe(`find “${'x'.repeat(38)}😀…”`);
-    expect(describeTool('mcp__hollow_vault__read_source', { path: 't.log', query: `${'x'.repeat(38)}😀😀😀` }).extra)
+    expect(describeTool('mcp__burrow_vault__read_source', { path: 't.log', query: `${'x'.repeat(38)}😀😀😀` }).extra)
       .toBe(`find “${'x'.repeat(38)}😀…”`);
-    expect(describeTool('mcp__hollow_app__read_session', { key: 's-1', fromTurn: 2, toTurn: 5 }).extra).toBe('turns 2–5');
-    expect(describeTool('mcp__hollow_app__read_session', { key: 's-1', fromTurn: 7 }).extra).toBe('turn 7');
-    expect(describeTool('mcp__hollow_app__run_action', { id: 'history.get_history_run', args: {} }).target)
+    expect(describeTool('mcp__burrow_app__read_session', { key: 's-1', fromTurn: 2, toTurn: 5 }).extra).toBe('turns 2–5');
+    expect(describeTool('mcp__burrow_app__read_session', { key: 's-1', fromTurn: 7 }).extra).toBe('turn 7');
+    expect(describeTool('mcp__burrow_app__run_action', { id: 'history.get_history_run', args: {} }).target)
       .toBe('history.get_history_run');
     // A subagent started or messaged says so plainly (COO rebuild L3).
-    expect(describeTool('mcp__hollow_app__start_session', { workspace: 'w', prompt: 'Review the pricing page' }))
+    expect(describeTool('mcp__burrow_app__start_session', { workspace: 'w', prompt: 'Review the pricing page' }))
       .toMatchObject({ icon: 'bot', verb: 'Started a subagent', target: 'Review the pricing page' });
-    expect(describeTool('mcp__hollow_app__send_to_session', { session: 's-1', prompt: 'Also the footer' }))
+    expect(describeTool('mcp__burrow_app__send_to_session', { session: 's-1', prompt: 'Also the footer' }))
       .toMatchObject({ verb: 'Messaged a subagent', target: 'Also the footer' });
     // Nothing to name: the server stands in, as before.
-    expect(describeTool('mcp__hollow_app__list_workspaces', {}))
-      .toMatchObject({ verb: 'List workspaces', target: 'via hollow app' });
-    // Hollow's own verbs are unchanged.
-    expect(describeTool('mcp__hollow_vault__search_vault', { query: 'pong' }))
+    expect(describeTool('mcp__burrow_app__list_workspaces', {}))
+      .toMatchObject({ verb: 'List workspaces', target: 'via burrow app' });
+    // Burrow's own verbs are unchanged.
+    expect(describeTool('mcp__burrow_vault__search_vault', { query: 'pong' }))
       .toMatchObject({ verb: 'Search your vault', target: 'pong' });
     // The on-demand reader (agent effectiveness F3) reads as an action too:
     // the file it read and the lines it asked for.
-    expect(describeTool('mcp__hollow_vault__read_source', { path: 'workspaces/w/sources/brief.md', from_line: 120, to_line: 160 }))
+    expect(describeTool('mcp__burrow_vault__read_source', { path: 'workspaces/w/sources/brief.md', from_line: 120, to_line: 160 }))
       .toMatchObject({ icon: 'book', verb: 'Read a source', target: '…/sources/brief.md', extra: 'lines 120–160' });
-    expect(describeTool('mcp__hollow_vault__read_source', { path: 'notes/a.md', from_line: 41 }))
+    expect(describeTool('mcp__burrow_vault__read_source', { path: 'notes/a.md', from_line: 41 }))
       .toMatchObject({ verb: 'Read a source', target: 'notes/a.md', extra: 'from line 41' });
-    expect(describeTool('mcp__hollow_vault__read_source', { path: 'notes/a.md' }))
+    expect(describeTool('mcp__burrow_vault__read_source', { path: 'notes/a.md' }))
       .toMatchObject({ verb: 'Read a source', target: 'notes/a.md', extra: '' });
     // Asked by intent (repo features R3): what it looked for, cut at 40.
-    expect(describeTool('mcp__hollow_vault__read_source', { path: '/private/tmp/hollow-run/a/t.log', query: 'E0308', from_line: 3 }))
+    expect(describeTool('mcp__burrow_vault__read_source', { path: '/private/tmp/burrow-run/a/t.log', query: 'E0308', from_line: 3 }))
       .toMatchObject({ verb: 'Read a source', extra: 'find “E0308”' });
-    expect(describeTool('mcp__hollow_vault__read_source', { path: 't.log', query: 'x'.repeat(60) }).extra)
+    expect(describeTool('mcp__burrow_vault__read_source', { path: 't.log', query: 'x'.repeat(60) }).extra)
       .toBe(`find “${'x'.repeat(39)}…”`);
   });
 
@@ -120,15 +120,15 @@ describe('ledgerSummary', () => {
 
   it('collapses repeated MCP calls of one kind', () => {
     const s = ledgerSummary([
-      call('mcp__hollow_app__read_session', { key: 'a' }),
-      call('mcp__hollow_app__read_session', { key: 'b' }),
+      call('mcp__burrow_app__read_session', { key: 'a' }),
+      call('mcp__burrow_app__read_session', { key: 'b' }),
     ]);
     expect(s.text).toBe('Read a conversation ×2');
     const mixed = ledgerSummary([
-      call('mcp__hollow_app__read_session', { key: 'a' }),
-      call('mcp__hollow_app__list_sessions', {}),
+      call('mcp__burrow_app__read_session', { key: 'a' }),
+      call('mcp__burrow_app__list_sessions', {}),
     ]);
-    expect(mixed.text).toBe('2 hollow app calls');
+    expect(mixed.text).toBe('2 burrow app calls');
   });
 
   it('reports the running call and the failures', () => {
@@ -181,7 +181,7 @@ describe('row widgets', () => {
     expect(describeTool('Agent', { description: 'x' }).icon).toBe('bot');
     expect(describeTool('Edit', { file_path: 'a' }).icon).toBe('filePen');
     expect(describeTool('ToolSearch', { query: 'select:WebFetch' }).icon).toBe('wrench');
-    expect(describeTool('mcp__hollow_tasks__list_tasks', {}).icon).toBe('checkSquare');
+    expect(describeTool('mcp__burrow_tasks__list_tasks', {}).icon).toBe('checkSquare');
     expect(describeTool('mcp__blender__get_scene_info', {}).icon).toBe('plug');
     expect(describeTool('TodoWrite', { todos: [{ status: 'completed' }, { status: 'pending' }] }).target).toBe('1/2 done');
   });

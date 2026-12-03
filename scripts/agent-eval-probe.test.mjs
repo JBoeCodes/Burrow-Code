@@ -144,7 +144,7 @@ test('summarise: names and byte sizes only, the mode diff, and Codex tolerance f
   assert.deepEqual([report.codex.probeToolsListed, report.codex.controlToolsListed], [['probe_flagged', 'probe_other_a'], ['probe_ctl_a', 'probe_ctl_b']]);
   assert.deepEqual([report.codex.probeToolsSeen, report.codex.controlToolsSeen], [['probe_flagged', 'probe_other_a'], ['probe_ctl_a', 'probe_ctl_b']]);
   assert.deepEqual([report.codex.outcome, report.codex.flaggedListed, report.codex.metaForwarded, report.codex.toleratesMeta], ['tolerated', true, false, true]);
-  assert.deepEqual([report.codex.codexDisable, report.codex.updatePlanListed], ['hollow', false]);
+  assert.deepEqual([report.codex.codexDisable, report.codex.updatePlanListed], ['burrow', false]);
   assert.ok(!('updatePlanListed' in summarise({ grok: rawRun({ bodies: [codexBody] }) }).grok));
   assert.deepEqual([report.codex.toolTypes, report.codex.unparsedBodies, report.codex.eventTypes], [['function'], 1, ['item.completed', 'thread.started', 'turn.completed', 'turn.started']]);
   assert.deepEqual(report.grok, { probed: false, reason: 'not asked' });
@@ -355,15 +355,15 @@ test('the Codex config names only the stub; codexPinned refuses a real credentia
   assert.equal(CODEX_DISABLED.length, 24);
   for (const f of ['tool_search', 'tool_search_always_defer_mcp_tools', 'runtime_metrics', 'remote_models']) assert.ok(disabled.includes(f), f);
   assert.deepEqual([args[0], args.at(-1)], ['exec', 'probe']);
-  // update_plan is forced on in both switches; probe-only drops Hollow's 24.
+  // update_plan is forced on in both switches; probe-only drops Burrow's 24.
   const probeOnly = codexArgs('probe', { disable: 'probe-only' });
   for (const xs of [args, probeOnly]) assert.deepEqual(after(xs, '-c'), ['tools.update_plan.enabled=true']);
   assert.deepEqual(after(probeOnly, '--disable'), CODEX_PROBE_DISABLED);
   assert.deepEqual([probeOnly[0], probeOnly.at(-1)], ['exec', 'probe']);
-  assert.equal(codexDisableMode({}), 'hollow');
-  assert.equal(codexDisableMode({ PROBE_CODEX_DISABLE: '' }), 'hollow');
+  assert.equal(codexDisableMode({}), 'burrow');
+  assert.equal(codexDisableMode({ PROBE_CODEX_DISABLE: '' }), 'burrow');
   assert.equal(codexDisableMode({ PROBE_CODEX_DISABLE: 'probe-only' }), 'probe-only');
-  assert.throws(() => codexDisableMode({ PROBE_CODEX_DISABLE: 'none' }), /one of hollow, probe-only/);
+  assert.throws(() => codexDisableMode({ PROBE_CODEX_DISABLE: 'none' }), /one of burrow, probe-only/);
   const grok = grokConfig({ port: 4321, node: '/usr/bin/node', stub: '/x/stub-mcp.mjs' });
   assert.match(grok, /^base_url = "http:\/\/127\.0\.0\.1:4321\/v1"$/m);
   assert.match(grok, /^api_backend = "messages"$/m);
@@ -391,7 +391,7 @@ test('tool names in any API shape, and probe names in reminder text', () => {
 
 test('bad arguments are refused; every agent by default', () => {
   assert.deepEqual(parseArgs([], {}).agents, ['claude', 'codex', 'grok']);
-  assert.equal(parseArgs([], {}).codexDisable, 'hollow');
+  assert.equal(parseArgs([], {}).codexDisable, 'burrow');
   assert.equal(parseArgs([], { PROBE_CODEX_DISABLE: 'probe-only' }).codexDisable, 'probe-only');
   assert.throws(() => parseArgs([], { PROBE_CODEX_DISABLE: 'all' }), /PROBE_CODEX_DISABLE/);
   assert.deepEqual(parseArgs(['--agent', 'codex', '--agent', 'codex']).agents, ['codex']);

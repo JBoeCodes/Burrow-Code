@@ -10,7 +10,7 @@ use tempfile::TempDir;
 fn tmp() -> TempDir {
     // Never a dot-prefixed root (CLAUDE.md → Quirks to know about: walk_notes prunes it).
     tempfile::Builder::new()
-        .prefix("hollow-budgets-")
+        .prefix("burrow-budgets-")
         .tempdir()
         .unwrap()
 }
@@ -909,12 +909,12 @@ fn the_app_store_is_per_vault_under_test_and_outside_every_vault() {
     let sb = Store::for_app(b.path()).unwrap();
     assert_ne!(sa, sb);
     assert_eq!(sa, Store::for_app(a.path()).unwrap());
-    let root = crate::test_temp::process_dir("hollow-test-budgets-");
+    let root = crate::test_temp::process_dir("burrow-test-budgets-");
     assert!(sa.path().starts_with(&root), "{:?}", sa.path());
     assert!(!sa.path().starts_with(a.path()));
     assert_eq!(sa.path().file_name().unwrap(), FILE_NAME);
     if let Some(real) = dirs::data_local_dir() {
-        assert!(!sa.path().starts_with(real.join("com.hollow.app")));
+        assert!(!sa.path().starts_with(real.join("com.burrow.app")));
     }
 }
 
@@ -1085,7 +1085,7 @@ fn unknown_schemas_and_invalid_budgets_are_treated_as_corrupt() {
         assert!(store.save(&BudgetsFile::default()).is_err());
         assert_eq!(fs::read_to_string(store.path()).unwrap(), body);
     }
-    // Hollow itself never writes an invalid file.
+    // Burrow itself never writes an invalid file.
     fs::remove_file(store.path()).unwrap();
     let mut bad = budget("a", "global", Metric::Tokens, UsageWindow::Day, 1.0);
     bad.warn_percent = 0;
@@ -1135,7 +1135,7 @@ fn foreign_edits_are_flagged_once_at_host_saves_and_merged_not_discarded() {
     assert!(store.foreign_edit_seen());
     assert_eq!(
         sent_for_test(vault.path()),
-        vec!["Budgets changed outside Hollow".to_string()]
+        vec!["Budgets changed outside Burrow".to_string()]
     );
     let saved = store.load().unwrap();
     assert_eq!(
@@ -1144,7 +1144,7 @@ fn foreign_edits_are_flagged_once_at_host_saves_and_merged_not_discarded() {
     );
     assert_eq!(saved.budgets.len(), 2);
 
-    // Hollow's own save is trusted again: no second notice.
+    // Burrow's own save is trusted again: no second notice.
     store.with_file(vault.path(), |_| Ok(((), false))).unwrap();
     assert_eq!(sent_for_test(vault.path()).len(), 1);
 }
@@ -1174,7 +1174,7 @@ fn a_limit_raised_during_the_run_is_held_to_the_claims_limit_at_run_end() {
     };
     assert_eq!(claimed.claimed_limits.get("b1"), Some(&1000.0));
     assert!(claimed.file_hash.is_some());
-    // Mid-run: something other than Hollow raises the limit, and the run
+    // Mid-run: something other than Burrow raises the limit, and the run
     // uses 1,200 tokens.
     let path = store.as_ref().unwrap().path().to_path_buf();
     let mut raised: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
@@ -1275,7 +1275,7 @@ fn trust_on_first_use_covers_an_existing_file_and_flags_a_created_one() {
     existing.load_for_write(vault.path()).unwrap();
     assert!(!existing.foreign_edit_seen());
 
-    // A store Hollow saw absent, then created by someone else, is flagged.
+    // A store Burrow saw absent, then created by someone else, is flagged.
     let created = Store::at(dir.path().join("created.json"));
     assert_eq!(created.load().unwrap(), BudgetsFile::default());
     fs::write(created.path(), &body).unwrap();

@@ -117,7 +117,7 @@ finishes, `usage_ledger::workflow_agent_usage` sums the usage blocks of those fi
 window (its `started_at` to the finish; one figure per message id, snapshots max-merged) into `workflowAgents
 { count, calls, tokens, inputTokens, cachedInputTokens, outputTokens, cacheWriteTokens, estimateUsd, unmeteredTokens,
 basis: "estimated", truncated? }`, in `usage_json` (kept through the size cut) and on the receipt's `apiUsage`. The
-config folder is the command's `CLAUDE_CONFIG_DIR`, else Hollow's, else `~/.claude`. `estimateUsd` is the price table's
+config folder is the command's `CLAUDE_CONFIG_DIR`, else Burrow's, else `~/.claude`. `estimateUsd` is the price table's
 figure by model (`usage_prices::list_usd`, with cache writes at the write rate rather than the input rate) and
 `unmeteredTokens` is the workflow messages the run's stream didn't also carry (by message id), plus what it streamed,
 less the row's tokens, when positive. Neither ever reaches the row's tokens, cost or floor. Only the timestamp and
@@ -164,9 +164,9 @@ ever sees its own turn: `contextTokens` (`UsageAccumulator::context_tokens`, mai
 `calls` is the current attempt's: a fresh retry or a limit failover starts a new ledger row, so its counts start
 over (a ceiling move keeps the row); `numTurns` and `apiMs` come from a result, so they appear only once one has
 arrived (a result followed by more messages), and a resumed Claude attempt's `apiMs` is dropped, as on the ledger row. The figure is per run, not per thread: a Claude Code subagent that calls it shares the turn's
-`hollow_app` server and run id, so it sees its parent's main-thread context, not its own.
+`burrow_app` server and run id, so it sees its parent's main-thread context, not its own.
 A caller with no live turn (an automation, a finished turn) gets `live: false` and a note, not an error. Ask
-Hollow doesn't offer it (`ask_hollow::CHAT_ONLY`); `sessions.handover`'s description names it.
+Burrow doesn't offer it (`ask_burrow::CHAT_ONLY`); `sessions.handover`'s description names it.
 
 **Efficiency scorecard (evening 2026-10-16).** `scripts/agent-eval/scorecard.mjs` reads the same ledger and follows its
 buckets (`usage_ledger.rs`): only `reported` and `estimated` rows count as known cost, and a window with any other

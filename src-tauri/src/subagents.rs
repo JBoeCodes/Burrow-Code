@@ -99,7 +99,7 @@ pub struct SubagentRow {
     /// That issue as the mirror has it (X1; X0 section 6): none while
     /// untracked or while its create is pending.
     pub issue: Option<crate::tracker::work::WorkIssueRef>,
-    /// K3: the conversation a small follow-up was sent to when Hollow
+    /// K3: the conversation a small follow-up was sent to when Burrow
     /// started this one fresh with a brief instead (`fresh_brief`); the tab
     /// says "Fresh chat with a brief".
     pub fresh_from: Option<String>,

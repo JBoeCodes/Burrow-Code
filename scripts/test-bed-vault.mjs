@@ -22,11 +22,11 @@
 import { existsSync, mkdirSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-export const MARKER = '.hollow-test-bed';
+export const MARKER = '.burrow-test-bed';
 const CREATED = '2026-10-02T09:00:00Z';
 
 const workspace = (title, outcome, extra = '') => `---
-hollow_workspace: 1
+burrow_workspace: 1
 title: "${title}"
 status: active
 created: ${CREATED}
@@ -118,7 +118,7 @@ function evalFiles() {
   const sites = ['North depot', 'Canal yard', 'Hill reservoir'];
   return {
     [`${EVAL}/WORKSPACE.md`]: `---
-hollow_workspace: 1
+burrow_workspace: 1
 title: "Eval outcome"
 status: active
 created: ${CREATED}
@@ -158,7 +158,7 @@ Answer the steering group's questions about the pilot.
     // workspace does (E1). In a dot folder, like ~/.agents/skills, so vault
     // search and retrieval never surface it for the other tasks. The vault's
     // .agents/skills is one of the skill index's two roots (F9, V2): a turn
-    // that selects it gets its text inline, and hollow_vault read_skill reads
+    // that selects it gets its text inline, and burrow_vault read_skill reads
     // it (row ae-skill-index).
     [EVAL_SKILL]: `---
 name: kestrel-status-report
@@ -187,7 +187,7 @@ export const EVAL_MTIMES = {
 
 export function files() {
   return {
-    'README.md': '# Synthetic Hollow vault\n\nCreated by `scripts/test-bed.mjs vault` for the candidate test bed. Disposable; nothing here is real.\n',
+    'README.md': '# Synthetic Burrow vault\n\nCreated by `scripts/test-bed.mjs vault` for the candidate test bed. Disposable; nothing here is real.\n',
     [MARKER]: 'This folder is the candidate test bed\'s synthetic vault. test-bed.mjs may delete and re-create it.\n',
 
     'workspaces/synthetic-outcome/WORKSPACE.md': workspace('Synthetic outcome', 'Ship a one-page synthetic report from the attached brief.'),

@@ -276,7 +276,7 @@ fn marks_path(vault: &Path) -> Option<std::path::PathBuf> {
     let stem = crate::session_store::vault_file_stem(vault);
     #[cfg(test)]
     {
-        Some(crate::test_temp::process_dir("hollow-test-not-copies-").join(format!("{stem}.json")))
+        Some(crate::test_temp::process_dir("burrow-test-not-copies-").join(format!("{stem}.json")))
     }
     #[cfg(not(test))]
     {

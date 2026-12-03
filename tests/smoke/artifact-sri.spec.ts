@@ -45,7 +45,7 @@ for (const surface of SURFACES) {
       await expect(frame.locator('#sri-end')).toBeAttached();
       // The host's own scripts still run: the kit registered itself.
       await expect.poll(() => frame.locator('body').evaluate(() =>
-        (window as unknown as { HollowKit?: { version: string } }).HollowKit?.version ?? null)).toBe('kit@1');
+        (window as unknown as { BurrowKit?: { version: string } }).BurrowKit?.version ?? null)).toBe('kit@1');
       expect(reached, `${mode}: no external script request`).toEqual([]);
     }
 

@@ -1,7 +1,7 @@
 {"type":"runStarted","runId":"r1","sessionKey":"s1","asked":"hi","permissionMode":"auto"}
 {"type":"session","sessionId":"thread-9"}
 {"type":"assistantText","text":"Searching."}
-{"type":"toolUse","id":"item_1","name":"mcp__hollow_vault__search","input":{"q":"x"}}
+{"type":"toolUse","id":"item_1","name":"mcp__burrow_vault__search","input":{"q":"x"}}
 {"type":"toolResult","id":"item_1","content":"3 hits","isError":false}
 {"type":"toolUse","id":"item_2","name":"file_change","input":{}}
 {"type":"toolResult","id":"item_2","content":"","isError":false}

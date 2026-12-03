@@ -23,7 +23,7 @@ test('an activated hc-file opens that workspace file; one outside the vault open
   const frame = await open(page);
   await frame.getByRole('link', { name: /Report/ }).focus();
   await page.keyboard.press('Enter');
-  await expect.poll(() => opened(page)).toEqual(['/tmp/hollow/vault/workspaces/w1/outputs/report.md']);
+  await expect.poll(() => opened(page)).toEqual(['/tmp/burrow/vault/workspaces/w1/outputs/report.md']);
 
   await frame.getByRole('link', { name: /Outside/ }).focus();
   await page.keyboard.press('Enter');

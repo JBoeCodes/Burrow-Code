@@ -12,16 +12,16 @@
 //! ```
 //!
 //! The provider's own block (named by `provider`) holds the shared team
-//! Hollow may touch, an optional personal team (`personalTeamId`,
+//! Burrow may touch, an optional personal team (`personalTeamId`,
 //! `personalTeamKey`: Personal, key HOL, 2026-11-12) and the transport. Loading is tolerant: a missing block means
 //! the tracker is off, and a malformed value is ignored with a note in
 //! [`TrackerConfig::problems`] instead of failing the whole config. Old
 //! `notion.*` keys still load and are ignored. There is no default team: without one the
 //! tracker stays off, so nothing can ever read a team nobody chose.
 //!
-//! **Key.** Hollow's one Keychain bundle (`secret_store`) under
+//! **Key.** Burrow's one Keychain bundle (`secret_store`) under
 //! `tracker:<provider>`. A provider may name its own Keychain item (Linear:
-//! `hollow-linear` / `default`); [`copy_keychain_item`] copies it into
+//! `burrow-linear` / `default`); [`copy_keychain_item`] copies it into
 //! the bundle once, on the person's click, so later builds never prompt for
 //! a second item. The key never reaches a log, an error or the frontend.
 
@@ -29,7 +29,7 @@ use super::linear;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
-/// What Hollow knows about a provider before talking to it.
+/// What Burrow knows about a provider before talking to it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ProviderInfo {
     pub id: &'static str,
@@ -76,7 +76,7 @@ pub const MIN_POLL_SECONDS: u64 = 60;
 pub const MAX_POLL_SECONDS: u64 = 3600;
 
 /// Settings' "Track agent work" (`trackAgentWork`, two-Macs T3a): off,
-/// a dry run (Hollow records in its audit what it would file and sends
+/// a dry run (Burrow records in its audit what it would file and sends
 /// nothing; the default) or on. The older `true` and `false` read as on
 /// and off.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -122,7 +122,7 @@ pub struct TrackerConfig {
     pub provider: Option<String>,
     /// The pull pass interval, clamped to 60 to 3600 seconds.
     pub poll_seconds: u64,
-    /// The one team Hollow may read and write (the provider's id for it).
+    /// The one team Burrow may read and write (the provider's id for it).
     pub team_id: Option<String>,
     /// The team's short key ("ENG"), for display and issue keys.
     pub team_key: Option<String>,
@@ -141,10 +141,10 @@ pub struct TrackerConfig {
     /// `trackAgentWork` itself (T3a): off, a dry run (the default) or on.
     pub agent_work: AgentWork,
     /// `fridayStatus` (A18): the built-in Friday 15:00 job writes each
-    /// tracked project's status into Hollow. Off by default.
+    /// tracked project's status into Burrow. Off by default.
     pub friday_status: bool,
     /// `postStatusUpdates` (A18): a Friday status also goes to the tracker
-    /// as a project status update, after the Hollow note. Off by default.
+    /// as a project status update, after the Burrow note. Off by default.
     pub post_status_updates: bool,
     /// Values that were ignored while loading, for Settings to show.
     pub problems: Vec<String>,
@@ -202,7 +202,7 @@ impl TrackerConfig {
             Some(raw) => match text(Some(raw)).map(|p| p.to_ascii_lowercase()) {
                 Some(id) if provider(&id).is_some() => config.provider = Some(id),
                 Some(id) => config.problems.push(format!(
-                    "Hollow has no adapter for the task tracker \"{id}\"; the tracker is off."
+                    "Burrow has no adapter for the task tracker \"{id}\"; the tracker is off."
                 )),
                 None if raw.as_str().is_some() => {}
                 None => config
@@ -272,7 +272,7 @@ impl TrackerConfig {
             Some(team) if looks_like_id(&team) => config.team_id = Some(team),
             Some(_) => config
                 .problems
-                .push("The team id isn't an id Hollow recognises; no team is set.".into()),
+                .push("The team id isn't an id Burrow recognises; no team is set.".into()),
             None => {}
         }
         match text(own.get("teamKey")) {
@@ -285,7 +285,7 @@ impl TrackerConfig {
         match text(own.get("personalTeamId")) {
             Some(team) if looks_like_id(&team) => config.personal_team_id = Some(team),
             Some(_) => config.problems.push(
-                "The personal team id isn't an id Hollow recognises; no personal team is set."
+                "The personal team id isn't an id Burrow recognises; no personal team is set."
                     .into(),
             ),
             None => {}
@@ -303,7 +303,7 @@ impl TrackerConfig {
                 config.transport = transport;
             } else {
                 config.problems.push(format!(
-                    "The transport \"{transport}\" isn't one Hollow offers; using graphql."
+                    "The transport \"{transport}\" isn't one Burrow offers; using graphql."
                 ));
             }
         }
@@ -331,7 +331,7 @@ impl TrackerConfig {
             return Some("Choose a task tracker.".into());
         }
         if self.team_id.is_none() {
-            return Some("Choose the team Hollow may use.".into());
+            return Some("Choose the team Burrow may use.".into());
         }
         if let (Some((pin, why)), Some(team)) = (
             self.provider_info().and_then(|p| p.team_pin),
@@ -349,7 +349,7 @@ impl TrackerConfig {
                 return Some(
                     self.provider_info()
                         .and_then(|p| p.team_pin)
-                        .map_or("Hollow works only with its two teams.", |(_, why)| why)
+                        .map_or("Burrow works only with its two teams.", |(_, why)| why)
                         .into(),
                 );
             }
@@ -358,7 +358,7 @@ impl TrackerConfig {
             KeyState::Saved => None,
             KeyState::Missing => Some("Save an API key.".into()),
             KeyState::Unreadable => {
-                Some("Hollow can't read its saved credentials (Keychain access).".into())
+                Some("Burrow can't read its saved credentials (Keychain access).".into())
             }
         }
     }
@@ -429,7 +429,7 @@ pub struct TrackerConfigure {
     pub poll_seconds: Option<u64>,
     #[serde(default)]
     pub track_agent_work: Option<bool>,
-    /// Also copy the provider's own Keychain item into Hollow's bundle.
+    /// Also copy the provider's own Keychain item into Burrow's bundle.
     #[serde(default)]
     pub copy_keychain_key: bool,
 }
@@ -491,7 +491,7 @@ pub fn set_agent_work(map: &mut BTreeMap<String, serde_json::Value>, mode: Agent
 }
 
 /// Apply `update` to the config file's map, refusing an invalid value before
-/// anything changes. Keys Hollow doesn't model are kept.
+/// anything changes. Keys Burrow doesn't model are kept.
 pub fn apply_update(
     map: &mut BTreeMap<String, serde_json::Value>,
     update: &TrackerSettingsUpdate,
@@ -503,7 +503,7 @@ pub fn apply_update(
             let id = id.to_ascii_lowercase();
             if provider(&id).is_none() {
                 return Err(format!(
-                    "Hollow has no adapter for the task tracker \"{id}\"."
+                    "Burrow has no adapter for the task tracker \"{id}\"."
                 ));
             }
             Some(id)
@@ -525,7 +525,7 @@ pub fn apply_update(
     }
     if let Some(team) = update.team_id.as_deref().map(str::trim) {
         if !team.is_empty() && !looks_like_id(team) {
-            return Err("That team id isn't an id Hollow recognises.".into());
+            return Err("That team id isn't an id Burrow recognises.".into());
         }
         let pin = provider_id
             .as_deref()
@@ -549,7 +549,7 @@ pub fn apply_update(
             .and_then(|p| p.personal_team_pin);
         if !team.is_empty() && pin != Some(team) {
             return Err(
-                "Hollow's personal team is Personal only; no other team can be added.".into(),
+                "Burrow's personal team is Personal only; no other team can be added.".into(),
             );
         }
     }
@@ -567,7 +567,7 @@ pub fn apply_update(
     if let (Some(t), Some(id)) = (transport.as_deref(), provider_id.as_deref()) {
         if !provider(id).is_some_and(|p| p.transports.contains(&t)) {
             return Err(format!(
-                "\"{t}\" isn't a transport Hollow offers for this tracker."
+                "\"{t}\" isn't a transport Burrow offers for this tracker."
             ));
         }
     }
@@ -697,7 +697,7 @@ pub fn clear_key(provider: &str) -> Result<(), String> {
     crate::secret_store::delete(&key_name(provider)).map_err(|e| e.to_string())
 }
 
-/// Copy the provider's own Keychain item into Hollow's bundle (one macOS
+/// Copy the provider's own Keychain item into Burrow's bundle (one macOS
 /// prompt, the first time). Ok(false) when the provider names no item or the
 /// item doesn't exist.
 pub fn copy_keychain_item(provider_id: &str) -> Result<bool, String> {
@@ -836,7 +836,7 @@ mod tests {
         assert_eq!(config.problems.len(), 3, "{:?}", config.problems);
         assert_eq!(
             config.missing(KeyState::Saved).as_deref(),
-            Some("Choose the team Hollow may use.")
+            Some("Choose the team Burrow may use.")
         );
 
         assert_eq!(
@@ -963,7 +963,7 @@ mod tests {
     #[test]
     fn the_keychain_item_is_copied_once_into_the_bundle() {
         let provider = "test-tracker-copy";
-        let item = ("hollow-test-tracker-item", "team");
+        let item = ("burrow-test-tracker-item", "team");
         assert_eq!(copy_item(provider, item), Ok(false), "no item yet");
         crate::secret_store::tests::seed_item(item.0, item.1, "lin_api_from_keychain");
         assert_eq!(copy_item(provider, item), Ok(true));
@@ -979,7 +979,7 @@ mod tests {
             Some("lin_api_from_keychain")
         );
         // Linear's item is the one Alex created on 2026-11-07.
-        assert_eq!(provider_item("linear"), Some(("hollow-linear", "default")));
+        assert_eq!(provider_item("linear"), Some(("burrow-linear", "default")));
         assert_eq!(copy_keychain_item("unknown"), Ok(false));
     }
 
@@ -987,7 +987,7 @@ mod tests {
         provider(id).and_then(|p| p.keychain_item)
     }
 
-    /// Review fix 2: Hollow works only with team Engineering, for people
+    /// Review fix 2: Burrow works only with team Engineering, for people
     /// and agents alike: Settings refuses another team, the status names
     /// why, and the adapter refuses to be built for it.
     #[test]
@@ -1026,7 +1026,7 @@ mod tests {
     }
 
     #[test]
-    fn the_personal_team_is_hollow_j_only_and_every_other_team_stays_refused() {
+    fn the_personal_team_is_burrow_j_only_and_every_other_team_stays_refused() {
         let hol = linear::PERSONAL_TEAM_ID;
         let lp = "11111111-2222-3333-4444-555555555555";
         let pro = "99999999-8888-7777-6666-555555555555";

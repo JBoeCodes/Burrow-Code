@@ -84,7 +84,7 @@ pub(crate) enum Decision {
     /// Resume the conversation, as before K3.
     Continue,
     /// Start a fresh subagent with a brief: `asked` when the caller passed
-    /// `fresh: true`, else Hollow's recommendation.
+    /// `fresh: true`, else Burrow's recommendation.
     Fresh { asked: bool },
 }
 

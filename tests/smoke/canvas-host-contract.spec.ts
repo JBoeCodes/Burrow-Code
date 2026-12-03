@@ -69,7 +69,7 @@ async function reply(page: Page, prompt: string, runId: string, text: string, sa
   await emit(page, { type: 'done', sessionId: null });
 }
 
-const fence = (build: number) => `Here.\n\n\`\`\`hollow-canvas\n${canvas(build)}\n\`\`\``;
+const fence = (build: number) => `Here.\n\n\`\`\`burrow-canvas\n${canvas(build)}\n\`\`\``;
 const canvasIn = (msg: Locator) => msg.locator('.chat-canvas[data-canvas-id="release-status"]');
 const pinIn = (scope: Locator) => scope.locator('summary[aria-label="Pin Release status"]');
 
@@ -213,7 +213,7 @@ test('the gallery menu opens the saved revision’s source conversation', async 
     const c = await api.readCanvas({ workspaceId: ws.id }, 'release-status');
     const notes = JSON.parse(localStorage.getItem('mockWorkspaceNotes') ?? '{}');
     notes[`${ws.path}/outputs/canvases/release-status.canvas.html`] = c!.html;
-    notes[`${ws.path}/outputs/canvases/release-status.canvas.json`] = JSON.stringify({ hollowCanvas: 1, id: c!.id, title: c!.title, revision: c!.revision });
+    notes[`${ws.path}/outputs/canvases/release-status.canvas.json`] = JSON.stringify({ burrowCanvas: 1, id: c!.id, title: c!.title, revision: c!.revision });
     localStorage.setItem('mockWorkspaceNotes', JSON.stringify(notes));
     const key = c!.revisions[0].session!;
     const summary = { key, title: 'Source route', agent: 'codex', cwd: ws.cwd, harnessSessionId: null, resumable: 'briefOnly', createdAt: new Date().toISOString(), lastActivityAt: new Date().toISOString(), endedAt: null, turnCount: 1, parentKey: null, forkKind: null, adopted: false, stints: [] };

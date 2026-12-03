@@ -145,7 +145,7 @@ fn resolution_names_settings_for_a_missing_switched_off_or_broken_entry() {
         resolve_in(registry::list_at(&path), "qwen").unwrap_err(),
         "Qwen3.8 27B is switched off. Switch it on in Settings → Models → Self-hosted models."
     );
-    // A file Hollow can't read names itself and where to fix it.
+    // A file Burrow can't read names itself and where to fix it.
     std::fs::write(&path, b"{not json").unwrap();
     let broken = resolve_in(registry::list_at(&path), "qwen").unwrap_err();
     assert!(

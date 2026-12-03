@@ -15,7 +15,7 @@
 //
 // The choice is the FIRST skill the agent reaches for, read from its recorded
 // stream: Claude (`claude -p --output-format stream-json`) a `Skill` call, a
-// `Read` of a `<skill>/SKILL.md`, `hollow_vault read_skill` or `run_action
+// `Read` of a `<skill>/SKILL.md`, `burrow_vault read_skill` or `run_action
 // skills.read_skill`; Codex (`codex exec --json`) the first shell command that
 // names a `<skill>/SKILL.md`, or the same two MCP reads. The two agents load
 // a skill differently, so each is scored on its own. A case with no stream

@@ -31,7 +31,7 @@ pub(crate) const MAX_LINE_CHARS: usize = 600;
 /// A workspace's `WORKSPACE.md` section a Project fact goes under.
 const DECISIONS: &str = "Decisions";
 /// The `AGENTS.md` section a Project working rule goes under (created when
-/// missing), so what Hollow added is easy to find and review.
+/// missing), so what Burrow added is easy to find and review.
 const AGENTS_SECTION: &str = "Learned in chats";
 
 /// Where a learning lives once saved.
@@ -396,7 +396,7 @@ pub(crate) fn write_line(
             )
             .map_err(|refusal| refusal.message())?;
             if file == "WORKSPACE.md" {
-                // Compare-and-swap like Hollow's other writes to a shared doc,
+                // Compare-and-swap like Burrow's other writes to a shared doc,
                 // so a chat editing the brief at the same moment loses nothing.
                 crate::shared_docs::update_doc(vault, id, file, |text| {
                     Ok(add_bullet(text, DECISIONS, DECISIONS, line))
@@ -432,7 +432,7 @@ fn not_a_link(vault: &Path, rel: &str) -> Result<(), String> {
             .is_ok_and(|meta| meta.file_type().is_symlink())
         {
             return Err(format!(
-                "{rel} goes through a link; Hollow doesn't write through links"
+                "{rel} goes through a link; Burrow doesn't write through links"
             ));
         }
     }
@@ -648,7 +648,7 @@ fn add_bullet(text: &str, prefix: &str, new_heading: &str, line: &str) -> String
 // ---------------------------------------------------------------------------
 
 /// The `home/<slug>.md` section a captured machine fact goes under (created
-/// when missing), so what Hollow added is easy to find and review.
+/// when missing), so what Burrow added is easy to find and review.
 const HOME_SECTION: &str = "Learned in chats";
 /// The largest home file, the cap context layers read it under (CX4): a write
 /// that would pass it is refused with a request to consolidate, never cut.
@@ -988,7 +988,7 @@ pub(crate) fn route_layer_fact(
                 "The personal context folder isn't set up, so there is no home file to write.",
             )?;
             let slug = crate::context_roots::machine_slug()
-                .ok_or("This Mac has no machine name yet, so Hollow can't tell which home file is its own.")?;
+                .ok_or("This Mac has no machine name yet, so Burrow can't tell which home file is its own.")?;
             save_home_fact(vault, &root, &slug, statement, chat).map(|s| Some(Routed::Home(s)))
         }
         Some(Scope::Org) => {
@@ -1040,7 +1040,7 @@ mod tests {
     /// similarity, and only in a list line.
     #[test]
     fn a_profile_line_matches_normalised_words_only() {
-        let (_v, vault) = scratch("hollow-px5-");
+        let (_v, vault) = scratch("burrow-px5-");
         std::fs::create_dir_all(vault.join("me")).unwrap();
         std::fs::write(
             vault.join("me/Anti-patterns.md"),
@@ -1076,8 +1076,8 @@ mod tests {
 
     #[test]
     fn a_captured_machine_fact_lands_in_this_macs_home_file() {
-        let (_v, vault) = scratch("hollow-cx9-vault-");
-        let (_r, root) = scratch("hollow-cx9-root-");
+        let (_v, vault) = scratch("burrow-cx9-vault-");
+        let (_r, root) = scratch("burrow-cx9-root-");
         std::fs::create_dir_all(root.join("home")).unwrap();
         std::fs::write(root.join("home/mini.md"), "# mini\n").unwrap();
         let saved = save_home_fact(
@@ -1125,9 +1125,9 @@ mod tests {
 
     #[test]
     fn a_home_write_is_refused_for_a_bad_name_a_scan_hit_or_a_link() {
-        let (_v, vault) = scratch("hollow-cx9-vault-");
-        let (_r, root) = scratch("hollow-cx9-root-");
-        let (_o, outside) = scratch("hollow-cx9-outside-");
+        let (_v, vault) = scratch("burrow-cx9-vault-");
+        let (_r, root) = scratch("burrow-cx9-root-");
+        let (_o, outside) = scratch("burrow-cx9-outside-");
         // A slug that names another path is no machine name.
         assert!(save_home_fact(&vault, &root, "../mini", "Fact one here.", None).is_err());
         let err = save_home_fact(
@@ -1148,8 +1148,8 @@ mod tests {
 
     #[test]
     fn an_org_worthy_fact_becomes_a_pending_proposal_and_writes_no_file() {
-        let (_d, dir) = scratch("hollow-cx9-pending-");
-        let (_r, root) = scratch("hollow-cx9-org-");
+        let (_d, dir) = scratch("burrow-cx9-pending-");
+        let (_r, root) = scratch("burrow-cx9-org-");
         let file = dir.join("pending.json");
         let item = queue_org_fact_at(
             &file,
@@ -1191,7 +1191,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(d.files[0].path, "business-rules/refunds.md");
-        let text = format!("Config lives in /Users/{}/Hollow.", "dev");
+        let text = format!("Config lives in /Users/{}/Burrow.", "dev");
         let err = queue_org_fact_at(&file, "Config", &text, "systems/", None).unwrap_err();
         assert!(err.contains("machine."), "{err}");
         assert_eq!(read_pending(&file).unwrap().len(), 2);
@@ -1199,8 +1199,8 @@ mod tests {
 
     #[test]
     fn org_facts_for_one_path_share_a_proposal_and_never_replace_an_existing_file() {
-        let (_d, dir) = scratch("hollow-cx9-pending-");
-        let (_r, root) = scratch("hollow-cx9-org-");
+        let (_d, dir) = scratch("burrow-cx9-pending-");
+        let (_r, root) = scratch("burrow-cx9-org-");
         let file = dir.join("pending.json");
         let one = queue_org_fact_at(
             &file,
@@ -1255,8 +1255,8 @@ mod tests {
 
     #[test]
     fn a_home_file_past_the_read_cap_is_refused_not_cut() {
-        let (_v, vault) = scratch("hollow-cx9-vault-");
-        let (_r, root) = scratch("hollow-cx9-root-");
+        let (_v, vault) = scratch("burrow-cx9-vault-");
+        let (_r, root) = scratch("burrow-cx9-root-");
         std::fs::create_dir_all(root.join("home")).unwrap();
         let big = format!("# m\n\n- {}\n", "x".repeat(HOME_READ_MAX as usize - 20));
         std::fs::write(root.join("home/macbook-pro.md"), &big).unwrap();
@@ -1761,7 +1761,7 @@ mod tests {
         );
         assert_eq!(text(v, "me/Guardrails.md"), originals[0]);
         assert_eq!(text(v, "workspaces/w1/WORKSPACE.md"), originals[1]);
-        // The AGENTS.md section Hollow created stays, empty of the line.
+        // The AGENTS.md section Burrow created stays, empty of the line.
         assert!(!text(v, "workspaces/w1/AGENTS.md").contains("Run the gate first."));
         for p in list_proposals(v).unwrap() {
             assert_eq!(p.status, "pending");

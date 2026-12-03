@@ -5,8 +5,8 @@ async function seed(page: Page) {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('railStateSeeded')) return;
     sessionStorage.setItem('railStateSeeded', '1');
-    localStorage.removeItem('hollow.workspace');
-    localStorage.removeItem('hollow.railCollapsed');
+    localStorage.removeItem('burrow.workspace');
+    localStorage.removeItem('burrow.railCollapsed');
     localStorage.setItem('sidebarCollapsed', 'true');
     const at = new Date().toISOString();
     const workspaces = [

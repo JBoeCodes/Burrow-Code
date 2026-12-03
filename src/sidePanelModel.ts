@@ -14,7 +14,7 @@ export const CARD_FILES = 3;
 
 export const CARD_SECTIONS = ['outputs', 'subagents', 'sources', 'recall', 'computer', 'servers', 'automations'] as const;
 export type CardSection = typeof CARD_SECTIONS[number];
-export const CARD_SECTIONS_KEY = 'hollow.sideCard.sections.v1';
+export const CARD_SECTIONS_KEY = 'burrow.sideCard.sections.v1';
 /** Only explicit saved open sections override the collapsed default. */
 export function parseCardSections(raw: string | null): CardSection[] {
   try {
@@ -38,7 +38,7 @@ export function recallFeedbackPrompt(item: { statement: string; path: string }, 
   const reason = action === 'outdated'
     ? 'is outdated and needs a replacement'
     : 'was not relevant to this request and should be recalled more narrowly';
-  return `Teach Hollow: the accepted learning "${item.statement}" from ${item.path} ${reason}. Ask me for the corrected durable statement if needed, then create only a review proposal; do not change trusted context directly.`;
+  return `Teach Burrow: the accepted learning "${item.statement}" from ${item.path} ${reason}. Ask me for the corrected durable statement if needed, then create only a review proposal; do not change trusted context directly.`;
 }
 
 type CardView = Pick<SubagentsView, 'running' | 'queued' | 'doneCount' | 'active' | 'done'>;

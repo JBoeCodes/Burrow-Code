@@ -203,9 +203,9 @@ fn sessions_and_the_companion_ledger_stamp_what_go_back_compares() {
     // The stamp raises a lower version and never lowers a higher one.
     let db = dir.path().join("stamp.db");
     let conn = Connection::open(&db).unwrap();
-    crate::hollow_databases::stamp_schema_version(&conn, 3).unwrap();
+    crate::burrow_databases::stamp_schema_version(&conn, 3).unwrap();
     assert_eq!(version(&db), 3);
-    crate::hollow_databases::stamp_schema_version(&conn, 1).unwrap();
+    crate::burrow_databases::stamp_schema_version(&conn, 1).unwrap();
     assert_eq!(version(&db), 3, "a newer build's stamp stays");
     // Through the real open path: a newer stamp is left as it was.
     conn.pragma_update(None, "user_version", 0).unwrap();

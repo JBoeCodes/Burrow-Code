@@ -147,7 +147,7 @@ fn a_slow_precheck_defers_the_row_and_the_claim_does_not_wait_for_it() {
 fn a_misspelt_precheck_fails_the_row_and_opens_the_streak_instead_of_skipping() {
     let dir = temp_vault();
     let v = dir.path();
-    let w = seed(v, "Precheck Typo Oc13", "hollow-no-such-program-oc13 --x");
+    let w = seed(v, "Precheck Typo Oc13", "burrow-no-such-program-oc13 --x");
     let id = queue_cron(v, &w, Utc::now());
     let (row_id, event, _) = handled(settled_step(v, &deps()));
     assert_eq!((row_id, event), (id, Some("finished")));

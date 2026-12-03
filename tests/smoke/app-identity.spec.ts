@@ -5,7 +5,7 @@ for (const theme of ['light', 'dark']) test(`app artwork follows save, reload an
   test.skip(info.project.name === 'chromium-narrow', 'the brand header is in the full sidebar; a narrow window starts on the icon rail');
   await page.addInitScript(t => localStorage.setItem('theme', t), theme);
   await page.goto('/?mock=1');
-  const mark = page.locator('.work-brand-mark .hollow-mark');
+  const mark = page.locator('.work-brand-mark .burrow-mark');
   const rail = page.getByRole('complementary', { name: 'Main navigation' });
   await expect(mark).toBeVisible();
   const stock = await mark.getAttribute('src');
@@ -46,6 +46,6 @@ for (const theme of ['light', 'dark']) test(`app artwork follows save, reload an
   // Resetting a custom icon deletes its original, so it asks first.
   await page.locator('.confirm-dialog').getByRole('button', { name: 'Reset to Fold', exact: true }).click();
   await expect(mark).toHaveAttribute('src', stock!);
-  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/hollow-32.png');
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/burrow-32.png');
   expect(await geometry()).toEqual(before);
 });

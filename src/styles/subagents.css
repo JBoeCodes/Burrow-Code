@@ -1,7 +1,7 @@
 /* Subagents (COO rebuild L3): the Preview pane's tab and a session in it
    (SubagentsPanel.tsx), and a start_session call's line in the transcript
    (ToolCall.tsx). Structure and density follow ChatGPT's subagents view;
-   colour, type and spacing are Hollow's tokens. */
+   colour, type and spacing are Burrow's tokens. */
 @layer components {
 /* Compact side view. Finished work and related parts use native disclosures. */
 .subagents-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; container-type: inline-size; }

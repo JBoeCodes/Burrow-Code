@@ -295,7 +295,7 @@ mod tests {
                 .decode(rendered.data_url.split_once(',').unwrap().1)
                 .unwrap();
             assert!(bytes.starts_with(b"\x89PNG\r\n\x1a\n"));
-            if let Ok(output) = std::env::var("HOLLOW_PDF_PREVIEW_PROOF_DIR") {
+            if let Ok(output) = std::env::var("BURROW_PDF_PREVIEW_PROOF_DIR") {
                 let dir = Path::new(&output);
                 std::fs::create_dir_all(dir).unwrap();
                 std::fs::write(dir.join(format!("page-{}.png", i + 1)), bytes).unwrap();

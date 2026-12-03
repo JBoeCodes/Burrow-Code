@@ -13,7 +13,7 @@ pub(crate) static BIN: Mutex<Option<PathBuf>> = Mutex::new(None);
 static TEST_LOCK: Mutex<()> = Mutex::new(());
 
 const VALUE: &str = "hunter2-s3cret-VALUE";
-const REF: &str = "op://Private/Hollow Token/credential";
+const REF: &str = "op://Private/Burrow Token/credential";
 
 struct Fixture {
     _guard: MutexGuard<'static, ()>,
@@ -44,7 +44,7 @@ case "$(/bin/cat "$D/mode")" in
   ok) case "$1" in whoami) echo "URL: example.1password.com";; *) printf '{VALUE}\n';; esac ;;
   locked) echo "[ERROR] authorization prompt dismissed, please try again SECRETLEAK-stderr" >&2; exit 1 ;;
   signedout) echo "[ERROR] You are not currently signed in. Please run op signin SECRETLEAK-stderr" >&2; exit 1 ;;
-  missing) echo "[ERROR] \"Hollow Token\" isn't an item in the \"Private\" vault SECRETLEAK-stderr" >&2; exit 1 ;;
+  missing) echo "[ERROR] \"Burrow Token\" isn't an item in the \"Private\" vault SECRETLEAK-stderr" >&2; exit 1 ;;
   boom) echo "[ERROR] something odd SECRETLEAK-stderr" >&2; exit 1 ;;
   empty) exit 0 ;;
   slow) exec /bin/sleep 5 ;;
@@ -172,7 +172,7 @@ fn child_env_keeps_the_few_it_needs_and_the_persons_op_variables() {
         ("ANTHROPIC_API_KEY", "sk-ant-nope"),
         ("CLAUDE_CODE_OAUTH_TOKEN", "nope"),
         ("GITHUB_TOKEN", "ghp_nope"),
-        ("HOLLOW_RUN_KEY", "nope"),
+        ("BURROW_RUN_KEY", "nope"),
         ("SSH_AUTH_SOCK", "/tmp/agent"),
     ]
     .map(|(k, v)| (OsString::from(k), OsString::from(v)));
@@ -425,7 +425,7 @@ fn short_values_are_not_masked_by_value_and_the_registry_is_bounded() {
 fn references_are_checked_before_they_reach_a_command_line() {
     for good in [
         "op://Private/Item/password",
-        "op://Private/Hollow Token/credential",
+        "op://Private/Burrow Token/credential",
         "op://Private/Item/section/field",
         "op://Private/Item/one-time password?attribute=otp",
     ] {

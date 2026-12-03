@@ -5,7 +5,7 @@
  * its In rotation switch and its last run; Claude Code's login shows the
  * same two meters when it is in use. "Read live from Claude" is the old
  * Show plan usage opt-in (it may ask Claude's usage service with the
- * login); the readings Hollow's own runs report show without it.
+ * login); the readings Burrow's own runs report show without it.
  *
  * Account rotation is automatic; per-account exclusions and the ceiling remain.
  */
@@ -50,7 +50,7 @@ export function ClaudeMeters(props: { s: ClaudeLimitsState }) {
     <section class="usage-block usage-limits-agent" aria-label="Claude limits">
       <header class="usage-limits-head">
         <h3 class="usage-block-title">Claude</h3>
-        <label class="usage-switch" title="Ask Claude's usage service with Claude Code's login (macOS may ask for Keychain access). Without it, the readings Hollow's own Claude runs report still show.">
+        <label class="usage-switch" title="Ask Claude's usage service with Claude Code's login (macOS may ask for Keychain access). Without it, the readings Burrow's own Claude runs report still show.">
           <input type="checkbox" role="switch" checked={quotaOptIn()} onChange={e => setQuotaOptIn(e.currentTarget.checked)} />
           Read live from Claude
         </label>
@@ -152,7 +152,7 @@ export function SpreadUsage(props: { s: ClaudeLimitsState }) {
                 Check usage
               </button>
             </div>
-            <p class="claude-acct-note">Hollow refreshes stale usage and selects the account with the most room across its 5-hour and weekly limits. A quota rejection overrides the meter until reset. Use In rotation above to exclude an account.</p>
+            <p class="claude-acct-note">Burrow refreshes stale usage and selects the account with the most room across its 5-hour and weekly limits. A quota rejection overrides the meter until reset. Use In rotation above to exclude an account.</p>
             <LeadText class="claude-acct-summary" text={failoverSummary(v())} />
             {/* Turn guards (2026-10-09): with Spread usage, a running chat
                 also moves at the ceiling, at a safe point, once per turn. */}

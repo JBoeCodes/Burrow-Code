@@ -14,7 +14,7 @@ for(const theme of ['light','dark']) test(`five presets, keyboard, persistence a
   await page.addInitScript(t=>localStorage.setItem('theme',t),theme);
   await page.goto('/?mock=1');
   let row=await openAppearance(page);
-  const mark=page.locator('.work-brand .hollow-mark');
+  const mark=page.locator('.work-brand .burrow-mark');
   const stock=await mark.getAttribute('src');
   await expect(row.getByRole('button',{name:'Fold (default)',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(page.getByRole('region',{name:'COO icon',exact:true}).getByRole('group',{name:'App icon presets'})).toHaveCount(0);
@@ -39,7 +39,7 @@ for(const theme of ['light','dark']) test(`five presets, keyboard, persistence a
   await expect(row.getByRole('status')).toHaveText('Selected: Fold (default)');
   await expect(mark).toHaveAttribute('src',stock!);
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('mockCustomIcon:app')!))).toBeNull();
-  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href','/hollow-32.png');
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href','/burrow-32.png');
   await row.getByRole('button',{name:'Threshold',exact:true}).click();
   await expect(row.getByRole('status')).toHaveText('Selected: Threshold');
   await row.getByRole('button',{name:'Reset to Fold',exact:true}).click();
@@ -99,6 +99,6 @@ test('a delayed mutation response cannot replace a newer window selection',async
   });
   await expect(row.getByRole('status')).toHaveText('Selected: Monolith');
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('mockCustomIcon:app')!).pngs[128]);
-  await expect(page.locator('.work-brand .hollow-mark')).toHaveAttribute('src',`data:image/png;base64,${saved}`);
+  await expect(page.locator('.work-brand .burrow-mark')).toHaveAttribute('src',`data:image/png;base64,${saved}`);
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href',`data:image/png;base64,${saved}`);
 });

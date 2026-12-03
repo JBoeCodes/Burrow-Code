@@ -1,16 +1,16 @@
-//! The GUI half of the `hollow_app` MCP (PR A1): the only place an agent's
-//! Hollow action actually runs.
+//! The GUI half of the `burrow_app` MCP (PR A1): the only place an agent's
+//! Burrow action actually runs.
 //!
-//! `hollow app-mcp` (`app_mcp.rs`) is a separate process, so it forwards
-//! every call here over a per-pid Unix socket, as `hollow_tasks` does
+//! `burrow app-mcp` (`app_mcp.rs`) is a separate process, so it forwards
+//! every call here over a per-pid Unix socket, as `burrow_tasks` does
 //! (`task_broker.rs`, whose shape this follows). For each request the broker:
 //!
-//! 1. refuses everything while Settings, Connectors, Built into Hollow, Hollow app is off;
+//! 1. refuses everything while Settings, Connectors, Built into Burrow, Burrow app is off;
 //! 2. accepts only the `chat` and `workflow` surfaces and checks the proof
 //!    the GUI minted into the server's environment
 //!    (`sha256(secret ‖ run id ‖ surface ‖ scope ‖ access ‖ depth)`, the
 //!    secret held only in this process's memory, so a server left over from
-//!    an earlier Hollow, or one whose environment was edited, is refused);
+//!    an earlier Burrow, or one whose environment was edited, is refused);
 //! 3. resolves the action id against the registry (`app_actions`), never
 //!    anything else, and refuses a tier the run's access doesn't allow;
 //! 4. validates the arguments against the action's parameters before
@@ -46,7 +46,7 @@ use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
-/// Surfaces whose runs may use Hollow app tools.
+/// Surfaces whose runs may use Burrow app tools.
 const SURFACES: [&str; 2] = ["chat", "workflow"];
 /// The audit log, in the vault root (dot-file: History and the watcher skip it).
 pub(crate) const AUDIT_FILE: &str = ".app-actions.jsonl";
@@ -57,8 +57,8 @@ const AUDIT_ROTATE_BYTES: u64 = 5 * 1024 * 1024;
 const REQUEST_MAX_BYTES: u64 = 1 << 20;
 
 const SWITCHED_OFF: &str =
-    "Hollow app tools are switched off in Settings → Connectors; nothing ran.";
-const PROOF_REFUSED: &str = "This request doesn't carry a valid Hollow run identity; nothing ran.";
+    "Burrow app tools are switched off in Settings → Connectors; nothing ran.";
+const PROOF_REFUSED: &str = "This request doesn't carry a valid Burrow run identity; nothing ran.";
 
 /// Random per-process secret behind every proof.
 static SECRET: OnceLock<[u8; 32]> = OnceLock::new();
@@ -129,8 +129,8 @@ fn proof_matches(expected: &str, given: &str) -> bool {
 pub(crate) struct RunPolicy {
     /// Whether its task tools may write (`TasksAccess::for_workflow`).
     pub tasks_write: bool,
-    /// The allowed-tools entries that name a Hollow app action or tool
-    /// (`mcp__hollow_app__<tool>`), for the confirm and external opt-in (A3).
+    /// The allowed-tools entries that name a Burrow app action or tool
+    /// (`mcp__burrow_app__<tool>`), for the confirm and external opt-in (A3).
     pub opted_in: Vec<String>,
     /// The agent the run really runs on, as spawned: a budget fallback's
     /// agent when the claim moved it (`workflows::prepare_spawn`), never
@@ -157,7 +157,7 @@ pub(crate) fn register_workflow_run(
     allowed_tools: &[String],
     tasks: crate::tasks_mcp::TasksAccess,
 ) {
-    let prefix = concat!("mcp__hollow_app", "__");
+    let prefix = concat!("mcp__burrow_app", "__");
     let policy = RunPolicy {
         tasks_write: tasks == crate::tasks_mcp::TasksAccess::ReadWrite,
         opted_in: allowed_tools
@@ -262,7 +262,7 @@ pub(crate) fn authorize(
     }
     let surface = req.surface.trim();
     if !SURFACES.contains(&surface) {
-        return Err("Hollow app tools are available only to Hollow chat turns and automations; nothing ran.".into());
+        return Err("Burrow app tools are available only to Burrow chat turns and automations; nothing ran.".into());
     }
     let access = AppAccess::parse(&req.access).ok_or(PROOF_REFUSED)?;
     let (run_id, scope) = (req.run_id.trim(), req.scope.trim());
@@ -283,7 +283,7 @@ pub(crate) fn authorize(
         .ok_or_else(|| format!("unknown action `{}`; nothing ran.", req.action.trim()))?;
     if !access.allows(action.tier) {
         return Err(format!(
-            "{} changes Hollow, and this run can only read it; nothing ran.",
+            "{} changes Burrow, and this run can only read it; nothing ran.",
             action.id
         ));
     }
@@ -300,7 +300,7 @@ pub(crate) fn authorize(
 }
 
 /// The refusal a change gets once its run no longer holds the vault.
-pub(crate) const RUN_ENDED: &str = "Hollow app changes are made only while this chat turn or automation holds the vault, and this run has finished (or never held it). Nothing changed.";
+pub(crate) const RUN_ENDED: &str = "Burrow app changes are made only while this chat turn or automation holds the vault, and this run has finished (or never held it). Nothing changed.";
 
 /// Run an authorized action for `caller`. A read runs at once. A change is
 /// refused unless the run is live. A confirm or external action (and a
@@ -372,7 +372,7 @@ pub(crate) fn execute(
         return Err(format!("{} asks the person on a card every time, so an automation or a COO check-in can't run it; nothing changed. Suggest it to the person instead.", action.id));
     }
     let needs_user = matches!(action.tier, Tier::Confirm | Tier::External);
-    // `hollow serve` (M1 PR 5) honors no standing approval: with nobody to
+    // `burrow serve` (M1 PR 5) honors no standing approval: with nobody to
     // show the card to, a confirm or external action is refused here, in
     // every mode (`serve_actions::ServeAsker`).
     let standing = asker.standing_approvals();
@@ -380,12 +380,12 @@ pub(crate) fn execute(
         return Err(asker.refusal(action));
     }
     if automation && action.tier == Tier::External {
-        return Err(format!("{} leaves this Mac, which an automation may never do through Hollow app tools; nothing ran.", action.id));
+        return Err(format!("{} leaves this Mac, which an automation may never do through Burrow app tools; nothing ran.", action.id));
     }
     let opted_in = automation && needs_user && opted_in(&caller, action);
     if automation && needs_user && !opted_in {
         return Err(format!(
-            "{} needs the user's approval, which an automation can't ask for. It runs from an automation only when the automation's allowed tools name it (mcp__hollow_app__{}); nothing ran.",
+            "{} needs the user's approval, which an automation can't ask for. It runs from an automation only when the automation's allowed tools name it (mcp__burrow_app__{}); nothing ran.",
             action.id,
             crate::app_mcp::tool_for(action.id).unwrap_or(action.id)
         ));
@@ -434,7 +434,7 @@ pub(crate) fn execute(
         {
             Some(card)
         }
-        // S15: the card shows only in Hollow's main window, so with it
+        // S15: the card shows only in Burrow's main window, so with it
         // closed to the tray nobody can answer: refuse now rather
         // than wait two minutes for a timeout. Nothing is shown or queued.
         Some(_) if !asker.can_show() => return Err(asker.refusal(action)),
@@ -549,10 +549,10 @@ fn declined(action: &app_actions::Action, verdict: Verdict) -> String {
     }
 }
 
-/// The error for a card nobody can see: Hollow's window is closed to the tray.
+/// The error for a card nobody can see: Burrow's window is closed to the tray.
 fn window_closed(action: &app_actions::Action) -> String {
     format!(
-        "{} needs the person's Allow on a card, but Hollow's window is closed (put away to the tray, or not open), so nobody can see the card; nothing ran and no card was shown. Put the request in your reply, or in a suggestion, for the person to approve when they're back.",
+        "{} needs the person's Allow on a card, but Burrow's window is closed (put away to the tray, or not open), so nobody can see the card; nothing ran and no card was shown. Put the request in your reply, or in a suggestion, for the person to approve when they're back.",
         action.id
     )
 }
@@ -567,8 +567,8 @@ fn main_window_shown(app: &Core) -> bool {
 }
 
 /// Whether an automation's stamped allowed tools name this action, by its
-/// id or its first-class tool (`mcp__hollow_app__save_automation`,
-/// `mcp__hollow_app__goals.trash_goal`). `run_action` names nothing.
+/// id or its first-class tool (`mcp__burrow_app__save_automation`,
+/// `mcp__burrow_app__goals.trash_goal`). `run_action` names nothing.
 pub(crate) fn opted_in(caller: &Caller, action: &app_actions::Action) -> bool {
     let policy = workflow_policy(&caller.run_id);
     let tool = crate::app_mcp::tool_for(action.id);
@@ -619,7 +619,7 @@ pub(crate) trait Asker {
     /// ND6: whether this asker shows a real card whose Allow leaves a
     /// [`crate::approval_terms::Grant`]. An Allow from such an asker with no
     /// grant is void ([`ask_exact`]). Default no: a test asker, a previewed
-    /// plan (`ask_hollow`) and `hollow serve` answer without a card here.
+    /// plan (`ask_burrow`) and `burrow serve` answer without a card here.
     fn binds_grants(&self) -> bool {
         false
     }
@@ -630,7 +630,7 @@ pub(crate) trait Asker {
     }
     /// Whether a standing approval (the chat's permission mode, an
     /// automation's stamped allowed tools, an unattended COO turn's safe
-    /// class) may stand in for the card. Default: yes; `hollow serve`
+    /// class) may stand in for the card. Default: yes; `burrow serve`
     /// honors none (M1 PR 5).
     fn standing_approvals(&self) -> bool {
         true
@@ -720,7 +720,7 @@ impl Asker for AppAsker<'_> {
     }
 }
 
-/// Emitted after every change an agent made through Hollow app tools
+/// Emitted after every change an agent made through Burrow app tools
 /// (`src/appBridge.ts` refreshes what it shows).
 pub(crate) const CHANGED_EVENT: &str = "app-changed";
 
@@ -741,7 +741,7 @@ pub(crate) fn live_write<T>(
         })
 }
 
-/// What a host adds around [`execute`]: `hollow serve` screens out what it
+/// What a host adds around [`execute`]: `burrow serve` screens out what it
 /// doesn't run and words a "needs the running app" its own way
 /// (`serve_actions`); the app adds nothing ([`APP_POLICY`]).
 pub(crate) struct Policy {
@@ -899,7 +899,7 @@ pub(crate) fn repeat_refusal(req: &AppRequest, caller: &Caller) -> Option<String
     if tool.is_empty() {
         return None;
     }
-    crate::run_effects::refusal(&caller.run_id, "hollow_app", tool, &req.tool_args)
+    crate::run_effects::refusal(&caller.run_id, "burrow_app", tool, &req.tool_args)
 }
 
 // ── Audit ────────────────────────────────────────────────────────────────
@@ -1015,7 +1015,7 @@ pub(crate) fn start(app: impl Into<Core>, vault: PathBuf) {
     }
     *SOCKET_PATH.lock().unwrap_or_else(|e| e.into_inner()) = Some(path.clone());
     let spawned = std::thread::Builder::new()
-        .name("hollow-app-broker".into())
+        .name("burrow-app-broker".into())
         .spawn(move || {
             let mut errors = 0u32;
             for conn in listener.incoming() {
@@ -1025,7 +1025,7 @@ pub(crate) fn start(app: impl Into<Core>, vault: PathBuf) {
                         let (app, vault) = (app.clone(), vault.clone());
                         let peers = crate::run_auth::global();
                         let _ = std::thread::Builder::new()
-                            .name("hollow-app-request".into())
+                            .name("burrow-app-request".into())
                             .spawn(move || handle_conn(stream, &app, &vault, peers));
                     }
                     Err(error) => {
@@ -1045,7 +1045,7 @@ pub(crate) fn start(app: impl Into<Core>, vault: PathBuf) {
                 *current = None;
             }
             let _ = std::fs::remove_file(&path);
-            eprintln!("[app broker] stopped; Hollow app tools stay detached until Hollow restarts");
+            eprintln!("[app broker] stopped; Burrow app tools stay detached until Burrow restarts");
         });
     if let Err(error) = spawned {
         eprintln!("[app broker] cannot start: {error}");
@@ -1118,10 +1118,10 @@ pub(crate) fn handle_conn(
     let _ = stream.flush();
 }
 
-/// What an agent's Hollow app tool hears from a host with no GUI handle and
-/// no action host (a bare test host). Since M1 PR 5 `hollow serve` has one
+/// What an agent's Burrow app tool hears from a host with no GUI handle and
+/// no action host (a bare test host). Since M1 PR 5 `burrow serve` has one
 /// (`serve_actions`) and runs its first set of actions.
-pub(crate) const HEADLESS_APP_TOOLS: &str = "Hollow app tools need Hollow's app, and this Hollow has no way to run them; nothing ran. Put the request in your reply for the person to do in Hollow.";
+pub(crate) const HEADLESS_APP_TOOLS: &str = "Burrow app tools need Burrow's app, and this Burrow has no way to run them; nothing ran. Put the request in your reply for the person to do in Burrow.";
 
 /// [`HEADLESS_APP_TOOLS`] for an admitted request, audited like any refusal.
 #[cfg(unix)]
@@ -1230,7 +1230,7 @@ mod tests {
             proof: "0".repeat(64),
             ..good.clone()
         })
-        .contains("valid Hollow run identity"));
+        .contains("valid Burrow run identity"));
         // A proof minted for another run, scope, access or depth.
         for other in [
             AppRequest {
@@ -1263,11 +1263,11 @@ mod tests {
             },
         ] {
             assert!(
-                refused(&other).contains("valid Hollow run identity"),
+                refused(&other).contains("valid Burrow run identity"),
                 "{other:?}"
             );
         }
-        // A proof from an earlier Hollow (another secret) never matches.
+        // A proof from an earlier Burrow (another secret) never matches.
         let mut hasher = Sha256::new();
         hasher.update([7u8; 32]);
         for part in ["run-1", "chat", "s-1", "read", "0", "acceptEdits"] {
@@ -1279,12 +1279,12 @@ mod tests {
             proof: stale,
             ..good.clone()
         })
-        .contains("valid Hollow run identity"));
+        .contains("valid Burrow run identity"));
         // Other surfaces, versions and the switch.
         let mut heartbeat = good.clone();
         heartbeat.surface = "heartbeat".into();
         heartbeat.proof = proof_for("run-1", "heartbeat", "s-1", &grant(AppAccess::Read, 0));
-        assert!(refused(&heartbeat).contains("only to Hollow chat turns and automations"));
+        assert!(refused(&heartbeat).contains("only to Burrow chat turns and automations"));
         assert!(refused(&AppRequest {
             v: 2,
             ..good.clone()
@@ -1297,7 +1297,7 @@ mod tests {
     }
 
     /// Merged plan slice 6 (reviews A·S5, B·F11): a request with a valid
-    /// proof is still refused from outside every run Hollow started, and
+    /// proof is still refused from outside every run Burrow started, and
     /// from inside a different run (a replayed proof); from inside the run
     /// its proof names it goes on to `authorize`.
     #[cfg(unix)]
@@ -1320,7 +1320,7 @@ mod tests {
 
         let outside = crate::run_auth::Peers::new();
         let refused = admitted_request(&outside, &server, &line).unwrap_err();
-        assert!(refused.contains("Hollow refused"), "{refused}");
+        assert!(refused.contains("Burrow refused"), "{refused}");
 
         let other_run = crate::run_auth::Peers::new();
         other_run.register("other", pid, vec!["run-weaker".into()]);
@@ -1374,7 +1374,7 @@ mod tests {
             ..req
         };
         assert!(
-            refused(&forged).contains("valid Hollow run identity"),
+            refused(&forged).contains("valid Burrow run identity"),
             "claiming write breaks the proof"
         );
     }
@@ -1406,7 +1406,7 @@ mod tests {
             .unwrap()
     }
 
-    /// Chat concurrency F1 delta review (red first): a Hollow app write a
+    /// Chat concurrency F1 delta review (red first): a Burrow app write a
     /// conversation in a shared workspace folder makes there
     /// (`workspaces.update_workspace`, whose command does its write on a
     /// `spawn_blocking` worker) is credited to that conversation, not
@@ -1729,12 +1729,12 @@ mod tests {
             .is_array());
     }
 
-    /// 2026-09-29: a workspace's conversation (a scoped run) changes Hollow
+    /// 2026-09-29: a workspace's conversation (a scoped run) changes Burrow
     /// through these tools like a vault-root one. Each change lands in its
     /// own History, a confirm action still waits for the card (a Deny
     /// changes nothing), and once the turn ends it is refused.
     #[test]
-    fn a_workspace_conversation_changes_hollow_and_its_history_records_it() {
+    fn a_workspace_conversation_changes_burrow_and_its_history_records_it() {
         use crate::automated_history::try_begin_scoped;
         let dir = tempfile::Builder::new().prefix("vault-").tempdir().unwrap();
         let v = dir.path();
@@ -2040,13 +2040,13 @@ mod tests {
         live.finish();
     }
 
-    /// S15: with Hollow's window closed nobody can see a card, so a call
+    /// S15: with Burrow's window closed nobody can see a card, so a call
     /// that would ask refuses at once, shows no card and changes nothing.
     /// What needs a card is unchanged: a plain write and a mode-approved
     /// call still run, and with the window open the card is asked as before.
     #[test]
     fn a_card_nobody_can_see_fails_at_once() {
-        /// Hollow's window is closed: counts any card it is asked to show.
+        /// Burrow's window is closed: counts any card it is asked to show.
         struct Closed(std::cell::Cell<usize>);
         impl Asker for Closed {
             fn ask(&self, _card: &app_actions::Card, _caller: &Caller) -> Verdict {
@@ -2074,7 +2074,7 @@ mod tests {
             started.elapsed() < std::time::Duration::from_secs(30),
             "refused at once, not after the card wait"
         );
-        assert!(error.contains("Hollow's window is closed"), "{error}");
+        assert!(error.contains("Burrow's window is closed"), "{error}");
         assert!(error.contains("suggestion"), "{error}");
         assert_eq!(closed.0.get(), 0, "no card was shown");
         assert!(live.v.join("notes/a.md").exists(), "nothing changed");
@@ -2145,12 +2145,12 @@ mod tests {
         assert!(card_visible(true, Some(true), Some(false), true));
     }
 
-    /// P0-27 (decision D12, 2026-10-22): installing Hollow asks on its card
+    /// P0-27 (decision D12, 2026-10-22): installing Burrow asks on its card
     /// in every mode, Bypass included, because installs happen only on
     /// Alex's word. It is on the always-ask list, and the bypass wording
     /// names it.
     #[test]
-    fn installing_hollow_asks_in_every_mode_bypass_included() {
+    fn installing_burrow_asks_in_every_mode_bypass_included() {
         use app_actions::{asks_in_mode, Args, ALWAYS_ASK};
         let none = Args(serde_json::Map::new());
         let install = app_actions::find("build.install_built_app").unwrap();
@@ -2182,7 +2182,7 @@ mod tests {
         assert!(archive.card.is_none(), "archive asks no card");
         for id in ALWAYS_ASK {
             let action = app_actions::find(id).unwrap_or_else(|| panic!("{id} is not an action"));
-            // Installing Hollow (External) or the gardener's tidy-up
+            // Installing Burrow (External) or the gardener's tidy-up
             // (Confirm, decision 5): both ask in every mode.
             assert!(
                 matches!(action.tier, Tier::External | Tier::Confirm),
@@ -2958,7 +2958,7 @@ mod tests {
             .run("notifications.clear_notifications", json!({}), &asker)
             .unwrap_err();
         assert!(
-            error.contains("mcp__hollow_app__notifications.clear_notifications"),
+            error.contains("mcp__burrow_app__notifications.clear_notifications"),
             "{error}"
         );
         assert!(live.v.join(".notifications.jsonl").exists());
@@ -2969,7 +2969,7 @@ mod tests {
 
         register_workflow_run(
             &live.caller.run_id,
-            &["mcp__hollow_app__notifications.clear_notifications".into()],
+            &["mcp__burrow_app__notifications.clear_notifications".into()],
             crate::tasks_mcp::TasksAccess::ReadWrite,
         );
         live.run("notifications.clear_notifications", json!({}), &asker)
@@ -2983,7 +2983,7 @@ mod tests {
         // run_action names nothing; a first-class tool name works like the id.
         register_workflow_run(
             &live.caller.run_id,
-            &["mcp__hollow_app__run_action".into()],
+            &["mcp__burrow_app__run_action".into()],
             crate::tasks_mcp::TasksAccess::ReadOnly,
         );
         assert!(live
@@ -3121,7 +3121,7 @@ mod tests {
     }
 
     /// The asks that mustn't happen: the user's own clicks aren't actions,
-    /// a stronger child mode asks, Hollow app tools only switch off, an
+    /// a stronger child mode asks, Burrow app tools only switch off, an
     /// action that records its own run is refused before any card, and a run
     /// that ended while the card waited runs nothing. (Review items, the
     /// user's permission and budget reviews among them, aren't actions at
@@ -3160,7 +3160,7 @@ mod tests {
                 &allow
             )
             .unwrap_err()
-            .contains("only turn Hollow app tools off"));
+            .contains("only turn Burrow app tools off"));
         let before = allow.1.borrow().len();
         for id in [
             "history.clear_automated_history",
@@ -3220,7 +3220,7 @@ mod tests {
         let run_id = "run-person-only";
         let stamped: Vec<String> = app_actions::PERSON_RESOLVES
             .iter()
-            .map(|(area, command)| format!("mcp__hollow_app__{area}.{command}"))
+            .map(|(area, command)| format!("mcp__burrow_app__{area}.{command}"))
             .collect();
         register_workflow_run(run_id, &stamped, crate::tasks_mcp::TasksAccess::ReadWrite);
         for (area, command) in app_actions::PERSON_RESOLVES {
@@ -3297,7 +3297,7 @@ mod tests {
 
     /// PR A4: a setting's value is checked before any card; a write-tier key
     /// asks nobody; a confirm-tier key shows old → new; a UI-owned key
-    /// needs Hollow's window (the mock app has none), so it is never
+    /// needs Burrow's window (the mock app has none), so it is never
     /// written behind the webview's back; get_settings reports it instead of
     /// failing, and returns backend values.
     #[test]
@@ -3319,7 +3319,7 @@ mod tests {
                 &deny
             )
             .unwrap_err()
-            .contains("only turn Hollow app tools off"));
+            .contains("only turn Burrow app tools off"));
         assert!(live
             .run(
                 "settings.change",
@@ -3413,7 +3413,7 @@ mod tests {
         assert_eq!(none["sectionsWithoutKeys"][0]["section"], json!("history"));
         assert_eq!(none["sectionsWithoutKeys"][0]["partOf"], json!("advanced"));
         // `paths` is Sources now: Sources holds "Track agent work", and the
-        // Hollow folder still has no key and says where its changes go.
+        // Burrow folder still has no key and says where its changes go.
         let paths = live
             .run("settings.get", json!({ "section": "paths" }), &deny)
             .unwrap();
@@ -3495,8 +3495,8 @@ mod tests {
         register_workflow_run(
             &auto.caller.run_id,
             &[
-                "mcp__hollow_app__settings.connectors.m365_sign_in".into(),
-                "mcp__hollow_app__build_publish".into(),
+                "mcp__burrow_app__settings.connectors.m365_sign_in".into(),
+                "mcp__burrow_app__build_publish".into(),
             ],
             crate::tasks_mcp::TasksAccess::ReadOnly,
         );
@@ -3520,13 +3520,13 @@ mod tests {
     }
 
     /// Plan completion L2: the broker refuses, in a guarded retry, the exact
-    /// Hollow app call (tool and arguments) its failed run made; another run
+    /// Burrow app call (tool and arguments) its failed run made; another run
     /// or other arguments pass.
     #[test]
     fn a_guarded_retry_refuses_the_exact_app_call_its_failed_run_made() {
         let tool_args = json!({"id": "sessions.start", "args": {"workspace": "w", "prompt": "p"}});
         let effects = crate::run_effects::classify(&[crate::run_effects::Call {
-            name: "mcp__hollow_app__run_action",
+            name: "mcp__burrow_app__run_action",
             input: &tool_args,
             result: Some("{}"),
             is_error: false,

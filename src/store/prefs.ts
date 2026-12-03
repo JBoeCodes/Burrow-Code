@@ -2,7 +2,7 @@
  * Small per-machine preferences that used to live inside single components
  * (PR A4). Each has one signal and one setter here, the only writer of its
  * localStorage key, so a component re-renders when anything changes it: the
- * user's click or a Hollow app tools change arriving through `appBridge.ts`.
+ * user's click or a Burrow app tools change arriving through `appBridge.ts`.
  */
 import { createSignal } from 'solid-js';
 
@@ -61,7 +61,7 @@ export function recordPaletteRecent(id: string) {
 /** Workspaces whose conversations were folded in the rail. The rail lists
  *  no conversations since L8 (11-10); the key stays readable and writable
  *  through the app bridge so a saved settings file still loads. */
-const COLLAPSED_KEY = 'hollow.railCollapsed';
+const COLLAPSED_KEY = 'burrow.railCollapsed';
 export const [railCollapsed, setRailCollapsedSignal] = createSignal<string[]>(read(COLLAPSED_KEY, idList));
 export function setRailCollapsed(ids: string[]) {
   setRailCollapsedSignal(ids);
@@ -69,7 +69,7 @@ export function setRailCollapsed(ids: string[]) {
 }
 /** The sidebar's folded sections (overnight 11-04 S1): `projects`. Its
  *  `projects-more` (Show N more) went in L1, 11-12: a saved one is ignored. */
-const RAIL_SECTIONS_KEY = 'hollow.railSections.v1';
+const RAIL_SECTIONS_KEY = 'burrow.railSections.v1';
 export const [railFoldedSections, setRailFoldedSectionsSignal] = createSignal<string[]>(read(RAIL_SECTIONS_KEY, idList));
 export function toggleRailSection(id: string) {
   const ids = railFoldedSections();
@@ -83,7 +83,7 @@ export function toggleRailSection(id: string) {
 export const RAIL_WIDTH_DEFAULT = 240;
 export const RAIL_WIDTH_MIN = 200;
 export const RAIL_WIDTH_MAX = 420;
-const RAIL_WIDTH_KEY = 'hollow.railWidth';
+const RAIL_WIDTH_KEY = 'burrow.railWidth';
 export const clampRailWidth = (w: number) => Math.round(Math.max(RAIL_WIDTH_MIN, Math.min(RAIL_WIDTH_MAX, w)));
 export const [railWidth, setRailWidthSignal] = createSignal<number | null>(read(RAIL_WIDTH_KEY, raw => {
   const v = Number(raw);
@@ -106,7 +106,7 @@ export function setBackupManagedElsewhere(on: boolean) {
 
 /** Two-finger trackpad swipe steps Back and Forward (historySwipe.ts). On by
  *  default; the buttons and ⌘[ ⌘] work either way. */
-const SWIPE_NAV_KEY = 'hollow.nav.swipe';
+const SWIPE_NAV_KEY = 'burrow.nav.swipe';
 export const [swipeNav, setSwipeNavSignal] = createSignal(read(SWIPE_NAV_KEY, v => v !== '0'));
 export function setSwipeNav(on: boolean) {
   setSwipeNavSignal(on);
@@ -116,7 +116,7 @@ export function setSwipeNav(on: boolean) {
 /** Composer send key. On (the default, as in Claude, Codex and Conductor):
  *  Enter sends and Shift/Option+Enter starts a new line. Off: Enter is a new
  *  line and only ⌘Enter sends. ⌘Enter sends either way. */
-const ENTER_SENDS_KEY = 'hollow.chat.enterSends';
+const ENTER_SENDS_KEY = 'burrow.chat.enterSends';
 export const [enterSends, setEnterSendsSignal] = createSignal(read(ENTER_SENDS_KEY, v => v !== '0'));
 export function setEnterSends(on: boolean) {
   setEnterSendsSignal(on);

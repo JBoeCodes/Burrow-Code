@@ -181,7 +181,7 @@ pub fn of(rel: &str, fm: &BTreeMap<String, String>, body: &str) -> Option<Lifecy
 
 // ── History intent ─────────────────────────────────────────────────────
 
-/// Words that make a request historical. Hollow's own vocabulary: the
+/// Words that make a request historical. Burrow's own vocabulary: the
 /// manifest records which one matched, never the request. "before" and
 /// "changed" count only pinned to the past ([`pinned_cue`]).
 const HISTORY_WORDS: &[&str] = &[
@@ -970,7 +970,7 @@ mod tests {
                 ("superseded_by", "vault:learnings/new.md"),
                 ("learned_at", "2026-07-01T09:00:00Z"),
             ]),
-            "Reports go  out on FRIDAY.\n\n## Why Hollow proposed this\n\nx",
+            "Reports go  out on FRIDAY.\n\n## Why Burrow proposed this\n\nx",
         )
         .unwrap();
         assert!(lc.learning && lc.approved && lc.superseded);

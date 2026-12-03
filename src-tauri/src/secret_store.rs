@@ -1,8 +1,8 @@
-//! Every Hollow secret in ONE Keychain item, read once per process.
+//! Every Burrow secret in ONE Keychain item, read once per process.
 //!
-//! **Why one item.** Hollow is signed with a self-signed identity ("Hollow
+//! **Why one item.** Burrow is signed with a self-signed identity ("Burrow
 //! Dev Signing"), which has no Team ID. macOS therefore stamps each Keychain
-//! item Hollow writes with a partition list of `cdhash:<build hash>` entries,
+//! item Burrow writes with a partition list of `cdhash:<build hash>` entries,
 //! and every rebuild has a new hash. The first read of an item by a new
 //! build asks for the login-keychain password, once PER ITEM. With a
 //! Keychain item per Claude account, plus Jev's and Microsoft's, that was
@@ -30,12 +30,12 @@
 //! never replace a bundle that could not be read (that would drop every other
 //! secret). Values never reach logs or errors.
 //!
-//! **`hollow serve` (M1 PR 3).** A headless Mac has no login Keychain to
+//! **`burrow serve` (M1 PR 3).** A headless Mac has no login Keychain to
 //! write (the mini's runner user has no default keychain at all), so serve
 //! installs [`SecretFile`] instead ([`use_file`]): the same bundle as the
 //! text of `<app data>/secrets.json`, mode 0600, written whole through a
 //! temp file and a rename, every read and change under a `flock` on
-//! `secrets.lock` and re-read from disk, so `hollow serve secret-set` and a
+//! `secrets.lock` and re-read from disk, so `burrow serve secret-set` and a
 //! running serve never lose each other's keys. A file that is not the
 //! current user's or that group or others can read is refused, not used.
 //! Threat model: anyone who can read the serving user's files (that user,
@@ -47,7 +47,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-pub const SERVICE: &str = "com.hollow.secrets";
+pub const SERVICE: &str = "com.burrow.secrets";
 pub const ACCOUNT: &str = "bundle";
 const SCHEMA: u32 = 1;
 /// How long a failed (denied, locked) read is remembered before asking again.
@@ -64,10 +64,10 @@ pub fn claude_key(id: &str) -> String {
 /// Where a key lived before the bundle.
 fn legacy_location(key: &str) -> Option<(&'static str, String)> {
     if let Some(id) = key.strip_prefix("claude:") {
-        return Some(("com.hollow.claude-accounts", id.to_string()));
+        return Some(("com.burrow.claude-accounts", id.to_string()));
     }
     match key {
-        JEV => Some(("com.hollow.jev", "typesafe".into())),
+        JEV => Some(("com.burrow.jev", "typesafe".into())),
         _ => None,
     }
 }
@@ -85,7 +85,7 @@ impl std::fmt::Display for StoreError {
 impl std::error::Error for StoreError {}
 
 /// The raw credential store: the macOS Keychain in the app, a 0600 file in
-/// `hollow serve` ([`SecretFile`]), memory in tests.
+/// `burrow serve` ([`SecretFile`]), memory in tests.
 trait Backend: Send {
     fn read(&mut self, service: &str, account: &str) -> Result<Option<String>, StoreError>;
     fn write(&mut self, service: &str, account: &str, value: &str) -> Result<(), StoreError>;
@@ -108,7 +108,7 @@ const LOCK_NAME: &str = "secrets.lock";
 /// How long a change waits for another process's.
 const LOCK_WAIT: Duration = Duration::from_secs(10);
 
-/// The bundle as a private file (`hollow serve`): see the module docs. It
+/// The bundle as a private file (`burrow serve`): see the module docs. It
 /// holds one item, the bundle of the service it was made for; any other
 /// item reads as absent (so there is no legacy import and `read_item` finds
 /// nothing).
@@ -145,7 +145,7 @@ impl Backend for SecretFile {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
             Err(_) => {
                 return Err(StoreError(format!(
-                    "Could not read Hollow's saved credentials ({}).",
+                    "Could not read Burrow's saved credentials ({}).",
                     self.named()
                 )))
             }
@@ -169,7 +169,7 @@ impl Backend for SecretFile {
     fn write(&mut self, service: &str, account: &str, value: &str) -> Result<(), StoreError> {
         if !self.ours(service, account) {
             return Err(StoreError(
-                "Only Hollow's own credentials are kept in this file.".into(),
+                "Only Burrow's own credentials are kept in this file.".into(),
             ));
         }
         crate::vault::atomic_write_private(&self.path, value.as_bytes())
@@ -194,9 +194,9 @@ impl Backend for SecretFile {
         if let Some(dir) = lock.parent() {
             // The first secret on a fresh data folder.
             std::fs::create_dir_all(dir)
-                .map_err(|_| StoreError("Could not create Hollow's app data folder.".into()))?;
+                .map_err(|_| StoreError("Could not create Burrow's app data folder.".into()))?;
         }
-        let busy = || StoreError("Hollow's saved credentials are busy; try again.".into());
+        let busy = || StoreError("Burrow's saved credentials are busy; try again.".into());
         let started = Instant::now();
         loop {
             let file = std::fs::OpenOptions::new()
@@ -224,23 +224,23 @@ struct Keychain;
 impl Backend for Keychain {
     fn read(&mut self, service: &str, account: &str) -> Result<Option<String>, StoreError> {
         let entry = keyring::Entry::new(service, account)
-            .map_err(|_| StoreError("Could not open Hollow's credential store.".into()))?;
+            .map_err(|_| StoreError("Could not open Burrow's credential store.".into()))?;
         match entry.get_password() {
             Ok(value) => Ok(Some(value)),
             Err(keyring::Error::NoEntry) => Ok(None),
             Err(_) => Err(StoreError(
-                "Could not read Hollow's saved credentials from the Keychain.".into(),
+                "Could not read Burrow's saved credentials from the Keychain.".into(),
             )),
         }
     }
     fn write(&mut self, service: &str, account: &str, value: &str) -> Result<(), StoreError> {
         keyring::Entry::new(service, account)
             .and_then(|entry| entry.set_password(value))
-            .map_err(|_| StoreError("Could not save Hollow's credentials in the Keychain.".into()))
+            .map_err(|_| StoreError("Could not save Burrow's credentials in the Keychain.".into()))
     }
     fn remove(&mut self, service: &str, account: &str) -> Result<(), StoreError> {
         let entry = keyring::Entry::new(service, account)
-            .map_err(|_| StoreError("Could not open Hollow's credential store.".into()))?;
+            .map_err(|_| StoreError("Could not open Burrow's credential store.".into()))?;
         match entry.delete_password() {
             Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
             Err(_) => Err(StoreError(
@@ -297,7 +297,7 @@ impl Store {
         if self.secrets.is_none() {
             if self.failed_at.is_some_and(|at| at.elapsed() < RETRY_AFTER) {
                 return Err(StoreError(
-                    "Hollow's saved credentials are unavailable (Keychain access was not granted). Try again in a few minutes."
+                    "Burrow's saved credentials are unavailable (Keychain access was not granted). Try again in a few minutes."
                         .into(),
                 ));
             }
@@ -308,7 +308,7 @@ impl Store {
                     _ => {
                         self.failed_at = Some(Instant::now());
                         return Err(StoreError(
-                            "Hollow's saved credentials could not be read (unrecognized format)."
+                            "Burrow's saved credentials could not be read (unrecognized format)."
                                 .into(),
                         ));
                     }
@@ -331,7 +331,7 @@ impl Store {
     fn persist(&mut self) -> Result<(), StoreError> {
         let secrets = self.secrets.clone().unwrap_or_default();
         let raw = serde_json::to_string(&Bundle { v: SCHEMA, secrets })
-            .map_err(|_| StoreError("Could not save Hollow's credentials.".into()))?;
+            .map_err(|_| StoreError("Could not save Burrow's credentials.".into()))?;
         self.backend.write(&self.service, ACCOUNT, &raw)
     }
 
@@ -460,7 +460,7 @@ fn store() -> MutexGuard<'static, Option<Store>> {
     guard
 }
 
-/// `hollow serve`: keep the bundle in the private file at `path`
+/// `burrow serve`: keep the bundle in the private file at `path`
 /// ([`SecretFile`]) for the rest of the process, instead of the Keychain.
 /// Called before anything reads a secret.
 pub(crate) fn use_file(path: std::path::PathBuf) {
@@ -469,7 +469,7 @@ pub(crate) fn use_file(path: std::path::PathBuf) {
     *guard = Some(Store::new(Box::new(SecretFile::new(path, service))));
 }
 
-/// The names of the keys saved (`hollow serve secret-list`), never values.
+/// The names of the keys saved (`burrow serve secret-list`), never values.
 pub(crate) fn keys() -> Result<Vec<String>, StoreError> {
     store().as_mut().expect("store").keys()
 }
@@ -624,8 +624,8 @@ pub(crate) mod tests {
             ACCOUNT,
             "{\"v\":1,\"secrets\":{\"jev\":\"everyday\"}}",
         );
-        memory.put("com.hollow.claude-accounts", "a", "everyday-legacy");
-        let candidate = crate::instance::Instance::from_identifier("com.hollow.app.candidate");
+        memory.put("com.burrow.claude-accounts", "a", "everyday-legacy");
+        let candidate = crate::instance::Instance::from_identifier("com.burrow.app.candidate");
         let mut store = Store::for_instance(Box::new(memory.clone()), &candidate);
 
         assert_eq!(
@@ -649,11 +649,11 @@ pub(crate) mod tests {
             .map(|(s, _)| s.clone())
             .collect();
         assert!(
-            read.iter().all(|s| s == "com.hollow.secrets.candidate"),
+            read.iter().all(|s| s == "com.burrow.secrets.candidate"),
             "{read:?}"
         );
         assert!(memory
-            .raw("com.hollow.secrets.candidate", ACCOUNT)
+            .raw("com.burrow.secrets.candidate", ACCOUNT)
             .unwrap()
             .contains("candidate"));
         assert!(
@@ -661,7 +661,7 @@ pub(crate) mod tests {
             "everyday bundle untouched"
         );
         assert!(
-            memory.has("com.hollow.claude-accounts", "a"),
+            memory.has("com.burrow.claude-accounts", "a"),
             "legacy item untouched"
         );
     }
@@ -699,8 +699,8 @@ pub(crate) mod tests {
     #[test]
     fn legacy_items_are_moved_into_the_bundle_then_deleted() {
         let (mut store, memory) = fresh();
-        memory.put("com.hollow.claude-accounts", "acct-1", "legacy-token");
-        memory.put("com.hollow.jev", "typesafe", "{\"enabled\":false}");
+        memory.put("com.burrow.claude-accounts", "acct-1", "legacy-token");
+        memory.put("com.burrow.jev", "typesafe", "{\"enabled\":false}");
 
         assert_eq!(
             store.get(&claude_key("acct-1")).unwrap().as_deref(),
@@ -710,8 +710,8 @@ pub(crate) mod tests {
             store.get(JEV).unwrap().as_deref(),
             Some("{\"enabled\":false}")
         );
-        assert!(!memory.has("com.hollow.claude-accounts", "acct-1"));
-        assert!(!memory.has("com.hollow.jev", "typesafe"));
+        assert!(!memory.has("com.burrow.claude-accounts", "acct-1"));
+        assert!(!memory.has("com.burrow.jev", "typesafe"));
 
         let mut next = Store::new(Box::new(memory.clone()));
         assert_eq!(
@@ -731,7 +731,7 @@ pub(crate) mod tests {
             .lock()
             .unwrap()
             .iter()
-            .filter(|(s, _)| s == "com.hollow.jev")
+            .filter(|(s, _)| s == "com.burrow.jev")
             .count();
         assert_eq!(legacy, 1);
         assert_eq!(memory.bundle_reads(), 1);
@@ -740,10 +740,10 @@ pub(crate) mod tests {
     #[test]
     fn a_failed_bundle_save_keeps_the_legacy_item() {
         let (mut store, memory) = fresh();
-        memory.put("com.hollow.jev", "typesafe", "legacy");
+        memory.put("com.burrow.jev", "typesafe", "legacy");
         *memory.fail_writes.lock().unwrap() = true;
         assert_eq!(store.get(JEV).unwrap().as_deref(), Some("legacy"));
-        assert!(memory.has("com.hollow.jev", "typesafe"));
+        assert!(memory.has("com.burrow.jev", "typesafe"));
     }
 
     #[test]
@@ -792,9 +792,9 @@ pub(crate) mod tests {
     fn delete_removes_the_key_and_any_legacy_copy() {
         let (mut store, memory) = fresh();
         store.set(&claude_key("a"), "tok").unwrap();
-        memory.put("com.hollow.claude-accounts", "a", "stale");
+        memory.put("com.burrow.claude-accounts", "a", "stale");
         store.delete(&claude_key("a")).unwrap();
-        assert!(!memory.has("com.hollow.claude-accounts", "a"));
+        assert!(!memory.has("com.burrow.claude-accounts", "a"));
         assert_eq!(store.get(&claude_key("a")).unwrap(), None);
     }
 
@@ -808,7 +808,7 @@ pub(crate) mod tests {
         assert_eq!(store.get(JEV).unwrap().as_deref(), Some("one"));
     }
 
-    // ── The file backend (`hollow serve`) ────────────────────────────────
+    // ── The file backend (`burrow serve`) ────────────────────────────────
 
     fn file_store(dir: &std::path::Path) -> Store {
         Store::new(Box::new(SecretFile::new(
@@ -856,8 +856,8 @@ pub(crate) mod tests {
         );
         // Other items (legacy, `read_item`) are absent, never written.
         let mut backend = SecretFile::new(path.clone(), SERVICE.into());
-        assert_eq!(backend.read("com.hollow.jev", "typesafe").unwrap(), None);
-        assert!(backend.write("com.hollow.jev", "typesafe", "x").is_err());
+        assert_eq!(backend.read("com.burrow.jev", "typesafe").unwrap(), None);
+        assert!(backend.write("com.burrow.jev", "typesafe", "x").is_err());
     }
 
     #[test]

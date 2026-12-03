@@ -31,7 +31,7 @@
 //! - the default binding, "Wake the lead for new issues" (a project's menu,
 //!   its own switch apart from the project's trigger, and only for issues
 //!   created after it was turned on): a short unattended turn in that
-//!   project's lead conversation quoting the issue. It is Hollow's own turn (`host_asker` [`ASKED_BY_EVENT`]), so it
+//!   project's lead conversation quoting the issue. It is Burrow's own turn (`host_asker` [`ASKED_BY_EVENT`]), so it
 //!   queues behind an open question card and never closes one, and the pump's
 //!   CFO budget check holds it like any unattended turn. A lead that is busy
 //!   keeps the wake pending (several issues join one turn), and so does a
@@ -64,7 +64,7 @@ pub(crate) const SLOW_PASS_SECS: i64 = 300;
 /// A meeting that ended longer ago than this is never read as an event.
 const MEETING_LOOKBACK_HOURS: i64 = 6;
 /// The tag of the lead's woken turn (`ChatSendRequest::host_asker`).
-pub(crate) const ASKED_BY_EVENT: &str = "hollow:event";
+pub(crate) const ASKED_BY_EVENT: &str = "burrow:event";
 /// The one tracker team whose issues fire (team Engineering).
 pub(crate) const TEAM: &str = crate::tracker::settings::CONFIGURE_TEAM.0;
 
@@ -131,7 +131,7 @@ pub(crate) struct TriggerEvent {
     pub key: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
-    /// The issue's mirror note in the vault (opens its detail in Hollow).
+    /// The issue's mirror note in the vault (opens its detail in Burrow).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -198,7 +198,7 @@ pub(crate) struct FireStamp {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Seen {
     pub id: String,
-    /// When Hollow decided (RFC 3339).
+    /// When Burrow decided (RFC 3339).
     pub at: String,
     /// `fired`, `capped`, `unbound`, `before` (listed before it was on).
     pub outcome: String,
@@ -417,7 +417,7 @@ fn path(vault: &Path) -> Option<PathBuf> {
     #[cfg(test)]
     {
         Some(
-            crate::test_temp::process_dir("hollow-test-event-triggers-")
+            crate::test_temp::process_dir("burrow-test-event-triggers-")
                 .join(format!("{stem}.json")),
         )
     }
@@ -735,10 +735,10 @@ pub(crate) fn dispatch(
 /// The message a woken lead reads.
 pub(crate) fn wake_prompt(events: &[&TriggerEvent]) -> String {
     let mut text = if events.len() == 1 {
-        "Hollow event: a new issue in team AI for this project.\n".to_string()
+        "Burrow event: a new issue in team AI for this project.\n".to_string()
     } else {
         format!(
-            "Hollow event: {} new issues in team AI for this project.\n",
+            "Burrow event: {} new issues in team AI for this project.\n",
             events.len()
         )
     };
@@ -749,7 +749,7 @@ pub(crate) fn wake_prompt(events: &[&TriggerEvent]) -> String {
             clip(&e.title, 200)
         ));
         if let Some(note) = &e.note {
-            text.push_str(&format!("\n  Detail in Hollow: {note}"));
+            text.push_str(&format!("\n  Detail in Burrow: {note}"));
         }
         if let Some(url) = &e.url {
             text.push_str(&format!("\n  Link: {url}"));

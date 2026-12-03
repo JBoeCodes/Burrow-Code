@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { MOCK_MARKERS, findMockMarkers } from './check-no-mock-bundle.mjs';
 
 function dist(files) {
-  const dir = mkdtempSync(join(tmpdir(), 'hollow-no-mock-'));
+  const dir = mkdtempSync(join(tmpdir(), 'burrow-no-mock-'));
   for (const [name, text] of Object.entries(files)) {
     mkdirSync(join(dir, name, '..'), { recursive: true });
     writeFileSync(join(dir, name), text);

@@ -24,8 +24,8 @@ for (const theme of ['light', 'dark', 'glass']) test(`mission tracks ${theme}: e
   const overflow = await dialog.evaluate(el => el.scrollWidth > el.clientWidth + 1);
   expect(overflow).toBe(false);
   expect((await new AxeBuilder({ page }).include('.mc-card').withTags(['wcag2a', 'wcag2aa']).analyze()).violations).toEqual([]);
-  if (process.env.HOLLOW_LANE_SHOTS) {
-    await dialog.screenshot({ path: join(process.env.HOLLOW_LANE_SHOTS, `v4-${theme}-${info.project.name}.png`) });
+  if (process.env.BURROW_LANE_SHOTS) {
+    await dialog.screenshot({ path: join(process.env.BURROW_LANE_SHOTS, `v4-${theme}-${info.project.name}.png`) });
   }
 });
 test('tracks select finished turns, preserve focus across feed updates, and cycle views', async ({ page }) => {

@@ -696,7 +696,7 @@ fn the_person_releases_a_chat_whose_other_mac_is_gone() {
 }
 
 #[test]
-fn an_effort_hollow_doesnt_know_never_stops_a_move() {
+fn an_effort_burrow_doesnt_know_never_stops_a_move() {
     let two = two();
     let k = key(16);
     seed(
@@ -792,7 +792,7 @@ fn a_release_over_a_home_that_changed_is_refused_and_changes_nothing() {
 }
 
 /// `force_release` and its proof stay off every route an agent, a phone,
-/// another Mac or `hollow serve` reaches (PR2 wires them to the person's
+/// another Mac or `burrow serve` reaches (PR2 wires them to the person's
 /// own clicks only).
 #[test]
 fn no_route_or_action_module_can_release_a_chat() {

@@ -211,7 +211,7 @@ fn ssh_cards_name_their_host_and_refuse_a_bad_one() {
 fn cloud_params() -> serde_json::Value {
     json!({
         "path": "cloud",
-        "project": "hollow-parity-1",
+        "project": "burrow-parity-1",
         "billingAccount": "01ABCD-23EF45-6789AB",
         "machineType": "e2-standard-8",
         "hoursPerMonth": 100,
@@ -245,7 +245,7 @@ fn the_cloud_create_card_names_google_cloud_the_cost_and_refuses_a_stale_estimat
     assert_eq!(card.kind(), "app-external");
     assert!(text.contains("This costs money"), "{text}");
     assert!(
-        text.contains("Destination: Google Cloud project hollow-parity-1 (billed to billing account 01ABCD-23EF45-6789AB)"),
+        text.contains("Destination: Google Cloud project burrow-parity-1 (billed to billing account 01ABCD-23EF45-6789AB)"),
         "{text}"
     );
     assert_eq!(card.bind, Some(json!({ "estimateCents": est.total_cents })));

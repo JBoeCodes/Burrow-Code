@@ -851,7 +851,7 @@ fn plan(
     Ok(())
 }
 
-const RECORDS_README: &str = "---\ntitle: \"Records\"\nscope: \"work\"\n---\n\n# Records\n\nImported once from the Notion archive by `hollow tracker-import`. Work data: never mirrored to the phone.\nThe task tracker holds tasks and project tracking; these notes hold what it doesn't.\n\n- `meetings/<YYYY>/<YYYY-MM-DD>-<slug>.md`: date, category, attendees (people notes), projects (workspaces), action items (task notes). Plaud meeting notes go here from now on.\n- `people/<slug>.md`: the relationship map and the workspace members, merged by name. Agent-only.\n- `domains/<slug>.md`, `war-room/<slug>.md` (the AI use-case inventory), `captures/<YYYY-MM-DD>-<slug>.md`.\n\nKeys are the Notion property names in snake case; relations name vault paths, or `notion:<id>` for a page that wasn't imported.\n";
+const RECORDS_README: &str = "---\ntitle: \"Records\"\nscope: \"work\"\n---\n\n# Records\n\nImported once from the Notion archive by `burrow tracker-import`. Work data: never mirrored to the phone.\nThe task tracker holds tasks and project tracking; these notes hold what it doesn't.\n\n- `meetings/<YYYY>/<YYYY-MM-DD>-<slug>.md`: date, category, attendees (people notes), projects (workspaces), action items (task notes). Plaud meeting notes go here from now on.\n- `people/<slug>.md`: the relationship map and the workspace members, merged by name. Agent-only.\n- `domains/<slug>.md`, `war-room/<slug>.md` (the AI use-case inventory), `captures/<YYYY-MM-DD>-<slug>.md`.\n\nKeys are the Notion property names in snake case; relations name vault paths, or `notion:<id>` for a page that wasn't imported.\n";
 
 fn base_pairs(page: &Value) -> Vec<(String, Val)> {
     let mut out = vec![("notion_id".into(), Val::Text(pid(page)))];

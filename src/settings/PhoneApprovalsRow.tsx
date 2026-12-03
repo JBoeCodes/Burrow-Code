@@ -7,7 +7,7 @@ import { approvalsLine, APPROVAL_WAIT_CHOICES } from '../phoneApprovals';
 
 /// B4: one paired iPhone's "Approvals from this iPhone" row, under its entry in
 /// Settings, Devices, Companion devices. Turn on opens a code for 10 minutes
-/// (it exists only in Hollow's memory); the phone types it in its own Settings,
+/// (it exists only in Burrow's memory); the phone types it in its own Settings,
 /// Approvals, and proves it is the genuine app. Turn off drops its keys.
 export function PhoneApprovalsRow(props: {
   deviceId: string;

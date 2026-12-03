@@ -1,6 +1,6 @@
 /**
  * Settings, Usage, Value (master plan #6): this month's cost against the
- * hours Hollow saved, by department and work kind, and the minutes-saved
+ * hours Burrow saved, by department and work kind, and the minutes-saved
  * baseline per work kind. Only the person sets baselines (`set_baseline` is
  * never an agent action). Hours saved count only accepted runs (an accepted
  * Result, or the run's tracker issue reached Done after it started; G4),

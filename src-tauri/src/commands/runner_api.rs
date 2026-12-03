@@ -3,7 +3,7 @@
 //! credential comes from (Settings, Devices, Remote runner).
 //!
 //! COO parity (L13, 2026-11-10): each command's body is a plain
-//! `pub(crate)` function the Hollow app actions call too (`build.runner_*`,
+//! `pub(crate)` function the Burrow app actions call too (`build.runner_*`,
 //! `build.set_runner_access`), never the command itself, behind the card
 //! builders below. Granting credentials, saving a token and naming the
 //! runner are confirm actions that still ask in `auto`; ssh, gcloud and the
@@ -124,7 +124,7 @@ pub async fn runner_check_host(host: String) -> Result<crate::remote_status::Run
     check_host(host).await
 }
 
-/// Record this Hollow as the configured runner's owner, then check it
+/// Record this Burrow as the configured runner's owner, then check it
 /// again; the fresh status.
 pub(crate) async fn record_owner() -> Result<crate::remote_status::RunnerStatus, String> {
     tokio::task::spawn_blocking(|| {
@@ -137,7 +137,7 @@ pub(crate) async fn record_owner() -> Result<crate::remote_status::RunnerStatus,
     .map_err(|e| e.to_string())?
 }
 
-/// Record this Hollow as the runner's owner (`~/hollow-remote/owner.json`
+/// Record this Burrow as the runner's owner (`~/burrow-remote/owner.json`
 /// there), then check it again; the fresh status.
 #[tauri::command]
 pub async fn runner_record_owner() -> Result<crate::remote_status::RunnerStatus, String> {
@@ -331,7 +331,7 @@ pub(crate) async fn agent_cloud_create(
     Ok(json!({ "step": for_agent(state), "output": OUTPUT_IN_SETTINGS }))
 }
 
-// ---- COO parity (L13): the cards the Hollow app actions show --------------
+// ---- COO parity (L13): the cards the Burrow app actions show --------------
 
 /// A string argument (validated already), or "".
 fn arg(a: &Args, key: &str) -> String {
@@ -405,7 +405,7 @@ pub(crate) fn save_token_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String
         "No runner token is saved now."
     };
     Ok(Some(
-        Card::new("Hollow app tools: save the GitHub runner token")
+        Card::new("Burrow app tools: save the GitHub runner token")
             .line("Save a GitHub token in this Mac's Keychain for runner turns that have GitHub on (push, pull requests, merges).")
             .line("Token: ••••")
             .line(replaces)
@@ -418,7 +418,7 @@ pub(crate) fn save_token_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String
 
 /// `build.runner_github_clear_token`.
 pub(crate) fn clear_token_card(_cx: &Cx, _a: &Args) -> Result<Option<Card>, String> {
-    let mut card = Card::new("Hollow app tools: remove the GitHub runner token").line(
+    let mut card = Card::new("Burrow app tools: remove the GitHub runner token").line(
         "Remove the GitHub runner token saved in this Mac's Keychain. Getting it back means making a new token on GitHub.",
     );
     card = card.line(if token_saved() {
@@ -438,7 +438,7 @@ pub(crate) fn set_source_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String
     let new: GithubSource = serde_json::from_value(json!(arg(a, "source")))
         .map_err(|_| "source is runner-token or gh-login. Nothing changed.".to_string())?;
     let old = runner_access::github_source();
-    let mut card = Card::new("Hollow app tools: the runner's GitHub credential").line(format!(
+    let mut card = Card::new("Burrow app tools: the runner's GitHub credential").line(format!(
         "GitHub credential for runner turns: {} → {}.",
         source_label(old),
         source_label(new)
@@ -459,11 +459,11 @@ pub(crate) fn runner_set_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String
     }
     let old = crate::remote_session::configured_runner();
     let shown = |h: &Option<String>| h.clone().unwrap_or_else(|| "Off".into());
-    let mut card = Card::new("Hollow app tools: this Mac's remote runner")
+    let mut card = Card::new("Burrow app tools: this Mac's remote runner")
         .line(format!("Remote runner: {} → {}.", shown(&old), shown(&new)))
-        .line("Writes ~/.config/hollow/slot-remote.");
+        .line("Writes ~/.config/burrow/slot-remote.");
     card = card.line(match &new {
-        Some(host) => format!("hollow-slot builds and gates, and turns set to run on the remote runner, then run on {host} over ssh, with their checkout sent there. Naming it turns nothing on by itself."),
+        Some(host) => format!("burrow-slot builds and gates, and turns set to run on the remote runner, then run on {host} over ssh, with their checkout sent there. Naming it turns nothing on by itself."),
         None => "Builds, gates and turns set to run on the remote runner then run on this Mac.".into(),
     });
     Ok(Some(card))
@@ -476,27 +476,27 @@ pub(crate) fn check_host_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, String
         return Err(format!("{host} is not an SSH host name. Nothing was sent."));
     }
     Ok(Some(
-        Card::new("Hollow app tools: check a runner host")
+        Card::new("Burrow app tools: check a runner host")
             .line(format!("Connect to {host} over ssh and run the read-only runner check (its preflight line, sessions, gates and owner). Nothing changes there or here."))
             .to(format!("ssh {host}")),
     ))
 }
 
 /// `build.runner_record_owner`: refused when no runner is set up; says
-/// when it replaces another Hollow's record.
+/// when it replaces another Burrow's record.
 pub(crate) fn record_owner_card(_cx: &Cx, _a: &Args) -> Result<Option<Card>, String> {
     let host = crate::remote_session::configured_runner()
         .ok_or("No remote runner is set up on this Mac. Nothing was sent.")?;
-    let mut card = Card::new("Hollow app tools: record this Hollow as the runner's owner")
-        .line(format!("Write ~/hollow-remote/owner.json on {host}: this Hollow's install id and the fingerprint of the SSH key this Mac uses there. Then check the runner again."));
+    let mut card = Card::new("Burrow app tools: record this Burrow as the runner's owner")
+        .line(format!("Write ~/burrow-remote/owner.json on {host}: this Burrow's install id and the fingerprint of the SSH key this Mac uses there. Then check the runner again."));
     let last = crate::remote_status::status(false);
     if last.owner.as_ref().is_some_and(|o| o.state == "other") {
         card = card.line(
-            "The last check found another Hollow recorded as its owner: this replaces that record.",
+            "The last check found another Burrow recorded as its owner: this replaces that record.",
         );
     }
     Ok(Some(
-        card.to(format!("ssh {host} (~/hollow-remote/owner.json)")),
+        card.to(format!("ssh {host} (~/burrow-remote/owner.json)")),
     ))
 }
 
@@ -539,7 +539,7 @@ pub(crate) fn setup_check_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, Strin
         "the Mac path"
     };
     Ok(Some(
-        Card::new("Hollow app tools: check the runner setup")
+        Card::new("Burrow app tools: check the runner setup")
             .line(format!("Run every Set up step's read-only check commands for {what} (ssh with BatchMode, gcloud reads). Nothing changes."))
             .to(setup_destination(&p)),
     ))
@@ -561,7 +561,7 @@ pub(crate) fn setup_apply_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, Strin
     if step.apply.is_empty() {
         return Err(format!("{} has nothing to apply. Nothing ran.", step.title));
     }
-    let mut card = Card::new("Hollow app tools: apply a runner setup step")
+    let mut card = Card::new("Burrow app tools: apply a runner setup step")
         .line(format!("Step: {}.", step.title));
     if let Some(confirm) = &step.confirm {
         card = card.line(cut(confirm, 400));
@@ -600,7 +600,7 @@ pub(crate) fn cloud_create_card(_cx: &Cx, a: &Args) -> Result<Option<Card>, Stri
             usd(est.total_cents)
         ));
     }
-    let mut card = Card::new("Hollow app tools: create a billed Google Cloud runner")
+    let mut card = Card::new("Burrow app tools: create a billed Google Cloud runner")
         .line(format!(
             "Create the Google Cloud machine {} ({}) in {}, project {}: no public address, reached through IAP only, a service account with no roles, Cloud NAT, a firewall rule and an idle power-off timer.",
             p.instance, est.machine_label, p.zone, p.project
@@ -659,7 +659,7 @@ pub(crate) fn runner_access_card(cx: &Cx, a: &Args) -> Result<Option<Card>, Stri
         .map_err(|e| format!("the arguments don't fit: {e}. Nothing changed."))?;
     let old = runner_access::access_for(&vault, &id);
     let on = |b: bool| if b { "on" } else { "off" };
-    let mut card = Card::new("Hollow app tools: runner access")
+    let mut card = Card::new("Burrow app tools: runner access")
         .line(format!(
             "What workspace {id}'s turns on the remote runner may reach besides their checkout."
         ))

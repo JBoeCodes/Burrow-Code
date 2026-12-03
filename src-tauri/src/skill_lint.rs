@@ -21,7 +21,7 @@
 //! judged by one definition (NV2 refuses hidden text at import with the same
 //! scan). The checker reads text and one folder listing and writes nothing;
 //! `skills::list_all_in` runs it for the shared library only (the skills
-//! Hollow owns), and the page shows what it returns. Ideas only from
+//! Burrow owns), and the page shows what it returns. Ideas only from
 //! SkillEvaluator's static pass; no code taken, and its tool is never run.
 
 use crate::memory_guard::{self, ScanClass};
@@ -163,7 +163,7 @@ pub(crate) fn lint(folder: &str, text: &str, dir: Option<&Path>) -> SkillLint {
                     "schema",
                     "name_folder",
                     5,
-                    format!("The name is not its folder's ({folder}), so the skill can't be edited from Hollow."),
+                    format!("The name is not its folder's ({folder}), so the skill can't be edited from Burrow."),
                     Some(format!("Set name: {folder}, or rename the folder.")),
                 );
             }

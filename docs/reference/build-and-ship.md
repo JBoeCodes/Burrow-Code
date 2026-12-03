@@ -39,8 +39,8 @@ are outside this app-controlled path; do not claim that those show the dialog.
 **Install flow now: the Update button** (row U10, 2026-11-15). Every install,
 a channel update or a branch build, goes through the top bar's Update button:
 Restart to update, or Update when chats finish (no expiry, Cancel on the
-button, in memory only: quitting discards it), then `hollow install-update`
-("In-app installer" below). A finished build from Changes → Hollow app is
+button, in memory only: quitting discards it), then `burrow install-update`
+("In-app installer" below). A finished build from Changes → Burrow app is
 offered there as "Local build of <branch>"; an agent-approved install
 (`build.install_built_app`) offers the approved receipt's build and starts
 its wait. The scheduled-install ticket, its banner, `scheduled-install-event`,
@@ -73,7 +73,7 @@ asks.
 
 ### Build & ship (how a change reaches the installed app)
 
-**What a finished build brings (R15a):** Changes → Hollow app loads a comparison
+**What a finished build brings (R15a):** Changes → Burrow app loads a comparison
 once per finished receipt. The details list PRs, direct commits, missing
 build-log entries and notes about checks not done by hand; the Update button's
 Local build notes repeat the list as plain text (U10). The comparison uses the
@@ -84,9 +84,9 @@ dirty receipts warn that uncommitted changes are outside the commit list.
 `build.install_brings {id}` shares the UI's `app_build_brings` implementation
 on the blocking pool. Omitting id retains the existing origin/main report and
 ancestor requirement. No fetch, build or install happens while listing.
-Without an id, it and `build.install_ready` read the checkout `hollow_repo.rs`
+Without an id, it and `build.install_ready` read the checkout `burrow_repo.rs`
 picks: the build workspace repository named by the last install receipt (`last-result.json`) when that install succeeded, else
-the build workspaces' Hollow checkouts (live before removed, newest first, one
+the build workspaces' Burrow checkouts (live before removed, newest first, one
 holding the installed commit preferred), never path order. Both name it (`repo`,
 `repoSource`); when its `origin/main` lacks the installed commit, the note (or a
 reason, with `ready` false) says so. An unknown installed commit is said the
@@ -112,7 +112,7 @@ slice, paired comparison with drop and p95 flags; reads `run.json`, the
 artifacts and the run's F11 `context-manifest.json`, reporting an absent one
 as absent, never as zeros). The Jev study (four conditions, local against
 Jev on 22–26 judged items each in `scripts/agent-eval/jev-fixtures/`) is run
-by the binary's hidden `hollow jev-study` (production code paths; a loopback
+by the binary's hidden `burrow jev-study` (production code paths; a loopback
 `--endpoint` or an explicit `--typesafe`, else it refuses) and scored by
 `node scripts/agent-eval/jev-study.mjs score <dir>` (P/R/F1, explicit-name
 and cardinality failures, latency, requests, paired bootstrap intervals).
@@ -129,7 +129,7 @@ TTL: the watcher skips `_` folders). Gate tests: a 3,000-note cold index
 build takes the threaded path and stays under 3 s, and the hand scan stays
 faster than the regex side by side.
 The **preparation bench** (F8, wave 3) is free and deterministic: from
-`src-tauri/`, `HOLLOW_PREP_BENCH_OUT=<dir> cargo test --lib prep_bench --
+`src-tauri/`, `BURROW_PREP_BENCH_OUT=<dir> cargo test --lib prep_bench --
 --ignored` (`prep_bench.rs`: a generated 612-note vault, a chat turn's
 preparation steps, retrieval and connector selection through the production
 stage (O2), against the loopback fake Jev in `off`, `score`, `timeout` and
@@ -144,7 +144,7 @@ cuts and how Codex's inventory was served (it reads run manifests the same
 way).
 
 The **efficiency scorecard** (evening 2026-10-16, HF01) is free and reads only
-what Hollow already records: `node scripts/agent-eval/scorecard.mjs summary
+what Burrow already records: `node scripts/agent-eval/scorecard.mjs summary
 --vault <v> [--since <iso>] [--until <iso>] [--json <file>]` (since defaults to
 7 days back) joins the sessions database's usage ledger, run queue, turns,
 stints, steps, delegations and friction tables, the vault's
@@ -339,10 +339,10 @@ cancel can be the person changing their mind, a re-ask a follow-up. An
 reconciler (session_store.rs `interrupt_chat_run_in`) writes its `ended_at` at
 the sweep, not when it stopped, and no person or agent stopped it. `asked_by`
 NULL means "the person" only where the column is filled: it exists since
-2026-10-07 (older rows are all NULL), and Hollow's own wakes and check-ins stay
+2026-10-07 (older rows are all NULL), and Burrow's own wakes and check-ins stay
 untagged until OB20 merges, so until then a wake within 120 s of a stopped
 turn reads as a re-ask (`turns.asked` is never read to tell them apart). A
-top-level `mainAgent` block (OF23) keys on `turns.asked_by` `hollow:<kind>`
+top-level `mainAgent` block (OF23) keys on `turns.asked_by` `burrow:<kind>`
 (OB20's tags: `wake`, `checkin`, `weekly`, `wake_me`), `all` and `byKind`:
 turns, `cost` (p50 and sum over turns whose top-level chat ledger rows all
 carry a known cost, a floor while `unknownTurns` > 0, printed `≥ $x`, and
@@ -458,13 +458,13 @@ either side has under 20 samples). Scorecards are schema 2
 (falling back to `immutable=1`, which the report notes) and writes aggregates
 only: no message text, prompt, friction message, delegation packet or
 transcript path. The database is
-`~/Library/Application Support/Hollow/Sessions/<vault stem>.db` unless `--db`
+`~/Library/Application Support/Burrow/Sessions/<vault stem>.db` unless `--db`
 names one. A change to the harness records its before/after from it.
 
 **A chat's own context** (overnight 2026-10-16/17, OF27): `node
 scripts/agent-eval/my-context.mjs [--session <key>] [--json]` prints how many
 tokens the running chat's main thread carries now. It takes the run id from
-the scratch marker `$HOLLOW_SCRATCH_DIR/.hollow-scratch` (a chat's Bash has no
+the scratch marker `$BURROW_SCRATCH_DIR/.burrow-scratch` (a chat's Bash has no
 run id; `--session` uses that conversation's running turn instead), the
 native session from the chat's own usage-ledger row (not the `delegate` or
 `oneshot` rows that share its run id; every Sessions database is searched
@@ -489,7 +489,7 @@ one starting with `-` is refused); only a commit without the file reads as
 empty, every layer new. `--fixture turn-budget.json` reads that fixture's
 `after` sizes as layers: systemPrompt, prompt, configured and workspace
 overlap (configured and workspace are inside the first two), so don't add
-them up. Regenerate the fixture first (`HOLLOW_REGENERATE_PROMPTS=1 cargo test
+them up. Regenerate the fixture first (`BURROW_REGENERATE_PROMPTS=1 cargo test
 --lib envelope_fixture`); every prompt-touching PR pastes its table. `--json`
 writes the counts (scenarios, layers changed, bytes delta, per-layer sums)
 and the rows. A missing file exits 3, a bad argument 2.
@@ -574,7 +574,7 @@ reach its output: need-recall compares paths and prints counts; no path,
 passage text or reason.
 
 The **real-vault retrieval eval** (OF01a) measures known-item recall on a
-real vault: `HOLLOW_RETRIEVAL_EVAL_VAULT=<vault copy> TMPDIR=<fresh mktemp -d>
+real vault: `BURROW_RETRIEVAL_EVAL_VAULT=<vault copy> TMPDIR=<fresh mktemp -d>
 cargo test --lib retrieval_eval -- --ignored --nocapture` (from `src-tauri/`;
 the full command is below; unset, the test prints a skip line and passes). Each note under `library/`, `tasks/` and
 `learnings/` (never a `restricted` folder) with a title of at least one
@@ -590,8 +590,8 @@ opened, and the run deletes that folder, which holds note bodies, when it
 ends) and writes recall@8/@24, MRR, nDCG@8, the share cited in the
 8-passage evidence budget, broker ms p50/p95 and how often the scan stopped
 at a budget, in total and per folder, as JSON
-to `$TMPDIR/retrieval-eval-<unix>-<pid>.json` (or `HOLLOW_RETRIEVAL_EVAL_OUT`;
-`HOLLOW_RETRIEVAL_EVAL_COMMIT` is copied in). A rank counts distinct files
+to `$TMPDIR/retrieval-eval-<unix>-<pid>.json` (or `BURROW_RETRIEVAL_EVAL_OUT`;
+`BURROW_RETRIEVAL_EVAL_COMMIT` is copied in). A rank counts distinct files
 in the 24-passage pool. Aggregates only. OB12 (BM25 candidates) is gated on
 its lexical recall@8 reaching 35%. Baseline at `fb9828fd` (2026-10-16, the
 vault without `restricted/`, n = 300): recall@8 26.7%, MRR 0.178 (library
@@ -600,25 +600,25 @@ broker's own scan reads every note.
 
 Since OF01b the same test adds a **semantic half** and a **real-query
 replay**, and names the commit its numbers come from
-(`HOLLOW_RETRIEVAL_EVAL_COMMIT`, else `git rev-parse HEAD` of the checkout,
+(`BURROW_RETRIEVAL_EVAL_COMMIT`, else `git rev-parse HEAD` of the checkout,
 `-dirty` when tracked files differ). The report's schema is
-`hollow.retrieval-eval/2`: the lexical fields as before, plus `semantic`,
+`burrow.retrieval-eval/2`: the lexical fields as before, plus `semantic`,
 `blended` and `replay` blocks, each `{skipped: <reason>}` when it can't run.
 Each lexical and blended pass (known-item and replay) runs twice over the
 same queries; `determinism` records per pass whether the rank vectors
 agreed (ms aside; `null` for a pass that didn't run) and `deterministic`
 whether all did. A mismatch is reported, never a panic.
 
-- **Semantic half.** Needs the bge model (`HOLLOW_RETRIEVAL_EVAL_MODEL_DIR`,
+- **Semantic half.** Needs the bge model (`BURROW_RETRIEVAL_EVAL_MODEL_DIR`,
   else the checkout's models folder (bge-small-en-v1.5, absent in a fresh worktree), else
-  `/Applications/Hollow.app/Contents/Resources/models/bge-small-en-v1.5`;
+  `/Applications/Burrow.app/Contents/Resources/models/bge-small-en-v1.5`;
   none: `semantic: {skipped: "no model"}`) and the live EmbedIndex DB:
-  `HOLLOW_RETRIEVAL_EVAL_EMBED_DB`, or `HOLLOW_RETRIEVAL_EVAL_LIVE_VAULT=<the
+  `BURROW_RETRIEVAL_EVAL_EMBED_DB`, or `BURROW_RETRIEVAL_EVAL_LIVE_VAULT=<the
   live vault folder>` to derive
-  `~/Library/Application Support/Hollow/EmbedIndex/<vault folder>-<16 hex>.db`
-  (this Mac: `hollow-vault-1d1d4c39cd10e040.db`). The vault is never
+  `~/Library/Application Support/Burrow/EmbedIndex/<vault folder>-<16 hex>.db`
+  (this Mac: `burrow-vault-1d1d4c39cd10e040.db`). The vault is never
   re-embedded and the live DB is never written: the test snapshots it into a
-  fresh `$TMPDIR/hollow-test-retrieval-eval-<pid>-<random>/` (mode 0700) with
+  fresh `$TMPDIR/burrow-test-retrieval-eval-<pid>-<random>/` (mode 0700) with
   `replay_probes::snapshot_db` (`VACUUM INTO` from an `immutable=1&mode=ro`
   connection, the same read as `sqlite3 -readonly 'file:<db>?immutable=1'
   '.backup <copy>'`), reads `vectors`, `chunks` and `meta` raw (schema v2
@@ -633,7 +633,7 @@ whether all did. A mismatch is reported, never a panic.
   live `-wal` file, not the bytes left out: an ordinary checkpoint leaves
   that file's length alone (the app caps it at 16 MiB with
   `journal_size_limit` and empties it after each launch sweep with
-  `wal_checkpoint(TRUNCATE)`, R7a), so only 0 proves the copy complete. Quit Hollow first
+  `wal_checkpoint(TRUNCATE)`, R7a), so only 0 proves the copy complete. Quit Burrow first
   for a complete copy. The stderr summary prints that size and the
   `quick_check` verdict (no path). `semantic` has
   semantic-only recall@8/@24, MRR and nDCG@8 (distinct eligible notes by best
@@ -642,11 +642,11 @@ whether all did. A mismatch is reported, never a panic.
   `retrieve_with` with those hits, so its floor, RRF weights (recorded in
   `semantic.fusion`) and diversity apply unchanged.
 - **Replay.** Each Jev-labelled run manifest in
-  `HOLLOW_RETRIEVAL_EVAL_MANIFESTS` (default
+  `BURROW_RETRIEVAL_EVAL_MANIFESTS` (default
   `~/Library/Caches/overnight-20261017/manifests-base`) gives its kept paths;
   the request is that run's `turns.asked`, read from a snapshot of the
-  Sessions DB (`HOLLOW_RETRIEVAL_EVAL_SESSIONS_DB`, or derived from
-  `HOLLOW_RETRIEVAL_EVAL_LIVE_VAULT`) taken and deleted the same way before
+  Sessions DB (`BURROW_RETRIEVAL_EVAL_SESSIONS_DB`, or derived from
+  `BURROW_RETRIEVAL_EVAL_LIVE_VAULT`) taken and deleted the same way before
   the broker runs, and held in memory only (same `quick_check` gate;
   `replay.sessions_snapshot` has its WAL file size, since turns still only
   in the WAL show up as `runs.request_missing`). Only runs whose manifest
@@ -667,7 +667,7 @@ whether all did. A mismatch is reported, never a panic.
   `run_any_at_8`/`_24`), then per-target recall@8/@24 and `target_mrr`,
   whose reachable maximum is `target_mrr_ceiling` (a run with N kept
   targets can at best rank them 1..N), not 1. A
-  label file (`HOLLOW_RETRIEVAL_EVAL_LABELS`, else
+  label file (`BURROW_RETRIEVAL_EVAL_LABELS`, else
   `$TMPDIR/retrieval-labels-<unix>-<pid>.json`) keeps run id, sha256 of each
   path, kept, rank, localScore, semanticScore and jevScore: no path, no text.
   The hashes are **unsalted**, so a listing of the vault maps them back to
@@ -678,17 +678,17 @@ reaches the report, the label file or the test's output. From `src-tauri/`,
 on a vault copy without `restricted/`:
 
 ```sh
-T=$(mktemp -d /tmp/hollow-retrieval-eval.XXXXXX); trap 'rm -rf "$T"' EXIT
+T=$(mktemp -d /tmp/burrow-retrieval-eval.XXXXXX); trap 'rm -rf "$T"' EXIT
 rsync -a --exclude restricted <vault>/ "$T/vault/"
-TMPDIR="$T" HOLLOW_RETRIEVAL_EVAL_VAULT="$T/vault" \
-  HOLLOW_RETRIEVAL_EVAL_LIVE_VAULT=<vault> \
-  HOLLOW_RETRIEVAL_EVAL_OUT=/tmp/retrieval-eval.json \
-  HOLLOW_RETRIEVAL_EVAL_LABELS=/tmp/retrieval-labels.json \
+TMPDIR="$T" BURROW_RETRIEVAL_EVAL_VAULT="$T/vault" \
+  BURROW_RETRIEVAL_EVAL_LIVE_VAULT=<vault> \
+  BURROW_RETRIEVAL_EVAL_OUT=/tmp/retrieval-eval.json \
+  BURROW_RETRIEVAL_EVAL_LABELS=/tmp/retrieval-labels.json \
   cargo test --lib retrieval_eval -- --ignored --nocapture
 ```
 
 The snapshots refuse a `TMPDIR` inside the checkout, a `Worktrees` folder
-or `~/Hollow` (`replay_probes::refuse_temp_dir`).
+or `~/Burrow` (`replay_probes::refuse_temp_dir`).
 
 The **real-vault replay probes** (OF17, `src-tauri/src/replay_probes.rs`) run
 the merged pure functions over a vault copy and a snapshot of the Sessions DB
@@ -703,19 +703,19 @@ OB14's peek and under the finished-turns rule before it),
 `prepare_chunks` notes with no chunk by kind, and over the newest 500
 requests the `history_cue` share and the oversized-note notice share (and
 what it was before HF05). The Sessions DB is
-`~/Library/Application Support/Hollow/Sessions/<vault folder>-<16 hex>.db`
+`~/Library/Application Support/Burrow/Sessions/<vault folder>-<16 hex>.db`
 (`session_store::vault_file_stem`; this Mac's vault:
-`hollow-vault-1d1d4c39cd10e040.db`). From `src-tauri/`:
+`burrow-vault-1d1d4c39cd10e040.db`). From `src-tauri/`:
 
 ```sh
 (
-  T=$(mktemp -d /tmp/hollow-replay-tmp.XXXXXX)
-  V=$(mktemp -d /tmp/hollow-replay-vault.XXXXXX)
+  T=$(mktemp -d /tmp/burrow-replay-tmp.XXXXXX)
+  V=$(mktemp -d /tmp/burrow-replay-vault.XXXXXX)
   trap 'rm -rf "$V" "$T"' EXIT
-  rsync -a --exclude 'restricted' ~/Documents/projects/hollow-vault/ "$V/"
-  TMPDIR="$T" HOLLOW_REPLAY_VAULT="$V" \
-    HOLLOW_REPLAY_DB="$HOME/Library/Application Support/Hollow/Sessions/hollow-vault-1d1d4c39cd10e040.db" \
-    HOLLOW_REPLAY_OUT=<workspace>/outputs/replay-probes-<date>.json \
+  rsync -a --exclude 'restricted' ~/Documents/projects/burrow-vault/ "$V/"
+  TMPDIR="$T" BURROW_REPLAY_VAULT="$V" \
+    BURROW_REPLAY_DB="$HOME/Library/Application Support/Burrow/Sessions/burrow-vault-1d1d4c39cd10e040.db" \
+    BURROW_REPLAY_OUT=<workspace>/outputs/replay-probes-<date>.json \
     cargo test --lib -- --ignored replay_probes
 )
 ```
@@ -728,25 +728,25 @@ or kill that skips the guard's drop still takes the snapshot with it. The
 subshell keeps the `EXIT` trap from outliving the run when the block is
 pasted into an interactive shell.
 
-Without `HOLLOW_REPLAY_OUT` the JSON goes to stdout (add `--nocapture`);
+Without `BURROW_REPLAY_OUT` the JSON goes to stdout (add `--nocapture`);
 with either input unset the test prints a skip line and passes, and it
 refuses a vault with a top-level `restricted/`. The report at
-`HOLLOW_REPLAY_OUT` holds aggregates only and is the only thing written
+`BURROW_REPLAY_OUT` holds aggregates only and is the only thing written
 outside the two temp folders. Setup copies each workspace's context
 documents, its `PROJECT.md` and its `sources/` (with `.provenance/`), and
 the vault's `projects/` and `goals/` (what the envelope's attached sources
 and project alignment read; never a `restricted` path or a link) to
-`$TMPDIR/hollow-test-replay-<pid>-<random>` (0700) and snapshots the DB with
+`$TMPDIR/burrow-test-replay-<pid>-<random>` (0700) and snapshots the DB with
 `VACUUM INTO` from an `?immutable=1&mode=ro` connection (no lock, no
-`-wal`/`-shm` beside the live file; frames Hollow hasn't checkpointed yet are
+`-wal`/`-shm` beside the live file; frames Burrow hasn't checkpointed yet are
 missed) into a file created empty at 0600 first, where the test build's
-session store looks for the copy (`$TMPDIR/hollow-test-sessions-<pid>/`,
+session store looks for the copy (`$TMPDIR/burrow-test-sessions-<pid>/`,
 0700 when setup makes it); the report's `snapshotQuickCheck` is the
 snapshot's `PRAGMA quick_check`. The snapshot holds every message body: the
 `Replay` guard deletes it and the copied docs on drop, the report's
 `snapshotDeleted` says so, the `trap` is the second guard, and setup refuses
 a `TMPDIR` inside the checkout, under a `Worktrees` folder or inside
-`~/Hollow` (or one it can't resolve), so it never lives under a worktree.
+`~/Burrow` (or one it can't resolve), so it never lives under a worktree.
 Nothing writes the vault or the support dir. HB03 reads `fold`'s own
 read-only rule over the raw tool calls (`readOnlyDropped`, `stepsKept`,
 `readOnlyShareBefore`; after is 0 by construction). The handover probe cuts
@@ -764,7 +764,7 @@ recorded turn sequences through HEAD's `config_fingerprint` and
 resets recorded → replayed: per 100 turns for Claude conversations, the
 COO's and all, mode flips (resets with `mode` among their differing
 parts; `modeChangedResets` counts any reset at a turn whose mode moved),
-Main-agent wakes (`mainWakes`: every Hollow wake, `is_wake_message`), and
+Main-agent wakes (`mainWakes`: every Burrow wake, `is_wake_message`), and
 resets by the fingerprint part that changed, in OB03's vocabulary
 (`chat_resume::PARTS`, `unknown` for none, the same names as the reset
 notice and the scorecard's `continuity.resetsByPart`). A replayed reset is
@@ -790,22 +790,22 @@ differing part was filled in, and `manifests` says how many counted turns
 had one. Recorded closes the bench can't count (`unmatched`: before any
 turn, at a turn before the window, at a turn skipped for want of an agent)
 and `skippedTurns` are reported too. The window defaults to the recorded
-baseline's (2026-10-09T00:00Z to 2026-10-16T21:16Z); `HOLLOW_REPLAY_FROM`
-and `HOLLOW_REPLAY_TO` (RFC 3339) move it. It uses the probes' setup (same
+baseline's (2026-10-09T00:00Z to 2026-10-16T21:16Z); `BURROW_REPLAY_FROM`
+and `BURROW_REPLAY_TO` (RFC 3339) move it. It uses the probes' setup (same
 snapshot, same guards) but reads nothing from the copy except the context
 manifests, so only `.evidence-manifests/` is copied (setup copies no
 missing folder and needs none of them). From `src-tauri/`:
 
 ```sh
 (
-  T=$(mktemp -d /tmp/hollow-replay-tmp.XXXXXX)
-  V=$(mktemp -d /tmp/hollow-replay-vault.XXXXXX)
+  T=$(mktemp -d /tmp/burrow-replay-tmp.XXXXXX)
+  V=$(mktemp -d /tmp/burrow-replay-vault.XXXXXX)
   trap 'rm -rf "$V" "$T"' EXIT
   trap 'exit 130' INT TERM HUP
-  rsync -a --exclude 'restricted' ~/Documents/projects/hollow-vault/.evidence-manifests/ "$V/.evidence-manifests/"
-  TMPDIR="$T" HOLLOW_REPLAY_VAULT="$V" \
-    HOLLOW_REPLAY_DB="$HOME/Library/Application Support/Hollow/Sessions/hollow-vault-1d1d4c39cd10e040.db" \
-    HOLLOW_REPLAY_BENCH_OUT=<workspace>/outputs/replay-bench-<date>.json \
+  rsync -a --exclude 'restricted' ~/Documents/projects/burrow-vault/.evidence-manifests/ "$V/.evidence-manifests/"
+  TMPDIR="$T" BURROW_REPLAY_VAULT="$V" \
+    BURROW_REPLAY_DB="$HOME/Library/Application Support/Burrow/Sessions/burrow-vault-1d1d4c39cd10e040.db" \
+    BURROW_REPLAY_BENCH_OUT=<workspace>/outputs/replay-bench-<date>.json \
     cargo test --lib -- --ignored replay_bench
 )
 ```
@@ -838,26 +838,26 @@ the frame (`artifact-background.spec.ts`).
 default).** Settings → Advanced → App builds (This Mac, the default /
 Remote runner; `agentSettings.appBuildsOn`, `agents.appBuildsOn`). With Remote
 runner and a runner set up, Build app (`self_install::run_build`) first runs
-`hollow-slot --on <runner> --fetch <REMOTE_APP_OUT>` (an ignored folder
+`burrow-slot --on <runner> --fetch <REMOTE_APP_OUT>` (an ignored folder
 under the Rust target folder, so the tree stays clean) with a
-script that refuses to run anywhere but a macOS runner (`HOLLOW_REMOTE_HEAD`
-is set only there, so `hollow-slot`'s own fallback to this Mac becomes a
+script that refuses to run anywhere but a macOS runner (`BURROW_REMOTE_HEAD`
+is set only there, so `burrow-slot`'s own fallback to this Mac becomes a
 failure and the ordinary build here runs; `uname -s` must be Darwin), then
-`env CI=true APPLE_SIGNING_IDENTITY=- HOLLOW_PROVENANCE_CHECKOUT=<this checkout>
+`env CI=true APPLE_SIGNING_IDENTITY=- BURROW_PROVENANCE_CHECKOUT=<this checkout>
 npm run tauri:bundle` (ad hoc: the runner has no signing key) and zips the
 bundle with `ditto`. Back here the zip is unpacked beside the install
-target's `release/bundle/macos/Hollow.app`, checked to hold exactly one
-`Hollow.app`, moved into place, signed again with the worktree's
+target's `release/bundle/macos/Burrow.app`, checked to hold exactly one
+`Burrow.app`, moved into place, signed again with the worktree's
 `bundle.macOS.signingIdentity` and `entitlements` (`--options runtime`, as
 Tauri signs one built here) and verified (`codesign --verify --deep
 --strict`); the fetched folder goes however it ends. The runner gets 30
 minutes; any failure there (the runner, the fetch, the unpack, the signing)
 logs why and builds here with a whole deadline of its own; a stop stops it.
 `scripts/source-provenance.mjs` records this Mac's HEAD and dirty flag from
-`HOLLOW_REMOTE_HEAD`/`HOLLOW_REMOTE_DIRTY` and this checkout from
-`HOLLOW_PROVENANCE_CHECKOUT`, so a build of a tree with uncommitted changes
+`BURROW_REMOTE_HEAD`/`BURROW_REMOTE_DIRTY` and this checkout from
+`BURROW_PROVENANCE_CHECKOUT`, so a build of a tree with uncommitted changes
 reads as such on the install card and in the title. What comes back is
-signed with this Mac's identity and gets Hollow's macOS permissions, so this
+signed with this Mac's identity and gets Burrow's macOS permissions, so this
 is for a runner its person controls (the Settings row says so). The spike
 (2026-11-03, commit `0e3a0efa`, against the installed app built here from
 the same commit): same source fingerprint, same files, byte-identical
@@ -869,14 +869,14 @@ The spike's call took 749 s, a wait for another chat's Rust build on the
 runner included; a new worktree there also runs `npm ci` and fetches the
 pinned model first.
 
-**An install takes the approved build, byte for byte.** A build from Hollow
+**An install takes the approved build, byte for byte.** A build from Burrow
 records a `BuildReceipt` (a unique `buildId`, a sha256 over every entry of the
-built `Hollow.app`, the embedded `sourceFingerprint`, `commit`, `dirty`,
+built `Burrow.app`, the embedded `sourceFingerprint`, `commit`, `dirty`,
 `baseCommit`); the agent's `install_built_app` card shows what changed and
 binds the receipt; the approval re-checks it (`check_approved`), and the
 update client copies the bundle to `updates/local/<buildId>/` when it offers
 the Local build and hashes that copy then and again before
-`hollow install-update` starts (the installer gets the copy), refusing a bundle that differs or a
+`burrow install-update` starts (the installer gets the copy), refusing a bundle that differs or a
 build a newer one replaced. Bypass shows no card but still binds.
 
 **Tauri versions move together.** `tauri build` refuses to bundle when the
@@ -891,7 +891,7 @@ compare `grep -A1 'name = "tauri"' src-tauri/Cargo.lock` with
 it: its `"version"` is `"../package.json"`, which Tauri 2 resolves relative to
 the config file at build time (so the bundle's `CFBundleShortVersionString`
 follows package.json). Cargo can't read package.json, so `Cargo.toml`, the
-`hollow` entry in `Cargo.lock` (behind `env!("CARGO_PKG_VERSION")`) and both
+`burrow` entry in `Cargo.lock` (behind `env!("CARGO_PKG_VERSION")`) and both
 version fields in `package-lock.json` are copies.
 `node scripts/version.mjs check` (`npm run version:check`; also run inside
 `npm run plan:check`, so CI fails on drift) checks them, and
@@ -907,7 +907,7 @@ means one commit; a branch build counts its own first-parent history, so two
 lanes' branch builds can share an n. It replaces "each install record PR bumps the
 version". The stamp exists only in a build made by `npm run release:build`
 (below): Tauri gets `--config '{"version":"0.6.<n>"}'` (Info.plist and
-`package_info()`) and `build.rs` gets `HOLLOW_BUILD_VERSION`, which
+`package_info()`) and `build.rs` gets `BURROW_BUILD_VERSION`, which
 `source-provenance.mjs` writes as `build-provenance.json`'s `version`, the
 running app's version (`app_menu::build_identity().version`, the window
 title). Nothing is written to the tree. `env!("CARGO_PKG_VERSION")` (user
@@ -915,7 +915,7 @@ agents, MCP `serverInfo`, settings exports) stays the committed baseline. The
 committed copies stay on the 0.5.x baseline: `version.mjs check` fails on a
 0.6.x package.json and `bump` refuses one, so a committed version never
 collides with a stamp (0.7 and later only get a note: the rule doesn't cover
-them). Plain `npm run tauri:bundle` (Hollow's **Build
+them). Plain `npm run tauri:bundle` (Burrow's **Build
 app**) still carries package.json's version. After the provenance check passes, the
 installer accepts package.json's version, the stamp of HEAD, or the stamp of
 the commit the bundle's `build-provenance.json` records (so a docs-only commit
@@ -936,8 +936,8 @@ self-test run with the `APPLE_API_*` and Apple ID variables removed; only
 
 | Variable | Meaning |
 |---|---|
-| `HOLLOW_SIGNING_IDENTITY`, else `APPLE_SIGNING_IDENTITY` | Signing identity. Default the local self-signed "Hollow Dev Signing" until the Developer ID cert exists; `-` signs ad hoc. |
-| `HOLLOW_TEAM_ID` | Team the signature must carry. Default `TEAM000000` for a named identity other than the local self-signed one; none for ad hoc. |
+| `BURROW_SIGNING_IDENTITY`, else `APPLE_SIGNING_IDENTITY` | Signing identity. Default the local self-signed "Burrow Dev Signing" until the Developer ID cert exists; `-` signs ad hoc. |
+| `BURROW_TEAM_ID` | Team the signature must carry. Default `TEAM000000` for a named identity other than the local self-signed one; none for ad hoc. |
 | `APPLE_API_KEY`, `APPLE_API_ISSUER`, `APPLE_API_KEY_PATH` | All three: Tauri's bundler notarizes and staples. None: no notarization. Some: refused. Refused with an ad hoc or self-signed identity. `APPLE_ID`/`APPLE_PASSWORD`/`APPLE_TEAM_ID` are removed from the build's environment. |
 
 Verify (design section 3, and what `prerelease-build.yml` does):
@@ -953,11 +953,11 @@ variables.
 
 **Signing identity switch (when the Developer ID cert lands, row U0).**
 Local branch builds sign with the same Developer ID as release builds (one
-designated requirement for every Hollow on Alex's Macs; Hollow's **Build
+designated requirement for every Burrow on Alex's Macs; Burrow's **Build
 app** reads `bundle.macOS.signingIdentity`, which `APPLE_SIGNING_IDENTITY`
 overrides). The first build signed by the team changes the designated
 requirement from the self-signed cert's, so macOS asks once more for
-Hollow's permissions (calendars, microphone, any Full Disk Access) and
+Burrow's permissions (calendars, microphone, any Full Disk Access) and
 Keychain once more for **Always Allow**; after that the per-rebuild password
 prompt goes away.
 
@@ -976,7 +976,7 @@ until the user dismisses the notice, then `null` (by design). Use
 `self_install_receipt` / `build.self_install_receipt`: the persistent
 `last-result.json` receipt with `acknowledged`, `matchesRunning`, `state`
 (`installed`, `failed` or `unknown`) and a one-line `summary`. `spctl -a`
-rejects the app because "Hollow Dev Signing" is self-signed; that is expected.
+rejects the app because "Burrow Dev Signing" is self-signed; that is expected.
 
 **A finished build survives a restart** (2026-10-06). When an app build
 finishes, `self_install.rs` saves it (job fields + receipt) to
@@ -987,9 +987,9 @@ fingerprint) or its bundle is gone, and the update client offers it in the
 Update button again unless it was hidden with Not now (U10). The install
 still binds the receipt and re-hashes the bundle, so a restored build that
 changed on disk is refused.
-Before this, a Hollow restart between build and install meant a rebuild.
+Before this, a Burrow restart between build and install meant a rebuild.
 
-Hollow is used as an installed `/Applications/Hollow.app`, not run from
+Burrow is used as an installed `/Applications/Burrow.app`, not run from
 `tauri dev`. The shared-release sequence is: **commit → PR → merge to
 `main` → rebuild → replace the installed `.app` → remove the build bundle**
 (verify first with
@@ -1003,7 +1003,7 @@ install paragraph above, and move the old one to the
 build-and-ship archive.
 
 - **Normal rebuild/install:**
-  `CARGO_TARGET_DIR="$HOME/Library/Caches/hollow-release-target" npm run tauri:rebuild`
+  `CARGO_TARGET_DIR="$HOME/Library/Caches/burrow-release-target" npm run tauri:rebuild`
   (`tauri:bundle`, the underlying `tauri build --ci --bundles app`, then
   `tauri:install`). The target must be absolute with no `~` segment:
   `check-cargo-target.mjs` (first in `tauri:bundle` and `gate:rust`) and the
@@ -1023,42 +1023,42 @@ build-and-ship archive.
   also set `VITEST_MIN_THREADS=1 VITEST_MIN_FORKS=1`: on a many-core Mac
   the default minimum can exceed the explicit maximum and fail before tests start.
   The service-lifetime test also checks the whole captured environment for
-  `hollow-run`; a test cwd beneath a turn scratch path gives a false failure
+  `burrow-run`; a test cwd beneath a turn scratch path gives a false failure
   via shell PWD. For the full gate, use a fresh short neutral directory outside
   the checkout, e.g. `TMPDIR=$(mktemp -d /tmp/v.XXXXXX)`, and keep logs in turn
   scratch. Since overnight 9 A12, `npm run gate` does this itself:
   `scripts/gate-run.mjs` replaces a TMPDIR longer than 16 characters, inside the
-  checkout or under a `hollow-run` path with a fresh `/tmp/hg.XXXXXX` for the
+  checkout or under a `burrow-run` path with a fresh `/tmp/hg.XXXXXX` for the
   chain, says so on stderr, records it as the run record's `tmpdir` and removes
   it at exit. Running single test commands by hand still needs a good TMPDIR.
-  Test modules that share one `$TMPDIR/hollow-…-<pid>` folder per test process
+  Test modules that share one `$TMPDIR/burrow-…-<pid>` folder per test process
   take it from `test_temp::process_dir` (overnight 10 A1): its first call
   sweeps dead test processes' folders, and an exit hook removes the process's
   own, so a filtered `cargo test --lib <module>` leaves no folder behind; a
   new one must use it and start with a `test_temp::PREFIXES` entry. A worktree-contained temp folder is incompatible with replay tests
   (which deliberately refuse it), Git-root fixtures and prompt-budget path
-  lengths. A symlink into a `hollow-run` path also fails the service assertion
+  lengths. A symlink into a `burrow-run` path also fails the service assertion
   once canonicalized. The short neutral path keeps approval sockets below
   macOS SUN_LEN. Do not use the installed app's data or another lane's temp.
   The disk
   guard (`disk_guard.rs`, below) warns when free space gets low. Never stop after the raw bundle: macOS indexes it as a
-  second Hollow. Keep the target dir out of iCloud-synced folders (iCloud
+  second Burrow. Keep the target dir out of iCloud-synced folders (iCloud
   xattrs fail `codesign --verify`), and `xattr -cr src-tauri/models` if model
   weights were copied with `ditto`. The first build of a fresh checkout
   downloads and verifies the ~133 MB semantic-search model
   (`npm run fetch:model`).
 - **Install and cleanup:** `npm run tauri:install` refuses to replace a
-  running Hollow, verifies the build, stages it, verifies again, and swaps it
+  running Burrow, verifies the build, stages it, verifies again, and swaps it
   into `/Applications`, keeping the last two verified bundles (the installed
-  app and `/Applications/.Hollow.app.previous`; `--rollback` swaps them,
+  app and `/Applications/.Burrow.app.previous`; `--rollback` swaps them,
   `--status` shows both). It then removes the temporary build bundle. Check
-  that Hollow is idle with
-  `pgrep -a -f '^/Applications/Hollow\.app/Contents/MacOS/hollow( |$)'`
+  that Burrow is idle with
+  `pgrep -a -f '^/Applications/Burrow\.app/Contents/MacOS/burrow( |$)'`
   (**keep the `-a`**: macOS `pgrep` leaves out its own ancestors, and from a
-  Hollow turn Hollow is one); a normal `TERM`, never `KILL`, is the fallback.
+  Burrow turn Burrow is one); a normal `TERM`, never `KILL`, is the fallback.
   Each install, rollback and reopen check takes an installer lock and writes a
   journal that recovery replays.
-- **Install build folders** (`~/Library/Caches/hollow-install-target-<workspace>`,
+- **Install build folders** (`~/Library/Caches/burrow-install-target-<workspace>`,
   one cargo target per build workspace) are never removed automatically.
   `build.install_targets` lists them with why each stays (built the installed
   app or the rollback copy, found through the `source` of installer journals
@@ -1129,7 +1129,7 @@ build-and-ship archive.
   never a worktree or branch) is written and tested but not wired to an
   action: that needs a confirm action with registry, command-map and COO-parity
   entries, the next step.
-- **Builds are signed with the stable local identity "Hollow Dev Signing"**
+- **Builds are signed with the stable local identity "Burrow Dev Signing"**
   until the Developer ID cert exists (release builds take theirs from the
   environment: see "Release build" above)
   (`bundle.macOS.signingIdentity` in `tauri.conf.json`, a self-signed
@@ -1139,39 +1139,39 @@ build-and-ship archive.
   `tauri build` fails at signing: recreate it (self-signed with the
   codeSigning EKU, `security import`, `security add-trusted-cert -p codeSign`).
 
-Config lookup order (first hit wins): `$HOLLOW_CONFIG`,
-`~/.config/Hollow/config.json`,
-`~/Library/Application Support/Hollow/config.json`, `./config.json` (a
-candidate build reads only `$HOLLOW_CONFIG` and its own Application Support
+Config lookup order (first hit wins): `$BURROW_CONFIG`,
+`~/.config/Burrow/config.json`,
+`~/Library/Application Support/Burrow/config.json`, `./config.json` (a
+candidate build reads only `$BURROW_CONFIG` and its own Application Support
 folder). `vaultPath` is required; Projects and Vault are editable in Settings
-→ Hollow folder (restart when the vault changes). Other keys: `projectsPath`,
-`hollowHome`, optional `claudeProjectsPath` and `gitReposPath`, the `tracker` block
+→ Burrow folder (restart when the vault changes). Other keys: `projectsPath`,
+`burrowHome`, optional `claudeProjectsPath` and `gitReposPath`, the `tracker` block
 ([Tracker sync](../TRACKER_SYNC.md)); `notion.*`, `notionSyncIntervalMin`, `workspaceSource`
 and `sourceOfTruth` still load and are ignored (only the importer reads the Notion keys);
 legacy keys stay readable and are preserved. Examples: [README.md](../../README.md),
 `config.example.json`. Config writes refuse malformed existing JSON, preserve
 unknown keys and use a private temp file plus atomic rename (0600).
-`HOLLOW_DEBUG_LOG=1` writes redacted per-run debug logs to
-`~/.cache/hollow/*.log`. **Disk guard** (overnight D1, `disk_guard.rs`): the
+`BURROW_DEBUG_LOG=1` writes redacted per-run debug logs to
+`~/.cache/burrow/*.log`. **Disk guard** (overnight D1, `disk_guard.rs`): the
 minute timer reads free space (`statvfs`, the home volume and, when the vault
 is on another volume (`st_dev` differs), the vault's: `Report.vault`) and,
 under the threshold (Settings → Advanced → Disk space → **Warn under**,
 `disk_guard::threshold_gb`, app data `disk-guard.json`, 1–10,000 GB, default
 50; `set_disk_threshold`, a confirm action auto runs; morning N6), warns in the bell
-once a local day (job `disk-guard`, link `settings:system`) with Hollow's
-largest folders (`~/Library/Caches/hollow*`, each build worktree under
-`build_workspaces::worktrees_root(hollowHome)`, the debug log folder; `du`
+once a local day (job `disk-guard`, link `settings:system`) with Burrow's
+largest folders (`~/Library/Caches/burrow*`, each build worktree under
+`build_workspaces::worktrees_root(burrowHome)`, the debug log folder; `du`
 within 20 s, unsized rather than guessed; an in-memory guard keeps a disk too
 full to write `jobs.json` from re-running it each tick). The warning is
-`kind: warning` (Recent activity, a Hollow loop in its filter), not a Waiting-on-you item; Settings → Advanced
+`kind: warning` (Recent activity, a Burrow loop in its filter), not a Waiting-on-you item; Settings → Advanced
 → **Disk space** (`settings/DiskSpacePanel.tsx`, on demand) and the read
 action/command `disk_guard` give the same report. Measuring is read-only; the
 panel's **Delete old install builds…** and **Remove finished worktrees…**
 (overnight H20, `diskGuard.ts` words) run A5's and A9's cleanups after a
 confirm dialog bound to the previewed list's hash, then measure again; the third, **Remove old indexes…** (repo
-features R7b, `hollow_databases.rs`), removes other vaults' search indexes the same way. **Hollow's databases**
-(Settings → Advanced, `settings/DatabasesPanel.tsx`, lazy; `hollow_databases {check}`) lists the SQLite files under
-`~/Library/Application Support/<Hollow>/`: `Sessions/<vault>-<16 hex>.db` (conversations; never removed),
+features R7b, `burrow_databases.rs`), removes other vaults' search indexes the same way. **Burrow's databases**
+(Settings → Advanced, `settings/DatabasesPanel.tsx`, lazy; `burrow_databases {check}`) lists the SQLite files under
+`~/Library/Application Support/<Burrow>/`: `Sessions/<vault>-<16 hex>.db` (conversations; never removed),
 `SearchIndex/<vault>-<16 hex>.db` and `EmbedIndex/<vault>-<16 hex>.db` (rebuildable), and `Companion/applied.db`;
 since repo features R14b also `SearchIndex/<vault stem>.projects-<16 hex>.db` (kind `projectIndex`: a vault's
 content index of its Projects folder, `project_text_index.rs`; whose it is comes from the vault stem before
@@ -1181,7 +1181,7 @@ The stem is `session_store::vault_file_stem` for all three per-vault stores (a t
 `db_path_for` equal to it), so "this vault's" is told by name (an unresolvable vault folder plans nothing). An
 index of another vault is offered (`stale_indexes`) once its `.db` and any non-empty `-wal` are an hour old and no
 other process holds a lock on its `-shm`'s byte 128 (SQLite's dead-man switch, which every WAL connection holds:
-an idle second Hollow leaves an old `.db` and, after R7a's TRUNCATE checkpoint, an empty `-wal`);
+an idle second Burrow leaves an old `.db` and, after R7a's TRUNCATE checkpoint, an empty `-wal`);
 `remove_stale_indexes {expectedHash}` renames the `.db` to `<db>.removing`, removes `-shm` then `-wal` (so a stuck
 `-wal` keeps its frames for the put-back), then the tombstone, only when the plan's hash (sorted path, length, mtime) still matches. Just before each rename it probes
 that file again (`shm_in_use`, `recently_used` at the current time): one opened since the list was made is kept and
@@ -1196,10 +1196,10 @@ make its own index look like another vault's. A crash between the rename and the
 removal"` once its status-change time is an hour old (a rename keeps the mtime), and the same flow removes it.
 **Save diagnostics…** (Settings → Advanced, palette;
 `save_diagnostics {dir}`, `diagnostics_bundle.rs`, overnight C6) writes
-`hollow-diagnostics-<stamp>.zip` into a folder outside the vault the person
+`burrow-diagnostics-<stamp>.zip` into a folder outside the vault the person
 picks, never overwriting: `versions.json`, `health.json`, `receipts.json`
 (newest 200, metadata only: no commands, excerpts, paths or session keys),
-the last 256 KB of each `~/Library/Logs/<Hollow>/self-install/` log (never
+the last 256 KB of each `~/Library/Logs/<Burrow>/self-install/` log (never
 `services/`), and `debug-logs.json` (debug logs by name, size and header only:
 their bodies are model replies that quote notes). In every string the vault
 path and the names under it become `<vault>/…` and home `~` (configured and
@@ -1213,7 +1213,7 @@ A missing or unparseable config boots *setup mode*
 `settings_transfer.rs`, overnight F7) works through the same key registry as
 `get_settings`/`settings.change`, each key read and written by its own owner.
 - **Export** writes every key except `Type::Secret` ones to a `.json` the person
-  picks: `{hollowSettings: 1, exportedAt, appVersion, settings}`.
+  picks: `{burrowSettings: 1, exportedAt, appVersion, settings}`.
 - **Import** previews first (`settings_import_preview`). It lists each change
   old → new, the count already matching, and what is left alone and why:
   unknown keys, secrets, personal history (`paletteRecents`, `railCollapsed`),
@@ -1231,21 +1231,21 @@ full command table and config notes).
 
 ---
 
-## In-app installer (hollow install-update)
+## In-app installer (burrow install-update)
 
 Updates design 2026-11-14 sections 6 and 9, lane U row U4 (2026-11-15). The
 installer of `scripts/install-macos-app.mjs`, ported into the binary
 (`src-tauri/src/update_install/`), so an update installs without a checkout or
 Node. The updater client (`update_client`, U5) starts it for channel updates
-and, since U10, for Local builds from Changes → Hollow app (the old Install
+and, since U10, for Local builds from Changes → Burrow app (the old Install
 and restart path and its helper script are gone; the .mjs stays for
 `npm run tauri:install` by hand). U6 adds Go back.
 
 **How it is run:** from the staged new bundle's own binary, as a detached
-process: `update_install::detach::spawn_detached(<staged>/Contents/MacOS/hollow,
-args, log)` starts `hollow install-update <args>` in its own session and
+process: `update_install::detach::spawn_detached(<staged>/Contents/MacOS/burrow,
+args, log)` starts `burrow install-update <args>` in its own session and
 process group (`setsid`), stdin closed, output appended to the log, and the
-environment cut to `PATH`, `HOME`, `TMPDIR` and `LANG` (so no `HOLLOW_*`); the
+environment cut to `PATH`, `HOME`, `TMPDIR` and `LANG` (so no `BURROW_*`); the
 log is created 0600. It never opens a window and never
 takes the app's `gui.lock`: `main.rs` dispatches it before the launch gate.
 
@@ -1256,19 +1256,19 @@ so can't vouch for itself; it passes `--expected-team` explicitly and
 `--allow-downgrade` only after a channel switch.
 
 ```
-hollow install-update --staged <new Hollow.app> --expected-version <v> [options]
-hollow install-update --go-back [--restore-snapshot <dir>] [--app <path>] [--journal-dir <dir>] [--no-relaunch]
-hollow install-update --status  [--app <path>] [--journal-dir <dir>]
+burrow install-update --staged <new Burrow.app> --expected-version <v> [options]
+burrow install-update --go-back [--restore-snapshot <dir>] [--app <path>] [--journal-dir <dir>] [--no-relaunch]
+burrow install-update --status  [--app <path>] [--journal-dir <dir>]
 ```
 
 | Flag | Default | Meaning |
 | --- | --- | --- |
-| `--staged <path>` | required | the new `Hollow.app` (a real folder, not a symlink) |
+| `--staged <path>` | required | the new `Burrow.app` (a real folder, not a symlink) |
 | `--expected-version <v>` | required | its `CFBundleShortVersionString` must equal this |
-| `--expected-team <id>` | `TEAM000000`, or `HOLLOW_UPDATE_TEAM` | its TeamIdentifier must equal this; `-` (or `adhoc`) expects an ad hoc signature with no team, and a team id never accepts ad hoc |
-| `--app <path>` | `/Applications/Hollow.app` | the installed app (absolute, ends in `.app`) |
-| `--journal-dir <dir>` | `~/Library/Application Support/com.hollow.app/installer` | lock, journals, snapshots, failure file |
-| `--snapshot-source <path>` | `~/Library/Application Support/Hollow/Sessions` | a Sessions `.db`, a folder of them, or a folder holding `Sessions/`; a missing default is "no chats yet", a missing explicit one fails |
+| `--expected-team <id>` | `TEAM000000`, or `BURROW_UPDATE_TEAM` | its TeamIdentifier must equal this; `-` (or `adhoc`) expects an ad hoc signature with no team, and a team id never accepts ad hoc |
+| `--app <path>` | `/Applications/Burrow.app` | the installed app (absolute, ends in `.app`) |
+| `--journal-dir <dir>` | `~/Library/Application Support/com.burrow.app/installer` | lock, journals, snapshots, failure file |
+| `--snapshot-source <path>` | `~/Library/Application Support/Burrow/Sessions` | a Sessions `.db`, a folder of them, or a folder holding `Sessions/`; a missing default is "no chats yet", a missing explicit one fails |
 | `--no-snapshot` | off | skip the snapshot (recorded as skipped) |
 | `--relaunch` / `--no-relaunch` | relaunch | reopen and check the new app; without it the journal settles `unchecked` |
 | `--allow-downgrade` | off | install a lower version (the app passes it for a channel switch or Go back) |
@@ -1291,34 +1291,34 @@ and writes nothing.
 | 4 | `refused` | the staged bundle: signature, team, version, bundle id, symlink, location or downgrade |
 | 5 | `not-writable` | this account can't write the install folder (needs an admin account); nothing changed |
 | 6 | `snapshot-failed` | the Sessions snapshot failed; nothing swapped |
-| 7 | `app-running` | Hollow did not quit within the quit timeout, or was opened during the install |
+| 7 | `app-running` | Burrow did not quit within the quit timeout, or was opened during the install |
 | 8 | `went-back` | the new version failed to start twice; the previous one is back and reopened |
 | 9 | `needs-hand` | putting things back failed, leftovers no journal explains, an unfinished .mjs install, or an unreadable journal |
-| 10 | `nothing-to-go-back` | `--go-back` with no `.Hollow.app.previous` |
+| 10 | `nothing-to-go-back` | `--go-back` with no `.Burrow.app.previous` |
 | 11 | `start-failed` | `--go-back` swapped but the app did not start (not reversed) |
 | 12 | `restore-failed` | `--go-back --restore-snapshot`: the snapshot could not be restored; every move undone, data untouched, apps not swapped |
 
-A `--go-back --relaunch` that ends in 1, 4, 10 or 12 after Hollow quit
-changed nothing, so it opens the installed app again (the message ends "Hollow
+A `--go-back --relaunch` that ends in 1, 4, 10 or 12 after Burrow quit
+changed nothing, so it opens the installed app again (the message ends "Burrow
 was opened again"); never after 9.
 
 **Order of one install:** writable check (a create-and-remove probe file; exit
-5 before any lock or journal) → installer lock → wait for Hollow to quit →
+5 before any lock or journal) → installer lock → wait for Burrow to quit →
 recover earlier journals → journal `prepared` → staged checks → copy to
-`.Hollow.app.update-staging` (`ditto --rsrc --extattr --acl --noqtn --clone`,
+`.Burrow.app.update-staging` (`ditto --rsrc --extattr --acl --noqtn --clone`,
 like the .mjs), then `xattr -d -r -s com.apple.quarantine` on the copy (`-s`: a symlink
 itself, never followed out of the bundle), best effort
 (`--noqtn` was seen keeping the flag on macOS 27; dropping it is safe because
 the signature and team were checked first), and check the copy again, with
 the executable compared byte for byte (`staged-verified`) → Sessions snapshot
-(`snapshot-written`) → refuse if Hollow was opened meanwhile → `codesign
+(`snapshot-written`) → refuse if Burrow was opened meanwhile → `codesign
 --verify` of the copy once more → the moves
 (`promoted`) → reopen check (`started` per try) → `healthy`, or go back.
 
 **Staged checks:** a real folder ending `.app`; not inside (or containing) the
 installed app, `.previous` or the two in-flight names; no symlink whose target
 resolves outside the bundle (absolute, or `..` past it; `Versions/Current`
-style links are fine); bundle id `com.hollow.app`; the expected version;
+style links are fine); bundle id `com.burrow.app`; the expected version;
 `codesign --verify --deep --strict`; the expected team: exactly one
 `TeamIdentifier=` line in `codesign -dv`, equal to it, and for a real team id
 (ten capitals or digits, checked before use) `codesign --verify --deep --strict
@@ -1326,7 +1326,7 @@ style links are fine); bundle id `com.hollow.app`; the expected version;
 certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate
 leaf[field.1.2.840.113635.100.6.1.13] exists'`, so a self-signed certificate
 naming the team fails (`effects::team_requirement`; ad hoc and today's
-"Hollow Dev Signing" have no team and skip it); no lower version than the installed one without
+"Burrow Dev Signing" have no team and skip it); no lower version than the installed one without
 `--allow-downgrade` (dotted numbers; an unparseable different version counts
 as lower). The installed app is kept as `.previous` only if it verifies now
 (signature and bundle id, no team: builds before Developer ID have none); one
@@ -1342,7 +1342,7 @@ still holds our text.
 
 **Moves (no moment without an app):** over an existing app, (1)
 `renamex_np(RENAME_SWAP)` of the staging copy and the installed app, (2)
-`.previous` to `.Hollow.app.update-discard`, (3) the staging name (now the old
+`.previous` to `.Burrow.app.update-discard`, (3) the staging name (now the old
 app) to `.previous` (or to the discard name when it didn't verify). A fresh
 Mac is one rename. Go back is one swap of `.previous` and the app. The discard
 (the older previous) is deleted only once the new app is healthy (or
@@ -1381,7 +1381,7 @@ default) is renamed
 have moved (`snapshot-written`, `data-restored`, `promoted`, `started`, `rolling-back`) and it is
 newer than the newest settled journal, every run stops (exit 9) until a person
 checks the apps and deletes it; the message gives the by-hand way back (swap
-`.Hollow.app.previous` and the app, or `node scripts/install-macos-app.mjs
+`.Burrow.app.previous` and the app, or `node scripts/install-macos-app.mjs
 --rollback`), since `--go-back` is blocked too. The newest 5 `.bad` files are kept. Then a
 leftover staging copy (any settled newest journal) or discard (newest
 `healthy`, `rolled-back` or `unchecked`) whose earlier removal failed is
@@ -1406,7 +1406,7 @@ installer and its lock forever. After a failed try only
 the processes this launch started get TERM (never KILL), and only while each
 pid keeps its start stamp; another process of the executable is reported and
 left alone (one that started after this launch is named as a late start of it,
-not as another Hollow). If one won't quit, or another is running, exit 9
+not as another Burrow). If one won't quit, or another is running, exit 9
 without going back. Two failed tries: undo the moves, delete
 the failed copy, write the failure file, reopen the previous app once, exit 8.
 
@@ -1433,7 +1433,7 @@ folders by modification time, never its own, touching only real folders named
 `*-from-*` (no symlinks, no stray folders).
 
 **Go back from the app (row U6):** `update_go_back` runs the helper from a
-clone of the installed app (`<journal dir>/go-back-helper/<id>/Hollow.app`,
+clone of the installed app (`<journal dir>/go-back-helper/<id>/Burrow.app`,
 `ditto --clone`, checked first: signature, bundle id, the running version and
 the same executable bytes), because `--go-back` swaps both bundles a helper
 could run from (a running binary keeps working after its bundle is renamed,
@@ -1448,7 +1448,7 @@ Before anything moves: each copy passes `quick_check` at its recorded
 `user_version`; it is copied to `<live>.go-back-restore` and checked again,
 the check's `-wal`/`-shm` removed, and the copy and its folder fsynced; no
 other process has the live database open (the `-shm` lock byte,
-`hollow_databases::shm_in_use`). Any failure there: exit 12, nothing moved.
+`burrow_databases::shm_in_use`). Any failure there: exit 12, nothing moved.
 The renames join the go back's plan before the app swap: the live `.db`, and
 any `-wal`, `-shm`, `-journal`, to `<file>.before-go-back` (all of a
 database's files with `-<install id>` when any of their plain names is taken),
@@ -1463,24 +1463,24 @@ before the plan was saved). The `.before-go-back` files stay: they hold the
 chats from after the update.
 
 **Not covered yet:** the candidate profile and
-`HOLLOW_TEST_BED` (the .mjs keeps those), and the provenance check and embed
+`BURROW_TEST_BED` (the .mjs keeps those), and the provenance check and embed
 self-test the .mjs runs (the signature and team stand in for them).
 
 ### macOS privacy grants after an update
 
-Guidance, not behaviour. The installer (`scripts/install-macos-app.mjs` and `hollow install-update`) does not touch,
-check or read privacy grants, and nothing in Hollow tests them. The idea comes from how the Orca project documents the
+Guidance, not behaviour. The installer (`scripts/install-macos-app.mjs` and `burrow install-update`) does not touch,
+check or read privacy grants, and nothing in Burrow tests them. The idea comes from how the Orca project documents the
 same trap (OC11); it has not been reproduced on this Mac, so treat each line as something to check, not a measured
 result. The same note for the headless daemon is in
 [HEADLESS_SERVE.md](../HEADLESS_SERVE.md#macos-privacy-grants-after-an-update).
 
 - **A child is charged to its original path.** macOS attributes a helper process (a CLI, a computer-use helper, the
-  `hollow serve` binary) to the app it was started from, at the path that app had then, not to the helper's own file.
+  `burrow serve` binary) to the app it was started from, at the path that app had then, not to the helper's own file.
   Permission prompts and grants (Accessibility, Screen Recording, Files and Folders) hang on that original app path.
 - **An update can strand a stale denial.** The installed path never changes, but the bundle that held it moves to
-  `.Hollow.app.previous` (pinned by the test "an update keeps the installed path and moves the old bytes to the hidden
+  `.Burrow.app.previous` (pinned by the test "an update keeps the installed path and moves the old bytes to the hidden
   previous path" in `scripts/install-macos-app.test.mjs`). A helper started before the update keeps running from the
-  old bundle and keeps being charged to the old path. The pane can show Hollow as allowed while the helper is still
+  old bundle and keeps being charged to the old path. The pane can show Burrow as allowed while the helper is still
   refused: a stale permission denial.
 - **Re-grant after an update.** Accessibility and Screen Recording granted to the old path need a re-grant (turn the
   entry off and on again, or remove it and add it again, in Privacy & Security), then restart the helper. Don't expect
@@ -1488,7 +1488,7 @@ result. The same note for the headless daemon is in
 - **For a helper that must keep a grant, run it from a signed copy started by launchd.** Copy the binary to a fixed
   path outside the app bundle, sign it, and start it as a launchd job, so its attribution doesn't depend on which app
   version launched it. The headless daemon already has this shape.
-- **Find what still holds the old path** with `lsof +D <old folder>` (here `.Hollow.app.previous` beside the installed
+- **Find what still holds the old path** with `lsof +D <old folder>` (here `.Burrow.app.previous` beside the installed
   app, or the folder the helper was started from): it lists processes with files open under that directory. Quit or
   restart those, then check the grant again.
 
@@ -1496,7 +1496,7 @@ result. The same note for the headless daemon is in
 
 The update host for channel builds (updates design section 4) is a Cloudflare
 Worker in `infra/updates-worker/`, plain ESM with no npm dependencies, over the
-R2 bucket `hollow-updates`. It serves `/channels/<main|nightly>.json` and
+R2 bucket `burrow-updates`. It serves `/channels/<main|nightly>.json` and
 `/builds/<0.6.n>/<file>` to a per-person bearer token (only SHA-256 hashes in
 `people.json`, compared in constant time, one identical 401 for every token
 failure, 403 for a channel not allowed), and `/install/<token>`, the teammate
@@ -1508,7 +1508,7 @@ deployed yet (U11). Contract and formats: [Updates](../UPDATES.md) and
 [the Worker README](../../infra/updates-worker/README.md).
 
 **Release builder (U2):** `scripts/release/nightly.mjs`, run every 300 s on the
-Mac mini by the LaunchDaemon file `scripts/release/com.hollow.app-nightly.plist`
+Mac mini by the LaunchDaemon file `scripts/release/com.burrow.app-nightly.plist`
 (written, not loaded; loading is Alex's one `sudo` line in
 [Updates](../UPDATES.md#the-release-builder-u2)). Each run fetches
 `origin/main` and, for a tip it hasn't published or failed on, builds it in its
@@ -1516,7 +1516,7 @@ own detached worktree (never a dev checkout) and runs the named checks in
 order: gate record for the tip's fingerprint (else `npm run gate`), the build
 (`build-app.mjs --no-verify`), verify (`--verify-only --no-selftest`), the
 embed self-test (`--selftest-only`), the minisign `.sig` of
-`Hollow.app.tar.gz` (`tauri signer sign`), `spctl` and `stapler` on the
+`Burrow.app.tar.gz` (`tauri signer sign`), `spctl` and `stapler` on the
 unpacked archive, notes (`scripts/release/notes.mjs`,
 a port of `install_brings.rs` plus new `docs/WHATS_NEW.md` entries) and the
 manifest (checked with the Worker's own `parseManifest`; never lower than the
@@ -1533,7 +1533,7 @@ gained `--no-verify`, `--no-selftest` and `--selftest-only` for these steps.
 after launch and every 30 minutes through `tauri-plugin-updater` (`~2.12`,
 check and signed download only), unpacks into app data, verifies with
 `update_install::verify` and only then reports `ready`; Restart to update and
-the no-expiry Update when chats finish start `hollow install-update` from the
+the no-expiry Update when chats finish start `burrow install-update` from the
 staged bundle. Inert ("Updates are not set up on this build.") until
 `plugins.updater.pubkey` is filled (U11). Commands, events, settings, token:
 [Updates](../UPDATES.md#the-updater-client-u5).
@@ -1544,7 +1544,7 @@ Main. `scripts/release/promote.mjs` (`status`, `list-nightlies`, `promote`,
 `withdraw`) runs on the builder: it verifies the build's files and `.sig`,
 writes `channels/main.json` last (no rebuild) and appends
 `main-history.json` (the builder's prune takes the same `promote.lock`).
-Hollow reaches it through the runner in one ssh call
+Burrow reaches it through the runner in one ssh call
 (`update_client/publish.rs`, which `git archive`s `scripts/release` from the
 builder clone's `origin/main`), only on a Mac whose `UpdateSettings.publisher`
 is on. The agent action `build.publish_main` is `ALWAYS_ASK`. Rules, nudge,
@@ -1689,7 +1689,7 @@ fire (`expect`, null when none should) and its `confusable` near misses;
 over the shared library `~/.agents/skills` (4 expect no skill).
 
 The choice is the first skill the agent reaches for: Claude a `Skill` call, a
-`Read` or shell read of `skills/<skill>/SKILL.md`, `hollow_vault read_skill` or
+`Read` or shell read of `skills/<skill>/SKILL.md`, `burrow_vault read_skill` or
 `run_action skills.read_skill`; Codex (`codex exec --json`) the first shell
 command naming a `skills/<skill>/SKILL.md`, or the same MCP reads. "No
 skill" needs a normal end (Claude's `result`, `error_max_turns` included;

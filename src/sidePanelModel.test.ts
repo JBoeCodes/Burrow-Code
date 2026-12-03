@@ -15,8 +15,8 @@ describe('the side panel card (overnight 11-12 C4)', () => {
   });
   it('drafts the exact recall feedback text for both actions', () => {
     const item = { statement: 'Keep reports concise.', path: 'learnings/reports.md' };
-    expect(recallFeedbackPrompt(item, 'notRelevant')).toBe('Teach Hollow: the accepted learning "Keep reports concise." from learnings/reports.md was not relevant to this request and should be recalled more narrowly. Ask me for the corrected durable statement if needed, then create only a review proposal; do not change trusted context directly.');
-    expect(recallFeedbackPrompt(item, 'outdated')).toBe('Teach Hollow: the accepted learning "Keep reports concise." from learnings/reports.md is outdated and needs a replacement. Ask me for the corrected durable statement if needed, then create only a review proposal; do not change trusted context directly.');
+    expect(recallFeedbackPrompt(item, 'notRelevant')).toBe('Teach Burrow: the accepted learning "Keep reports concise." from learnings/reports.md was not relevant to this request and should be recalled more narrowly. Ask me for the corrected durable statement if needed, then create only a review proposal; do not change trusted context directly.');
+    expect(recallFeedbackPrompt(item, 'outdated')).toBe('Teach Burrow: the accepted learning "Keep reports concise." from learnings/reports.md is outdated and needs a replacement. Ask me for the corrected durable statement if needed, then create only a review proposal; do not change trusted context directly.');
   });
 
   it('says why recall was quiet, or how many learnings it used (RC1)', () => {

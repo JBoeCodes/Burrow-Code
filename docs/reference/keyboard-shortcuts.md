@@ -95,8 +95,8 @@ Global (work from any app):
 
 | Shortcut | Action |
 |---|---|
-| `Cmd+Alt+Shift+T` | Quick capture: brings Hollow forward on the Add sheet set to a task; Enter adds it, and Hollow steps back to where you were (was ⌘⇧T: taken from every browser's Reopen closed tab, five asks A4; its own overlay window until S5, 2026-11-03; command id `quick-capture`) |
-| `Cmd+Alt+Shift+I` | Import a source: brings Hollow forward on the Add sheet set to a Library source; Enter imports a single link, and Hollow steps back to where you were (was ⌘⇧I; its own overlay window until S5, 2026-11-03; command id `quick-ingest`) |
+| `Cmd+Alt+Shift+T` | Quick capture: brings Burrow forward on the Add sheet set to a task; Enter adds it, and Burrow steps back to where you were (was ⌘⇧T: taken from every browser's Reopen closed tab, five asks A4; its own overlay window until S5, 2026-11-03; command id `quick-capture`) |
+| `Cmd+Alt+Shift+I` | Import a source: brings Burrow forward on the Add sheet set to a Library source; Enter imports a single link, and Burrow steps back to where you were (was ⌘⇧I; its own overlay window until S5, 2026-11-03; command id `quick-ingest`) |
 
 In-app (wired in [`App.tsx`](../../src/App.tsx), [`navigation.ts`](../../src/navigation.ts),
 and [`shortcuts.ts`](../../src/shortcuts.ts)):
@@ -176,7 +176,7 @@ Archive: keyboard shortcut detail.
 `macReserved.test.ts` carries the whole default chord table of the t3code client (read
 2026-11-19, its shared keybindings module) as `REFERENCE_CHORDS`, one verdict per chord:
 `reserved` (macOS owns it: `reservedReason` or the in-surface ⌥ rule refuses it, and no default
-may sit on it), `owned:<id>` (Hollow already binds it to that command), `local:<label>` (an
+may sit on it), `owned:<id>` (Burrow already binds it to that command), `local:<label>` (an
 in-surface key) or `free` (unbound on purpose). A lane that wants a `free` chord changes its row
 in the same PR and ships a visible click path. The same file pins the palette rule: ⌘1 to ⌘5 are
 the only global digits; a digit hint on a palette row is read by the open palette itself, never
@@ -212,7 +212,7 @@ a file or note (⌥⌘T / ⌥⌘A; `components/SelectionActions.tsx`), the file 
 when app shortcuts are off: they cannot shadow another app and do not register
 globally. None of them takes a system-wide chord; a default app chord only for
 the same command in that surface (`sameAs`: the panel's Back and Forward on
-Hollow's ⌘[ ⌘]); and a macOS
+Burrow's ⌘[ ⌘]); and a macOS
 chord (`RESERVED` in `src/shortcuts.ts`, i.e. `MAC_RESERVED` in
 `src/macReserved.ts`) only for its macOS meaning (Save
 on ⌘S, Find on ⌘F, Reload on ⌘R); `src/localKeys.test.ts` enforces all three.
@@ -238,7 +238,7 @@ listener that fires only with focus inside the surface, and this paragraph.
 
 **Project script chords (parity 4.5, `src/projectScripts.ts`).** A script's chord is always ⇧⌘ and one
 letter or digit, picked from a list in the script editor where each refused key is disabled with its
-reason (macOS's, a Hollow command's, or another script's). `scriptForChord` runs it in the open project
-only when no Hollow command holds the key (App.tsx asks `windowCommandFor` first), and re-checks the
+reason (macOS's, a Burrow command's, or another script's). `scriptForChord` runs it in the open project
+only when no Burrow command holds the key (App.tsx asks `windowCommandFor` first), and re-checks the
 guard at press time, so a chord a command took later stops running the script instead of shadowing it.
 `projectScripts.test.ts` fails if a `MAC_RESERVED` or default command chord of that shape is accepted.

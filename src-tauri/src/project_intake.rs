@@ -184,7 +184,7 @@ pub fn adopt_scratch(root: &Path, key: &str, workspace_id: &str) -> Result<Adopt
             // Copy to a private name, then link it to its final one: the link fails if that name
             // appeared meanwhile (nothing is overwritten), and a failed copy leaves no half file.
             let temp =
-                target.with_file_name(format!(".hollow-copy-{}-{moved}", std::process::id()));
+                target.with_file_name(format!(".burrow-copy-{}-{moved}", std::process::id()));
             if let Err(e) = fs::copy(&path, &temp) {
                 let _ = fs::remove_file(&temp);
                 return Err(format!("Couldn't copy {}: {e}", rel.display()));
@@ -240,7 +240,7 @@ fn name_from(path: &str) -> String {
     last.strip_suffix(".git").unwrap_or(last).to_string()
 }
 
-/// Whether `url` is a clone URL Hollow accepts, and the folder name it implies.
+/// Whether `url` is a clone URL Burrow accepts, and the folder name it implies.
 pub fn check_clone_url(url: &str) -> Result<String, String> {
     let bad = "Use an https:// or ssh:// address, or git@host:owner/repo";
     if url != url.trim() || url.is_empty() || url.len() > 300 {
@@ -324,7 +324,7 @@ pub async fn clone_repo(
     // that folder, never one somebody else made at `dest` in the meantime, and a quit mid-clone
     // leaves a dot folder the repository list skips.
     let temp_name = format!(
-        ".hollow-clone-{}-{}",
+        ".burrow-clone-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -382,8 +382,8 @@ mod tests {
     #[test]
     fn clone_urls_accept_the_three_safe_forms_and_name_the_folder() {
         for (url, name) in [
-            ("https://github.com/example-user/hollow.git", "hollow"),
-            ("https://github.com/example-user/hollow", "hollow"),
+            ("https://github.com/example-user/burrow.git", "burrow"),
+            ("https://github.com/example-user/burrow", "burrow"),
             ("https://git.example.com:8443/team/tool.git", "tool"),
             ("ssh://git@github.com/owner/repo.git", "repo"),
             ("ssh://git.example.com:2222/owner/repo", "repo"),

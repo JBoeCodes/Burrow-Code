@@ -262,7 +262,7 @@ pub struct TrackerView {
 #[serde(rename_all = "camelCase")]
 pub struct TrackerConflict {
     pub field: Field,
-    /// The value Hollow had, as text.
+    /// The value Burrow had, as text.
     pub local: String,
     /// The value the tracker kept, as text.
     pub remote: String,
@@ -416,7 +416,7 @@ pub struct TrackerSyncOutcome {
 }
 
 /// `write_friday_status` and `tracker.friday_status` (A18): the notes
-/// written into Hollow and any tracker copies.
+/// written into Burrow and any tracker copies.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]

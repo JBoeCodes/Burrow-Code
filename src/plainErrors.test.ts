@@ -10,24 +10,24 @@ const CASES: Array<[string, string, string | null]> = [
     '× approval failed: That file or folder isn’t there any more (it may have been moved or deleted). Refresh, then try again.',
     'No such file or directory (os error 2)'],
   ['Couldn’t save /Users/x/a.md: Permission denied (os error 13)',
-    'Couldn’t save /Users/x/a.md: Hollow isn’t allowed to open that file or folder. Check its permissions (or macOS Privacy & Security), then try again.',
+    'Couldn’t save /Users/x/a.md: Burrow isn’t allowed to open that file or folder. Check its permissions (or macOS Privacy & Security), then try again.',
     'Permission denied (os error 13)'],
   ['write failed: No space left on device (os error 28)', 'write failed: The disk is full. Free some space, then try again.', 'No space left on device (os error 28)'],
-  ['database is locked', 'Hollow’s database was busy. Wait a moment, then try again.', 'database is locked'],
+  ['database is locked', 'Burrow’s database was busy. Wait a moment, then try again.', 'database is locked'],
   ['× mark read failed: error sending request for url (https://api.notion.com/v1/pages): dns error: failed to lookup address information',
     '× mark read failed: Couldn’t reach the network. Check your internet connection, then try again.',
     'error sending request for url (https://api.notion.com/v1/pages): dns error: failed to lookup address information'],
   ['Couldn’t load the plan: expected value at line 1 column 1',
-    'Couldn’t load the plan: Hollow couldn’t read the data it got back: it wasn’t in the expected format. Try again; if it keeps happening, it’s a bug worth reporting.',
+    'Couldn’t load the plan: Burrow couldn’t read the data it got back: it wasn’t in the expected format. Try again; if it keeps happening, it’s a bug worth reporting.',
     'expected value at line 1 column 1'],
-  ['Command chat_send_x not found', 'This version of Hollow doesn’t have that action. Restart Hollow to load the newest build.', 'Command chat_send_x not found'],
+  ['Command chat_send_x not found', 'This version of Burrow doesn’t have that action. Restart Burrow to load the newest build.', 'Command chat_send_x not found'],
   ['Connect failed — Connection refused (os error 61)', 'Connect failed: The service isn’t answering. Check that it’s running, then try again.', 'Connection refused (os error 61)'],
-  ['Save failed: io error: Permission denied (os error 13)', 'Save failed: Hollow isn’t allowed to open that file or folder. Check its permissions (or macOS Privacy & Security), then try again.', 'Permission denied (os error 13)'],
+  ['Save failed: io error: Permission denied (os error 13)', 'Save failed: Burrow isn’t allowed to open that file or folder. Check its permissions (or macOS Privacy & Security), then try again.', 'Permission denied (os error 13)'],
   ['Couldn’t stop: Error: No such file or directory (os error 2)', 'Couldn’t stop: That file or folder isn’t there any more (it may have been moved or deleted). Refresh, then try again.', 'No such file or directory (os error 2)'],
   ['× Jev failed: error sending request for url (http://127.0.0.1:4315/v1/chat)', '× Jev failed: The local service isn’t answering. Check that it’s running, then try again.', 'error sending request for url (http://127.0.0.1:4315/v1/chat)'],
   ['Notion sync: HTTP status client error (401 Unauthorized) for url (https://api.notion.com/v1/search)', 'Notion sync: The service turned the request down: the sign-in may have expired. Reconnect it in Settings, then try again.', 'HTTP status client error (401 Unauthorized) for url (https://api.notion.com/v1/search)'],
-  ['thread \'tokio-runtime-worker\' panicked at src/chat.rs:12:5', 'Something inside Hollow crashed while doing that. Try again; if it repeats, restart Hollow.', 'thread \'tokio-runtime-worker\' panicked at src/chat.rs:12:5'],
-  ['rename failed: Read-only file system (os error 30)', 'rename failed: That location is read-only, so Hollow can’t write there.', 'Read-only file system (os error 30)'],
+  ['thread \'tokio-runtime-worker\' panicked at src/chat.rs:12:5', 'Something inside Burrow crashed while doing that. Try again; if it repeats, restart Burrow.', 'thread \'tokio-runtime-worker\' panicked at src/chat.rs:12:5'],
+  ['rename failed: Read-only file system (os error 30)', 'rename failed: That location is read-only, so Burrow can’t write there.', 'Read-only file system (os error 30)'],
 ];
 
 describe('plainError', () => {
@@ -63,7 +63,7 @@ describe('plainError', () => {
   });
 
   it('leaves the Work banner’s own sentences as they are (A08)', () => {
-    // The banner now puts every error through plainError; Hollow's own lines must come out unchanged.
+    // The banner now puts every error through plainError; Burrow's own lines must come out unchanged.
     for (const msg of [
       'Stop the current agent turn before removing its worktree.',
       'Stop the current agent turn before archiving this conversation.',
@@ -73,7 +73,7 @@ describe('plainError', () => {
     }
   });
 
-  it('drops a Hollow error code from what the person reads and keeps the message under Details (night ST10)', () => {
+  it('drops a Burrow error code from what the person reads and keeps the message under Details (night ST10)', () => {
     expect(plainError('WRITE_CONFLICT: Notes/a.md changed since you opened it, so nothing was saved.')).toEqual({
       text: 'Notes/a.md changed since you opened it, so nothing was saved.',
       detail: 'WRITE_CONFLICT: Notes/a.md changed since you opened it, so nothing was saved.',
@@ -94,7 +94,7 @@ describe('plainError', () => {
     });
     expect(plainError('TASK_LINKED: edit it in Notion').detail).not.toBeNull();
     // Not a code: an env var in a sentence, a code mid-sentence, a single word, a key the person typed.
-    for (const msg of ['Set HOLLOW_DEBUG_LOG=1 at launch.', 'It said TASK_CONFLICT: twice', 'NOTE: read this', '× GITHUB_TOKEN: use a single-line value']) {
+    for (const msg of ['Set BURROW_DEBUG_LOG=1 at launch.', 'It said TASK_CONFLICT: twice', 'NOTE: read this', '× GITHUB_TOKEN: use a single-line value']) {
       expect(plainError(msg)).toEqual({ text: msg, detail: null, code: null });
     }
   });

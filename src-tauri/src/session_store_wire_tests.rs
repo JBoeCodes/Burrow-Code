@@ -92,7 +92,7 @@ fn long_chat(vault: &Path, key: &str, turns: usize) {
             key,
             ord,
             &format!("s{t}"),
-            "mcp__hollow_app__start_session",
+            "mcp__burrow_app__start_session",
             json!({ "title": "child" }),
             &start,
         );
@@ -193,7 +193,7 @@ fn a_preview_keeps_what_a_collapsed_row_reads_and_expanding_brings_it_whole() {
     let bash = find("b0");
     assert!(bash.result_chars.is_some());
     assert_eq!(bash.result_lines, None);
-    // Kept whole: Hollow's own tool (the subagent key is parsed from it),
+    // Kept whole: Burrow's own tool (the subagent key is parsed from it),
     // gh pr create (the PR link), and anything short.
     let start = find("s0");
     assert_eq!(start.result_chars, None);
@@ -281,10 +281,10 @@ fn what_collapsed_rows_parse_stays_whole_and_the_rest_is_cut() {
     };
     let whole = [
         call("", "Bash", json!({ "command": "ls" })),
-        call("a", "mcp__hollow_app__start_session", json!({})),
+        call("a", "mcp__burrow_app__start_session", json!({})),
         call(
             "b",
-            "mcp__hollow_app__run_action",
+            "mcp__burrow_app__run_action",
             json!({ "id": "sessions.route_to_runner" }),
         ),
         call(
@@ -292,17 +292,17 @@ fn what_collapsed_rows_parse_stays_whole_and_the_rest_is_cut() {
             "exec_command",
             json!({ "cmd": ["gh", "pr", "create", "--fill"] }),
         ),
-        call("d", "mcp__hollow_questions__ask_user_questions", json!({})),
+        call("d", "mcp__burrow_questions__ask_user_questions", json!({})),
     ];
     for mut tool in whole {
         lean_tool(&mut tool, 1);
         assert_eq!(tool.result_chars, None, "{}", tool.name);
     }
     let cut = [
-        call("e", "mcp__hollow_app__read_session", json!({ "key": "k" })),
+        call("e", "mcp__burrow_app__read_session", json!({ "key": "k" })),
         call(
             "f",
-            "mcp__hollow_app__run_action",
+            "mcp__burrow_app__run_action",
             json!({ "id": "vault.read" }),
         ),
         call("g", "Bash", json!({ "command": "cat -n x" })),

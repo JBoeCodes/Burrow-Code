@@ -1,6 +1,6 @@
 /* Review notes on a file in the Preview pane (PreviewReviewNotes.tsx, row OC9):
    a line-numbered view with a note on any line and one footer that sends them
-   all to the chat. Hollow's tokens only; nothing here moves, so there is no
+   all to the chat. Burrow's tokens only; nothing here moves, so there is no
    motion to turn off. The add button is hidden until a line is hovered or
    focused, and always shown where there is no hover (touch). */
 @layer components {

@@ -93,7 +93,7 @@ fn resolve_request(
 }
 
 /// Only an explicitly approved quit (the person's dialog, or a COO's
-/// `system.quit_hollow` card) or the app's install/setup path bypasses the
+/// `system.quit_burrow` card) or the app's install/setup path bypasses the
 /// ordinary exit guard.
 pub(crate) fn expect_exit() {
     EXPECTED_EXIT.store(true, Ordering::SeqCst);
@@ -222,7 +222,7 @@ pub async fn exit_running_work(
 /// result (and the card's approval) reach the chat first.
 const QUIT_DELAY: std::time::Duration = std::time::Duration::from_secs(2);
 
-/// `system.quit_hollow` (after its card was allowed): quit Hollow, or send it
+/// `system.quit_burrow` (after its card was allowed): quit Burrow, or send it
 /// to the menu bar. A quit ends every running turn, the calling one
 /// included, so it happens a moment after this returns. It skips the quit
 /// dialog (the card was the confirmation) and drops any request waiting on it.
@@ -245,18 +245,18 @@ pub(crate) async fn agent_resolve_quit(
             }));
             Ok(serde_json::json!({
                 "quitting": true,
-                "note": "Hollow quits in a moment. That ends every running turn, including this one.",
+                "note": "Burrow quits in a moment. That ends every running turn, including this one.",
             }))
         }
         "tray" => {
             let window = app.get_window("main").ok_or(
-                "Hollow's window isn't open, so there is nothing to send to the menu bar.",
+                "Burrow's window isn't open, so there is nothing to send to the menu bar.",
             )?;
             window.hide().map_err(|e| e.to_string())?;
             set_in_tray(true);
             Ok(serde_json::json!({
                 "quitting": false,
-                "note": "Hollow's window is hidden in the menu bar. Running turns keep going.",
+                "note": "Burrow's window is hidden in the menu bar. Running turns keep going.",
             }))
         }
         _ => Err("Choose quit or tray. Nothing changed.".into()),
@@ -278,7 +278,7 @@ pub(crate) fn quit_card_lines(work: &[RunningWork]) -> Vec<String> {
     lines
 }
 
-/// `system.quit_hollow`'s card: what a quit ends, calling chat included.
+/// `system.quit_burrow`'s card: what a quit ends, calling chat included.
 pub(crate) fn quit_card(
     cx: &crate::app_actions::Cx,
     a: &crate::app_actions::Args,
@@ -287,8 +287,8 @@ pub(crate) fn quit_card(
     let tray = a.0.get("choice").and_then(|v| v.as_str()) == Some("tray");
     if tray {
         return Ok(Some(
-            Card::new("Hollow app tools: send Hollow to the menu bar")
-                .line("Hides Hollow's window in the menu bar. Running turns keep going."),
+            Card::new("Burrow app tools: send Burrow to the menu bar")
+                .line("Hides Burrow's window in the menu bar. Running turns keep going."),
         ));
     }
     let work = tauri::async_runtime::block_on(running_work(cx.vault())).unwrap_or_else(|_| {
@@ -297,8 +297,8 @@ pub(crate) fn quit_card(
             name: "Running work could not be checked".into(),
         }]
     });
-    let mut card = Card::new("Hollow app tools: quit Hollow")
-        .line("Quits Hollow in a moment. That ends every running turn, including this chat's.");
+    let mut card = Card::new("Burrow app tools: quit Burrow")
+        .line("Quits Burrow in a moment. That ends every running turn, including this chat's.");
     for line in quit_card_lines(&work) {
         card = card.line(line);
     }
@@ -361,7 +361,7 @@ pub async fn resolve_quit(
     Ok(None)
 }
 
-/// Whether closing the `main` window minimizes Hollow to the menu-bar tray
+/// Whether closing the `main` window minimizes Burrow to the menu-bar tray
 /// (true) or quits the app (false). Defaults **true** — it preserves
 /// today's close-to-tray behavior during the brief window between process
 /// start and the frontend's boot-time sync, and a close won't realistically
@@ -376,7 +376,7 @@ pub fn minimize_to_tray() -> bool {
     MINIMIZE_TO_TRAY.load(Ordering::Relaxed)
 }
 
-/// Whether Hollow itself put the `main` window away into the tray (closed
+/// Whether Burrow itself put the `main` window away into the tray (closed
 /// with minimize-to-tray on, toggled off from the tray or its shortcut, or
 /// launched `--hidden` at login) and it hasn't been focused since (S15). A
 /// window hidden with ⌘H, minimized or behind other apps never sets it, so
@@ -445,14 +445,14 @@ pub enum CameFrom {
     Tray,
     /// Minimized: minimize it again.
     Minimized,
-    /// Another app was in front (or Hollow was hidden with ⌘H): hide Hollow.
+    /// Another app was in front (or Burrow was hidden with ⌘H): hide Burrow.
     OtherApp,
 }
 
 static CAME_FROM: Mutex<Option<CameFrom>> = Mutex::new(None);
 
 /// What to step back to, from the window's state before it was brought
-/// forward. Nothing when Hollow was already the window in front.
+/// forward. Nothing when Burrow was already the window in front.
 pub(crate) fn came_from(state: &crate::window_state::WindowState) -> Option<CameFrom> {
     if state.in_tray {
         Some(CameFrom::Tray)
@@ -466,7 +466,7 @@ pub(crate) fn came_from(state: &crate::window_state::WindowState) -> Option<Came
 }
 
 /// Record where the next quick capture or import came from (`None`: from
-/// Hollow itself). Each summon replaces the last.
+/// Burrow itself). Each summon replaces the last.
 pub(crate) fn note_came_from(from: Option<CameFrom>) {
     *CAME_FROM.lock().unwrap_or_else(|e| e.into_inner()) = from;
 }
@@ -487,8 +487,8 @@ fn show_main_window<R: tauri::Runtime>(app: &tauri::AppHandle<R>, tray: &AtomicU
     }
 }
 
-/// Hide Hollow so macOS gives the previous app focus (a hidden or
-/// minimized window alone leaves Hollow the active app with no window).
+/// Hide Burrow so macOS gives the previous app focus (a hidden or
+/// minimized window alone leaves Burrow the active app with no window).
 fn hide_app(app: &tauri::AppHandle) {
     #[cfg(target_os = "macos")]
     let _ = app.hide();
@@ -499,7 +499,7 @@ fn hide_app(app: &tauri::AppHandle) {
 /// After an Add sheet a system-wide key or tray item opened is done (S5
 /// review). `saved`: go back where the person was, and only once the save
 /// (an import included) has succeeded. Not saved (an import failed after the
-/// sheet closed): bring Hollow forward, so the failure and the restored draft
+/// sheet closed): bring Burrow forward, so the failure and the restored draft
 /// are seen. Async so the window and app calls it makes are dispatched to
 /// the main thread rather than run on it.
 #[tauri::command]

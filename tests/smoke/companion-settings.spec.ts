@@ -18,7 +18,7 @@ async function boot(page: Page, connected = true) {
 }
 
 test('connected backend leads with status and keeps setup secondary',async({page})=>{
- await boot(page);const panel=page.locator('.companion-backend');await expect(panel.getByRole('heading',{name:'Backend for the web app'})).toBeVisible();await expect(panel.getByText('Connected', {exact:true})).toBeVisible();await expect(panel.getByLabel('Code from its setup page')).not.toBeVisible();await panel.getByText('Change connection', {exact:true}).click();await expect(panel.getByLabel('Code from its setup page')).toBeVisible();await expect(panel).toContainText('only while no Hollow is connected');
+ await boot(page);const panel=page.locator('.companion-backend');await expect(panel.getByRole('heading',{name:'Backend for the web app'})).toBeVisible();await expect(panel.getByText('Connected', {exact:true})).toBeVisible();await expect(panel.getByLabel('Code from its setup page')).not.toBeVisible();await panel.getByText('Change connection', {exact:true}).click();await expect(panel.getByLabel('Code from its setup page')).toBeVisible();await expect(panel).toContainText('only while no Burrow is connected');
 });
 
 test('status errors are not shown as off or zero workspaces',async({page})=>{
@@ -76,7 +76,7 @@ test('Test connection checks the saved or the typed connection, saves nothing an
 
 test('an unreachable tailnet backend says so once, with the Tailscale hint and when it was last reached (B05)',async({page})=>{
  // The bridge's words for no answer from a tailnet name (companion_bridge.rs `unreachable_words`).
- const words="Hollow couldn't reach homelab.tail1234.ts.net. Check the address, that the backend is running and that this Mac can reach it. If the backend is on your tailnet, check that Tailscale is running and connected on this Mac.";
+ const words="Burrow couldn't reach homelab.tail1234.ts.net. Check the address, that the backend is running and that this Mac can reach it. If the backend is on your tailnet, check that Tailscale is running and connected on this Mac.";
  await page.goto('/?mock=1');await expect(page.locator('.app')).toBeVisible();
  await page.evaluate(async words=>{const {api}=await import('/src/api.ts');const at=new Date(Date.now()-5*60_000).toISOString();
   // A mirror push that failed against the same backend repeats the words: still shown once.

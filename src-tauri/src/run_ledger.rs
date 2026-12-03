@@ -207,7 +207,7 @@ pub struct LedgerRow {
 pub fn rows_between(vault: &Path, from: &str, to: &str) -> Result<Vec<LedgerRow>, String> {
     let unknown = |v: Option<String>| v.filter(|v| !v.trim().is_empty()).unwrap_or(UNKNOWN.into());
     session_store::with_read(vault, |conn| {
-        // A row recorded under a workspace's id from before Move Hollow home
+        // A row recorded under a workspace's id from before Move Burrow home
         // reads as the id it has now (`workspace_aliases`).
         let aliases = crate::workspace_aliases::Aliases::load(conn);
         let mut stmt = conn
@@ -384,7 +384,7 @@ pub fn query_with(
     }
     let rows = rows_between(vault, &from, &to)?;
     // Rows carry the workspace id they have now (`rows_between`); an old id
-    // asked for (from before Move Hollow home) means the same workspace.
+    // asked for (from before Move Burrow home) means the same workspace.
     let aliases = session_store::with_read(vault, |conn| {
         Ok(crate::workspace_aliases::Aliases::load(conn))
     })
@@ -712,7 +712,7 @@ pub(crate) mod tests {
         std::fs::create_dir_all(&ws).unwrap();
         std::fs::write(
             ws.join("WORKSPACE.md"),
-            "---\nhollow_workspace: 1\ntitle: \"payroll\"\nstatus: active\nwork_kind: code\n---\n\n# payroll\n",
+            "---\nburrow_workspace: 1\ntitle: \"payroll\"\nstatus: active\nwork_kind: code\n---\n\n# payroll\n",
         )
         .unwrap();
         assert_eq!(

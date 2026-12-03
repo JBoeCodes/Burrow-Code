@@ -18,7 +18,7 @@ and [Smoke notes](running-and-ci.md#smoke-notes-moved-from-claudemd-2026-11-13).
 - **Tasks and the tracker (Linear):** [sync](../TRACKER_SYNC.md),
   [agent work](../TRACKER_SYNC.md#tracking-agent-work),
   [audit](../TRACKER_SYNC.md#the-audit-record),
-  [screens](../TRACKER_SYNC.md#hollows-screens-for-the-tracker),
+  [screens](../TRACKER_SYNC.md#burrows-screens-for-the-tracker),
   [Friday status](../TRACKER_SYNC.md#status-and-canvas-copies),
   [phone](../phone-api/tracker.md), [Linear link](../TRACKER_SYNC.md#linear-link);
   task drafts in [Tasks](../TASKS_WORKSPACE.md); page contracts in
@@ -53,17 +53,17 @@ and [Smoke notes](running-and-ci.md#smoke-notes-moved-from-claudemd-2026-11-13).
   [Quit and installs](build-and-ship.md#quit-and-installs).
 - **View recovery** (page and section error owners): [View recovery](frontend-state.md#view-recovery).
 - **Smoke fixtures and timing:** [Running, testing and CI](running-and-ci.md).
-- **Code mode** (CM1a sandbox, CM1c served): `codemode.rs` ([module map](backend-module-map.md)). The `run_script` tool (action `codemode.run`, experimental, read tier) is first-class in `app_mcp.rs` (so Claude and Codex over the shared HTTP MCP and Grok over the `hollow app-mcp` stdio twin all get it), and `app_broker::dispatch` runs it with the caller, asker and policy; every inner call re-authorizes on its own tier and card. `run_effects.rs` counts a script as a change (keyed on the script) when its report lists a non-read call.
-- **Code context** (CC2): `code_context.rs`, `code_context_mcp.rs`, `code_index/` ([module map](backend-module-map.md)). The `hollow_code_context` server (Claude and Codex in a git checkout, Settings toggle `codeContextMcpEnabled`) and its CLI twin `hollow code-context` for Grok and Antigravity; [CODE_CONTEXT](../CODE_CONTEXT.md).
+- **Code mode** (CM1a sandbox, CM1c served): `codemode.rs` ([module map](backend-module-map.md)). The `run_script` tool (action `codemode.run`, experimental, read tier) is first-class in `app_mcp.rs` (so Claude and Codex over the shared HTTP MCP and Grok over the `burrow app-mcp` stdio twin all get it), and `app_broker::dispatch` runs it with the caller, asker and policy; every inner call re-authorizes on its own tier and card. `run_effects.rs` counts a script as a change (keyed on the script) when its report lists a non-read call.
+- **Code context** (CC2): `code_context.rs`, `code_context_mcp.rs`, `code_index/` ([module map](backend-module-map.md)). The `burrow_code_context` server (Claude and Codex in a git checkout, Settings toggle `codeContextMcpEnabled`) and its CLI twin `burrow code-context` for Grok and Antigravity; [CODE_CONTEXT](../CODE_CONTEXT.md).
 - **Frontend modules:** [module map](../FRONTEND_MODULES.md); `ChatBody` owns the lazy persistent summary and title-menu tools.
 - **Scan rules:** `vendor/ctx-scan/` (re-vendor from `org-context`, never edit), `scan_rules.rs`: [rules](vault.md); [leak checks](../DIRECTORIES.md#leak-checks-cx10-2026-11-15) (CX10).
 
-Moving the vault and Projects into one Hollow folder (dry run, run, rollback; iCloud moves by copy;
+Moving the vault and Projects into one Burrow folder (dry run, run, rollback; iCloud moves by copy;
 append-only `audit_log` keeps old workspace ids, so readers by workspace id resolve through `workspace_aliases.rs`):
-[Move Hollow home](../DIRECTORIES.md#move-hollow-home-2026-11-12).
+[Move Burrow home](../DIRECTORIES.md#move-burrow-home-2026-11-12).
 
 Context layers (home, personal, org, project): [CONTEXT_LAYERS.md](../CONTEXT_LAYERS.md). Setup brief: `src/contextSetupBrief.ts`.
-Clone roots, the machine slug (`~/.config/hollow/machine.json`), no-symlink path rules
+Clone roots, the machine slug (`~/.config/burrow/machine.json`), no-symlink path rules
 (`context_roots.rs`): [Context roots](../DIRECTORIES.md#context-roots-cx3-2026-11-13). A new
 session's profile block carries `home/<slug>.md` (4 KB) and the org `INDEX.md` (2 KB); the org
 clone fast-forwards every 30 min (`context_layers.rs`, read only). Retrieval kind `org`:

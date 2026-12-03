@@ -67,9 +67,9 @@ export function RunOutcome(props: RunOutcomeProps) {
           </dd>
         </div>
           <div class="workflow-outcome-line">
-            <dt>Not visible to Hollow</dt>
+            <dt>Not visible to Burrow</dt>
             <dd>
-              <Show when={o().unknown.length} fallback={<span class="dim">{o().outsideRecorded ? 'No unobserved calls recorded.' : 'Coverage not recorded.'}</span>}><ul class="workflow-outcome-list" aria-label="Calls Hollow can’t see into">
+              <Show when={o().unknown.length} fallback={<span class="dim">{o().outsideRecorded ? 'No unobserved calls recorded.' : 'Coverage not recorded.'}</span>}><ul class="workflow-outcome-list" aria-label="Calls Burrow can’t see into">
                 <For each={o().unknown}>
                   {u => (
                     <li>

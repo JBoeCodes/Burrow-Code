@@ -16,7 +16,7 @@ import { isAgentContinuedPrompt } from './accountSwitchNotice';
 export const CARD_ANSWER_HEADER = 'Answered questions';
 const CARD_ANSWERS = new RegExp(`^${CARD_ANSWER_HEADER}(?:\\n|$)`);
 
-/** A user turn Hollow wrote, not the person: a Main agent wake, the Continue
+/** A user turn Burrow wrote, not the person: a Main agent wake, the Continue
  *  prompt, a question card's answers (resolved by the backend for its card),
  *  an ask-canvas's answers (they lock their canvas revision) or
  *  the continuation on another agent after one ran out of usage. Sent again
@@ -53,10 +53,10 @@ export interface EditTurn {
 
 /** The index of the message Edit puts back in the box, or -1. Offered on
  *  your last message only, while nothing runs and nothing is queued (a
- *  queued message has its own Edit). Hollow can't rewrite history, so
+ *  queued message has its own Edit). Burrow can't rewrite history, so
  *  sending it again is a new message and the earlier answer stays.
  *  `skip` says a message can't be put back as it went (ChatBody passes
- *  `!repeatable`: one Hollow wrote, or one with images, files or a shared page). A
+ *  `!repeatable`: one Burrow wrote, or one with images, files or a shared page). A
  *  message with no words (an image only) has nothing to put back. */
 export function editIndex<T extends EditTurn>(turns: readonly T[], state: { busy: boolean; queued: boolean }, skip: (turn: T) => boolean = () => false): number {
   if (state.busy || state.queued) return -1;
@@ -70,7 +70,7 @@ export function editIndex<T extends EditTurn>(turns: readonly T[], state: { busy
 /** What ↑ recalls in an empty box (overnight 11-07, D1; Claude's ↑ edits the
  *  last message of this chat): this conversation's own messages first,
  *  newest first, then the earlier prompts from every chat (`chatHistory`).
- *  Hollow's own turns (a wake, Continue, card answers) aren't yours to
+ *  Burrow's own turns (a wake, Continue, card answers) aren't yours to
  *  recall, and a message whose text still holds an attachment block can't
  *  go back as words, so both are skipped; a repeated message appears once,
  *  at its newest place. Read when ↑ or ↓ is pressed, never as a memo: it

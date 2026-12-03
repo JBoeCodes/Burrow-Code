@@ -29,7 +29,7 @@ function pendingReplyImages(html: string): string {
  * up) and only become live artifacts once the turn is finalized — avoids
  * re-mounting an iframe on every token. An old whiteboard fence (removed
  * 2026-10-07) is a notice and its JSON as code (`chatSegments`).
- * A hollow-canvas fence shows a skeleton once its root tag closes and the
+ * A burrow-canvas fence shows a skeleton once its root tag closes and the
  * canvas itself as soon as its fence ends, even mid-turn (`ChatCanvas`).
  *
  * Html previews and canvases render in place in every host (Canvas C3, wave
@@ -54,7 +54,7 @@ export function ChatMessage(props: {
   caret?: boolean;
   class?: string;
   onAsk?: (prompt: string) => void;
-  /** An ask-canvas's answers, after the person pressed Hollow's Send under
+  /** An ask-canvas's answers, after the person pressed Burrow's Send under
    *  it (question cards, 2026-10-14): sent as their next message. */
   onCanvasAnswer?: CanvasAnswerHandler;
 }) {

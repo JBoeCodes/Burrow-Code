@@ -25,7 +25,7 @@ function turn(fields: Partial<TurnUsage>): TurnUsage {
 describe('usage labels never show $0 and keep estimates labelled', () => {
   it('names the provider and source of each estimate', () => {
     const usage = turn({ costStatus: 'estimated', billing: 'subscription', costUsd: 0.42 });
-    expect(costChip(usage, 'codex')?.title).toContain("Hollow's estimate from your price for the model");
+    expect(costChip(usage, 'codex')?.title).toContain("Burrow's estimate from your price for the model");
     expect(costChip(usage, 'codex')?.title).not.toContain('Claude');
     expect(costChip(usage, 'claude')?.title).toContain("Claude Code's estimate");
     expect(costChip(usage, 'grok')?.title).toContain("The agent's estimate");

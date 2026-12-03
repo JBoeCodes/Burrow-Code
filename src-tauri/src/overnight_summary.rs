@@ -1416,9 +1416,9 @@ mod tests {
             |n: u64, repo: Option<&str>| Some(("merged", Some(n), repo.map(str::to_string)));
         assert_eq!(
             pr_command(
-                "gh pr merge 451 -R example-org/hollow-code --merge --subject \"Merge #451: x\""
+                "gh pr merge 451 -R example-org/burrow-code --merge --subject \"Merge #451: x\""
             ),
-            merged(451, Some("example-org/hollow-code"))
+            merged(451, Some("example-org/burrow-code"))
         );
         assert_eq!(
             pr_command("cd x && gh pr merge --merge 12"),
@@ -1497,7 +1497,7 @@ mod tests {
                     .map(|(a, b)| {
                         vec![serde_json::from_value::<crate::repo_diff::RepoChanges>(
                             serde_json::json!({
-                                "root": "/r", "label": "Hollow", "target": "cwd",
+                                "root": "/r", "label": "Burrow", "target": "cwd",
                                 "status": "captured", "headBefore": a, "headAfter": b,
                             }),
                         )
@@ -1542,7 +1542,7 @@ mod tests {
         );
         result(
             "t1",
-            "https://github.com/example-org/hollow-code/pull/451\n",
+            "https://github.com/example-org/burrow-code/pull/451\n",
             false,
         );
         tool("t2", "Bash", bash("gh pr merge 451 --merge"));
@@ -1553,12 +1553,12 @@ mod tests {
             "t3",
             "Bash",
             bash(&format!(
-                "gh pr create -R example-org/hollow-code --title C8 --body \"{body}\""
+                "gh pr create -R example-org/burrow-code --title C8 --body \"{body}\""
             )),
         );
         result(
             "t3",
-            "https://github.com/example-org/hollow-code/pull/452\n",
+            "https://github.com/example-org/burrow-code/pull/452\n",
             false,
         );
         // Codex: an argv array through bash -lc.
@@ -1635,8 +1635,8 @@ mod tests {
         assert_eq!(
             prs,
             [
-                (Some("example-org/hollow-code"), 451, "merged"),
-                (Some("example-org/hollow-code"), 452, "opened"),
+                (Some("example-org/burrow-code"), 451, "merged"),
+                (Some("example-org/burrow-code"), 452, "opened"),
                 (Some("o/r"), 460, "merged"),
             ],
             "{:?}",

@@ -9,7 +9,7 @@
 //! of screen recording; no new permission either way),
 //! and optionally its transcript: a `.srt`, `.vtt`, Whisper `.json` or
 //! timestamped `.txt`/`.md`, given by path or found beside the video with
-//! the same name. Hollow doesn't transcribe yet (that needs a speech model:
+//! the same name. Burrow doesn't transcribe yet (that needs a speech model:
 //! F9); without a transcript the steps are one per frame interval.
 //!
 //! **Output**, all under `outputs/process-captures/<video name>/`:
@@ -522,7 +522,7 @@ pub fn prepare(
             let size = std::fs::metadata(&abs).map(|m| m.len()).unwrap_or(0);
             if size > TRANSCRIPT_MAX_BYTES {
                 return Err(format!(
-                    "{t} is over 5 MB; that's not a transcript Hollow will read."
+                    "{t} is over 5 MB; that's not a transcript Burrow will read."
                 ));
             }
             let text = std::fs::read_to_string(&abs)
@@ -530,7 +530,7 @@ pub fn prepare(
             let segs = parse_transcript(t, &text);
             if segs.is_empty() {
                 return Err(format!(
-                    "{t} has no lines Hollow could read as a transcript."
+                    "{t} has no lines Burrow could read as a transcript."
                 ));
             }
             segs
@@ -556,7 +556,7 @@ pub fn prepare(
         n += 1;
     }
     let tmp = std::env::temp_dir().join(format!(
-        "hollow-capture-{}-{}",
+        "burrow-capture-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

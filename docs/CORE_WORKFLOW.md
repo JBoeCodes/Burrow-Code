@@ -46,7 +46,7 @@ Wire additions (camelCase):
 - `lastRun`: `sessionKey`, nullable `status` and `finishedAt`, nullable
   `failedChecks`, `checkCount`, `unknownChecks`, and `verification`.
 
-`hollow.visited.<workspaceId>` stores the previous successful entry timestamp in
+`burrow.visited.<workspaceId>` stores the previous successful entry timestamp in
 localStorage. Timestamp comparison counts **current** output files modified since
 that visit; it does not claim to inventory deleted files. Unknown timestamps hide
 the comparison. The snapshot refreshes on opening, file save, completed turns,
@@ -55,12 +55,12 @@ manual refresh and coalesced workspace filesystem events. No database migration.
 ## Isolated native review
 
 > **Superseded (2026-10-02)** by the candidate identifier, which separates
-> every Hollow store by itself (the [test bed](history/TEST_BED.md) that
+> every Burrow store by itself (the [test bed](history/TEST_BED.md) that
 > built and checked candidates was retired on 2026-10-09). The recipe below
 > is kept for history.
 
-Use a separate Tauri identifier/product name, an explicit `HOLLOW_CONFIG` pointing
-to a synthetic vault, and an absolute `HOLLOW_APP_DATA_DIR` for preferences,
+Use a separate Tauri identifier/product name, an explicit `BURROW_CONFIG` pointing
+to a synthetic vault, and an absolute `BURROW_APP_DATA_DIR` for preferences,
 provider settings and the service registry. With that app-data override, native
 startup does not register the production global shortcuts or repoint its login
 item. Unit tests retain their existing per-process temporary app-data directory.
@@ -70,10 +70,10 @@ other system resources can still be read. Vault-derived stores remain keyed by
 the configured vault. Do not point the review build at the production vault or
 copy production service/automation settings into its private app-data folder.
 
-The review config used product `Hollow Studio Review`, identifier
-`com.hollow.app.studio-review`, and ad-hoc signing. Build with capped jobs and
+The review config used product `Burrow Studio Review`, identifier
+`com.burrow.app.studio-review`, and ad-hoc signing. Build with capped jobs and
 `tauri build --debug --bundles app --config <review-config.json>`. Launch the
-result's executable with both overrides, rather than replacing `/Applications/Hollow.app`.
+result's executable with both overrides, rather than replacing `/Applications/Burrow.app`.
 This is a debug review build, not a production release or performance benchmark.
 
 ## Verification

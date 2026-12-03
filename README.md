@@ -1,10 +1,10 @@
-# Hollow Code
+# Burrow Code
 
-Hollow Code is a native macOS desktop workspace for getting substantial work done with AI coding agents. Start with an outcome, bring the relevant files and repositories, and keep the conversation, current context, diffs, previews, and editable results together. Projects, Tasks, Library, Automations, and Settings form the main navigation.
+Burrow Code is a native macOS desktop workspace for getting substantial work done with AI coding agents. Start with an outcome, bring the relevant files and repositories, and keep the conversation, current context, diffs, previews, and editable results together. Projects, Tasks, Library, Automations, and Settings form the main navigation.
 
 Each workspace uses plain Markdown: a brief, plan, source manifest, local snapshots, outputs, and bounded session records. Library is a focused file list and reader. Existing folders and repositories stay in place and are linked in rather than moved. See [Workspaces and Library](docs/WORKSPACES.md) for the file contract, [What's new](docs/WHATS_NEW.md) for features, and [the build log](docs/BUILD_LOG.md) for release history.
 
-The UI is SolidJS and TypeScript inside a Tauri 2 WebView. The backend is a single Rust process; Tauri IPC is the only application transport. There is no hosted Hollow server or hosted database.
+The UI is SolidJS and TypeScript inside a Tauri 2 WebView. The backend is a single Rust process; Tauri IPC is the only application transport. There is no hosted Burrow server or hosted database.
 
 ## Product model
 
@@ -13,7 +13,7 @@ Local files stay canonical and operational state lives in bounded sidecar stores
 - **Agent CLIs:** Claude Code, Codex, Antigravity, and Grok run as installed local CLIs. Availability, sign-ins, and model defaults live in Settings → Models and Settings → Accounts.
 - **Task tracking:** Optional Linear sync mirrors tracked projects and issues into local Markdown ([Tracker sync](docs/TRACKER_SYNC.md)).
 - **Connectors:** Shared MCP connectors and built-in tools are managed in Settings → Connectors.
-- **Microsoft 365 (optional):** Read-only Calendar and Files via OAuth 2.0 + PKCE when configured with your own Azure AD app (`HOLLOW_M365_CLIENT_ID` and `HOLLOW_M365_TENANT`).
+- **Microsoft 365 (optional):** Read-only Calendar and Files via OAuth 2.0 + PKCE when configured with your own Azure AD app (`BURROW_M365_CLIENT_ID` and `BURROW_M365_TENANT`).
 - **Recordings (optional):** Plaud recordings can be pulled one-way through the Plaud CLI.
 
 Model output is not trusted merely because it is well formed. Activation, learning, commitment detection, and extraction create bounded proposals that a person reviews before anything is written.
@@ -48,11 +48,11 @@ npm run tauri:dev
 
 `tauri:dev` runs Vite and the Rust Tauri shell together. `npm run dev` serves the browser mock fixture at [http://127.0.0.1:1420/?mock=1](http://127.0.0.1:1420/?mock=1).
 
-On first launch, the setup flow initializes your Hollow folder (default `~/Hollow`) and writes configuration. Config lookup order:
+On first launch, the setup flow initializes your Burrow folder (default `~/Burrow`) and writes configuration. Config lookup order:
 
-1. `$HOLLOW_CONFIG`
-2. `~/.config/Hollow/config.json`
-3. `~/Library/Application Support/Hollow/config.json`
+1. `$BURROW_CONFIG`
+2. `~/.config/Burrow/config.json`
+3. `~/Library/Application Support/Burrow/config.json`
 4. `./config.json`
 
 Minimal configuration:
@@ -85,7 +85,7 @@ git diff --check
 npm run tauri:rebuild
 ```
 
-Builds `Hollow.app`, verifies bundle integrity and the embedded semantic search model (`bge-small-en-v1.5`, downloaded and SHA-256 verified on first release build), and installs to `/Applications/Hollow.app` via a rollback-safe swap.
+Builds `Burrow.app`, verifies bundle integrity and the embedded semantic search model (`bge-small-en-v1.5`, downloaded and SHA-256 verified on first release build), and installs to `/Applications/Burrow.app` via a rollback-safe swap.
 
 ## Repository map
 

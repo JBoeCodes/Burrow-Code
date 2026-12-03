@@ -38,7 +38,7 @@ export function splitWhatsNew(md, cap = RECENT_BYTES) {
 }
 
 const ID = 'virtual:whats-new-recent';
-const DEV_EARLIER_URL = '/__hollow/whats-new-earlier.md';
+const DEV_EARLIER_URL = '/__burrow/whats-new-earlier.md';
 
 /** The Vite plugin (vite.config.ts): `virtual:whats-new-recent` is the
  *  recent half plus `EARLIER_TITLES` and the local text asset `EARLIER_URL`.
@@ -46,7 +46,7 @@ const DEV_EARLIER_URL = '/__hollow/whats-new-earlier.md';
 export function whatsNewPlugin(file = fileURLToPath(new URL('../docs/WHATS_NEW.md', import.meta.url))) {
   let build = false;
   return {
-    name: 'hollow-whats-new',
+    name: 'burrow-whats-new',
     configResolved(config) { build = config.command === 'build'; },
     configureServer(server) {
       server.middlewares.use(DEV_EARLIER_URL, (_req, res, next) => {

@@ -11,7 +11,7 @@ import '../styles/pr-panel.css';
 
 /** The PR tab (parity 5.4, D2 and D6): the pull request for the chat folder's
  *  branch, its checks and its comments, read through the GitHub CLI. Read-only:
- *  Hollow creates, comments on and merges nothing here; links open GitHub in the
+ *  Burrow creates, comments on and merges nothing here; links open GitHub in the
  *  browser and "Ask about this" only drafts a message. */
 export function PrPanel(props: { cwd: string }) {
   const [view, setView] = createSignal<PrView | null>(null);

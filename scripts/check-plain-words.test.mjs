@@ -56,7 +56,7 @@ test('P1-04 retires workflow, ingest, night shift and Vault History in shown tex
   assert.deepEqual(problems.map(p => p.split(':')[1]), ['1', '2', '3', '4'], problems.join('\n'));
 });
 
-test('the repository passes: no engineering words in what Hollow says', () => {
+test('the repository passes: no engineering words in what Burrow says', () => {
   assert.deepEqual(checkRepo(), []);
 });
 

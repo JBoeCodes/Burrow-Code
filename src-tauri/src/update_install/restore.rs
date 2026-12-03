@@ -11,7 +11,7 @@
 //! with the `user_version` the journal recorded; it is copied to
 //! `<live>.go-back-restore` beside the live database, and that copy is
 //! checked again; no other process has the live database open (the `-shm`
-//! dead-man byte, `hollow_databases::shm_in_use`); the copy and its folder
+//! dead-man byte, `burrow_databases::shm_in_use`); the copy and its folder
 //! are fsynced, so a power cut after the renames can't leave a renamed but
 //! unwritten database. Then the moves join the go back's plan, before the
 //! app swap: the live `<name>.db` (and any `-wal`, `-shm` or `-journal`) is
@@ -169,9 +169,9 @@ fn prepare_one(file: &SnapshotFile, install_id: &str, out: &mut Prepared) -> Res
     if !live.parent().is_some_and(Path::is_dir) {
         return Err(format!("the Sessions folder of {} is gone", live.display()));
     }
-    if live.exists() && crate::hollow_databases::shm_in_use(live) {
+    if live.exists() && crate::burrow_databases::shm_in_use(live) {
         return Err(format!(
-            "{} is still open in another process (a Hollow helper or a second Hollow); quit it and try again",
+            "{} is still open in another process (a Burrow helper or a second Burrow); quit it and try again",
             live.display()
         ));
     }

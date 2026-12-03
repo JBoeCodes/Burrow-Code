@@ -16,7 +16,7 @@ export const RUN_STAGE: Record<RunStage, StateWord> = {
   queued: { label: 'Queued', tone: 'neutral', hint: 'Waiting for a free slot; it starts on its own.' },
   working: { label: 'Working', tone: 'busy', hint: 'The agent is running.' },
   waiting: { label: 'Waiting for you', tone: 'warn', hint: 'A question or approval needs your answer before it can continue.' },
-  retrying: { label: 'Retrying', tone: 'busy', hint: 'The last attempt failed and Hollow is trying again.' },
+  retrying: { label: 'Retrying', tone: 'busy', hint: 'The last attempt failed and Burrow is trying again.' },
   stopped: { label: 'Stopped', tone: 'off', hint: 'You stopped this run.' },
   interrupted: { label: 'Interrupted', tone: 'warn', hint: 'The run ended before it finished (quit, restart or crash). Continue picks it up.' },
   failed: { label: 'Failed', tone: 'error', hint: 'The run ended with an error.' },

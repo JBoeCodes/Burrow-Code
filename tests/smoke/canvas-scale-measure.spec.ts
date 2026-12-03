@@ -1,9 +1,9 @@
 import { expect, test, type Page } from './fixtures/test';
 
 /**
- * Canvas C6 P3: measurements, not checks. Skipped unless HOLLOW_MEASURE=1:
+ * Canvas C6 P3: measurements, not checks. Skipped unless BURROW_MEASURE=1:
  *
- *   HOLLOW_MEASURE=1 npx playwright test tests/smoke/canvas-scale-measure.spec.ts --project=chromium-desktop --workers=1
+ *   BURROW_MEASURE=1 npx playwright test tests/smoke/canvas-scale-measure.spec.ts --project=chromium-desktop --workers=1
  *
  * 1. First paint of a conversation with 30 canvas replies, against the same
  *    conversation with 30 plain replies: time from opening it until all 30
@@ -14,7 +14,7 @@ import { expect, test, type Page } from './fixtures/test';
  * Numbers print as `MEASURE …` lines; medians of five runs.
  */
 
-test.skip(!process.env.HOLLOW_MEASURE, 'measurement only: HOLLOW_MEASURE=1');
+test.skip(!process.env.BURROW_MEASURE, 'measurement only: BURROW_MEASURE=1');
 test.beforeEach(({}, info) => { test.skip(info.project.name !== 'chromium-desktop', 'one viewport'); });
 test.describe.configure({ timeout: 180_000 });
 
@@ -41,7 +41,7 @@ async function installEventBridge(page: Page) {
 
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 const N = 30;
-const canvas = (n: number) => `\`\`\`hollow-canvas
+const canvas = (n: number) => `\`\`\`burrow-canvas
 <hc-canvas id="lane-${n}" title="Lane ${n}">
   <hc-tabs label="Views">
     <section label="Summary"><div style="height:200px">Lane ${n} summary</div></section>
@@ -62,7 +62,7 @@ async function seedConversation(page: Page, kind: 'canvas' | 'plain') {
     sessionStorage.setItem('scaleSeeded', '1');
     for (const [k, v] of Object.entries(seed as Record<string, unknown>)) localStorage.setItem(k, JSON.stringify(v));
   }, [{
-    'hollow.railWorkspaces': ['alpha-1'],
+    'burrow.railWorkspaces': ['alpha-1'],
     mockWorkspaces: [{ id: 'alpha-1', title: 'Alpha', status: 'active', path: 'workspaces/alpha-1', cwd, modified: at }],
     mockWorkspaceSessions: [session],
     mockWorkspaceConversations: { [key]: { summary: session, eventsRetained: true, turns } },

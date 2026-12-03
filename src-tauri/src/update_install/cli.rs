@@ -1,4 +1,4 @@
-//! The `hollow install-update` command line: parse, run with the real
+//! The `burrow install-update` command line: parse, run with the real
 //! effects, print a sentence on stderr and one JSON result line on stdout
 //! (`{"ok","exit","code","message","journal"}`), exit with [`Exit`].
 
@@ -13,21 +13,21 @@ use std::path::PathBuf;
 
 pub(crate) const USAGE: &str = "\
 Usage:
-  hollow install-update --staged <new Hollow.app> --expected-version <v> [options]
-  hollow install-update --go-back [--restore-snapshot <dir>] [--app <path>] [--journal-dir <dir>] [--no-relaunch]
-  hollow install-update --status [--app <path>] [--journal-dir <dir>]
+  burrow install-update --staged <new Burrow.app> --expected-version <v> [options]
+  burrow install-update --go-back [--restore-snapshot <dir>] [--app <path>] [--journal-dir <dir>] [--no-relaunch]
+  burrow install-update --status [--app <path>] [--journal-dir <dir>]
 
 Install options:
-  --expected-team <id>       signing team (default TEAM000000, or HOLLOW_UPDATE_TEAM; `-` = ad hoc)
-  --app <path>               the installed app (default /Applications/Hollow.app)
+  --expected-team <id>       signing team (default TEAM000000, or BURROW_UPDATE_TEAM; `-` = ad hoc)
+  --app <path>               the installed app (default /Applications/Burrow.app)
   --journal-dir <dir>        lock, journals, snapshots, failure file
-                             (default ~/Library/Application Support/com.hollow.app/installer)
+                             (default ~/Library/Application Support/com.burrow.app/installer)
   --snapshot-source <path>   a Sessions database, or a folder of them (default the app's Sessions)
   --no-snapshot              skip the Sessions snapshot
   --relaunch | --no-relaunch reopen and check the new app (default --relaunch)
   --allow-downgrade          install an older version (channel switch, go back)
   --install-id <id>          name the journal (default: date, time, random)
-  --quit-timeout-secs <n>    wait for Hollow to quit (default 60)
+  --quit-timeout-secs <n>    wait for Burrow to quit (default 60)
   --start-timeout-secs <n>   wait for the new app to appear (default 60)
   --settle-secs <n>          it must still run this long after (default 20)
 
@@ -37,7 +37,7 @@ Go back options:
                              as <file>.before-go-back
 
 Exit status: 0 ok, 1 failed (nothing changed), 2 usage, 3 another installer runs,
-4 refused, 5 install folder not writable, 6 snapshot failed, 7 Hollow still running,
+4 refused, 5 install folder not writable, 6 snapshot failed, 7 Burrow still running,
 8 new version did not start twice and the previous one is back, 9 needs a person,
 10 nothing to go back to, 11 went back but the app did not start,
 12 the snapshot could not be restored (nothing changed).";
@@ -54,7 +54,7 @@ pub(crate) enum Mode {
 }
 
 /// Parse the arguments after `install-update`. `env_team` is
-/// `HOLLOW_UPDATE_TEAM`; `default_state` the default journal folder.
+/// `BURROW_UPDATE_TEAM`; `default_state` the default journal folder.
 pub(crate) fn parse(
     args: &[String],
     env_team: Option<String>,
@@ -186,12 +186,12 @@ pub(crate) fn parse(
     }))
 }
 
-/// `hollow install-update ...`: returns the exit status.
+/// `burrow install-update ...`: returns the exit status.
 pub(crate) fn main(args: Vec<String>) -> i32 {
     let clock = SystemClock;
     let mode = parse(
         &args,
-        std::env::var("HOLLOW_UPDATE_TEAM")
+        std::env::var("BURROW_UPDATE_TEAM")
             .ok()
             .filter(|t| !t.is_empty()),
         super::default_state_dir(),
@@ -201,7 +201,7 @@ pub(crate) fn main(args: Vec<String>) -> i32 {
     let mode = match mode {
         Ok(mode) => mode,
         Err(why) => {
-            elog(&format!("hollow install-update: {why}\n\n{USAGE}"));
+            elog(&format!("burrow install-update: {why}\n\n{USAGE}"));
             return Exit::Usage.code();
         }
     };

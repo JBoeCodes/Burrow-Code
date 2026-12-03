@@ -12,7 +12,7 @@ beforeEach(() => {
 const status = (over: Partial<MoveHomeStatus> = {}): MoveHomeStatus =>
   ({ state: 'none', backupDir: null, steps: [], checks: [], lastResult: null, canRollBack: false, rollbackRefusal: null, ...over });
 
-describe('Move Hollow home words (moveHome.ts)', () => {
+describe('Move Burrow home words (moveHome.ts)', () => {
   it('sizes and names read plainly', () => {
     expect(moveSize(0)).toBe('0 KB');
     expect(moveSize(512 * 1024)).toBe('512 KB');
@@ -24,11 +24,11 @@ describe('Move Hollow home words (moveHome.ts)', () => {
 
   it('a move line names the kind, both paths, size, files and iCloud-only files', () => {
     const plan = mockMoveHomePlan();
-    expect(moveLine(plan.moves[1])).toBe('Projects folder: /Users/mock/Documents/Old Mac/projects → /Users/mock/Hollow/Projects · 41 GB · 96,300 files, 1,200 in iCloud only (3.9 GB)');
+    expect(moveLine(plan.moves[1])).toBe('Projects folder: /Users/mock/Documents/Old Mac/projects → /Users/mock/Burrow/Projects · 41 GB · 96,300 files, 1,200 in iCloud only (3.9 GB)');
     expect(moveLine(plan.moves[0])).toContain(' · copied out of iCloud');
-    expect(moveSummary(plan)).toBe('Moves 4 folders (47 GB, 122,712 files) into /Users/mock/Hollow. 180 GB free. Same disk. 1 folder in iCloud is copied out (about 45 s), the rest renamed.');
+    expect(moveSummary(plan)).toBe('Moves 4 folders (47 GB, 122,712 files) into /Users/mock/Burrow. 180 GB free. Same disk. 1 folder in iCloud is copied out (about 45 s), the rest renamed.');
     expect(moveSummary({ ...plan, moves: plan.moves.map(m => ({ ...m, method: 'rename' as const })) })).toContain('Same disk, so each move is a rename.');
-    expect(moveSummary({ ...plan, moves: [] })).toBe('Nothing to move: the vault and Projects are already in /Users/mock/Hollow.');
+    expect(moveSummary({ ...plan, moves: [] })).toBe('Nothing to move: the vault and Projects are already in /Users/mock/Burrow.');
   });
 
   it('the report covers moves, links, records, clashes, iCloud, blockers, repos, agents, login items, backup and notes', () => {
@@ -36,11 +36,11 @@ describe('Move Hollow home words (moveHome.ts)', () => {
     const sections = planSections(mockMoveHomePlan());
     expect(sections.map(s => s.id)).toEqual(['moves', 'links', 'rekey', 'clashes', 'icloud', 'blockers', 'repos', 'agents', 'launch', 'backup', 'notes']);
     const text = (id: string) => sections.find(s => s.id === id)!.lines.join('\n');
-    expect(text('moves')).toContain('Vault: /Users/mock/Documents/projects/hollow-vault → /Users/mock/Hollow/Vault');
-    expect(text('moves')).toContain('(replaces the link at /Users/mock/Hollow/Vault)');
-    expect(text('moves')).toContain('New folder: /Users/mock/Hollow/Repositories');
-    expect(text('links')).toContain('/Users/mock/Documents/projects/hollow-vault links to /Users/mock/Hollow/Vault');
-    expect(text('rekey')).toContain('Vault stores renamed from hollow-vault-0f3a9c2e71b4d855 to Vault-7c21e0b9a4d63f10');
+    expect(text('moves')).toContain('Vault: /Users/mock/Documents/projects/burrow-vault → /Users/mock/Burrow/Vault');
+    expect(text('moves')).toContain('(replaces the link at /Users/mock/Burrow/Vault)');
+    expect(text('moves')).toContain('New folder: /Users/mock/Burrow/Repositories');
+    expect(text('links')).toContain('/Users/mock/Documents/projects/burrow-vault links to /Users/mock/Burrow/Vault');
+    expect(text('rekey')).toContain('Vault stores renamed from burrow-vault-0f3a9c2e71b4d855 to Vault-7c21e0b9a4d63f10');
     expect(text('rekey')).toContain('Conversations sessions.cwd: 412 rows');
     expect(sections.find(s => s.id === 'rekey')!.lines.filter(l => l.startsWith('Conversations '))).toHaveLength(4);
     expect(text('rekey')).toContain('Workspace local-5b1e0c7d92a4f3e6b8c1d0a9 becomes local-e04c9a1b7f3d2c6e5a8b0f1d for 3dprint');
@@ -53,12 +53,12 @@ describe('Move Hollow home words (moveHome.ts)', () => {
     expect(text('icloud')).toContain('For example: photos-archive/2019/IMG_0412.HEIC');
     expect(sections.find(s => s.id === 'blockers')!.warn).toBe(true);
     expect(sections.find(s => s.id === 'blockers')!.lines[0]).toMatch(/Quarterly review draft.*\(stops the move\)$/);
-    expect(text('repos')).toContain('/Users/mock/Hollow/Projects/3dprint: 2 worktrees to repair, 1 already broken (reported, left alone)');
+    expect(text('repos')).toContain('/Users/mock/Burrow/Projects/3dprint: 2 worktrees to repair, 1 already broken (reported, left alone)');
     expect(text('repos')).toContain('skipped, no linked worktrees');
     expect(text('agents')).toContain('Claude (/Users/mock/.claude/projects): 6 changes, 1 folder merged, 1 for folders that no longer exist, reported and kept');
     expect(text('launch')).toContain('com.mock.notes-sync');
     expect(text('launch')).toContain('listed only, not changed');
-    expect(text('backup')).toBe('Hollow couldn’t tell whether a backup covers the Hollow folder. tmutil gave no answer.');
+    expect(text('backup')).toBe('Burrow couldn’t tell whether a backup covers the Burrow folder. tmutil gave no answer.');
   });
 
   it('a copy folder with files still in iCloud says what to download first and how long it takes', () => {
@@ -105,12 +105,12 @@ describe('Move Hollow home words (moveHome.ts)', () => {
   it('the option names the folders beside the vault', () => {
     expect(siblingsLine(mockMoveHomePlan())).toBe('2 folders beside the vault: morning-paper, pricing-study. They join Projects.');
     expect(siblingsLine({ ...mockMoveHomePlan(), besideVault: [] })).toBe('');
-    expect(confirmLine(mockMoveHomePlan())).toMatch(/^Hollow quits, moves 4 folders into \/Users\/mock\/Hollow and opens again\./);
+    expect(confirmLine(mockMoveHomePlan())).toMatch(/^Burrow quits, moves 4 folders into \/Users\/mock\/Burrow and opens again\./);
   });
 
   it('backup says covered, not covered or unknown', () => {
     const plan = mockMoveHomePlan();
-    expect(backupLine({ ...plan, backup: { covered: true, detail: '' } })).toBe('A Time Machine backup covers the Hollow folder.');
+    expect(backupLine({ ...plan, backup: { covered: true, detail: '' } })).toBe('A Time Machine backup covers the Burrow folder.');
     expect(backupLine({ ...plan, backup: { covered: false, detail: '' } })).toMatch(/Back it up before you move/);
   });
 
@@ -140,7 +140,7 @@ describe('Move Hollow home words (moveHome.ts)', () => {
   });
 });
 
-describe('browser-mock Move Hollow home (mockMoveHome.ts)', () => {
+describe('browser-mock Move Burrow home (mockMoveHome.ts)', () => {
   it('the plan has a vault move, a Projects move with Personal, an Archive move, 3 stores, 4 columns, 2 id changes and 1,200 iCloud-only files', () => {
     const plan = mockMoveHomePlan();
     expect(plan.moves.map(m => m.kind)).toEqual(['vault', 'projectsRoot', 'personal', 'archive']);
@@ -158,7 +158,7 @@ describe('browser-mock Move Hollow home (mockMoveHome.ts)', () => {
     const base = mockMoveHomePlan();
     const plan = mockMoveHomeCommand('move_home_plan', { options: { includeVaultSiblings: true } }) as MoveHomePlan;
     expect(plan.hash).not.toBe(base.hash);
-    expect(plan.moves.map(m => m.to)).toContain('/Users/mock/Hollow/Projects/morning-paper');
+    expect(plan.moves.map(m => m.to)).toContain('/Users/mock/Burrow/Projects/morning-paper');
     expect(plan.collisions.find(c => c.winner)?.winner).toBe('/Users/mock/Documents/Old Mac/projects/pricing-study');
   });
 

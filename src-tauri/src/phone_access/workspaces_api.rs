@@ -11,7 +11,7 @@
 //!
 //! Nothing here writes: no route touches a brief, a plan, a Result's review
 //! state or a file. Every path is confined to the workspace's own folder:
-//! no `..`, no hidden segment (`.hollow/` holds Hollow's own state), no
+//! no `..`, no hidden segment (`.burrow/` holds Burrow's own state), no
 //! symbolic link out ([`crate::vault::safe_join`] and a folder check).
 
 use super::routes::{self, json, ApiError, Ctx, Reply};
@@ -238,7 +238,7 @@ fn modified_of(meta: &std::fs::Metadata) -> Option<String> {
 }
 
 /// Whether `path` (resolved, links followed) sits inside `dir` (resolved)
-/// with no hidden part below it: `.hollow/` holds Hollow's own state, and a
+/// with no hidden part below it: `.burrow/` holds Burrow's own state, and a
 /// link inside the workspace must not reach it.
 fn inside(dir: &Path, path: &Path) -> bool {
     path.strip_prefix(dir).is_ok_and(|rest| {
@@ -470,7 +470,7 @@ pub(crate) async fn overview(ctx: &Arc<Ctx>, query: &str) -> Result<Reply, ApiEr
 // ── Detail ─────────────────────────────────────────────────────────────
 
 fn missing() -> ApiError {
-    ApiError::not_found("Hollow has no such workspace.")
+    ApiError::not_found("Burrow has no such workspace.")
 }
 
 /// The workspace `id`, or 404 for an unknown, invalid or trashed one.
@@ -479,7 +479,7 @@ fn workspace_of(vault: &Path, id: &str) -> Result<Workspace, ApiError> {
 }
 
 /// Whether `rel` (relative to a workspace folder) is a Result: not hidden,
-/// not Hollow's own listing exclusions.
+/// not Burrow's own listing exclusions.
 fn is_result(rel: &str) -> bool {
     crate::workspace_results::is_listed(rel)
 }
@@ -708,12 +708,12 @@ fn read_file(vault: &Path, id: &str, raw: &str) -> Result<FileBody, ApiError> {
     let dir = workspaces::folder(vault, id)
         .and_then(|d| d.canonicalize().map_err(|e| e.to_string()))
         .map_err(|_| missing())?;
-    let gone = || ApiError::not_found("Hollow has no such file in this workspace.");
+    let gone = || ApiError::not_found("Burrow has no such file in this workspace.");
     let target: PathBuf =
         crate::vault::safe_join(vault, &format!("{}/{rel}", w.path)).map_err(|_| gone())?;
     // A file that resolves outside this workspace's folder (a link to
     // another workspace), or into a hidden folder of it (a link to
-    // `.hollow/`), is as good as missing.
+    // `.burrow/`), is as good as missing.
     if !inside(&dir, &target) {
         return Err(gone());
     }

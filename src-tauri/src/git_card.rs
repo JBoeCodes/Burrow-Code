@@ -7,7 +7,7 @@
 //! (`GIT_*` stripped, no prompt, process group, capped output). Reads pass
 //! `--no-optional-locks`, so refreshing never takes `index.lock` from under an
 //! agent using git in the same folder. Mutations (switch, new worktree, commit,
-//! push) refuse while any Hollow agent run holds the vault, as the build
+//! push) refuse while any Burrow agent run holds the vault, as the build
 //! pane's do. These are the person's own clicks: plumbing, never agent actions.
 //!
 //! The generated commit message is deterministic and local (file names and
@@ -342,7 +342,7 @@ pub async fn new_worktree(
 ) -> Result<String, String> {
     let dir = dir_of(cwd)?;
     refuse_while_busy(vault, "create a worktree")?;
-    let worktrees = worktrees.ok_or("Hollow can't find its worktrees folder")?;
+    let worktrees = worktrees.ok_or("Burrow can't find its worktrees folder")?;
     let root = read_git(&dir, &["rev-parse", "--show-toplevel"])
         .await
         .map_err(|_| "This folder is not a git repository".to_string())?;

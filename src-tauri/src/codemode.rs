@@ -67,7 +67,7 @@
 //! - **Fresh state:** every run builds its own runtime and context and drops
 //!   them before returning, so two runs share nothing.
 //! - **Broker route:** [`BrokerToolHost`] sends each inner call through the
-//!   same steps as a direct `hollow_app` call (`app_broker::authorize`, the
+//!   same steps as a direct `burrow_app` call (`app_broker::authorize`, the
 //!   policy's screen, the retry guard, `app_broker::execute` with the
 //!   caller's `Caller` and the real `Asker`, the policy's reword), so tiers,
 //!   cards, Always-ask and run liveness all apply unchanged. Each inner call
@@ -79,7 +79,7 @@
 //! Seam notes for CM1c (serving this through the owned MCP):
 //!
 //! - (a) `run_effects.rs` (about lines 388 to 414) classifies an unknown
-//!   `hollow_app` tool such as `codemode` as `Class::Ignore`, so changes made
+//!   `burrow_app` tool such as `codemode` as `Class::Ignore`, so changes made
 //!   in a script miss the run receipt and the retry guard. Record each inner
 //!   change call as a keyed effect, or classify code mode as Unknown.
 //! - (b) `approvals.rs` `take_binding_for` binds only the first card to the
@@ -176,7 +176,7 @@ fn cut_message(text: String, max: usize) -> String {
 /// The filename QuickJS gives the script, for line numbers.
 const FILENAME: &str = "agent-script.js";
 /// The prelude's own filename, so its frames never read as script lines.
-const PRELUDE_FILENAME: &str = "hollow-prelude.js";
+const PRELUDE_FILENAME: &str = "burrow-prelude.js";
 
 /// Whether `name` (an action id or tool name) would start a code-mode run.
 pub(crate) fn is_nested_tool(name: &str) -> bool {
@@ -880,7 +880,7 @@ fn host_call<'js>(
     let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| host.call(name, args)))
         .unwrap_or_else(|_| {
             Err(format!(
-                "{name} failed inside Hollow (it panicked); nothing more is known."
+                "{name} failed inside Burrow (it panicked); nothing more is known."
             ))
         });
     let spent = began.elapsed();
@@ -1060,8 +1060,8 @@ fn failure<'js>(ctx: &Ctx<'js>, error: rquickjs::Error, state: &State, parsing: 
 
 // ── The broker route ─────────────────────────────────────────────────────
 
-/// Serves a script's calls as Hollow app actions, through the same steps as
-/// a direct `hollow_app` call for `caller` (see the module doc).
+/// Serves a script's calls as Burrow app actions, through the same steps as
+/// a direct `burrow_app` call for `caller` (see the module doc).
 pub(crate) struct BrokerToolHost<'a> {
     /// Makes the context a handler runs on (`app_broker::dispatch`'s `host`).
     pub host: &'a dyn Fn() -> Box<dyn app_actions::Host>,
@@ -1071,9 +1071,9 @@ pub(crate) struct BrokerToolHost<'a> {
     /// Shows (or refuses) a card: the real one, bound to the code-mode call.
     pub asker: &'a dyn Asker,
     /// `app_broker::APP_POLICY` in the app; `serve_actions::SERVE_POLICY` in
-    /// `hollow serve`.
+    /// `burrow serve`.
     pub policy: &'a Policy,
-    /// Settings, Connectors, Hollow app (`app_mcp::enabled()`).
+    /// Settings, Connectors, Burrow app (`app_mcp::enabled()`).
     pub enabled: bool,
     /// The refusal of the first card the person didn't allow: the run stops
     /// there ([`ToolHost::stop_run`]) and any later call is refused unsent.

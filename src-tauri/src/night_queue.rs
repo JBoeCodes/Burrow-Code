@@ -54,7 +54,7 @@ pub(crate) const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS night_queue( \
 /// How a night turn's message started (the replay bench and tests still
 /// recognise old transcripts by it).
 #[cfg(test)]
-pub(crate) const NIGHT_PREFIX: &str = "⟲ Hollow (night queue):";
+pub(crate) const NIGHT_PREFIX: &str = "⟲ Burrow (night queue):";
 /// What the morning review's Main agent turn says after `WAKE_PREFIX` (an
 /// isolated, unattended turn; S07's replay bench tells it by this).
 #[cfg(test)]
@@ -408,7 +408,7 @@ pub(crate) fn budget_read(
 
 /// What a night item's conversation left on the Mac mini, from its
 /// `remoteRun` notices (oldest first): after the last turn that started
-/// there, a return that failed, or none at all (Hollow quit before the turn
+/// there, a return that failed, or none at all (Burrow quit before the turn
 /// finished), means its work is still there, and the next turn in that
 /// conversation there brings it back. `None` when it all came back (applied,
 /// unchanged, or on a branch here) or nothing ran there. `self_hosted`:
@@ -608,7 +608,7 @@ mod tests {
                 "{outcome}"
             );
         }
-        // Still there: a failed return, or none (Hollow quit mid-turn).
+        // Still there: a failed return, or none (Burrow quit mid-turn).
         let said = left_on_runner(&[start.clone(), back("failed")], false).unwrap();
         assert_eq!(
             said,

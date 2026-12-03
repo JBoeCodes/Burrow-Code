@@ -133,7 +133,7 @@ fn config_at(host: &Host, config: &str, tag: &str) -> (String, Option<Arc<Attemp
     .filter_map(|key| {
         servers
             .iter()
-            .filter(|(name, _)| name.starts_with("hollow_"))
+            .filter(|(name, _)| name.starts_with("burrow_"))
             .find_map(|(_, server)| server.get("env")?.get(key)?.as_str())
             .map(|v| (key.into(), v.into()))
     })
@@ -158,9 +158,9 @@ fn config_at(host: &Host, config: &str, tag: &str) -> (String, Option<Arc<Attemp
         let vault = host.vault.clone();
         let live = Arc::new(move |run: &str| crate::automated_history::run_is_live(&vault, run));
         let timeout =
-            crate::agent::codex_tool_timeout_secs(name).unwrap_or(if name == "hollow_computer" {
+            crate::agent::codex_tool_timeout_secs(name).unwrap_or(if name == "burrow_computer" {
                 180
-            } else if name.starts_with("hollow_") {
+            } else if name.starts_with("burrow_") {
                 60
             } else {
                 480
@@ -206,14 +206,14 @@ fn handler(
 ) -> Option<shared_mcp::Handler> {
     if !matches!(
         name,
-        "hollow_app"
-            | "hollow_tasks"
-            | "hollow_vault"
-            | "hollow_code_context"
-            | "hollow_questions"
-            | "hollow_computer"
-            | "hollow_team"
-            | "hollow_services"
+        "burrow_app"
+            | "burrow_tasks"
+            | "burrow_vault"
+            | "burrow_code_context"
+            | "burrow_questions"
+            | "burrow_computer"
+            | "burrow_team"
+            | "burrow_services"
     ) {
         return crate::remote_mcp::shared_handler(entry);
     }
@@ -224,14 +224,14 @@ fn handler(
     let tag = get(&env, crate::process_group::RUN_TAG_ENV)?;
     // All selected entries are host-minted. Refuse incomplete authority at
     // conversion instead of borrowing values from another attempt.
-    let session = get(&env, usage_ledger::ENV_RUN_SCOPE).or_else(|| get(&env, "HOLLOW_VAULT"));
-    if matches!(name.as_str(), "hollow_team" | "hollow_computer") && session.is_none() {
+    let session = get(&env, usage_ledger::ENV_RUN_SCOPE).or_else(|| get(&env, "BURROW_VAULT"));
+    if matches!(name.as_str(), "burrow_team" | "burrow_computer") && session.is_none() {
         return None;
     }
-    if name == "hollow_team"
+    if name == "burrow_team"
         && [
-            "HOLLOW_PRIMARY_AGENT",
-            "HOLLOW_VAULT",
+            "BURROW_PRIMARY_AGENT",
+            "BURROW_VAULT",
             crate::team_mcp::ENV_PARENT_PERM,
         ]
         .iter()
@@ -249,7 +249,7 @@ fn handler(
             tag.clone(),
         );
         Box::pin(async move {
-            if name == "hollow_team" {
+            if name == "burrow_team" {
                 return crate::team_mcp::handle_in(&req, crate::team_mcp::Context { env, permit })
                     .await;
             }
@@ -259,10 +259,10 @@ fn handler(
                 run: tag,
                 permit: permit.clone(),
             };
-            if name == "hollow_computer" {
+            if name == "burrow_computer" {
                 let ctx = crate::computer_mcp::Context {
                     bypass: get(&env, crate::computer_mcp::ENV_BYPASS).as_deref() == Some("1"),
-                    audit_root: get(&env, "HOLLOW_VAULT").map(PathBuf::from),
+                    audit_root: get(&env, "BURROW_VAULT").map(PathBuf::from),
                     approval: Some(approval),
                 };
                 return crate::computer_mcp::handle_in(&req, &ctx).await;
@@ -272,18 +272,18 @@ fn handler(
                     return None;
                 }
                 match name.as_str() {
-                    "hollow_questions" => crate::question_mcp::handle(&req),
-                    "hollow_vault" => crate::vault_mcp::handle(
+                    "burrow_questions" => crate::question_mcp::handle(&req),
+                    "burrow_vault" => crate::vault_mcp::handle(
                         &req,
                         &crate::vault_mcp::Target::from_env(|key| get(&env, key)),
                     ),
                     // CC2: parses and queries the checkout's index on this
                     // blocking worker.
-                    "hollow_code_context" => crate::code_context_mcp::handle(
+                    "burrow_code_context" => crate::code_context_mcp::handle(
                         &req,
                         &crate::code_context::Target::from_env(|key| get(&env, key)),
                     ),
-                    "hollow_app" => {
+                    "burrow_app" => {
                         let identity = app_identity(&env)?;
                         let access = identity.access;
                         let depth = get(&env, app_mcp::ENV_LIST_DEPTH)
@@ -306,7 +306,7 @@ fn handler(
                             },
                         )
                     }
-                    "hollow_tasks" => {
+                    "burrow_tasks" => {
                         let access = get(&env, tasks_mcp::ENV_ACCESS)
                             .and_then(|s| tasks_mcp::TasksAccess::parse(&s))?;
                         let identity = tasks_mcp::RunIdentity {
@@ -331,7 +331,7 @@ fn handler(
                             },
                         )
                     }
-                    "hollow_services" => {
+                    "burrow_services" => {
                         let broker = Services { vault, env, permit };
                         crate::services_mcp::handle(&req, Some(&broker))
                     }
@@ -470,12 +470,12 @@ mod tests {
             registry,
         };
         let tag = crate::process_group::RunTag::new();
-        let config = json!({"mcpServers":{"hollow_questions":{"command":"selected-stdio","args":["questions-mcp"],"env":{
+        let config = json!({"mcpServers":{"burrow_questions":{"command":"selected-stdio","args":["questions-mcp"],"env":{
             usage_ledger::ENV_RUN_ID:run.id, usage_ledger::ENV_RUN_SCOPE:"test-shared", usage_ledger::ENV_RUN_SURFACE:"chat", crate::process_group::RUN_TAG_ENV:tag.as_str()
         }}}}).to_string();
         let (http, owner) = config_at(&host, &config, tag.as_str());
         let http: Value = serde_json::from_str(&http).unwrap();
-        let entry = &http["mcpServers"]["hollow_questions"];
+        let entry = &http["mcpServers"]["burrow_questions"];
         assert!(entry.get("command").is_none());
         let client = reqwest::Client::new();
         let ping = || {

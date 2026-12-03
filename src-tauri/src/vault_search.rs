@@ -1,4 +1,4 @@
-//! Multi-term lexical vault search: Hollow's port of Paperclip's task-search
+//! Multi-term lexical vault search: Burrow's port of Paperclip's task-search
 //! contract (`server/src/services/task-search.ts` and `doc/SEARCH.md` at
 //! paperclip `efce935`), adapted to plain Markdown files. `vault::search` is a
 //! one-line delegate to [`search`], so the Tauri command, the `search_vault` MCP
@@ -38,7 +38,7 @@
 //! TYPO RECOVERY runs only when the literal pass found nothing (after the kind
 //! filter), never when a term is quoted, and only for unquoted 4-255 letter
 //! terms: 2 edits when the shorter word has at least 6 letters, 1 edit at 5,
-//! otherwise exact. It matches FILE-NAME stems, not frontmatter titles. Hollow's
+//! otherwise exact. It matches FILE-NAME stems, not frontmatter titles. Burrow's
 //! writers slug file names from titles, and matching titles would mean reading
 //! every note's frontmatter on each zero-hit keystroke.
 //!

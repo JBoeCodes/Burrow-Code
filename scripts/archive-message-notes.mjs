@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 // eligible, regardless of what a config file or a caller supplies.
 export const MESSAGE_FOLDERS = Object.freeze(['emails', 'teams', 'slack']);
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const recoveryRoot = join(homedir(), 'Library', 'Application Support', 'Hollow', 'removed-message-notes');
+const recoveryRoot = join(homedir(), 'Library', 'Application Support', 'Burrow', 'removed-message-notes');
 
 function inside(parent, child) {
   const rel = relative(parent, child);
@@ -71,31 +71,31 @@ function equalInventory(expected, actual) {
   return JSON.stringify(expected) === JSON.stringify(actual);
 }
 
-export function assertHollowStopped() {
+export function assertBurrowStopped() {
   // Match installed bundles, development binaries, and headless CLI runs.
   // pgrep checks process names, so the archiver's own argv cannot match.
-  // -a: pgrep leaves out its own ancestors, and a run from a Hollow turn descends from Hollow.
-  const result = spawnSync('/usr/bin/pgrep', ['-a', '-ix', 'hollow'], { encoding: 'utf8' });
+  // -a: pgrep leaves out its own ancestors, and a run from a Burrow turn descends from Burrow.
+  const result = spawnSync('/usr/bin/pgrep', ['-a', '-ix', 'burrow'], { encoding: 'utf8' });
   if (result.error || (result.status !== 0 && result.status !== 1)) {
-    throw new Error('Could not verify that Hollow is stopped; nothing was removed.');
+    throw new Error('Could not verify that Burrow is stopped; nothing was removed.');
   }
-  if (result.status === 0) throw new Error('Hollow is running. Quit it before archiving message notes.');
+  if (result.status === 0) throw new Error('Burrow is running. Quit it before archiving message notes.');
 }
 
 export function resolveVaultFromConfig(configPath) {
-  const configured = configPath ?? process.env.HOLLOW_CONFIG;
+  const configured = configPath ?? process.env.BURROW_CONFIG;
   const candidates = configured ? [resolve(configured)] : [
-    join(homedir(), '.config', 'Hollow', 'config.json'),
-    join(homedir(), 'Library', 'Application Support', 'Hollow', 'config.json'),
+    join(homedir(), '.config', 'Burrow', 'config.json'),
+    join(homedir(), 'Library', 'Application Support', 'Burrow', 'config.json'),
     join(repoRoot, 'config.json'),
   ];
   const path = candidates.find(candidate => existsSync(candidate));
-  if (!path) throw new Error('Hollow config was not found. Supply --config /path/to/config.json.');
+  if (!path) throw new Error('Burrow config was not found. Supply --config /path/to/config.json.');
   let value;
   try { value = JSON.parse(readFileSync(path, 'utf8')); }
-  catch { throw new Error('Could not read a valid Hollow config; its contents were not printed.'); }
+  catch { throw new Error('Could not read a valid Burrow config; its contents were not printed.'); }
   if (typeof value?.vaultPath !== 'string' || !value.vaultPath.trim() || !isAbsolute(value.vaultPath)) {
-    throw new Error('The Hollow config must contain an absolute vaultPath.');
+    throw new Error('The Burrow config must contain an absolute vaultPath.');
   }
   // No token, connector settings, or any other config field leaves this function.
   return resolve(value.vaultPath);
@@ -106,7 +106,7 @@ export function resolveVaultFromConfig(configPath) {
  * no copy-and-delete fallback: EXDEV is a safe failure with rollback.
  * Dependency injection exists for isolated tests, never as extra CLI scope.
  */
-export function archiveMessageNotes({ vaultPath, apply = false, archiveRoot = recoveryRoot, assertStopped = assertHollowStopped }) {
+export function archiveMessageNotes({ vaultPath, apply = false, archiveRoot = recoveryRoot, assertStopped = assertBurrowStopped }) {
   rejectSymlinkAncestors(vaultPath);
   const vault = realpathSync(vaultPath);
   if (!lstatSync(vault).isDirectory()) throw new Error('vaultPath is not a directory.');
@@ -143,7 +143,7 @@ export function archiveMessageNotes({ vaultPath, apply = false, archiveRoot = re
     sourceVault: vault,
     status: 'prepared',
     folders,
-    recovery: 'Quit Hollow. Restore each named folder to sourceVault only if that destination is absent. Verify every SHA-256 before restoring. Do not merge or overwrite newly created folders.',
+    recovery: 'Quit Burrow. Restore each named folder to sourceVault only if that destination is absent. Verify every SHA-256 before restoring. Do not merge or overwrite newly created folders.',
   };
   const writeManifest = () => {
     const temporary = join(archive, `.manifest-${randomUUID()}.tmp`);

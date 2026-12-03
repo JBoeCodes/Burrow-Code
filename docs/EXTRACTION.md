@@ -28,7 +28,7 @@ connector inside an agent turn (the email side of #2, Phase 3).
 
 1. **Read** the source into numbered segments. A source over 120,000
    characters is refused (extract a range).
-2. **Skip** when `.hollow/extracted.json` holds the source id with the same
+2. **Skip** when `.burrow/extracted.json` holds the source id with the same
    content hash: no model call. A damaged ledger is an error, never a reset.
 3. **Ask** the configured agent tool-free (`ConfiguredModel` →
    `claude_runner::run_oneshot`; `claude-haiku-5-5` when the agent is Claude,

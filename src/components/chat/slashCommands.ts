@@ -1,5 +1,5 @@
 // The composer's slash commands. Extracted from ChatBody.tsx (plan L3 X17,
-// 2026-10-14; review V06/F11): Hollow's own commands (LOCAL_COMMANDS, which
+// 2026-10-14; review V06/F11): Burrow's own commands (LOCAL_COMMANDS, which
 // src/inventoryMap.test.ts reads by name), Claude Code's discovered ones, and
 // running a local command or `claude mcp|plugin`. Moved unchanged, no
 // behaviour change.
@@ -245,7 +245,7 @@ export function createSlashCommands(deps: SlashCommandDeps) {
       case '/plugin':
       case '/plugins':
         if (chatAgent() === 'claude') runClaudeAdmin(name, args);
-        else pushChatTurn({ role: 'system', text: `${name} manages Claude Code's local integration only. Configure ${AGENT_LABELS[chatAgent()]} in its own CLI; Hollow-owned tools are controlled in Settings.`, tools: [] });
+        else pushChatTurn({ role: 'system', text: `${name} manages Claude Code's local integration only. Configure ${AGENT_LABELS[chatAgent()]} in its own CLI; Burrow-owned tools are controlled in Settings.`, tools: [] });
         return true;
       case '/help': {
         const lines = visibleLocalCommands().map(c => `${c.name} — ${c.desc}`);

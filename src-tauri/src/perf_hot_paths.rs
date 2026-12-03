@@ -50,7 +50,7 @@ pub(crate) const GATE: Scale = Scale {
 
 pub(crate) fn fixture(name: &str, scale: &Scale) -> PathBuf {
     let vault = tempfile::Builder::new()
-        .prefix(&format!("hollow-perf-{name}-"))
+        .prefix(&format!("burrow-perf-{name}-"))
         .tempdir()
         .expect("temp vault")
         .keep();
@@ -71,7 +71,7 @@ pub(crate) fn fixture(name: &str, scale: &Scale) -> PathBuf {
         std::fs::write(
             dir.join("WORKSPACE.md"),
             format!(
-                "---\nhollow_workspace: 1\ntitle: \"Location {i} operating plan\"\nstatus: active\ncreated: 2026-09-24T21:24:35+00:00\n---\n\n# Location {i}\n\n## Outcome\n\n{body}{extra}\n"
+                "---\nburrow_workspace: 1\ntitle: \"Location {i} operating plan\"\nstatus: active\ncreated: 2026-09-24T21:24:35+00:00\n---\n\n# Location {i}\n\n## Outcome\n\n{body}{extra}\n"
             ),
         )
         .unwrap();
@@ -124,7 +124,7 @@ pub(crate) fn fixture(name: &str, scale: &Scale) -> PathBuf {
                         deletions: Some(3),
                         not_recoverable: false,
                         also_changed_by: Vec::new(),
-                        hollow_write: false,
+                        burrow_write: false,
                     })
                     .collect(),
                 ..Default::default()
@@ -605,7 +605,7 @@ fn a_path_is_over_its_ceiling_on_its_own_cpu_time_unless_it_hands_work_off() {
 
 fn small_vault(name: &str) -> PathBuf {
     let vault = tempfile::Builder::new()
-        .prefix(&format!("hollow-perf-{name}-"))
+        .prefix(&format!("burrow-perf-{name}-"))
         .tempdir()
         .expect("temp vault")
         .keep();

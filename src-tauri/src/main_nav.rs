@@ -1,6 +1,6 @@
 //! Main-window navigation guard (2026-10-02, review A P2). A plain web link
 //! in a note or in rendered markdown would otherwise navigate the main
-//! window's webview away from Hollow: the app is gone, and the page that
+//! window's webview away from Burrow: the app is gone, and the page that
 //! loads in its place sits where the app's IPC used to be. Only
 //! `ChatMessage` intercepted such links; `linkGuard.ts` now catches the rest
 //! in the frontend and opens them, and this guard is the backstop that holds
@@ -86,8 +86,8 @@ pub fn plugin<R: Runtime>() -> TauriPlugin<R> {
             let dev = if tauri::is_dev() { app.config().build.dev_url.clone() } else { None };
             let verdict = classify(url, dev.as_ref());
             // A video URL's path is its token (media.rs): never log it.
-            let shown = if url.scheme() == "hollow-media" || url.host_str() == Some("hollow-media.localhost") {
-                "a hollow-media URL".to_string()
+            let shown = if url.scheme() == "burrow-media" || url.host_str() == Some("burrow-media.localhost") {
+                "a burrow-media URL".to_string()
             } else {
                 url.to_string()
             };

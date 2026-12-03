@@ -21,9 +21,9 @@ export function previewFailure(error: unknown): PreviewFailure {
   // as a generic error).
   const big = /^image too large to preview \((limit )?(\d+) MB\)/i.exec(raw);
   if (big) return { kind: 'too-large', text: big[1] ? `This picture is over ${big[2]} MB, too large to preview here. Open it in its own app instead.` : `This picture is ${big[2]} MB, too large to preview here (the limit is 10 MB). Open it in its own app instead.`, detail: null };
-  if (/^preview path must be absolute/i.test(raw)) return { kind: 'missing', text: 'Hollow couldn’t tell which folder this path is in, so it can’t find the file.', detail: raw };
+  if (/^preview path must be absolute/i.test(raw)) return { kind: 'missing', text: 'Burrow couldn’t tell which folder this path is in, so it can’t find the file.', detail: raw };
   const plain = plainError(raw);
   if (plain.code === 'not-found') return { kind: 'missing', text: 'It isn’t at this path: it may have been moved or deleted, or the reply named it relative to another folder.', detail: plain.detail ?? raw };
   if (plain.code === 'is-folder') return { kind: 'folder', text: 'This is a folder, not a file, so there’s nothing to preview. Show it in Finder to see what’s inside.', detail: plain.detail ?? raw };
-  return { kind: 'other', text: plain.text || 'Hollow couldn’t read it.', detail: plain.detail };
+  return { kind: 'other', text: plain.text || 'Burrow couldn’t read it.', detail: plain.detail };
 }

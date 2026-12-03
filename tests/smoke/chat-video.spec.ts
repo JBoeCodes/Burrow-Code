@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { choose, chooseNew, optionLabels } from './choose';
 
 /**
- * Videos play inside Hollow (inline video, 2026-10-17). The smoke runs
+ * Videos play inside Burrow (inline video, 2026-10-17). The smoke runs
  * Playwright's Chromium, which has no H.264, so every granted token is
  * served `tests/fixtures/media/tiny.webm` (VP9) through `/__media__/*`, where
  * `mediaSrc` points outside Tauri. The file names stay mp4/mov: the player
@@ -120,7 +120,7 @@ test('a refused video says why and keeps Open and Reveal', async ({ page }) => {
   const reply = page.locator('.work-conversation .chat-msg').last();
   await reply.locator('code.file-ref').first().click();
   const status = pane.locator('figure.media-preview [role="status"]');
-  await expect(status).toContainText('Outside Hollow’s folders');
+  await expect(status).toContainText('Outside Burrow’s folders');
   await expect(status.getByRole('button', { name: 'Open in QuickTime Player' })).toBeVisible();
   await expect(status.getByRole('button', { name: 'Reveal in Finder' })).toBeVisible();
   await expect(pane.locator('figure.media-preview video')).toHaveCount(0);
@@ -140,7 +140,7 @@ test('a video that fails to load falls back to a message, never a black box', as
   // The same file granted again: not a change, so Chromium's
   // MEDIA_ERR_SRC_NOT_SUPPORTED for the refused load reads as a format problem.
   await expect(pane.locator('figure.media-preview [role="status"]'))
-    .toContainText('This video’s format doesn’t play inside Hollow');
+    .toContainText('This video’s format doesn’t play inside Burrow');
   await expect(pane.locator('figure.media-preview video')).toHaveCount(0);
 });
 
@@ -161,7 +161,7 @@ test('a video made through Bash plays under the reply, and never pops the panel 
   await sendTurn(page, 'Render it', [
     { type: 'toolUse', id: 'b1', name: 'Bash', input: { command: 'ffmpeg -i in.mov renders/render.mp4' } },
     { type: 'toolResult', id: 'b1', content: 'done', isError: false },
-    { type: 'assistantText', text: 'Rendered it. <video src="/tmp/hollow/vault/renders/render.mp4" controls></video>' },
+    { type: 'assistantText', text: 'Rendered it. <video src="/tmp/burrow/vault/renders/render.mp4" controls></video>' },
     receiptEvent([{ path: 'renders/render.mp4' }]),
   ]);
   const reply = page.locator('.work-conversation .turn').filter({ has: page.locator('.reply-media') }).last();
@@ -251,7 +251,7 @@ test('a video-only run never auto-opens an older file, and its video joins the F
   const pane = page.getByRole('complementary', { name: 'Preview' });
   // A finished turn opens nothing by itself (run 15 P1).
   await sendTurn(page, 'Write notes', [
-    { type: 'toolUse', id: 'w1', name: 'Write', input: { file_path: '/tmp/hollow/vault/notes/notes.md', content: '# Notes' } },
+    { type: 'toolUse', id: 'w1', name: 'Write', input: { file_path: '/tmp/burrow/vault/notes/notes.md', content: '# Notes' } },
     { type: 'toolResult', id: 'w1', content: 'ok', isError: false },
     { type: 'assistantText', text: 'Wrote the notes.' },
   ], 'run-notes');
@@ -274,8 +274,8 @@ test('a video-only run never auto-opens an older file, and its video joins the F
   await page.locator('.work-conversation .reply-media').last().getByRole('button', { name: 'Open in Preview pane' }).click();
   await expect(pane.getByRole('tab', { selected: true })).toHaveAttribute('title', /^Video\b/);
   const files = pane.getByRole('combobox', { name: 'Files', exact: true });
-  await choose(files, '/tmp/hollow/vault/notes/notes.md');
-  await expect(files).toHaveAttribute('data-value', '/tmp/hollow/vault/notes/notes.md');
+  await choose(files, '/tmp/burrow/vault/notes/notes.md');
+  await expect(files).toHaveAttribute('data-value', '/tmp/burrow/vault/notes/notes.md');
   // The project's notes are pinned above the conversation's files (COO rebuild L4).
   const notes = ['WORKSPACE.md', 'PLAN.md', 'SOURCES.md', 'AGENTS.md'];
   expect((await optionLabels(files)).filter(l => !notes.includes(l))).toEqual(['render.mp4', 'notes.md']);

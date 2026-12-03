@@ -132,22 +132,22 @@ describe('conversation draft persistence', () => {
   });
   it('migrates a legacy slot once without overwriting a newer conversation draft', () => {
     const { store, values } = fixture();
-    values.set('hollow.draft.a', 'Legacy');
+    values.set('burrow.draft.a', 'Legacy');
     store.save('a', 'one', 'Newer', []);
     expect(store.migrate('a', 'one')).toBe(true);
     expect(store.read('a', 'one').text).toBe('Newer'); expect(store.read('a', 'two').text).toBe('');
-    expect(values.has('hollow.draft.a')).toBe(false);
+    expect(values.has('burrow.draft.a')).toBe(false);
   });
   it('retains the legacy source and in-memory draft when storage fails, then retries', () => {
-    const f = fixture(); f.values.set('hollow.draft.a', 'Legacy'); f.fail(true);
+    const f = fixture(); f.values.set('burrow.draft.a', 'Legacy'); f.fail(true);
     expect(f.store.migrate('a', 'one')).toBe(false);
-    expect(f.values.get('hollow.draft.a')).toBe('Legacy');
+    expect(f.values.get('burrow.draft.a')).toBe('Legacy');
     f.store.save('a', 'one', 'Newest unsaved', [image]);
     expect(f.store.read('a', 'one').text).toBe('Newest unsaved');
     expect(f.store.read('a', 'two').text).toBe('');
     f.fail(false); expect(f.store.migrate('a', 'two')).toBe(true);
     expect(f.store.read('a', 'one').text).toBe('Newest unsaved'); expect(f.store.read('a', 'two').text).toBe('');
-    expect(f.values.has('hollow.draft.a')).toBe(false);
+    expect(f.values.has('burrow.draft.a')).toBe(false);
   });
   it('moves only the new-chat slot on acceptance and keeps an in-flight follow-up', () => {
     const { store, storage } = fixture();

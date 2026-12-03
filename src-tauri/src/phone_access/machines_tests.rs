@@ -109,7 +109,7 @@ fn forbidden(resp: &Resp, what: &str) {
 // ── Fixtures ─────────────────────────────────────────────────────────────
 
 #[test]
-fn the_machine_fixtures_are_what_hollow_reads_and_writes() {
+fn the_machine_fixtures_are_what_burrow_reads_and_writes() {
     let request: wire::MachinePairRequest =
         serde_json::from_value(fixture("machines/pair-request.json")).unwrap();
     assert_eq!(request.code.as_deref(), Some("7KQ2-M9XA"));
@@ -126,7 +126,7 @@ fn the_machine_fixtures_are_what_hollow_reads_and_writes() {
         machine_id: "m-8d21c4be90f17a3e".into(),
         slug: Some("mac-mini".into()),
         name: "Mac mini".into(),
-        app: "hollow",
+        app: "burrow",
         api: wire::API,
         peer_api: wire::PEER_API,
         version: "0.5.17".into(),
@@ -218,7 +218,7 @@ fn the_machine_fixtures_are_what_hollow_reads_and_writes() {
 // ── The record ───────────────────────────────────────────────────────────
 
 /// An old `phone.json` (no `kind`, no `machines`) reads as phones; fields a
-/// later Hollow writes are kept on every write; a Mac goes in its own list,
+/// later Burrow writes are kept on every write; a Mac goes in its own list,
 /// which a reader from before M2 never sees, so it can't take a Mac for a
 /// phone.
 #[test]
@@ -272,7 +272,7 @@ fn an_old_record_reads_as_phones_and_unknown_fields_survive_a_write() {
     // The switch off with a Mac paired: phones don't watch, the Mac does.
     assert!(!store.phone_ready() && store.viewers_ready() && store.machines_paired());
 
-    // A Hollow from before M2 reads only `devices`: the Mac's token names
+    // A Burrow from before M2 reads only `devices`: the Mac's token names
     // nothing there.
     #[derive(serde::Deserialize)]
     #[serde(rename_all = "camelCase")]
@@ -347,7 +347,7 @@ async fn a_mac_pairs_through_its_own_window_once_and_gets_a_machine_token() {
     );
     let me = &body["machine"];
     assert_eq!(me["name"], "Test Mac");
-    assert_eq!(me["app"], "hollow");
+    assert_eq!(me["app"], "burrow");
     assert_eq!(me["headless"], false, "the rig has a window");
     assert!(store::valid_machine_id(me["machineId"].as_str().unwrap()));
     assert_eq!(
@@ -580,7 +580,7 @@ fn the_routes_table_names_every_arm_of_dispatch() {
         .expect("dispatch");
     let end = start
         + source[start..]
-            .find("_ => Err(ApiError::not_found(\"Hollow has no such route.\"))")
+            .find("_ => Err(ApiError::not_found(\"Burrow has no such route.\"))")
             .expect("dispatch's last arm");
     let body = &source[start..end];
     let mut arms = std::collections::BTreeSet::new();
@@ -1257,7 +1257,7 @@ async fn a_mac_moves_a_chat_here_once_over_the_routes() {
     );
 }
 
-/// Only the runner takes `POST /v1/machine/coo`: any other Mac's Hollow
+/// Only the runner takes `POST /v1/machine/coo`: any other Mac's Burrow
 /// answers 404 and starts nothing; a phone may not call it.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn only_the_runner_lets_a_mac_start_its_coo() {

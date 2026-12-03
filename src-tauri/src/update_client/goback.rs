@@ -2,10 +2,10 @@
 //! (updates design section 9; lane U row U6). The flow that acts on it is
 //! `goback_run.rs`.
 //!
-//! [`plan`] reads only: whether `.Hollow.app.previous` exists beside the
+//! [`plan`] reads only: whether `.Burrow.app.previous` exists beside the
 //! installed app and what it is (its Info.plist), when each version was
 //! installed (the installer's journals), and the **schema verdict**: every
-//! store's current `PRAGMA user_version` (`hollow_databases::list`) against
+//! store's current `PRAGMA user_version` (`burrow_databases::list`) against
 //! what the previous build knew. A build records what it knows at launch in
 //! `<installer>/known-schemas.json` ([`record_known_schema`]); for a
 //! previous build that predates that record, the Sessions snapshot's
@@ -23,7 +23,7 @@
 //! leave it, so search falls back to scanning: they only add a sentence to
 //! `indexesOff`.
 
-use crate::hollow_databases::DbKind;
+use crate::burrow_databases::DbKind;
 use crate::update_install::journal::{self, Kind, Record, Snapshot};
 use crate::update_install::{restore, verify, Layout, BUNDLE_ID};
 use serde::Serialize;
@@ -258,11 +258,11 @@ pub(crate) struct PlanInputs<'a> {
 }
 
 pub(crate) const NO_PREVIOUS: &str =
-    "There's no previous version on this Mac yet. Hollow keeps one after its first update.";
+    "There's no previous version on this Mac yet. Burrow keeps one after its first update.";
 pub(crate) const NOT_FROM_APPLICATIONS: &str =
-    "This Hollow isn't running from the Applications folder, so it can't go back.";
-pub(crate) const REVIEW_COPY: &str = "This copy of Hollow can't change the installed app.";
-pub(crate) const BUSY: &str = "An update is installing; try again after Hollow reopens.";
+    "This Burrow isn't running from the Applications folder, so it can't go back.";
+pub(crate) const REVIEW_COPY: &str = "This copy of Burrow can't change the installed app.";
+pub(crate) const BUSY: &str = "An update is installing; try again after Burrow reopens.";
 pub(crate) const LOCKED: &str = "Another install is running; try again when it finishes.";
 
 /// Is `app` in the Applications folder? (`/Applications`; under test, any
@@ -423,7 +423,7 @@ fn lost_data(snap: &Snapshot, since: &str, previous: &str) -> Option<UpdateLostD
         )
     } else {
         format!(
-            "{} and {} since {} won't be in Hollow {previous}. They're kept aside in a copy beside the Sessions database (.before-go-back), not deleted.",
+            "{} and {} since {} won't be in Burrow {previous}. They're kept aside in a copy beside the Sessions database (.before-go-back), not deleted.",
             plural(chats, "chat started", "chats started"),
             plural(messages, "message", "messages"),
             when(since)
@@ -476,7 +476,7 @@ fn plan_inner(i: &PlanInputs) -> UpdateGoBackPlan {
     let Some(state_dir) = i.state_dir else {
         return refuse(
             out,
-            "Hollow can't find its installer folder, so it can't go back.",
+            "Burrow can't find its installer folder, so it can't go back.",
         );
     };
     let layout = Layout::for_app(app);
@@ -489,13 +489,13 @@ fn plan_inner(i: &PlanInputs) -> UpdateGoBackPlan {
     let info = match verify::read_info(&layout.previous) {
         Ok(info) => info,
         Err(e) => {
-            let why = format!("The previous copy of Hollow can't be read ({e}).");
+            let why = format!("The previous copy of Burrow can't be read ({e}).");
             return refuse(out, &why);
         }
     };
     if info.bundle_id != BUNDLE_ID {
         let why = format!(
-            "The kept copy beside Hollow isn't Hollow ({}).",
+            "The kept copy beside Burrow isn't Burrow ({}).",
             info.bundle_id
         );
         return refuse(out, &why);
@@ -508,7 +508,7 @@ fn plan_inner(i: &PlanInputs) -> UpdateGoBackPlan {
     if verify::compare_versions(&info.version, i.running_version) != Some(std::cmp::Ordering::Less)
     {
         let why = format!(
-            "The kept copy is Hollow {}, which isn't older than this one.",
+            "The kept copy is Burrow {}, which isn't older than this one.",
             info.version
         );
         return refuse(out, &why);
@@ -539,7 +539,7 @@ fn plan_inner(i: &PlanInputs) -> UpdateGoBackPlan {
     let mut newer_paths: Vec<PathBuf> = Vec::new();
     let mut off: Vec<DbKind> = Vec::new();
     if let Some(support) = i.support {
-        for f in crate::hollow_databases::list(support, Path::new("/"), false) {
+        for f in crate::burrow_databases::list(support, Path::new("/"), false) {
             let Some(current) = f.schema_version else {
                 continue;
             };
@@ -570,7 +570,7 @@ fn plan_inner(i: &PlanInputs) -> UpdateGoBackPlan {
         .into_iter()
         .map(|kind| {
             format!(
-                "Hollow {} leaves the {} off (it was rebuilt for this version), so search reads your files directly until you update again.",
+                "Burrow {} leaves the {} off (it was rebuilt for this version), so search reads your files directly until you update again.",
                 info.version,
                 index_words(kind)
             )
@@ -598,7 +598,7 @@ fn plan_inner(i: &PlanInputs) -> UpdateGoBackPlan {
         .as_ref()
         .and_then(|(s, at)| lost_data(s, at, &info.version));
     let summary = format!(
-        "Hollow {} can't safely read the chats this version saved (it would open {} without knowing its newer format). Going back puts your chats back as they were before the update.",
+        "Burrow {} can't safely read the chats this version saved (it would open {} without knowing its newer format). Going back puts your chats back as they were before the update.",
         info.version,
         newer
             .iter()
@@ -614,7 +614,7 @@ fn plan_inner(i: &PlanInputs) -> UpdateGoBackPlan {
     if !uncovered.is_empty() {
         out.restore_available = false;
         let why = format!(
-            "Hollow {} can't safely read {} as this version left {}, and the data from before the update doesn't include {}, so it can't go back.",
+            "Burrow {} can't safely read {} as this version left {}, and the data from before the update doesn't include {}, so it can't go back.",
             info.version,
             uncovered.join(", "),
             if uncovered.len() == 1 { "it" } else { "them" },
@@ -624,7 +624,7 @@ fn plan_inner(i: &PlanInputs) -> UpdateGoBackPlan {
     }
     if !out.restore_available {
         let why = format!(
-            "Hollow {} can't safely read the chats this version saved, and there's no intact copy of them from before the update to put back{}.",
+            "Burrow {} can't safely read the chats this version saved, and there's no intact copy of them from before the update to put back{}.",
             info.version,
             out.snapshot
                 .as_ref()

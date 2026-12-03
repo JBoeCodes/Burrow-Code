@@ -86,12 +86,12 @@ function HistoryRecoveryContent(props: { notePath?: string; runId?: string }) {
     const ok = await showConfirm({
       title: force ? 'Force restore this file?' : 'Restore this file?',
       body: force && change.unverified
-        ? `${change.vaultPath}\n\nChanges unknown: the run that listed this file ended with Hollow's process, so the list may include edits you made while Hollow was down.${sharedForce ? ' Another conversation in this workspace also changed it.' : ''} Hollow will snapshot the current file first, then replace it with the pre-run version.${notionRestoreWarning([change])}`
+        ? `${change.vaultPath}\n\nChanges unknown: the run that listed this file ended with Burrow's process, so the list may include edits you made while Burrow was down.${sharedForce ? ' Another conversation in this workspace also changed it.' : ''} Burrow will snapshot the current file first, then replace it with the pre-run version.${notionRestoreWarning([change])}`
         : force && sharedForce
-        ? `${change.vaultPath}\n\nAnother conversation in this workspace also changed this file. Hollow will snapshot the current file first, then replace it with the pre-run version without checking whether it changed since this run.${notionRestoreWarning([change])}`
+        ? `${change.vaultPath}\n\nAnother conversation in this workspace also changed this file. Burrow will snapshot the current file first, then replace it with the pre-run version without checking whether it changed since this run.${notionRestoreWarning([change])}`
         : force
-        ? `${change.vaultPath}\n\nThe current file no longer matches the saved after-version. Hollow will snapshot it first, then replace it with the pre-run version.${notionRestoreWarning([change])}`
-        : `${change.vaultPath}\n\nHollow will restore the pre-run version only if the current file still matches this run. The restore is recorded as a new reversible history run.${shared ? '\n\nAnother conversation in this workspace also changed this file while this run was going; Hollow will ask again before undoing its work.' : ''}${notionRestoreWarning([change])}`,
+        ? `${change.vaultPath}\n\nThe current file no longer matches the saved after-version. Burrow will snapshot it first, then replace it with the pre-run version.${notionRestoreWarning([change])}`
+        : `${change.vaultPath}\n\nBurrow will restore the pre-run version only if the current file still matches this run. The restore is recorded as a new reversible history run.${shared ? '\n\nAnother conversation in this workspace also changed this file while this run was going; Burrow will ask again before undoing its work.' : ''}${notionRestoreWarning([change])}`,
       confirmLabel: force ? 'Force restore' : 'Restore',
       danger: force,
     });
@@ -110,7 +110,7 @@ function HistoryRecoveryContent(props: { notePath?: string; runId?: string }) {
           body: isSharedRestoreConflict(message)
             ? `${change.vaultPath}\n\nAnother conversation in this workspace ran at the same time and changed this file too. History can’t tell whose edit it was, so restoring it could undo that conversation’s work.\n\nForce restore snapshots the current version first but replaces it.`
             : isChangesUnknown(message)
-            ? `${change.vaultPath}\n\nThis run ended with Hollow's process, so its list of changes may include edits you made while Hollow was down. Restoring could undo them.\n\nForce restore snapshots the current version first but replaces it.`
+            ? `${change.vaultPath}\n\nThis run ended with Burrow's process, so its list of changes may include edits you made while Burrow was down. Restoring could undo them.\n\nForce restore snapshots the current version first but replaces it.`
             : `${change.vaultPath}\n\n${message}\n\nForce restore snapshots the current version first but replaces it.`,
           confirmLabel: 'Review force restore',
           danger: true,
@@ -130,7 +130,7 @@ function HistoryRecoveryContent(props: { notePath?: string; runId?: string }) {
       title: force ? 'Force restore this entire run?' : 'Restore this entire run?',
       body: force
         ? `${run.changes.length} files will be returned to their pre-run versions. Current content is snapshotted first, but every file will be replaced.${notionRestoreWarning(run.changes)}`
-        : `Hollow will preflight all ${run.changes.length} files before writing anything. If any current file differs, the entire restore is cancelled with no partial writes.${notionRestoreWarning(run.changes)}`,
+        : `Burrow will preflight all ${run.changes.length} files before writing anything. If any current file differs, the entire restore is cancelled with no partial writes.${notionRestoreWarning(run.changes)}`,
       confirmLabel: force ? 'Force restore run' : 'Restore run',
       danger: force,
     });
@@ -150,7 +150,7 @@ function HistoryRecoveryContent(props: { notePath?: string; runId?: string }) {
         setBusy(null);
         const retry = await showConfirm({
           title: 'Changes unknown',
-          body: `This run ended with Hollow's process, so its list of changes may include edits you made while Hollow was down. Restoring the whole run could undo them.\n\nForce restore snapshots every current file first but replaces them.`,
+          body: `This run ended with Burrow's process, so its list of changes may include edits you made while Burrow was down. Restoring the whole run could undo them.\n\nForce restore snapshots every current file first but replaces them.`,
           confirmLabel: 'Review force restore',
           danger: true,
         });
@@ -228,7 +228,7 @@ function HistoryRecoveryContent(props: { notePath?: string; runId?: string }) {
               <>
                 <div class="history-detail-head">
                   <div><strong>{runTitle(run(), id => workspaces().find(w => w.id === id)?.title)}</strong>
-                    <div class="settings-row-v">{fmtWhen(run().startedAt)} · {runOutcome(run().status).label} · {run().changes.length} {run().changes.length === 1 ? 'file' : 'files'} changed{run().scope ? '; its workspace folder and what it changed through Hollow are recorded here, repository changes are in the run’s record' : ''}</div>
+                    <div class="settings-row-v">{fmtWhen(run().startedAt)} · {runOutcome(run().status).label} · {run().changes.length} {run().changes.length === 1 ? 'file' : 'files'} changed{run().scope ? '; its workspace folder and what it changed through Burrow are recorded here, repository changes are in the run’s record' : ''}</div>
                     <details class="history-technical"><summary>Technical details</summary><div class="settings-row-v">Run <code>{run().id}</code>{run().sourceId ? <> · source <code>{run().sourceId}</code></> : null}{run().scope ? <> · workspace folder <code>{run().scope}</code></> : null}</div></details></div>
                   <button class="btn" disabled={!!busy() || run().changes.length === 0 || run().status === 'running' || !runRecoverable(run()) || sharedChanges(run()).length > 0} title={!runRecoverable(run()) ? 'History can’t restore every file in this run; see the list above the files.' : sharedChanges(run()).length > 0 ? 'Another conversation also changed some of these files; restore them one at a time.' : undefined} onClick={() => restoreRun(run())}>Restore entire run</button>
                 </div>
@@ -251,7 +251,7 @@ function HistoryRecoveryContent(props: { notePath?: string; runId?: string }) {
                     <Show when={nonEmpty(sharedChanges(run()))} fallback={<p>No file was changed by both.</p>}>
                       {shared => (
                         <>
-                          <p>{shared().length === 1 ? 'This file was' : `These ${shared().length} files were`} changed by both, and History can’t tell whose edit was whose. Hollow asks before restoring {shared().length === 1 ? 'it' : 'them'}, since that could undo the other conversation’s work; restore the run’s other files one at a time.</p>
+                          <p>{shared().length === 1 ? 'This file was' : `These ${shared().length} files were`} changed by both, and History can’t tell whose edit was whose. Burrow asks before restoring {shared().length === 1 ? 'it' : 'them'}, since that could undo the other conversation’s work; restore the run’s other files one at a time.</p>
                           <ul class="history-flag-list">
                             <For each={shared()}>{change => <li><code>{change.vaultPath}</code></li>}</For>
                           </ul>
@@ -274,7 +274,7 @@ function HistoryRecoveryContent(props: { notePath?: string; runId?: string }) {
                 <Show when={protectedFlags(run()).length > 0}>
                   <div class="settings-banner warn history-run-flags" role="note">
                     <strong>Protected changes in this run</strong>
-                    <p>Hollow did not make these changes itself. A changed automation is paused until you approve it in Automations → Permission changes; restore anything else from this run.</p>
+                    <p>Burrow did not make these changes itself. A changed automation is paused until you approve it in Automations → Permission changes; restore anything else from this run.</p>
                     <ul class="history-flag-list">
                       <For each={protectedFlags(run())}>{flag => <li>{runFlagLine(flag)}</li>}</For>
                     </ul>
@@ -283,7 +283,7 @@ function HistoryRecoveryContent(props: { notePath?: string; runId?: string }) {
                 <Show when={sharedDocFlags(run()).length > 0}>
                   <div class="settings-banner warn history-run-flags" role="note">
                     <strong>A shared file was written over</strong>
-                    <p>This run wrote a workspace file back from an older copy after another conversation or Hollow changed it. Each line below says what Hollow did about it.</p>
+                    <p>This run wrote a workspace file back from an older copy after another conversation or Burrow changed it. Each line below says what Burrow did about it.</p>
                     <ul class="history-flag-list">
                       <For each={sharedDocFlags(run())}>{flag => <li>{runFlagLine(flag)}</li>}</For>
                     </ul>
@@ -297,7 +297,7 @@ function HistoryRecoveryContent(props: { notePath?: string; runId?: string }) {
                         <button class="panel-link history-change-path" onClick={() => openFile(change.vaultPath)}>{change.vaultPath}</button>
                         <Show when={(change.alsoChangedBy ?? []).length > 0}><span class="settings-state-chip" data-state="warn" title="Another conversation in this workspace changed this file at the same time">shared</span></Show>
                         <Show when={change.unattributed}><span class="settings-state-chip" title="None of this run's own edits named this file">another chat</span></Show>
-                        <Show when={change.unverified}><span class="settings-state-chip" data-state="warn" title="This run ended with Hollow's process. Changes unknown: this may include edits you made while Hollow was down.">changes unknown</span></Show>
+                        <Show when={change.unverified}><span class="settings-state-chip" data-state="warn" title="This run ended with Burrow's process. Changes unknown: this may include edits you made while Burrow was down.">changes unknown</span></Show>
                         <span class="history-change-size">{coverageLabel(sideCoverage(change, 'after')) || (change.afterSize == null ? 'deleted' : fmtBytes(change.afterSize))}</span>
                         <button class="btn ghost sm" disabled={!change.text || !!busy() || !!uncapturedReason(change)} onClick={() => loadPreview(run(), change)}>{busy() === `${run().id}:${change.vaultPath}:preview` ? 'Opening…' : 'Preview'}</button>
                         <button class="btn ghost sm" disabled={!!busy() || run().status === 'running' || !!uncapturedReason(change)} title={uncapturedReason(change) ?? undefined} onClick={() => restoreChange(run(), change)}>Restore</button>

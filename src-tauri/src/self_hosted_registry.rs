@@ -2,13 +2,13 @@
 //! endpoints and Settings' Test. Settings, Models, Self-hosted models
 //! lists, adds, edits, switches off, removes and tests them.
 //!
-//! - **File.** `self-hosted-models.json` in Hollow's app data, beside
+//! - **File.** `self-hosted-models.json` in Burrow's app data, beside
 //!   `agent-settings.json` ([`crate::agent_settings::app_data_dir`]), written
 //!   atomically. Schema v1: `{"version":1,"entries":[…]}`, each entry a
 //!   [`SelfHostedEntry`] (camelCase). A missing file is an empty list.
 //!   Another version, or a file that can't be read or parsed, is reported in
 //!   the list's `error` (never a crash) and refuses every change until it is
-//!   fixed or moved aside, so Hollow never overwrites it.
+//!   fixed or moved aside, so Burrow never overwrites it.
 //! - **Validation** ([`normalize`]) on every save, one plain message per
 //!   rule; effort levels are stored lowest first.
 //! - **Preset** ([`preset`]): Qwen3.8 27B on Cloud Run. Settings offers it
@@ -34,7 +34,7 @@ use std::time::{Duration, Instant};
 
 /// The registry's file name inside the app-data folder.
 pub const FILE: &str = "self-hosted-models.json";
-/// The schema version this Hollow reads and writes.
+/// The schema version this Burrow reads and writes.
 pub const VERSION: u64 = 1;
 /// Anthropic's Messages API: the entry rides the Claude harness and shows
 /// in the Claude model menu.
@@ -46,7 +46,7 @@ pub const API_OPENAI: &str = "openai";
 /// (`model_reasoning_effort` has no `max`; Codex refuses its config with it).
 pub const CODEX_LEVELS: [&str; 4] = ["low", "medium", "high", "xhigh"];
 /// The smallest context window an entry may claim: Claude Code compacts at
-/// 100,000 tokens at the earliest, and a Hollow chat turn's first call is
+/// 100,000 tokens at the earliest, and a Burrow chat turn's first call is
 /// about 52,000 (Q0), so a smaller window would overflow before compacting.
 pub const MIN_CONTEXT_WINDOW: u32 = 110_000;
 pub const MAX_CONTEXT_WINDOW: u32 = 10_000_000;
@@ -64,7 +64,7 @@ const TEST_KEY_TTL: Duration = Duration::from_secs(120);
 /// forwarder's own upstream limit (15 minutes) plus a margin.
 const TEST_CALL_TIMEOUT: Duration = Duration::from_secs(16 * 60);
 const ANTHROPIC_VERSION: &str = "2023-06-01";
-/// Most of a health or model-list answer Hollow reads.
+/// Most of a health or model-list answer Burrow reads.
 const HEALTH_BYTES: usize = 4 * 1024;
 const MODELS_BYTES: usize = 256 * 1024;
 
@@ -98,7 +98,7 @@ pub struct SelfHostedEntry {
     pub enabled: bool,
 }
 
-/// How Hollow's forwarder signs in to the endpoint.
+/// How Burrow's forwarder signs in to the endpoint.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 #[serde(tag = "kind", rename_all = "camelCase")]
@@ -292,7 +292,7 @@ pub fn normalize(mut entry: SelfHostedEntry) -> Result<SelfHostedEntry, String> 
         );
     }
     if !(MIN_CONTEXT_WINDOW..=MAX_CONTEXT_WINDOW).contains(&entry.context_window) {
-        return Err("The context window must be between 110,000 and 10,000,000 tokens: Claude Code compacts at 100,000 tokens at the earliest, and a Hollow chat turn's first call is about 52,000.".into());
+        return Err("The context window must be between 110,000 and 10,000,000 tokens: Claude Code compacts at 100,000 tokens at the earliest, and a Burrow chat turn's first call is about 52,000.".into());
     }
     entry.effort_levels = effort_levels(&entry.effort_levels)?;
     if entry.api_style == API_OPENAI {
@@ -333,7 +333,7 @@ pub fn normalize(mut entry: SelfHostedEntry) -> Result<SelfHostedEntry, String> 
 
 /// Whether `model` is an id Claude Code uses for its own models: anything
 /// starting `claude`, or one of its aliases (any case), each with or
-/// without trailing `[…]` suffixes (`opus[1m]`, Q4 review). Hollow remembers
+/// without trailing `[…]` suffixes (`opus[1m]`, Q4 review). Burrow remembers
 /// each entry's window and effort levels by served id, so an entry under
 /// such an id would change ordinary Claude runs (Q3 review).
 fn claude_model_id(model: &str) -> bool {
@@ -347,7 +347,7 @@ fn claude_model_id(model: &str) -> bool {
 
 /// Q9 review: whether `model` is shaped like an id OpenAI uses for its own
 /// models (`gpt-…`, `codex-…`, `chatgpt-…`, or `o` and a digit: `o3`,
-/// `o4-mini`), any case. An `openai` entry may not serve one: Hollow
+/// `o4-mini`), any case. An `openai` entry may not serve one: Burrow
 /// remembers each entry's served id, and a plain Codex run on it is then
 /// refused (`self_hosted::needs_target_on`), so an entry serving `gpt-5.5`
 /// would refuse every ordinary Codex run on `gpt-5.5`.
@@ -462,12 +462,12 @@ pub(crate) fn read_at(path: &Path) -> Result<Vec<SelfHostedEntry>, String> {
         Some(VERSION) => {}
         Some(other) => {
             return Err(format!(
-                "{FILE} is version {other}; this Hollow reads version {VERSION}. Update Hollow, or move the file aside to start a new list."
+                "{FILE} is version {other}; this Burrow reads version {VERSION}. Update Burrow, or move the file aside to start a new list."
             ))
         }
         None => {
             return Err(format!(
-                "{FILE} has no version number, so Hollow won't read or change it. Fix it or move it aside."
+                "{FILE} has no version number, so Burrow won't read or change it. Fix it or move it aside."
             ))
         }
     }
@@ -872,7 +872,7 @@ async fn one_token(
         if e.is_timeout() {
             "The model didn't answer within 16 minutes.".to_string()
         } else {
-            "Hollow's local forwarder didn't answer.".to_string()
+            "Burrow's local forwarder didn't answer.".to_string()
         }
     })?;
     let first_byte = ms(started);

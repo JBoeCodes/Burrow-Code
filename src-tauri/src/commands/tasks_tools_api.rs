@@ -7,7 +7,7 @@
 //! localStorage, so the UI can never disagree with what runs attach.
 
 /// Persist and apply the Task tools switch. New chat turns and automations
-/// attach (or stop attaching) `hollow_tasks`; a run already holding the vault
+/// attach (or stop attaching) `burrow_tasks`; a run already holding the vault
 /// keeps its server, and the broker refuses its writes while the switch is
 /// off.
 #[tauri::command]

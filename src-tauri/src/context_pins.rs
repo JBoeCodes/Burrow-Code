@@ -21,7 +21,7 @@
 //! **The promotion offer.** Three of the strongest rules ([`SAFETY_RULES`]) sit
 //! in `memory/`, which a chat reads only through recall or the index, not in
 //! `me/Guardrails.md`, which every chat reads in full. Once per rule, a minute
-//! or two after launch, Hollow files a learning proposal that would add the
+//! or two after launch, Burrow files a learning proposal that would add the
 //! rule's one-line description to `me/Guardrails.md`: a Waiting on you card
 //! (decision D3: Guardrails and Decisions change only by a card, never
 //! silently), editable before Save, and Reject keeps the memory as it is. A

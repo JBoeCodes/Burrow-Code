@@ -16,11 +16,11 @@ import { SettingsSheet, openerRef } from './SettingsSheet';
 import '../styles/runs-on.css';
 
 /** Settings, Devices, Remote runner (remote runners 2,
- *  2026-11-03). Off until the person names a runner: Hollow ships no host,
- *  so a new Hollow never reaches anyone's machine. Set up asks for the SSH
+ *  2026-11-03). Off until the person names a runner: Burrow ships no host,
+ *  so a new Burrow never reaches anyone's machine. Set up asks for the SSH
  *  host (a Host entry in ~/.ssh/config for the runner's own account),
  *  checks it read-only and saves it as this Mac's runner
- *  (~/.config/hollow/slot-remote). Once set: its host, its state and owner
+ *  (~/.config/burrow/slot-remote). Once set: its host, its state and owner
  *  (RunnerStatusBlock, with Record me as owner) and Turn off. Set up also
  *  holds RunnerSetupWizard (remote runners 3): a runner from scratch, step
  *  by step; Set up again opens it once a runner is set. Naming a runner
@@ -99,7 +99,7 @@ export function RemoteRunnerRow(props: { runner: string | null | undefined; onCh
                   <Show when={s().machine}>{m => <span> · {m()}</span>}</Show>
                   <Show when={s().preflight}>{p => <p class="runner-status-line">{p()}</p>}</Show>
                   <Show when={s().message}>{m => <p class="settings-row-warn runner-status-why">{m()}</p>}</Show>
-                  <Show when={s().owner?.state === 'other'}><p class="settings-row-warn runner-status-why">Another Hollow has recorded itself as this runner's owner.</p></Show>
+                  <Show when={s().owner?.state === 'other'}><p class="settings-row-warn runner-status-why">Another Burrow has recorded itself as this runner's owner.</p></Show>
                   <Show when={s().owner?.otherKeys}>{n => <p class="settings-row-warn runner-status-why">{n()} other SSH {n() === 1 ? 'key' : 'keys'} can log in to its runner account.</p>}</Show>
                 </div>
               )}

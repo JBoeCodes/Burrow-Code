@@ -28,11 +28,11 @@ describe('browser-mock connected inventory (next-level P07)', () => {
     const status = mockDirectoryStatus(state);
     expect(status.files).toBeUndefined();
     expect(status.coverage).toMatchObject({ indexed: 2804, available: 2804, omitted: 0, tooLarge: 1, needsReader: 0, extracted: 1 });
-    // R14a: the mock PDF is read by Hollow and opens to its text.
+    // R14a: the mock PDF is read by Burrow and opens to its text.
     expect(mockConnectedFiles(state, { fileState: 'extracted' }).files.map(f => f.path)).toEqual([DECK_PATH]);
     expect(mockReadConnectedFile(state, DECK_PATH)).toMatch(/^## Page 1\nQ3 regional review\n/);
     expect(mockConnectedFiles(state, { fileState: 'tooLarge' }).files.map(f => f.relative)).toEqual(['Launch/exports/ledger-2025.csv']);
-    expect(() => mockReadConnectedFile(state, '/Hollow/Projects/Launch/exports/ledger-2025.csv')).toThrow(/larger than the 1 MB/);
+    expect(() => mockReadConnectedFile(state, '/Burrow/Projects/Launch/exports/ledger-2025.csv')).toThrow(/larger than the 1 MB/);
   });
   it('a seeded legacy fixture keeps working (readable flag only)', () => {
     localStorage.setItem('mockDirectories', JSON.stringify({ version: 1, projects: [], warnings: [], refreshedAt: NOW, files: [{ path: '/p/A/deck.key', relative: 'A/deck.key', projectId: 'a', size: 1, readable: false }] }));

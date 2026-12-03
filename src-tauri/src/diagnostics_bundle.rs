@@ -1,18 +1,18 @@
 //! "Save diagnostics…" (overnight C6): one local zip a person can attach to a
-//! bug report. Hollow never sends it anywhere; the person picks the folder.
+//! bug report. Burrow never sends it anywhere; the person picks the folder.
 //!
-//! **What goes in** (`hollow-diagnostics-<stamp>.zip`):
+//! **What goes in** (`burrow-diagnostics-<stamp>.zip`):
 //! - `README.txt`: what the bundle holds and what was left out.
 //! - `versions.json`: the build identity (version, commit, dirty), instance,
-//!   OS and architecture, macOS version, which agent CLI Hollow found.
+//!   OS and architecture, macOS version, which agent CLI Burrow found.
 //! - `health.json`: the newest health-journal lines (`health::recent`).
 //! - `receipts.json`: the newest [`RECEIPTS`] run receipts, metadata only:
 //!   status, how it ended, timings, counts, check kinds and outcomes, failure
 //!   labels. No commands, excerpts, file paths or session keys.
 //! - `logs/…`: the last [`LOG_TAIL`] bytes of each install log under
-//!   `~/Library/Logs/<Hollow>/self-install/`, at most [`LOGS`] files. The
+//!   `~/Library/Logs/<Burrow>/self-install/`, at most [`LOGS`] files. The
 //!   `services/` logs there (dev-server output) never go in.
-//! - `debug-logs.json`: the debug logs in `~/.cache/<hollow>/` by name, size,
+//! - `debug-logs.json`: the debug logs in `~/.cache/<burrow>/` by name, size,
 //!   time and header line only. Their bodies are raw model replies, which
 //!   quote notes, so they never go in.
 //!
@@ -41,9 +41,9 @@ pub const LOG_TAIL: u64 = 256 * 1024;
 pub struct Sources {
     pub vault: PathBuf,
     pub home: PathBuf,
-    /// `~/.cache/<hollow>`: debug logs, listed only.
+    /// `~/.cache/<burrow>`: debug logs, listed only.
     pub debug_dir: PathBuf,
-    /// `~/Library/Logs/<Hollow>`: only its `self-install/` logs go in (its
+    /// `~/Library/Logs/<Burrow>`: only its `self-install/` logs go in (its
     /// `services/` folder holds arbitrary dev-server output and never does).
     pub logs_dir: PathBuf,
 }
@@ -53,7 +53,7 @@ const INSTALL_LOGS: &str = "self-install";
 
 impl Sources {
     pub fn for_this_mac(vault: &Path) -> Result<Self, String> {
-        let home = dirs::home_dir().ok_or("Hollow can't find your home folder.")?;
+        let home = dirs::home_dir().ok_or("Burrow can't find your home folder.")?;
         Ok(Self {
             vault: vault.to_path_buf(),
             debug_dir: crate::instance::dot_cache_dir(&home),
@@ -143,7 +143,7 @@ pub fn save(
         );
     }
     let files = contents(sources, now);
-    let stem = format!("hollow-diagnostics-{}", now.format("%Y%m%d-%H%M%S"));
+    let stem = format!("burrow-diagnostics-{}", now.format("%Y%m%d-%H%M%S"));
     let (path, file) = create_new(&target, &stem)?;
     let written = write_zip(file, &files);
     if let Err(e) = written {
@@ -179,7 +179,7 @@ fn create_new(dir: &Path, stem: &str) -> Result<(PathBuf, std::fs::File), String
         match options.open(&path) {
             Ok(f) => return Ok((path, f)),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
-            Err(e) => return Err(format!("Hollow couldn't create a file there ({e}).")),
+            Err(e) => return Err(format!("Burrow couldn't create a file there ({e}).")),
         }
     }
     Err("Too many diagnostics files with that name in that folder.".into())
@@ -211,8 +211,8 @@ pub fn contents(sources: &Sources, now: chrono::DateTime<chrono::Local>) -> Vec<
     let logs = log_tails(sources);
     let debug = debug_listing(sources);
     let readme = format!(
-        "Hollow diagnostics, saved {}.\n\n\
-         Saved on this Mac only; Hollow never sends it. Attach it to a bug report if you choose.\n\n\
+        "Burrow diagnostics, saved {}.\n\n\
+         Saved on this Mac only; Burrow never sends it. Attach it to a bug report if you choose.\n\n\
          versions.json    build, instance, OS, agent CLI found\n\
          health.json      newest health-journal lines\n\
          receipts.json    newest {RECEIPTS} run receipts: status, timings, counts (no commands, excerpts or file paths)\n\
@@ -273,7 +273,7 @@ fn versions() -> Value {
         "macos": macos_version(),
         "claudeCli": crate::chat::find_claude_binary().map(|p| p.to_string_lossy().to_string()),
         "debugLogEnabled": matches!(
-            std::env::var("HOLLOW_DEBUG_LOG").ok().as_deref(),
+            std::env::var("BURROW_DEBUG_LOG").ok().as_deref(),
             Some("1" | "true" | "yes" | "on")
         ),
     })
@@ -429,8 +429,8 @@ mod tests {
         let dir = tempfile::Builder::new().prefix("home-").tempdir().unwrap();
         let home = dir.path().to_path_buf();
         let vault = home.join("vault");
-        let logs_dir = home.join("Library/Logs/Hollow");
-        let debug_dir = home.join(".cache/hollow");
+        let logs_dir = home.join("Library/Logs/Burrow");
+        let debug_dir = home.join(".cache/burrow");
         std::fs::create_dir_all(vault.join("notes")).unwrap();
         std::fs::create_dir_all(logs_dir.join("self-install")).unwrap();
         std::fs::create_dir_all(logs_dir.join("services/abc")).unwrap();
@@ -512,7 +512,7 @@ mod tests {
         let saved = save(&sources, &out, now()).unwrap();
         assert!(saved
             .path
-            .ends_with("hollow-diagnostics-20261010-030405.zip"));
+            .ends_with("burrow-diagnostics-20261010-030405.zip"));
         let files = unzip(&saved.path);
         let names: Vec<&str> = files.iter().map(|(n, _)| n.as_str()).collect();
         assert_eq!(
@@ -615,7 +615,7 @@ mod tests {
         let second = save(&sources, &out, now()).unwrap();
         assert!(second
             .path
-            .ends_with("hollow-diagnostics-20261010-030405-2.zip"));
+            .ends_with("burrow-diagnostics-20261010-030405-2.zip"));
         assert_ne!(first.path, second.path);
         assert!(save(&sources, &sources.vault.join("notes"), now())
             .unwrap_err()

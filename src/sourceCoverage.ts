@@ -4,7 +4,7 @@
  * its warning strings. This turns both into one headline plus the actionable
  * details, without ever presenting incomplete or unknown coverage as complete.
  * Since P07 the inventory is complete up to a per-project share and a safety
- * bound; files past either are counted (`omitted`), and listed files Hollow
+ * bound; files past either are counted (`omitted`), and listed files Burrow
  * can't read are counted as too large or needing a reader, never as empty.
  */
 import type { DirectoryConnection, SourceCoverage } from './api';
@@ -17,9 +17,9 @@ export type CoverageSummary = {
   capped: SourceCoverage['projects'];
   /** Warnings that are not about limits (read errors, a stale inventory). */
   other: string[];
-  /** Listed files whose contents Hollow doesn't read (needsReader: images). */
+  /** Listed files whose contents Burrow doesn't read (needsReader: images). */
   unread: { tooLarge: number; needsReader: number };
-  /** Listed PDF and Office files whose text Hollow reads itself (R14a). */
+  /** Listed PDF and Office files whose text Burrow reads itself (R14a). */
   extracted: number;
   /** Listed / seen / seen-but-not-listed. */
   counts: { indexed: number; available: number; omitted: number };
@@ -73,8 +73,8 @@ export function summarizeCoverage(c: Pick<DirectoryConnection, 'projects' | 'war
     unread.tooLarge ? `${n(unread.tooLarge)} ${unread.tooLarge === 1 ? 'is' : 'are'} too large to read` : '',
     unread.needsReader ? `${n(unread.needsReader)} ${unread.needsReader === 1 ? 'needs' : 'need'} a reader` : '',
   ].filter(Boolean).join(' and ');
-  const readByHollow = extracted ? ` ${n(extracted)} PDF and Office ${extracted === 1 ? 'file is' : 'files are'} read by Hollow.` : '';
-  return { state: other.length ? 'partial' : 'complete', headline: `${files(indexed)} across ${projects}, all indexed.${readByHollow}${notRead ? ` ${notRead[0].toUpperCase()}${notRead.slice(1)}.` : ''}${excluded}`, capped, other, unread, extracted, counts };
+  const readByBurrow = extracted ? ` ${n(extracted)} PDF and Office ${extracted === 1 ? 'file is' : 'files are'} read by Burrow.` : '';
+  return { state: other.length ? 'partial' : 'complete', headline: `${files(indexed)} across ${projects}, all indexed.${readByBurrow}${notRead ? ` ${notRead[0].toUpperCase()}${notRead.slice(1)}.` : ''}${excluded}`, capped, other, unread, extracted, counts };
 }
 
 /** Settings, Advanced, Search & indexes's progress for Search inside project files
@@ -117,5 +117,5 @@ export function refreshedLabel(refreshedAt: string | undefined, now = Date.now()
 
 /** What leaving a folder out does, stated before it happens. */
 export function exclusionConsequence(relative: string, files: number): string {
-  return `Hollow stops indexing “${relative}” (${n(files)} indexed ${files === 1 ? 'file' : 'files'}). Library won’t list it and agents won’t receive excerpts from it. Nothing inside the folder changes, and you can include it again here. Hollow rescans your projects afterwards.`;
+  return `Burrow stops indexing “${relative}” (${n(files)} indexed ${files === 1 ? 'file' : 'files'}). Library won’t list it and agents won’t receive excerpts from it. Nothing inside the folder changes, and you can include it again here. Burrow rescans your projects afterwards.`;
 }

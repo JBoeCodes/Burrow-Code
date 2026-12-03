@@ -68,7 +68,7 @@ pub(crate) struct Facts {
     pub locale: Option<String>,
 }
 
-pub(crate) const NO_NETWORK: &str = "Hollow never sends your voice to a network service.";
+pub(crate) const NO_NETWORK: &str = "Burrow never sends your voice to a network service.";
 
 fn status(state: &str, locale: Option<String>, reason: Option<String>) -> DictationStatus {
     DictationStatus {
@@ -100,7 +100,7 @@ pub(crate) fn status_from(f: &Facts) -> DictationStatus {
             return status(
                 "denied",
                 None,
-                Some("Speech recognition is off for Hollow. Turn it on in System Settings → Privacy & Security → Speech Recognition.".into()),
+                Some("Speech recognition is off for Burrow. Turn it on in System Settings → Privacy & Security → Speech Recognition.".into()),
             )
         }
         Auth::Restricted => {
@@ -118,7 +118,7 @@ pub(crate) fn status_from(f: &Facts) -> DictationStatus {
             return status(
                 "denied",
                 None,
-                Some("Microphone access is off for Hollow. Turn it on in System Settings → Privacy & Security → Microphone.".into()),
+                Some("Microphone access is off for Burrow. Turn it on in System Settings → Privacy & Security → Microphone.".into()),
             )
         }
         Auth::NotDetermined => return status("needsPermission", f.locale.clone(), None),

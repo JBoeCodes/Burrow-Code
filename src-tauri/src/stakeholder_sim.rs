@@ -6,7 +6,7 @@
 //! [`draft_persona`] writes it from the vault's own evidence: `people/`
 //! notes whose role matches, settled decision records (`decisions/`), the
 //! person's `me/Decisions.md` and accepted person facts. Each piece is one
-//! numbered anchor (`[E3] path:line — "quote"`) inside a Hollow-written
+//! numbered anchor (`[E3] path:line — "quote"`) inside a Burrow-written
 //! block ([`crate::records::splice_generated`]), so the person's own text
 //! around it stays byte-for-byte. A role with no evidence is refused: no
 //! persona is ever invented.
@@ -30,7 +30,7 @@
 //! (re-checked at start; none left refuses), with the draft fenced as
 //! material, not instructions, and asks it to use nothing else. The scratch
 //! folder runs bare (`mcp_attach::bare_scratch`, overnight S7): none of
-//! Hollow's tools, connectors or vault context (retrieval, recall, profile,
+//! Burrow's tools, connectors or vault context (retrieval, recall, profile,
 //! skills, the vault brief), and no learning. Parts run one at a time (an unscoped
 //! chat takes the vault lane), at most the swarm limit of them, on the
 //! Settings swarm model (Claude Haiku 5.5 by default), within the Main
@@ -42,7 +42,7 @@
 //! evidence ids that persona was shown (draft lines `L12` may be cited too, never
 //! alone). A persona whose points all lack evidence is reported as
 //! "uncited" and adds nothing to the summary. Once every part has ended,
-//! Hollow writes the report itself (no model turn) to the draft's
+//! Burrow writes the report itself (no model turn) to the draft's
 //! workspace, `outputs/pressure-tests/<date>-<slug>.md`, labelled
 //! "simulated critique": what to fix first, then each persona's objections,
 //! missing numbers and question, each with its evidence spelled out. Nothing
@@ -256,7 +256,7 @@ fn line_of(raw: &str, needle: &str) -> Option<(usize, String)> {
 }
 
 /// The line range of `raw` that is the person's own body (after the
-/// frontmatter, outside any Hollow-written block).
+/// frontmatter, outside any Burrow-written block).
 fn own_body_lines(raw: &str) -> Vec<(usize, &str)> {
     let mut out = Vec::new();
     let mut in_fm = false;
@@ -384,7 +384,7 @@ pub fn collect_evidence(vault: &Path, role: &Role) -> Vec<Evidence> {
         .collect()
 }
 
-/// The evidence anchors of a persona note's Hollow-written block.
+/// The evidence anchors of a persona note's Burrow-written block.
 pub fn parse_evidence(note: &str) -> Vec<Evidence> {
     let Some(start) = note.find(crate::records::GENERATED_START) else {
         return Vec::new();
@@ -492,7 +492,7 @@ fn generated_block(role: &Role, evidence: &[Evidence], today: &str) -> String {
 
 fn new_note(role: &Role, generated: &str, today: &str) -> String {
     let head = format!(
-        "---\ntype: persona\nrole: {}\ntitle: {}\ncreated: {today}\n---\n\n# {} (persona)\n\nA simulated reviewer for pressure tests, looking at {}. It is about the role and the priorities your vault states for it, never a copy of a real person, and nobody is contacted. Hollow uses it only after you accept it, and again after any change to this note.\n\n## What this role cares about\n\nAdd your own notes here; Hollow never rewrites them.\n",
+        "---\ntype: persona\nrole: {}\ntitle: {}\ncreated: {today}\n---\n\n# {} (persona)\n\nA simulated reviewer for pressure tests, looking at {}. It is about the role and the priorities your vault states for it, never a copy of a real person, and nobody is contacted. Burrow uses it only after you accept it, and again after any change to this note.\n\n## What this role cares about\n\nAdd your own notes here; Burrow never rewrites them.\n",
         role.id, role.title, role.title, role.lens
     );
     crate::records::splice_generated(&head, generated).unwrap_or(head)
@@ -530,7 +530,7 @@ fn acceptances_path(vault: &Path) -> Option<PathBuf> {
     let stem = crate::session_store::vault_file_stem(vault);
     #[cfg(test)]
     {
-        Some(crate::test_temp::process_dir("hollow-test-personas-").join(format!("{stem}.json")))
+        Some(crate::test_temp::process_dir("burrow-test-personas-").join(format!("{stem}.json")))
     }
     #[cfg(not(test))]
     {
@@ -699,7 +699,7 @@ pub fn list_personas(vault: &Path) -> Vec<PersonaView> {
 }
 
 /// Write or refresh `personas/<role>.md` from the vault's evidence: a new
-/// note, or only its Hollow-written block (the person's text is kept).
+/// note, or only its Burrow-written block (the person's text is kept).
 /// Refused when the vault has no evidence for the role.
 pub fn draft_persona(vault: &Path, role_id: &str, today: &str) -> Result<PersonaView, String> {
     let role = role(role_id).ok_or_else(|| {
@@ -711,7 +711,7 @@ pub fn draft_persona(vault: &Path, role_id: &str, today: &str) -> Result<Persona
     let evidence = collect_evidence(vault, role);
     if evidence.is_empty() {
         return Err(format!(
-            "Your vault has no evidence for the {} role: no people/ note with a matching role, no settled decision on its topics, nothing in me/Decisions.md. Nothing written; Hollow never invents a persona. Add a people/ note with `role: {}` or a decision first.",
+            "Your vault has no evidence for the {} role: no people/ note with a matching role, no settled decision on its topics, nothing in me/Decisions.md. Nothing written; Burrow never invents a persona. Add a people/ note with `role: {}` or a decision first.",
             role.title, role.title
         ));
     }
@@ -796,7 +796,7 @@ fn unreadable_note(vault: &Path, role: &Role) -> Option<String> {
     let meta = std::fs::symlink_metadata(vault.join(&rel)).ok();
     if dir_link || meta.as_ref().is_some_and(|m| !m.is_file()) {
         return Some(format!(
-            "{rel} is a link or not a plain file, and Hollow never reads a persona through one. Nothing to accept; replace it with a plain note (personas.personas_draft writes one)."
+            "{rel} is a link or not a plain file, and Burrow never reads a persona through one. Nothing to accept; replace it with a plain note (personas.personas_draft writes one)."
         ));
     }
     meta?;
@@ -827,7 +827,7 @@ pub fn accept_preview(vault: &Path, role_id: &str) -> Result<AcceptPreview, Stri
     };
     if v.cut {
         return Err(format!(
-            "{} is longer than Hollow can show you ({} KB), so it can't be accepted unseen. Shorten it first.",
+            "{} is longer than Burrow can show you ({} KB), so it can't be accepted unseen. Shorten it first.",
             v.path,
             PERSONA_SHOWN_MAX / 1000
         ));
@@ -887,7 +887,7 @@ pub fn accept_persona(
     }
     if v.cut {
         return Err(format!(
-            "{} is longer than Hollow can show you ({} KB), so it can't be accepted unseen. Shorten it first.",
+            "{} is longer than Burrow can show you ({} KB), so it can't be accepted unseen. Shorten it first.",
             v.path,
             PERSONA_SHOWN_MAX / 1000
         ));
@@ -921,7 +921,7 @@ pub struct Point {
     pub lines: Vec<usize>,
 }
 
-/// One persona's critique, as Hollow kept it.
+/// One persona's critique, as Burrow kept it.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Critique {
@@ -1187,7 +1187,7 @@ pub(crate) fn root(vault: &Path) -> Option<PathBuf> {
     let stem = crate::session_store::vault_file_stem(vault);
     #[cfg(test)]
     {
-        Some(crate::test_temp::process_dir("hollow-test-pressure-").join(stem))
+        Some(crate::test_temp::process_dir("burrow-test-pressure-").join(stem))
     }
     #[cfg(not(test))]
     {
@@ -1196,7 +1196,7 @@ pub(crate) fn root(vault: &Path) -> Option<PathBuf> {
 }
 
 /// Whether `cwd` is one of this module's scratch folders (a part's own
-/// folder under the vault's root here), where a chat runs bare: no Hollow
+/// folder under the vault's root here), where a chat runs bare: no Burrow
 /// tools and no shared connectors (`mcp_attach::bare_scratch`, overnight S7).
 pub(crate) fn owns_scratch(vault: &Path, cwd: &Path) -> bool {
     let Some(root) = root(vault) else {
@@ -1560,7 +1560,7 @@ pub fn numbered(text: &str) -> String {
         .join("\n")
 }
 
-/// A persona note without its Hollow-written evidence block (the prompt
+/// A persona note without its Burrow-written evidence block (the prompt
 /// lists only the anchors that still hold).
 fn strip_generated(note: &str) -> String {
     let Some(start) = note.find(crate::records::GENERATED_START) else {
@@ -1595,7 +1595,7 @@ pub fn part_prompt(t: &PressureTest, part: &Part, draft: &str) -> String {
         (body.as_str(), "")
     };
     format!(
-        "This chat is one persona of a Hollow pressure test: a simulated critique, read-only. Play the {title} role described below: the role and the priorities this vault states for it, never an imitation of a real person. Don't contact anyone, don't search the vault and don't call tools; use only what is in this message.\n\n\
+        "This chat is one persona of a Burrow pressure test: a simulated critique, read-only. Play the {title} role described below: the role and the priorities this vault states for it, never an imitation of a real person. Don't contact anyone, don't search the vault and don't call tools; use only what is in this message.\n\n\
 Critique the draft from this role's point of view. Every point must cite at least one evidence id from the list (E1, E2, …); it may also cite draft lines (L12). Points with no evidence id are dropped.\n\n\
 Reply with one ```json block and nothing after it:\n\
 {{\"objections\":[{{\"text\":\"…\",\"cites\":[\"E1\",\"L12\"]}}],\"missingNumbers\":[{{\"text\":\"…\",\"cites\":[\"E2\"]}}],\"question\":{{\"text\":\"the one question they'd ask\",\"cites\":[\"E1\"]}},\"fixFirst\":[{{\"text\":\"…\",\"cites\":[\"E3\"]}}]}}\n\
@@ -1760,11 +1760,11 @@ fn md_text(text: &str) -> String {
     text.replace('<', "‹")
 }
 
-/// The report Hollow writes once every part has ended.
+/// The report Burrow writes once every part has ended.
 pub fn markdown(t: &PressureTest) -> String {
     let doc_name = t.doc.rsplit('/').next().unwrap_or(&t.doc);
     let mut out = format!(
-        "---\ntype: pressure-test\nlabel: {LABEL}\ndoc: {}\ndoc_sha256: {}\npersonas: [{}]\ncreated: {}\npressure_test: {}\n---\n\n# Pressure test: {}\n\n> **Simulated critique.** Hollow played these roles locally from your vault's evidence. They are not the real people, nobody was contacted, and every point below cites the evidence it rests on. Draft: `{}` (as of SHA-256 `{}`).\n\n",
+        "---\ntype: pressure-test\nlabel: {LABEL}\ndoc: {}\ndoc_sha256: {}\npersonas: [{}]\ncreated: {}\npressure_test: {}\n---\n\n# Pressure test: {}\n\n> **Simulated critique.** Burrow played these roles locally from your vault's evidence. They are not the real people, nobody was contacted, and every point below cites the evidence it rests on. Draft: `{}` (as of SHA-256 `{}`).\n\n",
         // A JSON string is a valid YAML scalar: no path can break out.
         serde_json::to_string(&t.doc).unwrap_or_default(),
         t.doc_sha256,
@@ -2205,7 +2205,7 @@ pub(crate) async fn start(
         out["note"] = json!(if earlier.done || earlier.error.is_some() {
             "This pressure test had already started (the earlier attempt went through) and has ended; nothing new was started. Read it with simulate.pressure_tests."
         } else {
-            "This pressure test had already started (the earlier attempt went through); nothing new was started. Hollow carries it on."
+            "This pressure test had already started (the earlier attempt went through); nothing new was started. Burrow carries it on."
         });
         return Ok(out);
     }
@@ -2235,7 +2235,7 @@ pub(crate) async fn start(
         .unwrap_or_else(|| "the default model".into());
     let mut out = report_view(&t);
     out["note"] = json!(format!(
-        "{parts} persona{} running read-only on {model}, {} at a time, within the COO's daily cap. Hollow writes the simulated critique to workspaces/{}/{OUT_DIR}/ once every persona has answered; read simulate.pressure_tests later. Don't wait for it now.",
+        "{parts} persona{} running read-only on {model}, {} at a time, within the COO's daily cap. Burrow writes the simulated critique to workspaces/{}/{OUT_DIR}/ once every persona has answered; read simulate.pressure_tests later. Don't wait for it now.",
         if parts == 1 { "" } else { "s" },
         max_live(),
         t.workspace
@@ -2394,7 +2394,7 @@ mod tests {
         assert_eq!(v.valid_evidence as usize, parsed.len());
         // The person's own words survive a refresh byte-for-byte.
         let mine = note.replace(
-            "Add your own notes here; Hollow never rewrites them.",
+            "Add your own notes here; Burrow never rewrites them.",
             "Cares most about cash in Q4.",
         );
         std::fs::write(root.join("personas/cfo.md"), &mine).unwrap();
@@ -2569,7 +2569,7 @@ mod tests {
         ));
         assert!(!evidence_holds(root, &e("../etc/passwd", 1, "root")));
         assert!(!evidence_holds(root, &e("personas/cfo.md", 1, "---")));
-        assert!(!evidence_holds(root, &e(".hollow/x.md", 1, "x")));
+        assert!(!evidence_holds(root, &e(".burrow/x.md", 1, "x")));
         assert!(!evidence_holds(root, &e("people/Dana Reyes.md", 3, "")));
     }
 
@@ -3019,9 +3019,9 @@ mod tests {
         );
         // Nor is a draft that resolves to a hidden file.
         let w = t_workspace(root);
-        write(root, ".hollow/secret.md", "# secret\n");
+        write(root, ".burrow/secret.md", "# secret\n");
         std::os::unix::fs::symlink(
-            root.join(".hollow/secret.md"),
+            root.join(".burrow/secret.md"),
             root.join(format!("workspaces/{w}/outputs/link.md")),
         )
         .unwrap();

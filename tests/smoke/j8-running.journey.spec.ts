@@ -30,7 +30,7 @@ async function seedRuns(page: Page) {
       key: running, queueId: 41, running: true, startedAt: Date.now() - 360_000, finishedAt: null, updatedAt: Date.now(), asked: null,
       lines: ['Running the Results tests…'], partial: '', tool: null, progress: 'usingTools', lastEventAt: at(0), costUsd: null, model: 'claude-opus-5-5', error: null,
     } }));
-    localStorage.setItem('hollow.missionView', 'tracks');
+    localStorage.setItem('burrow.missionView', 'tracks');
   }, [RUNNING, FINISHED]);
 }
 

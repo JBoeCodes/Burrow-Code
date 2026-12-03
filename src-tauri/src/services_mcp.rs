@@ -1,17 +1,17 @@
-//! The `hollow_services` MCP stdio server (Hollow build programme, PR B6):
+//! The `burrow_services` MCP stdio server (Burrow build programme, PR B6):
 //! long-running processes (dev servers, watchers) that outlive the chat turn
 //! that started them. Tools: `start_service`, `list_services`,
 //! `stop_service`, `service_logs`.
 //!
 //! **This process starts, signals and waits for nothing itself** (the rule
-//! for every Hollow MCP subprocess: the GUI owns process lifetimes). Every
+//! for every Burrow MCP subprocess: the GUI owns process lifetimes). Every
 //! call is forwarded as one JSON line over the per-pid Unix socket named by
-//! `HOLLOW_SERVICES_SOCK` to the GUI's service broker (`services.rs`), which
-//! checks the GUI-minted `HOLLOW_SERVICES_PROOF` over the run's [`Identity`]:
-//! the scope (`HOLLOW_SERVICES_SCOPE`, the build worktree the chat runs in),
-//! the turn's history run id (`HOLLOW_SERVICES_RUN`), the chat's session key
-//! (`HOLLOW_SERVICES_CHAT`) and its permission mode
-//! (`HOLLOW_SERVICES_PERM`). The proof expires when that run ends. The broker
+//! `BURROW_SERVICES_SOCK` to the GUI's service broker (`services.rs`), which
+//! checks the GUI-minted `BURROW_SERVICES_PROOF` over the run's [`Identity`]:
+//! the scope (`BURROW_SERVICES_SCOPE`, the build worktree the chat runs in),
+//! the turn's history run id (`BURROW_SERVICES_RUN`), the chat's session key
+//! (`BURROW_SERVICES_CHAT`) and its permission mode
+//! (`BURROW_SERVICES_PERM`). The proof expires when that run ends. The broker
 //! validates the arguments and does the work. None of these names contain
 //! KEY, SECRET or TOKEN, which Codex strips from an MCP server's environment.
 //!
@@ -22,23 +22,23 @@
 //! call. Merged plan decision 1 (2026-10-02): in every mode but bypass a
 //! service is **bounded** (its folder resolves inside the worktree, it stops
 //! when its chat is archived, on an explicit stop, when the worktree is
-//! removed or when Hollow quits, and its command and folder go on the
+//! removed or when Burrow quits, and its command and folder go on the
 //! starting turn's receipt). Only bypass starts an unrestricted service, one
 //! not tied to its chat (`bounded` in `services.rs`).
 //!
-//! Launched as the hidden `hollow services-mcp` subcommand (see `main.rs`).
+//! Launched as the hidden `burrow services-mcp` subcommand (see `main.rs`).
 
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
 /// The server key in an mcpServers map.
-pub const SERVER_NAME: &str = "hollow_services";
-pub const ENV_SOCK: &str = "HOLLOW_SERVICES_SOCK";
-pub const ENV_SCOPE: &str = "HOLLOW_SERVICES_SCOPE";
-pub const ENV_PROOF: &str = "HOLLOW_SERVICES_PROOF";
-pub const ENV_RUN: &str = "HOLLOW_SERVICES_RUN";
-pub const ENV_CHAT: &str = "HOLLOW_SERVICES_CHAT";
-pub const ENV_PERM: &str = "HOLLOW_SERVICES_PERM";
+pub const SERVER_NAME: &str = "burrow_services";
+pub const ENV_SOCK: &str = "BURROW_SERVICES_SOCK";
+pub const ENV_SCOPE: &str = "BURROW_SERVICES_SCOPE";
+pub const ENV_PROOF: &str = "BURROW_SERVICES_PROOF";
+pub const ENV_RUN: &str = "BURROW_SERVICES_RUN";
+pub const ENV_CHAT: &str = "BURROW_SERVICES_CHAT";
+pub const ENV_PERM: &str = "BURROW_SERVICES_PERM";
 
 /// Who a services server acts for, every part covered by its proof: the
 /// build worktree (`scope`, canonical), the turn's history run id, the
@@ -57,9 +57,9 @@ const BROKER_TIMEOUT_SECS: u64 = 30;
 
 /// Chat guidance when the server is attached. Byte-stable and path-free: it
 /// is part of the appended system prompt the resume fingerprint hashes.
-pub const PROMPT_GUIDANCE: &str = "Services (hollow_services): Hollow ends every process a turn started when the turn finishes. To leave a dev server, watcher or other long-running command running for the user, start it with start_service (a short name, the command, and the port it listens on) instead of running it in the background with & in a shell; it keeps running after your turn, in a folder inside this worktree, until someone stops it (outside Bypass mode it also stops when this conversation is archived). list_services shows what is running, service_logs reads a service's recent output, and stop_service stops one. Only one dev server can run at a time on this machine; stop the old one first. Tell the user the name and port of anything you start.";
+pub const PROMPT_GUIDANCE: &str = "Services (burrow_services): Burrow ends every process a turn started when the turn finishes. To leave a dev server, watcher or other long-running command running for the user, start it with start_service (a short name, the command, and the port it listens on) instead of running it in the background with & in a shell; it keeps running after your turn, in a folder inside this worktree, until someone stops it (outside Bypass mode it also stops when this conversation is archived). list_services shows what is running, service_logs reads a service's recent output, and stop_service stops one. Only one dev server can run at a time on this machine; stop the old one first. Tell the user the name and port of anything you start.";
 
-/// The `hollow_services` entry for a chat's mcpServers map (pure builder;
+/// The `burrow_services` entry for a chat's mcpServers map (pure builder;
 /// the GUI broker supplies the socket and proof).
 pub(crate) fn entry_for(
     exe: &Path,
@@ -109,7 +109,7 @@ impl Broker for SocketBroker {
         use std::os::unix::net::UnixStream;
         use std::time::Duration;
         let mut stream = UnixStream::connect(&self.path).map_err(|e| {
-            format!("Hollow's service broker is unavailable ({e}). Hollow may have quit.")
+            format!("Burrow's service broker is unavailable ({e}). Burrow may have quit.")
         })?;
         let _ = stream.set_read_timeout(Some(Duration::from_secs(BROKER_TIMEOUT_SECS)));
         let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
@@ -118,12 +118,12 @@ impl Broker for SocketBroker {
         stream
             .write_all(line.as_bytes())
             .and_then(|_| stream.flush())
-            .map_err(|e| format!("Could not reach Hollow's service broker ({e})."))?;
+            .map_err(|e| format!("Could not reach Burrow's service broker ({e})."))?;
         let mut answer = String::new();
         match BufReader::new(stream).read_line(&mut answer) {
-            Ok(0) => Err("Hollow closed the connection before answering; call list_services to see what happened.".into()),
+            Ok(0) => Err("Burrow closed the connection before answering; call list_services to see what happened.".into()),
             Ok(_) => parse_answer(&answer),
-            Err(e) => Err(format!("Hollow did not answer ({e}); call list_services to see what happened.")),
+            Err(e) => Err(format!("Burrow did not answer ({e}); call list_services to see what happened.")),
         }
     }
 }
@@ -131,19 +131,19 @@ impl Broker for SocketBroker {
 /// `{ok: true, result}` → the result; `{ok: false, error}` → the error.
 pub(crate) fn parse_answer(line: &str) -> Result<Value, String> {
     let value: Value = serde_json::from_str(line.trim())
-        .map_err(|e| format!("Hollow's service broker sent an unreadable answer ({e})."))?;
+        .map_err(|e| format!("Burrow's service broker sent an unreadable answer ({e})."))?;
     if value.get("ok").and_then(Value::as_bool) == Some(true) {
         Ok(value.get("result").cloned().unwrap_or(Value::Null))
     } else {
         Err(value
             .get("error")
             .and_then(Value::as_str)
-            .unwrap_or("Hollow refused the request.")
+            .unwrap_or("Burrow refused the request.")
             .to_string())
     }
 }
 
-/// Entry point for `hollow services-mcp`: a JSON-RPC loop over stdio until
+/// Entry point for `burrow services-mcp`: a JSON-RPC loop over stdio until
 /// stdin closes.
 pub fn serve() {
     use std::io::{BufRead, Write};
@@ -223,7 +223,7 @@ pub(crate) fn handle(req: &Value, broker: Option<&dyn Broker>) -> Option<Value> 
             Some(result(id, json!({
                 "protocolVersion": pv,
                 "capabilities": { "tools": {} },
-                "serverInfo": { "name": "hollow-services", "version": env!("CARGO_PKG_VERSION") },
+                "serverInfo": { "name": "burrow-services", "version": env!("CARGO_PKG_VERSION") },
             })))
         }
         "tools/list" => Some(result(id, json!({ "tools": tool_specs() }))),
@@ -238,7 +238,7 @@ pub(crate) fn handle(req: &Value, broker: Option<&dyn Broker>) -> Option<Value> 
             } else {
                 match broker {
                     Some(b) => b.call(name, &args),
-                    None => Err("Services are unavailable in this run: Hollow's service broker isn't connected.".into()),
+                    None => Err("Services are unavailable in this run: Burrow's service broker isn't connected.".into()),
                 }
             };
             Some(match outcome {
@@ -255,7 +255,7 @@ fn tool_specs() -> Vec<Value> {
     vec![
         json!({
             "name": "start_service",
-            "description": "Start a long-running command (a dev server, a watcher) that keeps running after this turn ends, in a folder inside this worktree. Outside Bypass mode it stops when this conversation is archived. Use this instead of running it in the background with & (Hollow ends background processes when a turn finishes). Its output goes to a log you can read with service_logs.",
+            "description": "Start a long-running command (a dev server, a watcher) that keeps running after this turn ends, in a folder inside this worktree. Outside Bypass mode it stops when this conversation is archived. Use this instead of running it in the background with & (Burrow ends background processes when a turn finishes). Its output goes to a log you can read with service_logs.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -381,12 +381,12 @@ mod tests {
             perm: "auto".into(),
         };
         let (name, entry) = entry_for(
-            Path::new("/A/hollow"),
+            Path::new("/A/burrow"),
             Path::new("/c/services-1.sock"),
             &id,
             "p",
         );
-        assert_eq!(name, "hollow_services");
+        assert_eq!(name, "burrow_services");
         assert_eq!(entry["args"], json!(["services-mcp"]));
         assert_eq!(entry["env"][ENV_SCOPE], json!("/w"));
         assert_eq!(

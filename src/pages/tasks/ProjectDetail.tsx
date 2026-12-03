@@ -132,7 +132,7 @@ export function ProjectDetail(props: {
     try {
       const outcome = await createTrackerProject({ name: r.title, description: r.description || null, targetDate: r.targetDate, workspaceId: r.workspaceId, teamKey: createTeamKey(trackTeam(), statusTeamKeys(status())) });
       setConfirming(false);
-      flashFooter(outcome.queued ? `Saved; ${r.title} is created in ${displayName()} when Hollow can reach it.` : `${r.title} is tracked in ${displayName()}. Its issues arrive on the next sync.`, 4000);
+      flashFooter(outcome.queued ? `Saved; ${r.title} is created in ${displayName()} when Burrow can reach it.` : `${r.title} is tracked in ${displayName()}. Its issues arrive on the next sync.`, 4000);
       await reload();
     } catch (e) { setError(errMsg(e)); } finally { setTracking(false); }
   }
@@ -190,7 +190,7 @@ export function ProjectDetail(props: {
             <section class="issue-section project-track" aria-label={`Track in ${displayName()}`}>
               <Show when={trackerReady()} fallback={<p class="issue-muted">Set up a task tracker (Settings, Sources, Task tracker) to track this project there.</p>}>
                 <Show when={confirming()} fallback={<Button size="sm" variant="secondary" icon="plus" onClick={() => setConfirming(true)}>Track in {displayName()}</Button>}>
-                  <p>Creates “{record()!.title}” as a project in {displayName()}, team {hasTwoTeams(statusTeamKeys(status())) ? trackTeam() : status()?.teamKey ?? 'ENG'}. {trackTeam() === 'PER' && hasTwoTeams(statusTeamKeys(status())) ? 'Only you and Hollow see it.' : 'Everyone on the team sees it.'} Its portfolio fields stay here.</p>
+                  <p>Creates “{record()!.title}” as a project in {displayName()}, team {hasTwoTeams(statusTeamKeys(status())) ? trackTeam() : status()?.teamKey ?? 'ENG'}. {trackTeam() === 'PER' && hasTwoTeams(statusTeamKeys(status())) ? 'Only you and Burrow see it.' : 'Everyone on the team sees it.'} Its portfolio fields stay here.</p>
                   <Show when={hasTwoTeams(statusTeamKeys(status()))}><TeamPicker teamKeys={statusTeamKeys(status())} value={trackTeam()} onChange={setTrackTeam} /></Show>
                   <div class="issue-inline-actions">
                     <Button size="sm" variant="primary" disabled={tracking()} onClick={() => void trackIn()}>{tracking() ? 'Creating…' : `Create in ${displayName()}`}</Button>

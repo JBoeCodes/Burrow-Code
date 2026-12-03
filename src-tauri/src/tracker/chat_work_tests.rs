@@ -145,7 +145,7 @@ fn tracked_projects_go_to_ai_and_everything_else_to_hol() {
     );
     assert_eq!(destination(&Place::QuickChats, &on), Ok(Destination::Hol));
     assert_eq!(destination(&Place::Untracked, &on), Ok(Destination::Hol));
-    // Without HOL set up, Hollow-only work is refused, never filed in AI.
+    // Without HOL set up, Burrow-only work is refused, never filed in AI.
     let no_hol = running(AgentWork::On, false);
     assert!(destination(&Place::Untracked, &no_hol).is_err());
     assert!(destination(&Place::Tracked("p1".into()), &no_hol).is_ok());
@@ -178,7 +178,7 @@ fn vault() -> Vault {
         std::fs::create_dir_all(&folder).unwrap();
         std::fs::write(
             folder.join("WORKSPACE.md"),
-            format!("---\nhollow_workspace: 1\ntitle: {id}\n---\n"),
+            format!("---\nburrow_workspace: 1\ntitle: {id}\n---\n"),
         )
         .unwrap();
         std::fs::write(
@@ -434,7 +434,7 @@ fn agents_chats_stopped_turns_and_off_make_nothing() {
     assert!(v.events().is_empty());
 }
 
-/// The person's request never leaves Hollow: only the chat's title (its
+/// The person's request never leaves Burrow: only the chat's title (its
 /// first line, redacted) and host facts reach the issue and its comments.
 #[test]
 fn the_request_text_never_reaches_the_issue_beyond_the_title() {

@@ -98,7 +98,7 @@ describe('shared action definitions', () => {
     // tabs (the Preview pane opens on a click; Logs is the tool ledger). P3
     // removed "Toggle Main agent drawer" (⌘⇧M opens the page; the palette's
     // row for it is Open Main agent). One Ask (2026-11-03) removed Ask
-    // Hollow… with its dialog: Ask anything… (act:ask-vault) is the one Ask.
+    // Burrow… with its dialog: Ask anything… (act:ask-vault) is the one Ask.
     // Overnight 11-08 S3 removed five palette rows: Today, Incoming,
     // Commitments, Weekly review and Agenda (55 to 50). S4 removed eight
     // more: What's new, the welcome tour, the workspace map, Runbooks,

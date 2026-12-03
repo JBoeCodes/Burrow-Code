@@ -1,12 +1,12 @@
 # Updates
 
-Hollow's update channels (Nightly and Main), the Update button, local branch
-builds, teammate access and going back: the one guide to how Hollow updates.
-Design: the 2026-11-14 updates design in the Hollow workspace (sections are
+Burrow's update channels (Nightly and Main), the Update button, local branch
+builds, teammate access and going back: the one guide to how Burrow updates.
+Design: the 2026-11-14 updates design in the Burrow workspace (sections are
 cited below). Rows U6 (going back), U7 (overnight), U8 (publishing to Main)
 and U9 (people) fill in their sections below.
 
-## How Hollow updates
+## How Burrow updates
 
 **One place to update: the top bar's Update button** (design section 7). It
 shows only when something is ready to install: a channel build downloaded and
@@ -28,9 +28,9 @@ only what Alex publishes. Settings, Updates picks one (and holds the
 updates token, Check now and Install updates overnight, which installs a
 ready channel update between 2 and 5 AM when the Mac is quiet and on power).
 
-**The installer** is the app's own `hollow install-update`, run from the
-new bundle while Hollow quits: one installer lock, a journal per install, the
-new app verified, the old one kept as `/Applications/.Hollow.app.previous`,
+**The installer** is the app's own `burrow install-update`, run from the
+new bundle while Burrow quits: one installer lock, a journal per install, the
+new app verified, the old one kept as `/Applications/.Burrow.app.previous`,
 the reopen check, and an automatic go back when the new app fails to start
 twice. Flags, exit codes and journals: `docs/reference/build-and-ship.md`,
 "In-app installer".
@@ -42,21 +42,21 @@ runs; the allowed build then waits in the same Update button.
 
 ## Local builds (U10)
 
-A build workspace's **Changes, Hollow app, Build app** still builds the
+A build workspace's **Changes, Burrow app, Build app** still builds the
 worktree for testing (`self_install.rs`, one build job app-wide). When it
 finishes, the build is offered in the Update button as **Local build of
 <branch>** (`update_client/local.rs`, `Client::offer_local`): heading, commit,
 the bundle's version, and what it brings (`install_brings`, the pull requests
 and direct commits between the installed commit and the build, as plain
 text). It installs through the same Restart to update and Update when chats
-finish, by the same `hollow install-update`. The build workspace's Install and
+finish, by the same `burrow install-update`. The build workspace's Install and
 restart card, its banner with Cancel, the agent install's 30-minute waiter
 (`self_install/scheduled.rs`, `INSTALL_WAIT`, `scheduled-install-event`,
 `pending_self_install`, `cancel_scheduled_install`) and the `install_built_app`
 command and its helper script are gone.
 
-- **A copy of its own:** when offered, the built `Hollow.app` is copied (an
-  APFS clone, `ditto`) to `updates/local/<buildId>/Hollow.app`, and that copy
+- **A copy of its own:** when offered, the built `Burrow.app` is copied (an
+  APFS clone, `ditto`) to `updates/local/<buildId>/Burrow.app`, and that copy
   is hashed, checked and passed as `--staged`, so a rebuild writing the cargo
   target can't change the bytes between the hash and the install. Other
   copies are removed when another build is offered or the build leaves the
@@ -69,9 +69,9 @@ command and its helper script are gone.
   --expected-team <team> --allow-downgrade` (a branch build may be lower than
   an installed Nightly), plus the usual app, journal, snapshot and install id.
 - **The team rule:** local builds are signed on this Mac (the Developer ID,
-  or "Hollow Dev Signing" until U0) and not notarized. The expected team is
+  or "Burrow Dev Signing" until U0) and not notarized. The expected team is
   the bundle's own TeamIdentifier only when it equals the configured team
-  (TEAM000000, or `HOLLOW_UPDATE_TEAM` in debug builds), which then must pass
+  (TEAM000000, or `BURROW_UPDATE_TEAM` in debug builds), which then must pass
   the Developer ID requirement too; any other bundle is checked as ad hoc
   (`-`), so a self-signed build with no team passes and a build signed by
   another team is refused.
@@ -96,7 +96,7 @@ command and its helper script are gone.
   (`self_install::LOCAL_INSTALLING`).
 - **It leaves the button** on Not now (remembered as
   `dismissedLocalBuild`, so the next launch doesn't offer it again), when a
-  new build starts, or when it fails its checks at install. **Changes, Hollow
+  new build starts, or when it fails its checks at install. **Changes, Burrow
   app, Show in Update button** (`update_offer_local_build {id}`) offers it
   again. A finished build saved across a restart (`finished-build.json`) is
   offered again at launch unless it was hidden.
@@ -107,10 +107,10 @@ command and its helper script are gone.
 - **The record:** `last-update.json` carries the build's receipt and branch;
   after the restart the notice says "Updated to the local build of
   <branch>", and the build receipt (`last-result.json`, read by
-  `self_install_receipt` and the Hollow repository lookup) is written once
+  `self_install_receipt` and the Burrow repository lookup) is written once
   from the installer's outcome, already acknowledged, so the older
   install notice (`SelfInstallNotice`, which still shows an unseen record
-  from an older Hollow) doesn't repeat it.
+  from an older Burrow) doesn't repeat it.
 - **A review copy** (candidate build) refuses Local builds.
 
 Types: `UpdateRelease.local` (`UpdateLocalBuild {workspaceId, branch,
@@ -124,7 +124,7 @@ Going back, publishing to Main and People have their own sections below:
 ## The update host (U3)
 
 A Cloudflare Worker in [`infra/updates-worker/`](../infra/updates-worker/README.md)
-in front of the R2 bucket `hollow-updates`, meant for
+in front of the R2 bucket `burrow-updates`, meant for
 `updates.example.com` (deployed by U11, not yet). The README there is the
 full contract; in short:
 
@@ -133,11 +133,11 @@ full contract; in short:
   or revoked token (one identical answer), 403 for a channel the person may
   not use, 404 for an empty channel or one whose build is not completely
   uploaded.
-- `GET /builds/<0.6.n>/<Hollow.app.tar.gz|Hollow.app.tar.gz.sig|Hollow.dmg|notes.json>`:
+- `GET /builds/<0.6.n>/<Burrow.app.tar.gz|Burrow.app.tar.gz.sig|Burrow.dmg|notes.json>`:
   the build files, same token; the DMG alone also takes `?token=` so the
   install page's link works in a browser. Single byte ranges are served.
 - `GET /install/<token>`: the page a teammate opens: the DMG and a
-  **Connect Hollow** button (`hollow://updates/connect?token=…`).
+  **Connect Burrow** button (`burrow://updates/connect?token=…`).
 - `GET /me` (U9): `{name, channels}` for the bearer token, `no-store`; the
   same 401 as the other routes.
 
@@ -168,7 +168,7 @@ and promotion to Main).
    provably gone: same host and its pid is dead or now belongs to a process
    with another start time than the lock's `pidStart` (`ps -o lstart=`; a
    pid reused after a reboot), or the file is unreadable and older than
-   `HOLLOW_NIGHTLY_LOCK_STALE_MINUTES`. A lock that can't be written is a
+   `BURROW_NIGHTLY_LOCK_STALE_MINUTES`. A lock that can't be written is a
    skipped run with a log line. A live pid is never
    taken over, however old (the log says so; stopping a hung builder is a
    person's call). The takeover renames the lock aside and checks it moved
@@ -187,20 +187,20 @@ and promotion to Main).
    tip (a run that died after writing the manifest but before `state.json`),
    the run records it and exits. Only then is a tip that already failed
    skipped.
-4. **checkout:** a detached worktree at the tip (`HOLLOW_NIGHTLY_WORKTREE`,
+4. **checkout:** a detached worktree at the tip (`BURROW_NIGHTLY_WORKTREE`,
    reused: `checkout --force`, `clean -ffdx` keeping `node_modules`), then the
    stamp `0.6.<first-parent count>` (`scripts/version.mjs`; a shallow clone
    is refused). A stamp not above the live manifest's version fails the
    `manifest` check: the channel never moves back.
 5. **install:** `npm ci`. **gate:** a gate record for the tip's source
    fingerprint (`node scripts/source-provenance.mjs --print`) in
-   `<git common dir>/hollow-gate-records/` or `HOLLOW_NIGHTLY_GATE_RECORDS`,
+   `<git common dir>/burrow-gate-records/` or `BURROW_NIGHTLY_GATE_RECORDS`,
    `gate: "passed"` and not dirty; else `npm run gate` there.
 6. **build:** `scripts/release/build-app.mjs --ref <tip> --no-verify` (plus
-   `--dmg` with `HOLLOW_NIGHTLY_DMG=1`). **verify:** `--verify-only
+   `--dmg` with `BURROW_NIGHTLY_DMG=1`). **verify:** `--verify-only
    --no-selftest` (codesign, team, `spctl` and `stapler` when notarized,
    version, provenance). **selftest:** `--selftest-only`.
-7. **sign:** `tar --no-mac-metadata -czf Hollow.app.tar.gz` (no AppleDouble
+7. **sign:** `tar --no-mac-metadata -czf Burrow.app.tar.gz` (no AppleDouble
    `._` files, which would break the unpacked app's signature), then
    `tauri signer sign`, which writes the `.sig`. The key and password come
    from the environment only; with no password set the argv carries
@@ -215,7 +215,7 @@ and promotion to Main).
    the manifest's `notes` is the plain-text list cut to 4,000 characters. The
    first Nightly (no previous) lists the newest 20 changes.
 9. **manifest:** `channels/nightly.json` in the Worker README's format, URL
-   `https://<HOLLOW_UPDATES_HOST>/builds/<v>/Hollow.app.tar.gz`, checked with
+   `https://<BURROW_UPDATES_HOST>/builds/<v>/Burrow.app.tar.gz`, checked with
    the Worker's `parseManifest` before anything is uploaded. `schema` comes
    from the tip's source (`SCHEMA_SOURCES` in `nightly.mjs`): each index's
    `SCHEMA_VERSION` constant (`searchIndex`, `embedIndex`, `projectIndex`),
@@ -230,12 +230,12 @@ and promotion to Main).
     to Main copies it, U8), `notes.json`, manifest last), one at a time,
     stopping at the first error.
 11. Record the publish in `<state>/state.json`, then **prune**: keep the newest
-    `HOLLOW_NIGHTLY_KEEP` versions, the live Nightly and the next lower
+    `BURROW_NIGHTLY_KEEP` versions, the live Nightly and the next lower
     version (its previous; Nightly versions only rise), and from
     `<state>/main-history.json` (a JSON array in publish order, oldest
     first, of the entries promotion appends, U8, or plain version strings)
     the newest
-    `HOLLOW_NIGHTLY_KEEP_MAIN`, the live Main and the entry before it (the
+    `BURROW_NIGHTLY_KEEP_MAIN`, the live Main and the entry before it (the
     previous Main, not the next lower version). Nothing is deleted when a
     channel manifest can't be read, or when `channels/main.json` exists and
     the history is missing, unreadable or doesn't hold it (missing is not
@@ -257,9 +257,9 @@ GitHub tokens removed.
 (an upload error midway can leave build files, never the manifest). The log
 says `FAILED at <check> on <commit>`, `state.json` records it so the same tip
 isn't retried every 5 minutes, and `<outbox>/failure-<commit>.json` holds a
-notification in Hollow's `NotificationInput` shape (`title`, `body`,
+notification in Burrow's `NotificationInput` shape (`title`, `body`,
 `kind: "error"`, `source: "release.nightly"`, `notifyNative`) plus `commit`,
-`version`, `check`, `buildId`. Hollow has no drop folder for notifications
+`version`, `check`, `buildId`. Burrow has no drop folder for notifications
 from another machine yet, so nothing reads the outbox; bringing it to the
 MacBook's notification centre is open (U5 or a pull like `mini-audit-pull`).
 
@@ -270,36 +270,36 @@ tar get none. Nothing is printed or put in argv (a test greps for it).
 
 | Variable | Meaning |
 |---|---|
-| `HOLLOW_NIGHTLY_REPO` | The builder's clone (default: the checkout `nightly.mjs` runs from). Never a dev checkout. Needs full history. |
-| `HOLLOW_NIGHTLY_STATE_DIR` | State, lock, outputs (`out/<v>/`), outbox. Default `~/Library/Application Support/hollow-nightly`. |
-| `HOLLOW_NIGHTLY_WORKTREE` | The build worktree, outside the repo. Default `<state>/worktree`. |
-| `HOLLOW_NIGHTLY_OUTBOX` | Failure notifications. Default `<state>/outbox`. |
-| `HOLLOW_NIGHTLY_INSTALL_COMMAND`, `HOLLOW_NIGHTLY_GATE_COMMAND` | Default `npm ci`, `npm run gate`. |
-| `HOLLOW_NIGHTLY_WRAP` | A prefix for the gate and build, e.g. `hollow-slot --here` to hold the mini's Rust lock. |
-| `HOLLOW_NIGHTLY_GATE_RECORDS` | More gate record folders, `:`-separated. |
-| `HOLLOW_NIGHTLY_DMG` | `1`: build and upload `Hollow.dmg` (not notarized on its own yet: U11). |
-| `HOLLOW_NIGHTLY_KEEP`, `HOLLOW_NIGHTLY_KEEP_MAIN` | Retention, default 20 and 10. |
-| `HOLLOW_NIGHTLY_LOCK_STALE_MINUTES` | Default 360. |
-| `HOLLOW_UPDATES_HOST` | Host in the manifest URL. Default `updates.example.com`. |
+| `BURROW_NIGHTLY_REPO` | The builder's clone (default: the checkout `nightly.mjs` runs from). Never a dev checkout. Needs full history. |
+| `BURROW_NIGHTLY_STATE_DIR` | State, lock, outputs (`out/<v>/`), outbox. Default `~/Library/Application Support/burrow-nightly`. |
+| `BURROW_NIGHTLY_WORKTREE` | The build worktree, outside the repo. Default `<state>/worktree`. |
+| `BURROW_NIGHTLY_OUTBOX` | Failure notifications. Default `<state>/outbox`. |
+| `BURROW_NIGHTLY_INSTALL_COMMAND`, `BURROW_NIGHTLY_GATE_COMMAND` | Default `npm ci`, `npm run gate`. |
+| `BURROW_NIGHTLY_WRAP` | A prefix for the gate and build, e.g. `burrow-slot --here` to hold the mini's Rust lock. |
+| `BURROW_NIGHTLY_GATE_RECORDS` | More gate record folders, `:`-separated. |
+| `BURROW_NIGHTLY_DMG` | `1`: build and upload `Burrow.dmg` (not notarized on its own yet: U11). |
+| `BURROW_NIGHTLY_KEEP`, `BURROW_NIGHTLY_KEEP_MAIN` | Retention, default 20 and 10. |
+| `BURROW_NIGHTLY_LOCK_STALE_MINUTES` | Default 360. |
+| `BURROW_UPDATES_HOST` | Host in the manifest URL. Default `updates.example.com`. |
 | `TAURI_SIGNING_PRIVATE_KEY_PATH` (or `TAURI_SIGNING_PRIVATE_KEY`), `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | The updater key. Without a password, `--no-password` is passed. |
-| `HOLLOW_R2_ACCESS_KEY_ID`, `HOLLOW_R2_SECRET_ACCESS_KEY`, `HOLLOW_R2_ENDPOINT`, `HOLLOW_R2_BUCKET` | R2's S3 API (`https://<account>.r2.cloudflarestorage.com`, bucket default `hollow-updates`). |
-| `HOLLOW_SIGNING_IDENTITY`, `HOLLOW_TEAM_ID`, `APPLE_API_*`, `CARGO_TARGET_DIR` | Passed to `build-app.mjs` ([Build & ship](reference/build-and-ship.md)). |
+| `BURROW_R2_ACCESS_KEY_ID`, `BURROW_R2_SECRET_ACCESS_KEY`, `BURROW_R2_ENDPOINT`, `BURROW_R2_BUCKET` | R2's S3 API (`https://<account>.r2.cloudflarestorage.com`, bucket default `burrow-updates`). |
+| `BURROW_SIGNING_IDENTITY`, `BURROW_TEAM_ID`, `APPLE_API_*`, `CARGO_TARGET_DIR` | Passed to `build-app.mjs` ([Build & ship](reference/build-and-ship.md)). |
 
-**The LaunchDaemon file:** `scripts/release/com.hollow.app-nightly.plist`
+**The LaunchDaemon file:** `scripts/release/com.burrow.app-nightly.plist`
 runs `nightly.mjs` as `runner` every 300 s (`RunAtLoad` false), logging to
-`~runner/Library/Logs/hollow-nightly.log`, after sourcing
-`/Users/runner/.config/hollow-nightly/env` (0600, the variables above, one
+`~runner/Library/Logs/burrow-nightly.log`, after sourcing
+`/Users/runner/.config/burrow-nightly/env` (0600, the variables above, one
 `NAME='value'` per line: `sh` sources it, so every value must be shell-quoted,
 single quotes for anything holding spaces, `$` or quotes). It
 is written only; nothing loads it. Before loading, replace `__NODE__` and
 `__REPO__` in a copy. To load it (Alex's word, design section 13 default 2):
 
 ```sh
-sudo install -m 644 -o root -g wheel com.hollow.app-nightly.plist /Library/LaunchDaemons/ && sudo launchctl bootstrap system /Library/LaunchDaemons/com.hollow.app-nightly.plist
+sudo install -m 644 -o root -g wheel com.burrow.app-nightly.plist /Library/LaunchDaemons/ && sudo launchctl bootstrap system /Library/LaunchDaemons/com.burrow.app-nightly.plist
 ```
 
-Stop it with `sudo launchctl bootout system/com.hollow.app-nightly`; one
-run by hand: `sudo launchctl kickstart system/com.hollow.app-nightly`.
+Stop it with `sudo launchctl bootout system/com.burrow.app-nightly`; one
+run by hand: `sudo launchctl kickstart system/com.burrow.app-nightly`.
 
 **Runbook:**
 
@@ -333,10 +333,10 @@ offered build downloads in the background through `tauri-plugin-updater`
 (`~2.12`, the last line on Tauri 2.11; Rust only, no npm package), whose
 `download` checks the minisign signature against the public key. The plugin's
 `install()` is never called. The archive is unpacked member by member into
-`<app data>/updates/staging/<version>/Hollow.app`, then checked with the
+`<app data>/updates/staging/<version>/Burrow.app`, then checked with the
 installer's own functions (`update_install::verify`: no symlink leaving the
 bundle, not inside the installed app, `codesign --verify --deep --strict`, the
-Developer ID team, bundle id `com.hollow.app`, version equal to the
+Developer ID team, bundle id `com.burrow.app`, version equal to the
 manifest's). Only then is the phase `ready`, so the Update button appears only
 for a verified download. A `ready.json` beside the bundle lets the next check
 (or the next launch) reuse it without downloading again; other versions'
@@ -352,8 +352,8 @@ off; the release builder signs the archive itself (U2).
 
 | Setting | Where | Default |
 | --- | --- | --- |
-| host | `HOLLOW_UPDATES_URL` (a plain origin; tests use a local server), **read only in tests and debug builds** | `https://updates.example.com` |
-| signing team | `HOLLOW_UPDATE_TEAM` (`-` for ad hoc), **tests and debug builds only** | `TEAM000000` |
+| host | `BURROW_UPDATES_URL` (a plain origin; tests use a local server), **read only in tests and debug builds** | `https://updates.example.com` |
+| signing team | `BURROW_UPDATE_TEAM` (`-` for ad hoc), **tests and debug builds only** | `TEAM000000` |
 | public key | `tauri.conf.json` `plugins.updater.pubkey` | empty (inert) |
 
 A release build always uses the default host, requires `https`, and refuses
@@ -382,7 +382,7 @@ update checks the channel again instead. Versions that don't compare are never o
 
 **The manifest** is checked again by the client before any download: its
 `channel` must be the one asked, and the download URL must be on the update
-host, at exactly `/builds/<version>/Hollow.app.tar.gz` (the token goes with
+host, at exactly `/builds/<version>/Burrow.app.tar.gz` (the token goes with
 the download, so it never leaves the host). A 401, 403 and 404 are told apart
 (the plugin hides status codes, so after "no release" it asks once more for
 the status alone): "did not accept this token (it may have been revoked)"
@@ -394,7 +394,7 @@ in all (a stall between bytes after 60 s), so a trickle can't keep the client
 busy; redirects are followed only on the update host (at most 5). Staging
 folders are 0700.
 
-**Unpack refuses** absolute paths, `..`, members outside `Hollow.app`, symlinks
+**Unpack refuses** absolute paths, `..`, members outside `Burrow.app`, symlinks
 that are absolute or resolve outside it, writes through a symlink, hard links,
 devices and FIFOs, and archives over 2 GiB or 200,000 members; set-id bits are
 dropped. The cap counts each member's PAX size, not the header field.
@@ -448,23 +448,23 @@ code and can't vouch for itself); then the work check and the claim. Without
 `self_install::install_blocked` clear); with them, the restart check
 (`lifecycle::check_restart_work`) must pass, as `setup_restart` does. Running
 work is an answer (`workRunning`, `workChanged`), not an error, so the window
-can offer the wait. Then it writes `last-update.json`, starts `<staged>/Contents/MacOS/hollow install-update
+can offer the wait. Then it writes `last-update.json`, starts `<staged>/Contents/MacOS/burrow install-update
 --staged … --expected-version … --expected-team … --app <running bundle>
 --journal-dir … --snapshot-source <Sessions> (or --no-snapshot) --install-id …
 --relaunch [--allow-downgrade]` detached (`update_install::detach`, log
 `install-update.log` in the journal folder) and watches it for 500 ms: an
-installer that exits at once leaves Hollow running and `ready` with the
+installer that exits at once leaves Burrow running and `ready` with the
 reason in `note`. It quits 1.2 s later, after one last look at running work
-and at the installer (one that already exited keeps Hollow open):
+and at the installer (one that already exited keeps Burrow open):
 if something started meanwhile, it stops the installer (which has moved
-nothing while Hollow runs), removes `last-update.json` and goes back to
+nothing while Burrow runs), removes `last-update.json` and goes back to
 `ready` with a note; from "Update when chats finish" it waits again. A dev run
 that is not inside a `.app` refuses (the build stays `ready`).
 
 **Update when chats finish** (`update_install_when_idle`): looks every 5 s,
 with **no expiry**, until nothing runs (the same checks), then installs as
 above; Cancel (`update_cancel_wait`) stops it. It lives in memory only: if
-Hollow quits, the wait is gone. Local builds use the same wait (U10).
+Burrow quits, the wait is gone. Local builds use the same wait (U10).
 
 **After the restart:** `update_last_result` reads `last-update.json` (never
 in the app that wrote it): `updated {version, notes, channel, at, local}` when this is
@@ -482,7 +482,7 @@ lines; `Debug` on the check's inputs redacts it). **The Keychain is read off
 the main thread:** `Client::new` reads nothing; the schedule thread's first
 step reads the token (`secret_store` caches its one item per process, but its
 first read in a new build can prompt). **Connect link:**
-`hollow://updates/connect?token=<token>` (the install page's Connect Hollow
+`burrow://updates/connect?token=<token>` (the install page's Connect Burrow
 button) is routed in `lib.rs` before the Linear link handler: only `token` is
 read; any other parameter, a fragment, a port or credentials refuse it with a
 fixed sentence, as a note, without showing a hidden window. The same link
@@ -546,7 +546,7 @@ credential is (the mini, as `runner`, with the builder's env file):
 
 Rules (decided 2026-11-15): promote refuses the version Main already serves,
 without `--force-older` one lower than the live Main (Withdraw is the way
-back; Hollow never passes it, and its card refuses an older build), and with
+back; Burrow never passes it, and its card refuses an older build), and with
 `--expect-main` a Main that moved since the caller looked. Withdraw never
 needs `--force-older` (going back is its job) but refuses with no earlier
 Main (an empty Main would offer teammates nothing) and with
@@ -562,7 +562,7 @@ by hand, or its build record pruned) is recorded as the base of the stack
 `main.json` no kept record accounts for is refused (`history`: fix by hand). Promotions and withdraws take
 `<state>/promote.lock` (not the Nightly lock, so a 25-minute build doesn't
 block a publish). Output: progress on stderr, the result as one
-stdout line `HOLLOW_PROMOTE_RESULT <json>` (`ok`, or `code` and `error`);
+stdout line `BURROW_PROMOTE_RESULT <json>` (`ok`, or `code` and `error`);
 exit 0 done, 1 refused, 2 usage or configuration. **Builds published before
 the record existed can't be promoted** (none had been when U8 landed).
 
@@ -573,11 +573,11 @@ Main versions are the replayed stack (`replayMainStack` in `nightly.mjs`), so
 the previous Main is the one Withdraw would go back to, never a withdrawn
 build.
 
-**From Hollow: `update_client/publish.rs`.** One ssh call to this Mac's
+**From Burrow: `update_client/publish.rs`.** One ssh call to this Mac's
 runner (`remote_session::configured_runner`, with remote sessions' ssh
-options) runs `remote_command`: source `~/.config/hollow-nightly/env`, fetch
-`origin/main` into the builder's clone (`$HOLLOW_NIGHTLY_REPO`, default
-`~/hollow-nightly/repo`), `git archive` its `scripts/release` (and the files
+options) runs `remote_command`: source `~/.config/burrow-nightly/env`, fetch
+`origin/main` into the builder's clone (`$BURROW_NIGHTLY_REPO`, default
+`~/burrow-nightly/repo`), `git archive` its `scripts/release` (and the files
 they import) into a temporary folder, and run `promote.mjs` from there. So
 the script is always main's, whatever the clone's checkout is, and nothing
 secret crosses the connection. The fetch is stopped after 60 s, and a failed
@@ -587,7 +587,7 @@ after 120 s (the message says a publish may still have finished there). Its
 stderr is redacted (`claude_runner::redact`) before it reaches a reason. A
 result counts as done only with exit 0, `ok`, a release version, a time and
 an action; anything else is `refused {code: "failed"}`. On the work tailnet
-the runner must be `runner-host-lan` (`~/.config/hollow/slot-remote`).
+the runner must be `runner-host-lan` (`~/.config/burrow/slot-remote`).
 
 - **Who publishes:** `UpdateSettings.publisher` ("This Mac publishes to
   Main", off by default; People, U9, reads the same field). Off: no command
@@ -600,7 +600,7 @@ the runner must be `runner-host-lan` (`~/.config/hollow/slot-remote`).
   (U6) or any stretch followed later by a lower version.
 - **The nudge:** on a publisher Mac, at most every 6 hours, the tick asks
   `status`; when Nightly is 3 days (the oldest build Main lacks) or 20
-  changes (PRs and direct commits since Main's commit) ahead, one Hollow
+  changes (PRs and direct commits since Main's commit) ahead, one Burrow
   notification per Main version it compares against (a new Nightly every
   night would otherwise nudge daily) and never two within 24 hours: "Nightly
   is N changes ahead of Main: review and publish" (action Review,
@@ -655,13 +655,13 @@ link, and each teammate's channel picker offers only what he allows.
 Settings, Updates. Every People command refuses on any other Mac.
 `people.json` is in the R2 bucket and the only R2 write credential is the
 release builder's, so each change runs `scripts/release/people.mjs` on this
-Mac's remote runner (`~/.config/hollow/slot-remote`, the Mac mini): one `ssh`
+Mac's remote runner (`~/.config/burrow/slot-remote`, the Mac mini): one `ssh`
 with the remote sessions' options (no prompts, no agent forwarding) running
 `/bin/sh -c '<script>' people <words>`. The script sources
-`~/.config/hollow-nightly/env` (the builder's env file: `HOLLOW_R2_*` and
-`HOLLOW_NIGHTLY_REPO`, default `~/hollow-nightly/repo`) and runs
+`~/.config/burrow-nightly/env` (the builder's env file: `BURROW_R2_*` and
+`BURROW_NIGHTLY_REPO`, default `~/burrow-nightly/repo`) and runs
 `people.mjs` from that clone, so a change to the script reaches the mini when
-that clone is fast-forwarded, as for `nightly.mjs`. Not through `hollow-slot`:
+that clone is fast-forwarded, as for `nightly.mjs`. Not through `burrow-slot`:
 it gives the command no stdin and sends a checkout. One People call at a time
 from this Mac (90 s limit each); only the script's own `people: ...` error
 line is ever repeated. The ssh adds `StrictHostKeyChecking=yes`: the runner
@@ -704,7 +704,7 @@ again, then writes it with one conditional PUT (`r2-uploader.mjs`):
 a 412 and "people.json changed while this ran, so nothing was written"
 instead of a lost change. A missing `people.json` is created only by `init`
 or `add --init` (`If-None-Match: *`); otherwise every command refuses with
-"not in the bucket; check HOLLOW_R2_BUCKET", so a wrong bucket setting can't
+"not in the bucket; check BURROW_R2_BUCKET", so a wrong bucket setting can't
 quietly start a new list. The app never passes `--init`: run `people.mjs
 init` once on the builder. New ids are `p-<12 random hex>`. **Revoke only
 sets `revoked: true`**: entries are never deleted, so the file is the audit
@@ -760,7 +760,7 @@ real `/bin/sh`).
 
 `update_client/overnight.rs`, design section 8. **Install updates overnight**
 (`installOvernight`, off by default) starts nothing new: a thread
-(`hollow-updates-overnight`, not in a review copy) looks every 10 minutes and
+(`burrow-updates-overnight`, not in a review copy) looks every 10 minutes and
 reads the setting at each look, so turning it on takes effect at once
 (`update_set_overnight` wakes the thread) and turning it off means the next
 look installs nothing. It installs the build in the Update button when **all**
@@ -774,7 +774,7 @@ of these hold (`overnight::decide`, a pure table):
 - local time 2:00 up to 5:00 AM (`chrono::Local`);
 - nothing runs or waits: the same `Work` checks as Restart to update
   (`lifecycle::running_work_now`, live and queued rows included, and
-  `self_install::install_blocked`), a held `hollow-slot` build slot or cargo
+  `self_install::install_blocked`), a held `burrow-slot` build slot or cargo
   lock (the dev-server lock doesn't count: a leftover one would hold every
   night), or a self-hosted job draining; a list that can't be read counts as
   work;
@@ -802,8 +802,8 @@ in the window installs it; no "when chats finish" wait is armed, since that
 would install at any hour. No agent action reaches any of this.
 
 **Morning notification:** at the next launch, `last::overnight_notice` posts
-one Hollow notification (source `updates.overnight`, opens Settings, Updates):
-"Hollow updated overnight to <version>" with the notes as plain text (cut at
+one Burrow notification (source `updates.overnight`, opens Settings, Updates):
+"Burrow updated overnight to <version>" with the notes as plain text (cut at
 1500 characters), or that the update to <version> was rolled back or didn't
 install, with the reason (the home folder written `~`, cut at 300
 characters). The record's `overnightNotified` is set before the
@@ -855,7 +855,7 @@ So today an older build reading a newer Sessions database works only because
 every Sessions migration so far is additive. Since the U6 review both stores
 stamp their own constant on open (`session_store::SCHEMA_VERSION`,
 `companion_inbox::LEDGER_SCHEMA_VERSION`, through
-`hollow_databases::stamp_schema_version`: raised, never lowered), both 0;
+`burrow_databases::stamp_schema_version`: raised, never lowered), both 0;
 raise one in the same change as a migration an older build would misread
 (a dropped or renamed column, a NOT NULL column without a default, a changed
 meaning). `goback::known_schema` reports those constants (a test ties them).
@@ -871,9 +871,9 @@ it off until the next update.
 
 Reads only. `available` is false, with `disabledReason` in plain words, when:
 this is a review copy; the app isn't running from `/Applications`; there is no
-`.Hollow.app.previous` ("There's no previous version on this Mac yet. Hollow
+`.Burrow.app.previous` ("There's no previous version on this Mac yet. Burrow
 keeps one after its first update."); the previous copy's Info.plist can't be
-read or isn't `com.hollow.app`; the previous copy isn't older than this one
+read or isn't `com.burrow.app`; the previous copy isn't older than this one
 (after a go back, `.previous` holds the newer version); the verdict needs the
 restore and no intact snapshot exists, or a newer store isn't in the snapshot
 (the companion ledger); an install or go back is starting here
@@ -889,7 +889,7 @@ restore and no intact snapshot exists, or a newer store isn't in the snapshot
   plan is read on every visit and before each Go back; the helper checks
   every copy in full again). `restoreAvailable` is `intact`.
 - `schema`: `compatible`, or `needsRestore {newer, lost, summary}`. Every
-  store (`hollow_databases::list` of the support folder) is compared with
+  store (`burrow_databases::list` of the support folder) is compared with
   what the previous build knew: `<installer>/known-schemas.json` (each build
   records its own at launch: `sessions`, `companion`, `searchIndex`,
   `embedIndex`, `projectIndex`, the manifest `schema` keys; the newest 30
@@ -910,15 +910,15 @@ Refused (`refused {reason}`, nothing changed) when the plan isn't available,
 when `restoreData` is false and the verdict is `needsRestore`, or when
 `restoreData` is true and the snapshot isn't intact. Otherwise, as Restart to
 update: the previous copy passes `codesign --verify`; the installed app is
-cloned to `<installer>/go-back-helper/<id>/Hollow.app` and the clone checked
+cloned to `<installer>/go-back-helper/<id>/Burrow.app` and the clone checked
 (signature, bundle id, this version, same executable bytes), since the
 helper must not run from a bundle it swaps; then the work check (no
 `confirmedKeys`: nothing may run; with them, `lifecycle::check_restart_work`),
 answering `workRunning`/`workChanged`; then the claim (phase `goingBack`),
 the skip (`skippedVersion` = this version), `last-update.json` with `kind:
-goBack` and `restoreData`, and `hollow install-update --go-back --app …
+goBack` and `restoreData`, and `burrow install-update --go-back --app …
 --journal-dir … [--restore-snapshot <snapshot folder>] --install-id …
---relaunch`, detached, from the clone, watched 500 ms. Hollow quits 1.2 s
+--relaunch`, detached, from the clone, watched 500 ms. Burrow quits 1.2 s
 later after one more look at running work and the helper; either one undoes
 the claim, the skip and the record and leaves a `note`.
 
@@ -952,7 +952,7 @@ files renamed to `<file>.before-go-back` and the copies into place, journaled
 with the swap so any failure or crash undoes all of it (exit 12 when the
 restore can't be done; nothing changed). The chats from after the update stay
 in the `.before-go-back` files. A go back that changed nothing (exit 1, 4, 10
-or 12 after Hollow quit) opens the installed app again, so the person isn't
-left with Hollow closed; it then shows `notWentBack` with the journal's
+or 12 after Burrow quit) opens the installed app again, so the person isn't
+left with Burrow closed; it then shows `notWentBack` with the journal's
 reason.
 

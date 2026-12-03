@@ -192,7 +192,7 @@ export function LibraryList(props: { onNewNote: () => void; onBrowse: () => void
     try {
       const root = await vaultRoot();
       if (!opening.isLatest(ticket)) return;
-      if (!root) throw new Error('The Hollow folder is unavailable. Try opening this again.');
+      if (!root) throw new Error('The Burrow folder is unavailable. Try opening this again.');
       openPreview({ kind: 'file', path: row.path.startsWith('/') ? row.path : joinPath(root, row.path) });
     } catch (e) { if (opening.isLatest(ticket)) setOpenError(errMsg(e)); }
   };

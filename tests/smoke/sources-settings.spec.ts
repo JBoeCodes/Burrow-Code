@@ -28,7 +28,7 @@ test('shows the three role rows with their labels', async ({ page }) => {
   await expect(panel.getByRole('heading', { name: 'Knowledge' })).toBeVisible();
   await expect(panel.getByRole('heading', { name: 'Personal context' })).toBeVisible();
   await expect(panel).toContainText('Tracked in Linear');
-  await expect(panel).toContainText('Always in your Hollow folder');
+  await expect(panel).toContainText('Always in your Burrow folder');
   await expect(panel).toContainText('Read-only from Notion');
   await expect(panel.getByRole('group', { name: 'Where tasks live' }).getByRole('button', { name: 'Vault plus Linear' })).toHaveAttribute('aria-pressed', 'true');
 });
@@ -48,7 +48,7 @@ test('a switch shows its dry run first and writes nothing until confirmed', asyn
   await page.getByRole('region', { name: 'Switch dry run' }).getByRole('button', { name: 'Switch to Vault only' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Switch', exact: true }).click();
   const tasksRow = panel.locator('[data-settings-control="Tasks and projects"]');
-  await expect(tasksRow).toContainText('Stored in Hollow');
+  await expect(tasksRow).toContainText('Stored in Burrow');
   await expect(tasksRow.getByRole('button', { name: 'Vault only' })).toHaveAttribute('aria-pressed', 'true');
   await panel.getByRole('button', { name: 'Roll back' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Roll back', exact: true }).click();

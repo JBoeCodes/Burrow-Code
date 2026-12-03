@@ -9,7 +9,7 @@ import { ErrorBoundary, Show, Suspense, lazy, onCleanup, onMount } from 'solid-j
 import './styles/shell.css';
 import './styles/motion.css';
 import './store/studio';
-// Hollow app tools: keep the rail and lists current with agents' changes.
+// Burrow app tools: keep the rail and lists current with agents' changes.
 import './appBridge';
 import { Rail } from './components/Rail';
 import { TopBar } from './components/TopBar';
@@ -71,7 +71,7 @@ const Tasks = lazy(track('tasks'));
 const Vault = lazy(track('vault'));
 const Workflows = lazy(track('workflows'));
 const Settings = lazy(track('settings'));
-// The result of an install from Hollow (Build PR B5); lazy, so its code and
+// The result of an install from Burrow (Build PR B5); lazy, so its code and
 // CSS stay out of the main bundle.
 // Running is a view of Work (components/YourWork.tsx). Today, Weekly review,
 // the workspace map, Runbooks, Tonight and Last night were cut (overnight
@@ -206,7 +206,7 @@ export function App() {
       // without preventDefault leaves them to the modal and the webview.
       if (modalOpen()) return;
       // A surface already took the key (the browser panel's ⌘[ steps its
-      // page, P1-47): Hollow doesn't run it too.
+      // page, P1-47): Burrow doesn't run it too.
       if (e.defaultPrevented) return;
 
       // One keymap (shortcuts.ts): the palette, the keymap card and the
@@ -215,7 +215,7 @@ export function App() {
       // item, and never an in-surface key's (P1-49).
       const command = windowCommandFor(e);
       if (!command) {
-        // A project script's ⇧⌘ chord (4.5): only where no Hollow command holds the key.
+        // A project script's ⇧⌘ chord (4.5): only where no Burrow command holds the key.
         const hit = scriptForKeystroke(e);
         if (hit) { e.preventDefault(); void runProjectScript(hit.workspaceId, hit.script); }
         return;
@@ -343,7 +343,7 @@ export function App() {
 
   return (
     <>
-      <div class="app hollow-shell">
+      <div class="app burrow-shell">
         <Rail />
         <ErrorBoundary fallback={null}><Suspense fallback={null}><ExperimentalVisuals /></Suspense></ErrorBoundary>
         <ErrorBoundary fallback={null}><Suspense fallback={null}><ThreadNotificationCoordinator /></Suspense></ErrorBoundary>

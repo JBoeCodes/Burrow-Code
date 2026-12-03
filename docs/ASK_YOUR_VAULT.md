@@ -2,17 +2,17 @@
 
 Ask your vault was a modal view: a question got a cited answer from the person's own notes, in a thread, with the
 exact passages beside it. **One Ask (2026-11-03) removed the view**: every question is a chat. This file is kept
-because links point here. (The Settings switch that gives chats Hollow's read-only vault reader, `vaultMcpEnabled`,
+because links point here. (The Settings switch that gives chats Burrow's read-only vault reader, `vaultMcpEnabled`,
 keeps its name; see [agent tools](reference/agent-tools.md#ask-your-vault-read-only-search-and-readers).)
 
 ## Where asking lives now
 
 - **Your work → Ask anything**, the one Ask: **New chat** or **Across all my work** (the Main agent). A chat answers
   from the notes with the same retrieval broker the view used (a chat's automatic retrieval, and the vault reader
-  while it is on). See [ASK_HOLLOW.md](ASK_HOLLOW.md#where-asking-lives-now) for the command bar's Ask row.
+  while it is on). See [ASK_BURROW.md](ASK_BURROW.md#where-asking-lives-now) for the command bar's Ask row.
 - `g v` and the palette's **Ask anything…** keep this view's ids (`ask-vault`, `act:ask-vault`, the agent's
   `navigate` page `ask-vault`) and open Your work with the field focused.
-- A saved **Answer from my notes** choice (`hollow.ask.lastScope` = `notes`) now starts on New chat.
+- A saved **Answer from my notes** choice (`burrow.ask.lastScope` = `notes`) now starts on New chat.
 
 ## Save as note, in a chat
 

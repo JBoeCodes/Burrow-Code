@@ -18,9 +18,9 @@ async function seed(page: Page) {
   await page.addInitScript(([s, c]) => {
     if (sessionStorage.getItem('b1aSeeded')) return;
     sessionStorage.setItem('b1aSeeded', '1');
-    localStorage.removeItem('hollow.railCollapsed');
-    localStorage.removeItem('hollow.workspace');
-    localStorage.setItem('hollow.railWorkspaces', JSON.stringify(['alpha-1']));
+    localStorage.removeItem('burrow.railCollapsed');
+    localStorage.removeItem('burrow.workspace');
+    localStorage.setItem('burrow.railWorkspaces', JSON.stringify(['alpha-1']));
     localStorage.setItem('mockWorkspaces', JSON.stringify([{ id: 'alpha-1', title: 'Alpha', status: 'active', path: 'workspaces/alpha-1', cwd: c, modified: '2026-09-26T12:00:00Z' }]));
     localStorage.setItem('mockWorkspaceSessions', JSON.stringify([s]));
     const sm = s as { key: string; createdAt: string };
@@ -73,6 +73,6 @@ test('a file chip sent with a message is still there after the chat reloads', as
   await openChat(page, 'Report review');
   const sent = page.locator('.chat-user-chip').filter({ hasText: 'Summarize the report' });
   await expect(sent.getByRole('button', { name: 'Open report.pdf' })).toBeVisible();
-  await expect(sent.getByRole('button', { name: 'Open report.pdf' })).toHaveAttribute('title', '/mock/vault/.hollow-attachments/report-1.pdf');
+  await expect(sent.getByRole('button', { name: 'Open report.pdf' })).toHaveAttribute('title', '/mock/vault/.burrow-attachments/report-1.pdf');
   await expect(sent).toContainText('8 B');
 });

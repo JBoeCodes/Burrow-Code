@@ -35,19 +35,19 @@ function addBuild(bucket, n, { record = true, sig = null, days = 0 } = {}) {
   const v = `0.6.${n}`;
   const m = buildManifest({ version: v, notes: `Nightly notes for ${v}`, pubDate: new Date(NOW - days * 86_400_000).toISOString().replace(/\.\d{3}Z$/, 'Z'), signature: sigOf(v), host: 'updates.example.test', commit: commitOf(n), buildId: `nightly-${n}`, schema: { sessions: 0 } });
   const text = `${JSON.stringify(m, null, 2)}\n`;
-  bucket.objects.set(`builds/${v}/Hollow.app.tar.gz`, 'TAR');
-  bucket.objects.set(`builds/${v}/Hollow.app.tar.gz.sig`, `${sig ?? sigOf(v)}\n`);
+  bucket.objects.set(`builds/${v}/Burrow.app.tar.gz`, 'TAR');
+  bucket.objects.set(`builds/${v}/Burrow.app.tar.gz.sig`, `${sig ?? sigOf(v)}\n`);
   bucket.objects.set(`builds/${v}/notes.json`, '{}');
   if (record) bucket.objects.set(`builds/${v}/manifest.json`, text);
   return text;
 }
 
 function setup(t) {
-  const root = mkdtempSync(join(realpathSync(tmpdir()), 'hollow-promote-'));
+  const root = mkdtempSync(join(realpathSync(tmpdir()), 'burrow-promote-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const stateDir = join(root, 'state');
   mkdirSync(stateDir, { recursive: true });
-  const config = loadConfig({ HOLLOW_NIGHTLY_REPO: join(root, 'repo'), HOLLOW_NIGHTLY_STATE_DIR: stateDir, HOLLOW_UPDATES_HOST: 'updates.example.test' });
+  const config = loadConfig({ BURROW_NIGHTLY_REPO: join(root, 'repo'), BURROW_NIGHTLY_STATE_DIR: stateDir, BURROW_UPDATES_HOST: 'updates.example.test' });
   const bucket = fakeBucket();
   return { root, config, bucket, history: mainHistoryPath(config) };
 }
@@ -76,7 +76,7 @@ test('promote copies the build record to channels/main.json, verifies first, wri
   assert.ok(served, 'the Worker would serve it');
   assert.equal(served.version, '0.6.10');
   assert.equal(served.platforms['darwin-aarch64'].signature, sigOf('0.6.10'), 'the same signed bytes');
-  assert.equal(served.platforms['darwin-aarch64'].url, 'https://updates.example.test/builds/0.6.10/Hollow.app.tar.gz');
+  assert.equal(served.platforms['darwin-aarch64'].url, 'https://updates.example.test/builds/0.6.10/Burrow.app.tar.gz');
   assert.match(served.notes, /#100 Change 0/, "Main's notes are what's new since the previous Main");
   const history = JSON.parse(readFileSync(s.history, 'utf8'));
   assert.deepEqual(history, [{ version: '0.6.10', commit: commitOf(10), promotedAt: '2026-11-15T12:00:00Z', from: null, action: 'publish', by: 'test-host' }]);
@@ -255,7 +255,7 @@ test('promote refuses when Main moved since the caller looked (--expect-main)', 
 });
 
 test('each release script runs from a symlinked path (/tmp is one on macOS)', (t) => {
-  const root = mkdtempSync(join(realpathSync(tmpdir()), 'hollow-entry-'));
+  const root = mkdtempSync(join(realpathSync(tmpdir()), 'burrow-entry-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const scripts = dirname(fileURLToPath(import.meta.url));
   const link = join(root, 'scripts');
@@ -264,7 +264,7 @@ test('each release script runs from a symlinked path (/tmp is one on macOS)', (t
   const node = (file, args) => spawnSync(process.execPath, [join(link, 'release', file), ...args], { env, encoding: 'utf8', timeout: 30_000 });
   const promote = node('promote.mjs', ['status']);
   assert.equal(promote.status, 2, promote.stderr);
-  assert.match(promote.stdout, /^HOLLOW_PROMOTE_RESULT \{"ok":false,"code":"config"/m, 'the R2 settings are missing, and it says so');
+  assert.match(promote.stdout, /^BURROW_PROMOTE_RESULT \{"ok":false,"code":"config"/m, 'the R2 settings are missing, and it says so');
   const nightly = node('nightly.mjs', ['--bogus']);
   assert.equal(nightly.status, 2);
   assert.match(nightly.stderr, /unknown argument --bogus/);

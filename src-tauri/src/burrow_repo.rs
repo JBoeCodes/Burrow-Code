@@ -1,10 +1,10 @@
-//! Which Hollow checkout answers for the installed app (fix chat 10-20):
+//! Which Burrow checkout answers for the installed app (fix chat 10-20):
 //! the repository `build.install_ready` and `build.install_brings` (no id)
 //! read `origin/main` from.
 //!
 //! 1. **The install receipt.** The last install's build receipt names the
 //!    build workspace the installed app came from: that binding's repository
-//!    (removed bindings too, while the folder is a Hollow checkout), else the
+//!    (removed bindings too, while the folder is a Burrow checkout), else the
 //!    receipt's own worktree.
 //! 2. **Build workspaces.** Otherwise the repositories bindings were cut from:
 //!    live bindings before removed ones, newest first, never path order (an
@@ -17,12 +17,12 @@
 //!    unknown, `warning` says it couldn't be checked and `installed_unknown`
 //!    is set (install readiness lists it without holding `ready` false).
 //!
-//! [`hollow_repo_in`] takes the receipt and the installed commit as
+//! [`burrow_repo_in`] takes the receipt and the installed commit as
 //! arguments, so it reads no app state but the vault's bindings;
 //! [`for_this_mac`] passes the last install receipt only when that install
 //! succeeded (a failed or refused one says nothing about the installed app).
 
-use crate::self_install::{is_hollow_repo, BuildReceipt, InstallResult};
+use crate::self_install::{is_burrow_repo, BuildReceipt, InstallResult};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 
@@ -37,7 +37,7 @@ pub enum RepoSource {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HollowRepo {
+pub struct BurrowRepo {
     pub path: PathBuf,
     pub source: RepoSource,
     /// Set when this checkout's `origin/main` doesn't contain the installed
@@ -107,14 +107,14 @@ fn warning_for(repo: &Path, installed: &str) -> Option<String> {
 
 /// The checkout for `vault`, from the last install's build receipt and the
 /// installed commit (both passed in, so this reads no app state of its own).
-pub(crate) fn hollow_repo_in(
+pub(crate) fn burrow_repo_in(
     vault: &Path,
     receipt: Option<&BuildReceipt>,
     installed: Option<&str>,
-) -> Option<HollowRepo> {
+) -> Option<BurrowRepo> {
     let installed = installed.map(str::trim).filter(|c| !c.is_empty());
     // `checked`: `main_contains` already passed for this path.
-    let found = |path: PathBuf, source: RepoSource, checked: bool| HollowRepo {
+    let found = |path: PathBuf, source: RepoSource, checked: bool| BurrowRepo {
         warning: match installed {
             None => Some(UNKNOWN_INSTALLED.into()),
             Some(_) if checked => None,
@@ -133,7 +133,7 @@ pub(crate) fn hollow_repo_in(
         if let Some(path) = from_binding
             .into_iter()
             .chain(from_worktree)
-            .find(|p| p.is_dir() && is_hollow_repo(p))
+            .find(|p| p.is_dir() && is_burrow_repo(p))
         {
             return Some(found(path, RepoSource::InstallReceipt, false));
         }
@@ -141,7 +141,7 @@ pub(crate) fn hollow_repo_in(
     let candidates: Vec<PathBuf> = crate::build_workspaces::repos_newest_first(vault)
         .into_iter()
         .map(PathBuf::from)
-        .filter(|p| p.is_dir() && is_hollow_repo(p))
+        .filter(|p| p.is_dir() && is_burrow_repo(p))
         .collect();
     if let Some(path) = installed.and_then(|c| candidates.iter().find(|p| main_contains(p, c))) {
         return Some(found(path.clone(), RepoSource::BuildWorkspace, true));
@@ -156,10 +156,10 @@ fn installed_build(result: InstallResult) -> Option<BuildReceipt> {
     result.ok.then_some(result.build).flatten()
 }
 
-/// [`hollow_repo_in`] with this Mac's last install receipt, when that install succeeded.
-pub(crate) fn for_this_mac(vault: &Path, installed: Option<&str>) -> Option<HollowRepo> {
+/// [`burrow_repo_in`] with this Mac's last install receipt, when that install succeeded.
+pub(crate) fn for_this_mac(vault: &Path, installed: Option<&str>) -> Option<BurrowRepo> {
     let receipt = crate::self_install::last_receipt().and_then(|r| installed_build(r.result));
-    hollow_repo_in(vault, receipt.as_ref(), installed)
+    burrow_repo_in(vault, receipt.as_ref(), installed)
 }
 
 #[cfg(test)]
@@ -187,14 +187,14 @@ mod tests {
         String::from_utf8_lossy(&out.stdout).trim().to_string()
     }
 
-    /// A Hollow checkout named `name` under `root` whose origin/main is its
+    /// A Burrow checkout named `name` under `root` whose origin/main is its
     /// one commit (distinct per name). Returns (canonical path, commit).
-    fn hollow(root: &Path, name: &str) -> (PathBuf, String) {
+    fn burrow(root: &Path, name: &str) -> (PathBuf, String) {
         let d = root.join(name);
         std::fs::create_dir_all(d.join("src-tauri")).unwrap();
         std::fs::write(
             d.join("src-tauri/tauri.conf.json"),
-            r#"{"identifier":"com.hollow.app"}"#,
+            r#"{"identifier":"com.burrow.app"}"#,
         )
         .unwrap();
         std::fs::write(d.join("NAME"), name).unwrap();
@@ -216,26 +216,26 @@ mod tests {
         }
     }
 
-    // The 10-20 bug: two Hollow checkouts bound, the old one sorting first by
+    // The 10-20 bug: two Burrow checkouts bound, the old one sorting first by
     // path; the install receipt names the new one's workspace.
     #[test]
     fn the_repo_comes_from_the_install_receipt_not_path_order() {
         let root = tempfile::tempdir().unwrap();
         let vault = tempfile::tempdir().unwrap();
-        let (old, _) = hollow(root.path(), "aaa-old");
-        let (new, new_head) = hollow(root.path(), "zzz-new");
+        let (old, _) = burrow(root.path(), "aaa-old");
+        let (new, new_head) = burrow(root.path(), "zzz-new");
         bind_repo_for_test(vault.path(), "old-ws", &old, &old.join("gone"));
         mark_removed_for_test(vault.path(), "old-ws");
         bind_repo_for_test(vault.path(), "new-ws", &new, &new.join("gone"));
         let r = receipt("new-ws", &new.join("gone"), &new_head);
-        let found = hollow_repo_in(vault.path(), Some(&r), Some(&new_head)).unwrap();
+        let found = burrow_repo_in(vault.path(), Some(&r), Some(&new_head)).unwrap();
         assert_eq!(found.path, new, "{found:?}");
         assert_eq!(found.source, RepoSource::InstallReceipt);
         assert_eq!(found.warning, None);
         // A receipt whose workspace is no longer bound: its worktree, when
-        // that is a Hollow checkout.
+        // that is a Burrow checkout.
         let r = receipt("forgotten-ws", &new, &new_head);
-        let found = hollow_repo_in(vault.path(), Some(&r), Some(&new_head)).unwrap();
+        let found = burrow_repo_in(vault.path(), Some(&r), Some(&new_head)).unwrap();
         assert_eq!(
             (found.path, found.source),
             (new.clone(), RepoSource::InstallReceipt)
@@ -243,7 +243,7 @@ mod tests {
         // The receipt's repository lacks the installed commit (installed some
         // other way since): kept, but said.
         let old_head = sh(&old, &["rev-parse", "HEAD"]);
-        let found = hollow_repo_in(vault.path(), Some(&r), Some(&old_head)).unwrap();
+        let found = burrow_repo_in(vault.path(), Some(&r), Some(&old_head)).unwrap();
         assert_eq!(found.path, new);
         let w = found.warning.expect("warned");
         assert!(
@@ -258,15 +258,15 @@ mod tests {
     #[test]
     fn without_a_receipt_live_newest_bindings_holding_the_installed_commit_win() {
         let root = tempfile::tempdir().unwrap();
-        let (old, old_head) = hollow(root.path(), "aaa-old");
-        let (new, new_head) = hollow(root.path(), "zzz-new");
+        let (old, old_head) = burrow(root.path(), "aaa-old");
+        let (new, new_head) = burrow(root.path(), "zzz-new");
         // Newest live binding first, the installed commit unknown.
         let vault = tempfile::tempdir().unwrap();
         bind_repo_for_test(vault.path(), "old-ws", &old, &old.join("w"));
         bind_repo_for_test(vault.path(), "new-ws", &new, &new.join("w"));
         std::fs::create_dir_all(old.join("w")).unwrap();
         std::fs::create_dir_all(new.join("w")).unwrap();
-        let found = hollow_repo_in(vault.path(), None, None).unwrap();
+        let found = burrow_repo_in(vault.path(), None, None).unwrap();
         assert_eq!(
             (found.path.clone(), found.source),
             (new.clone(), RepoSource::BuildWorkspace)
@@ -280,7 +280,7 @@ mod tests {
         bind_repo_for_test(vault.path(), "new-ws", &new, &new.join("w"));
         bind_repo_for_test(vault.path(), "old-ws", &old, &old.join("w"));
         mark_removed_for_test(vault.path(), "old-ws");
-        let found = hollow_repo_in(vault.path(), None, None).unwrap();
+        let found = burrow_repo_in(vault.path(), None, None).unwrap();
         assert_eq!(
             (found.path, found.warning.as_deref()),
             (new.clone(), Some(UNKNOWN_INSTALLED))
@@ -291,19 +291,19 @@ mod tests {
         bind_repo_for_test(vault.path(), "new-ws", &new, &new.join("w"));
         mark_removed_for_test(vault.path(), "old-ws");
         mark_removed_for_test(vault.path(), "new-ws");
-        assert_eq!(hollow_repo_in(vault.path(), None, None).unwrap().path, new);
+        assert_eq!(burrow_repo_in(vault.path(), None, None).unwrap().path, new);
         let vault = tempfile::tempdir().unwrap();
         bind_repo_for_test(vault.path(), "new-ws", &new, &new.join("w"));
         bind_repo_for_test(vault.path(), "old-ws", &old, &old.join("w"));
         mark_removed_for_test(vault.path(), "new-ws");
         mark_removed_for_test(vault.path(), "old-ws");
-        assert_eq!(hollow_repo_in(vault.path(), None, None).unwrap().path, old);
+        assert_eq!(burrow_repo_in(vault.path(), None, None).unwrap().path, old);
         // Both live: the one whose origin/main holds the installed commit wins
         // over a newer one that lacks it.
         let vault = tempfile::tempdir().unwrap();
         bind_repo_for_test(vault.path(), "new-ws", &new, &new.join("w"));
         bind_repo_for_test(vault.path(), "old-ws", &old, &old.join("w"));
-        let found = hollow_repo_in(vault.path(), None, Some(&new_head)).unwrap();
+        let found = burrow_repo_in(vault.path(), None, Some(&new_head)).unwrap();
         assert_eq!((found.path, found.warning), (new.clone(), None));
         assert!(!found.installed_unknown);
         // Only an old checkout is known and it lacks the installed commit:
@@ -311,7 +311,7 @@ mod tests {
         let vault = tempfile::tempdir().unwrap();
         bind_repo_for_test(vault.path(), "old-ws", &old, &old.join("w"));
         mark_removed_for_test(vault.path(), "old-ws");
-        let found = hollow_repo_in(vault.path(), None, Some(&new_head)).unwrap();
+        let found = burrow_repo_in(vault.path(), None, Some(&new_head)).unwrap();
         assert_eq!(found.path, old);
         let w = found.warning.expect("warned");
         assert!(
@@ -322,7 +322,7 @@ mod tests {
         );
         // Nothing bound, no receipt: none.
         assert_eq!(
-            hollow_repo_in(tempfile::tempdir().unwrap().path(), None, None),
+            burrow_repo_in(tempfile::tempdir().unwrap().path(), None, None),
             None
         );
     }
@@ -331,9 +331,9 @@ mod tests {
     fn a_receipt_with_an_unknown_installed_commit_is_used_and_said() {
         let root = tempfile::tempdir().unwrap();
         let vault = tempfile::tempdir().unwrap();
-        let (new, new_head) = hollow(root.path(), "zzz-new");
+        let (new, new_head) = burrow(root.path(), "zzz-new");
         let r = receipt("forgotten-ws", &new, &new_head);
-        let found = hollow_repo_in(vault.path(), Some(&r), Some("  ")).unwrap();
+        let found = burrow_repo_in(vault.path(), Some(&r), Some("  ")).unwrap();
         assert_eq!(
             (found.path, found.source, found.warning.as_deref()),
             (new, RepoSource::InstallReceipt, Some(UNKNOWN_INSTALLED))

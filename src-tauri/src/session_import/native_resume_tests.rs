@@ -270,7 +270,7 @@ fn every_failed_check_falls_back_to_the_handoff() {
 }
 
 #[test]
-fn a_codex_import_and_a_hollow_chat_are_never_offered_natively() {
+fn a_codex_import_and_a_burrow_chat_are_never_offered_natively() {
     let rig = Rig::new();
     let codex_root = rig.tmp.path().join("codex/sessions/2026/10/02");
     std::fs::create_dir_all(&codex_root).unwrap();

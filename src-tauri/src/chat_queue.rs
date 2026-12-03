@@ -35,7 +35,7 @@ pub(crate) struct ChatSendRequest {
     /// around the user's own text.
     pub prompt: String,
     pub session_id: Option<String>,
-    /// Hollow's own session key from the previous turn; minted when absent
+    /// Burrow's own session key from the previous turn; minted when absent
     /// or malformed.
     pub session_key: Option<String>,
     pub cwd: PathBuf,
@@ -44,8 +44,8 @@ pub(crate) struct ChatSendRequest {
     pub agent: AgentKind,
     /// The send's nonce, echoed on every event of the turn.
     pub client_turn_id: Option<String>,
-    /// How many `hollow_app` session starts deep the turn runs (0: the
-    /// user's own send). Its `hollow_app` server gets this depth.
+    /// How many `burrow_app` session starts deep the turn runs (0: the
+    /// user's own send). Its `burrow_app` server gets this depth.
     pub app_depth: u32,
     /// Track U: the chat's Ultracode switch (`effort::ULTRACODE` instead of
     /// the agent's saved effort, for this turn only).
@@ -62,7 +62,7 @@ pub(crate) struct ChatSendRequest {
     /// session. A handover's successor (HB06) names its predecessor here and
     /// gets only its task state. Empty for every other send.
     pub continued_from: Vec<String>,
-    /// An unattended turn Hollow queued with nobody watching (the night
+    /// An unattended turn Burrow queued with nobody watching (the night
     /// queue, master plan F1 + #16): its Claude account is picked like an
     /// automation's long work (away from one at 80% or more), and it counts
     /// as unattended for the Main agent's limits from admission on
@@ -71,19 +71,19 @@ pub(crate) struct ChatSendRequest {
     /// The message is the person's own words, typed in a composer
     /// (`commands::chat_send`: a chat, the Main agent page's included). Only such a
     /// turn feeds post-turn learning ([`learning_job`]): a task packet an agent
-    /// wrote, Hollow's wake and check-in messages, a resume, a retry, a night
+    /// wrote, Burrow's wake and check-in messages, a resume, a retry, a night
     /// or runbook item never do, so their rules aren't proposed as the
     /// person's preferences. Every other sender leaves it false.
     pub typed: bool,
-    /// A turn Hollow queued itself: its tag (`hollow:wake`, `hollow:checkin`,
-    /// `hollow:weekly`, `hollow:wake_me`, … : `main_agent::ASKED_BY_*`),
+    /// A turn Burrow queued itself: its tag (`burrow:wake`, `burrow:checkin`,
+    /// `burrow:weekly`, `burrow:wake_me`, … : `main_agent::ASKED_BY_*`),
     /// recorded as the turn's `asked_by` (OB20), so it never reads as the
     /// person's or another agent's. It also makes the turn host-opened for
     /// the context compiler (OB19): a conversation it continues from (a Main
     /// agent day thread's predecessor) gives its task state and key, never
     /// its turns as a bundle. `None` for every other send.
     pub host_asker: Option<&'static str>,
-    /// A request Hollow wrote and the person sent unchanged (a canvas view,
+    /// A request Burrow wrote and the person sent unchanged (a canvas view,
     /// its Refresh, Explain visually; overnight 9 A1): its tag
     /// (`task_state::canned_asker`), recorded as the turn's `asked_by`, so
     /// its words are never the person's constraints. Unlike
@@ -146,7 +146,7 @@ pub(crate) struct ChatTurnPayload {
     /// learning) on every other row, rows queued before it included.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub(super) typed: bool,
-    /// [`ChatSendRequest::host_asker`]; absent (not Hollow's own turn) on
+    /// [`ChatSendRequest::host_asker`]; absent (not Burrow's own turn) on
     /// every other row, rows queued before it included.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) host_asker: Option<String>,
@@ -168,7 +168,7 @@ pub(crate) struct ChatTurnPayload {
     pub(super) parent: Option<String>,
 }
 
-/// Whether queue row `id` is a chat turn Hollow queued unattended
+/// Whether queue row `id` is a chat turn Burrow queued unattended
 /// ([`ChatSendRequest::unattended`]). Read from the row's own payload, so it
 /// holds from admission on: before the night queue registers the row, and
 /// across a restart.
@@ -188,9 +188,9 @@ impl ChatTurnPayload {
             .unwrap_or_else(|| crate::turn_request::TurnRequest::from_text(vault, &self.asked))
     }
 
-    /// The person sent this turn: depth 0 (not an agent's `hollow_app`
+    /// The person sent this turn: depth 0 (not an agent's `burrow_app`
     /// start or send), not unattended (not a night item, an isolated wake or
-    /// an unattended runbook step) and not a turn Hollow queued itself
+    /// an unattended runbook step) and not a turn Burrow queued itself
     /// (`host_asker`: a Main agent wake, check-in or swarm wake, the weekly
     /// update). An empty `host_asker` is absent. `commands::send_chat` asks
     /// the same of its input. `run_queue::payload_closes_cards` matches this.
@@ -470,7 +470,7 @@ pub(crate) fn accept_keyed_turn(
     if let Some(message) = crate::run_pump::refuse_interactive_in(vault, holder.as_ref()) {
         return Err(message);
     }
-    // Hollow owns session identity; a key absent or malformed on the wire is
+    // Burrow owns session identity; a key absent or malformed on the wire is
     // minted fresh, never trusted.
     let session_key = req
         .session_key
@@ -485,7 +485,7 @@ pub(crate) fn accept_keyed_turn(
     // The structured request, split from the composed prompt once, here
     // (agent effectiveness F2). Its `request` is the user's own text
     // (`sessions::strip_injected_context`): the session title, the row's
-    // `detail` (restored to the composer if Hollow quits before the turn
+    // `detail` (restored to the composer if Burrow quits before the turn
     // starts) and the retrieval query all use it. A reference to an earlier
     // entity ("that project") is resolved now, from this conversation.
     let request = crate::turn_request::TurnRequest::admit(vault, &req.prompt, Some(&session_key));
@@ -592,7 +592,7 @@ pub(crate) fn accept_keyed_turn(
     let waiting_for = holder
         .filter(|holder| !crate::run_pump::is_internal_holder_text(&holder.describe()))
         .map(|holder| crate::agent_sessions::describe_holder(&holder));
-    // The banner's notes are of messages, not of Hollow's own turns.
+    // The banner's notes are of messages, not of Burrow's own turns.
     if let Some(routed) = forwarded.as_ref().filter(|_| req_host.is_none()) {
         crate::chat_chain::record_forward(vault, routed, &asked_text, &now.to_rfc3339());
     }
@@ -630,7 +630,7 @@ pub(crate) fn apply_route(
     req.permission_mode = Some(mode);
     req.continued_from.clear();
     let sender = if req.host_asker.is_some() || req.unattended {
-        crate::chat_chain::Sender::Hollow
+        crate::chat_chain::Sender::Burrow
     } else if req.app_depth > 0 {
         crate::chat_chain::Sender::Agent
     } else {
@@ -963,7 +963,7 @@ fn record_turn_recall(vault: &Path, inputs: &TurnInputs) {
 }
 
 /// A turn's inputs computed ahead of it (J3a): started at admission, before
-/// the lease, on a `hollow-recall-prefetch` thread.
+/// the lease, on a `burrow-recall-prefetch` thread.
 pub(super) type InputsPrefetch = crate::recall_prefetch::Prefetch<TurnInputs>;
 
 /// Start [`turn_inputs`] for an accepted turn now (J3a), so its recall's
@@ -1048,7 +1048,7 @@ pub(super) fn turn_inputs_by(
         request.connector_query()
     };
     // Recall's history cue: a follow-up's own words (not its prior's); a
-    // host turn's subject (not Hollow's template and child summaries, whose
+    // host turn's subject (not Burrow's template and child summaries, whose
     // paths and dates read as history).
     let cue = if retrieval_basis.basis.is_host() {
         &read.request
@@ -1122,7 +1122,7 @@ pub(super) fn turn_learns(typed: bool, app_depth: u32, unattended: bool, bare: b
 
 /// The learning job a turn that ended with `status` hands the pump: only
 /// a successful one learns, from the user's request (`learn_from`) and the
-/// agent's reply, both without Hollow's hidden blocks (an ask-canvas's
+/// agent's reply, both without Burrow's hidden blocks (an ask-canvas's
 /// answer JSON, the suggested next message: `next_step::strip`).
 pub(super) fn learning_job(
     learn_from: Option<LearnFrom>,
@@ -1307,10 +1307,10 @@ pub(super) fn live_result_kind(
         .unwrap_or(crate::result_kind::ResultKind::Success)
 }
 
-/// Whether a fenced `hollow-questions` block becomes a question card: agents
-/// without Hollow-owned MCP (Antigravity, Grok) ask that way. Only a reply the agent finished: a success, or one whose
+/// Whether a fenced `burrow-questions` block becomes a question card: agents
+/// without Burrow-owned MCP (Antigravity, Grok) ask that way. Only a reply the agent finished: a success, or one whose
 /// only problem is actions the permission mode denied (the CLI reported
-/// success, and under Hollow's default mapping every headless write is
+/// success, and under Burrow's default mapping every headless write is
 /// denied, so a question after a tried write must still reach the user).
 /// Never a failed or stopped one.
 pub(super) fn fenced_card_allowed(
@@ -1414,7 +1414,7 @@ mod e1_card_tests {
             "cwd": "/",
             "agent": "claude",
             "asked": "wake",
-            "hostAsker": "hollow:wake"
+            "hostAsker": "burrow:wake"
         }))
         .unwrap();
         assert!(!wake.person_sent());

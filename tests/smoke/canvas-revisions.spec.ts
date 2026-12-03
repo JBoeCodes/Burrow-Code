@@ -82,7 +82,7 @@ async function reply(page: Page, prompt: string, runId: string, text: string) {
   await composer.press('Meta+Enter');
   await expect.poll(() => calls(page, 'chat_send')).toBe(sends + 1);
   await emit(page, { type: 'runStarted', asked: prompt, runId, recall: [] });
-  if (text.includes('```hollow-canvas')) {
+  if (text.includes('```burrow-canvas')) {
     await emit(page, { type: 'assistantDelta', text });
     await expect(page.locator('.work-conversation .chat-msg').last().locator('.chat-canvas iframe')).toBeVisible();
   } else {
@@ -113,13 +113,13 @@ test('a revised canvas keeps the view the person left, shows v3, and opens an ea
   const transcript = page.locator('.work-conversation');
   const msg = (n: number) => transcript.locator('.chat-msg').filter({ has: page.locator('.chat-canvas') }).nth(n);
 
-  await reply(page, 'Where is the release?', 'run-rev-1', `Here it is.\n\n\`\`\`hollow-canvas\n${canvas(1)}\n\`\`\``);
+  await reply(page, 'Where is the release?', 'run-rev-1', `Here it is.\n\n\`\`\`burrow-canvas\n${canvas(1)}\n\`\`\``);
   const first = frameIn(msg(0));
   await expect(first.getByText('Build 1')).toBeVisible();
   await expect.poll(() => calls(page, 'record_canvas')).toBe(1);
   await expect(canvasIn(msg(0)).locator('.chat-artifact-version')).toHaveText('v1');
   // Bridge init reached the frame: the read-only global and the motion hint.
-  await expect.poll(() => first.locator('html').evaluate(() => (window as unknown as { hollowCanvas: { init: unknown } }).hollowCanvas.init))
+  await expect.poll(() => first.locator('html').evaluate(() => (window as unknown as { burrowCanvas: { init: unknown } }).burrowCanvas.init))
     .toEqual({ canvasId: 'release-status', kit: 'kit@1', locale: expect.any(String), reducedMotion: true });
   await expect(first.locator('html')).toHaveAttribute('data-hc-motion', 'reduce');
   await expectView(first, { tab: 'Summary', sort: null, open: false });
@@ -152,7 +152,7 @@ test('a revised canvas keeps the view the person left, shows v3, and opens an ea
   expect(await storedState(page, 'other-canvas')).toBeNull();
 
   // The agent re-emits the same id: revision 2 opens where the person left it.
-  await reply(page, 'Update it', 'run-rev-2', `Updated.\n\n\`\`\`hollow-canvas\n${canvas(2)}\n\`\`\``);
+  await reply(page, 'Update it', 'run-rev-2', `Updated.\n\n\`\`\`burrow-canvas\n${canvas(2)}\n\`\`\``);
   const second = frameIn(msg(1));
   await expect(second.getByText('Build 2')).toBeVisible();
   await expect.poll(() => calls(page, 'record_canvas')).toBe(2);
@@ -164,7 +164,7 @@ test('a revised canvas keeps the view the person left, shows v3, and opens an ea
   await expect(canvasIn(msg(0))).toContainText('An earlier version of this canvas; v2 is current.');
 
   // A third revision: the label reads v3, and the earlier ones are one click away.
-  await reply(page, 'And now?', 'run-rev-3', `Now.\n\n\`\`\`hollow-canvas\n${canvas(3)}\n\`\`\``);
+  await reply(page, 'And now?', 'run-rev-3', `Now.\n\n\`\`\`burrow-canvas\n${canvas(3)}\n\`\`\``);
   const third = canvasIn(msg(2));
   await expect(frameIn(msg(2)).getByText('Build 3')).toBeVisible();
   await expect.poll(() => calls(page, 'record_canvas')).toBe(3);
@@ -205,7 +205,7 @@ test('a revised canvas keeps the view the person left, shows v3, and opens an ea
 test('a failed state save stays visible and retries the owned edit', async ({ page }) => {
   await installEventBridge(page);
   await openWorkspace(page);
-  await reply(page, 'Show status', 'run-state-retry', `\`\`\`hollow-canvas\n${canvas(1)}\n\`\`\``);
+  await reply(page, 'Show status', 'run-state-retry', `\`\`\`burrow-canvas\n${canvas(1)}\n\`\`\``);
   const host = page.locator('.chat-canvas[data-canvas-id="release-status"]');
   await expect(host).toHaveAttribute('data-saved', 'true');
   await page.evaluate(async () => {
@@ -230,11 +230,11 @@ test('an html fence gets init but can save no state', async ({ page }) => {
   const child = page.locator('.work-conversation .chat-artifact').last().frameLocator('iframe');
   await expect(child.getByText('Release report')).toBeVisible();
   await expect.poll(() => child.locator('html').evaluate(() => {
-    const init = (window as unknown as { hollowCanvas: { init: { canvasId: unknown } | null } }).hollowCanvas.init;
+    const init = (window as unknown as { burrowCanvas: { init: { canvasId: unknown } | null } }).burrowCanvas.init;
     return init ? { canvasId: init.canvasId } : 'no init yet';
   })).toEqual({ canvasId: null });
   await frame.click();
-  expect(await child.locator('html').evaluate(() => (window as unknown as { hollowCanvas: { set(k: string, v: unknown): boolean } }).hollowCanvas.set('k', 1))).toBe(false);
+  expect(await child.locator('html').evaluate(() => (window as unknown as { burrowCanvas: { set(k: string, v: unknown): boolean } }).burrowCanvas.set('k', 1))).toBe(false);
   await child.locator('html').evaluate(() => {
     window.parent.postMessage({ __hc: 1, kind: 'state', canvasId: 'release-status', state: { x: 1 } }, '*');
   });

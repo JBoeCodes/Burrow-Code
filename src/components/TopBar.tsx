@@ -76,7 +76,7 @@ export function TopBar() {
           <span class="crumb crumb-file" data-tauri-drag-region>{pageMeta().label}</span>
           {/* consolidation lane B, 2026-10-13: of three "Q3 review"s the
               header couldn't say which was open, so a twin showed its origin
-              beside the title. In the bar's room that read "Hollow works…"
+              beside the title. In the bar's room that read "Burrow works…"
               (11-06), so the origin is on hover and for screen readers only;
               the rail and Home still show it. A long title ends in an
               ellipsis with the full name on hover. */}

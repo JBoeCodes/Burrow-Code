@@ -18,7 +18,7 @@ test('a signed-out Microsoft 365 calendar says to sign in again and opens Connec
   else await page.getByRole('navigation', { name: 'Settings sections' }).getByRole('button', { name: 'Connectors', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Your connectors' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Agenda calendar', exact: true })).toBeVisible();
-  const m365 = page.locator('#connector-hollow_m365');
+  const m365 = page.locator('#connector-burrow_m365');
   await expect(m365).toContainText('The Microsoft sign-in stopped working');
   await expect(m365.getByRole('button', { name: 'Sign in again' }).first()).toBeVisible();
 });

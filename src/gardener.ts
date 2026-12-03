@@ -15,7 +15,7 @@ export interface GardenLine {
 }
 
 const ACTIONS: readonly GardenAction[] = ['remove-worktree', 'archive', 'trash', 'manual', 'resolve'];
-/** Lines Hollow never applies: the person's own to do. */
+/** Lines Burrow never applies: the person's own to do. */
 const PERSONS: readonly GardenAction[] = ['manual', 'resolve'];
 
 /** The card's lines, from its payload; malformed entries are left out. */
@@ -32,7 +32,7 @@ export function gardenLines(payload: Record<string, unknown>): GardenLine[] {
   });
 }
 
-/** Ticked by default: every line Hollow can apply (never a manual or a resolve one). */
+/** Ticked by default: every line Burrow can apply (never a manual or a resolve one). */
 export function defaultTicked(lines: GardenLine[]): string[] {
   return lines.filter(l => !PERSONS.includes(l.action)).map(l => l.id);
 }

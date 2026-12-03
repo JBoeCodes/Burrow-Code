@@ -1,4 +1,4 @@
-/* Hollow Canvas Kit, ask inputs (kit@1, Canvas C4 A1).
+/* Burrow Canvas Kit, ask inputs (kit@1, Canvas C4 A1).
 
    Inlined only into ask-canvases, right after the display kit's stylesheet,
    so it builds on that sheet's `--hc-*` variables (which read the live
@@ -84,7 +84,7 @@ hc-ask {
   margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--hc-line);
 }
 .hc-ask-status { flex-basis: 100%; margin: 0; color: var(--hc-body); }
-/* Send is Hollow's, under the frame (2026-10-14): with nothing to say yet,
+/* Send is Burrow's, under the frame (2026-10-14): with nothing to say yet,
    the foot keeps its live region but draws no divider. */
 .hc-ask-foot:has(> .hc-ask-status:empty):not(:has(.hc-ask-copy)) { margin-top: 0; padding-top: 0; border-top: 0; }
 .hc-ask-status[data-tone=danger] { color: var(--app-danger, #b73d3d); font-weight: 600; }

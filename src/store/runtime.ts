@@ -241,7 +241,7 @@ export const [chatFocusRequest, setChatFocusRequest] = createSignal(0);
  *  only (Make a canvas from this, overnight 10-11/12 F4). `keepFocus` leaves
  *  focus where it is once it is sent, instead of in the composer: a section's
  *  Make a canvas view keeps it on its button (A02 review, 2026-10-17).
- *  `canned` marks words Hollow wrote (a canvas request, overnight 9 A1).
+ *  `canned` marks words Burrow wrote (a canvas request, overnight 9 A1).
  *  `done` hears whether the composer's send queued a turn (Ask's Across all
  *  my work keeps its words unless it did, run 15 P3). */
 export const [pendingChatSend, setPendingChatSend] = createSignal<{ text: string; cwd: string; preset?: boolean; sessionKey?: string | null; keepFocus?: boolean; canned?: CannedRequest; done?: (ok: boolean) => void } | null>(null);
@@ -627,7 +627,7 @@ export async function refreshNoteIndex() {
 
 // ── Vault editor state
 //
-// `baseline` is the on-disk content as Hollow last knew it (set on open + after
+// `baseline` is the on-disk content as Burrow last knew it (set on open + after
 // a successful save + on a live-reload). The autosave is a compare-and-swap
 // against it (data safety Tier 0.2): if the file changed underneath us (an
 // Obsidian edit), the save returns a conflict instead of clobbering, and
@@ -723,7 +723,7 @@ listen<unknown>('tracker-sync-updated', e => {
   if (projectsData() !== undefined) refetchProjects();
 }).catch(() => {/* not in tauri */});
 
-// LIVE VAULT UPDATES: the vault is Hollow's local operating surface, even
+// LIVE VAULT UPDATES: the vault is Burrow's local operating surface, even
 // when a remote source owns a domain. Obsidian, embedded agents, sync jobs, and
 // any text editor can all write to the same folders. The Rust FS watcher
 // (`vault_watch.rs`) emits a debounced `vault-changed` with the set of top-level
@@ -819,7 +819,7 @@ listen<VaultChange>('vault-changed', (e) => {
 // event so every mounted commitment panel refreshes without polling.
 listen('commitment-proposals-changed', () => refreshCommitments()).catch(() => {/* not in tauri */});
 
-// hollow_tasks propose_tasks (Paperclip PR 12) queues agent-task suggestions
+// burrow_tasks propose_tasks (Paperclip PR 12) queues agent-task suggestions
 // in the same dot-prefixed review store; the broker emits this so the Task
 // suggestions panel refreshes mid-run without a notification.
 listen('review-queue-changed', () => refreshReviewInbox()).catch(() => {/* not in tauri */});
@@ -982,7 +982,7 @@ export function setSemanticSearchEnabled(v: boolean) {
 }
 api.setSemanticSearchEnabled(semanticSearchEnabled()).catch(() => { /* not in tauri */ });
 
-/// Keep Hollow running when the window closes. On → closing the main window
+/// Keep Burrow running when the window closes. On → closing the main window
 /// hides it to the menu-bar tray (today's behavior, pairs with run-at-login +
 /// the heartbeat); off → closing quits the app. Persisted; default on; synced
 /// to the backend AtomicBool the `lib.rs` close handler reads.
@@ -999,13 +999,13 @@ export function setMinimizeToTray(v: boolean) {
 }
 api.setMinimizeToTray(minimizeToTray()).catch(() => { /* not in tauri */ });
 
-/// Launch Hollow at login. Unlike the other toggles this is NOT a localStorage
+/// Launch Burrow at login. Unlike the other toggles this is NOT a localStorage
 /// mirror — the OS login item is the source of truth, so the signal is seeded
 /// from the backend at boot and the setter reconciles to whatever the OS
 /// actually reports (so a refused enable, e.g. MDM-restricted login items,
 /// never leaves the UI falsely "on"). Per the everything-on default, the FIRST
 /// launch with this feature enables it once (guarded by a one-time marker) so
-/// Hollow comes up in the tray on later logins; after that the user's choice
+/// Burrow comes up in the tray on later logins; after that the user's choice
 /// sticks.
 export const [runOnStartup, setRunOnStartupSignal] = createSignal<boolean>(false);
 /// Returns the native call's promise (settled, never rejected), so the app
@@ -1013,7 +1013,7 @@ export const [runOnStartup, setRunOnStartupSignal] = createSignal<boolean>(false
 export function setRunOnStartup(v: boolean): Promise<void> {
   return api.setRunOnStartup(v)
     .then((actual) => { setRunOnStartupSignal(actual); })
-    // A refusal (a review copy of Hollow, an MDM-restricted login item) says
+    // A refusal (a review copy of Burrow, an MDM-restricted login item) says
     // why; outside Tauri there is nothing to say (plan completion L5).
     .catch((e) => { if (typeof e === 'string' && e) flashFooter(`× ${e}`); });
 }
@@ -1194,7 +1194,7 @@ export function setVaultMcpEnabled(v: boolean) {
 api.setVaultMcpEnabled(vaultMcpEnabled()).catch(() => { /* not in tauri */ });
 
 /// Look up code (CC2): whether Claude and Codex chats and workflows in a git
-/// checkout get the read-only `hollow_code_context` server (map, symbols,
+/// checkout get the read-only `burrow_code_context` server (map, symbols,
 /// callers, callees, impact, read). Persisted; default on.
 export const [codeContextMcpEnabled, setCodeContextMcpEnabledSignal] = createSignal<boolean>(
   (() => {
@@ -1210,7 +1210,7 @@ export function setCodeContextMcpEnabled(v: boolean) {
 api.setCodeContextMcpEnabled(codeContextMcpEnabled()).catch(() => { /* not in tauri */ });
 
 /// Task tools (Paperclip PR 12): whether Claude and Codex chats and
-/// automations get the `hollow_tasks` server. Unlike the toggles above, the
+/// automations get the `burrow_tasks` server. Unlike the toggles above, the
 /// BACKEND owns this switch (agent-tools.json, loaded before the run queue
 /// starts, since an automation can run before this webview boots), so the
 /// signal reads it at boot and never persists to localStorage.
@@ -1227,15 +1227,15 @@ api.tasksMcpEnabled()
   .then(setTasksMcpEnabledSignal)
   .catch(() => { /* not in tauri */ });
 
-/// Hollow app tools (PR A1): whether Claude and Codex chats and automations
-/// get the `hollow_app` server. Backend-owned like the task tools.
+/// Burrow app tools (PR A1): whether Claude and Codex chats and automations
+/// get the `burrow_app` server. Backend-owned like the task tools.
 export const [appMcpEnabled, setAppMcpEnabledSignal] = createSignal<boolean>(true);
 export function setAppMcpEnabled(v: boolean) {
   const previous = appMcpEnabled();
   setAppMcpEnabledSignal(v);
   api.setAppMcpEnabled(v).catch((e) => {
     setAppMcpEnabledSignal(previous);
-    flashFooter(`× Hollow app tools: ${errMsg(e)}`);
+    flashFooter(`× Burrow app tools: ${errMsg(e)}`);
   });
 }
 api.appMcpEnabled()

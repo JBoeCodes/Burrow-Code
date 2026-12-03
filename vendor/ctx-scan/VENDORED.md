@@ -1,7 +1,7 @@
 # Vendored: ctx-scan
 
 A copy of `tools/ctx-scan/` for secret and context leak scanning.
-Hollow's `scan_rules.rs` reads `scan-rules.json` and its tests read `fixtures/`;
+Burrow's `scan_rules.rs` reads `scan-rules.json` and its tests read `fixtures/`;
 `scan_rules::tests::vendored_copy_matches_its_record` checks every hash below.
 
 ```

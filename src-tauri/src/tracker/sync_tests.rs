@@ -355,7 +355,7 @@ impl Fixture {
         let serial = TEST_SYNC_SERIAL.lock().await;
         let builder = &mut tempfile::Builder::new();
         builder.prefix("vault-tracker-");
-        let dir = match std::env::var_os("HOLLOW_TRACKER_FIXTURE_DIR") {
+        let dir = match std::env::var_os("BURROW_TRACKER_FIXTURE_DIR") {
             Some(parent) => {
                 fs::create_dir_all(&parent).unwrap();
                 builder.tempdir_in(parent).unwrap()
@@ -386,7 +386,7 @@ impl Fixture {
         let mut f = Self::new().await;
         f.config = serde_json::from_value(json!({"vaultPath":f.root(),"notion":{"twoWaySync":false},"tracker":{"provider":"linear","linear":{"teamId":TEAM,"teamKey":"ENG","personalTeamId":HOL,"personalTeamKey":"PER"}}})).unwrap();
         let mut own = stub::issue_node("h1", "PER-1", HOL, T0);
-        own["description"] = json!("Only Alex and Hollow.");
+        own["description"] = json!("Only Alex and Burrow.");
         own["attachments"] = json!({"nodes":[]});
         own["comments"] = json!({"nodes":[]});
         f.remote.lock().unwrap().issues.push(own);
@@ -913,7 +913,7 @@ async fn tracker_workspace_refuses_an_unbound_destination_on_every_retry() {
     let f = Fixture::new().await;
     f.seed_project();
     let rel = "workspaces/linear-fixture-project-p1/WORKSPACE.md";
-    let authored = "---\nhollow_workspace: 1\ntitle: My own workspace\nstatus: active\n---\nKeep this authored brief.\n";
+    let authored = "---\nburrow_workspace: 1\ntitle: My own workspace\nstatus: active\n---\nKeep this authored brief.\n";
     vault::create_note(f.root(), rel, authored).unwrap();
     for _ in 0..2 {
         assert!(!f.sync().await.unwrap().errors.is_empty());
@@ -934,7 +934,7 @@ async fn track_in_links_the_existing_workspace_and_the_pass_adopts_it_without_wr
     fs::create_dir_all(&dir).unwrap();
     fs::write(
         dir.join("WORKSPACE.md"),
-        "---\nhollow_workspace: 1\ntitle: \"Vault only\"\n---\n\n# Vault only\n\nMy brief.\n",
+        "---\nburrow_workspace: 1\ntitle: \"Vault only\"\n---\n\n# Vault only\n\nMy brief.\n",
     )
     .unwrap();
     fs::write(
@@ -999,7 +999,7 @@ async fn a_track_in_cut_short_after_the_create_is_finished_by_the_next_pass() {
     fs::create_dir_all(&dir).unwrap();
     fs::write(
         dir.join("WORKSPACE.md"),
-        "---\nhollow_workspace: 1\ntitle: \"Cut short\"\n---\n\n# Cut short\n",
+        "---\nburrow_workspace: 1\ntitle: \"Cut short\"\n---\n\n# Cut short\n",
     )
     .unwrap();
     let before = "---\ntitle: \"Cut short\"\ntype: \"Report\"\n---\n\nNotes.\n";
@@ -1014,7 +1014,7 @@ async fn a_track_in_cut_short_after_the_create_is_finished_by_the_next_pass() {
         .unwrap()
         .id
         .unwrap();
-    // As if Hollow stopped right after the create was journaled.
+    // As if Burrow stopped right after the create was journaled.
     let mut state = f.ledger();
     state.records.remove(&id);
     save(f.root(), &state).unwrap();
@@ -1080,7 +1080,7 @@ async fn tracker_workspace_create_receipts_wait_for_the_allocated_mirror() {
 #[tokio::test]
 async fn tracker_workspace_gardener_preserves_tracker_tasks_without_notion_ids() {
     let f = Fixture::new().await;
-    f.remote.lock().unwrap().issues[0]["title"] = json!("[Hollow test] linked tracker fixture");
+    f.remote.lock().unwrap().issues[0]["title"] = json!("[Burrow test] linked tracker fixture");
     f.sync().await.unwrap();
     let tasks = crate::vault_tasks::list(f.root());
     let task = tasks.iter().find(|t| t.tracker.is_some()).unwrap();
@@ -3360,7 +3360,7 @@ async fn a_create_names_its_team_and_only_the_two_teams_resolve() {
             .await
             .unwrap_err();
         assert!(
-            error.contains("Hollow works only with"),
+            error.contains("Burrow works only with"),
             "{refused}: {error}"
         );
         assert_eq!(f.server.requests().len(), before, "{refused}: nothing sent");
@@ -3399,7 +3399,7 @@ async fn a_create_names_its_team_and_only_the_two_teams_resolve() {
 }
 
 #[tokio::test]
-async fn a_hollow_j_write_leaves_the_ledger_readable_for_the_configured_team() {
+async fn a_burrow_j_write_leaves_the_ledger_readable_for_the_configured_team() {
     let f = Fixture::two_teams().await;
     f.sync().await.unwrap();
     // personalTeamId alone resolves its own key.
@@ -3536,10 +3536,10 @@ async fn a_queued_project_edit_is_not_lost_when_the_issues_own_project_takes_the
     .await;
 }
 
-// ---- T1: team routing and Hollow's labels ------------------------------------
+// ---- T1: team routing and Burrow's labels ------------------------------------
 
 #[tokio::test]
-async fn hollows_labels_are_created_once_per_team_and_a_second_ensure_creates_nothing() {
+async fn burrows_labels_are_created_once_per_team_and_a_second_ensure_creates_nothing() {
     let f = Fixture::two_teams().await;
     let ai = f.adapter();
     let hol = f.adapter().scoped_to(HOL).unwrap();
@@ -3557,7 +3557,7 @@ async fn hollows_labels_are_created_once_per_team_and_a_second_ensure_creates_no
     assert_eq!(first_hol.team, "PER");
     assert_eq!(
         first_hol.created,
-        ["needs-review", "commitment", "agent", "hollow-lesson"]
+        ["needs-review", "commitment", "agent", "burrow-lesson"]
     );
     assert_eq!(creates(&f), 6);
     // Each create named its own team: never a workspace label.
@@ -3580,7 +3580,7 @@ async fn hollows_labels_are_created_once_per_team_and_a_second_ensure_creates_no
 }
 
 #[tokio::test]
-async fn a_hollow_only_label_routes_a_create_to_hol_and_lp_or_pro_are_refused() {
+async fn a_burrow_only_label_routes_a_create_to_hol_and_lp_or_pro_are_refused() {
     let f = Fixture::two_teams().await;
     f.remote.lock().unwrap().labels.push(
         json!({"id":"label-hol-c","name":"commitment","color":null,"team":{"id":HOL},"parent":null}),
@@ -3590,7 +3590,7 @@ async fn a_hollow_only_label_routes_a_create_to_hol_and_lp_or_pro_are_refused() 
         &f.config,
         &f.server.url,
         TrackerNewTask {
-            title: "A promise about Hollow".into(),
+            title: "A promise about Burrow".into(),
             labels: vec!["commitment".into()],
             ..Default::default()
         },
@@ -3624,17 +3624,17 @@ async fn a_hollow_only_label_routes_a_create_to_hol_and_lp_or_pro_are_refused() 
         .await
         .unwrap_err();
         assert!(
-            error.contains("Hollow works only with"),
+            error.contains("Burrow works only with"),
             "{refused}: {error}"
         );
         assert_eq!(f.server.requests().len(), before, "{refused}: nothing sent");
     }
-    // Without the personal team set up, Hollow-only work is refused, not
+    // Without the personal team set up, Burrow-only work is refused, not
     // filed in AI.
     let mut shared_only = f.config.clone();
     shared_only.tracker.personal_team_id = None;
     shared_only.tracker.personal_team_key = None;
-    let error = api::resolve_routed(&shared_only, crate::tracker::linear::Work::HollowOnly, None)
+    let error = api::resolve_routed(&shared_only, crate::tracker::linear::Work::BurrowOnly, None)
         .unwrap_err();
     assert!(error.contains("Personal"), "{error}");
 }
@@ -3700,7 +3700,7 @@ mod sources_h4a {
         assert!(f.sync().await.is_err());
         let raw = fs::read(f.root().join(STATE)).unwrap();
         let text = String::from_utf8(raw.clone()).unwrap();
-        for key in ["\"generation\"", "\"held\"", "\"storedInHollow\""] {
+        for key in ["\"generation\"", "\"held\"", "\"storedInBurrow\""] {
             assert!(
                 !text.contains(key),
                 "{key} is written only once a switch sets it"
@@ -3778,7 +3778,7 @@ mod sources_h4a {
     }
 
     #[tokio::test]
-    async fn a_switch_to_hollow_stops_the_pass_and_switching_back_changes_no_mirror_bytes() {
+    async fn a_switch_to_burrow_stops_the_pass_and_switching_back_changes_no_mirror_bytes() {
         let f = Fixture::new().await;
         f.seed_project();
         f.sync().await.unwrap();
@@ -3798,13 +3798,13 @@ mod sources_h4a {
             (out.plan.mirrored_tasks, out.plan.mirrored_projects),
             (1, 1)
         );
-        assert!(f.ledger().stored_in_hollow);
+        assert!(f.ledger().stored_in_burrow);
         assert_eq!(f.task(), task, "the task mirror is kept byte for byte");
         assert!(f.project_text().starts_with(&project));
         assert!(f.project_text().contains(WAS_TRACKED_MARK));
-        // A pass while tasks are stored in Hollow reads and sends nothing.
+        // A pass while tasks are stored in Burrow reads and sends nothing.
         let calls = f.server.requests().len();
-        f.local_edit("title", "Edited while stored in Hollow");
+        f.local_edit("title", "Edited while stored in Burrow");
         let report = f.sync().await.unwrap();
         assert_eq!((report.pulled, report.pushed), (0, 0));
         assert_eq!(f.server.requests().len(), calls, "no request at all");
@@ -3823,14 +3823,14 @@ mod sources_h4a {
         )
         .await
         .unwrap_err();
-        assert!(err.contains("stored in Hollow"), "{err}");
+        assert!(err.contains("stored in Burrow"), "{err}");
         // Switch back with the file as it was...
         f.replace_task(&task);
         migration::apply(&env, &all_tasks(OwnerKind::Tracker))
             .await
             .unwrap();
         let state = f.ledger();
-        assert!(!state.stored_in_hollow);
+        assert!(!state.stored_in_burrow);
         assert_eq!(state.generation, 2);
         assert_eq!(f.project_text(), project, "the Was tracked line is gone");
         // ...and its first pass changes no mirror bytes and sends nothing.
@@ -3928,7 +3928,7 @@ mod sources_h4a {
         );
         let item = label(&row.binding, &ItemFacts::from_text(&task));
         assert_eq!(item.kind, LabelKind::Unreachable);
-        assert_ne!(item.text, "Stored in Hollow");
+        assert_ne!(item.text, "Stored in Burrow");
         assert_eq!(
             owner_of(&row.binding, ItemKind::Task, "title"),
             Owner::Tracker("linear".into())

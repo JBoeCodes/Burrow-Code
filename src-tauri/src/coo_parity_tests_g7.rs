@@ -1,4 +1,4 @@
-//! The COO's queue for settings the window owns, while Hollow's window is
+//! The COO's queue for settings the window owns, while Burrow's window is
 //! closed (`commands::app_bridge_api::{queue_in, pending_in, take_in,
 //! ack_in}`). Tempdir-based: never touches the user's app-data folder.
 

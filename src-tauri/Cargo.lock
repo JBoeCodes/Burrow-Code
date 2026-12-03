@@ -2322,7 +2322,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "hollow"
+name = "burrow"
 version = "0.5.15"
 dependencies = [
  "base64 0.22.1",

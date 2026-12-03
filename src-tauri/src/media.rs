@@ -1,8 +1,8 @@
-//! Local video playback: the `hollow-media` scheme (inline video, 2026-10-17).
+//! Local video playback: the `burrow-media` scheme (inline video, 2026-10-17).
 //!
 //! The frontend asks [`admit`] (through the `media_grant` command) for one
-//! file, gets an opaque token, and plays `hollow-media://localhost/<token>`
-//! (`http://hollow-media.localhost/<token>` in the Windows form). Nothing
+//! file, gets an opaque token, and plays `burrow-media://localhost/<token>`
+//! (`http://burrow-media.localhost/<token>` in the Windows form). Nothing
 //! else is served: no path ever appears in a media URL.
 //!
 //! **Why a scheme of our own, not Tauri's asset protocol.** The asset protocol
@@ -31,7 +31,7 @@
 //! The label is per webview, not per frame, so an artifact or canvas iframe
 //! inside `main` passes it. Frames are held off by CSP (every artifact mode's
 //! `media-src` is `data: blob:` at most `https:`, which matches neither
-//! `hollow-media:` nor `http:`), by their opaque-origin sandbox (they can't
+//! `burrow-media:` nor `http:`), by their opaque-origin sandbox (they can't
 //! read the main DOM where tokens live), by `main_nav` refusing navigation to
 //! this scheme, and by token secrecy: a token is never logged, put in an error,
 //! sent to an agent or passed to a canvas bridge. Never enable
@@ -402,7 +402,7 @@ fn chat_root_ok(path: &Path, home: Option<&Path>) -> bool {
         .any(|comp| matches!(comp, Component::Normal(s) if s.to_string_lossy().starts_with('.')))
 }
 
-/// Handle one `hollow-media` request: return at once, read on the blocking
+/// Handle one `burrow-media` request: return at once, read on the blocking
 /// pool behind the global queue.
 pub fn serve(label: &str, request: Request<Vec<u8>>, responder: tauri::UriSchemeResponder) {
     let label = label.to_string();
@@ -859,7 +859,7 @@ mod tests {
     }
 
     fn get(token: &str, range: Option<&str>) -> Response<Vec<u8>> {
-        let mut b = Request::builder().uri(format!("hollow-media://localhost/{token}"));
+        let mut b = Request::builder().uri(format!("burrow-media://localhost/{token}"));
         if let Some(r) = range {
             b = b.header("Range", r);
         }
@@ -1154,7 +1154,7 @@ mod tests {
 
         let head = Request::builder()
             .method("HEAD")
-            .uri(format!("hollow-media://localhost/{}", g.token))
+            .uri(format!("burrow-media://localhost/{}", g.token))
             .body(Vec::new())
             .unwrap();
         let r = answer("main", &head);
@@ -1174,7 +1174,7 @@ mod tests {
         let roots = vec![root.clone()];
         let g = grant(admit(&path.to_string_lossy(), &roots).unwrap());
         let req = Request::builder()
-            .uri(format!("hollow-media://localhost/{}", g.token))
+            .uri(format!("burrow-media://localhost/{}", g.token))
             .body(Vec::new())
             .unwrap();
         assert_eq!(answer("browser-1", &req).status(), StatusCode::FORBIDDEN);
@@ -1248,7 +1248,7 @@ mod tests {
         let statuses: Vec<StatusCode> = rt.block_on(async {
             let calls = (0..5).map(|i| {
                 let req = Request::builder()
-                    .uri(format!("hollow-media://localhost/{}", g.token))
+                    .uri(format!("burrow-media://localhost/{}", g.token))
                     .header("Range", format!("bytes={}-", i * 1024 * 1024))
                     .body(Vec::new())
                     .unwrap();

@@ -10,7 +10,7 @@ export const MAX_IMPORT_BYTES = 50 * 1024 * 1024;
 /** File types the picker offers. */
 export const SKILL_IMPORT_EXTENSIONS = ['skill', 'zip', 'md'];
 
-const TOO_BIG = 'This skill is larger than 50 MB, the most Hollow imports.';
+const TOO_BIG = 'This skill is larger than 50 MB, the most Burrow imports.';
 
 /** Base64 without a data: prefix, in chunks (a spread of 50 MB overflows the stack). */
 export function bytesToBase64(bytes: Uint8Array): string {

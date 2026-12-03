@@ -5,7 +5,7 @@ import { chatComposerOnScreen, chatConversationVersion } from '../store';
 import { workspaceId } from '../store/workspaces';
 
 /**
- * Files dropped anywhere on Hollow's window attach to the chat
+ * Files dropped anywhere on Burrow's window attach to the chat
  * (windowFileDrop.ts, 2026-11-04). The listeners sit on the window, after
  * every inner target: one that takes file drops itself (the message box,
  * Skills' import) cancels the event first, and this leaves it alone. The

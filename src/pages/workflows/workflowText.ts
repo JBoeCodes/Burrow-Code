@@ -24,10 +24,10 @@ export function outputGlobForScope(current: string, workspacePaths: readonly str
 
 /// The prompt box's placeholder, naming where the automation runs (P1-04,
 /// AUTO-22: it used to say the vault was the working directory): its
-/// workspace, the Hollow folder when the working folder is empty, or its
+/// workspace, the Burrow folder when the working folder is empty, or its
 /// working folder.
 export function promptPlaceholder(workspace: string | null | undefined, cwd = ''): string {
-  const where = workspace ? `It runs in ${workspace}` : cwd.trim() ? 'It runs in its working folder' : 'It runs in the Hollow folder';
+  const where = workspace ? `It runs in ${workspace}` : cwd.trim() ? 'It runs in its working folder' : 'It runs in the Burrow folder';
   return `What the agent does each run, in plain words. ${where}, so name files there like \`outputs/\` freely.`;
 }
 
@@ -97,7 +97,7 @@ export function formatSchedule(s: string): string {
 }
 
 /// Honest next-run text: a past-due timestamp means this occurrence has not
-/// started yet, either because Hollow was closed or because another automated
+/// started yet, either because Burrow was closed or because another automated
 /// run holds the vault (the scheduler starts one run per minute, oldest
 /// waiting first). Within grace the scheduler starts it once the vault is
 /// free; past grace it is skipped (its run-log row says whether it was missed
@@ -120,7 +120,7 @@ export function nextRunLabel(
   if (queued) return { text: queued, warn: true };
   const state = nextRunState(iso, graceMin, now);
   if (state === 'missed') return { text: 'missed. Run now to catch up.', warn: true };
-  if (state === 'catchup') return { text: 'due now; starts when Hollow is free', warn: true };
+  if (state === 'catchup') return { text: 'due now; starts when Burrow is free', warn: true };
   const date = new Date(iso);
   const absolute = Number.isFinite(date.getTime()) ? date.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) : '';
   return { text: absolute ? `${absolute} · ${relative(iso, now)}` : relative(iso, now), warn: false };

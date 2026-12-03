@@ -1,4 +1,4 @@
-// Browser-mock Move Hollow home (2026-11-12): `move_home_plan`,
+// Browser-mock Move Burrow home (2026-11-12): `move_home_plan`,
 // `move_home_start`, `move_home_status` and `move_home_rollback`, answered
 // from fixtures under /Users/mock. Nothing on disk is touched and the app
 // never quits.
@@ -18,12 +18,12 @@ import type { MoveHomeOptions, MoveHomePlan, MoveHomeRollback, MoveHomeStarted, 
 const GB = 1024 ** 3;
 const MB = 1024 ** 2;
 const HOME = '/Users/mock';
-const H = `${HOME}/Hollow`;
-const VAULT = `${HOME}/Documents/projects/hollow-vault`;
+const H = `${HOME}/Burrow`;
+const VAULT = `${HOME}/Documents/projects/burrow-vault`;
 const PROJECTS = `${HOME}/Documents/Old Mac/projects`;
 const BESIDE = [`${HOME}/Documents/projects/morning-paper`, `${HOME}/Documents/projects/pricing-study`];
 const BACKUP = `${H}/Backups/move-home-20261112-161500`;
-const OLD_STEM = 'hollow-vault-0f3a9c2e71b4d855';
+const OLD_STEM = 'burrow-vault-0f3a9c2e71b4d855';
 const NEW_STEM = 'Vault-7c21e0b9a4d63f10';
 
 const STEPS = ['probe', 'snapshot', 'mkdirs', 'move:vault', 'move:projects', 'symlinks', 'stores', 'sessions', 'ids', 'repos', 'agents', 'verify'];
@@ -49,7 +49,7 @@ export function mockMoveHomePlan(options: MoveHomeOptions = {}): MoveHomePlan {
     move(VAULT, `${H}/Vault`, 'vault', 2.1 * GB, 18_400, 0, 'The vault', `${H}/Vault`, 'copy'),
     move(PROJECTS, `${H}/Projects`, 'projectsRoot', 41 * GB, 96_300, 1_200, 'The Projects folder, as a whole', `${H}/Projects`),
     move(`${H}/Projects/personal`, `${H}/Projects/Personal`, 'personal', 3.4 * GB, 7_800, 0, 'A child named personal'),
-    move(`${H}/Projects/hollow-vault`, `${H}/Archive/hollow-vault`, 'archive', 6.7 * MB, 212, 0, 'A second vault (workspaces/ and AGENTS.md): never into Projects'),
+    move(`${H}/Projects/burrow-vault`, `${H}/Archive/burrow-vault`, 'archive', 6.7 * MB, 212, 0, 'A second vault (workspaces/ and AGENTS.md): never into Projects'),
     ...(siblings ? [
       move(BESIDE[0], `${H}/Projects/morning-paper`, 'project', 180 * MB, 640, 0, 'Beside the vault'),
       move(BESIDE[1], `${H}/Archive/pricing-study`, 'archive', 95 * MB, 310, 0, 'Same name in Projects, older content'),
@@ -65,7 +65,7 @@ export function mockMoveHomePlan(options: MoveHomeOptions = {}): MoveHomePlan {
     hash: `mock-move-home-${siblings ? 'siblings' : 'base'}`,
     ready: !chatRunning(),
     partial: false,
-    hollowHome: H,
+    burrowHome: H,
     vaultFrom: VAULT,
     vaultTo: `${H}/Vault`,
     oldStem: OLD_STEM,
@@ -86,7 +86,7 @@ export function mockMoveHomePlan(options: MoveHomeOptions = {}): MoveHomePlan {
       { table: 'interactions', column: 'target_path', rows: 37 },
     ],
     files: [
-      { path: `${HOME}/Library/Application Support/Hollow/config.json`, changes: 3, what: 'vault, projects and Hollow folder paths' },
+      { path: `${HOME}/Library/Application Support/Burrow/config.json`, changes: 3, what: 'vault, projects and Burrow folder paths' },
       { path: `${H}/Vault/workspaces/local-5b1e0c7d92a4f3e6b8c1d0a9/WORKSPACE.md`, changes: 1, what: 'project path' },
     ],
     ids: [
@@ -95,7 +95,7 @@ export function mockMoveHomePlan(options: MoveHomeOptions = {}): MoveHomePlan {
     ],
     orphans: [],
     collisions: [
-      { kind: 'vaultCopy', path: `${PROJECTS}/hollow-vault`, detail: 'Old Mac/projects/hollow-vault is a second vault (6.7 MB, its own workspaces). It goes to Archive.', winner: null },
+      { kind: 'vaultCopy', path: `${PROJECTS}/burrow-vault`, detail: 'Old Mac/projects/burrow-vault is a second vault (6.7 MB, its own workspaces). It goes to Archive.', winner: null },
       ...(siblings ? [{ kind: 'sameName', path: 'pricing-study', detail: 'pricing-study is in both Old Mac/projects (newest file 2026-11-10) and beside the vault (newest file 2026-10-02).', winner: `${PROJECTS}/pricing-study` }] : []),
     ],
     dataless: {
@@ -119,7 +119,7 @@ export function mockMoveHomePlan(options: MoveHomeOptions = {}): MoveHomePlan {
     freeBytes: 180 * GB,
     totalBytes: moves.reduce((n, m) => n + m.bytes, 0),
     blockers,
-    processes: ['Obsidian (pid 812) has /Users/mock/Documents/projects/hollow-vault open'],
+    processes: ['Obsidian (pid 812) has /Users/mock/Documents/projects/burrow-vault open'],
     launchAgents: [{ label: 'com.mock.notes-sync', path: `${HOME}/Library/LaunchAgents/com.mock.notes-sync.plist`, mentions: [VAULT], onPlan: false }],
     scripts: [{ label: 'notes-backup', path: `${HOME}/.local/bin/notes-backup`, mentions: [VAULT], onPlan: false }],
     repos: [
@@ -154,7 +154,7 @@ function statusFor(s: State): MoveHomeStatus {
     backupDir: s === 'none' ? null : BACKUP,
     steps,
     checks,
-    lastResult: s === 'done' ? `Moved into ${H}. Hollow opened on ${H}/Vault.` : s === 'rolledBack' ? 'Every folder and record is back where it was.' : null,
+    lastResult: s === 'done' ? `Moved into ${H}. Burrow opened on ${H}/Vault.` : s === 'rolledBack' ? 'Every folder and record is back where it was.' : null,
     canRollBack: s === 'done' || s === 'failed',
     rollbackRefusal: (s === 'done' || s === 'failed') && refuse
       ? `New notes landed in ${H}/Vault after the move was checked. Copy them out of ${H}/Vault first, then roll back.`
@@ -183,7 +183,7 @@ export function mockMoveHomeStart(args?: Record<string, unknown>): MoveHomeStart
   log('move_home_start', args?.hash);
   localStorage.setItem('mockMoveHomeState', 'staged');
   localStorage.setItem('mockMoveHomePolls', '0');
-  return { backupDir: BACKUP, planFile: `${BACKUP}/plan.json`, helperPid: 4242, note: `Hollow quits in a moment, moves your folders into ${H} and opens again.` };
+  return { backupDir: BACKUP, planFile: `${BACKUP}/plan.json`, helperPid: 4242, note: `Burrow quits in a moment, moves your folders into ${H} and opens again.` };
 }
 
 export function mockMoveHomeRollback(args?: Record<string, unknown>): MoveHomeRollback {
@@ -192,7 +192,7 @@ export function mockMoveHomeRollback(args?: Record<string, unknown>): MoveHomeRo
   if (status.rollbackRefusal) throw new Error(status.rollbackRefusal);
   log('move_home_rollback', args?.backupDir ?? null);
   localStorage.setItem('mockMoveHomeState', 'rolledBack');
-  return { staged: true, backupDir: BACKUP, note: 'Hollow quits in a moment, puts every folder and record back and opens again.' };
+  return { staged: true, backupDir: BACKUP, note: 'Burrow quits in a moment, puts every folder and record back and opens again.' };
 }
 
 const COMMANDS = new Set(['move_home_plan', 'move_home_start', 'move_home_status', 'move_home_rollback']);

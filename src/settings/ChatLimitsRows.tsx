@@ -6,7 +6,7 @@ import { Mini } from './MergedRow';
 import { CHAT_LIMIT_MAX, chatLimitDrafts, parseChatLimit, serialSaver, type CarriedEdits } from '../chatLimits';
 
 /** Settings, Chat, Chats at once (2026-10-20): how many agent chat
- *  turns the run pump starts at once across Hollow and in one workspace's
+ *  turns the run pump starts at once across Burrow and in one workspace's
  *  own folder (Rust `chat_limits`). Every agent turn counts toward the
  *  first, automations and swarm parts included. A value that isn't a whole
  *  number in range is refused beside its input and the saved one comes

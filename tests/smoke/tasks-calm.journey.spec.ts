@@ -40,8 +40,8 @@ test('long task title keeps its project and detail',async({page})=>{
 
 test('selected detail follows scaled widths and keeps readable titles at Largest compact density',async({page})=>{
   await page.addInitScript(()=>{
-    localStorage.setItem('hollow.studio.textScale','125');
-    localStorage.setItem('hollow.studio.density','compact');
+    localStorage.setItem('burrow.studio.textScale','125');
+    localStorage.setItem('burrow.studio.density','compact');
   });
   await page.setViewportSize({width:1100,height:800});
   await open(page);

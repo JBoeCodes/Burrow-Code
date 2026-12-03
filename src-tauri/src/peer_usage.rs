@@ -1,16 +1,16 @@
-//! A2 (2026-11-15): account usage across paired Macs, so two Hollows that
+//! A2 (2026-11-15): account usage across paired Macs, so two Burrows that
 //! spread runs over the same logins don't both pick the same account.
 //!
 //! **The problem.** The same Claude login can be used on this Mac and on the
-//! Mac mini. Each Hollow measures its accounts alone and picks the
+//! Mac mini. Each Burrow measures its accounts alone and picks the
 //! least-loaded one (`claude_accounts::pick`), so within one stale
 //! measurement window both can pick the same account: double-booking.
 //!
 //! **Serving** ([`local_accounts`]): `GET /v1/machine/usage` (capability
 //! `usage`, machine token only, `docs/phone-api/machines.md`) answers this
-//! Hollow's snapshot: per account a shared key, label, provider, the load of
+//! Burrow's snapshot: per account a shared key, label, provider, the load of
 //! its fuller live window, whether it is out of allowance and until when,
-//! when that was measured, and the runs this Hollow started on it in the
+//! when that was measured, and the runs this Burrow started on it in the
 //! last ten minutes. No token, email or account id crosses.
 //!
 //! **Shared keys** ([`shared_key`]): `ak-` and 16 hex digits of a SHA-256 of
@@ -62,7 +62,7 @@ pub(crate) const READING_MAX_SECS: i64 = 5 * 60;
 const BLOCK_MAX_SECS: i64 = 7 * 24 * 3600 + 3600;
 /// The whole background fetch gives up after this long.
 const REFRESH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(20);
-const KEY_DOMAIN: &str = "hollow-account-key/1";
+const KEY_DOMAIN: &str = "burrow-account-key/1";
 /// The usage shape this client reads (the server's `wire::USAGE_API`).
 pub(crate) const USAGE_API: u32 = 1;
 /// A snapshot's accounts kept, at most (the server's
@@ -115,7 +115,7 @@ pub(crate) fn wire_text(text: &str) -> String {
 
 // ── The client's reading of `GET /v1/machine/usage` ──────────────────────
 //
-// Every field has a default, so a field a later Hollow drops reads as
+// Every field has a default, so a field a later Burrow drops reads as
 // "unknown" and one it adds is ignored.
 
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
@@ -146,7 +146,7 @@ pub(crate) struct PeerAccount {
 
 // ── Choosing ─────────────────────────────────────────────────────────────
 
-/// One of this Hollow's Claude accounts as [`merge`] sees it.
+/// One of this Burrow's Claude accounts as [`merge`] sees it.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Local {
     pub candidate: Candidate,
@@ -158,7 +158,7 @@ pub(crate) struct Local {
     pub seven_day_resets_at: Option<i64>,
 }
 
-/// This Hollow's candidates with what paired Macs know folded in (see the
+/// This Burrow's candidates with what paired Macs know folded in (see the
 /// module docs). `ceiling` is the routing's (chat) ceiling. With no peer
 /// snapshot, exactly the local candidates.
 pub(crate) fn merge(
@@ -378,7 +378,7 @@ pub(crate) fn from_peer(machine_id: &str, usage: Option<PeerUsage>) -> Option<Pe
 
 // ── Serving (`GET /v1/machine/usage`) ────────────────────────────────────
 
-/// This Hollow's accounts as another Mac reads them: the Claude accounts
+/// This Burrow's accounts as another Mac reads them: the Claude accounts
 /// (`claude_accounts::usage_snapshot`) and the Codex sign-in. Empty in a
 /// process that doesn't route accounts (tests, the MCP subcommands).
 pub(crate) fn local_accounts(now: DateTime<Utc>) -> Vec<wire::AccountUsage> {

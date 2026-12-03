@@ -1,9 +1,9 @@
 //! Native resume for an imported Claude Code chat (H8, N26 phase 8).
 //!
-//! **Continue in Hollow** hands an imported transcript to a fresh session
+//! **Continue in Burrow** hands an imported transcript to a fresh session
 //! ([`super::continue_imported`]). When the imported chat came from Claude
 //! Code and its original jsonl is still where it was, Continue can instead
-//! fork that very session: a new Hollow chat whose first turn runs
+//! fork that very session: a new Burrow chat whose first turn runs
 //! `claude --resume <id> --fork-session` in the source folder, so the model
 //! keeps the session's own context, not a summary.
 //!
@@ -24,9 +24,9 @@
 //! folder. Anything else is a [`Refusal`] and the caller falls back to the
 //! handoff, unchanged.
 //!
-//! **Never written.** Hollow reads at most the first 64 KB of the source to
+//! **Never written.** Burrow reads at most the first 64 KB of the source to
 //! compare the id and cwd. The fork is made by the CLI itself, which writes
-//! the new session file; Hollow writes nothing under the person's Claude
+//! the new session file; Burrow writes nothing under the person's Claude
 //! folder. The imported record stays read-only.
 //!
 //! **Launch.** [`continue_native`] makes the chat in the source `cwd`
@@ -371,7 +371,7 @@ pub(crate) fn check_offer(
 
 // ── the offer and the chat ────────────────────────────────────────────
 
-/// What Continue in Hollow can do for one imported chat.
+/// What Continue in Burrow can do for one imported chat.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct NativeOffer {

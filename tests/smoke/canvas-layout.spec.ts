@@ -12,7 +12,7 @@ async function reply(page: Page, text = crossing, finish = true) {
   await composer.fill('Draw a flow'); await composer.press('Meta+Enter');
   await expect.poll(() => calls(page, 'chat_send')).toBe(before + 1);
   await emit(page, { type: 'runStarted', asked: 'Draw a flow', runId: `layout-${before}`, recall: [] });
-  await emit(page, { type: 'assistantDelta', text: `\n\n\`\`\`hollow-canvas\n${canvas(text)}\n\`\`\`` });
+  await emit(page, { type: 'assistantDelta', text: `\n\n\`\`\`burrow-canvas\n${canvas(text)}\n\`\`\`` });
   if (finish) await emit(page, { type: 'done', sessionId: null });
 }
 test.beforeEach(async ({ page }) => {
@@ -55,7 +55,7 @@ test('settled crossing drafts a fix, keeps existing text and attaches without se
   await expect(audit.locator('summary')).toContainText('1 layout problem');
   await audit.locator('summary').click();
   await expect(audit).toContainText('may run through');
-  await audit.screenshot({ path: `${process.env.HOLLOW_SCRATCH_DIR ?? test.info().outputDir}/r11-findings.png` });
+  await audit.screenshot({ path: `${process.env.BURROW_SCRATCH_DIR ?? test.info().outputDir}/r11-findings.png` });
   const before = await calls(page, 'chat_send');
   await page.getByLabel('Chat message').fill('Keep my draft.');
   await audit.getByRole('button', { name: 'Ask to fix' }).click();
@@ -67,7 +67,7 @@ test('settled crossing drafts a fix, keeps existing text and attaches without se
   expect(request.themeName).toBe('Paper');
   expect(Object.fromEntries(request.theme)['--app-canvas']).toBe('#fef0d0');
   expect(request.source).toBe(canvas(crossing));
-  await page.screenshot({ path: `${process.env.HOLLOW_SCRATCH_DIR ?? test.info().outputDir}/r11-layout.png` });
+  await page.screenshot({ path: `${process.env.BURROW_SCRATCH_DIR ?? test.info().outputDir}/r11-layout.png` });
 });
 // Repo ideas 2026-10-27 #1: the same row carries the design check of the
 // canvas's hand-written parts, from its source and the frame's measured report.
@@ -77,7 +77,7 @@ test('hand-written HTML gets design findings in the same row, without sending', 
   await expect.poll(() => calls(page, 'chat_send')).toBe(before + 1);
   await emit(page, { type: 'runStarted', asked: 'Draw a canvas', runId: `design-${before}`, recall: [] });
   const html = `<hc-canvas id="design-test" title="Design test"><style>.fine{color:#777;font-size:9px}</style><p class="fine">Fine print</p><hc-flow label="Release">${crossing}</hc-flow></hc-canvas>`;
-  await emit(page, { type: 'assistantDelta', text: `\n\n\`\`\`hollow-canvas\n${html}\n\`\`\`` });
+  await emit(page, { type: 'assistantDelta', text: `\n\n\`\`\`burrow-canvas\n${html}\n\`\`\`` });
   await emit(page, { type: 'done', sessionId: null });
   const audit = page.locator('.work-conversation .chat-canvas-layout');
   await expect(audit).toHaveCount(1);
@@ -147,7 +147,7 @@ test('expanded current canvas shows the same audit in dark theme', async ({ page
   await expanded.getByRole('button', { name: 'Ask to fix', exact: true }).click();
   await expect(page.getByLabel('Chat message')).toHaveValue(/id layout-test/);
   await expect(page.locator('.chat-attach-remove')).toHaveCount(1);
-  await expanded.screenshot({ path: `${process.env.HOLLOW_SCRATCH_DIR ?? test.info().outputDir}/r11-expanded-dark.png` });
+  await expanded.screenshot({ path: `${process.env.BURROW_SCRATCH_DIR ?? test.info().outputDir}/r11-expanded-dark.png` });
 });
 
 test('conversation version change discards a late capture', async ({ page }) => {

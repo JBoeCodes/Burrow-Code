@@ -1,4 +1,4 @@
-//! Move Hollow home: make `<hollowHome>` (default `~/Hollow`) one real
+//! Move Burrow home: make `<burrowHome>` (default `~/Burrow`) one real
 //! folder holding `Vault`, `Projects` (with `Projects/Personal`),
 //! `Repositories`, `Worktrees`, `Archive` and `Backups`, and re-key every
 //! store that names the old places.
@@ -8,13 +8,13 @@
 //!   what is re-keyed, collisions, iCloud-evicted (dataless) files, running
 //!   chats, processes, git worktree repairs, backup status;
 //! - the run (`move_home_run.rs`): two processes. The app stages the plan
-//!   ([`start`]) under `<hollowHome>/Backups/move-home-<ts>/`, spawns this
+//!   ([`start`]) under `<burrowHome>/Backups/move-home-<ts>/`, spawns this
 //!   binary detached (`move-home --run <plan.json> --wait-pid <pid>
-//!   --relaunch <app> --yes`) and quits; the helper waits for Hollow to
+//!   --relaunch <app> --yes`) and quits; the helper waits for Burrow to
 //!   exit and its Sessions database to close, executes exactly the plan
 //!   (renames on one volume with compat symlinks at the old paths, re-keys on
 //!   copies then swaps, git worktree repair, never prune), verifies and
-//!   relaunches Hollow;
+//!   relaunches Burrow;
 //! - rollback ([`stage_rollback`]), from the journal, also after a crash.
 //!
 //! The pure path, stem and id functions are in `move_home_rekey.rs`.
@@ -156,7 +156,7 @@ pub struct DatalessReport {
     #[serde(default)]
     pub bytes: u64,
     /// Evicted files in folders that move by copy: they must be downloaded
-    /// first (`Hollow move-home --download`), and what that takes.
+    /// first (`Burrow move-home --download`), and what that takes.
     #[serde(default)]
     pub dirs: u64,
     #[serde(default)]
@@ -228,7 +228,7 @@ pub struct Plan {
     pub hash: String,
     pub ready: bool,
     pub partial: bool,
-    pub hollow_home: String,
+    pub burrow_home: String,
     pub vault_from: String,
     pub vault_to: String,
     pub old_stem: String,
@@ -327,20 +327,20 @@ pub struct RollbackStaged {
 pub struct Roots {
     /// `$HOME`.
     pub home: PathBuf,
-    /// Hollow's config.json.
+    /// Burrow's config.json.
     pub config_path: PathBuf,
     /// The app support folder (`Sessions/`, `MainAgent/`, ...).
     pub support: PathBuf,
     /// The app data folder (`build-workspaces.json`, ...).
     pub app_data: PathBuf,
-    /// The default Hollow folder name under `$HOME` (`Hollow`).
+    /// The default Burrow folder name under `$HOME` (`Burrow`).
     pub home_name: String,
     /// `vaultPath` as configured.
     pub vault: PathBuf,
     /// `projectsPath` as configured.
     pub projects: Option<PathBuf>,
-    /// `hollowHome` as configured.
-    pub hollow_home: Option<PathBuf>,
+    /// `burrowHome` as configured.
+    pub burrow_home: Option<PathBuf>,
 }
 
 impl Roots {
@@ -361,7 +361,7 @@ impl Roots {
                 .map(|s| expand(s, home))
         };
         let vault = get("vaultPath")
-            .ok_or("Hollow's config has no vaultPath, so there is no vault to move.")?;
+            .ok_or("Burrow's config has no vaultPath, so there is no vault to move.")?;
         Ok(Roots {
             home: home.to_path_buf(),
             config_path: config_path.to_path_buf(),
@@ -370,16 +370,16 @@ impl Roots {
             home_name: home_name.to_string(),
             vault,
             projects: get("projectsPath"),
-            hollow_home: get("hollowHome"),
+            burrow_home: get("burrowHome"),
         })
     }
 
     /// The app's roots from its loaded config file.
     #[cfg(not(test))]
     pub fn from_config(config_path: &Path) -> Result<Roots, String> {
-        let home = dirs::home_dir().ok_or("Hollow can't find your home folder.")?;
+        let home = dirs::home_dir().ok_or("Burrow can't find your home folder.")?;
         let support =
-            crate::instance::support_dir().ok_or("Hollow can't find its app support folder.")?;
+            crate::instance::support_dir().ok_or("Burrow can't find its app support folder.")?;
         let app_data = crate::agent_settings::app_data_dir()?;
         Roots::with(
             &home,
@@ -396,7 +396,7 @@ impl Roots {
         Err("Roots::from_config is not available in tests".into())
     }
 
-    /// The CLI's roots: the config file Hollow itself would load.
+    /// The CLI's roots: the config file Burrow itself would load.
     #[cfg(not(test))]
     pub fn locate() -> Result<Roots, String> {
         let (_, path) = crate::config::locate_and_load()?;
@@ -408,14 +408,14 @@ impl Roots {
         Err("Roots::locate is not available in tests".into())
     }
 
-    /// `<hollowHome>`, else `$HOME/<home name>`.
-    pub fn hollow_home_path(&self) -> PathBuf {
-        self.hollow_home
+    /// `<burrowHome>`, else `$HOME/<home name>`.
+    pub fn burrow_home_path(&self) -> PathBuf {
+        self.burrow_home
             .clone()
             .unwrap_or_else(|| self.home.join(&self.home_name))
     }
     pub fn backups(&self) -> PathBuf {
-        self.hollow_home_path().join("Backups")
+        self.burrow_home_path().join("Backups")
     }
     pub fn claude_projects(&self) -> PathBuf {
         self.home.join(".claude").join("projects")
@@ -475,7 +475,7 @@ pub trait Probes: Send + Sync {
     fn bootstrap(&self, plist: &Path) -> Result<(), String>;
     /// Claude Code and Codex CLI processes running now ("claude (pid N)"),
     /// leaving out this process and those descended from `not_under` (the
-    /// Hollow app, whose chats end when it quits).
+    /// Burrow app, whose chats end when it quits).
     fn agent_clis(&self, not_under: Option<u32>) -> Vec<String>;
 }
 
@@ -568,7 +568,7 @@ fn run_capped(cmd: &mut std::process::Command, secs: u64) -> Option<(i32, String
     Some((code, out, err))
 }
 
-const WATCHED: [&str; 5] = ["claude", "codex", "Hollow", "Obsidian", "node"];
+const WATCHED: [&str; 5] = ["claude", "codex", "Burrow", "Obsidian", "node"];
 
 impl Probes for SystemProbes {
     fn agent_clis(&self, not_under: Option<u32>) -> Vec<String> {
@@ -747,7 +747,7 @@ impl Probes for SystemProbes {
             },
             _ => BackupStatus {
                 covered: None,
-                detail: "Time Machine has a destination; whether it includes the Hollow folder is unknown.".into(),
+                detail: "Time Machine has a destination; whether it includes the Burrow folder is unknown.".into(),
             },
         }
     }
@@ -756,7 +756,7 @@ impl Probes for SystemProbes {
         if !Path::new("/bin/launchctl").exists() {
             return Ok(None);
         }
-        let label = format!("com.hollow.move-home-probe.{}", std::process::id());
+        let label = format!("com.burrow.move-home-probe.{}", std::process::id());
         let out = scratch.join("launchd-probe.out");
         let err = scratch.join("launchd-probe.err");
         let _ = std::fs::remove_file(&out);
@@ -857,8 +857,8 @@ pub fn describe(plan: &Plan) -> Vec<String> {
 }
 
 /// Re-plan, refuse unless `hash` matches and the plan is ready, stage it
-/// under `<hollowHome>/Backups/move-home-<ts>/` and spawn the helper. The
-/// caller quits Hollow afterwards.
+/// under `<burrowHome>/Backups/move-home-<ts>/` and spawn the helper. The
+/// caller quits Burrow afterwards.
 pub fn start(
     roots: &Roots,
     options: &Options,
@@ -877,7 +877,7 @@ pub fn start(
         backup_dir: staged.backup_dir.to_string_lossy().into_owned(),
         plan_file: staged.plan_file.to_string_lossy().into_owned(),
         helper_pid: pid,
-        note: "Hollow quits in a moment; the move runs while it is closed and Hollow opens again on the new folders. This turn ends with the quit.".into(),
+        note: "Burrow quits in a moment; the move runs while it is closed and Burrow opens again on the new folders. This turn ends with the quit.".into(),
     })
 }
 
@@ -900,7 +900,7 @@ pub fn stage_rollback(
     Ok(RollbackStaged {
         staged: true,
         backup_dir: dir.to_string_lossy().into_owned(),
-        note: "Hollow quits in a moment; the move is undone while it is closed and Hollow opens again on the old folders.".into(),
+        note: "Burrow quits in a moment; the move is undone while it is closed and Burrow opens again on the old folders.".into(),
     })
 }
 
@@ -918,7 +918,7 @@ fn app_bundle() -> Option<PathBuf> {
 fn spawn_helper(args: &[String], backup_dir: &Path) -> Result<u32, String> {
     use std::os::unix::process::CommandExt;
     let exe =
-        std::env::current_exe().map_err(|e| format!("Hollow can't find its own program: {e}"))?;
+        std::env::current_exe().map_err(|e| format!("Burrow can't find its own program: {e}"))?;
     let log = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -975,7 +975,7 @@ pub fn copy_roots(plan: &Plan) -> Vec<PathBuf> {
         .collect()
 }
 
-/// `Hollow move-home --download`: plan, then download every evicted file of
+/// `Burrow move-home --download`: plan, then download every evicted file of
 /// the copy folders with progress lines. Exit 0 when none are left.
 fn download_cli(roots: &Roots, options: &Options) -> i32 {
     let plan = match plan(roots, options, None) {
@@ -1051,19 +1051,19 @@ fn download_cli(roots: &Roots, options: &Options) -> i32 {
 }
 
 const USAGE: &str = "usage:
-  Hollow move-home [--dry-run] [--json] [--with-vault-siblings] [--personal NAME]...
+  Burrow move-home [--dry-run] [--json] [--with-vault-siblings] [--personal NAME]...
                    [--launch-agent LABEL]... [--script PATH]... [--allow-outside-home]
                    [--budget SECS] [--write-plan FILE]
-  Hollow move-home --run PLAN [--wait-pid PID] [--relaunch APP] --yes
-  Hollow move-home --rollback [BACKUP_DIR] [--wait-pid PID] [--relaunch APP] --yes
-  Hollow move-home --download [--with-vault-siblings] [--personal NAME]...
-  Hollow move-home --status
+  Burrow move-home --run PLAN [--wait-pid PID] [--relaunch APP] --yes
+  Burrow move-home --rollback [BACKUP_DIR] [--wait-pid PID] [--relaunch APP] --yes
+  Burrow move-home --download [--with-vault-siblings] [--personal NAME]...
+  Burrow move-home --status
 The dry run is the default and changes nothing. --download reads the iCloud-only
 (evicted) files of every folder that moves by copy, 128 at a time, so the move
-finds them local; it can run while Hollow is open, can be stopped (ctrl+c) and
+finds them local; it can run while Burrow is open, can be stopped (ctrl+c) and
 run again, and prints its progress.";
 
-/// `Hollow move-home ...`; returns the exit code.
+/// `Burrow move-home ...`; returns the exit code.
 pub fn cli_main(args: Vec<String>) -> i32 {
     let mut options = Options::default();
     let (mut json, mut yes, mut status_only, mut download) = (false, false, false, false);
@@ -1225,21 +1225,21 @@ pub fn cli_main(args: Vec<String>) -> i32 {
 
 /// A plain GUI launch while a move is unfinished (a helper that crashed or
 /// was killed mid-run). While a helper still holds the backup folder's lock
-/// this launch steps aside: the helper opens Hollow when it ends. Otherwise
+/// this launch steps aside: the helper opens Burrow when it ends. Otherwise
 /// the half-done move is rolled back here, before anything opens a store, so
-/// Hollow never starts on a half-moved layout and makes a fresh, empty store
+/// Burrow never starts on a half-moved layout and makes a fresh, empty store
 /// beside the real one. A rollback that fails stops the launch with an alert
 /// naming the backup folder and its log.
 pub fn launch_guard() -> Option<i32> {
     let roots = Roots::locate().ok()?;
     let alert = |dir: &Path, why: &str| {
         let text = format!(
-            "Hollow found an unfinished move of its folders and could not undo it: {why}. Nothing else was changed. Its backup and log are in {}. Run Hollow move-home --status for details, then Hollow move-home --rollback --yes once the cause is fixed.",
+            "Burrow found an unfinished move of its folders and could not undo it: {why}. Nothing else was changed. Its backup and log are in {}. Run Burrow move-home --status for details, then Burrow move-home --rollback --yes once the cause is fixed.",
             dir.display()
         );
         let _ = std::process::Command::new("/usr/bin/osascript")
             .arg("-e")
-            .arg("on run argv\ndisplay alert \"Hollow can't open yet\" message (item 1 of argv)\nend run")
+            .arg("on run argv\ndisplay alert \"Burrow can't open yet\" message (item 1 of argv)\nend run")
             .arg(text)
             .status();
         Some(1)
@@ -1265,7 +1265,7 @@ pub fn launch_guard() -> Option<i32> {
     }
 }
 
-/// Open Hollow again after the helper ends, unless the layout is half moved
+/// Open Burrow again after the helper ends, unless the layout is half moved
 /// (a stopped run or rollback, or a failed undo): then the next launch's
 /// guard explains it instead of opening on it.
 fn relaunch_if_whole(dir: &Path, app: Option<&str>) {
@@ -1273,7 +1273,7 @@ fn relaunch_if_whole(dir: &Path, app: Option<&str>) {
         relaunch_app(app);
     } else {
         eprintln!(
-            "[move home] not opening Hollow: the folders are half moved; see {}",
+            "[move home] not opening Burrow: the folders are half moved; see {}",
             dir.display()
         );
     }

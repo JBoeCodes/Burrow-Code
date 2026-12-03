@@ -78,7 +78,7 @@ export interface ChatSendDeps {
   suggesting: () => boolean;
   suggestion: () => ShipAction | null;
   placeSuggestion: (text: string) => void;
-  /** The tag of a request Hollow drafted into the composer, when `prompt`
+  /** The tag of a request Burrow drafted into the composer, when `prompt`
    *  is that draft unchanged (`cannedSend`); the composer's own send only. */
   cannedFor?: (prompt: string) => CannedRequest | undefined;
 }
@@ -104,7 +104,7 @@ export function createChatSend(props: ChatSendProps, deps: ChatSendDeps) {
    *  focus where it is once queued (a section's Make a canvas view). */
   /** Resolves true once a turn was queued (question cards, 2026-10-14: an
    *  ask-canvas's Send says "Sent." only then). `canned` tags a preset
-   *  Hollow wrote (overnight 9 A1). */
+   *  Burrow wrote (overnight 9 A1). */
   async function send(e?: Event, preset?: string, keepFocus = false, canned?: CannedRequest, box = true): Promise<boolean> {
     e?.preventDefault();
     // A send ends dictation into this box at once (P1-55): no late word lands
@@ -212,8 +212,8 @@ export function createChatSend(props: ChatSendProps, deps: ChatSendDeps) {
     // effectiveness F4): it adds both whenever the turn starts a fresh
     // native session, for this composer and for sessions agents start.
     const payload = composePayload(prompt, atts);
-    // A drafted request sent as drafted keeps Hollow's tag; a preset that
-    // isn't Hollow's (a ship button, the suggested next step) has none.
+    // A drafted request sent as drafted keeps Burrow's tag; a preset that
+    // isn't Burrow's (a ship button, the suggested next step) has none.
     const tag = preset != null ? canned : atts.length ? undefined : cannedFor?.(prompt);
     return dispatchTurn({ display: prompt, payload, atts, keepFocus, canned: tag, box }, prepared);
   }
@@ -231,15 +231,15 @@ export function createChatSend(props: ChatSendProps, deps: ChatSendDeps) {
   /** What the agent receives for a composer message: the page context
    *  (outside a workspace), any page the person shared from Annotate (one
    *  untrusted `<shared-page>` block each, repo ideas 2026-10-27 #3),
-   *  Hollow's intent line, the words, any images and any other files
+   *  Burrow's intent line, the words, any images and any other files
    *  (C5: one `<attached-files>` line each, its name and saved path). */
   function composePayload(prompt: string, atts: ChatAttachment[]): string {
     const ctx = !props.workspace && chatContextEnabled() ? pageContext() : null;
     const ctxPart = ctx
-      ? `<page-context>\n${ctx.body}\n\n(This context is auto-injected from the user's current Hollow tab. Use it only if relevant to their message; do not echo it back.)\n</page-context>\n\n`
+      ? `<page-context>\n${ctx.body}\n\n(This context is auto-injected from the user's current Burrow tab. Use it only if relevant to their message; do not echo it back.)\n</page-context>\n\n`
       : '';
     const pagePart = atts.flatMap(a => (a.page ? [`${sharedPageBlock(a.page)}\n\n`] : [])).join('');
-    const intentPart = `<hollow-chat-intent>\nInfer the appropriate approach from the user's current request: answer, act, review, or automate as needed. Adapt as the conversation changes. Previous UI mode selections are historical and do not constrain this request. Respect configured permissions and confirmation requirements.\n</hollow-chat-intent>\n\n`;
+    const intentPart = `<burrow-chat-intent>\nInfer the appropriate approach from the user's current request: answer, act, review, or automate as needed. Adapt as the conversation changes. Previous UI mode selections are historical and do not constrain this request. Respect configured permissions and confirmation requirements.\n</burrow-chat-intent>\n\n`;
     const images = atts.filter(a => !a.page && !a.file);
     const imgPart = images.length
       ? `\n\n<attached-images count="${images.length}">\nThe user attached ${images.length} image${images.length > 1 ? 's' : ''} to this message. Open ${images.length > 1 ? 'them' : 'it'} using your available image-viewing tool:\n${images.map((a, i) => `${i + 1}. ${a.path}`).join('\n')}\n</attached-images>`
@@ -299,7 +299,7 @@ export function createChatSend(props: ChatSendProps, deps: ChatSendDeps) {
         if (onScreen(ctx)) { applyOwnSteer(event.steer); followSend(); queueMicrotask(() => textarea()?.focus()); }
         return true;
       } catch (err) {
-        // In words, never the code (P1-30): a refusal Hollow made comes back
+        // In words, never the code (P1-30): a refusal Burrow made comes back
         // to the box; a turn not started, finishing or unable to take it
         // sends the words as the next message, and the chat says which.
         const refusal = steerRefusalNotice(steerRefusal(err), AGENT_LABELS[ctx.agent]);
@@ -829,8 +829,8 @@ function activeVerb(t: ChatToolUse): string {
     case 'Task': return 'Running a subagent';
     case 'TodoWrite': return 'Updating the plan';
     default:
-      if (t.name.includes('hollow_team__ask_antigravity')) return 'Delegating to Antigravity';
-      if (t.name.includes('hollow_team__ask_codex')) return 'Delegating to Codex';
+      if (t.name.includes('burrow_team__ask_antigravity')) return 'Delegating to Antigravity';
+      if (t.name.includes('burrow_team__ask_codex')) return 'Delegating to Codex';
       return t.name.startsWith('mcp__') ? 'Calling a connector' : `Running ${t.name}`;
   }
 }

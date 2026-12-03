@@ -1,14 +1,14 @@
 //! Local builds (row U10, updates design section 7): a finished branch
-//! build from a build workspace's Changes, Hollow app (**Build app**) is
+//! build from a build workspace's Changes, Burrow app (**Build app**) is
 //! offered in the top bar's Update button as "Local build of <branch>" and
-//! installed by the same `hollow install-update` helper as a channel update,
+//! installed by the same `burrow install-update` helper as a channel update,
 //! under the same restart checks and the same no-expiry "Update when chats
 //! finish" wait. The build workspace's old Install and restart card, its
 //! banner and the 30-minute waiter are gone.
 //!
 //! What differs from a channel update, all decided here:
 //!
-//! - **A copy of its own.** The built `Hollow.app` is copied (an APFS
+//! - **A copy of its own.** The built `Burrow.app` is copied (an APFS
 //!   clone, `ditto`) into `updates/local/<build id>/` when it is offered,
 //!   and that copy is hashed, checked and handed to the installer as
 //!   `--staged`, so a rebuild or anything else writing the build target
@@ -18,9 +18,9 @@
 //!   the installer starts: a bundle that changed since the build recorded
 //!   its receipt is refused, as the old install did (review A·S4/B·F12).
 //! - **The team** ([`expected_team`]): local builds are signed on this Mac
-//!   (the Developer ID, or "Hollow Dev Signing" until U0) and not notarized.
+//!   (the Developer ID, or "Burrow Dev Signing" until U0) and not notarized.
 //!   The installer expects the bundle's own team only when it equals the
-//!   configured team (`HOLLOW_UPDATE_TEAM`, else TEAM000000), which then
+//!   configured team (`BURROW_UPDATE_TEAM`, else TEAM000000), which then
 //!   must pass the Developer ID requirement too; any other bundle is checked
 //!   as ad hoc (`--expected-team -`), so a self-signed build without a team
 //!   passes and a build signed by a different team is refused.
@@ -96,9 +96,9 @@ pub(crate) struct LocalRecord {
 }
 
 pub(crate) const REVIEW_COPY: &str =
-    "This is a review copy of Hollow. Install local builds from the everyday Hollow.";
+    "This is a review copy of Burrow. Install local builds from the everyday Burrow.";
 pub(crate) const CHANGED: &str =
-    "The built app changed after its build finished, so Hollow won't install it. Build it again.";
+    "The built app changed after its build finished, so Burrow won't install it. Build it again.";
 
 /// The team the installer expects of a local build: the bundle's own team
 /// when it equals the configured one (and then the Developer ID requirement
@@ -169,7 +169,7 @@ pub(crate) fn notes(report: &Report) -> String {
 
 /// After the restart: write the local install's outcome to the build
 /// receipt (`last-result.json` in `dir`) once, acknowledged, so agents'
-/// `self_install_receipt` and the Hollow repository lookup still see which
+/// `self_install_receipt` and the Burrow repository lookup still see which
 /// build went in, and the old notice doesn't repeat the Update button's.
 /// Returns whether it wrote. A `last-result.json` already about this
 /// install is left alone.

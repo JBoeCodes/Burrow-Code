@@ -51,17 +51,17 @@ test('System lists the folders agents get, each with its source, and passes axe'
   await expect(folders(page).locator('li[data-unknown]')).toContainText("/Volumes/share/bin");
   await expect(folders(page).locator('li[data-unknown]')).toContainText("didn't answer");
   // The shell was read: no note.
-  await expect(disclosure(page).getByText("Hollow couldn't read your shell's PATH", { exact: false })).toHaveCount(0);
+  await expect(disclosure(page).getByText("Burrow couldn't read your shell's PATH", { exact: false })).toHaveCount(0);
   await expect(disclosure(page).getByRole('button', { name: 'Copy the PATH agents get' })).toBeVisible();
   expect((await new AxeBuilder({ page }).include('details.agent-tool-path').withTags(['wcag2a', 'wcag2aa']).analyze()).violations).toEqual([]);
 });
 
-test("System says when the shell's PATH couldn't be read, and keeps Hollow's folders", async ({ page }) => {
+test("System says when the shell's PATH couldn't be read, and keeps Burrow's folders", async ({ page }) => {
   await openSystem(page, 'failed');
   await expand(page);
-  await expect(disclosure(page).getByText("Hollow couldn't read your shell's PATH (timed out after 5000 ms). Agents get Hollow's default folders.")).toBeVisible();
+  await expect(disclosure(page).getByText("Burrow couldn't read your shell's PATH (timed out after 5000 ms). Agents get Burrow's default folders.")).toBeVisible();
   await expect(folders(page).locator('li[data-from="shell"]')).toHaveCount(0);
-  await expect(folders(page).locator('li[data-from="hollow"]').first()).toBeVisible();
+  await expect(folders(page).locator('li[data-from="burrow"]').first()).toBeVisible();
   expect((await new AxeBuilder({ page }).include('details.agent-tool-path').withTags(['wcag2a', 'wcag2aa']).analyze()).violations).toEqual([]);
 });
 

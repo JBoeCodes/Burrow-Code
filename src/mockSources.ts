@@ -27,7 +27,7 @@ function binding(role: SourcesBinding['role'], to: SourcesOwnerKind): SourcesBin
 function label(to: SourcesOwnerKind): SourceLabel {
   const tracked = to === 'tracker';
   return {
-    kind: tracked ? 'tracked' : 'stored', text: tracked ? 'Tracked in Linear' : 'Stored in Hollow', providerName: tracked ? 'Linear' : null,
+    kind: tracked ? 'tracked' : 'stored', text: tracked ? 'Tracked in Linear' : 'Stored in Burrow', providerName: tracked ? 'Linear' : null,
     url: null, openLabel: null, since: null, wasTracked: null, wasTrackedUrl: null,
   };
 }
@@ -45,7 +45,7 @@ function status(): SourcesStatus {
       reference, name: reference.connector === 'notion-official' ? 'Notion' : reference.connector, inLibrary: true,
       label: { ...label('vault'), kind: 'readOnly', text: `Read-only from ${reference.connector === 'notion-official' ? 'Notion' : reference.connector}` },
     })),
-    generation: switches.length, storedInHollow: to === 'vault', unfinishedMigration: null,
+    generation: switches.length, storedInBurrow: to === 'vault', unfinishedMigration: null,
     trackerTaskKeys: [], sentTaskKeys: [], trackerProjectKeys: [], sentProjectKeys: [], problems: [],
   };
 }
@@ -54,9 +54,9 @@ function plan(target: SourcesMigrationTarget): SourcesMigrationPlan {
   const from = tasksOwner();
   return {
     target, from, nothingToDo: target.workspace == null && target.to === from, refused: null,
-    files: target.to === 'vault' ? [{ path: 'workspaces/hollow/PROJECT.md', action: 'edit', why: 'Adds "Was tracked in Linear".' }] : [],
+    files: target.to === 'vault' ? [{ path: 'workspaces/burrow/PROJECT.md', action: 'edit', why: 'Adds "Was tracked in Linear".' }] : [],
     configChange: `config.json: sources.tasks.owner = ${target.to}`, generationFrom: switches.length, generationTo: switches.length + 1,
-    storedInHollowAfter: target.to === 'vault', queuedEdits: 0, heldEdits: 0, conflicts: 0, mirroredTasks: 12, mirroredProjects: 3, trackerWrites: 0, notes: [],
+    storedInBurrowAfter: target.to === 'vault', queuedEdits: 0, heldEdits: 0, conflicts: 0, mirroredTasks: 12, mirroredProjects: 3, trackerWrites: 0, notes: [],
   };
 }
 
@@ -82,7 +82,7 @@ export function mockSourcesCommand(command: string, args: Record<string, unknown
       const p = plan(target);
       const record: SourcesMigrationRecord = {
         id: `switch-${switches.length + 1}`, phase: 'applied', target, from: p.from, createdAt: new Date().toISOString(), vault: '/mock/vault',
-        generationFrom: p.generationFrom, generationTo: p.generationTo, storedBefore: p.from === 'vault', storedAfter: p.storedInHollowAfter,
+        generationFrom: p.generationFrom, generationTo: p.generationTo, storedBefore: p.from === 'vault', storedAfter: p.storedInBurrowAfter,
         ledgerStep: true, ledgerExisted: true, ledgerBeforeSha: null, ledgerAfterSha: null, configStep: true, configBeforeSha: null, configAfterSha: null,
         rolledBackAt: null, notes: [],
       };

@@ -10,7 +10,7 @@
 //! approvals code window for one phone ([`Enroll::open`]: 8 characters from the
 //! pairing alphabet, 10 minutes, one at a time, in memory); the phone then asks
 //! for a challenge, builds the enrollment message
-//! (`hollow-approval-key-v1`, device id, approve key, deny key, challenge, one
+//! (`burrow-approval-key-v1`, device id, approve key, deny key, challenge, one
 //! per line), proves it knows the code with an HMAC over that message, and
 //! proves it is the genuine app with an App Attest attestation over it
 //! ([`super::app_attest`]). A stolen bearer token has none of that, so it
@@ -36,13 +36,13 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 /// The App ID an attestation must be for: `<team>.<bundle id>`.
-pub(crate) const APP_ID: &str = "TEAM000000.com.hollow.app.companion";
+pub(crate) const APP_ID: &str = "TEAM000000.com.burrow.app.companion";
 /// How long an enrollment challenge lives.
 const CHALLENGE_SECS: i64 = 60;
 /// The enrollment message's first line.
-const ENROLL_PREFIX: &str = "hollow-approval-key-v1";
+const ENROLL_PREFIX: &str = "burrow-approval-key-v1";
 /// The message a decision signs, first line.
-const DECISION_PREFIX: &str = "hollow-approval-v1";
+const DECISION_PREFIX: &str = "burrow-approval-v1";
 /// Open decision challenges kept per phone.
 const CHALLENGES_PER_PHONE: usize = 16;
 /// How long a decision challenge lives.
@@ -258,7 +258,7 @@ fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-/// The enrollment message the phone builds, as Hollow rebuilds it.
+/// The enrollment message the phone builds, as Burrow rebuilds it.
 pub(crate) fn enroll_message(
     device_id: &str,
     approve_key: &str,
@@ -669,7 +669,7 @@ impl Decisions {
     }
 
     /// When `device_id`'s keys were dropped for bad signatures (until it
-    /// enrolls again or Hollow restarts), for the Companion devices row.
+    /// enrolls again or Burrow restarts), for the Companion devices row.
     #[cfg(test)]
     pub(crate) fn dropped_at(&self, device_id: &str) -> Option<DateTime<Utc>> {
         self.dropped
@@ -803,7 +803,7 @@ pub(crate) async fn decision_challenge(
 /// (403 `approval_key_required`); the nonce is its own open challenge for this
 /// card (409 `approval_expired`); the card is still pending (409
 /// `approval_closed`); the sent digest is the card's current one (409
-/// `approval_changed`); then the signature over the message Hollow rebuilds
+/// `approval_changed`); then the signature over the message Burrow rebuilds
 /// from its own copy of the challenge (400 `bad_signature`, five in ten minutes
 /// drop the keys). The nonce is used up before the card resolves, and the
 /// first answer from the window or any phone wins.

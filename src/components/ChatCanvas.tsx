@@ -34,7 +34,7 @@ import { plainError } from '../plainErrors';
 const CanvasLayoutAudit = lazy(() => import('./CanvasLayoutAudit'));
 
 /**
- * A `hollow-canvas` fence in a reply (Canvas C3, plan §4): nothing extra
+ * A `burrow-canvas` fence in a reply (Canvas C3, plan §4): nothing extra
  * while the root tag streams, a "Drawing <title>…" skeleton at the root's
  * height once it has closed, the sandboxed canvas (Canvas mode by default)
  * once the fence ends, and its source plus "Ask to fix" when it is broken.
@@ -55,7 +55,7 @@ const CanvasLayoutAudit = lazy(() => import('./CanvasLayoutAudit'));
  * the state it posts while the person uses it is saved, debounced, with the
  * store's compare-and-swap, but only from the canvas's current revision.
  *
- * Ask-canvases (C4 A2; question cards, 2026-10-14): Hollow's own Send
+ * Ask-canvases (C4 A2; question cards, 2026-10-14): Burrow's own Send
  * under the frame collects the answers and `onAnswer` sends them as the
  * person's next message (`canvasAnswerText`), only from the canvas's
  * current revision. Once the person sends that message the canvas revision is answered
@@ -78,7 +78,7 @@ export interface CanvasDraftRequest {
    *  (default: the ask-canvas's "Answers from … are ready"). Canvas C6 · K2:
    *  a curated view's Refresh asks with its own words. */
   confirm?: string;
-  /** Hollow wrote `text` (a curated Refresh, overnight 9 A1): sent
+  /** Burrow wrote `text` (a curated Refresh, overnight 9 A1): sent
    *  unchanged, it goes with this tag. An ask-canvas's answers have none. */
   canned?: CannedRequest;
 }
@@ -179,9 +179,9 @@ function BrokenCanvas(props: { root: Pick<CanvasRoot, 'id' | 'title'> | null; re
       </div>
       <p class="chat-canvas-broken-reason">{props.reason}</p>
       <Show when={!props.runtime} fallback={
-        <details class="chat-canvas-source"><summary>Source</summary><CodeBlock code={props.source} lang="hollow-canvas" /></details>
+        <details class="chat-canvas-source"><summary>Source</summary><CodeBlock code={props.source} lang="burrow-canvas" /></details>
       }>
-        <CodeBlock code={props.source} lang="hollow-canvas" />
+        <CodeBlock code={props.source} lang="burrow-canvas" />
       </Show>
       <Show when={props.onAsk}>
         {/* Drafts the request in the composer; the person presses Enter. */}

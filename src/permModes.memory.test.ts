@@ -66,7 +66,7 @@ it('does not mark a failed migration as durable', async () => {
   failWrites = true;
   const p = await import('./permModes');
   p.preserveCurrentModeOnUpgrade('migration-plan', 'plan');
-  expect(saved.get('hollow.chat.mode.migrated')).toBeUndefined();
+  expect(saved.get('burrow.chat.mode.migrated')).toBeUndefined();
   expect(p.conversationPermission('migration-plan').mode).toBe('plan');
 });
 
@@ -86,7 +86,7 @@ it('quota exhaustion cannot restore another chat to recorded Bypass after restar
 });
 
 it('a later successful write retains the conservative fallback for omitted chats', async () => {
-  saved.set('hollow.chat.modes.v1', JSON.stringify('plan'));
+  saved.set('burrow.chat.modes.v1', JSON.stringify('plan'));
   let p = await import('./permModes');
   expect(p.rememberConversationMode('explicit', 'auto')).toBe(true);
   vi.resetModules(); p = await import('./permModes');
@@ -97,7 +97,7 @@ it('a later successful write retains the conservative fallback for omitted chats
 it('bounds durable choices and keeps the newest changes across reload', async () => {
   let p = await import('./permModes');
   for (let i = 0; i < 550; i++) p.rememberConversationMode(`chat-${i}`, 'plan');
-  expect(JSON.parse(saved.get('hollow.chat.modes.v1')!).length).toBe(500);
+  expect(JSON.parse(saved.get('burrow.chat.modes.v1')!).length).toBe(500);
   expect(saved.size).toBe(1);
   vi.resetModules(); p = await import('./permModes');
   expect(p.conversationPermission('chat-549', 'auto').mode).toBe('plan');
@@ -115,7 +115,7 @@ it('migrates the last visible choice once without changing a saved chat choice',
 });
 
 it('migrates only the current pre-upgrade conversation, including drawer choices', async () => {
-  saved.set('hollow.mainDrawer.mode.a', 'plan');
+  saved.set('burrow.mainDrawer.mode.a', 'plan');
   const p = await import('./permModes');
   p.preserveCurrentModeOnUpgrade('a', 'auto');
   expect(p.conversationPermission('a', 'auto').mode).toBe('plan');
@@ -126,8 +126,8 @@ it('migrates only the current pre-upgrade conversation, including drawer choices
 // record (`phone_access_chat_modes`), so a phone's send runs in the mode the
 // window shows for its chat.
 it('gives the whole record oldest first, with drawer choices not moved over and the Plan fallback', async () => {
-  saved.set('hollow.mainDrawer.mode.main-1', 'bypassPermissions');
-  saved.set('hollow.mainDrawer.mode.odd', 'sideways');
+  saved.set('burrow.mainDrawer.mode.main-1', 'bypassPermissions');
+  saved.set('burrow.mainDrawer.mode.odd', 'sideways');
   vi.stubGlobal('localStorage', {
     get length() { return saved.size; },
     key: (i: number) => [...saved.keys()][i] ?? null,

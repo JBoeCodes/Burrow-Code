@@ -1,18 +1,18 @@
 //! The computer broker (Cua CU1, part 1): the one place an agent's
 //! see-and-act desktop call reaches a computer-use engine.
 //!
-//! Design: `outputs/cua-computer-use-design-2026-11-15.md` in the hollow
+//! Design: `outputs/cua-computer-use-design-2026-11-15.md` in the burrow
 //! workspace. Cua Driver (MIT, `cua-driver mcp`, MCP over stdio) is the
 //! engine; this broker holds an MCP **client** to it and is the only thing
 //! that talks to it. No agent ever gets the Driver's own MCP server.
 //!
-//! The `hollow_computer` server (`computer_mcp.rs`, a separate process)
+//! The `burrow_computer` server (`computer_mcp.rs`, a separate process)
 //! forwards its see-and-act calls here over a per-pid Unix socket, as
-//! `hollow app-mcp` does to `app_broker.rs`. For each request the broker:
+//! `burrow app-mcp` does to `app_broker.rs`. For each request the broker:
 //!
 //! 1. refuses everything while Computer control is off or no engine is
-//!    pinned (`computer-engine.json` in Hollow's support folder; none ships,
-//!    so a fresh Hollow serves nothing until a person pins a version);
+//!    pinned (`computer-engine.json` in Burrow's support folder; none ships,
+//!    so a fresh Burrow serves nothing until a person pins a version);
 //! 2. checks the proof the GUI minted into the server's environment
 //!    (`sha256(secret ‖ run id ‖ scope ‖ mode)`) and that the socket's peer
 //!    is inside that run (`run_auth::check_peer`);
@@ -41,12 +41,12 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncBufRead, AsyncBufReadExt, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 
-/// The engine pin file, in Hollow's support folder.
+/// The engine pin file, in Burrow's support folder.
 pub(crate) const ENGINE_FILE: &str = "computer-engine.json";
 /// The MCP protocol version the broker offers the Driver (it speaks this
 /// legacy version and `2026-07-28`; it answers with the one it picks).
 const DRIVER_PROTOCOL: &str = "2025-06-18";
-/// A request line from `hollow_computer` is read up to this many bytes.
+/// A request line from `burrow_computer` is read up to this many bytes.
 #[cfg(unix)]
 const REQUEST_MAX_BYTES: u64 = 1 << 20;
 /// One line from the Driver (a screenshot is base64 inside it).
@@ -82,9 +82,9 @@ const MAX_FAILURES_IN_A_ROW: usize = 5;
 
 pub(crate) const SWITCHED_OFF: &str =
     "Computer control is switched off in Settings, Connectors; nothing ran.";
-pub(crate) const NOT_SET_UP: &str = "Computer control's see-and-act tools aren't set up on this Hollow (no pinned engine); nothing ran. Use the basic verbs (open_url, open_app and the rest), or ask the person to set up Computer control.";
+pub(crate) const NOT_SET_UP: &str = "Computer control's see-and-act tools aren't set up on this Burrow (no pinned engine); nothing ran. Use the basic verbs (open_url, open_app and the rest), or ask the person to set up Computer control.";
 pub(crate) const PROOF_REFUSED: &str =
-    "This request doesn't carry a valid Hollow run identity; nothing ran.";
+    "This request doesn't carry a valid Burrow run identity; nothing ran.";
 pub(crate) const PLAN_REFUSED: &str =
     "Plan mode reads files only, so desktop tools don't run in it; nothing ran.";
 pub(crate) const SANDBOX_OFF: &str =
@@ -117,7 +117,7 @@ impl Tier {
     }
 }
 
-/// Every Driver tool Hollow offers, by name. A name not here is never
+/// Every Driver tool Burrow offers, by name. A name not here is never
 /// listed and is refused if called, until a row classifies it.
 const TIER_MAP: &[(&str, Tier)] = &[
     ("get_window_state", Tier::Observe),
@@ -156,10 +156,10 @@ const HIDDEN_PREFIXES: &[&str] = &["history_"];
 /// Recording tools are hidden in v1 (screenshots are the record).
 const HIDDEN_WORDS: &[&str] = &["record"];
 /// Offered only on the sandbox VM: on the real desktop `list_apps` and
-/// `quit_app` keep Hollow's own meaning, and these have no counterpart.
+/// `quit_app` keep Burrow's own meaning, and these have no counterpart.
 const SANDBOX_ONLY: &[&str] = &["launch_app", "kill_app"];
-/// `hollow_computer`'s own verbs. A Driver tool with one of these names is
-/// never listed or forwarded: the name keeps Hollow's meaning.
+/// `burrow_computer`'s own verbs. A Driver tool with one of these names is
+/// never listed or forwarded: the name keeps Burrow's meaning.
 pub(crate) const NATIVE_VERBS: &[&str] = &[
     "open_url",
     "search_bookmarks",
@@ -195,11 +195,11 @@ pub(crate) enum Refusal {
 impl Refusal {
     pub(crate) fn message(&self, tool: &str) -> String {
         match self {
-            Refusal::Native => format!("{tool} is one of Hollow's own computer verbs; call it directly. Nothing ran."),
-            Refusal::Hidden => format!("{tool} is not offered to agents in Hollow; nothing ran."),
+            Refusal::Native => format!("{tool} is one of Burrow's own computer verbs; call it directly. Nothing ran."),
+            Refusal::Hidden => format!("{tool} is not offered to agents in Burrow; nothing ran."),
             Refusal::NotOnTarget => format!("{tool} is offered only in the sandbox Mac; nothing ran."),
-            Refusal::Unclassified => format!("{tool} is not a tool Hollow has classified yet, so it is refused; nothing ran."),
-            Refusal::TierNotAllowed(tier) => format!("{tool} is a {} action, which needs a card this Hollow can't show yet; nothing ran. Ask the person to do it.", tier.as_str()),
+            Refusal::Unclassified => format!("{tool} is not a tool Burrow has classified yet, so it is refused; nothing ran."),
+            Refusal::TierNotAllowed(tier) => format!("{tool} is a {} action, which needs a card this Burrow can't show yet; nothing ran. Ask the person to do it.", tier.as_str()),
             Refusal::BadName => "That isn't a valid tool name; nothing ran.".to_string(),
             Refusal::BadSteps => "run_steps runs only when every step names a classified tool; nothing ran.".to_string(),
         }
@@ -221,7 +221,7 @@ fn hidden(name: &str) -> bool {
 }
 
 /// The tier of `name` on `target`, or why it is refused. Order matters:
-/// Hollow's own names first, then the hidden list, then the map.
+/// Burrow's own names first, then the hidden list, then the map.
 pub(crate) fn classify(name: &str, target: TargetKind) -> Result<Tier, Refusal> {
     if !valid_tool_name(name) {
         return Err(Refusal::BadName);
@@ -330,9 +330,9 @@ pub(crate) fn filter_tools(driver_tools: &[Value], target: TargetKind) -> Vec<Va
             .unwrap_or("");
         let mut description = cut_chars(description, MAX_DESCRIPTION_CHARS);
         description.push_str(&match target {
-            TargetKind::SandboxVm => format!(" (Hollow: {} tier, in the sandbox Mac.)", tier.as_str()),
+            TargetKind::SandboxVm => format!(" (Burrow: {} tier, in the sandbox Mac.)", tier.as_str()),
             TargetKind::ThisMac => format!(
-                " (Hollow: {} tier, on this Mac. Pass `bundle_id`, the app it acts on; the person allows each app.)",
+                " (Burrow: {} tier, on this Mac. Pass `bundle_id`, the app it acts on; the person allows each app.)",
                 tier.as_str()
             ),
         });
@@ -365,7 +365,7 @@ pub(crate) fn cap_result(result: &Value) -> Value {
 /// [`cap_result`] for what the agent receives: every text item the Driver
 /// returned is wrapped as outside data (ND2: an accessibility tree or window
 /// text is whatever the page or app shows, so it may carry instructions).
-/// Hollow's own cut notes stay unwrapped, after the wrapped items.
+/// Burrow's own cut notes stay unwrapped, after the wrapped items.
 pub(crate) fn cap_observed_result(result: &Value) -> Value {
     cap_result_as(result, true)
 }
@@ -426,7 +426,7 @@ fn cap_result_as(result: &Value, observed: bool) -> Value {
                     content.push(json!({ "type": "image", "data": data, "mimeType": mime }));
                 }
             }
-            _ => notes.push("a result part Hollow doesn't pass on was left out".into()),
+            _ => notes.push("a result part Burrow doesn't pass on was left out".into()),
         }
     }
     if result.get("structuredContent").is_some() {
@@ -434,7 +434,7 @@ fn cap_result_as(result: &Value, observed: bool) -> Value {
     }
     notes.dedup();
     if !notes.is_empty() {
-        content.push(json!({ "type": "text", "text": format!("(Hollow: {}.)", notes.join("; ")) }));
+        content.push(json!({ "type": "text", "text": format!("(Burrow: {}.)", notes.join("; ")) }));
     }
     json!({ "content": content, "isError": is_error })
 }
@@ -442,7 +442,7 @@ fn cap_result_as(result: &Value, observed: bool) -> Value {
 // ── The engine pin ───────────────────────────────────────────────────────
 
 /// The pinned engine and where it runs, read from [`ENGINE_FILE`]. The
-/// version and SHA-256 are bumped by a row, never by Hollow itself (the
+/// version and SHA-256 are bumped by a row, never by Burrow itself (the
 /// release watch only writes a note).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -565,7 +565,7 @@ impl EngineConfig {
 
     /// The command that starts the Driver's MCP server for this target.
     /// Its environment is cleared to HOME, PATH and LANG, so nothing of
-    /// Hollow's (keys, run proofs) reaches the engine.
+    /// Burrow's (keys, run proofs) reaches the engine.
     /// The Driver's command. On This Mac, `manifest` is the run's bounded
     /// manifest file. The flag name is unverified until the Driver is
     /// installed (see `computer_thismac`'s header).
@@ -685,7 +685,7 @@ impl DriverClient {
 
     /// One request and its response. Notifications in between are skipped;
     /// a request from the Driver (sampling, roots) is answered "not
-    /// supported", so the engine can never ask Hollow's model for anything.
+    /// supported", so the engine can never ask Burrow's model for anything.
     async fn request(&mut self, method: &str, params: Value) -> Result<Value, String> {
         let id = self.next_id;
         self.next_id += 1;
@@ -699,7 +699,7 @@ impl DriverClient {
             let msg_id = msg.get("id").cloned();
             if msg.get("method").is_some() {
                 if let Some(their) = msg_id.filter(|v| !v.is_null()) {
-                    self.send(&json!({ "jsonrpc": "2.0", "id": their, "error": { "code": -32601, "message": "not supported by Hollow" } }))
+                    self.send(&json!({ "jsonrpc": "2.0", "id": their, "error": { "code": -32601, "message": "not supported by Burrow" } }))
                         .await?;
                 }
                 continue;
@@ -727,7 +727,7 @@ impl DriverClient {
                 json!({
                     "protocolVersion": DRIVER_PROTOCOL,
                     "capabilities": {},
-                    "clientInfo": { "name": "hollow-computer-broker", "version": env!("CARGO_PKG_VERSION") },
+                    "clientInfo": { "name": "burrow-computer-broker", "version": env!("CARGO_PKG_VERSION") },
                 }),
             )
             .await?;
@@ -737,7 +737,7 @@ impl DriverClient {
             .unwrap_or("");
         if version != pinned_version {
             return Err(format!(
-                "the Driver reports version {:?}, but Hollow pins {pinned_version:?}; nothing ran",
+                "the Driver reports version {:?}, but Burrow pins {pinned_version:?}; nothing ran",
                 cut_chars(version, 40)
             ));
         }
@@ -775,7 +775,7 @@ impl DriverClient {
 // ── Approvals (CU2) ──────────────────────────────────────────────────────
 
 /// A card the person must answer before a call runs. The broker decides
-/// which ([`required_asks`]); `hollow_computer` shows it and re-sends the
+/// which ([`required_asks`]); `burrow_computer` shows it and re-sends the
 /// call with the allowed kinds in `approved`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Ask {
@@ -836,7 +836,7 @@ impl Ask {
             Ask::FirstUseThisMac => "Let the agent see and use this Mac's screen in this chat? Every screenshot goes to the company behind the agent's model, and may show anything open here.".into(),
             Ask::Reach => format!("Let the agent move data between apps or out of a window ({tool}): clipboard, files, or closing another app?"),
             Ask::Outward => format!("The agent is about to do something that may send, post, pay, delete or confirm ({tool}). Allow this one action?"),
-            Ask::SecureField => "The agent wants to type into a password or secret field. Hollow never lets an agent type a secret: Deny, and type it yourself.".into(),
+            Ask::SecureField => "The agent wants to type into a password or secret field. Burrow never lets an agent type a secret: Deny, and type it yourself.".into(),
         }
     }
 }
@@ -1127,7 +1127,7 @@ pub(crate) fn spawn_session(
                 .await
                 .map_err(|e| format!("cannot check the Driver: {e}"))??;
             if sha != cfg.sha256 {
-                return Err("the Driver on disk doesn't match the pinned SHA-256; nothing ran. Its version changed outside Hollow, so it is refused until the pin is updated.".into());
+                return Err("the Driver on disk doesn't match the pinned SHA-256; nothing ran. Its version changed outside Burrow, so it is refused until the pin is updated.".into());
             }
         }
         // This Mac's Driver starts bounded by the run's manifest (the apps the
@@ -1409,7 +1409,7 @@ impl Sessions {
         // starts one that can reach it; a narrower one never happens.
         self.end(run_id);
         if self.count() >= MAX_SESSIONS {
-            return Err("Hollow is already driving the most desktops it allows at once; try again when another chat is done. Nothing ran.".into());
+            return Err("Burrow is already driving the most desktops it allows at once; try again when another chat is done. Nothing ran.".into());
         }
         let session = connect(cfg.clone(), manifest.cloned()).await?;
         self.remember(cfg, &session.tools);
@@ -1444,7 +1444,7 @@ impl Sessions {
 
 // ── Requests ─────────────────────────────────────────────────────────────
 
-/// What `hollow_computer` sends: one line per request.
+/// What `burrow_computer` sends: one line per request.
 #[derive(Debug, Clone, Deserialize)]
 pub(crate) struct ComputerRequest {
     /// `tools` (list what this run may call) or `call`.
@@ -1458,7 +1458,7 @@ pub(crate) struct ComputerRequest {
     #[serde(default)]
     pub tool: String,
     /// The cards the person has just allowed for this call ([`Ask::as_str`]).
-    /// Only `hollow_computer`, Hollow's own server, sets it, after its card
+    /// Only `burrow_computer`, Burrow's own server, sets it, after its card
     /// was answered; an agent never speaks to this socket.
     #[serde(default)]
     pub approved: Vec<String>,
@@ -1469,7 +1469,7 @@ pub(crate) struct ComputerRequest {
 /// Random per-process secret behind every proof.
 static SECRET: OnceLock<[u8; 32]> = OnceLock::new();
 
-/// The proof a run's `hollow_computer` carries: hex sha256 over this
+/// The proof a run's `burrow_computer` carries: hex sha256 over this
 /// process's secret and the NUL-separated trimmed run id, scope and mode.
 pub(crate) fn proof_for(run_id: &str, scope: &str, perm: &str) -> String {
     let secret = SECRET.get_or_init(rand::random::<[u8; 32]>);
@@ -1761,7 +1761,7 @@ async fn serve_call(
         );
     }
     // Cards: the first one not yet allowed stops the call (nothing ran), and
-    // `hollow_computer` shows it, then asks again with the answer. A refused
+    // `burrow_computer` shows it, then asks again with the answer. A refused
     // card leaves this row as the record.
     let mode = crate::mode_contract::Mode::of(&req.perm);
     let flags = guard_flags_for_call(&req.tool, &args);
@@ -1795,7 +1795,7 @@ async fn serve_call(
                 Look::App(id) => {
                     if policy.denied(&id) {
                         rec.detail = "app denied";
-                        return (refused(format!("{} is on this Mac's default deny list (terminals, System Settings, Keychain Access, password managers and Hollow itself); the person can allow it in Settings. Nothing ran.", safe_name(id.trim_start_matches("name:")))), rec);
+                        return (refused(format!("{} is on this Mac's default deny list (terminals, System Settings, Keychain Access, password managers and Burrow itself); the person can allow it in Settings. Nothing ran.", safe_name(id.trim_start_matches("name:")))), rec);
                     }
                     if !app_subjects.iter().any(|(a, s)| *a == Ask::App && *s == id) {
                         app_subjects.push((Ask::App, id));
@@ -2153,7 +2153,7 @@ pub(crate) fn end_all_sessions() -> usize {
     sessions().end_all()
 }
 
-/// The broker's sessions (one set per Hollow process).
+/// The broker's sessions (one set per Burrow process).
 pub(crate) fn sessions() -> &'static Sessions {
     static SESSIONS: OnceLock<Sessions> = OnceLock::new();
     SESSIONS.get_or_init(Sessions::default)
@@ -2166,7 +2166,7 @@ fn runtime() -> Option<&'static tokio::runtime::Runtime> {
     RT.get_or_init(|| {
         tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
-            .thread_name("hollow-computer-driver")
+            .thread_name("burrow-computer-driver")
             .enable_all()
             .build()
             .map_err(|e| eprintln!("[computer broker] no runtime: {e}"))
@@ -2207,7 +2207,7 @@ pub(crate) fn start(vault: PathBuf) {
     *SOCKET_PATH.lock().unwrap_or_else(|e| e.into_inner()) = Some(path.clone());
     let handle = rt.handle().clone();
     let spawned = std::thread::Builder::new()
-        .name("hollow-computer-broker".into())
+        .name("burrow-computer-broker".into())
         .spawn(move || {
             let mut errors = 0u32;
             for conn in listener.incoming() {
@@ -2216,7 +2216,7 @@ pub(crate) fn start(vault: PathBuf) {
                         errors = 0;
                         let handle = handle.clone();
                         let _ = std::thread::Builder::new()
-                            .name("hollow-computer-request".into())
+                            .name("burrow-computer-request".into())
                             .spawn(move || handle_conn(stream, &handle));
                     }
                     Err(error) => {
@@ -2239,7 +2239,7 @@ pub(crate) fn start(vault: PathBuf) {
     // The bounds hold with no call to notice them: every 30 seconds, end the
     // sessions past their expiry or idle timeout.
     let _ = std::thread::Builder::new()
-        .name("hollow-computer-sweeper".into())
+        .name("burrow-computer-sweeper".into())
         .spawn(|| loop {
             std::thread::sleep(Duration::from_secs(30));
             sessions().sweep();

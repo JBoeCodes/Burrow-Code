@@ -49,7 +49,7 @@ pub fn inspect(vault: &Path, managed_elsewhere: bool) -> BackupHealth {
 
 /// The advice a user can act on, not a description of the check. Each arm names
 /// the winning signal so the sentence is about their machine, and every
-/// protected arm still says plainly that no restore was tested — Hollow only
+/// protected arm still says plainly that no restore was tested — Burrow only
 /// ever observes evidence, it never proves recoverability.
 fn classify(signals: Vec<BackupSignal>) -> BackupHealth {
     let pick = |state: &str| -> Option<&BackupSignal> { signals.iter().find(|s| s.state == state) };
@@ -65,13 +65,13 @@ fn classify(signals: Vec<BackupSignal>) -> BackupHealth {
         };
         (
             "protected",
-            format!("{subject} Hollow has not tested a restore."),
+            format!("{subject} Burrow has not tested a restore."),
         )
     } else if let Some(win) = pick("partial") {
         let subject = match win.id.as_str() {
             "cloud-path" => "Cloud sync is not a backup.",
             "git" => "A git remote exists but does not hold your latest work.",
-            _ => "What Hollow found is not proof of a backup.",
+            _ => "What Burrow found is not proof of a backup.",
         };
         ("partial", format!("{subject} {ADVICE}"))
     } else if unavailable == signals.len() {
@@ -242,7 +242,7 @@ mod tests {
         let health = classify(vec![signal("tm", "confirmed"), signal("cloud", "partial")]);
         assert_eq!(health.status, "protected");
         // The wording changed to advice, but the honesty requirement did not:
-        // no protected arm may imply Hollow verified recoverability.
+        // no protected arm may imply Burrow verified recoverability.
         assert!(health.summary.contains("has not tested a restore"));
     }
 

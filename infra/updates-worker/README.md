@@ -1,8 +1,8 @@
-# Hollow updates Worker
+# Burrow updates Worker
 
 A Cloudflare Worker (modules syntax, plain ESM with JSDoc types, no npm
-dependencies) that serves Hollow's update channels, builds and teammate install
-pages out of the R2 bucket `hollow-updates`. Design: updates design sections 4
+dependencies) that serves Burrow's update channels, builds and teammate install
+pages out of the R2 bucket `burrow-updates`. Design: updates design sections 4
 and 11; this is row U3. Deployment is row U11: nothing here is deployed from
 the repository, and no agent runs `wrangler`.
 
@@ -14,7 +14,7 @@ the repository, and no agent runs `wrangler`.
 | `src/install-page.js` | the install page HTML (everything escaped) |
 | `src/layout.js` | the R2 key layout and allowlists (channels, version pattern, build file names) |
 | `src/publish-order.js` | the upload order contract for the release builder (U2) and promotion (U8) |
-| `wrangler.toml` | placeholder config: bucket `hollow-updates`, route `updates.example.com/*` |
+| `wrangler.toml` | placeholder config: bucket `burrow-updates`, route `updates.example.com/*` |
 
 Tests: `node --test scripts/updates-worker.test.mjs` (part of
 `npm run test:scripts`, so the gate runs them). They import these modules
@@ -32,7 +32,7 @@ Only `GET` and `HEAD` (anything else is 405). Every response carries
 | `/install/<token>` | the token in the path | the install page (`text/html`, `no-store`, strict CSP, `X-Frame-Options: DENY`); 403 for a person with no channels |
 | `/me` | bearer token | `{"name": "...", "channels": [...]}`, `application/json`, `Cache-Control: no-store` (row U9) |
 
-`<file>` is one of `Hollow.app.tar.gz`, `Hollow.app.tar.gz.sig`, `Hollow.dmg`,
+`<file>` is one of `Burrow.app.tar.gz`, `Burrow.app.tar.gz.sig`, `Burrow.dmg`,
 `notes.json`. The build's stored manifest, `builds/<v>/manifest.json` (row
 U8), is not on that list, so it is a 404 like any other name. `<0.6.n>` matches `^0\.6\.(0|[1-9][0-9]{0,8})$`. A path with a
 percent escape, a backslash, an empty or dot segment, or any part outside its
@@ -43,12 +43,12 @@ and anything else in the bucket can't be reached.
 **Failures don't say why.** A missing header, a malformed one (anything but
 exactly `Bearer <43 base64url characters>`), an unknown token, a revoked
 person and an invalid `people.json` all get the same 401 (`Unauthorized`,
-`WWW-Authenticate: Bearer realm="hollow-updates"`). Bodies are fixed strings;
+`WWW-Authenticate: Bearer realm="burrow-updates"`). Bodies are fixed strings;
 nothing echoes the token. A bucket error is 503 and logs one fixed line (no
 token, hash, URL or R2 message).
 
 **The `?token=` exception.** The install page's DMG link has to work from a
-browser, which can't send a header, so `/builds/<v>/Hollow.dmg` alone also
+browser, which can't send a header, so `/builds/<v>/Burrow.dmg` alone also
 accepts exactly one `?token=` (and refuses a request with both a query token
 and a header). A query token anywhere else is a 401, even beside a valid
 header, so clients never get into the habit. The cost: that URL can land in
@@ -72,10 +72,10 @@ A path near it (`/me/`, `/me.json`, `/ME`) is 404 before the token is looked at.
 
 **Install page.** `/install/<token>` checks the token first (bad or revoked:
 the plain 401 above, never the token back). Then it shows the person's name,
-a download link `/builds/<v>/Hollow.dmg?token=<token>` for the newest complete
+a download link `/builds/<v>/Burrow.dmg?token=<token>` for the newest complete
 build on the first channel they may use (Main before Nightly) when that build
-has a DMG, and a **Connect Hollow** button linking
-`hollow://updates/connect?token=<token>`. Every value is HTML-escaped and the
+has a DMG, and a **Connect Burrow** button linking
+`burrow://updates/connect?token=<token>`. Every value is HTML-escaped and the
 token URL-encoded. A request to it with a header or a `?token=` is a 401.
 
 **Builds and channels.** Channel limits decide which manifest a person is
@@ -127,7 +127,7 @@ early exit, revoked entries checked after the loop).
   seconds** (`DEFAULT_PEOPLE_TTL_MS`), per isolate. A revoke (set `revoked`
   or remove the entry) is effective for every request that starts 60 s after
   the write. A read error is not cached. This holds for a revoke made with
-  `scripts/release/people.mjs` (Hollow's People) too: it is effective within
+  `scripts/release/people.mjs` (Burrow's People) too: it is effective within
   60 s, not at once.
 - **Editing it:** `scripts/release/people.mjs` (`docs/UPDATES.md`, People)
   writes with a conditional PUT (`If-Match` on the ETag it read), so two
@@ -136,7 +136,7 @@ early exit, revoked entries checked after the loop).
 
 ## Channel manifest format
 
-Tauri's static updater JSON plus Hollow's fields, at
+Tauri's static updater JSON plus Burrow's fields, at
 `channels/<channel>.json`:
 
 ```json
@@ -146,8 +146,8 @@ Tauri's static updater JSON plus Hollow's fields, at
   "pub_date": "2026-11-15T12:00:00Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "<contents of Hollow.app.tar.gz.sig>",
-      "url": "https://updates.example.com/builds/0.6.1234/Hollow.app.tar.gz"
+      "signature": "<contents of Burrow.app.tar.gz.sig>",
+      "url": "https://updates.example.com/builds/0.6.1234/Burrow.app.tar.gz"
     }
   },
   "channel": "nightly",
@@ -160,13 +160,13 @@ Tauri's static updater JSON plus Hollow's fields, at
 `schema` maps each store to its `PRAGMA user_version` (U6 reads it for Go
 back). Required: `version`, `channel` (equal to the file's channel),
 `platforms["darwin-aarch64"]` with a non-empty `signature` and a `url` whose
-path is exactly `/builds/<version>/Hollow.app.tar.gz` (https, no query). Checked
+path is exactly `/builds/<version>/Burrow.app.tar.gz` (https, no query). Checked
 when present: `notes` string, `pub_date` a date, `commit` 40 lowercase hex,
 `buildId` non-empty, `schema` values non-negative integers.
 
 The Worker serves a manifest only when it is **complete in the bucket**:
-`builds/<v>/Hollow.app.tar.gz` and `notes.json` exist and are not empty, and
-`builds/<v>/Hollow.app.tar.gz.sig` exists and equals the manifest's
+`builds/<v>/Burrow.app.tar.gz` and `notes.json` exist and are not empty, and
+`builds/<v>/Burrow.app.tar.gz.sig` exists and equals the manifest's
 `signature` (whitespace trimmed). Otherwise the channel answers the same 404
 as an empty channel. The served copy keeps only `darwin-aarch64` and rewrites
 its `url` to this Worker's own origin.
@@ -175,7 +175,7 @@ its `url` to this Worker's own origin.
 
 `publishOrder({ version, channels })` in `src/publish-order.js`:
 
-1. `builds/<v>/Hollow.app.tar.gz`, `Hollow.app.tar.gz.sig`, `Hollow.dmg`
+1. `builds/<v>/Burrow.app.tar.gz`, `Burrow.app.tar.gz.sig`, `Burrow.dmg`
 2. `builds/<v>/manifest.json` (kind `record`): the exact channel manifest the
    build was first published with. Stored, never served (`BUILD_RECORD`,
    `buildRecordKey` in `layout.js`); promotion copies it, so any kept Nightly
@@ -192,7 +192,7 @@ stored `.sig` is the record's signature, then writes `channels/main.json`
 
 ## Deploying (U11)
 
-- R2 bucket `hollow-updates`, bound as `UPDATES`.
+- R2 bucket `burrow-updates`, bound as `UPDATES`.
 - Route `updates.example.com/*` on the `example.com` zone; `workers_dev`
   stays off and so do preview URLs (`preview_urls = false`).
 - No Worker secrets. The account id comes from the deploying shell, not this

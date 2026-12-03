@@ -27,7 +27,7 @@ import { handleRemoteImageClick, loadedRemoteImage, remoteImagesVersion } from '
 // `apply` puts the HTML in the view itself instead of a whole `innerHTML`
 // swap (a streaming reply keeps its settled blocks mounted, overnight 11-07
 // D1 gap 8: `ReplyMarkdown`'s `keepBlocks`).
-// Internal UI classes that Hollow's own post-processors attach after
+// Internal UI classes that Burrow's own post-processors attach after
 // sanitization (`ReplyMarkdown`, `blockRemoteImages`, `fileChip`). Untrusted
 // HTML/Markdown must never smuggle them past DOMPurify.
 export const INTERNAL_UI_CLASSES = new Set([
@@ -116,7 +116,7 @@ function stripClassAttrInTag(tagText: string): string | null {
   return changed ? out + tagText.slice(last) : null;
 }
 
-/** Remove Hollow-internal UI class tokens from sanitized HTML before host
+/** Remove Burrow-internal UI class tokens from sanitized HTML before host
  *  post-processors attach legitimate chips and image buttons. */
 export function stripInternalUiClasses(html: string): string {
   let out = '';

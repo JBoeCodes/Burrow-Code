@@ -2,7 +2,7 @@ import { expect, test, type Page } from './fixtures/test';
 import { chooseNew } from './choose';
 
 /**
- * 2026-11-04 (Alex: "drag and drop any file into hollow and have it show
+ * 2026-11-04 (Alex: "drag and drop any file into burrow and have it show
  * in chat and send to the agent"): a file dropped anywhere on the window,
  * not only on the message box, attaches to the chat. A chat on screen takes
  * it; a project's chat behind another page comes back for it; on Home a new

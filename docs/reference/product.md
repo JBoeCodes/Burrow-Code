@@ -1,4 +1,4 @@
-# What Hollow is: the current shape
+# What Burrow is: the current shape
 
 Conversation menus offer optional automatic settlement after seven idle days
 or a specifically verified PR merge. Policies start off, apply once to current
@@ -75,7 +75,7 @@ remain during errors: stale refreshes use status, first-read failures use alert.
 ## Quick entry
 
 The Quick Capture and Quick Ingest windows are gone (S5, 2026-11-03).
-`Cmd+Alt+Shift+T` and the tray's Quick Capture Task… bring Hollow forward on
+`Cmd+Alt+Shift+T` and the tray's Quick Capture Task… bring Burrow forward on
 the Add sheet below set to Task (`openAdd('', 'task')`): its why line keeps
 the window's syntax hint, and its preview shows every field the window's
 chips did (due and time, duration, repeat, priority, project, labels).
@@ -93,18 +93,18 @@ Both keys and their tray items reach an open Add sheet (`appMenu.ts`
 `ADD_KEYS`): it follows the new kind unless one was picked in it, keeps the
 draft and takes focus back. Behind any other dialog they name it ("Close
 “Command palette” first, then press the key again"); nothing is queued. A
-sheet they opened never moves Hollow after a save (a note or workspace file
+sheet they opened never moves Burrow after a save (a note or workspace file
 says so with an Open action instead of opening it), and steps back 0.7 s
 after the save is done, an import's once it has succeeded: lib.rs
 `show_main_with` records where from (`lifecycle::came_from`: the tray,
 minimized, or another app) and `after_summoned_capture` hides the window or
-minimizes it and hides Hollow, so macOS shows the app that was in front. Any
-click, key or focus loss in Hollow, or a page change, in between cancels it,
-and from inside Hollow it does nothing. A summoned import that fails brings
-Hollow forward with the draft back in Add.
+minimizes it and hides Burrow, so macOS shows the app that was in front. Any
+click, key or focus loss in Burrow, or a page change, in between cancels it,
+and from inside Burrow it does nothing. A summoned import that fails brings
+Burrow forward with the draft back in Add.
 
 Top bar → New → Add keeps unsent text at sessionStorage key
-`hollow.add-sheet.draft` (plain string), including across Escape and reload.
+`burrow.add-sheet.draft` (plain string), including across Escape and reload.
 Discard draft or successful text submission clears it. File selection does
 not erase the separate text draft. A saved draft takes precedence over new
 seed text; Replace with selected text is an explicit choice. Picker rejection
@@ -195,8 +195,8 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   (`list_workflow_outputs`) and the `output_glob` key keep their names.
   Results joins `outputs/` with origin receipts, recorded checks and the
   person's review (draft / ready / accepted / changed since accepted) in
-  `{workspace}/.hollow/results.json`. Only a person accepts or reopens a
-  Result; agents and automations (`hollow_app`) may only mark one ready. A
+  `{workspace}/.burrow/results.json`. Only a person accepts or reopens a
+  Result; agents and automations (`burrow_app`) may only mark one ready. A
   saved chat canvas is one Result of kind `canvas` (its `.canvas.html`,
   titled from the sidecar, with its revision); see the saved-canvases gotcha.
   See Results store.
@@ -226,7 +226,7 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   a Recall section appears when the active chat has recalled learnings. It
   shows a counted header, collapsed by default like Outputs, Subagents and Sources.
   Section buttons open independently and save their choices per machine in
-  `hollow.sideCard.sections.v1`. Recall items start with title buttons; opening
+  `burrow.sideCard.sections.v1`. Recall items start with title buttons; opening
   one reveals its statement, path, optional lifecycle and feedback. Long content
   scrolls inside the bounded card. Not relevant
   and Outdated keep the card open and append a correction prompt to the draft,
@@ -264,7 +264,7 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   Parity 7.2: the card header's Terminal button (and a New tab's Terminal
   tool) opens a Terminal tab (`TerminalPanel.tsx`, target `terminal` keyed by
   chat; shells in `store/terminals.ts`, backend `terminal.rs`): up to 4 shells
-  per chat on a pty in the chat's folder, a screen drawn by Hollow's own small
+  per chat on a pty in the chat's folder, a screen drawn by Burrow's own small
   VT emulator (`terminalScreen.ts`, no dependency), keys from `terminalKeys.ts`.
   Sandbox: see [agent-tools](agent-tools.md#the-terminal-drawer-parity-72).
 
@@ -310,10 +310,10 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   of the shared chat while open; returning restores the workspace composer
   with the shared draft rather than retaining a second hidden composer.
 - **Build workspaces** (`build_workspaces.rs`) make a git worktree and branch
-  under `~/Hollow/Worktrees/<repo>/<name>` off origin's default branch; the
+  under `~/Burrow/Worktrees/<repo>/<name>` off origin's default branch; the
   workspace's conversations run there as scoped runs that hold no vault lease.
   Their Changes tab diffs the worktree, commits, pushes, opens PRs, lists
-  services and, for Hollow's own repo, builds and installs Hollow
+  services and, for Burrow's own repo, builds and installs Burrow
   (`self_install.rs`). A new worktree's `node_modules` is an APFS clone of a
   sibling's install of the same `package-lock.json` when one exists (OC7; `create` only). See
   [Build workspaces](../WORKSPACES.md#build-workspaces).
@@ -325,11 +325,11 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   one surface, its page (run 15 P3 removed the drawer beside other pages). It
   keeps a notepad (its brief), a plan and your
   `STANDING_ORDERS.md` (in its context), reads across the vault, delegates into
-  workspaces with `hollow_app` session tools, and opens one thread per day
+  workspaces with `burrow_app` session tools, and opens one thread per day
   (`todaysMainSession`). Hidden from project lists like Chats
   (`isBuiltinWorkspace`); can't be renamed, archived or deleted. M2
   (`main_agent.rs`): the subagents it started (`main_agent_children`, its presence;
-  the person sees them in its Subagents chip and tab since COO rebuild L3), and a wake turn ("⟲ Hollow: …", ≤24/day, in the thread's own mode) when a
+  the person sees them in its Subagents chip and tab since COO rebuild L3), and a wake turn ("⟲ Burrow: …", ≤24/day, in the thread's own mode) when a
   subagent it started ends while it is idle (a chat that hands over: when its last
   successor ends; a held-back wake shows its reason under its page header's status; the
   minute timer re-checks; overnight 10-11 A1). M3–M6: check-ins (a free gate every
@@ -357,7 +357,7 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   proposals on the review queue only: tasks → `meeting_task` (with `anchor`),
   commitments → `commitment` proposals, decisions and person facts → `record`
   (F4 accepts). Each cites a segment and quotes it; unknown owners and dates
-  stay unknown; `.hollow/extracted.json` keeps source hashes so nothing is
+  stay unknown; `.burrow/extracted.json` keeps source hashes so nothing is
   extracted twice; near duplicates that change a value are flagged, not
   dropped. Keeping a transcript extracts it in the background. Its model is
   Settings → Advanced → **Extraction model** (overnight A11), per
@@ -372,7 +372,7 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   filters by direction and person, and "N promises found" is notified.
 - **As-of history** (2026-10-09, master plan F5; [docs/AS_OF.md](../AS_OF.md)):
   `asof.rs`. A nightly window job snapshots briefs, plans, tasks and decisions
-  into History's object store (`.hollow-history/snapshots/<day>.json`; an
+  into History's object store (`.burrow-history/snapshots/<day>.json`; an
   unchanged day writes nothing; 90 days, newest kept) and writes per-workspace
   metrics. History's GC counts snapshot references. `history.read_as_of`
   answers from the newer of snapshot and agent-run version, else
@@ -393,7 +393,7 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   (`records.records_propose_decision`; a conflicting settled decision is
   flagged on the card, never edited), a one-time brief importer on request,
   `asOf` reads, a generated block in `me/Decisions.md` (global settled; never
-  created by Hollow), and Library → Notes → Library folder → Records
+  created by Burrow), and Library → Notes → Library folder → Records
   (`RecordDecisions.tsx`: Revisit, Settle again; it was the Overview's
   Decisions block until COO rebuild L4).
   **People dossiers** (#3, `people_dossier.rs`): names match only an exact
@@ -410,11 +410,11 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   with no lock (`Lease::Own`: only `commit`, the copy-in and note write, runs
   in `app_broker::live_write`); `frames/` is neither Result nor Activity
   (`process_capture::is_frame`). A transcript given or found beside the video
-  (`.srt`, `.vtt`, Whisper `.json`, timestamped `.txt`/`.md`, ≤5 MB; Hollow
+  (`.srt`, `.vtt`, Whisper `.json`, timestamped `.txt`/`.md`, ≤5 MB; Burrow
   doesn't transcribe yet); draft steps split at 1.5 s pauses, cue words or
   400 characters, each with its time and the frame on screen then. Paths go
   through `vault::safe_join`. Recordings go into `sources/` by Finder: Add
-  source stops at 20 MB. **Stage 2** (morning N1, `process_skill.rs`; Hollow
+  source stops at 20 MB. **Stage 2** (morning N1, `process_skill.rs`; Burrow
   calls no model, the chat's agent fills in): `process.draft_skill` writes
   `<capture>/skill/SKILL.md` from capture.md's steps and Inputs/Outputs
   (`[fill in]` / `_Describe this step._` markers) and copies the listed
@@ -442,17 +442,17 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   `personas/<role>.md` for CEO, CFO, Ops VP, IT are drafted only from vault
   evidence (`personas.personas_draft`: matching people roles, settled
   decisions on the role's topics, `me/Decisions.md`, accepted facts; numbered
-  `[E<n>]` anchors in a Hollow-written block; none → refused) and used only
+  `[E<n>]` anchors in a Burrow-written block; none → refused) and used only
   after the person accepts the exact bytes (`personas_accept`, user-only;
   SHA-256 in `<support>/Personas/`, so any edit needs acceptance again;
   each entry HMAC-signed with an owner-only key beside it, an unsigned or
   edited one counting as not accepted, morning P2).
   `simulate.pressure_test {doc, personas}` (a chat the person started) runs one `plan`-mode chat per persona,
   one at a time (vault lane), in an empty scratch folder that runs bare (no
-  Hollow tools or shared connectors, `mcp_attach::bare_scratch`, as bake-off
+  Burrow tools or shared connectors, `mcp_attach::bare_scratch`, as bake-off
   variants' copies do) (Settings swarm
   model, at most the swarm limit, within the COO's daily cap, which
-  counts their cost); a point without a shown evidence id is dropped; Hollow itself writes the report, labelled "simulated critique", to
+  counts their cost); a point without a shown evidence id is dropped; Burrow itself writes the report, labelled "simulated critique", to
   the draft's workspace `outputs/pressure-tests/<date>-<slug>.md`. Local only.
 - **Scheduler v2** (2026-10-09, master plan F1; [docs/SCHEDULER.md](../SCHEDULER.md)):
   named windows (`tonight`, `weekday-evening`, `friday-pm`, `nightly`) in the
@@ -518,7 +518,7 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   registry. Home shows only run/failure counts. The Last night link was cut
   overnight 11-08 S4. The strip owns one summary read; the duplicate
   inline PR detail and dismissal are removed. The old localStorage key
-  `hollow.overnightCard.dismissed` remains untouched but unread. Home's status strip
+  `burrow.overnightCard.dismissed` remains untouched but unread. Home's status strip
   (Due, Waiting and Running now tiles) and its resume rows were never mounted by
   chat-first Home and were deleted on 11-10 (GlanceStrip, HomeReturnRow and the
   glance model); due tasks are a Tasks filter, waiting items are in Needs you,
@@ -545,7 +545,7 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   The gardener (#19, `gardener.rs`) scans nightly and keeps one review card
   (kind `gardener`): clean idle worktrees (never one a pending build or an
   app's provenance holds, `worktree_hygiene::held_for`), idle workspaces, duplicate learnings,
-  `[Hollow test]` tasks, conflict copies (action `resolve`: listed, never
+  `[Burrow test]` tasks, conflict copies (action `resolve`: listed, never
   applied or ticked); Apply ticked applies only ticked lines a fresh scan still
   finds; `gardener.apply` is always-ask. Never deletes or touches the tracker.
   Its idle-workspace lines need no real open plan rows (seed rows don't count;
@@ -590,8 +590,8 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   top-level `- [ ]` lines are steps (`action`/`args`, `skill`, `prompt`,
   `check`, `confirm`, `on_fail`). A run is one ordinary chat turn per step in
   one conversation of the runbook's workspace (no second engine); receipts are
-  Hollow's own (the turn's queue row, the action's call in its tool calls, a
-  check Hollow ran: `exists`/`nonempty`/`contains`; any other check is
+  Burrow's own (the turn's queue row, the action's call in its tool calls, a
+  check Burrow ran: `exists`/`nonempty`/`contains`; any other check is
   `unchecked`, never ✓). Run copy `workspaces/<id>/outputs/runbooks/<name>/<day>.md`;
   the note is never written. `runbooks.run` cards the first run of each
   version per workspace and needs the dry run's `expectedHash` (approval
@@ -612,7 +612,7 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   project. Conversations can be moved between workspaces
   (`move_agent_session`), which starts a fresh native session with the
   conversation bundle. A chat moved into a project leaves its lead a one-line
-  note, given once at the start of the lead's next turn as a `<hollow-arrived>`
+  note, given once at the start of the lead's next turn as a `<burrow-arrived>`
   block (`chat_chain::record_arrival`, `take_arrivals`; quick chats, 11-14).
   The COO's Earlier chats no longer list the quick chats. A whole workspace can be **merged** into another
   (`workspace_merge.rs`, master plan #18): the rail's **Merge into…**, the
@@ -632,7 +632,7 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   `plan_task_candidates` reads those ids back, so merged plan rows keep the
   tasks they already became, `workspace_merge::merged_from_ids`), and the
   source is archived with `merged_into: <id>` (`Workspace.mergedInto`),
-  nothing deleted. The merge writes `.hollow-merge.json` + `MERGED.md` into
+  nothing deleted. The merge writes `.burrow-merge.json` + `MERGED.md` into
   the source (and `merged_into`) before anything moves, kept current as it
   goes; **Undo merge** (its menu, the snackbar, the source's row in Every
   workspace, which reads "Merged into …", or
@@ -707,19 +707,19 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   lead, which a cut plan keeps. `outputs/workspace-archive/` (`ARCHIVE_DIR`)
   is not a Result (`workspace_results::is_listed`); History runs carry
   the "Archive older entries" label. **Every chat** (quick, workspace, vault; every
-  provider) opens its appended prompt with **"Visual answers in Hollow"**
+  provider) opens its appended prompt with **"Visual answers in Burrow"**
   (`visual_prompt.rs`, with `canvas_prompt.md` and `canvas_kit_prompt.md`;
   Canvas C3 wave 2 C4, it replaced `HTML_PREFERENCE_PROMPT`; the board guide
   stopped being sent on 2026-10-07, diagrams are `hc-flow` canvases, and
   Canvases Off now means Markdown only): plain text / a canvas / a diagram canvas / an ask-canvas
   by shape, one "how often" line from the Canvases choice, "state the answer
-  in prose too", the hollow-canvas fence and id rule, the Canvas sandbox as
+  in prose too", the burrow-canvas fence and id rule, the Canvas sandbox as
   served, a 2 KB kit@1 reference and (C4 A3) an **Ask-canvases** section
   (`canvas_ask_prompt.md`: an example, the kit-ask reference, how the answer
   arrives) whose "when" line follows the chat's question channel
   (`visual_prompt::Asking`: question cards for simple choices where
-  `hollow_questions` is attached; an ask-canvas instead of a question card for
-  Grok and Antigravity, which keep the fenced `hollow-questions` block for a
+  `burrow_questions` is attached; an ask-canvas instead of a question card for
+  Grok and Antigravity, which keep the fenced `burrow-questions` block for a
   yes or no). With Canvases Off none of the canvas parts are sent. Its claims
   must match `artifacts.rs`, both kit manifests, the A2 answer format and
   the store (`visual_prompt::tests` pins policy, elements, attributes, the
@@ -730,19 +730,19 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   decision rule, the how-often line, the prose rule, the ask "when" line and
   where the guide is (about 2 KB); at Off only the decision rule, Markdown
   only (about 0.7 KB), with no guide at all (2026-10-07). Every chat turn
-  at When it helps writes the guide to `$HOLLOW_SCRATCH_DIR/hollow-visual-guide.md`, and a
-  turn whose request looks visual (`visual_prompt::visual_cue`: Hollow's own
+  at When it helps writes the guide to `$BURROW_SCRATCH_DIR/burrow-visual-guide.md`, and a
+  turn whose request looks visual (`visual_prompt::visual_cue`: Burrow's own
   cue words such as chart, compare, plan, timeline, board, four or more
   numbers, a named `.csv`/`.xlsx`/`.json` file), or whose guide file couldn't
-  be written, carries it as a `<hollow-visual-guide>` block ahead of the
+  be written, carries it as a `<burrow-visual-guide>` block ahead of the
   caller's text, once per native session (`derived_state` kind
   `visualGuide`; the manifest's `compiler.visualGuide`). That block is not
   fingerprinted. After the visual block every chat's prompt has the
-  **capability index** ("Hollow capabilities in this run",
+  **capability index** ("Burrow capabilities in this run",
   `chat::capability_index`, about 0.7–1.5 KB): one line per capability the
   run has (the attached owned servers by name, answer forms and where their
   formats are, question cards, library connectors where an agent can have
-  them, skills: where the turn's `<hollow-skills>` block is and how this run
+  them, skills: where the turn's `<burrow-skills>` block is and how this run
   reads a skill whole, scratch), then the agent's line of the per-provider
   capability contract (`capability_contract::guidance_line`, F9: what it
   doesn't have here and the fallback); it replaced the workspace and
@@ -753,7 +753,7 @@ Consolidation is installed at `8e1962fd`; verification and open requirements dis
   change bumps `chat_resume::PROMPT_CONTRACT` (fingerprint v3, OB04).
   Quick and vault chats also keep the preview-pane note
   (`PREVIEW_PANE_PROMPT`). After editing it, regenerate the billed probe's
-  prompts: `HOLLOW_REGENERATE_PROMPTS=1 cargo test --lib probe_prompts`
+  prompts: `BURROW_REGENERATE_PROMPTS=1 cargo test --lib probe_prompts`
   (`tests/fixtures/prompts/canvas-real-reply.json`).
 
 ## Context cards and memory
@@ -765,13 +765,13 @@ A project's agent-written architecture card (`outputs/PROJECT_CARD.md`, keyed by
   A new build workspace gets `outputs/PROJECT_CARD_DRAFT.md`, read-only facts and a "Needs attention" list, with a fingerprint proving the repository unchanged (BI7, `first_connect.rs`).
   A skill with a `references/` folder reads as its kernel plus one named reference (`read_skill` `reference`, OC8, `skill_index.rs`); one without reads as before.
 
-Memory candidates carry a version a card's Save sends back (stale edit refused); each capture run appends a change report to `.hollow/memory-reports/` (ME1, `memory_report.rs`, [vault](vault.md)). A learning that repeats a `me/` line gets a retire card, and its Save turns the note into a link (PX5, `offer_profile_copies`).
+Memory candidates carry a version a card's Save sends back (stale edit refused); each capture run appends a change report to `.burrow/memory-reports/` (ME1, `memory_report.rs`, [vault](vault.md)). A learning that repeats a `me/` line gets a retire card, and its Save turns the note into a link (PX5, `offer_profile_copies`).
 
-Canvases in short: agents answer with `hollow-canvas` fences; an ask-canvas's answers go when the person presses Hollow's own Send under it (a canvas script can't send); canvases open in Files. The full reference (fence, modes and CSP, bridge, kit, store, ask-canvases, prompt, receipts, code map, limits, risks) is [docs/CANVAS.md](../CANVAS.md); the slice reports archived docs to `CANVAS_C6.md` are history.
+Canvases in short: agents answer with `burrow-canvas` fences; an ask-canvas's answers go when the person presses Burrow's own Send under it (a canvas script can't send); canvases open in Files. The full reference (fence, modes and CSP, bridge, kit, store, ask-canvases, prompt, receipts, code map, limits, risks) is [docs/CANVAS.md](../CANVAS.md); the slice reports archived docs to `CANVAS_C6.md` are history.
 
 ## What this app is
 
-**Hollow** is a native desktop workspace for substantial work with agents.
+**Burrow** is a native desktop workspace for substantial work with agents.
 The sidebar's pages are **Projects (was Work) / Tasks / Library / Automations**,
 with **Settings** at the bottom; **Needs you** has no sidebar row and opens
 from the bell's See all or ⌘5 (`src/navigation.ts`). Each workspace owns a small Markdown brief,
@@ -787,7 +787,7 @@ Settings → Sources → Context's Set it up for me (CX18) is a card only: the p
 
 The full **Current shape** list (rail, workspaces, Results, Waiting on you,
 the Preview pane, build workspaces, the COO and every surface since) is
-in [What Hollow is](product.md). Its last bullets, kept here:
+in [What Burrow is](product.md). Its last bullets, kept here:
 
 - **Preview pane**: one app-wide pane (`components/PreviewPane.tsx`,
   `store/preview.ts`: `openPreview(target)`) is mounted by the shell beside
@@ -800,7 +800,7 @@ in [What Hollow is](product.md). Its last bullets, kept here:
   a Result opens with its review bar and PLAN.md's boxes tick
   ([product](product.md)). New code calls `openPreview`.
 
-- **Canvases** (C0 to C6): `hollow-canvas` fences render inline in an
+- **Canvases** (C0 to C6): `burrow-canvas` fences render inline in an
   opaque-origin frame (scripts on, no network), saved with revisions in
   `outputs/canvases/`. **[docs/CANVAS.md](../CANVAS.md) is the one current
   reference**; read it before changing anything canvas-related.
@@ -817,8 +817,8 @@ in [What Hollow is](product.md). Its last bullets, kept here:
 - **Agents:** Claude Code, Codex, Antigravity and Grok, through one app-wide
   agent/model preference and one event vocabulary
   ([Chat](agents.md#chat-how-the-headless-agent-integration-works)). Each
-  agent's menu uses its own mode names; a chat keeps its mode on every turn Hollow
-  runs for it (Codex Auto, default and acceptEdits run under a `hollow_auto` profile with a nested-`.git` deny; [Per-agent modes](../PER_AGENT_PERMISSIONS.md),
+  agent's menu uses its own mode names; a chat keeps its mode on every turn Burrow
+  runs for it (Codex Auto, default and acceptEdits run under a `burrow_auto` profile with a nested-`.git` deny; [Per-agent modes](../PER_AGENT_PERMISSIONS.md),
   [argv](agent-tools.md#permission-modes-across-agents-2026-10-02);
   prompts and the appended system prompt stay off argv (`secret_fds.rs`; token still env, Antigravity's prompt is a stream-json stdin line since 11-17: [off argv](agent-tools.md#broker-proofs-off-argv-and-peer-checks-merged-plan-slice-6)). Claude runs fix
   background tasks off and refusal fallback off ([why](../AGENT_CONTEXT.md)).
@@ -839,7 +839,7 @@ in [What Hollow is](product.md). Its last bullets, kept here:
   reports: [Context cards and memory](product.md#context-cards-and-memory).
 - **Local files stay canonical.** Linked tasks and projects mirror Linear
   ([Tracker sync](../TRACKER_SYNC.md)); legacy `notion_id` keys are history
-  (history). Hollow has no
+  (history). Burrow has no
   built-in email, Slack or Teams; an agent may use a messaging service only
   through a connector the user shared. The built-in Microsoft 365 connector is
   read-only calendar and files.
@@ -847,7 +847,7 @@ in [What Hollow is](product.md). Its last bullets, kept here:
 **Settled owner decisions** (do not re-open; each is enforced in code and
 described in the section named):
 
-- **Bypass asks nothing:** no Hollow approval or confirm card ever appears in
+- **Bypass asks nothing:** no Burrow approval or confirm card ever appears in
   `bypassPermissions` (question cards and task suggestions are the agent
   asking, not approvals, and still show). **Exceptions:**
   `app_actions::ALWAYS_ASK` asks on a card in every mode and never runs from an
@@ -859,7 +859,7 @@ described in the section named):
   `build.publish_main` (U8: on Alex's word),
   `settings.cfo_approve_extra_usage` (11-10) and `personas.accept` (C7). One more, per call: a destructive or access-granting
   `tracker.graphql` mutation asks in every mode, one with an unreadable by-id team is refused (`asks_in_mode`, not `ALWAYS_ASK`; [Linear GraphQL](../TRACKER_SYNC.md#linear-graphql)). Its team guard covers queries and refuses workspace-wide creates (R3); adapter writes pin the org id.
-- **Linear writes in AI and HOL ask no card** (Alex, 11-12 5:19 PM; T1, 2026-11-15): `app_actions::TRACKER_WRITES` are Write tier, automations included; other teams stay refused by the R3 guard and `linear::team_for` (tracked work AI, Hollow-only HOL). [Team routing](../TRACKER_SYNC.md#team-routing-and-labels-t1-2026-11-15).
+- **Linear writes in AI and HOL ask no card** (Alex, 11-12 5:19 PM; T1, 2026-11-15): `app_actions::TRACKER_WRITES` are Write tier, automations included; other teams stay refused by the R3 guard and `linear::team_for` (tracked work AI, Burrow-only HOL). [Team routing](../TRACKER_SYNC.md#team-routing-and-labels-t1-2026-11-15).
   Keep `mode_contract`'s bypass wording and its fixture in step.
 - **Real work gets an issue** (T3a, 2026-11-15): `tracker/chat_work.rs` classes a person's chat each turn. `tracker.trackAgentWork` is `off`, `dryRun` (default: audit only) or `on` (one issue per chat via X1: AI in a tracked project, else HOL with `agent`). [Details](../TRACKER_SYNC.md#chats-that-did-real-work-t3a-2026-11-15). T3g: [build-log comments](../TRACKER_SYNC.md#build-log-comments-t3g-2026-11-15); DR1b: [RECORDS](../RECORDS.md).
 - **Waiting on you and commitment copies** (T3b, T3e, 2026-11-15): `tracker/waiting_work.rs`, `commitment_work.rs` copy items waiting 10+ min and his open commitments to Linear issues, his, `needs-review` or `commitment` (AI in a tracked project, generic title; else HOL), closed when done. Details in [TRACKER_SYNC](../TRACKER_SYNC.md) (T3b, T3e, L2).

@@ -97,7 +97,7 @@ describe('Mermaid flowchart import', () => {
     expect(result.flow.split('\n').length).toBeLessThan(14_010);
   });
   it.each(['sequenceDiagram', 'classDiagram', 'stateDiagram-v2', 'erDiagram', 'gantt', 'pie', 'journey', 'mindmap', 'gitGraph'])('leaves %s as source', kind => {
-    expect(importMermaid(kind)).toMatchObject({ ok: false, reason: 'Hollow draws Mermaid flowcharts.' });
+    expect(importMermaid(kind)).toMatchObject({ ok: false, reason: 'Burrow draws Mermaid flowcharts.' });
   });
   it('escapes hostile content and prevents line/attribute injection', () => {
     const { result } = converted('---\ntitle: \'"><script>bad()</script>\'\n---\nflowchart TD\na["</hc-flow><script>bad()</script>"] --> b["safe"]');

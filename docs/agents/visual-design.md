@@ -20,8 +20,8 @@ Part of the agent manual; [AGENTS.md](../../AGENTS.md) is the entry point. Full 
 ## Icons
 
 - Icon names derive from the fresh-node factories in `icons.tsx`; shared meanings live in `iconMeaning.ts`.
-- Custom icons ([Custom icons](../CUSTOM_ICONS.md)): read failures disable Save, conflicts keep the draft for an explicit replacement, and `ICON_DAMAGED` stays separate from ordinary I/O. Icon data stays outside the vault and signed bundle; existing custom records are never migrated or replaced. The app icon drives `HollowMark`, the favicon and runtime menu-bar/window artwork; Fold is the stock identity.
-- The doorway silhouette is Hollow's identity; see [BRAND_DOORWAY](../BRAND_DOORWAY.md).
+- Custom icons ([Custom icons](../CUSTOM_ICONS.md)): read failures disable Save, conflicts keep the draft for an explicit replacement, and `ICON_DAMAGED` stays separate from ordinary I/O. Icon data stays outside the vault and signed bundle; existing custom records are never migrated or replaced. The app icon drives `BurrowMark`, the favicon and runtime menu-bar/window artwork; Fold is the stock identity.
+- The doorway silhouette is Burrow's identity; see [BRAND_DOORWAY](../BRAND_DOORWAY.md).
 
 ## Empty views
 

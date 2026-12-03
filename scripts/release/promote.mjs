@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Publish to Main and Withdraw (updates design 2026-11-14, sections 9 and 10,
 // row U8). Runs on the release builder's machine (the Mac mini, as
-// `runner`), where the R2 write credential lives, started by Hollow over
+// `runner`), where the R2 write credential lives, started by Burrow over
 // its runner connection (src-tauri/src/update_client/publish.rs) or by hand:
 //
 //   node scripts/release/promote.mjs status [--eligible v,v] [--pick v]
@@ -20,7 +20,7 @@
 //
 // Rules (decided 2026-11-15, row U8):
 // - promote refuses the version Main already serves, a version lower than
-//   the live Main unless `--force-older` (Withdraw is the way back; Hollow
+//   the live Main unless `--force-older` (Withdraw is the way back; Burrow
 //   never passes it), and, with `--expect-main`, a Main that moved since the
 //   caller looked.
 // - withdraw points Main at the Main before the live one, replaying the
@@ -37,7 +37,7 @@
 //   worked out, the build's own notes stay.
 //
 // Output: progress on stderr; the result as ONE stdout line,
-// `HOLLOW_PROMOTE_RESULT <json>`, which Hollow parses. Exit 0 when done, 1
+// `BURROW_PROMOTE_RESULT <json>`, which Burrow parses. Exit 0 when done, 1
 // when refused or failed (the result says why), 2 for bad usage or config.
 // Secrets come from the environment only (the builder's env file), are never
 // printed and never in argv.
@@ -52,7 +52,7 @@ import { BUILD_RECORD, PLATFORM, buildKey, buildRecordKey, channelKey, isVersion
 import { parseManifest } from '../../infra/updates-worker/src/manifest.js';
 import { manifestPrerequisites } from '../../infra/updates-worker/src/publish-order.js';
 
-export const RESULT_PREFIX = 'HOLLOW_PROMOTE_RESULT ';
+export const RESULT_PREFIX = 'BURROW_PROMOTE_RESULT ';
 /** Nudge thresholds (design section 10): Nightly 3 days or 20 changes ahead. */
 export const AHEAD_DAYS = 3;
 export const AHEAD_CHANGES = 20;
@@ -182,9 +182,9 @@ export async function verifyBuildFiles(uploader, version, record) {
   for (const key of manifestPrerequisites(version)) {
     if (!keys.has(key)) throw new Refused('missing-file', `${key} is not in the bucket; nothing was published`);
   }
-  const sig = await uploader.get(buildKey(version, 'Hollow.app.tar.gz.sig'));
+  const sig = await uploader.get(buildKey(version, 'Burrow.app.tar.gz.sig'));
   if (sig === null || sig.trim() !== record.platforms[PLATFORM].signature.trim()) {
-    throw new Refused('signature', `builds/${version}/Hollow.app.tar.gz.sig doesn't match the build's manifest; nothing was published`);
+    throw new Refused('signature', `builds/${version}/Burrow.app.tar.gz.sig doesn't match the build's manifest; nothing was published`);
   }
 }
 

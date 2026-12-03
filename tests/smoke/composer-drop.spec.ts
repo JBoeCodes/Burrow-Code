@@ -70,7 +70,7 @@ test('a dropped PDF attaches as a chip and is sent with its name and saved path'
   await page.getByRole('button', { name: 'Send', exact: true }).first().click();
   await expect(page.locator('.chat-user-chip').getByRole('button', { name: 'Open report.pdf' })).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('mockLastChatPrompt') ?? ''))
-    .toContain('1. report.pdf at /mock/vault/.hollow-attachments/report-1.pdf\n</attached-files>');
+    .toContain('1. report.pdf at /mock/vault/.burrow-attachments/report-1.pdf\n</attached-files>');
   await expect(page.locator('.chat-attachments')).toHaveCount(0);
 });
 

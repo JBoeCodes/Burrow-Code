@@ -1,4 +1,4 @@
-//! Hollow app tools in `hollow serve` (M1 PR 5): serve's own host runs a
+//! Burrow app tools in `burrow serve` (M1 PR 5): serve's own host runs a
 //! read and a write, refuses every card, and says plainly what needs the
 //! window. Each test builds serve's host the way `serve.rs` does and calls
 //! the broker's dispatch as an admitted request would.
@@ -271,7 +271,7 @@ fn a_confirm_action_fails_closed_in_every_mode() {
     let id = run.id.clone();
     crate::app_broker::register_workflow_run(
         &id,
-        &["mcp__hollow_app__notifications.clear_notifications".to_string()],
+        &["mcp__burrow_app__notifications.clear_notifications".to_string()],
         crate::tasks_mcp::TasksAccess::ReadOnly,
     );
     for (surface, perm) in [
@@ -297,7 +297,7 @@ fn a_confirm_action_fails_closed_in_every_mode() {
             FailClosed.refusal(app_actions::find("notifications.clear_notifications").unwrap()),
             "{surface} {perm}"
         );
-        assert!(error.contains("hollow serve") && error.contains("nothing ran"));
+        assert!(error.contains("burrow serve") && error.contains("nothing ran"));
         let audit = last_audit(v);
         assert_eq!(audit["ok"], json!(false));
         assert_eq!(audit["card"], Value::Null);
@@ -411,7 +411,7 @@ fn what_serve_does_not_run_is_refused_plainly() {
     };
     assert_eq!(
         refused("ui.navigate"),
-        "ui.navigate needs Hollow's window, and this Hollow runs without one (hollow serve); nothing ran. Put it in your reply for the person to do in Hollow on their Mac."
+        "ui.navigate needs Burrow's window, and this Burrow runs without one (burrow serve); nothing ran. Put it in your reply for the person to do in Burrow on their Mac."
     );
     assert!(refused("ui.vault_reveal_in_finder").contains("opens Finder"));
     assert!(refused("usage.claude_quota").contains("login Keychain"));
@@ -436,7 +436,7 @@ fn a_running_app_refusal_is_reworded_for_serve() {
     for said in [
         "stop_session needs the running app.",
         "Pressure tests need the running app. Nothing started.",
-        "Hollow's window is unavailable.",
+        "Burrow's window is unavailable.",
     ] {
         assert_eq!(
             reword("sessions.x", Err(said.into())).unwrap_err(),

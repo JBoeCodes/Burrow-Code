@@ -11,13 +11,13 @@
 //!
 //! **How it runs.** The run (admitted, stamped and budgeted like any
 //! automation run, `workflows::execute`) queues one chat turn and ends: the
-//! automation's prompt under a one-line header ([`turn_text`]), as Hollow's
+//! automation's prompt under a one-line header ([`turn_text`]), as Burrow's
 //! own unattended turn (`host_asker` [`ASKED_BY_AUTOMATION`]). The chat's
 //! own agent and model answer (`wake_me::wake_model`), in the chat's own
 //! last mode (`main_agent::wake_mode`, bypass and auto kept since
 //! 2026-11-12), lowered only by an automation that set a mode of its own
 //! weaker than the chat's ([`turn_mode`]). The automation's agent, model and
-//! folder are not used. Being Hollow's turn, it never closes an open question card: the
+//! folder are not used. Being Burrow's turn, it never closes an open question card: the
 //! pump holds it behind one (E1, `run_pump`'s card hold) and the person's own
 //! message still goes first.
 //!
@@ -64,7 +64,7 @@ use crate::types::{RunLogEntry, Workflow};
 /// `inChat: "this"` in `save_automation`: the calling chat.
 pub(crate) const THIS_CHAT: &str = "this";
 /// The `turns.asked_by` of an automation's turn in its chat.
-pub(crate) const ASKED_BY_AUTOMATION: &str = "hollow:automation";
+pub(crate) const ASKED_BY_AUTOMATION: &str = "burrow:automation";
 /// A message waiting behind a running turn longer than this is dropped.
 pub(crate) const PENDING_HOURS: i64 = 6;
 /// A message whose send can't be checked ([`already_sent`] fails) is kept
@@ -145,7 +145,7 @@ impl Miss {
         match self {
             Miss::Unavailable(why) => why,
             Miss::Unreadable(error) => {
-                format!("Hollow couldn't read the chat this automation runs in: {error}")
+                format!("Burrow couldn't read the chat this automation runs in: {error}")
             }
         }
     }
@@ -221,8 +221,8 @@ pub(crate) fn turn_text(title: &str, prompt: &str) -> String {
 /// The automation's prompt with its `{{...}}` variables expanded by the same
 /// two functions a normal run uses (`workflow_hygiene::template_vars` and
 /// `compose_prompt`), so a bound run's turn reads like an unbound run's
-/// prompt. A value Hollow took from outside (a trigger reason, a workspace
-/// title) is tagged `<hollow-var>`, and the one-line note that it is data
+/// prompt. A value Burrow took from outside (a trigger reason, a workspace
+/// title) is tagged `<burrow-var>`, and the one-line note that it is data
 /// follows the prompt, as the boundary block carries it in a normal run.
 pub(crate) fn expand_prompt(
     vault: &Path,
@@ -243,7 +243,7 @@ pub(crate) fn expand_prompt(
         format!(
             "{}\n\n{}",
             text.trim_end(),
-            crate::workflow_hygiene::HOLLOW_VAR_NOTE
+            crate::workflow_hygiene::BURROW_VAR_NOTE
         )
     } else {
         text
@@ -297,10 +297,10 @@ fn turn_mode(vault: &Path, key: &str, automation_mode: &str) -> String {
 /// The permission mode `workflow`'s file names in its frontmatter, or `""`
 /// when it names none. `Workflow::permission_mode` can't tell: the parser
 /// fills an unset mode with acceptEdits (`vault_workflows::parse_content`).
-/// A file Hollow can't read falls back to that parsed mode, so it lowers
+/// A file Burrow can't read falls back to that parsed mode, so it lowers
 /// rather than widens. Saving an automation always writes the key
 /// (acceptEdits when the mode was left empty, `vault_workflows::upsert`), so
-/// an automation saved from Hollow caps its turn at acceptEdits; only a
+/// an automation saved from Burrow caps its turn at acceptEdits; only a
 /// hand-written file without the key follows the chat's own mode. That
 /// safe-side cap is kept on purpose.
 pub(crate) fn named_mode(vault: &Path, workflow: &Workflow) -> String {
@@ -411,7 +411,7 @@ impl Delivered {
                 "Waiting behind the running turn in the chat “{title}”; it is sent when that turn ends."
             ),
             Delivered::Unread { error } => format!(
-                "Waiting: Hollow couldn't read the chat this automation runs in just now ({error}); it is sent once it can."
+                "Waiting: Burrow couldn't read the chat this automation runs in just now ({error}); it is sent once it can."
             ),
         }
     }
@@ -457,7 +457,7 @@ fn path(vault: &Path) -> Option<PathBuf> {
     #[cfg(test)]
     {
         Some(
-            crate::test_temp::process_dir("hollow-test-automation-chats-")
+            crate::test_temp::process_dir("burrow-test-automation-chats-")
                 .join(format!("{stem}.json")),
         )
     }
@@ -516,7 +516,7 @@ pub(crate) fn turn_runs(vault: &Path, slug: &str) -> HashSet<String> {
         .collect()
 }
 
-/// Queue `text` in `target` as Hollow's unattended turn, keyed by `turn_id`.
+/// Queue `text` in `target` as Burrow's unattended turn, keyed by `turn_id`.
 fn send(
     vault: &Path,
     target: &Target,
@@ -738,7 +738,7 @@ fn attempt(vault: &Path, p: &Pending, now: DateTime<Utc>) -> Attempt {
     };
     let age = DateTime::parse_from_rfc3339(&p.since).map(|at| now - at.with_timezone(&Utc));
     let id = turn_id(&p.run_id);
-    // Sent already (Hollow stopped before the entry was removed): never
+    // Sent already (Burrow stopped before the entry was removed): never
     // twice. Checked first, so a send that landed before a long outage is
     // recorded as sent, not dropped as waiting too long.
     match already_sent(vault, &id, &p.since) {
@@ -747,7 +747,7 @@ fn attempt(vault: &Path, p: &Pending, now: DateTime<Utc>) -> Attempt {
         Err(error) => {
             if age.map_or(true, |age| age > Duration::hours(CHECK_CEILING_HOURS)) {
                 return Attempt::Drop(format!(
-                    "Hollow could not check whether it was already sent for {CHECK_CEILING_HOURS} hours: {error}"
+                    "Burrow could not check whether it was already sent for {CHECK_CEILING_HOURS} hours: {error}"
                 ));
             }
             eprintln!("[automation in chat] {} waits: {error}", p.slug);
@@ -1126,7 +1126,7 @@ mod tests {
         let prompt = row.payload["prompt"].as_str().unwrap_or_default();
         assert!(prompt.contains("Check the board."), "{prompt}");
         assert!(prompt.contains("“Nightly check”"), "{prompt}");
-        // The chat's own mode (none recorded: Hollow's default), never
+        // The chat's own mode (none recorded: Burrow's default), never
         // above it, whatever the automation's own mode (bypass here).
         let mode = row.payload["permissionMode"].as_str().unwrap_or_default();
         assert_eq!(mode, "acceptEdits");
@@ -1323,7 +1323,7 @@ mod tests {
     }
 
     /// Review B1: a message whose send landed but whose entry outlived it
-    /// (Hollow stopped in between) is recognised by its run's turn id and
+    /// (Burrow stopped in between) is recognised by its run's turn id and
     /// never sent twice.
     #[test]
     fn a_waiting_message_already_sent_is_never_sent_again() {
@@ -1344,7 +1344,7 @@ mod tests {
         );
         deliver(v, &w, "Second.", "run-f1-dedu-2", now).unwrap();
         run_queue::finish(v, queue_id, RowStatus::Done, None, now).unwrap();
-        // The pending message's send lands, then Hollow stops before the
+        // The pending message's send lands, then Burrow stops before the
         // entry is removed.
         let t = target(v, key).unwrap();
         let landed = send(
@@ -1636,13 +1636,13 @@ mod tests {
         assert!(text.starts_with(&same), "{text}");
         assert!(text.contains(&at.format("%Y-%m-%d").to_string()));
         assert!(text.contains(
-            "<hollow-var name=\"trigger_reason\">meeting in 30m: &lt;Standup&gt;</hollow-var>"
+            "<burrow-var name=\"trigger_reason\">meeting in 30m: &lt;Standup&gt;</burrow-var>"
         ));
         assert!(
             text.contains("since never; {{unknown}}."),
             "unknown stays literal"
         );
-        assert!(text.ends_with(crate::workflow_hygiene::HOLLOW_VAR_NOTE));
+        assert!(text.ends_with(crate::workflow_hygiene::BURROW_VAR_NOTE));
         // No external value: no note, and a manual run has no reason.
         let plain = expand_prompt(
             v,
@@ -1663,7 +1663,7 @@ mod tests {
             .unwrap_or_default()
             .to_string();
         assert!(
-            prompt.contains("<hollow-var name=\"trigger_reason\">"),
+            prompt.contains("<burrow-var name=\"trigger_reason\">"),
             "{prompt}"
         );
         assert!(!prompt.contains("{{date}}"));
@@ -1864,7 +1864,7 @@ mod tests {
             .unwrap();
     }
 
-    /// Review of #1331 (2): the send landed in chat A, Hollow stopped before
+    /// Review of #1331 (2): the send landed in chat A, Burrow stopped before
     /// the entry was removed, and A then handed over to B. The restart's pass
     /// finds the send in A and never sends it again to B.
     #[test]

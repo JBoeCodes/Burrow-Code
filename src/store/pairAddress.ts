@@ -2,7 +2,7 @@
 // `peer_pair`, so a typo is answered at once. A mirror of the backend's
 // `peer_machines::parse_pair_address`, which stays the one that decides.
 // What is typed is an SSH alias, `user@host`, a tailnet or dotted name or an
-// IPv4 address, each with an optional `:port` (the port Hollow answers on
+// IPv4 address, each with an optional `:port` (the port Burrow answers on
 // there). Pairing only ever goes over the person's own ssh login to that
 // name, so URLs, paths, IPv6 literals, this Mac's own loopback and
 // half-written IPv4 numbers are refused here too.
@@ -14,7 +14,7 @@ const HOST_CHARS = /^[A-Za-z0-9._@-]+$/;
 
 export function parsePairAddress(input: string): PairAddressResult {
   const typed = input.trim();
-  const refuse = (why: string): PairAddressResult => ({ ok: false, message: `\`${typed}\` isn't an address Hollow can pair with: ${why}` });
+  const refuse = (why: string): PairAddressResult => ({ ok: false, message: `\`${typed}\` isn't an address Burrow can pair with: ${why}` });
   if (!typed) return { ok: false, message: 'Type the other Mac’s name or address.' };
   if (/:\/\/|[/?#]/.test(typed)) return refuse('type its name, not a web address or a path.');
   if (/\s/.test(typed)) return refuse('it has a space in it.');

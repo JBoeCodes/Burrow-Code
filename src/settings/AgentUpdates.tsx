@@ -63,13 +63,13 @@ export function AgentUpdates() {
     }
   }
 
-  /** Update, after a confirm when the version it installs is on Hollow's
+  /** Update, after a confirm when the version it installs is on Burrow's
    *  known-bad list (warn, never block; repo ideas 2026-10-27 #9). */
   async function update(row: AgentCliStatus, now = false) {
     if (row.latest && row.latestKnownBad) {
       const ok = await showConfirm({
         title: `Update ${row.label} to ${row.latest}?`,
-        summary: `${row.latest} is on Hollow's list of versions known to break it.`,
+        summary: `${row.latest} is on Burrow's list of versions known to break it.`,
         body: `${row.latestKnownBad}\n\nYou can update anyway; Restore can go back where the install method allows it.`,
         confirmLabel: 'Update anyway',
       });

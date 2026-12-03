@@ -33,7 +33,7 @@ const rawForwards = (ts: PhoneTailscale): number => tcpForwards(ts).length + for
 /** `port 9000`, or `ports 9000, 10000`. */
 const ports = (list: number[]) => list.length === 1 ? `port ${list[0]}` : `ports ${list.join(', ')}`;
 /** Why a raw TCP forward is a problem. */
-const UNCHECKED = "which doesn't say who is calling, so Hollow can't check that it's you";
+const UNCHECKED = "which doesn't say who is calling, so Burrow can't check that it's you";
 
 /** The chip beside the section's heading. */
 export function phoneStateLabel(status: PhoneAccessStatus | null, loading: boolean): { label: string; tone: PhoneTone } {
@@ -42,7 +42,7 @@ export function phoneStateLabel(status: PhoneAccessStatus | null, loading: boole
   if (status.recordError) return { label: 'Needs attention', tone: 'warn' };
   if (!status.enabled) return { label: 'Off', tone: 'off' };
   if (!status.listening) return { label: "Can't start", tone: 'warn' };
-  // Funnel on another app's 8443 doesn't open Hollow (`tailscaleLine` says).
+  // Funnel on another app's 8443 doesn't open Burrow (`tailscaleLine` says).
   if (status.tailscale.funnel && status.tailscale.published) return { label: 'Open to the internet', tone: 'warn' };
   if (rawForwards(status.tailscale)) return { label: 'Needs attention', tone: 'warn' };
   if (status.tailscale.published) return { label: 'Ready', tone: 'ok' };
@@ -58,7 +58,7 @@ export function serverLine(status: PhoneAccessStatus): PhoneLine {
   const address = `127.0.0.1:${status.port}`;
   if (!status.enabled) return { text: "Off. Paired iPhones can't reach this Mac until you turn it on.", tone: 'plain' };
   if (status.listening) return { text: `Listening on ${address}, on this Mac only.`, tone: 'plain' };
-  return { text: status.bindError ?? `Hollow couldn't start listening on ${address}.`, tone: 'warn' };
+  return { text: status.bindError ?? `Burrow couldn't start listening on ${address}.`, tone: 'warn' };
 }
 
 /** Whether Tailscale publishes it to the tailnet, and what is in the way. */
@@ -68,20 +68,20 @@ export function tailscaleLine(status: PhoneAccessStatus): PhoneLine {
   if (ts.error) return { text: ts.error, tone: 'warn' };
   if (!ts.running) return { text: "Tailscale isn't running or signed in on this Mac.", tone: 'warn' };
   if (ts.funnel && ts.published) {
-    return { text: `Port ${SERVE_PORT} is open to the internet with Tailscale Funnel. Hollow is for your tailnet only: choose Stop publishing, then check that Funnel is off in Tailscale.`, tone: 'warn' };
+    return { text: `Port ${SERVE_PORT} is open to the internet with Tailscale Funnel. Burrow is for your tailnet only: choose Stop publishing, then check that Funnel is off in Tailscale.`, tone: 'warn' };
   }
   // A raw TCP forward passes on nothing of who is calling (second review,
-  // 2026-11-04), so Hollow would take any tailnet device's requests for
+  // 2026-11-04), so Burrow would take any tailnet device's requests for
   // this Mac's own. Here the saved ones; `forwardLines` the rest.
   const forwards = tcpForwards(ts);
   if (forwards.length) {
-    return { text: `Tailscale forwards tailnet ${ports(forwards)} straight to Hollow with --tcp, ${UNCHECKED}. Choose Stop publishing to remove ${forwards.length === 1 ? 'it' : 'them'}.`, tone: 'warn' };
+    return { text: `Tailscale forwards tailnet ${ports(forwards)} straight to Burrow with --tcp, ${UNCHECKED}. Choose Stop publishing to remove ${forwards.length === 1 ? 'it' : 'them'}.`, tone: 'warn' };
   }
   // Another app's 8443, Funnel or not: Stop publishing never touches it
   // (the review of the third review's fixes, 2026-11-05).
-  if (ts.other && ts.funnel) return { text: `Tailscale already serves ${ts.other} on port ${SERVE_PORT}, open to the internet with Tailscale Funnel. Hollow won't replace or change it; stop that first.`, tone: 'warn' };
-  if (ts.other) return { text: `Tailscale already serves ${ts.other} on port ${SERVE_PORT}. Hollow won't replace it; stop that first.`, tone: 'warn' };
-  if (ts.funnel) return { text: `Tailscale Funnel is on for port ${SERVE_PORT}, which doesn't serve Hollow. Hollow won't publish there until Funnel is off for that port in Tailscale.`, tone: 'warn' };
+  if (ts.other && ts.funnel) return { text: `Tailscale already serves ${ts.other} on port ${SERVE_PORT}, open to the internet with Tailscale Funnel. Burrow won't replace or change it; stop that first.`, tone: 'warn' };
+  if (ts.other) return { text: `Tailscale already serves ${ts.other} on port ${SERVE_PORT}. Burrow won't replace it; stop that first.`, tone: 'warn' };
+  if (ts.funnel) return { text: `Tailscale Funnel is on for port ${SERVE_PORT}, which doesn't serve Burrow. Burrow won't publish there until Funnel is off for that port in Tailscale.`, tone: 'warn' };
   if (ts.published) {
     const where = status.baseUrl ? ` at ${status.baseUrl}` : '';
     return { text: `Published to your tailnet${where}. Only your own Tailscale account can use it.`, tone: 'plain' };
@@ -93,7 +93,7 @@ export function tailscaleLine(status: PhoneAccessStatus): PhoneLine {
  *  2026-11-05: `tailscale serve --tcp=<port> off` edits only the saved
  *  config), each saying how to stop it: one line for a `tailscale serve`
  *  still running in a terminal, and one per service forward with the
- *  command that removes it, or, for a service whose name Hollow won't put
+ *  command that removes it, or, for a service whose name Burrow won't put
  *  in a command (`stop` is null), the same in words without the name. */
 export function forwardLines(status: PhoneAccessStatus): PhoneLine[] {
   const ts = status.tailscale;
@@ -101,21 +101,21 @@ export function forwardLines(status: PhoneAccessStatus): PhoneLine[] {
   const foreground = foregroundForwards(ts);
   if (foreground.length) {
     lines.push({
-      text: `A tailscale serve command still running in a terminal (started without --bg) forwards tailnet ${ports(foreground)} straight to Hollow with --tcp, ${UNCHECKED}. Stop publishing can't end it: press Control-C in that terminal, then choose Check again.`,
+      text: `A tailscale serve command still running in a terminal (started without --bg) forwards tailnet ${ports(foreground)} straight to Burrow with --tcp, ${UNCHECKED}. Stop publishing can't end it: press Control-C in that terminal, then choose Check again.`,
       tone: 'warn',
     });
   }
   for (const forward of serviceForwards(ts)) {
     if (forward.stop) {
       lines.push({
-        text: `Tailscale service ${forward.service} forwards tailnet port ${forward.port} straight to Hollow with --tcp, ${UNCHECKED}. Stop publishing can't remove it: run this in a terminal, then choose Check again:`,
+        text: `Tailscale service ${forward.service} forwards tailnet port ${forward.port} straight to Burrow with --tcp, ${UNCHECKED}. Stop publishing can't remove it: run this in a terminal, then choose Check again:`,
         tone: 'warn',
         command: forward.stop,
       });
       continue;
     }
     lines.push({
-      text: `A Tailscale service with a name Hollow won't put in a command forwards tailnet port ${forward.port} straight to Hollow with --tcp, ${UNCHECKED}. Stop publishing can't remove it: in a terminal, find the service with tailscale serve status, remove its forward with tailscale serve, giving --service its name, --tcp=${forward.port} and off, then choose Check again.`,
+      text: `A Tailscale service with a name Burrow won't put in a command forwards tailnet port ${forward.port} straight to Burrow with --tcp, ${UNCHECKED}. Stop publishing can't remove it: in a terminal, find the service with tailscale serve status, remove its forward with tailscale serve, giving --service its name, --tcp=${forward.port} and off, then choose Check again.`,
       tone: 'warn',
     });
   }
@@ -124,7 +124,7 @@ export function forwardLines(status: PhoneAccessStatus): PhoneLine[] {
 
 /** The Tailscale button: Publish on Tailscale or Stop publishing, and why
  *  it can't be pressed now. Null when the section can't be used here. Stop
- *  publishing only for what it removes (8443 serving Hollow, Funnel on it
+ *  publishing only for what it removes (8443 serving Burrow, Funnel on it
  *  included, and a saved forward): another app's 8443 and a forward a
  *  terminal or a service holds get no button, since it never removes them
  *  (`tailscaleLine` and `forwardLines` say what to do). */
@@ -204,7 +204,7 @@ export function revokeConfirm(row: DeviceRow): { title: string; body: string } {
   if (row.kind === 'phone') {
     return {
       title: `Revoke ${row.name}?`,
-      body: 'It is signed out of Hollow at once: its next request is refused and its open chats stop updating. You can pair it again later with a new code.',
+      body: 'It is signed out of Burrow at once: its next request is refused and its open chats stop updating. You can pair it again later with a new code.',
     };
   }
   return {

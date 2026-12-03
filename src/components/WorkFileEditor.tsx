@@ -66,7 +66,7 @@ export function hasUnsavedDraft(path: string): boolean {
  * (make a task, ask about it); CSV/TSV render as a bounded table whose totals
  * cover every row.
  *
- * An edit made outside Hollow re-reads on `vault-changed` (Canvas C5a P2):
+ * An edit made outside Burrow re-reads on `vault-changed` (Canvas C5a P2):
  * the view shows the new text without "Reload file" unless there is an
  * unsaved draft, which is never replaced; its save then meets the usual
  * compare-and-swap conflict. `startEditing` opens a Markdown file in the
@@ -166,7 +166,7 @@ export function WorkFileEditor(props: { path: string; readOnly?: boolean; onSave
   onCleanup(()=>{loads.cancel(); if(flashTimer) clearTimeout(flashTimer);});
   function change(value: string) {
     setText(value);const draft={text:value,baseline:baseline()};drafts.set(props.path,draft);
-    if(!writeDraft(props.path,value,baseline())) setError('Your draft is only in memory: local draft storage is full. Save this file before closing Hollow.');
+    if(!writeDraft(props.path,value,baseline())) setError('Your draft is only in memory: local draft storage is full. Save this file before closing Burrow.');
   }
   function forgetDraft(path: string) { drafts.delete(path); clearDraft(path); }
   function discardDraft() {
@@ -179,7 +179,7 @@ export function WorkFileEditor(props: { path: string; readOnly?: boolean; onSave
     const outcome=await saveSnapshot(path,value,base,{
       cas: api.vaultSaveNoteCas,
       latest: ()=>loads.isLatest(token)?text():drafts.get(path)?.text,
-      keep: (t,b)=>{ drafts.set(path,{text:t,baseline:b}); if(!writeDraft(path,t,b)&&loads.isLatest(token)) setError('Your draft is only in memory: local draft storage is full. Save this file before closing Hollow.'); },
+      keep: (t,b)=>{ drafts.set(path,{text:t,baseline:b}); if(!writeDraft(path,t,b)&&loads.isLatest(token)) setError('Your draft is only in memory: local draft storage is full. Save this file before closing Burrow.'); },
       forget: ()=>forgetDraft(path),
     },{keepTyped});
     if(outcome.kind==='conflict'){
@@ -276,8 +276,8 @@ export function WorkFileEditor(props: { path: string; readOnly?: boolean; onSave
     </Show>
     <Show when={!loading()} fallback={<Skeleton class="work-skeleton" label="Opening file" rows={6}/>}>
       <Show when={!loadError()} fallback={<StatePanel kind="failed" title="This file couldn’t be opened" actions={<Button onClick={()=>setRetry(v=>v+1)}>Retry opening file</Button>}>{loadError()} Any saved draft is kept. Retry, or use File actions to locate the original.</StatePanel>}>
-      <Show when={readable()} fallback={<StatePanel kind="partial" title="Hollow can’t show this file here">Its contents aren’t read into Hollow. Use File actions → Show file in Finder to open it in its own app; an agent with a reader for this format can still use it.</StatePanel>}>
-        <Show when={!unreadable()} fallback={<StatePanel kind="conflicted" title="Hollow can’t read the file on disk right now" error={unreadable()?.reason} actions={<Button variant="primary" disabled={saving()||rereading()} onClick={()=>void reread()}>{rereading()?'Reading…':'Read the file again'}</Button>}>Nothing was overwritten and your draft is kept. The file changed while you were editing, and Hollow can’t read the new version, so there is nothing to compare or merge yet. Fix the file’s permissions or wait for the other app to finish, then read it again.</StatePanel>}>
+      <Show when={readable()} fallback={<StatePanel kind="partial" title="Burrow can’t show this file here">Its contents aren’t read into Burrow. Use File actions → Show file in Finder to open it in its own app; an agent with a reader for this format can still use it.</StatePanel>}>
+        <Show when={!unreadable()} fallback={<StatePanel kind="conflicted" title="Burrow can’t read the file on disk right now" error={unreadable()?.reason} actions={<Button variant="primary" disabled={saving()||rereading()} onClick={()=>void reread()}>{rereading()?'Reading…':'Read the file again'}</Button>}>Nothing was overwritten and your draft is kept. The file changed while you were editing, and Burrow can’t read the new version, so there is nothing to compare or merge yet. Fix the file’s permissions or wait for the other app to finish, then read it again.</StatePanel>}>
         <Show when={!conflict()} fallback={<Show when={conflictKey()} keyed>{c=><ConflictResolver name={where()} base={c.base} disk={c.disk} draft={c.draft} busy={saving()} onKeepDraft={()=>void resolve(c.draft,c.disk)} onUseDisk={useDisk} onSaveMerged={(t,against)=>void resolve(t,against)}/>}</Show>}>
         <div class="work-file-body">
           <Show when={outline().length>2}>

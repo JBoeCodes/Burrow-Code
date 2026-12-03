@@ -31,25 +31,25 @@ export interface ConnectorView {
   autoApprove: boolean; enabled: boolean; origin: string; updatedAt: string;
   /** A built-in connector's sign-in (Rust `builtin_connectors::BuiltinState`). */
   builtin?: BuiltinState;
-  /** A remote connector Hollow signs in to itself (Rust `remote_auth.rs`),
-   *  served to Claude and Codex through `hollow remote-mcp`. */
+  /** A remote connector Burrow signs in to itself (Rust `remote_auth.rs`),
+   *  served to Claude and Codex through `burrow remote-mcp`. */
   oauth?: boolean;
   /** The client id of an app the person registered, when the server doesn't
-   *  let Hollow register itself. */
+   *  let Burrow register itself. */
   oauthClientId?: string;
   /** A client secret is saved for that app (never the secret; overnight 10-11 Y6). */
   oauthClientSecretSet?: boolean;
-  /** Hollow's own sign-in for an `oauth` connector (never a token). */
+  /** Burrow's own sign-in for an `oauth` connector (never a token). */
   remote?: RemoteStatus;
-  /** A claude.ai connector kept over Hollow's own for the same service
-   *  ("Use Hollow's instead" off, five asks B3). */
+  /** A claude.ai connector kept over Burrow's own for the same service
+   *  ("Use Burrow's instead" off, five asks B3). */
   keepClaudeai?: boolean;
 }
 
 /** Rust `remote_auth::Status`. */
 export interface RemoteStatus { signedIn: boolean; problem: string | null }
 
-/** `builtin`: Microsoft 365 on Hollow's own sign-in, or Plaud's own
+/** `builtin`: Microsoft 365 on Burrow's own sign-in, or Plaud's own
  *  MCP server on its own sign-in (overnight S8), so it works on every Claude
  *  account and in Codex. `programMissing`: Plaud's server isn't installed.
  *  `own`: the person's own connector for the same service, which wins; the
@@ -106,7 +106,7 @@ export function clientSecretInput(d: { transport: ConnectorTransport; oauth: boo
 }
 
 /** What saving does to a saved client secret (B2, #537 review): the backend
- *  keeps it only with the same client id and the same address, on Hollow's
+ *  keeps it only with the same client id and the same address, on Burrow's
  *  sign-in, so the form must stop saying "Saved" once an edit will drop it.
  *  `replaced`: a new one is typed; `cleared`: Remove secret; `dropped`: the
  *  id or address changed, or the connector no longer signs in with an app.
@@ -126,7 +126,7 @@ export function joinNames(names: string[]): string {
 }
 
 export const AGENT_NAMES: Record<SharedAgent, string> = { claude: 'Claude', codex: 'Codex', antigravity: 'Antigravity' };
-export const SOURCE_NAMES: Record<string, string> = { claude: 'Claude Code', codex: 'Codex', claudeai: 'claude.ai', hollow: 'Hollow' };
+export const SOURCE_NAMES: Record<string, string> = { claude: 'Claude Code', codex: 'Codex', claudeai: 'claude.ai', burrow: 'Burrow' };
 
 /** The agents a connector can be shared with: claude.ai ones are Claude only. */
 export function shareableAgents(transport: ConnectorTransport): SharedAgent[] {
@@ -153,18 +153,18 @@ export function hostOf(url: string): string | null {
   try { return new URL(url).hostname.toLowerCase(); } catch { return null; }
 }
 
-/** Mail servers Alex approved as Hollow connectors, by exact host (Rust
+/** Mail servers Alex approved as Burrow connectors, by exact host (Rust
  *  `remote_auth::APPROVED_MAIL_HOSTS`, 10-11 B4). */
 export const APPROVED_MAIL_HOSTS = ['mcp.mail.superhuman.com'];
 /** Superhuman Mail's MCP server (the library's one-click tile). */
 export const SUPERHUMAN_URL = 'https://mcp.mail.superhuman.com/mcp';
 
-/** An approved mail connector: signed in by Hollow, its writes ask on a card. */
+/** An approved mail connector: signed in by Burrow, its writes ask on a card. */
 export function approvedMail(url: string): boolean {
   return /^https:\/\//i.test(url.trim()) && APPROVED_MAIL_HOSTS.includes(hostOf(url) ?? '');
 }
 
-/** Mail, Slack or Teams: Hollow never signs in to one, except an approved
+/** Mail, Slack or Teams: Burrow never signs in to one, except an approved
  *  mail connector (Rust `remote_auth::messaging_host`). */
 export function messagingHost(url: string): boolean {
   if (approvedMail(url)) return false;
@@ -181,7 +181,7 @@ export function anthropicHosted(url: string): boolean {
 /** The claude.ai host each built-in replaces (Rust `Builtin::supersedes_host`). */
 export const BUILTIN_HOST: Partial<Record<BuiltinState['kind'], string>> = { m365: 'microsoft365.mcp.claude.com', plaud: 'mcp.plaud.ai' };
 
-/** The host a Hollow connector takes over from claude.ai (Rust
+/** The host a Burrow connector takes over from claude.ai (Rust
  *  `connectors::supersedes`), whether or not it is signed in yet. */
 export function replacesHost(c: ConnectorView): string | null {
   if (c.transport === 'builtin' && c.builtin) return BUILTIN_HOST[c.builtin.kind] ?? null;
@@ -189,21 +189,21 @@ export function replacesHost(c: ConnectorView): string | null {
   return null;
 }
 
-/** Hollow's own connector for a claude.ai connector's service, if the
- *  library has one (five asks B3: the "Use Hollow's instead" switch). */
-export function hollowEquivalent(c: ConnectorView, all: readonly ConnectorView[]): ConnectorView | null {
+/** Burrow's own connector for a claude.ai connector's service, if the
+ *  library has one (five asks B3: the "Use Burrow's instead" switch). */
+export function burrowEquivalent(c: ConnectorView, all: readonly ConnectorView[]): ConnectorView | null {
   if (c.transport !== 'claudeAi') return null;
   const host = hostOf(c.url);
   return all.find(x => x.id !== c.id && host !== null && replacesHost(x) === host) ?? null;
 }
 
 /**
- * Whether a claude.ai connector can move to Hollow's own sign-in (Rust
- * `connectors::use_hollow_sign_in_in`): `existing` when the library already
+ * Whether a claude.ai connector can move to Burrow's own sign-in (Rust
+ * `connectors::use_burrow_sign_in_in`): `existing` when the library already
  * has one for its host, `add` when it can, null when it can't (not claude.ai,
  * a mail/Slack/Teams server, or one only Anthropic serves).
  */
-export function hollowSignInFor(c: ConnectorView, all: readonly ConnectorView[]): { kind: 'existing'; id: string } | { kind: 'add' } | null {
+export function burrowSignInFor(c: ConnectorView, all: readonly ConnectorView[]): { kind: 'existing'; id: string } | { kind: 'add' } | null {
   if (c.transport !== 'claudeAi' || messagingHost(c.url) || anthropicHosted(c.url)) return null;
   const host = hostOf(c.url);
   const existing = all.find(x => x.transport === 'http' && x.oauth && hostOf(x.url) === host);
@@ -249,13 +249,13 @@ export function connectorSummary(view: ConnectorView): string {
  *  only, and the copy says so, and what the other modes do. */
 export const AUTO_APPROVE_LABEL = 'Run its tools without asking in Edits only';
 export const AUTO_APPROVE_HINT =
-  'Hollow’s agents run without a terminal, so in Edits only a tool that needs approval is refused unless this is on. '
+  'Burrow’s agents run without a terminal, so in Edits only a tool that needs approval is refused unless this is on. '
   + 'It has no effect in other modes: in Auto the agent’s own approval decides each call (an automation whose allowed tools name the connector runs it), in Bypass every connector runs, and Plan preapproves none.';
 
 /** Whether a library connector is ready (Rust `connectors::ConnectorStatus`).
- *  Only claude.ai connectors have one: Hollow asks Anthropic's proxy. */
+ *  Only claude.ai connectors have one: Burrow asks Anthropic's proxy. */
 export interface ConnectorStatus {
-  /** `unchecked`: Hollow couldn't run the check (no readable Claude Code
+  /** `unchecked`: Burrow couldn't run the check (no readable Claude Code
    *  login, no network); it says nothing about the connector itself. */
   id: string; state: 'connected' | 'needsSignIn' | 'error' | 'unchecked'; detail: string | null;
   /** When the probe ran (Rust stamps it; older builds and the cache may not). */
@@ -323,10 +323,10 @@ export function loginForcingConnectors(views: ConnectorView[]): ConnectorView[] 
   return views.filter(v => v.transport === 'claudeAi' && v.enabled && v.agents.includes('claude') && (v.chat || v.automations) && !takenOver(v, views));
 }
 
-/** A claude.ai connector a signed-in Hollow connector for its host takes
- *  over (Rust `connectors::eligible_with`): the run gets Hollow's and never
- *  goes on the login for it. "Use Hollow's instead" off keeps the claude.ai
- *  one, except for approved mail, where Hollow's always wins once signed in. */
+/** A claude.ai connector a signed-in Burrow connector for its host takes
+ *  over (Rust `connectors::eligible_with`): the run gets Burrow's and never
+ *  goes on the login for it. "Use Burrow's instead" off keeps the claude.ai
+ *  one, except for approved mail, where Burrow's always wins once signed in. */
 export function takenOver(c: ConnectorView, all: readonly ConnectorView[]): boolean {
   if (c.transport !== 'claudeAi' || (c.keepClaudeai && !approvedMail(c.url))) return false;
   const host = hostOf(c.url);

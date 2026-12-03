@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build the Hollow Canvas Kit (Canvas C2) into the generated files every
+ * Build the Burrow Canvas Kit (Canvas C2) into the generated files every
  * artifact document inlines:
  *
  *   src/canvas/kit/index.ts (+ manifest, registry, components/) → generated/kit.min.js

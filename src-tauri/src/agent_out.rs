@@ -5,7 +5,7 @@
 //! (R1's stop when no other Claude account has room, or a usage-limit
 //! result on a turn that can't fail over: Claude Code's own login, failover
 //! off, or another agent), says when that agent has room again: its closing
-//! error starts "Waiting for Claude until 16:40", the soonest reset Hollow
+//! error starts "Waiting for Claude until 16:40", the soonest reset Burrow
 //! knows (an added account's, for R1's stop; else the attempt's own last
 //! `rate_limit_event`), or "until its usage resets" when nothing says. The
 //! time is `chat_resume::reset_label`'s, as R1's stop always showed it.

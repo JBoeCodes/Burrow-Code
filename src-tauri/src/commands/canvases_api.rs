@@ -90,7 +90,7 @@ pub async fn canvas_item_source(
     state: State<'_, AppState>,
 ) -> Result<crate::canvas_items::CanvasItemSource, String> {
     if webview.label() != "main" {
-        return Err("Open Add items from Hollow's main window.".into());
+        return Err("Open Add items from Burrow's main window.".into());
     }
     blocking(
         move |vault, app| crate::canvas_items::source(&vault, &app, &workspace_id, &id),
@@ -106,7 +106,7 @@ pub async fn canvas_plan_items(
     state: State<'_, AppState>,
 ) -> Result<String, String> {
     if webview.label() != "main" {
-        return Err("Confirm canvas items in Hollow's main window.".into());
+        return Err("Confirm canvas items in Burrow's main window.".into());
     }
     blocking(
         move |vault, app| crate::canvas_items::plan(&vault, &app, &request),
@@ -139,7 +139,7 @@ pub async fn read_canvas_revision(
     .await
 }
 
-/// Save a finished `hollow-canvas` fence the chat rendered: a new canvas, a
+/// Save a finished `burrow-canvas` fence the chat rendered: a new canvas, a
 /// new revision, or nothing when the body is already kept. Refused with
 /// `CANVAS_CHANGED:` when the sidecar is no longer `expectedSha256`.
 #[tauri::command]

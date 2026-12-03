@@ -1,5 +1,5 @@
 /**
- * Host-side runtime for agent-authored HTML rendered in Hollow's sandboxed
+ * Host-side runtime for agent-authored HTML rendered in Burrow's sandboxed
  * iframes (HtmlArtifact chat fences, HtmlDoc workflow briefs / preview pane).
  * Embedded VERBATIM into the srcdoc scaffold (imported `?raw` by
  * htmlSandbox.ts) and allowed by a sha256 hash in the app CSP.
@@ -52,17 +52,17 @@
  *  4. THEME (host → child) — `{__hc:1, kind:'theme', scheme, vars}` from the
  *     parent window only: sets each `--app-*` token and `color-scheme` on
  *     <html>, so a theme switch restyles a mounted frame without a reload,
- *     then fires a `hollow-theme` event for canvas code that draws with them.
+ *     then fires a `burrow-theme` event for canvas code that draws with them.
  *     Names and values are re-checked here with the host's rules.
  *
  *  5. INIT AND STATE (Canvas C3) — the host posts `{__hc:1, kind:'init',
  *     canvasId, kit, locale, reducedMotion, state}` once per load (the first
  *     one wins). The runtime keeps the saved state as a key → JSON map and
- *     exposes it through a read-only global, `hollowCanvas`: `init` (null
+ *     exposes it through a read-only global, `burrowCanvas`: `init` (null
  *     until init arrives, then a frozen {canvasId, kit, locale,
  *     reducedMotion}), `get(key)` (a copy) and `set(key, value)` (undefined
  *     removes; false when this frame is not a canvas or the map would pass
- *     16 KB), and fires `hollow-init` with the same fields plus `state`. A
+ *     16 KB), and fires `burrow-init` with the same fields plus `state`. A
  *     `set` posts `{__hc:1, kind:'state', canvasId, state}` (the whole map)
  *     after a short debounce; the host saves it only for this frame's canvas
  *     and only while the person is using the frame. Reduced motion also sets
@@ -187,7 +187,7 @@
       }
     }
     if (d.scheme === 'light' || d.scheme === 'dark') root.setProperty('color-scheme', d.scheme);
-    try { dispatchEvent(new CustomEvent('hollow-theme', { detail: { scheme: d.scheme } })); } catch (err) {}
+    try { dispatchEvent(new CustomEvent('burrow-theme', { detail: { scheme: d.scheme } })); } catch (err) {}
   }, true);
 
   /* ── 5. Init and saved state ───────────────────────────────────────── */
@@ -214,7 +214,7 @@
 
   var textureAllowed = false;
   var textureLevel = 'full';
-  Object.defineProperty(window, 'hollowCanvas', {
+  Object.defineProperty(window, 'burrowCanvas', {
     value: Object.freeze({
       get init() { return info; },
       get textureAllowed() { return textureAllowed; },
@@ -257,7 +257,7 @@
     state = toMap(saved);
     if (info.reducedMotion) document.documentElement.setAttribute('data-hc-motion', 'reduce');
     var detail = { canvasId: info.canvasId, kit: info.kit, locale: info.locale, reducedMotion: info.reducedMotion, state: copy(saved) };
-    try { dispatchEvent(new CustomEvent('hollow-init', { detail: detail })); } catch (err) {}
+    try { dispatchEvent(new CustomEvent('burrow-init', { detail: detail })); } catch (err) {}
     var t, done=false, fonts=false;
     function end(){if(done)return;done=true;clearTimeout(t);o.disconnect();requestAnimationFrame(function(){requestAnimationFrame(function(){post('settled',{h:measure()});settledOnce=true;if(designTicket)runDesign();});});}
     function quiet(){clearTimeout(t);if(fonts&&!done)t=setTimeout(end,250);}
@@ -277,7 +277,7 @@
     if (textureAllowed !== nextTexture || textureLevel !== nextLevel) {
       textureAllowed = nextTexture;
       textureLevel = nextLevel;
-      try { dispatchEvent(new Event('hollow-texture')); } catch (err) {}
+      try { dispatchEvent(new Event('burrow-texture')); } catch (err) {}
     }
   }, true);
 
@@ -287,8 +287,8 @@
     var d = e.data;
     if (e.source !== host || !d || d.__hc !== 1 || d.kind !== 'live-data' || !d.values || typeof d.values !== 'object' || bytes(d.values) > 4096) return;
     var keys = ['plan.done', 'plan.open', 'plan.total', 'tasks.open', 'tasks.done', 'tasks.total', 'usage.runs', 'usage.reportedUsd', 'sessions.running'];
-    document.querySelectorAll('[data-hollow-bind]').forEach(function (el) {
-      var key = el.getAttribute('data-hollow-bind');
+    document.querySelectorAll('[data-burrow-bind]').forEach(function (el) {
+      var key = el.getAttribute('data-burrow-bind');
       if (keys.indexOf(key) < 0 || !Object.prototype.hasOwnProperty.call(d.values, key)) return;
       var value = d.values[key];
       if (value !== null && (typeof value !== 'number' || !Number.isFinite(value))) return;

@@ -145,7 +145,7 @@ async function turn(page: Page, prompt: string, runId: string, text: string, { s
     await expect.poll(() => calls(page, 'chat_send')).toBe(sends + 1);
   }
   await emit(page, { type: 'runStarted', asked: prompt, runId, recall: [] });
-  if (text.includes('```hollow-canvas\n') && !text.includes('id="Release Status"')) {
+  if (text.includes('```burrow-canvas\n') && !text.includes('id="Release Status"')) {
     await emit(page, { type: 'assistantDelta', text });
     await expect(page.locator('.work-conversation .chat-msg').last().locator('.chat-canvas iframe')).toBeVisible();
   } else {
@@ -165,7 +165,7 @@ Beta | 12</hc-table></section>
 </hc-tabs>
 <hc-details summary="Why it matters"><p>Install waits on the bed.</p></hc-details>
 </hc-canvas>`;
-const fence = (body: string) => `Here it is.\n\n\`\`\`hollow-canvas\n${body}\n\`\`\``;
+const fence = (body: string) => `Here it is.\n\n\`\`\`burrow-canvas\n${body}\n\`\`\``;
 
 test.describe('chat canvases', () => {
   test.beforeEach(async ({ page }, info) => {
@@ -181,7 +181,7 @@ test.describe('chat canvases', () => {
       await expect(page.frameLocator('.work-conversation iframe[title="Canvas: Release status"] >> nth=2').getByText('Build 3')).toBeVisible();
       await last.getByRole('button', { name: /^v3/ }).click();
       await expect(last.getByRole('group', { name: 'Versions of Release status' })).toBeVisible();
-      await turn(page, 'Draw the bad one', 'run-a11y-bad', 'Status:\n\n```hollow-canvas\n<hc-canvas id="Release Status" title="Release">\n<p>x</p>\n</hc-canvas>\n```');
+      await turn(page, 'Draw the bad one', 'run-a11y-bad', 'Status:\n\n```burrow-canvas\n<hc-canvas id="Release Status" title="Release">\n<p>x</p>\n</hc-canvas>\n```');
       await expect(page.getByRole('group', { name: 'Broken canvas: Release' })).toBeVisible();
       await axe(page, info, `chat ${theme}`, '.work-conversation', { frame: true });
     });
@@ -246,7 +246,7 @@ test.describe('chat canvases', () => {
     await expect(pane.locator('iframe[title="Canvas: Release status"]')).toBeVisible();
 
     // A broken canvas: Ask to fix by keyboard fills the composer and sends nothing.
-    await turn(page, 'Draw the bad one', 'run-key-bad', 'Status:\n\n```hollow-canvas\n<hc-canvas id="Release Status" title="Release">\n<p>x</p>\n</hc-canvas>\n```');
+    await turn(page, 'Draw the bad one', 'run-key-bad', 'Status:\n\n```burrow-canvas\n<hc-canvas id="Release Status" title="Release">\n<p>x</p>\n</hc-canvas>\n```');
     const broken = page.getByRole('group', { name: 'Broken canvas: Release' });
     await expect(broken).toBeVisible();
     const sends = await calls(page, 'chat_send');
@@ -281,11 +281,11 @@ Risk
   test('keyboard only: an ask-canvas\'s multi, range, rank and matrix, Send, the message box and the lock; axe before and after', async ({ page }, info) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openWorkspace(page);
-    await turn(page, 'What should we ship?', 'run-ask-1', `A few questions.\n\n\`\`\`hollow-canvas\n${ASK}\n\`\`\``);
+    await turn(page, 'What should we ship?', 'run-ask-1', `A few questions.\n\n\`\`\`burrow-canvas\n${ASK}\n\`\`\``);
     const canvas = page.locator('.work-conversation .chat-canvas[data-canvas-id="release-plan"]');
     const frame: FrameLocator = canvas.frameLocator('iframe[title="Canvas: Release plan"]');
     const form: Locator = frame.getByRole('form', { name: 'Release plan' });
-    // The Send button is Hollow's, under the frame (question cards, 2026-10-14).
+    // The Send button is Burrow's, under the frame (question cards, 2026-10-14).
     const send = canvas.getByRole('group', { name: 'Send this canvas’s answers' }).getByRole('button', { name: 'Send answers', exact: true });
     await expect(send).toBeVisible();
     await expect(form.getByRole('button', { name: 'Send answers' })).toHaveCount(0);
@@ -326,7 +326,7 @@ Risk
     await expect(form.getByRole('radio', { name: 'Risk: Low' })).toBeFocused();
     await page.keyboard.press('Space');
     await expect(form.getByRole('radio', { name: 'Risk: Low' })).toBeChecked();
-    // Tab leaves the frame and reaches Hollow's Send; Enter sends the answers.
+    // Tab leaves the frame and reaches Burrow's Send; Enter sends the answers.
     const sends = await calls(page, 'chat_send');
     const out = await tabUntil(page, f => !f.inFrame && f.name === 'Send answers', 20);
     expect(noRing(out)).toEqual([]);

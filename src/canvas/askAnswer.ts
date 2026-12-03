@@ -8,12 +8,12 @@
  * answers, where a card's own prompt may run to PROMPT_MAX rather than this
  * 200; `answerLine` and Rust's `push_line` are both tested against
  * `answerLines.golden.json`), then the exact answers as one line of
- * JSON in a fenced `hollow-canvas-answer` block:
+ * JSON in a fenced `burrow-canvas-answer` block:
  * `{"canvasId", "revision", "answers"}`. The person sees all of it in the
  * composer and sends it with Enter; nothing sends it for them.
  *
  * **Hidden in the transcript, read by the agent.** The block follows the
- * `hollow-next` convention (`splitHiddenFence` in `chatSegments.ts`): the
+ * `burrow-next` convention (`splitHiddenFence` in `chatSegments.ts`): the
  * user bubble shows the text without it (`visibleUserText`), Rust strips it
  * from vault session records (`next_step::strip`), and the agent's prompt
  * keeps it, so the agent reads the JSON.
@@ -31,7 +31,7 @@ import { CANVAS_ID, LIMITS, draftAnswers, type DraftAnswers } from '../canvasBri
 
 /** The fence language of an ask-canvas's answers in a user message. Rust:
  *  `next_step::CANVAS_ANSWER_LANG`. */
-export const ANSWER_FENCE = 'hollow-canvas-answer';
+export const ANSWER_FENCE = 'burrow-canvas-answer';
 
 /** One answered ask-canvas, as the hidden block holds it. */
 export interface CanvasAnswer { canvasId: string; revision: number; answers: DraftAnswers }

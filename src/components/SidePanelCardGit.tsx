@@ -59,7 +59,7 @@ export function SidePanelCardGit() {
   }
   async function newWorktree() {
     const cwd = chatCwd(); if (!cwd) return;
-    const name = await showPrompt({ title: 'New worktree', body: 'Makes a separate folder on a new branch, so this chat can work without touching the current checkout. Hollow keeps it with its other worktrees.', confirmLabel: 'Create worktree', input: { label: 'Branch name', value: '', placeholder: 'feature/my-change', maxLength: 200 } });
+    const name = await showPrompt({ title: 'New worktree', body: 'Makes a separate folder on a new branch, so this chat can work without touching the current checkout. Burrow keeps it with its other worktrees.', confirmLabel: 'Create worktree', input: { label: 'Branch name', value: '', placeholder: 'feature/my-change', maxLength: 200 } });
     if (!name || chatCwd() !== cwd) return;
     try {
       const path = await trackTask('New worktree', () => api.gitCardNewWorktree(cwd, name));

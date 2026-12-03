@@ -111,16 +111,16 @@ fn the_header_carries_flags_only_never_a_secret_or_a_key_named_variable() {
     };
     let mut env = BTreeMap::new();
     header_env(&access, &mut env);
-    assert_eq!(env["HOLLOW_RUNNER_GITHUB"], "on");
-    assert_eq!(env["HOLLOW_RUNNER_CLOUD"], "limited");
+    assert_eq!(env["BURROW_RUNNER_GITHUB"], "on");
+    assert_eq!(env["BURROW_RUNNER_CLOUD"], "limited");
     assert_eq!(env["GH_REPO"], "acme/widgets");
     assert_eq!(
-        env["HOLLOW_RUNNER_ORIGIN"],
+        env["BURROW_RUNNER_ORIGIN"],
         "https://github.com/acme/widgets.git"
     );
     assert_eq!(env["GIT_TERMINAL_PROMPT"], "0");
     for (key, value) in &env {
-        assert!(!key.starts_with("HOLLOW_CRED"), "{key}");
+        assert!(!key.starts_with("BURROW_CRED"), "{key}");
         // Codex drops variables named like a secret from its commands.
         for word in ["KEY", "SECRET", "TOKEN"] {
             assert!(!key.contains(word), "{key}");
@@ -139,7 +139,7 @@ fn the_header_carries_flags_only_never_a_secret_or_a_key_named_variable() {
         },
         &mut folder,
     );
-    assert!(!folder.contains_key("HOLLOW_RUNNER_ORIGIN") && !folder.contains_key("GH_REPO"));
+    assert!(!folder.contains_key("BURROW_RUNNER_ORIGIN") && !folder.contains_key("GH_REPO"));
     // Off: nothing at all.
     let mut none = BTreeMap::new();
     header_env(&TurnAccess::default(), &mut none);
@@ -149,7 +149,7 @@ fn the_header_carries_flags_only_never_a_secret_or_a_key_named_variable() {
         cloud: CloudAccess::Full,
         ..Default::default()
     });
-    assert!(leader_env(&creds).contains(&("HOLLOW_CRED_GCLOUD_LEVEL", "full".to_string())));
+    assert!(leader_env(&creds).contains(&("BURROW_CRED_GCLOUD_LEVEL", "full".to_string())));
 }
 
 #[test]
@@ -171,7 +171,7 @@ fn credentials_come_from_the_keychain_or_say_why_not() {
     assert_eq!(creds.github.as_ref().unwrap().as_deref(), Ok(token));
     assert!(creds.gcloud_mint.is_none(), "Google Cloud off");
     let env = leader_env(&creds);
-    assert_eq!(env, vec![("HOLLOW_CRED_GITHUB", token.to_string())]);
+    assert_eq!(env, vec![("BURROW_CRED_GITHUB", token.to_string())]);
     // Nothing the person reads carries it.
     assert!(!serde_json::to_string(&github_status())
         .unwrap()

@@ -1,4 +1,4 @@
-//! Move Hollow home: the planner and dry-run probes (read-only).
+//! Move Burrow home: the planner and dry-run probes (read-only).
 //!
 //! [`plan_with`] decides every move, re-key and rewrite from config and
 //! `$HOME` and measures what it can within a time budget: sizes, file
@@ -26,8 +26,8 @@ pub const WHAT_STORE: &str = "vault store";
 pub const WHAT_CLAUDE_DIR: &str = "Claude project folder";
 pub const WHAT_CLAUDE_MERGE: &str = "Claude project entry (merged)";
 pub const WHAT_CLAUDE_MERGE_RENAMED: &str = "Claude project entry (merged, renamed)";
-pub const FILE_CONFIG: &str = "Hollow config";
-pub const FILE_STORE: &str = "Hollow store";
+pub const FILE_CONFIG: &str = "Burrow config";
+pub const FILE_STORE: &str = "Burrow store";
 pub const FILE_NOTE: &str = "vault note";
 pub const FILE_CLAUDE_JSON: &str = "Claude settings";
 pub const FILE_CODEX: &str = "Codex config";
@@ -187,9 +187,9 @@ pub(crate) fn read_checked(path: &Path, probes: &dyn Probes) -> Result<Option<St
         .map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// Whether `dir` is a Hollow vault: `workspaces/` plus `AGENTS.md` or a
-/// `.hollow*` entry.
-pub(crate) fn is_hollow_vault(dir: &Path) -> bool {
+/// Whether `dir` is a Burrow vault: `workspaces/` plus `AGENTS.md` or a
+/// `.burrow*` entry.
+pub(crate) fn is_burrow_vault(dir: &Path) -> bool {
     if !dir.join("workspaces").is_dir() {
         return false;
     }
@@ -200,7 +200,7 @@ pub(crate) fn is_hollow_vault(dir: &Path) -> bool {
         .into_iter()
         .flatten()
         .flatten()
-        .any(|e| e.file_name().to_string_lossy().starts_with(".hollow"))
+        .any(|e| e.file_name().to_string_lossy().starts_with(".burrow"))
 }
 
 /// A file name that may hold a secret: never read.
@@ -264,7 +264,7 @@ pub(crate) fn open_read_only(db: &Path) -> Result<Connection, String> {
     // checkpoint the clone, open it immutable, then remove it (the open file
     // stays readable).
     let tmp = tempfile::Builder::new()
-        .prefix("hollow-move-home-read-")
+        .prefix("burrow-move-home-read-")
         .tempdir()
         .map_err(|e| format!("couldn't make a scratch folder: {e}"))?;
     let copy = tmp.path().join("copy.db");
@@ -643,7 +643,7 @@ struct Ctx<'a> {
     probes: &'a dyn Probes,
     deadline: Instant,
     home: PathBuf,
-    hollow: PathBuf,
+    burrow: PathBuf,
     vault: PathBuf,
     projects: Option<PathBuf>,
     plan: Plan,
@@ -710,7 +710,7 @@ impl Ctx<'_> {
 
     /// A free Archive name for `name` from `root`.
     fn archive_target(&mut self, name: &str, root: &Path) -> PathBuf {
-        let archive = self.hollow.join("Archive");
+        let archive = self.burrow.join("Archive");
         let mut candidate = name.to_string();
         if self.archive_taken.contains(&lower(&candidate)) {
             candidate = format!("{name}-{}", label_of(root));
@@ -797,7 +797,7 @@ pub fn plan_with(
     let budget = Duration::from_secs(options.budget_secs.unwrap_or(DEFAULT_BUDGET).max(1));
     let home = std::fs::canonicalize(&roots.home).map_err(|e| {
         format!(
-            "Hollow can't resolve your home folder {}: {e}",
+            "Burrow can't resolve your home folder {}: {e}",
             roots.home.display()
         )
     })?;
@@ -807,7 +807,7 @@ pub fn plan_with(
             roots.vault.display()
         )
     })?;
-    let hollow = canonical_lenient(&roots.hollow_home_path());
+    let burrow = canonical_lenient(&roots.burrow_home_path());
     let projects = match &roots.projects {
         Some(p) => std::fs::canonicalize(p).ok(),
         None => None,
@@ -815,19 +815,19 @@ pub fn plan_with(
     if let Some(p) = &projects {
         if *p == vault {
             return Err(
-                "The vault and the Projects folder are the same folder; Hollow can't split them."
+                "The vault and the Projects folder are the same folder; Burrow can't split them."
                     .into(),
             );
         }
         if p.starts_with(&vault) {
             return Err("The Projects folder is inside the vault; move it out first.".into());
         }
-        if hollow.starts_with(p) {
-            return Err("The Hollow folder is inside the Projects folder.".into());
+        if burrow.starts_with(p) {
+            return Err("The Burrow folder is inside the Projects folder.".into());
         }
     }
-    if hollow.starts_with(&vault) {
-        return Err("The Hollow folder is inside the vault.".into());
+    if burrow.starts_with(&vault) {
+        return Err("The Burrow folder is inside the vault.".into());
     }
     let mut cx = Ctx {
         roots,
@@ -835,13 +835,13 @@ pub fn plan_with(
         probes,
         deadline: Instant::now() + budget,
         home,
-        hollow: hollow.clone(),
+        burrow: burrow.clone(),
         vault: vault.clone(),
         projects: projects.clone(),
         plan: Plan {
             version: PLAN_VERSION,
             created: now_rfc3339(),
-            hollow_home: s(&hollow),
+            burrow_home: s(&burrow),
             vault_from: s(&vault),
             ..Default::default()
         },
@@ -854,12 +854,12 @@ pub fn plan_with(
             roots.projects.as_ref().map(|p| s(p)).unwrap_or_default()
         ));
     }
-    let archive_dir = hollow.join("Archive");
+    let archive_dir = burrow.join("Archive");
     cx.archive_taken = child_names(&archive_dir);
     plan_moves(&mut cx);
     plan_mkdirs(&mut cx);
     measure_moves(&mut cx);
-    let vault_to = hollow.join("Vault");
+    let vault_to = burrow.join("Vault");
     cx.plan.vault_to = s(&vault_to);
     cx.plan.old_stem = rekey::stem_for(&vault);
     cx.plan.new_stem = rekey::stem_for(&vault_to);
@@ -881,7 +881,7 @@ pub fn plan_with(
                 if p != pc {
                     maps.push((format!("{}{rest}", s(p)), m.1.clone()));
                 }
-                let link = hollow.join("Projects");
+                let link = burrow.join("Projects");
                 if s(&link) != s(pc) && !rest.is_empty() {
                     maps.push((format!("{}{rest}", s(&link)), m.1.clone()));
                 }
@@ -920,7 +920,7 @@ pub fn plan_with(
     plan_launch_items(&mut cx, &all);
     plan_repos(&mut cx, &all);
     plan_checks(&mut cx);
-    cx.plan.backup = probes.time_machine(&hollow);
+    cx.plan.backup = probes.time_machine(&burrow);
     if cx.plan.backup.covered != Some(true) {
         let detail = cx.plan.backup.detail.clone();
         cx.blocker("backup", format!("Backup not confirmed: {detail}"), false);
@@ -932,17 +932,17 @@ pub fn plan_with(
     proc_roots.dedup();
     cx.plan.processes = probes.processes(&proc_roots);
     // Claude Code and Codex rewrite their own settings; the run refuses to
-    // start while one runs outside Hollow (Hollow's own chats end at quit).
+    // start while one runs outside Burrow (Burrow's own chats end at quit).
     for cli in probes.agent_clis(Some(std::process::id())) {
         cx.blocker(
             "agentCli",
-            format!("{cli} is running outside Hollow and rewrites its own settings: the move won't start until it quits."),
+            format!("{cli} is running outside Burrow and rewrites its own settings: the move won't start until it quits."),
             false,
         );
     }
     cx.plan
         .notes
-        .push("Search and meaning-search indexes keep the old paths until Hollow reindexes; the links left at the old paths keep them resolving.".into());
+        .push("Search and meaning-search indexes keep the old paths until Burrow reindexes; the links left at the old paths keep them resolving.".into());
     if !cx.plan.ids.is_empty() {
         cx.plan.notes.push("Workspace ids change for moved projects: each workspace folder is renamed and every id reference is rewritten; old ids stay in conversation history as text. The old-to-new list is saved in the backup folder.".into());
     }
@@ -968,9 +968,9 @@ fn child_names(dir: &Path) -> BTreeSet<String> {
 
 fn plan_moves(cx: &mut Ctx<'_>) {
     let vault = cx.vault.clone();
-    let hollow = cx.hollow.clone();
-    let vault_to = hollow.join("Vault");
-    let projects_to = hollow.join("Projects");
+    let burrow = cx.burrow.clone();
+    let vault_to = burrow.join("Vault");
+    let projects_to = burrow.join("Projects");
     // 1. The vault.
     if vault != vault_to {
         let replaces = cx.target_state(&vault_to, &vault);
@@ -980,7 +980,7 @@ fn plan_moves(cx: &mut Ctx<'_>) {
             MoveKind::Vault,
             true,
             replaces,
-            "The vault moves into the Hollow folder.".into(),
+            "The vault moves into the Burrow folder.".into(),
         );
     }
     // 2. The Projects folder, as a whole.
@@ -994,7 +994,7 @@ fn plan_moves(cx: &mut Ctx<'_>) {
                 MoveKind::ProjectsRoot,
                 true,
                 replaces,
-                "The Projects folder moves into the Hollow folder in one rename.".into(),
+                "The Projects folder moves into the Burrow folder in one rename.".into(),
             );
         }
     }
@@ -1009,7 +1009,7 @@ fn plan_moves(cx: &mut Ctx<'_>) {
             if lower(&name) == "personal" {
                 personal_dir = Some((name.clone(), path.clone()));
             }
-            if is_hollow_vault(&path) {
+            if is_burrow_vault(&path) {
                 let to = cx.archive_target(&name, p);
                 cx.add_move(
                     &path,
@@ -1017,7 +1017,7 @@ fn plan_moves(cx: &mut Ctx<'_>) {
                     MoveKind::Archive,
                     false,
                     None,
-                    "Another Hollow vault (not the live one): archived, never kept in Projects."
+                    "Another Burrow vault (not the live one): archived, never kept in Projects."
                         .into(),
                 );
                 continue;
@@ -1049,7 +1049,7 @@ fn plan_moves(cx: &mut Ctx<'_>) {
     };
     let offered = parent != cx.home
         && !cx.home.starts_with(&parent)
-        && parent != hollow
+        && parent != burrow
         && !projects.as_ref().is_some_and(|p| parent.starts_with(p));
     if !offered {
         return;
@@ -1060,7 +1060,7 @@ fn plan_moves(cx: &mut Ctx<'_>) {
             || projects
                 .as_ref()
                 .is_some_and(|p| *p == path || p.starts_with(&path))
-            || hollow.starts_with(&path)
+            || burrow.starts_with(&path)
         {
             continue;
         }
@@ -1075,7 +1075,7 @@ fn plan_moves(cx: &mut Ctx<'_>) {
     let mut planned_personal: BTreeSet<String> = BTreeSet::new();
     for (name, path) in siblings {
         let key = lower(&name);
-        let is_vault = is_hollow_vault(&path);
+        let is_vault = is_burrow_vault(&path);
         let to_personal = personal_opts.contains(&key);
         // Same name in Projects: newer content wins.
         let rival = if to_personal {
@@ -1116,7 +1116,7 @@ fn plan_moves(cx: &mut Ctx<'_>) {
                 MoveKind::Archive,
                 true,
                 None,
-                "Another Hollow vault (not the live one): archived.".into(),
+                "Another Burrow vault (not the live one): archived.".into(),
             );
             continue;
         }
@@ -1247,7 +1247,7 @@ fn fmt_time(t: Option<SystemTime>) -> String {
 }
 
 fn plan_mkdirs(cx: &mut Ctx<'_>) {
-    let h = cx.hollow.clone();
+    let h = cx.burrow.clone();
     let targets: BTreeSet<String> = cx.plan.moves.iter().map(|m| m.to.clone()).collect();
     let p_moves = cx
         .plan
@@ -1311,7 +1311,7 @@ pub(crate) fn copy_layout_conflict(moves: &[PlannedMove]) -> Option<String> {
 /// The command that downloads the iCloud-only files of this plan's copy
 /// folders (the installed app's binary; same options as the plan).
 pub(crate) fn download_command(options: &Options) -> String {
-    let mut c = String::from("/Applications/Hollow.app/Contents/MacOS/hollow move-home --download");
+    let mut c = String::from("/Applications/Burrow.app/Contents/MacOS/burrow move-home --download");
     if options.include_vault_siblings {
         c.push_str(" --with-vault-siblings");
     }
@@ -1446,7 +1446,7 @@ fn measure_moves(cx: &mut Ctx<'_>) {
             ""
         };
         let detail = format!(
-            "{} iCloud-only (evicted) files{partial}, {}, are in folders that move by copy and must be downloaded first (copying one downloads it alone and waits for it). That takes about {} (small files ~{} a second, large ones ~{} MB/s). Run `{}` in Terminal (Hollow can stay open; ctrl+c stops it and a rerun continues), then check again.{}",
+            "{} iCloud-only (evicted) files{partial}, {}, are in folders that move by copy and must be downloaded first (copying one downloads it alone and waits for it). That takes about {} (small files ~{} a second, large ones ~{} MB/s). Run `{}` in Terminal (Burrow can stay open; ctrl+c stops it and a rerun continues), then check again.{}",
             report.to_download,
             size(report.to_download_bytes),
             crate::move_home_icloud::duration_text(report.download_secs),
@@ -1461,7 +1461,7 @@ fn measure_moves(cx: &mut Ctx<'_>) {
         );
         cx.blocker("dataless", detail, true);
         let need = report.to_download_bytes;
-        let free = free_bytes(Path::new(&cx.plan.hollow_home));
+        let free = free_bytes(Path::new(&cx.plan.burrow_home));
         if free < need + need / 10 + 2 * 1024 * 1024 * 1024 {
             cx.blocker(
                 "space",
@@ -1926,7 +1926,7 @@ fn has_files(dir: &Path) -> bool {
         })
 }
 
-/// Hollow's JSON stores under the support and app data folders (depth 1-2,
+/// Burrow's JSON stores under the support and app data folders (depth 1-2,
 /// the database folders skipped).
 fn store_json_files(roots: &Roots) -> Vec<PathBuf> {
     let skip = ["Sessions", "SearchIndex", "EmbedIndex", "Backups"];
@@ -1976,7 +1976,7 @@ pub(crate) fn config_changes(
             out.push(("vaultPath".into(), plan.vault_to.clone()));
         }
     }
-    let projects_to = format!("{}/Projects", plan.hollow_home);
+    let projects_to = format!("{}/Projects", plan.burrow_home);
     let into_projects = plan
         .moves
         .iter()
@@ -1984,8 +1984,8 @@ pub(crate) fn config_changes(
     if into_projects && get("projectsPath").as_deref() != Some(projects_to.as_str()) {
         out.push(("projectsPath".into(), projects_to.clone()));
     }
-    if get("hollowHome").as_deref() != Some(plan.hollow_home.as_str()) && !plan.is_noop() {
-        out.push(("hollowHome".into(), plan.hollow_home.clone()));
+    if get("burrowHome").as_deref() != Some(plan.burrow_home.as_str()) && !plan.is_noop() {
+        out.push(("burrowHome".into(), plan.burrow_home.clone()));
     }
     if let Some(v) = get("gitReposPath") {
         if let Some(n) = rekey::rewrite_whole(&v, maps) {
@@ -1998,7 +1998,7 @@ pub(crate) fn config_changes(
 fn plan_files(cx: &mut Ctx<'_>, maps: &[(String, String)], ids: &BTreeMap<String, String>) {
     let (old, new) = (cx.plan.old_stem.clone(), cx.plan.new_stem.clone());
     let mut files = Vec::new();
-    // Hollow config.
+    // Burrow config.
     if let Ok(map) = crate::setup::load_config_map(&cx.roots.config_path) {
         let n = config_changes(&cx.plan, &map).len() as u64;
         if n > 0 {
@@ -2009,7 +2009,7 @@ fn plan_files(cx: &mut Ctx<'_>, maps: &[(String, String)], ids: &BTreeMap<String
             });
         }
     }
-    // Hollow stores.
+    // Burrow stores.
     for f in store_json_files(cx.roots) {
         let Ok(meta) = std::fs::symlink_metadata(&f) else {
             continue;
@@ -2207,10 +2207,10 @@ fn plan_columns(
             true,
         ),
     }
-    if crate::hollow_databases::shm_in_use(&db) {
+    if crate::burrow_databases::shm_in_use(&db) {
         cx.blocker(
-            "hollowOpen",
-            "Hollow has its Sessions database open; the move runs after Hollow quits.".into(),
+            "burrowOpen",
+            "Burrow has its Sessions database open; the move runs after Burrow quits.".into(),
             false,
         );
     }
@@ -2461,7 +2461,7 @@ fn plan_repos(cx: &mut Ctx<'_>, maps: &[(String, String)]) {
 }
 
 fn plan_checks(cx: &mut Ctx<'_>) {
-    let hollow = cx.hollow.clone();
+    let burrow = cx.burrow.clone();
     let home = cx.home.clone();
     // Inside $HOME.
     if !cx.options.allow_outside_home {
@@ -2473,8 +2473,8 @@ fn plan_checks(cx: &mut Ctx<'_>) {
                 }
             }
         }
-        if !hollow.starts_with(&home) {
-            outside.push(s(&hollow));
+        if !burrow.starts_with(&home) {
+            outside.push(s(&burrow));
         }
         outside.sort();
         outside.dedup();
@@ -2487,7 +2487,7 @@ fn plan_checks(cx: &mut Ctx<'_>) {
         }
     }
     // One volume.
-    let hdev = dev_of(&hollow);
+    let hdev = dev_of(&burrow);
     let mut same = true;
     for m in cx.plan.moves.clone() {
         let to_parent = Path::new(&m.to)
@@ -2510,7 +2510,7 @@ fn plan_checks(cx: &mut Ctx<'_>) {
     if dev_of(&cx.roots.support) != hdev && !cx.plan.stores.is_empty() {
         cx.blocker(
             "crossVolume",
-            "Hollow's app support folder is on a different volume from the Hollow folder, where the backup goes.".into(),
+            "Burrow's app support folder is on a different volume from the Burrow folder, where the backup goes.".into(),
             true,
         );
         same = false;
@@ -2518,7 +2518,7 @@ fn plan_checks(cx: &mut Ctx<'_>) {
     cx.plan.same_volume = same;
     // Space for the backup copies (clones cost nothing on APFS; a plain copy
     // costs their size).
-    let free = free_bytes(&hollow);
+    let free = free_bytes(&burrow);
     cx.plan.free_bytes = free;
     let db = sessions_db(cx.roots, &cx.plan.old_stem);
     let mut need: u64 = [sidecar(&db, ""), sidecar(&db, "-wal")]
@@ -2552,7 +2552,7 @@ fn plan_checks(cx: &mut Ctx<'_>) {
 pub fn plan_hash(plan: &Plan, options: &Options) -> String {
     let decisions = serde_json::json!({
         "version": plan.version,
-        "hollowHome": plan.hollow_home,
+        "burrowHome": plan.burrow_home,
         "vault": [plan.vault_from, plan.vault_to, plan.old_stem, plan.new_stem],
         "moves": plan.moves.iter().map(|m| (m.from.clone(), m.to.clone(), m.kind, m.replaces_symlink.clone(), m.compat_symlink, m.method.clone())).collect::<Vec<_>>(),
         "mkdirs": plan.mkdirs,
@@ -2582,8 +2582,8 @@ fn kind_word(k: MoveKind) -> &'static str {
 /// The plan as readable lines.
 pub fn describe(plan: &Plan) -> Vec<String> {
     let mut l = Vec::new();
-    l.push("Move Hollow home: dry run (nothing was changed).".to_string());
-    l.push(format!("Hollow folder: {}", plan.hollow_home));
+    l.push("Move Burrow home: dry run (nothing was changed).".to_string());
+    l.push(format!("Burrow folder: {}", plan.burrow_home));
     if plan.old_stem != plan.new_stem {
         l.push(format!(
             "Vault: {} -> {} (stores re-keyed {} -> {})",

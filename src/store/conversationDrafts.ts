@@ -1,6 +1,6 @@
 import type { ChatAttachment } from './chatRuntime';
 
-export const DRAFT_STORE_KEY = 'hollow.conversationDrafts.v1';
+export const DRAFT_STORE_KEY = 'burrow.conversationDrafts.v1';
 export const DRAFT_LIMIT = 100;
 export const DRAFT_TEXT_BUDGET = 1_000_000;
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -137,7 +137,7 @@ export function createConversationDraftStore(storage: () => StorageLike) {
     migrate(workspace: string, previous: string | null) {
       load();
       try {
-        const legacyKey = `hollow.draft.${workspace}`;
+        const legacyKey = `burrow.draft.${workspace}`;
         const text = storage().getItem(legacyKey);
         if (text === null) return true;
         const id = rows.find(row => row.legacy === workspace)?.id ?? conversationDraftId(workspace, previous);

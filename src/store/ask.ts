@@ -1,4 +1,4 @@
-// Ask (consolidation D, 2026-10-13): asking Hollow with an explicit scope
+// Ask (consolidation D, 2026-10-13): asking Burrow with an explicit scope
 // (askScopes.ts). Your work's Ask field (StudioHome.tsx) runs it. The top
 // bar's Ask ⌄ panel, which also ran it, was removed on 2026-10-21: its other
 // places each have their own button (the workspace's message box, the orb,
@@ -11,11 +11,11 @@ import { canLeaveConversation, chatAgentSessionKey, chatBusy, chatCwd, flashFoot
 import { askProject, goToPage, quickAskDraft, sendQuickAsk, setQuickAskDraft, workspaces } from './workspaces';
 import { mainAgentOpen, openMainAgent } from './mainAgent';
 
-const LAST_KEY = 'hollow.ask.lastScope';
+const LAST_KEY = 'burrow.ask.lastScope';
 /** A saved choice: the two scopes One Ask removed map to the chat nearest
- *  them, Answer from my notes to a quick chat and Plan it in Hollow to the
+ *  them, Answer from my notes to a quick chat and Plan it in Burrow to the
  *  Main agent, so a person who used them still starts where they would. */
-const SAVED: Readonly<Record<string, AskScope>> = { main: 'main', quick: 'quick', notes: 'quick', hollow: 'main' };
+const SAVED: Readonly<Record<string, AskScope>> = { main: 'main', quick: 'quick', notes: 'quick', burrow: 'main' };
 const stored = (): AskScope | null => { try { const v = localStorage.getItem(LAST_KEY); return v != null && Object.hasOwn(SAVED, v) ? SAVED[v] : null; } catch { return null; } };
 const [lastScope, setLastScope] = createSignal<AskScope | null>(stored());
 export const lastAskScope = lastScope;
@@ -23,7 +23,7 @@ export const lastAskScope = lastScope;
 // The removed panel kept an unsent draft here: its text shows in Your work's
 // Ask field instead (2026-10-21). The saved copy stays until the field moves
 // on (sent, cleared or edited), so a reload before then doesn't lose it.
-const OLD_DRAFT_KEY = 'hollow.ask.draft';
+const OLD_DRAFT_KEY = 'burrow.ask.draft';
 const dropOldDraft = () => { try { localStorage.removeItem(OLD_DRAFT_KEY); } catch { /* gone with the session */ } };
 try {
   const old = localStorage.getItem(OLD_DRAFT_KEY);

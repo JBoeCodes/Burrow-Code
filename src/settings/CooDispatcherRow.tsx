@@ -55,7 +55,7 @@ export function CooDispatcherRow() {
           <label for="coo-dispatcher" class="settings-row-k">COO on this Mac</label>
           <div class="settings-row-v">With a runner COO paired, it answers quick questions and sends long work there.</div>
           <MoreFold>
-            <div class="settings-row-v">As the dispatcher, this Mac's COO answers quick questions itself and sends long work to the paired Mac that runs a runner COO, asking you on a card first. Always the full COO keeps all its work on this Mac, as with no runner COO paired. A runner COO starts with hollow serve runner-coo on at that Mac, after you pair it. The next COO turn uses your choice.</div>
+            <div class="settings-row-v">As the dispatcher, this Mac's COO answers quick questions itself and sends long work to the paired Mac that runs a runner COO, asking you on a card first. Always the full COO keeps all its work on this Mac, as with no runner COO paired. A runner COO starts with burrow serve runner-coo on at that Mac, after you pair it. The next COO turn uses your choice.</div>
           </MoreFold>
           <Show when={dispatcherLine(mainAgentStatus()?.dispatcher)}>{line => <div class="settings-row-v">{line()}</div>}</Show>
           <Show when={startableRunner(mainAgentStatus()?.dispatcher)}>{r => (

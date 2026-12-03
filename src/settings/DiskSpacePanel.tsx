@@ -21,7 +21,7 @@ const [deleted, setDeleted] = createSignal(0);
 
 /**
  * Settings, Advanced, Disk space (overnight D1): free space against the
- * threshold Hollow warns at, and Hollow's largest folders. On demand, since
+ * threshold Burrow warns at, and Burrow's largest folders. On demand, since
  * sizing runs `du` for up to 20 s. Measuring deletes nothing.
  *
  * Its two cleanup buttons (overnight H20) are the person's click for the
@@ -61,7 +61,7 @@ export function DiskSpacePanel() {
       const gb = await api.setDiskThreshold(parsed.gb);
       setSavedGb(gb);
       setEdited(false);
-      setSaved(`Hollow now warns under ${gb} GB.`);
+      setSaved(`Burrow now warns under ${gb} GB.`);
       // The last measure under the new threshold: no need to size again.
       const r = report();
       if (r) setReport(withThreshold(r, gb));
@@ -86,7 +86,7 @@ export function DiskSpacePanel() {
   async function cleanup(which: 'prune' | 'clean' | 'indexes') {
     if (busy() || cleaning()) return;
     setCleaning(which);
-    setCleanNote({ prune: 'Reading the install build folders…', clean: 'Reading the worktrees (this can take some seconds)…', indexes: "Reading Hollow's indexes…" }[which]);
+    setCleanNote({ prune: 'Reading the install build folders…', clean: 'Reading the worktrees (this can take some seconds)…', indexes: "Reading Burrow's indexes…" }[which]);
     setCleanError('');
     let done = '';
     let ran = false;
@@ -169,10 +169,10 @@ export function DiskSpacePanel() {
     <Show when={fieldError()}>{msg => <div id="disk-threshold-error"><ErrorText class="settings-row-warn" text={msg()}/></div>}</Show>
     <Show when={saved()}><p class="disk-note" role="status">{saved()}</p></Show>
     {/* Always mounted, so the first result is announced too. */}
-    <p class="disk-note" classList={{ 'settings-row-warn': !!report()?.low }} role="status">{busy() ? 'Measuring Hollow\'s folders…' : report() ? diskSummary(report()!) : ''}</p>
+    <p class="disk-note" classList={{ 'settings-row-warn': !!report()?.low }} role="status">{busy() ? 'Measuring Burrow\'s folders…' : report() ? diskSummary(report()!) : ''}</p>
     <Show when={error()}>{msg => <ErrorText class="settings-row-warn" text={msg()}/>}</Show>
     <Show when={report()}>{r =>
-      <ul class="disk-folders" role="list" aria-label="Hollow's largest folders">
+      <ul class="disk-folders" role="list" aria-label="Burrow's largest folders">
         <For each={r().folders}>{f =>
           <li><span class="disk-folder-path" title={f.path}>{f.path}</span> <span class="disk-folder-size">{folderSize(f)}</span></li>}
         </For>

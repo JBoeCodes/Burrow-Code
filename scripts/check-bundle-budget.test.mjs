@@ -25,8 +25,8 @@ const healthy = () => [
   { name: 'MarkdownEditor-abc.js', size: 542 * KB },
   { name: 'MissionControl-abc.js', size: 12 * KB },
   { name: 'index-abc.js', size: 150 * KB },
-  { name: 'hollow-doorway-landscape-abc.jpg', size: 791 * KB },
-  { name: 'hollow-mark-96-abc.png', size: 8 * KB },
+  { name: 'burrow-doorway-landscape-abc.jpg', size: 791 * KB },
+  { name: 'burrow-mark-96-abc.png', size: 8 * KB },
 ];
 
 test('every named-chunk budget names a module that still exists in src/', () => {
@@ -67,7 +67,7 @@ test('the CLI reads the assets folder it is given and exits non-zero on a breach
     writeFileSync(join(dir, 'MarkdownEditor-x.js'), Buffer.alloc(10 * KB));
     writeFileSync(join(dir, 'MissionControl-x.js'), Buffer.alloc(10 * KB));
     writeFileSync(join(dir, 'index-x.css'), Buffer.alloc(10 * KB));
-    writeFileSync(join(dir, 'hollow-mark-96-x.png'), Buffer.alloc(4 * KB));
+    writeFileSync(join(dir, 'burrow-mark-96-x.png'), Buffer.alloc(4 * KB));
     assert.match(execFileSync(process.execPath, [script, dir], { encoding: 'utf8' }), /bundle-budget: ok/);
 
     writeFileSync(join(dir, 'App--x.js'), Buffer.alloc(341 * KB));
@@ -85,17 +85,17 @@ test('a bundled image over 1 MB fails, so the 3.19 MB Home PNG cannot come back 
   assets.find(f => f.name.endsWith('.jpg')).size = 3116 * KB;
   const failures = checkBudgets(assets);
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /hollow-doorway-landscape-abc\.jpg .* > image budget/);
+  assert.match(failures[0], /burrow-doorway-landscape-abc\.jpg .* > image budget/);
 });
 
 test('the rail mark stays a small copy, not the 688 KB icon master', () => {
   const assets = healthy();
-  assets.push({ name: 'hollow-doorway-studio-v2-abc.png', size: 672 * KB });
-  assets.find(f => f.name.startsWith('hollow-mark-96-')).size = 672 * KB;
+  assets.push({ name: 'burrow-doorway-studio-v2-abc.png', size: 672 * KB });
+  assets.find(f => f.name.startsWith('burrow-mark-96-')).size = 672 * KB;
   const failures = checkBudgets(assets);
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /hollow-mark-96-abc\.png .* > rail-mark budget/);
-  assert.match(checkBudgets(healthy().filter(f => !f.name.startsWith('hollow-mark-96-')))[0], /rail-mark budget matches no asset/);
+  assert.match(failures[0], /burrow-mark-96-abc\.png .* > rail-mark budget/);
+  assert.match(checkBudgets(healthy().filter(f => !f.name.startsWith('burrow-mark-96-')))[0], /rail-mark budget matches no asset/);
 });
 
 test('the launch set counts index, App, its preload group and static imports, not lazy chunks', () => {

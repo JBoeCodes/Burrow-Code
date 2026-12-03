@@ -14,13 +14,13 @@ test('a comment covers only the immediately following narrow block', () => {
 });
 
 test('local pane containers are independent of window widths', () => {
-  const text = '@container (max-width:420px) { .a {} } @container hollow-window (max-width:53.75em) { .b {} }';
+  const text = '@container (max-width:420px) { .a {} } @container burrow-window (max-width:53.75em) { .b {} }';
   assert.deepEqual(windowBreakpoints([{ name: 'example.css', text }]), { widths: ['(max-width:53.75em)'], problems: [] });
 });
 
 test('the rail compact token cannot drift from the shared CSS threshold', () => {
   for (const declaration of ['--window-compact-em: 54;', '']) {
-    const text = `:root { ${declaration} } @container hollow-window (max-width: 53.75em) { body {} }`;
+    const text = `:root { ${declaration} } @container burrow-window (max-width: 53.75em) { body {} }`;
     assert.ok(windowBreakpoints([{ name: 'tokens.css', text }]).problems.some(p => p.includes('--window-compact-em')));
   }
 });

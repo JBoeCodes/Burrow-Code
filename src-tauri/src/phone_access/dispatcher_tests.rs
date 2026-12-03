@@ -471,7 +471,7 @@ async fn a_routed_turn_survives_a_restart_and_notifies_once() {
     book.hub.forget_routed_in_memory(&id);
     assert!(book.hub.routed_waiting().is_empty());
     assert_eq!(book.hub.watched(&id), (false, None));
-    // The turn ends while Hollow is closed.
+    // The turn ends while Burrow is closed.
     let row = crate::run_queue::newest_chat_row(&rig.vault, RUNNER_COO)
         .unwrap()
         .unwrap();

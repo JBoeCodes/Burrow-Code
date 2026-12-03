@@ -2,7 +2,7 @@
 /* "How background work runs" (plan completion L2): a quiet disclosure on
    Automations. Four short columns that wrap; no cards inside cards. */
 .background-work { margin: 0 var(--sp-6) var(--sp-2); font-size: var(--fs-meta); flex: 0 0 auto; }
-@container hollow-window (max-width: 68.75em) { .background-work { margin: 0 var(--sp-4) var(--sp-2); } }
+@container burrow-window (max-width: 68.75em) { .background-work { margin: 0 var(--sp-4) var(--sp-2); } }
 .background-work > summary { cursor: pointer; color: var(--muted); font: 500 var(--fs-meta) var(--ui); width: fit-content; }
 .background-work > summary:hover, .background-work[open] > summary { color: var(--ink); }
 .background-work-lead, .background-work-common { margin: var(--sp-2) 0; color: var(--muted); max-width: var(--measure); }

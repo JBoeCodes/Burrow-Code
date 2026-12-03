@@ -78,14 +78,14 @@ export function elapsedText(ms: number): string {
 }
 
 /** Whether typing `draft` in the composer wakes the model: not while it is
- *  a `/` command (`/model`, `/new`…), which Hollow may handle itself (sending
+ *  a `/` command (`/model`, `/new`…), which Burrow may handle itself (sending
  *  one to the agent still wakes it), nor an emptied box. */
 export function typingWakes(draft: string): boolean {
   const text = draft.trimStart();
   return text.length > 0 && !text.startsWith('/');
 }
 
-const IDLE_TITLE = 'Hollow starts it when you type or send a message here, or press Start now; never on its own. A start after about 10 idle minutes takes 4 to 6 minutes, and a message sent meanwhile waits for it.';
+const IDLE_TITLE = 'Burrow starts it when you type or send a message here, or press Start now; never on its own. A start after about 10 idle minutes takes 4 to 6 minutes, and a message sent meanwhile waits for it.';
 
 /** The chip for entry `name` at `now`. */
 export function wakeChip(name: string, wake: EntryWake, now: number): WakeChip {
@@ -94,7 +94,7 @@ export function wakeChip(name: string, wake: EntryWake, now: number): WakeChip {
   if (sending != null && now - sending < SLOW_PING_MS) {
     // Every wake gets the grace: an awake model answers well inside it.
     if (fresh) return { kind: 'ready', text: `${name} is ready`, note: `Answered in ${formatMs(last!.ms)}`, startNow: 'hide', title: 'It sleeps again after about 10 idle minutes.' };
-    return { kind: 'checking', text: `Checking ${name}…`, startNow: 'hide', title: 'Hollow is asking whether the model is up.' };
+    return { kind: 'checking', text: `Checking ${name}…`, startNow: 'hide', title: 'Burrow is asking whether the model is up.' };
   }
   if (sending != null) {
     const long = now - sending >= LONG_START_MS;
@@ -113,7 +113,7 @@ export function wakeChip(name: string, wake: EntryWake, now: number): WakeChip {
       text: `${name} didn't start. ${last.error ?? 'The model gave no answer.'}`,
       note: wait > 0 ? `Start now works again in ${elapsedText(wait)}` : undefined,
       startNow: wait > 0 ? 'wait' : 'show',
-      title: 'Hollow starts a model at most once every 2 minutes.',
+      title: 'Burrow starts a model at most once every 2 minutes.',
     };
   }
   if (fresh) {

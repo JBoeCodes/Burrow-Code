@@ -38,10 +38,10 @@
 .skill-copy-text { display: grid; gap: 2px; min-width: 0; }
 .skill-instructions { margin-top: var(--sp-5); border-top: 1px solid var(--hairline-soft); padding-top: var(--sp-3); }
 .skills-intro { max-width: 520px; margin: var(--sp-7) auto; text-align: center; color: var(--body); }
-@container hollow-window (max-width: 68.75em) {
+@container burrow-window (max-width: 68.75em) {
   .skills-panes { grid-template-columns: 1fr; grid-template-rows: minmax(160px, 40%) minmax(0, 1fr); }
 }
-@container hollow-window (max-width: 68.75em) {
+@container burrow-window (max-width: 68.75em) {
   .skills-list { border-right: 0; border-bottom: 1px solid var(--hairline-soft); }
 }
 
@@ -87,7 +87,7 @@
 .skill-import-scripts { display: block; margin-top: var(--sp-1); font: var(--fs-caption) var(--mono); color: var(--body); overflow-wrap: anywhere; }
 /* Repo ideas 10-27 #2: a shared skill's Source, its local note, and an
    update's differences on Import's card. Plain text first; no warning look
-   for "Not imported by Hollow". */
+   for "Not imported by Burrow". */
 .skill-source { max-width: var(--measure); margin-top: var(--sp-4); font-size: var(--fs-meta); color: var(--body); }
 .skill-source-from { margin: 0; overflow-wrap: anywhere; }
 .skill-source-changed, .skill-note { margin-top: var(--sp-2); }

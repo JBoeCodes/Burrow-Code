@@ -24,6 +24,6 @@ it('renders GitHub alerts and keeps ordinary blockquotes ordinary', () => {
 });
 
 it('accepts only exact conversation keys with no queries, traversal or alternate action', () => {
-  expect(threadKey('hollow://conversation/s-20261120-abc')).toBe('s-20261120-abc');
-  for (const ref of ['hollow://issue/ENG-1', 'hollow://conversation/../secret', 'hollow://conversation/s-a?send=x', 'hollow://conversation/s-a#x', 'hollow://conversation/%2fetc', 'https://conversation/s-a']) expect(threadKey(ref)).toBeNull();
+  expect(threadKey('burrow://conversation/s-20261120-abc')).toBe('s-20261120-abc');
+  for (const ref of ['burrow://issue/ENG-1', 'burrow://conversation/../secret', 'burrow://conversation/s-a?send=x', 'burrow://conversation/s-a#x', 'burrow://conversation/%2fetc', 'https://conversation/s-a']) expect(threadKey(ref)).toBeNull();
 });

@@ -18,7 +18,7 @@
 //! a branch in a folder of its own would leave the project's sidebar. When
 //! K owns an isolated worktree and CP1 recorded the chosen turn's after
 //! checkpoint, the branch keeps that checkpoint reachable as
-//! `refs/hollow/branches/<B>` and lists the paths that differ from it now,
+//! `refs/burrow/branches/<B>` and lists the paths that differ from it now,
 //! so the files as they were at the branch point are one `git diff` away.
 //! Two chats in one worktree are not isolated, so CP1 records no more
 //! checkpoints for either (the confirm says so first).
@@ -234,7 +234,7 @@ pub(crate) fn branch(
             )
             .optional()
             .map_err(|e| format!("branch read: {e}"))?
-            .ok_or_else(|| refuse("That chat isn't in Hollow."))?;
+            .ok_or_else(|| refuse("That chat isn't in Burrow."))?;
         let branch_key = fresh_key(tx)?;
         let copied = tx
             .execute(
@@ -454,7 +454,7 @@ pub(crate) fn handoff(vault: &Path, key: &str) -> Result<String, String> {
     let mut evidence = format!("Evidence: branch chat {key}");
     if info.checkpoint.is_some() {
         evidence.push_str(&format!(
-            "; the files at the branch point: git ref refs/hollow/branches/{key}"
+            "; the files at the branch point: git ref refs/burrow/branches/{key}"
         ));
     }
     lines.push(evidence);

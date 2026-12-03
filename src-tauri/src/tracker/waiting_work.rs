@@ -1,24 +1,24 @@
 //! Waiting on you items as tracker issues (two-Macs T3b, 2026-11-15;
-//! decision c5 of `workspaces/main/outputs/hollow-next-build-decisions-2026-11-14.md`).
+//! decision c5 of `workspaces/main/outputs/burrow-next-build-decisions-2026-11-14.md`).
 //!
-//! Hollow's Waiting on you list ([`crate::needs_you`]) stays where the
+//! Burrow's Waiting on you list ([`crate::needs_you`]) stays where the
 //! person reads and answers; each item that has waited a while also gets a
 //! copy in the tracker: one issue, assigned to the signed-in user (the
 //! adapter's viewer, never a fixed id), labelled `needs-review`. When the
-//! item is answered, dismissed or done in Hollow, the issue gets one comment
+//! item is answered, dismissed or done in Burrow, the issue gets one comment
 //! saying how (host copy, redacted) and moves to its team's completed state.
 //!
 //! Which items: questions, ask-canvases, review items, results to review
 //! and sync conflicts ([`MIRRORED_KINDS`]) that appeared after the current
 //! mode began (no backlog) and have waited [`MIRROR_AFTER_MINUTES`].
 //! Approval cards (on screen for minutes), failures (notifications), the
-//! restart offer and conflict copies stay in Hollow only.
+//! restart offer and conflict copies stay in Burrow only.
 //!
 //! Where (T1's rule, [`super::chat_work::destination`]): an item in a
 //! workspace that names its tracker project involves the team, so it goes
 //! to team ENG in that project with a generic title and a close comment that
 //! carries nothing of the item; any other (a learning, a personal decision,
-//! a question in quick chats) is the person's and Hollow's, team PER, with
+//! a question in quick chats) is the person's and Burrow's, team PER, with
 //! the item's own title, redacted.
 //!
 //! Settings' "Track agent work" gates it as it gates T3a: `off` nothing,
@@ -28,7 +28,7 @@
 //! is the idempotency key: its link, a dry run's row or a failed create in
 //! the last hour decides it, so a retry, a restart or a re-render never
 //! files a second issue; a refusal decides nothing. The close is queued once
-//! (`outcome_at`), only for a link Hollow created whose team has a completed
+//! (`outcome_at`), only for a link Burrow created whose team has a completed
 //! state, after a positive signal or two complete passes without the item,
 //! and the outbox closes only that issue.
 
@@ -84,7 +84,7 @@ pub(crate) struct Reconciled {
 
 /// Where the current mode's start is kept (sessions store `derived_state`,
 /// one row for the vault): `{"mode": "on"|"dryRun"|"off", "since": ...}`.
-const SINCE_KEY: &str = "s-hollow-waiting-copies";
+const SINCE_KEY: &str = "s-burrow-waiting-copies";
 const SINCE_KIND: &str = "t3b-since";
 /// When each changed result was first seen waiting (`{item id: time}`),
 /// beside the mode's start: a changed result's own time is its file's
@@ -334,10 +334,10 @@ pub(crate) fn clock(
             crate::audit::Write {
                 action: "create",
                 session_key: Some(SINCE_UNKNOWN),
-                asked_by: "hollow".into(),
+                asked_by: "burrow".into(),
                 request_key: Some(SINCE_UNKNOWN),
                 outcome: "skipped",
-                detail: Some("Hollow couldn't read when copying Waiting on you items and commitments began, so it files none until it can.".into()),
+                detail: Some("Burrow couldn't read when copying Waiting on you items and commitments began, so it files none until it can.".into()),
                 ..crate::audit::Write::default()
             },
         );
@@ -467,12 +467,12 @@ pub(crate) fn settle(
             crate::audit::Write {
                 action: "update",
                 session_key: Some(&link.session_key),
-                asked_by: "hollow".into(),
+                asked_by: "burrow".into(),
                 issue_id: link.issue_id.as_deref(),
                 issue_key: link.issue_key.as_deref(),
                 request_key: Some(&format!("{create}-no-completed-state")),
                 outcome: "skipped",
-                detail: Some("The issue's team has no completed state Hollow can close it in, so the close waits and is tried again.".into()),
+                detail: Some("The issue's team has no completed state Burrow can close it in, so the close waits and is tried again.".into()),
                 ..crate::audit::Write::default()
             },
         );
@@ -493,7 +493,7 @@ fn item_time(item: &NeedsYouItem) -> Option<DateTime<Utc>> {
 }
 
 /// Appeared once the current mode had begun: an item with no time can't
-/// show it did, so it is never copied (it stays in Hollow).
+/// show it did, so it is never copied (it stays in Burrow).
 fn appeared_after(item: &NeedsYouItem, since: DateTime<Utc>) -> bool {
     item_time(item).is_some_and(|at| at >= since)
 }
@@ -543,11 +543,11 @@ fn kind_label(item: &NeedsYouItem) -> &'static str {
 }
 
 /// The issue's description: host facts only. The item's own text stays in
-/// Hollow; the title is the item's own (redacted) in HOL only, a generic
+/// Burrow; the title is the item's own (redacted) in HOL only, a generic
 /// "A <kind> waiting on you" in team ENG.
 pub(crate) fn description(item: &NeedsYouItem) -> String {
     format!(
-        "A {} is waiting on you in Hollow ({}). Answer it there, in Waiting on you; this issue closes on its own when it is answered, dismissed or done.\n\n+++ Agent notes\n\nCreated by Hollow as a copy of a Waiting on you item (Settings, Track agent work). Hollow stays where it is answered; it comments how it ended here and closes this issue. Kind {}; chat session {}.\n\n+++",
+        "A {} is waiting on you in Burrow ({}). Answer it there, in Waiting on you; this issue closes on its own when it is answered, dismissed or done.\n\n+++ Agent notes\n\nCreated by Burrow as a copy of a Waiting on you item (Settings, Track agent work). Burrow stays where it is answered; it comments how it ended here and closes this issue. Kind {}; chat session {}.\n\n+++",
         kind_label(item),
         item.workspace_id
             .as_deref()
@@ -646,7 +646,7 @@ pub(crate) fn file_copy(vault: &Path, running: &Running, copy: &Copy<'_>) -> boo
             crate::audit::Write {
                 action: "create",
                 session_key: Some(copy.key),
-                asked_by: "hollow".into(),
+                asked_by: "burrow".into(),
                 workspace_id: copy.workspace_id,
                 after: Some(after),
                 request_key: Some(request),
@@ -672,7 +672,7 @@ pub(crate) fn file_copy(vault: &Path, running: &Running, copy: &Copy<'_>) -> boo
         audit(
             "skipped",
             format!(
-                "Dry run: Hollow would file this {} as an issue in team {team_key}, assigned to you with {}{due}; nothing was sent.",
+                "Dry run: Burrow would file this {} as an issue in team {team_key}, assigned to you with {}{due}; nothing was sent.",
                 copy.what, copy.label
             ),
             copy.create,
@@ -731,7 +731,7 @@ fn close(vault: &Path, link: &WorkLink, answer: String) -> bool {
     }
 }
 
-const GONE: &str = "No longer waiting in Hollow: answered, dismissed or done.";
+const GONE: &str = "No longer waiting in Burrow: answered, dismissed or done.";
 
 /// How a vanished item ended.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -759,16 +759,16 @@ pub(crate) fn answer_of(vault: &Path, item_id: &str, shared: bool) -> Option<End
         "question" => match crate::interactions::get(vault, source) {
             Ok(Some(card)) => match card.status.as_str() {
                 "pending" | "stale" => None,
-                "answered" if shared => ended("Answered in Hollow.", true),
+                "answered" if shared => ended("Answered in Burrow.", true),
                 "answered" => ended(
                     format!(
-                        "Answered in Hollow: {}.",
+                        "Answered in Burrow: {}.",
                         answer_summary(&card.request, card.answer.as_ref())
                     ),
                     true,
                 ),
-                "dismissed" => ended("Dismissed in Hollow.", true),
-                other => ended(format!("Closed in Hollow ({}).", word(other)), true),
+                "dismissed" => ended("Dismissed in Burrow.", true),
+                other => ended(format!("Closed in Burrow ({}).", word(other)), true),
             },
             Ok(None) => ended(GONE, false),
             Err(_) => None,
@@ -780,16 +780,16 @@ pub(crate) fn answer_of(vault: &Path, item_id: &str, shared: bool) -> Option<End
                 .map(|r| r.status.as_str())
             {
                 Some("pending" | "applying" | "snoozed") => None,
-                Some("accepted") => ended("Accepted in Hollow.", true),
-                Some("rejected") => ended("Rejected in Hollow.", true),
-                Some(other) => ended(format!("Closed in Hollow ({}).", word(other)), true),
+                Some("accepted") => ended("Accepted in Burrow.", true),
+                Some("rejected") => ended("Rejected in Burrow.", true),
+                Some(other) => ended(format!("Closed in Burrow ({}).", word(other)), true),
                 None => ended(GONE, false),
             },
             Err(_) => None,
         },
-        "result" => ended("Reviewed in Hollow.", false),
-        "conflict" => ended("Resolved in Hollow.", false),
-        "canvas" => ended("Answered in its chat in Hollow.", false),
+        "result" => ended("Reviewed in Burrow.", false),
+        "conflict" => ended("Resolved in Burrow.", false),
+        "canvas" => ended("Answered in its chat in Burrow.", false),
         _ => ended(GONE, false),
     }
 }
@@ -806,7 +806,7 @@ fn word(status: &str) -> String {
 /// A short account of a question's answer: yes or no, the chosen options'
 /// labels (the question's own option text), a count of verdicts. Anything
 /// the person wrote in their own words is never quoted: it says a written
-/// answer stays in Hollow.
+/// answer stays in Burrow.
 pub(crate) fn answer_summary(
     request: &serde_json::Value,
     answer: Option<&serde_json::Value>,
@@ -856,7 +856,7 @@ pub(crate) fn answer_summary(
         }
     }
     if written {
-        parts.push("a written answer (kept in Hollow)".into());
+        parts.push("a written answer (kept in Burrow)".into());
     }
     if parts.is_empty() {
         "an answer".into()

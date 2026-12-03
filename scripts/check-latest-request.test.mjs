@@ -16,7 +16,7 @@ test('X21b: the stores and the three pure factories are checked too', () => {
     'src/store/workspaces.ts',
   ]) assert.ok(MIGRATED.includes(f), f);
   // Run 15 P4 deleted From other apps' page and store (two migrated files);
-  // One Ask (2026-11-03) deleted Ask Hollow's store.
+  // One Ask (2026-11-03) deleted Ask Burrow's store.
   // Overnight 11-08 S5 deleted the Votes list (FeedbackPanel); the 11-10
   // sweep deleted its unused store (store/feedback.ts).
   assert.equal(MIGRATED.length, 20);

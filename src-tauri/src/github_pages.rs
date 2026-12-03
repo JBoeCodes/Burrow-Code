@@ -52,7 +52,7 @@ pub struct GhLabel {
 }
 
 /// A team AI issue named by a pull request or issue. `tracked` means the
-/// vault's tracker mirror has it, so it can open in Hollow's Tasks and in Linear.
+/// vault's tracker mirror has it, so it can open in Burrow's Tasks and in Linear.
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct LinearRef {

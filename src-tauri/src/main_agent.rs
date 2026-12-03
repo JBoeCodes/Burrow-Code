@@ -2,7 +2,7 @@
 //! `docs/COO.md`).
 //!
 //! **The chats it started** ([`children`]): every durable child task a Main
-//! agent conversation queued (`hollow_app` `start_session` /
+//! agent conversation queued (`burrow_app` `start_session` /
 //! `send_to_session`, recorded by `delegation.rs` with its run-queue row) in
 //! the last [`LOOKBACK_DAYS`] days, with the row's state, its workspace, its
 //! cost and whether the Main agent has been told it ended. The top bar's
@@ -12,14 +12,14 @@
 //! Elsewhere a parent conversation learns that a child ended when it next
 //! takes a turn (`descendants::notes_for_turn`), or when it asked to be woken
 //! for it (`wake_me::schedule_on_end`, overnight OB10b). The Main agent is meant
-//! to watch work, so when a chat it started ends, Hollow queues one turn in
+//! to watch work, so when a chat it started ends, Burrow queues one turn in
 //! *today's* Main agent thread (the one the orb opens; a new one when today
 //! has none), listing the ended chats in its message ([`Wake::message`]) and
 //! recording them as reported (`deliver_child` via `wake`). Guards:
 //! - only a turn that ran and ended is news (`done`, `failed`,
 //!   `interrupted`), never one the person stopped or that never ran;
 //! - a chat that handed over is news when the last successor of its chain
-//!   ends ([`chain_end`]); the day's cap holds back only chats Hollow's own
+//!   ends ([`chain_end`]); the day's cap holds back only chats Burrow's own
 //!   turns started, and a held-back wake is kept with its reason
 //!   ([`Decision::Skipped`], shown in the side band) (overnight 10-11 A1);
 //! - each child turn wakes at most once, within [`WAKE_WINDOW_HOURS`] of its
@@ -32,7 +32,7 @@
 //! - a wake turn runs in the thread's own last mode ([`wake_mode`],
 //!   2026-11-12; before, it was capped at `acceptEdits`): what it may do with
 //!   nobody watching is limited by the unattended allow list
-//!   ([`unattended`]) and Hollow's cards, not by its mode; one check runs at
+//!   ([`unattended`]) and Burrow's cards, not by its mode; one check runs at
 //!   a time ([`WAKE_LOCK`]).
 //!
 //! **Check-ins (M3)** ([`decide_pulse`]), **acting on its own (M4)**
@@ -51,7 +51,7 @@ use std::path::{Path, PathBuf};
 
 /// The Main agent prompt's line about its schedule (M3): what really runs
 /// it, so the standing orders' wording never reads as a promise of its own.
-pub(crate) const SCHEDULE_NOTE: &str = "How you are run: when the person messages you; when a chat you started ends (Hollow wakes you once to report it); when a swarm you ran finishes; and at check-ins on the schedule in Settings → Background work → COO (by default every 30 minutes, 8:00 to 18:00 on working days), which reach you only when something new came up or at the day's first check-in, and never past the day's cost cap. Settings decide the schedule; your standing orders say what to watch. If asked, describe exactly this.";
+pub(crate) const SCHEDULE_NOTE: &str = "How you are run: when the person messages you; when a chat you started ends (Burrow wakes you once to report it); when a swarm you ran finishes; and at check-ins on the schedule in Settings → Background work → COO (by default every 30 minutes, 8:00 to 18:00 on working days), which reach you only when something new came up or at the day's first check-in, and never past the day's cost cap. Settings decide the schedule; your standing orders say what to watch. If asked, describe exactly this.";
 
 /// Claude tool rules that keep a Main agent turn's own file tools off the
 /// standing orders (`chat.rs`).
@@ -62,44 +62,44 @@ pub(crate) const STANDING_ORDERS_DENY: &[&str] = &[
 ];
 
 /// How a wake turn's message starts; the webview shows such a message as a
-/// note from Hollow, not as something the person typed (`src/mainAgent.ts`).
-pub(crate) const WAKE_PREFIX: &str = "⟲ Hollow:";
+/// note from Burrow, not as something the person typed (`src/mainAgent.ts`).
+pub(crate) const WAKE_PREFIX: &str = "⟲ Burrow:";
 /// The message of a wake turn, followed by one line per finished chat with
 /// its summary (`descendants::child_summary`, overnight OB17): the end of its
 /// answer, its files and pull requests.
-pub(crate) const WAKE_MESSAGE: &str = "⟲ Hollow: a chat you started has finished. Its answer, files and pull requests are below; call read_session only when you need more. Report in two or three lines what it found and what is next. This is a check-in, not a new request: don't start new work unless the person already asked for this follow-up.";
+pub(crate) const WAKE_MESSAGE: &str = "⟲ Burrow: a chat you started has finished. Its answer, files and pull requests are below; call read_session only when you need more. Report in two or three lines what it found and what is next. This is a check-in, not a new request: don't start new work unless the person already asked for this follow-up.";
 /// The wake message from V5b until T3a (2026-11-15), when Main's chats table
 /// in PLAN.md stopped being written: stored turns open with it too.
-pub(crate) const V5B_WAKE_MESSAGE: &str = "⟲ Hollow: a chat you started has finished. Its answer, files and pull requests are below; call read_session only when you need more. Report in two or three lines what it found and what is next, and log it in PLAN.md. This is a check-in, not a new request: don't start new work unless the person already asked for this follow-up.";
+pub(crate) const V5B_WAKE_MESSAGE: &str = "⟲ Burrow: a chat you started has finished. Its answer, files and pull requests are below; call read_session only when you need more. Report in two or three lines what it found and what is next, and log it in PLAN.md. This is a check-in, not a new request: don't start new work unless the person already asked for this follow-up.";
 /// The wake message before V5b (2026-11-15): stored turns still open with it,
 /// so [`host_subject`] reads their lines too.
-pub(crate) const LEGACY_WAKE_MESSAGE: &str = "⟲ Hollow: a chat you started has finished. Its answer, files and pull requests are below; call read_session only when you need more. Report in two or three lines what it found and what is next, and update PLAN.md. This is a check-in, not a new request: don't start new work unless the person already asked for this follow-up.";
+pub(crate) const LEGACY_WAKE_MESSAGE: &str = "⟲ Burrow: a chat you started has finished. Its answer, files and pull requests are below; call read_session only when you need more. Report in two or three lines what it found and what is next, and update PLAN.md. This is a check-in, not a new request: don't start new work unless the person already asked for this follow-up.";
 /// How a check-in's message opens (then the time). The golden envelope's
 /// check-in (`chat_g2_budget_tests`, OB15) builds its text from it.
-pub(crate) const CHECKIN_OPEN: &str = "⟲ Hollow: check-in at";
+pub(crate) const CHECKIN_OPEN: &str = "⟲ Burrow: check-in at";
 /// What comes before a check-in's signal lines (one per line, then a blank
 /// line).
 pub(crate) const CHECKIN_NEW: &str = " New since your last check-in:\n";
 /// A wake line's place for a chat in no workspace.
 const NO_WORKSPACE: &str = "no workspace";
 /// How a finished swarm's wake message opens (then its goal).
-const SWARM_OPEN: &str = "⟲ Hollow: the swarm “";
+const SWARM_OPEN: &str = "⟲ Burrow: the swarm “";
 
-/// The `turns.asked_by` of a turn Hollow queued itself (OB20,
-/// `ChatSendRequest::host_asker`): every one starts `hollow:`, which is what
+/// The `turns.asked_by` of a turn Burrow queued itself (OB20,
+/// `ChatSendRequest::host_asker`): every one starts `burrow:`, which is what
 /// readers test (`session_store::person_asks`); `agent` is another agent's
 /// turn, and none (NULL) the person's. A wake for chats that ended.
-pub(crate) const ASKED_BY_WAKE: &str = "hollow:wake";
+pub(crate) const ASKED_BY_WAKE: &str = "burrow:wake";
 /// A check-in ([`decide_pulse`]).
-pub(crate) const ASKED_BY_CHECKIN: &str = "hollow:checkin";
+pub(crate) const ASKED_BY_CHECKIN: &str = "burrow:checkin";
 /// The weekly update's prose pass (`digest`).
-pub(crate) const ASKED_BY_WEEKLY: &str = "hollow:weekly";
+pub(crate) const ASKED_BY_WEEKLY: &str = "burrow:weekly";
 /// A wake-up an agent asked for (`wake_me::run_due`).
-pub(crate) const ASKED_BY_WAKE_ME: &str = "hollow:wake_me";
+pub(crate) const ASKED_BY_WAKE_ME: &str = "burrow:wake_me";
 /// A finished swarm's synthesis wake ([`advance`]).
-pub(crate) const ASKED_BY_SWARM: &str = "hollow:swarm";
+pub(crate) const ASKED_BY_SWARM: &str = "burrow:swarm";
 
-/// Whether `text` is one of Hollow's own check-ins or wakes: a
+/// Whether `text` is one of Burrow's own check-ins or wakes: a
 /// [`WAKE_PREFIX`] message (a finished chat, a check-in, a finished swarm, a
 /// `wake_me` wake-up, the weekly update, the morning review), except the two
 /// that open a conversation as its task: a step retry's seed and a friction
@@ -117,7 +117,7 @@ pub(crate) fn is_wake_message(text: &str) -> bool {
 /// and workspace names, read from its lines ([`Wake::message`]); a
 /// check-in's signal lines (an empty subject when nothing new came up).
 /// Its template ("report", "PLAN.md", "finished") is never the query.
-/// `None` for anything else, another Hollow message included (a swarm, a
+/// `None` for anything else, another Burrow message included (a swarm, a
 /// `wake_me` wake-up, the weekly update, the morning review): those read
 /// as their request.
 pub(crate) fn host_subject(asked: &str) -> Option<String> {
@@ -172,7 +172,7 @@ pub(crate) const LOOKBACK_DAYS: i64 = 7;
 /// The most started chats listed.
 const LIST_LIMIT: usize = 64;
 /// A child turn that ended longer ago than this never wakes anyone (it was
-/// missed while Hollow was closed, or before this existed).
+/// missed while Burrow was closed, or before this existed).
 pub(crate) const WAKE_WINDOW_HOURS: i64 = 6;
 /// Wakes in one local day.
 pub(crate) const MAX_WAKES_PER_DAY: u32 = 24;
@@ -207,9 +207,9 @@ pub struct MainAgentChild {
     pub reported: bool,
     /// The turn's cost with its own children's; `None` while unknown.
     pub cost_usd: Option<f64>,
-    /// Hollow asked for it (a wake or check-in turn started it), not the
+    /// Burrow asked for it (a wake or check-in turn started it), not the
     /// person: only these count toward the daily cap (overnight 10-11 A1).
-    pub by_hollow: bool,
+    pub by_burrow: bool,
     /// The successors it handed over to, oldest first; `status`, `live`,
     /// `finished_at` and `error` are the last one's (overnight 10-11 A1).
     pub successors: Vec<String>,
@@ -271,7 +271,7 @@ fn collect(
         Vec::new()
     };
     let mut seen = HashSet::new();
-    let mut asked_by_hollow: std::collections::HashMap<String, bool> = Default::default();
+    let mut asked_by_burrow: std::collections::HashMap<String, bool> = Default::default();
     let mut out = Vec::new();
     for (parent_key, parent_run, json) in rows {
         let Ok(record) = serde_json::from_str::<DelegationRecord>(&json) else {
@@ -355,7 +355,7 @@ fn collect(
         } else {
             None
         };
-        let by_hollow = *asked_by_hollow
+        let by_burrow = *asked_by_burrow
             .entry(parent_run.clone())
             .or_insert_with(|| unattended::is_unattended_run(vault, &parent_run));
         // Repo ideas 2026-10-27 #7: the ended chain's last answer, read for
@@ -393,7 +393,7 @@ fn collect(
             error: end.as_ref().and_then(|r| r.error.clone()),
             reported,
             cost_usd,
-            by_hollow,
+            by_burrow,
             end_queue_id: end.as_ref().map_or(queue_id, |r| r.id),
             successors,
             chain_ids,
@@ -541,16 +541,16 @@ pub struct WakeSkip {
 }
 
 /// After a Main agent turn ends, how long a wake waits, so a person reading
-/// that answer can reply before Hollow queues its own turn.
+/// that answer can reply before Burrow queues its own turn.
 pub(crate) const GRACE_SECS: i64 = 60;
 
-/// The mode a turn Hollow runs in a conversation on its own (a Main agent
+/// The mode a turn Burrow runs in a conversation on its own (a Main agent
 /// wake or check-in, an event trigger, an automation in the chat, a
 /// `sessions.wake_me` wake) starts from: the conversation's own last mode,
-/// kept as it is (bypass and auto too), or Hollow's default when it recorded
+/// kept as it is (bypass and auto too), or Burrow's default when it recorded
 /// none (`app_mcp::own_mode`). Until 2026-11-12 it was capped at
 /// `acceptEdits`, so a chat in another mode fell to Accept edits whenever
-/// Hollow ran a turn for it.
+/// Burrow ran a turn for it.
 pub(crate) fn wake_mode(last: Option<&str>) -> String {
     crate::app_mcp::own_mode(last).to_string()
 }
@@ -609,12 +609,12 @@ pub(crate) fn decide(vault: &Path, now: DateTime<Utc>, state: &WakeState) -> Dec
             &ended,
         );
     }
-    // The daily cap stops what Hollow runs on its own. A chat the person
+    // The daily cap stops what Burrow runs on its own. A chat the person
     // asked for is reported past it: hearing it ended is part of the ask
     // (overnight 10-11 A1: lanes the person started counted toward the cap
     // and silenced every wake after 17:51 on 10-10).
     let ended = if over_cap(vault, now, &settings()) {
-        let (asked, own): (Vec<_>, Vec<_>) = ended.into_iter().partition(|c| !c.by_hollow);
+        let (asked, own): (Vec<_>, Vec<_>) = ended.into_iter().partition(|c| !c.by_burrow);
         if asked.is_empty() {
             return skipped(
                 "today's cap for what it runs on its own is reached (Settings → COO)".into(),
@@ -767,7 +767,7 @@ pub(crate) fn record(state: &mut WakeState, wake: &Wake, today: &str) {
 fn state_root() -> Option<PathBuf> {
     #[cfg(test)]
     {
-        Some(crate::test_temp::process_dir("hollow-test-main-agent-"))
+        Some(crate::test_temp::process_dir("burrow-test-main-agent-"))
     }
     #[cfg(not(test))]
     {
@@ -926,7 +926,7 @@ pub(crate) fn after_chat_finished(app: &Core) {
 
 /// One minute's COO pass for `role` (M3b, `runner_coo`): the wake check,
 /// then the check-in where the role checks in. The app (`Single`) runs both,
-/// as before; `hollow serve` (runner or not) only the wake check.
+/// as before; `burrow serve` (runner or not) only the wake check.
 pub(crate) async fn coo_pass(app: &Core, role: crate::runner_coo::Role) {
     check(app.clone()).await;
     if role.check_ins() {
@@ -1091,7 +1091,7 @@ fn settings_path() -> Option<PathBuf> {
     state_root().map(|root| root.join("settings.json"))
 }
 
-/// The saved swarm limit, failing closed: a settings file Hollow can't read
+/// The saved swarm limit, failing closed: a settings file Burrow can't read
 /// or validate is an error, never the wider default (#1068 review). No file
 /// is the default.
 pub(crate) fn saved_swarm_max() -> Result<u32, String> {
@@ -1126,7 +1126,7 @@ pub(crate) fn settings() -> MainAgentSettings {
 }
 
 /// Settings from a saved file's text (`None`: no file, the defaults). A file
-/// Hollow can't use never widens what it may do: the defaults, but
+/// Burrow can't use never widens what it may do: the defaults, but
 /// suggesting only and without timed check-ins.
 pub(crate) fn settings_from(text: Option<&str>) -> MainAgentSettings {
     let Some(text) = text else {
@@ -1454,7 +1454,7 @@ pub(crate) fn decide_pulse(
 }
 
 /// What a check-in turn is told to do with what it noticed.
-pub(crate) const PULSE_GUIDANCE: &str = "Decide what needs the person. If nothing does, reply with exactly PULSE_OK and nothing else. Otherwise answer in a few short lines, then offer at most three suggestions as question cards: one ask_user_questions call (or one hollow-questions block, where that is how you ask) with a single-choice question per suggestion, its options Do it, Not now and Never, the one you recommend marked; then end your turn. Act on your own only as far as your standing orders and this run allow; ask in a suggestion for anything more.";
+pub(crate) const PULSE_GUIDANCE: &str = "Decide what needs the person. If nothing does, reply with exactly PULSE_OK and nothing else. Otherwise answer in a few short lines, then offer at most three suggestions as question cards: one ask_user_questions call (or one burrow-questions block, where that is how you ask) with a single-choice question per suggestion, its options Do it, Not now and Never, the one you recommend marked; then end your turn. Act on your own only as far as your standing orders and this run allow; ask in a suggestion for anything more.";
 
 /// Today's Main agent thread, as a check-in or a wake sees it.
 enum Thread {
@@ -1466,7 +1466,7 @@ enum Thread {
     Idle(Option<String>),
 }
 
-/// The Main agent's thread for a Hollow turn: its current conversation
+/// The Main agent's thread for a Burrow turn: its current conversation
 /// (the newest, `chat_chain::main_current`) whatever day it started while it
 /// has a turn queued or running or just answered, so a wake or check-in
 /// never opens a second thread beside it (one Main conversation,
@@ -1498,7 +1498,7 @@ fn today_thread(vault: &Path, cwd: &str, now: DateTime<Utc>) -> Thread {
     Thread::Idle(todays.then_some(key))
 }
 
-/// What a Hollow turn in a Main agent thread runs with ([`thread_basis`]).
+/// What a Burrow turn in a Main agent thread runs with ([`thread_basis`]).
 #[derive(Debug, Clone, PartialEq)]
 struct ThreadBasis {
     /// The target's native session (none for today's new thread).
@@ -1628,7 +1628,7 @@ async fn check_pulse(app: Core) {
     }
 }
 
-/// What [`queue_hollow_turn`] did.
+/// What [`queue_burrow_turn`] did.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum TurnQueued {
     Queued,
@@ -1638,21 +1638,21 @@ pub(crate) enum TurnQueued {
     Skipped(&'static str),
 }
 
-/// Queue one Hollow turn (`text` starts with [`WAKE_PREFIX`]) in today's
+/// Queue one Burrow turn (`text` starts with [`WAKE_PREFIX`]) in today's
 /// Main agent thread, as a check-in is: unattended, in the thread's own
 /// mode ([`wake_mode`]), never past the day's cap, never over a busy thread.
 /// Used by host window jobs (the weekly update's prose pass). `asker` is the
 /// turn's `asked_by` tag (an `ASKED_BY_*`).
-pub(crate) async fn queue_hollow_turn(
+pub(crate) async fn queue_burrow_turn(
     app: &impl crate::core_host::CoreHost,
     config: &crate::config::Config,
     text: String,
     asker: &'static str,
 ) -> TurnQueued {
-    queue_hollow_turn_as(&app.core(), config, text, false, asker).await
+    queue_burrow_turn_as(&app.core(), config, text, false, asker).await
 }
 
-async fn queue_hollow_turn_as(
+async fn queue_burrow_turn_as(
     app: &Core,
     config: &crate::config::Config,
     text: String,
@@ -1738,7 +1738,7 @@ fn continued_for(vault: &Path, wake: &Wake, now: DateTime<Utc>) -> Vec<String> {
 }
 
 /// The send for `wake`: depth 0, never typed, tagged `asker` (OB20), and
-/// continuing `continued_from` ([`continued_for`]): as Hollow's own turn
+/// continuing `continued_from` ([`continued_for`]): as Burrow's own turn
 /// (`host_asker`), it gets that thread's task state and key, not its turns.
 /// The phone API's push tests queue a wake through it too.
 pub(crate) fn wake_input(
@@ -1970,7 +1970,7 @@ pub(crate) fn agent_settings_card(
     if lines.is_empty() {
         return Err("Those are already the COO's settings. Nothing changed.".into());
     }
-    let mut card = crate::app_actions::Card::new("Hollow app tools: change the COO's settings");
+    let mut card = crate::app_actions::Card::new("Burrow app tools: change the COO's settings");
     for line in lines {
         card = card.line(line);
     }
@@ -2004,8 +2004,8 @@ pub struct MainAgentStatus {
     pub check_ins_today: u32,
     pub suggestions: SuggestionStats,
     pub act_on_own: bool,
-    /// M3b: this Hollow's COO role (`single` in the app, `runner` or `off`
-    /// in `hollow serve`; `runner_coo::Role`).
+    /// M3b: this Burrow's COO role (`single` in the app, `runner` or `off`
+    /// in `burrow serve`; `runner_coo::Role`).
     pub role: crate::runner_coo::Role,
     /// M3b: the runner COO's current chat, the one a peer reaches it at;
     /// `None` unless this is the runner and it has a thread.
@@ -2117,8 +2117,8 @@ pub async fn main_agent_children(
 
 // ── Acting on its own (M4) ─────────────────────────────────────────────
 
-/// Turns Hollow queued for the Main agent with nobody watching (wakes and
-/// check-ins), and what such a turn may do through Hollow app tools.
+/// Turns Burrow queued for the Main agent with nobody watching (wakes and
+/// check-ins), and what such a turn may do through Burrow app tools.
 ///
 /// The limits come from the 2026-10-07 decision (M-Q1, act on safe classes)
 /// and hold whatever the conversation's mode: reads; starting, steering or
@@ -2158,10 +2158,10 @@ pub(crate) mod unattended {
     }
 
     /// Whether history run `run_id` is an unattended Main agent turn: one
-    /// Hollow queued (registered), a chat such a turn started (registered by
+    /// Burrow queued (registered), a chat such a turn started (registered by
     /// `app_sessions::queue_turn` and swarm launches, so the limits pass
     /// down), or, failing closed across a restart or a fast first call, any
-    /// Main agent turn whose message is Hollow's ("⟲ Hollow:").
+    /// Main agent turn whose message is Burrow's ("⟲ Burrow:").
     pub(crate) fn is_unattended_run(vault: &Path, run_id: &str) -> bool {
         if run_id.trim().is_empty() {
             return false;
@@ -2178,7 +2178,7 @@ pub(crate) mod unattended {
 
     /// [`is_unattended_run`] from what is stored only, without this
     /// process's registry: the run's queue row was queued unattended, or it is
-    /// a Main agent turn whose message is Hollow's. What a later launch can
+    /// a Main agent turn whose message is Burrow's. What a later launch can
     /// still tell about an earlier launch's run (overnight A1).
     pub(crate) fn recorded_unattended(vault: &Path, run_id: &str) -> bool {
         if run_id.trim().is_empty() {
@@ -3037,7 +3037,7 @@ pub(crate) async fn start_swarm(
         "swarm": id,
         "parts": count,
         "model": shown_model,
-        "note": format!("Parts run on {shown_model} unless a part named its own. Hollow runs at most {concurrency} at once ({MAX_LIVE_BUILD} in build workspaces) and wakes you once every part has ended, to write outputs/swarms/{id}.md. Don't wait for it now."),
+        "note": format!("Parts run on {shown_model} unless a part named its own. Burrow runs at most {concurrency} at once ({MAX_LIVE_BUILD} in build workspaces) and wakes you once every part has ended, to write outputs/swarms/{id}.md. Don't wait for it now."),
     }))
 }
 
@@ -3186,7 +3186,7 @@ mod tests {
     }
 
     /// 2026-11-12: a wake keeps the thread's own mode (bypass and auto
-    /// too); none recorded is Hollow's default.
+    /// too); none recorded is Burrow's default.
     #[test]
     fn a_wake_runs_in_the_threads_own_mode() {
         assert_eq!(wake_mode(Some("bypassPermissions")), "bypassPermissions");
@@ -3234,7 +3234,7 @@ mod tests {
     }
 
     #[test]
-    fn the_wake_message_reads_as_hollows() {
+    fn the_wake_message_reads_as_burrows() {
         assert!(WAKE_MESSAGE.starts_with(WAKE_PREFIX));
         assert!(wake_of(&[7]).message().ends_with("\n\n- 7"));
         assert!(SCHEDULE_NOTE.contains("Settings → Background work → COO ("));
@@ -3842,7 +3842,7 @@ mod tests {
 
     /// Overnight OB18: a check-in retrieves on its new signals, never on
     /// its guidance; with nothing new its subject is empty (no retrieval).
-    /// Any other message, Hollow's other templates included, has none.
+    /// Any other message, Burrow's other templates included, has none.
     #[test]
     fn a_check_ins_subject_is_its_new_signal_lines() {
         let dir = tempfile::tempdir().unwrap();
@@ -3982,9 +3982,9 @@ mod tests {
 
     /// OB19 + OB20 (red first): a check-in that finds no thread today
     /// starts one that continues the newest earlier Main agent thread (never
-    /// an older one), and its send is tagged `hollow:checkin`. Once today's
+    /// an older one), and its send is tagged `burrow:checkin`. Once today's
     /// thread exists, a wake goes there, continues nothing, and is tagged
-    /// `hollow:wake`; a wake that raced today's thread into being never
+    /// `burrow:wake`; a wake that raced today's thread into being never
     /// continues it.
     #[test]
     fn a_wake_that_starts_todays_thread_continues_the_last_one_and_is_tagged() {
@@ -4019,7 +4019,7 @@ mod tests {
         assert_eq!(continued, vec![last.to_string()]);
         let input = wake_input(&pulse, false, ASKED_BY_CHECKIN, continued);
         assert_eq!(input.continued_from, vec![last.to_string()]);
-        assert_eq!(input.host_asker, Some("hollow:checkin"));
+        assert_eq!(input.host_asker, Some("burrow:checkin"));
         assert_eq!(input.session_key, None);
         assert_eq!((input.app_depth, input.typed), (0, false));
 
@@ -4033,7 +4033,7 @@ mod tests {
         };
         assert!(continued_for(v, &wake, now).is_empty());
         let input = wake_input(&wake, false, ASKED_BY_WAKE, Vec::new());
-        assert_eq!(input.host_asker, Some("hollow:wake"));
+        assert_eq!(input.host_asker, Some("burrow:wake"));
         assert!(input.continued_from.is_empty());
         assert!(
             continued_for(v, &pulse, now).is_empty(),
@@ -4046,7 +4046,7 @@ mod tests {
             ASKED_BY_WAKE_ME,
             ASKED_BY_SWARM,
         ] {
-            assert!(tag.starts_with("hollow:") && tag.len() <= 40, "{tag}");
+            assert!(tag.starts_with("burrow:") && tag.len() <= 40, "{tag}");
         }
     }
 
@@ -4100,8 +4100,8 @@ mod tests {
     }
 
     /// A Main agent thread, a person turn `R-person` and a check-in turn
-    /// `R-hollow` in it, each starting one chat in another workspace; returns
-    /// `(vault dir, person's child row, Hollow's child row)`.
+    /// `R-burrow` in it, each starting one chat in another workspace; returns
+    /// `(vault dir, person's child row, Burrow's child row)`.
     fn two_starters(child_status: RowStatus) -> (tempfile::TempDir, i64, i64) {
         let dir = tempfile::tempdir().unwrap();
         let v = dir.path();
@@ -4111,15 +4111,15 @@ mod tests {
         session_store::start_turn(v, "s-main", "claude", &cwd, "R-person", "start two lanes")
             .unwrap();
         let checkin = format!("{WAKE_PREFIX} check-in at 10:00.");
-        session_store::start_turn(v, "s-main", "claude", &cwd, "R-hollow", &checkin).unwrap();
+        session_store::start_turn(v, "s-main", "claude", &cwd, "R-burrow", &checkin).unwrap();
         for (key, run) in [("s-lane-a", "R-lane-a"), ("s-lane-h", "R-lane-h")] {
             session_store::start_turn(v, key, "claude", &other.cwd, run, "Lane").unwrap();
         }
         let person = child_turn(v, "s-lane-a", "R-lane-a", child_status);
-        let hollow = child_turn(v, "s-lane-h", "R-lane-h", child_status);
+        let burrow = child_turn(v, "s-lane-h", "R-lane-h", child_status);
         record_child(v, "R-person", "s-lane-a", person);
-        record_child(v, "R-hollow", "s-lane-h", hollow);
-        (dir, person, hollow)
+        record_child(v, "R-burrow", "s-lane-h", burrow);
+        (dir, person, burrow)
     }
 
     fn spend(v: &Path, key: &str, run: &str, usd: f64) {
@@ -4148,7 +4148,7 @@ mod tests {
         )
         .unwrap();
         let id = child_turn(v, "s-b6-nested", "R-b6-nested", RowStatus::Running);
-        record_child(v, "R-hollow", "s-b6-nested", id);
+        record_child(v, "R-burrow", "s-b6-nested", id);
         spend(v, "b6-main", "R-b6-nested", 3.125);
         assert_eq!(
             crate::budgets::main_agent_split(v, Utc::now()),
@@ -4167,13 +4167,13 @@ mod tests {
 
     #[test]
     fn b6review_pre_midnight_roots_charge_only_todays_ledger_rows() {
-        let (dir, _, hollow) = two_starters(RowStatus::Done);
+        let (dir, _, burrow) = two_starters(RowStatus::Done);
         let v = dir.path();
         let yesterday = day_start(Utc::now()) - Duration::hours(1);
         session_store::with_write(v, "b6 fixture", |conn| {
             conn.execute(
                 "UPDATE run_queue SET requested_at=?1 WHERE id=?2",
-                rusqlite::params![yesterday.to_rfc3339(), hollow],
+                rusqlite::params![yesterday.to_rfc3339(), burrow],
             )
             .map_err(|e| e.to_string())?;
             Ok(())
@@ -4202,7 +4202,7 @@ mod tests {
 
     #[test]
     fn running_successors_keep_recorded_spend_in_the_main_agent_cap() {
-        let (dir, _person, _hollow) = two_starters(RowStatus::Done);
+        let (dir, _person, _burrow) = two_starters(RowStatus::Done);
         let v = dir.path();
         spend(v, "b6-person", "R-lane-a", 150.0);
         spend(v, "b6-root", "R-lane-h", 3.0);
@@ -4249,13 +4249,13 @@ mod tests {
     fn chats_the_person_asked_for_never_count_toward_the_cap_and_always_wake() {
         // 10-10: two lanes the person asked the Main agent to start spent
         // past $100, so every later wake was dropped without a trace.
-        let (dir, person, hollow) = two_starters(RowStatus::Done);
+        let (dir, person, burrow) = two_starters(RowStatus::Done);
         let v = dir.path();
         spend(v, "k-a", "R-lane-a", 150.0);
         spend(v, "k-h", "R-lane-h", 3.0);
         let list = children(v, Utc::now());
-        let by = |id: i64| list.iter().find(|c| c.queue_id == id).unwrap().by_hollow;
-        assert!(!by(person) && by(hollow), "{list:?}");
+        let by = |id: i64| list.iter().find(|c| c.queue_id == id).unwrap().by_burrow;
+        assert!(!by(person) && by(burrow), "{list:?}");
         let (own, asked) = crate::budgets::main_agent_split(v, Utc::now());
         assert!(
             (own - 3.0).abs() < 1e-9 && (asked - 150.0).abs() < 1e-9,
@@ -4266,8 +4266,8 @@ mod tests {
         };
         assert_eq!(wake.children.len(), 2);
 
-        // Over the cap (Hollow's own spend): the person's chat still wakes
-        // it; Hollow's own one alone is held back with a reason.
+        // Over the cap (Burrow's own spend): the person's chat still wakes
+        // it; Burrow's own one alone is held back with a reason.
         spend(v, "k-h2", "R-lane-h", 200.0);
         let Decision::Wake(wake) = decide(v, Utc::now(), &WakeState::default()) else {
             panic!("the person's chat wakes past the cap");
@@ -4276,7 +4276,7 @@ mod tests {
         assert_eq!(ids, vec![person]);
         wake_queued(v, &wake, Utc::now());
         let Decision::Skipped(skip) = decide(v, Utc::now(), &load_state(v)) else {
-            panic!("Hollow's own chat is held back at the cap");
+            panic!("Burrow's own chat is held back at the cap");
         };
         assert!(skip.reason.contains("cap"), "{}", skip.reason);
         assert_eq!(skip.sessions, vec!["s-lane-h".to_string()]);
@@ -4304,7 +4304,7 @@ mod tests {
     /// opened s-20261104-6e772c5f beside it); idle and from an earlier day,
     /// today's thread starts from it (the daily soft reset).
     #[test]
-    fn a_hollow_turn_waits_for_the_current_main_thread_across_midnight() {
+    fn a_burrow_turn_waits_for_the_current_main_thread_across_midnight() {
         let dir = tempfile::tempdir().unwrap();
         let v = dir.path();
         crate::workspaces::ensure_main_agent(v).unwrap();
@@ -4360,10 +4360,10 @@ mod tests {
 
     #[test]
     fn a_chat_that_hands_over_wakes_it_when_its_last_successor_ends() {
-        let (dir, person, hollow) = two_starters(RowStatus::Done);
+        let (dir, person, burrow) = two_starters(RowStatus::Done);
         let v = dir.path();
-        // Hollow's chat is reported already; only the lane matters here.
-        session_store::deliver_child(v, hollow, "s-main", "s-lane-h", "note", None).unwrap();
+        // Burrow's chat is reported already; only the lane matters here.
+        session_store::deliver_child(v, burrow, "s-main", "s-lane-h", "note", None).unwrap();
         let handover = |from_run: &str, to: &str, row: i64| {
             crate::delegation::store(
                 v,
@@ -4445,9 +4445,9 @@ mod tests {
     fn a_lane_stopped_from_the_list_is_not_news() {
         // Stop in "Chats it started" cancels the live successor: the chain
         // ends there, not at the done chat before it.
-        let (dir, person, hollow) = two_starters(RowStatus::Done);
+        let (dir, person, burrow) = two_starters(RowStatus::Done);
         let v = dir.path();
-        session_store::deliver_child(v, hollow, "s-main", "s-lane-h", "note", None).unwrap();
+        session_store::deliver_child(v, burrow, "s-main", "s-lane-h", "note", None).unwrap();
         let next = child_turn(v, "s-lane-a2", "R-lane-a2", RowStatus::Running);
         crate::delegation::store(
             v,
@@ -4576,7 +4576,7 @@ mod tests {
             assert!(note(bad).is_err(), "{bad}");
         }
         // Registered rows are recognised by their run; so is any Main agent
-        // turn whose message is Hollow's, registered or not.
+        // turn whose message is Burrow's, registered or not.
         let id =
             crate::descendants::tests::child_turn(v, "s-wake", "R-wake-run", RowStatus::Running);
         assert!(!unattended::is_unattended_run(v, "R-wake-run"));

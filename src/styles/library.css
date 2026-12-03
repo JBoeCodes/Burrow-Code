@@ -30,7 +30,7 @@
 @media (forced-colors: active) {
   .library-result-row.selected { outline: 2px solid Highlight; outline-offset: -2px; }
 }
-@container hollow-window (max-width: 68.75em) {
+@container burrow-window (max-width: 68.75em) {
   .library-results-body.has-detail { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(240px, 40%) minmax(300px, 1fr); min-height: 620px; }
   .library-results-detail { border-left: 0; border-top: 1px solid var(--hairline); padding: var(--sp-3) 0 0; }
 }

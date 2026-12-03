@@ -24,7 +24,7 @@ pub(crate) trait TokenStore: Send + Sync {
     fn delete(&self) -> Result<(), String>;
 }
 
-/// The Keychain, through Hollow's one secrets item (`secret_store`, which
+/// The Keychain, through Burrow's one secrets item (`secret_store`, which
 /// itself uses memory in test builds).
 pub(crate) struct Keychain;
 

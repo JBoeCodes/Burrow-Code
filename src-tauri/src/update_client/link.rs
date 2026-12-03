@@ -1,5 +1,5 @@
-//! `hollow://updates/connect?token=<token>`: the install page's **Connect
-//! Hollow** button (`infra/updates-worker/`). It stores the token in the
+//! `burrow://updates/connect?token=<token>`: the install page's **Connect
+//! Burrow** button (`infra/updates-worker/`). It stores the token in the
 //! Keychain, starts one check and opens Settings, Updates.
 //!
 //! The URL carries a secret, so nothing here logs it, records it in
@@ -15,7 +15,7 @@ pub(crate) const HOST: &str = "updates";
 /// Past this many bytes the link is refused outright.
 const MAX_URL_BYTES: usize = 512;
 
-/// Whether `url` is a `hollow://updates…` link (handled here, not by the
+/// Whether `url` is a `burrow://updates…` link (handled here, not by the
 /// Linear link handler).
 pub(crate) fn is_updates_link(url: &str) -> bool {
     let Some((scheme, rest)) = url.trim().split_once("://") else {
@@ -26,10 +26,10 @@ pub(crate) fn is_updates_link(url: &str) -> bool {
         && rest[..host_end].eq_ignore_ascii_case(HOST)
 }
 
-/// The token of a `hollow://updates/connect?token=…` link. The error is a
+/// The token of a `burrow://updates/connect?token=…` link. The error is a
 /// fixed sentence.
 pub(crate) fn parse_connect(url: &str) -> Result<String, &'static str> {
-    const REFUSED: &str = "Hollow ignored an updates link it couldn't use. Open the Connect Hollow link from your install page again.";
+    const REFUSED: &str = "Burrow ignored an updates link it couldn't use. Open the Connect Burrow link from your install page again.";
     if url.len() > MAX_URL_BYTES || !is_updates_link(url) {
         return Err(REFUSED);
     }
@@ -80,8 +80,8 @@ pub(crate) fn take_early() -> Option<String> {
     EARLY.lock().unwrap_or_else(|e| e.into_inner()).take()
 }
 
-/// A Connect Hollow link: off the event loop, never logged. A refused link
-/// leaves Hollow as it was (hidden stays hidden) and only sets a note. A
+/// A Connect Burrow link: off the event loop, never logged. A refused link
+/// leaves Burrow as it was (hidden stays hidden) and only sets a note. A
 /// good one shows the window; its token is stored when none is, else held
 /// for the person's confirmation; then Settings, Updates opens.
 pub(crate) fn handle(app: &tauri::AppHandle, url: &str) {
@@ -109,7 +109,7 @@ pub(crate) fn handle(app: &tauri::AppHandle, url: &str) {
             Ok(super::client::LinkConnect::Stored) => super::kick(&client),
             Ok(_) => {}
             Err(_) => client
-                .set_note("Hollow couldn't save the updates token in the Keychain.".to_string()),
+                .set_note("Burrow couldn't save the updates token in the Keychain.".to_string()),
         }
         open_settings(&app);
     });

@@ -1,7 +1,7 @@
 /**
  * Settings, Accounts, below Claude: one row per other agent CLI (ChatGPT via
  * Codex, Antigravity, Grok) with its own sign-in state and its own sign-in /
- * sign-out commands (`provider_accounts.rs`), then the Jev API key. Hollow
+ * sign-out commands (`provider_accounts.rs`), then the Jev API key. Burrow
  * stores none of these credentials; each CLI keeps its own.
  *
  * Plain signals loaded when the section opens, never resources, so a
@@ -57,7 +57,7 @@ export function ProviderAccountsPanel() {
   async function signOut(a: ProviderAccount) {
     const ok = await showConfirm({
       title: `Sign out of ${a.label}?`,
-      body: `${a.label} runs in Hollow and in your terminal stop working until you sign in again.`,
+      body: `${a.label} runs in Burrow and in your terminal stop working until you sign in again.`,
       confirmLabel: 'Sign out',
       danger: true,
     });

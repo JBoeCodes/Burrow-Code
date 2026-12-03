@@ -119,7 +119,7 @@ export default function CustomIconEditor() {
     <div ref={card} class="rbk-card custom-icon-editor" role="dialog" aria-modal="true" aria-labelledby="custom-icon-title" tabIndex={-1}>
       <header class="rbk-head"><div><p class="custom-icon-eyebrow">A little more you</p><h2 id="custom-icon-title">{title}</h2></div><button class="btn ghost" onClick={close} disabled={busy()}>Cancel</button></header>
       <div class="custom-icon-scroll">
-        <p class="custom-icon-note">{target.target==='app'?'Shows in Hollow, the menu bar and the Dock while Hollow is open. Finder and macOS notifications keep the stock icon.':'One icon for the COO. Its activity and attention badges stay visible.'}</p>
+        <p class="custom-icon-note">{target.target==='app'?'Shows in Burrow, the menu bar and the Dock while Burrow is open. Finder and macOS notifications keep the stock icon.':'One icon for the COO. Its activity and attention badges stay visible.'}</p>
         <div class="custom-icon-layout">
           <div class="custom-icon-controls">
             <div class="custom-icon-modes" role="group" aria-label="Get an icon">
@@ -144,7 +144,7 @@ export default function CustomIconEditor() {
               </Show>
             </>}>
               <div class="custom-icon-upload"><strong>Upload an icon</strong><p>PNG, JPEG or SVG, up to 8 MiB, 4096 px per side. Static SVG only: no scripts, styles or links. It is fitted whole inside a square.</p><input type="file" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" aria-label="Choose icon file" onChange={e=>{upload(e.currentTarget.files?.[0]);e.currentTarget.value='';}}/></div>
-              <p class="custom-icon-note">Your original is kept on this Mac, in Hollow's own app data.</p>
+              <p class="custom-icon-note">Your original is kept on this Mac, in Burrow's own app data.</p>
             </Show>
             </fieldset>
           </div>

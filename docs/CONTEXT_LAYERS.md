@@ -1,8 +1,8 @@
 # Context layers
 
-The entry doc for how Hollow keeps an agent's context in four layers today.
+The entry doc for how Burrow keeps an agent's context in four layers today.
 Each section links the detailed contract; this page only says what is where
-and what is built. Plan: the Hollow vault workspace `hollow`,
+and what is built. Plan: the Burrow vault workspace `burrow`,
 `outputs/context-layers-2026-11-13/plan.md`. Update this page in the same
 change as any layer, cap or guard it names.
 
@@ -24,14 +24,14 @@ a fact that fits two goes to the narrowest true one
 
 | Layer | Where | Who writes |
 |---|---|---|
-| Home | `home/<slug>.md` (and `home/<slug>/<topic>.md`) in the personal repo; the slug is this machine's, from `~/.config/hollow/machine.json` | Hollow and agents, this machine's file only |
+| Home | `home/<slug>.md` (and `home/<slug>/<topic>.md`) in the personal repo; the slug is this machine's, from `~/.config/burrow/machine.json` | Burrow and agents, this machine's file only |
 | Personal | `me/`, `memory/`, `learnings/` in the personal repo (`example-user/personal-context`) | The person; agents write `memory/` and `learnings/`, `me/` waits for Save |
-| Organization | `example-org/org-context`, a read-only clone (default `~/Hollow/Context/org`) | Nobody in place: changes go by pull request through `context.propose_org_change` |
+| Organization | `example-org/org-context`, a read-only clone (default `~/Burrow/Context/org`) | Nobody in place: changes go by pull request through `context.propose_org_change` |
 | Project | the project's own repository (`CLAUDE.md`, `AGENTS.md`, its docs) | The project, as before; no machine or person facts |
 
 The two clone folders and the machine slug are set in Settings → Sources →
 Context ([Settings, Context](DIRECTORIES.md#settings-context-cx17-2026-11-15));
-while they are unset Hollow behaves as it did before the layers. Path rules
+while they are unset Burrow behaves as it did before the layers. Path rules
 and the slug: [Context roots](DIRECTORIES.md#context-roots-cx3-2026-11-13)
 (`context_roots.rs`).
 
@@ -55,7 +55,7 @@ carries five parts, built by `context_compiler::Profile::read_within` and
   Resume deltas retain the complete eligible pin source separately: budget
   displacement does not revoke an unchanged rule already given to a session.
   Actual unpinning still removes that rule from the resumed context.
-  Also once per launch window, a minute or two in, Hollow files a Waiting on you
+  Also once per launch window, a minute or two in, Burrow files a Waiting on you
   card for each of three safety memories (`context_pins::SAFETY_RULES`: no
   outbound message without approval, no secret slices, pause at safe points) that
   would add its one-line description to `me/Guardrails.md` (decision D3: a card,
@@ -195,9 +195,9 @@ button opens Settings → Context → Personal.
 | `src/contextSetupBrief.ts` | the portable setup brief copied from Settings |
 | `mac_context.rs`, `settings/MacContextCard.tsx` | "Connect this Mac's context" when another Mac appears (F3): clones, this Mac's name, its home file |
 
-## Setup without Hollow (CX22)
+## Setup without Burrow (CX22)
 
-People who do not use Hollow can set up the same four layers from an organization's `GUIDE.md` or by copying the portable setup brief (`src/contextSetupBrief.ts`) from Settings → Sources → Context → Organization ("Set up without Hollow": Open the guide and Copy setup brief).
+People who do not use Burrow can set up the same four layers from an organization's `GUIDE.md` or by copying the portable setup brief (`src/contextSetupBrief.ts`) from Settings → Sources → Context → Organization ("Set up without Burrow": Open the guide and Copy setup brief).
 
 ## Planned, not built
 

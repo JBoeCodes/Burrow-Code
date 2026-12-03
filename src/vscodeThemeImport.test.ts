@@ -32,7 +32,7 @@ describe('VS Code theme import', () => {
     expect(opaqueHex('red')).toBeNull();
     expect(opaqueHex(5)).toBeNull();
   });
-  it('writes Hollow theme source from the colours Hollow has slots for', () => {
+  it('writes Burrow theme source from the colours Burrow has slots for', () => {
     const r = vscodeThemeToSource(THEME, 'night.json');
     expect(r.name).toBe('Night Owl-ish');
     expect(r.source).toContain('name = "Night Owl-ish"');

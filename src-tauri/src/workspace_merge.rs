@@ -47,7 +47,7 @@ pub(crate) const MAX_FILES: usize = 5_000;
 const ATTACH_ROOM: u64 = 2_000;
 const SECTION_OVERHEAD: u64 = 300;
 /// The machine-readable merge record, in the merged (source) workspace.
-pub(crate) const RECORD: &str = ".hollow-merge.json";
+pub(crate) const RECORD: &str = ".burrow-merge.json";
 /// The readable copy of the record beside it.
 pub(crate) const RECORD_NOTE: &str = "MERGED.md";
 /// How an appended section's heading opens: `## Merged from “<title>”
@@ -1128,7 +1128,7 @@ fn write_record(root: &Path, plan: &MergePlan, record: &Record) -> Result<(), St
     let dir = workspaces::folder(root, &plan.from)?;
     vault::atomic_write(&dir.join(RECORD), json.as_bytes())?;
     let mut note = format!(
-        "# Merged into “{}”\n\nOn {}, this workspace was merged into `{}`{}. Undo merge (this workspace's menu in Hollow) puts back everything listed here.\n",
+        "# Merged into “{}”\n\nOn {}, this workspace was merged into `{}`{}. Undo merge (this workspace's menu in Burrow) puts back everything listed here.\n",
         plan.into_title,
         record.at,
         plan.into,
@@ -1846,7 +1846,7 @@ mod tests {
             "{into_brief}"
         );
         assert!(
-            !into_brief[into_brief.find(&heading).unwrap()..].contains("hollow_workspace"),
+            !into_brief[into_brief.find(&heading).unwrap()..].contains("burrow_workspace"),
             "frontmatter must not be copied"
         );
         assert_eq!(workspaces::summary(root, &b.id).unwrap().title, "Launch");
@@ -1872,7 +1872,7 @@ mod tests {
         write(
             root,
             &format!("{}/sessions/s-20261010-aaaa0001.md", a.path),
-            "---\nhollow_session: 1\nsession_key: \"s-20261010-aaaa0001\"\nagent: claude\n---\n",
+            "---\nburrow_session: 1\nsession_key: \"s-20261010-aaaa0001\"\nagent: claude\n---\n",
         );
         let plan = plan(root, &a.id, &b.id).unwrap();
         let keys: Vec<&str> = plan.sessions.iter().map(|s| s.key.as_str()).collect();

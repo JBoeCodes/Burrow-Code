@@ -37,11 +37,11 @@ test('disconnected: each outside service says it is not connected, and where to 
   await settingsSection(page, /^Devices/);
   const backend = page.locator('.companion-backend');
   await expect(backend.locator('.companion-connection-state')).toHaveText("Can't reach the backend");
-  await expect(backend).toContainText("Hollow couldn't reach hollow-companion.example.ts.net");
+  await expect(backend).toContainText("Burrow couldn't reach burrow-companion.example.ts.net");
   await expect(backend).toContainText('check that Tailscale is running');
   // Microsoft 365: signed out, with the sign-in in Connectors.
   await settingsSection(page, /^Connectors/);
-  await expect(page.getByText('Sign in to Microsoft once, here in Hollow.')).toBeVisible();
+  await expect(page.getByText('Sign in to Microsoft once, here in Burrow.')).toBeVisible();
   // Agenda was cut (overnight 11-08 S3). Signing in stays on Connectors.
   await settingsSection(page, /^Advanced/);
   await expect(page.getByRole('heading', { name: 'Advanced', exact: true, level: 2 })).toBeVisible();
@@ -49,7 +49,7 @@ test('disconnected: each outside service says it is not connected, and where to 
   await openTasks(page);
   await expect(page.locator('.agenda-source')).toHaveCount(0);
   await settingsSection(page, /^Connectors/);
-  await expect(page.getByText('Sign in to Microsoft once, here in Hollow.')).toBeVisible();
+  await expect(page.getByText('Sign in to Microsoft once, here in Burrow.')).toBeVisible();
 });
 
 test('interrupted: the restart offer lists the chat, the turn offers Continue, and nothing resends by itself', async ({ page }) => {
@@ -68,7 +68,7 @@ test('interrupted: the restart offer lists the chat, the turn offers Continue, a
   // The follow-up queued before the quit is back in the composer, and the
   // notice saying so doesn't hide Continue (it did before the L5 fix).
   await expect(page.getByLabel('Chat message')).toHaveValue('Also add the overtime table to the appendix.');
-  await expect(page.getByText(/A message you queued before Hollow quit was never sent/)).toBeVisible();
+  await expect(page.getByText(/A message you queued before Burrow quit was never sent/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeVisible();
   const sent = await page.evaluate(() => (window as unknown as { __mockApiCalls?: Record<string, number> }).__mockApiCalls?.resume_interrupted_chats ?? 0);
   expect(sent, 'nothing resumes without the person').toBe(0);
@@ -155,7 +155,7 @@ test('library-scale: 213 workspaces with same-named ones told apart, on the larg
   await list.getByRole('button', { name: 'All projects' }).click();
   await list.getByRole('checkbox', { name: 'Include archived' }).check();
   await list.getByRole('searchbox', { name: 'Find a project' }).fill('Q3 review');
-  for (const origin of ['Project folder', 'Hollow workspace', 'Notion project', 'Build · feature/q3-review']) {
+  for (const origin of ['Project folder', 'Burrow workspace', 'Notion project', 'Build · feature/q3-review']) {
     await expect(list.getByRole('button', { name: new RegExp(`^Actions for Q3 review \\(${origin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`) })).toBeVisible();
   }
   const panel = await openWaiting(page);

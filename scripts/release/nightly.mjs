@@ -14,15 +14,15 @@
 //              and R2 settings, or nothing runs; then the live manifest is
 //              read (already the tip: record it and stop)
 //   checkout   a detached worktree at the tip (never the dev checkout), cleaned
-//   install    `npm ci` (HOLLOW_NIGHTLY_INSTALL_COMMAND)
+//   install    `npm ci` (BURROW_NIGHTLY_INSTALL_COMMAND)
 //   gate       a passing gate record for the tip's source fingerprint
-//              (`<git common dir>/hollow-gate-records/<fp>.json`, as
+//              (`<git common dir>/burrow-gate-records/<fp>.json`, as
 //              ri27-tools/merge.sh reads it), else `npm run gate` there
 //   build      scripts/release/build-app.mjs --ref <tip> --no-verify [--dmg]
 //   verify     build-app.mjs --verify-only --no-selftest (codesign, team,
 //              spctl and stapler when notarized, version, provenance)
 //   selftest   build-app.mjs --selftest-only (the bundle's embed-selftest)
-//   sign       Hollow.app.tar.gz and its minisign .sig (`tauri signer sign`)
+//   sign       Burrow.app.tar.gz and its minisign .sig (`tauri signer sign`)
 //   archive    the unpacked archive passes codesign, spctl and stapler
 //   notes      what's new since the previous Nightly (scripts/release/notes.mjs)
 //   manifest   channels/nightly.json, checked with the Worker's own parser
@@ -59,7 +59,7 @@ export const DEFAULT_LOCK_STALE_MINUTES = 360;
 /** Each step's time limit in minutes; a step that runs over is killed (SIGTERM) and fails. */
 export const STEP_TIMEOUT_MINUTES = Object.freeze({ git: 10, fingerprint: 5, install: 30, gate: 120, build: 150, verify: 15, selftest: 10, tar: 15, sign: 5, archive: 15 });
 export const SIGNING_VARS = ['TAURI_SIGNING_PRIVATE_KEY', 'TAURI_SIGNING_PRIVATE_KEY_PATH', 'TAURI_SIGNING_PRIVATE_KEY_PASSWORD'];
-export const R2_VARS = ['HOLLOW_R2_ACCESS_KEY_ID', 'HOLLOW_R2_SECRET_ACCESS_KEY', 'HOLLOW_R2_ENDPOINT', 'HOLLOW_R2_BUCKET'];
+export const R2_VARS = ['BURROW_R2_ACCESS_KEY_ID', 'BURROW_R2_SECRET_ACCESS_KEY', 'BURROW_R2_ENDPOINT', 'BURROW_R2_BUCKET'];
 const NOTARY_VARS = ['APPLE_API_KEY', 'APPLE_API_ISSUER', 'APPLE_API_KEY_PATH', 'APPLE_ID', 'APPLE_PASSWORD', 'APPLE_TEAM_ID'];
 const SHA = /^[0-9a-f]{40}$/;
 const FINGERPRINT = /^[0-9a-f]{64}$/;
@@ -68,7 +68,7 @@ const FINGERPRINT = /^[0-9a-f]{64}$/;
  * Each store's `PRAGMA user_version` as the source declares it (design
  * section 9; U6 reads the manifest's `schema`): the constant each store
  * stamps (Sessions and the companion ledger since the U6 review, through
- * `hollow_databases::stamp_schema_version`). `constant: null` would mean a
+ * `burrow_databases::stamp_schema_version`). `constant: null` would mean a
  * store that never sets user_version (0); if that file ever starts writing
  * one, the manifest step fails until its constant is listed here. Read from
  * the tip's source, so no app has to run.
@@ -115,12 +115,12 @@ export function loadConfig(env = process.env, { scriptRoot = fileURLToPath(new U
     if (!isAbsolute(v) || v.split('/').some(s => s.startsWith('~'))) throw new Error(`${k} must be an absolute path`);
     return resolve(v);
   };
-  const stateDir = abs('HOLLOW_NIGHTLY_STATE_DIR', join(homedir(), 'Library', 'Application Support', 'hollow-nightly'));
-  const repo = abs('HOLLOW_NIGHTLY_REPO', resolve(scriptRoot));
-  const worktree = abs('HOLLOW_NIGHTLY_WORKTREE', join(stateDir, 'worktree'));
-  if (worktree === repo || worktree.startsWith(`${repo}/`)) throw new Error('HOLLOW_NIGHTLY_WORKTREE must be outside HOLLOW_NIGHTLY_REPO');
-  const host = set(env, 'HOLLOW_UPDATES_HOST') ? env.HOLLOW_UPDATES_HOST.trim() : DEFAULT_HOST;
-  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) throw new Error('HOLLOW_UPDATES_HOST must be a host name');
+  const stateDir = abs('BURROW_NIGHTLY_STATE_DIR', join(homedir(), 'Library', 'Application Support', 'burrow-nightly'));
+  const repo = abs('BURROW_NIGHTLY_REPO', resolve(scriptRoot));
+  const worktree = abs('BURROW_NIGHTLY_WORKTREE', join(stateDir, 'worktree'));
+  if (worktree === repo || worktree.startsWith(`${repo}/`)) throw new Error('BURROW_NIGHTLY_WORKTREE must be outside BURROW_NIGHTLY_REPO');
+  const host = set(env, 'BURROW_UPDATES_HOST') ? env.BURROW_UPDATES_HOST.trim() : DEFAULT_HOST;
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) throw new Error('BURROW_UPDATES_HOST must be a host name');
   const count = (k, d) => {
     if (!set(env, k)) return d;
     const n = Number(env[k]);
@@ -131,16 +131,16 @@ export function loadConfig(env = process.env, { scriptRoot = fileURLToPath(new U
     repo,
     stateDir,
     worktree,
-    outbox: abs('HOLLOW_NIGHTLY_OUTBOX', join(stateDir, 'outbox')),
+    outbox: abs('BURROW_NIGHTLY_OUTBOX', join(stateDir, 'outbox')),
     host,
-    dmg: env.HOLLOW_NIGHTLY_DMG === '1',
-    installCommand: words(set(env, 'HOLLOW_NIGHTLY_INSTALL_COMMAND') ? env.HOLLOW_NIGHTLY_INSTALL_COMMAND : 'npm ci'),
-    gateCommand: words(set(env, 'HOLLOW_NIGHTLY_GATE_COMMAND') ? env.HOLLOW_NIGHTLY_GATE_COMMAND : 'npm run gate'),
-    wrap: set(env, 'HOLLOW_NIGHTLY_WRAP') ? words(env.HOLLOW_NIGHTLY_WRAP) : [],
-    gateRecordDirs: set(env, 'HOLLOW_NIGHTLY_GATE_RECORDS') ? env.HOLLOW_NIGHTLY_GATE_RECORDS.split(':').filter(Boolean).map(d => resolve(d)) : [],
-    keepNightly: count('HOLLOW_NIGHTLY_KEEP', DEFAULT_KEEP_NIGHTLY),
-    keepMain: count('HOLLOW_NIGHTLY_KEEP_MAIN', DEFAULT_KEEP_MAIN),
-    lockStaleMs: count('HOLLOW_NIGHTLY_LOCK_STALE_MINUTES', DEFAULT_LOCK_STALE_MINUTES) * 60_000,
+    dmg: env.BURROW_NIGHTLY_DMG === '1',
+    installCommand: words(set(env, 'BURROW_NIGHTLY_INSTALL_COMMAND') ? env.BURROW_NIGHTLY_INSTALL_COMMAND : 'npm ci'),
+    gateCommand: words(set(env, 'BURROW_NIGHTLY_GATE_COMMAND') ? env.BURROW_NIGHTLY_GATE_COMMAND : 'npm run gate'),
+    wrap: set(env, 'BURROW_NIGHTLY_WRAP') ? words(env.BURROW_NIGHTLY_WRAP) : [],
+    gateRecordDirs: set(env, 'BURROW_NIGHTLY_GATE_RECORDS') ? env.BURROW_NIGHTLY_GATE_RECORDS.split(':').filter(Boolean).map(d => resolve(d)) : [],
+    keepNightly: count('BURROW_NIGHTLY_KEEP', DEFAULT_KEEP_NIGHTLY),
+    keepMain: count('BURROW_NIGHTLY_KEEP_MAIN', DEFAULT_KEEP_MAIN),
+    lockStaleMs: count('BURROW_NIGHTLY_LOCK_STALE_MINUTES', DEFAULT_LOCK_STALE_MINUTES) * 60_000,
   };
 }
 
@@ -269,7 +269,7 @@ export function releaseLock(path, pid = process.pid) {
   if (holder?.pid === pid) rmSync(path, { force: true });
 }
 
-/** The notification file for a failed run (Hollow's NotificationInput shape). */
+/** The notification file for a failed run (Burrow's NotificationInput shape). */
 export function writeFailureNotice(config, { commit, version, check, message, buildId, at }) {
   const short = commit ? commit.slice(0, 8) : 'unknown commit';
   const notice = {
@@ -311,13 +311,13 @@ export function readSchema(root) {
   return schema;
 }
 
-/** Tauri's static updater manifest plus Hollow's fields (Worker README). */
+/** Tauri's static updater manifest plus Burrow's fields (Worker README). */
 export function buildManifest({ version, notes, pubDate, signature, host, commit, buildId, schema, channel = CHANNEL }) {
   return {
     version,
     notes,
     pub_date: pubDate,
-    platforms: { [PLATFORM]: { signature: signature.trim(), url: `https://${host}/${buildKey(version, 'Hollow.app.tar.gz')}` } },
+    platforms: { [PLATFORM]: { signature: signature.trim(), url: `https://${host}/${buildKey(version, 'Burrow.app.tar.gz')}` } },
     channel,
     commit,
     buildId,
@@ -415,7 +415,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 /**
  * Runs one step in its own process group (`detached`), so a time limit stops
- * everything it started: npm, hollow-slot, tauri, cargo, vitest, notarytool.
+ * everything it started: npm, burrow-slot, tauri, cargo, vitest, notarytool.
  * On timeout the whole group gets SIGTERM, then SIGKILL after `graceMs`, and
  * the step returns only once no process of the group is left. Only that path
  * reports "timed out"; any other signal is reported as itself. Long steps
@@ -549,7 +549,7 @@ async function runLocked({ config, env, deps, argv, say }) {
   const preflight = () => {
     let signing;
     try { signing = resolveSigning(env); } catch (e) { return e.message; }
-    if (signing.adHoc || !signing.teamId) return `a Nightly needs a Developer ID identity with a team (HOLLOW_SIGNING_IDENTITY); "${signing.identity}" is ${signing.adHoc ? 'ad hoc' : 'self-signed'}`;
+    if (signing.adHoc || !signing.teamId) return `a Nightly needs a Developer ID identity with a team (BURROW_SIGNING_IDENTITY); "${signing.identity}" is ${signing.adHoc ? 'ad hoc' : 'self-signed'}`;
     if (!signing.notarize) return 'a Nightly must be notarized: set APPLE_API_KEY, APPLE_API_ISSUER and APPLE_API_KEY_PATH';
     if (!set(env, 'TAURI_SIGNING_PRIVATE_KEY') && !set(env, 'TAURI_SIGNING_PRIVATE_KEY_PATH')) return 'the updater key is not configured (TAURI_SIGNING_PRIVATE_KEY or TAURI_SIGNING_PRIVATE_KEY_PATH)';
     if (!deps.uploader) {
@@ -628,7 +628,7 @@ async function runLocked({ config, env, deps, argv, say }) {
     try { fingerprint = JSON.parse(printed.stdout).sourceFingerprint; } catch { /* checked below */ }
     ensure(FINGERPRINT.test(fingerprint ?? ''), 'source-provenance --print gave no fingerprint');
     const commonDir = resolve(config.worktree, git(config.worktree, ['rev-parse', '--git-common-dir']));
-    const record = findGateRecord([join(commonDir, 'hollow-gate-records'), ...config.gateRecordDirs], fingerprint);
+    const record = findGateRecord([join(commonDir, 'burrow-gate-records'), ...config.gateRecordDirs], fingerprint);
 
     step('install');
     const [ic, ...ia] = config.installCommand;
@@ -664,25 +664,25 @@ async function runLocked({ config, env, deps, argv, say }) {
     const out = join(config.stateDir, 'out', version);
     rmSync(out, { recursive: true, force: true });
     mkdirSync(out, { recursive: true, mode: 0o700 });
-    const files = { 'Hollow.app.tar.gz': join(out, 'Hollow.app.tar.gz') };
+    const files = { 'Burrow.app.tar.gz': join(out, 'Burrow.app.tar.gz') };
     // --no-mac-metadata and COPYFILE_DISABLE: no AppleDouble `._` entries,
     // which the updater would unpack as files and break the signature.
-    const tarred = await deps.run('/usr/bin/tar', ['--no-mac-metadata', '-czf', files['Hollow.app.tar.gz'], '-C', dirname(app), 'Hollow.app'], { cwd: out, env: { ...quiet, COPYFILE_DISABLE: '1' }, capture: true, timeout: minutes(STEP_TIMEOUT_MINUTES.tar) });
-    ensure(tarred.status === 0 && existsSync(files['Hollow.app.tar.gz']), `tar failed: ${tail(tarred)}`);
+    const tarred = await deps.run('/usr/bin/tar', ['--no-mac-metadata', '-czf', files['Burrow.app.tar.gz'], '-C', dirname(app), 'Burrow.app'], { cwd: out, env: { ...quiet, COPYFILE_DISABLE: '1' }, capture: true, timeout: minutes(STEP_TIMEOUT_MINUTES.tar) });
+    ensure(tarred.status === 0 && existsSync(files['Burrow.app.tar.gz']), `tar failed: ${tail(tarred)}`);
     const signerEnv = { ...quiet };
     for (const k of SIGNING_VARS) if (set(env, k)) signerEnv[k] = env[k];
-    const signed = await runIn('npx', signerArgs(files['Hollow.app.tar.gz'], env), { env: signerEnv, capture: true, timeout: minutes(STEP_TIMEOUT_MINUTES.sign) });
+    const signed = await runIn('npx', signerArgs(files['Burrow.app.tar.gz'], env), { env: signerEnv, capture: true, timeout: minutes(STEP_TIMEOUT_MINUTES.sign) });
     ensure(signed.status === 0, `tauri signer sign failed (${why(signed)})`);
-    files['Hollow.app.tar.gz.sig'] = `${files['Hollow.app.tar.gz']}.sig`;
+    files['Burrow.app.tar.gz.sig'] = `${files['Burrow.app.tar.gz']}.sig`;
     let signature = '';
-    try { signature = readFileSync(files['Hollow.app.tar.gz.sig'], 'utf8').trim(); } catch { /* checked below */ }
+    try { signature = readFileSync(files['Burrow.app.tar.gz.sig'], 'utf8').trim(); } catch { /* checked below */ }
     ensure(signature !== '', 'the signer wrote no signature');
     if (config.dmg) {
       const dmgDir = join(dirname(dirname(app)), 'dmg');
       const dmg = (existsSync(dmgDir) ? readdirSync(dmgDir) : []).find(n => n.endsWith('.dmg') && n.includes(`_${version}_`));
       ensure(Boolean(dmg), `--dmg was asked for but ${dmgDir} has no dmg for ${version}`);
-      files['Hollow.dmg'] = join(out, 'Hollow.dmg');
-      copyFileSync(join(dmgDir, dmg), files['Hollow.dmg']);
+      files['Burrow.dmg'] = join(out, 'Burrow.dmg');
+      copyFileSync(join(dmgDir, dmg), files['Burrow.dmg']);
     }
 
     // Check the bytes that ship: unpack the archive and assess that copy.
@@ -690,9 +690,9 @@ async function runLocked({ config, env, deps, argv, say }) {
     const unpacked = join(out, 'unpacked');
     mkdirSync(unpacked, { recursive: true, mode: 0o700 });
     const capture = (cmd, args) => deps.run(cmd, args, { cwd: out, env: quiet, capture: true, timeout: minutes(STEP_TIMEOUT_MINUTES.archive) });
-    const untar = await capture('/usr/bin/tar', ['-xzf', files['Hollow.app.tar.gz'], '-C', unpacked]);
-    const shipped = join(unpacked, 'Hollow.app');
-    ensure(untar.status === 0 && existsSync(join(shipped, 'Contents', 'Info.plist')), `the archive does not unpack to Hollow.app: ${tail(untar)}`);
+    const untar = await capture('/usr/bin/tar', ['-xzf', files['Burrow.app.tar.gz'], '-C', unpacked]);
+    const shipped = join(unpacked, 'Burrow.app');
+    ensure(untar.status === 0 && existsSync(join(shipped, 'Contents', 'Info.plist')), `the archive does not unpack to Burrow.app: ${tail(untar)}`);
     for (const [label, cmd, args] of [
       ['codesign --verify --deep --strict', '/usr/bin/codesign', ['--verify', '--deep', '--strict', shipped]],
       ['spctl --assess --type execute', '/usr/sbin/spctl', ['--assess', '--type', 'execute', shipped]],
@@ -731,7 +731,7 @@ async function runLocked({ config, env, deps, argv, say }) {
     }
     ensure(nowLive?.version !== version, `the live Nightly already points at ${version}; refusing to overwrite builds/${version}/`);
     ensure(!isVersion(nowLive?.version) || versionNumber(nowLive.version) < versionNumber(version), `the live Nightly ${nowLive?.version} is newer than ${version}; refusing to move the channel back`);
-    const types = { 'Hollow.app.tar.gz': 'application/gzip', 'Hollow.app.tar.gz.sig': 'text/plain; charset=utf-8', 'Hollow.dmg': 'application/x-apple-diskimage', [BUILD_RECORD]: 'application/json', 'notes.json': 'application/json' };
+    const types = { 'Burrow.app.tar.gz': 'application/gzip', 'Burrow.app.tar.gz.sig': 'text/plain; charset=utf-8', 'Burrow.dmg': 'application/x-apple-diskimage', [BUILD_RECORD]: 'application/json', 'notes.json': 'application/json' };
     for (const { key, kind } of publishOrder({ version, channels: [CHANNEL] })) {
       const name = kind === 'manifest' ? key : key.split('/').pop();
       if (!files[name]) { say(`skip ${key} (not built)`); continue; }

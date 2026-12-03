@@ -6,7 +6,7 @@ vi.mock('solid-js',()=>import('solid-js/dist/solid.js'));
 afterEach(()=>vi.unstubAllGlobals());
 it('preserves legacy motion consent while defaulting and persisting texture independently', async()=>{
   vi.resetModules();
-  const saved = new Map<string,string>([['hollow.studio.experimentalVisuals','off']]);
+  const saved = new Map<string,string>([['burrow.studio.experimentalVisuals','off']]);
   vi.stubGlobal('localStorage',{getItem:(k:string)=>saved.get(k)??null,setItem:(k:string,v:string)=>saved.set(k,v)});
   const dataset: Record<string,string> = {};
   vi.stubGlobal('document',{documentElement:{dataset}});
@@ -14,15 +14,15 @@ it('preserves legacy motion consent while defaulting and persisting texture inde
   expect(first.experimentalVisuals()).toBe(false);
   expect(first.studioTexture()).toBe('full');
   first.setStudioTexture('quiet');
-  expect(saved.get('hollow.studio.texture')).toBe('quiet');
+  expect(saved.get('burrow.studio.texture')).toBe('quiet');
   expect(dataset.textureLevel).toBe('quiet');
-  expect(saved.get('hollow.studio.experimentalVisuals')).toBe('off');
+  expect(saved.get('burrow.studio.experimentalVisuals')).toBe('off');
   vi.resetModules();
   const restored = await import('./studio');
   expect(restored.studioTexture()).toBe('quiet');
   restored.setStudioTexture('off');
   expect(restored.experimentalVisuals()).toBe(false);
-  expect(saved.get('hollow.studio.texture')).toBe('off');
+  expect(saved.get('burrow.studio.texture')).toBe('off');
 });
 it('motion observers see the new document policy inside the preference update', async()=>{
   vi.resetModules();
@@ -48,10 +48,10 @@ it('defaults on, persists explicit off, and starts inactive until focus is verif
   expect(first.experimentalVisuals()).toBe(true);
   expect(first.experimentalActive()).toBe(false);
   first.setExperimentalVisuals(false);
-  expect(saved.get('hollow.studio.experimentalVisuals')).toBe('off');
+  expect(saved.get('burrow.studio.experimentalVisuals')).toBe('off');
   vi.resetModules();
   const restored = await import('./studio');
   expect(restored.experimentalVisuals()).toBe(false);
   restored.setExperimentalVisuals(true);
-  expect(saved.get('hollow.studio.experimentalVisuals')).toBe('on');
+  expect(saved.get('burrow.studio.experimentalVisuals')).toBe('on');
 });

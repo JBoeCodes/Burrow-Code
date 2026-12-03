@@ -41,7 +41,7 @@ const calls = (page: Page, command: string) => page.evaluate(c => window.__mockA
 const COUNT = 12;
 const BUDGET = 6;
 /** A canvas of a fixed content height, with tabs whose choice is view state. */
-const canvas = (n: number) => `\`\`\`hollow-canvas
+const canvas = (n: number) => `\`\`\`burrow-canvas
 <hc-canvas id="lane-${n}" title="Lane ${n}">
   <hc-tabs label="Views">
     <section label="Summary"><div style="height:200px">Lane ${n} summary</div></section>

@@ -8,10 +8,10 @@ import type { SessionSearchPage, SessionTarget } from './workspaceTypes';
 import { workspaceFixture } from './mockWorkspaces';
 import PALETTE_SOURCE from './components/CommandPalette.tsx?raw';
 
-const lease: ConnectedFile = { path: '/Hollow/Projects/Launch/leases/garage-14-lease-renewal-terms.md', relative: 'Launch/leases/garage-14-lease-renewal-terms.md', projectId: 'local-demo', size: 940, readable: true, state: 'text', modified: 0 };
+const lease: ConnectedFile = { path: '/Burrow/Projects/Launch/leases/garage-14-lease-renewal-terms.md', relative: 'Launch/leases/garage-14-lease-renewal-terms.md', projectId: 'local-demo', size: 940, readable: true, state: 'text', modified: 0 };
 
 // P1-48: the query matched as one substring, so "new task" found no command
-// and "go to tasks" put the paid Ask Hollow row first (since One Ask, the Ask row).
+// and "go to tasks" put the paid Ask Burrow row first (since One Ask, the Ask row).
 describe('palette word matching (P1-48)', () => {
   // As the palette builds them: a page's row adds "go open" to its words.
   const nav = (id: string) => { const p = NAV_PAGES.find(n => n.id === id)!; return { label: p.label, keywords: `${p.keywords} go open` }; };
@@ -252,7 +252,7 @@ describe('palette conversation search (merged plan slice 4, B·F15)', () => {
         session('s-untitled', null, '2026-11-04T08:00:00Z'),
       ]));
       store.set('mockWorkspaceConversations', JSON.stringify({
-        's-text': { turns: [user('Plan the garage lease renewal'), { role: 'assistant', text: 'An answer' }, user('Send it to Dana'), user('⟲ Hollow: check-in at 10:00. The audit is due.')] },
+        's-text': { turns: [user('Plan the garage lease renewal'), { role: 'assistant', text: 'An answer' }, user('Send it to Dana'), user('⟲ Burrow: check-in at 10:00. The audit is due.')] },
         's-untitled': { turns: [user(`${'word '.repeat(60)}lease ${'more '.repeat(60)}`), user(`${'alpha '.repeat(30)}renewal ${'omega '.repeat(30)}`)] },
       }));
       const search = (query: string) => (workspaceFixture('search_sessions', { query }, new Map())!.value as SessionSearchPage)
@@ -264,7 +264,7 @@ describe('palette conversation search (merged plan slice 4, B·F15)', () => {
       ]);
       expect(search('weekly dana')).toEqual([['s-text', 'Send it to Dana']]);
       expect(search('answer')).toEqual([]);
-      // Hollow's own messages are not the person's.
+      // Burrow's own messages are not the person's.
       expect(search('audit')).toEqual([]);
       // Cut between words at both ends, as the backend cuts it.
       expect(search('renewal')).toEqual([

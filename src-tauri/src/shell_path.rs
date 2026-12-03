@@ -1,12 +1,12 @@
-//! The login shell's PATH, for the agent CLIs Hollow starts (B03).
+//! The login shell's PATH, for the agent CLIs Burrow starts (B03).
 //!
-//! A Finder- or Dock-launched Hollow inherits launchd's bare PATH, so a tool
+//! A Finder- or Dock-launched Burrow inherits launchd's bare PATH, so a tool
 //! whose folder only `~/.zshrc` adds (`~/google-cloud-sdk/bin`, `~/.bun/bin`,
 //! a Grok install) is invisible to every agent. [`start`] asks the user's
 //! login shell for its PATH once, on its own thread at launch, and
 //! [`crate::agent::cli_path`] folds the answer in once it has arrived. Until
 //! then, and whenever the shell can't answer (it hangs, fails, or prints no
-//! marker), agents get exactly the PATH they got before: Hollow never waits on
+//! marker), agents get exactly the PATH they got before: Burrow never waits on
 //! the shell.
 //!
 //! [`merge`] builds that PATH folder by folder, each tagged with where it came
@@ -23,7 +23,7 @@ use std::time::{Duration, Instant};
 
 /// Printed before the PATH, on its own line, so rc-file noise can't be
 /// mistaken for it.
-const MARKER: &str = "__HOLLOW_PATH__=";
+const MARKER: &str = "__BURROW_PATH__=";
 
 /// Longest the login shell may take to answer.
 const READ_LIMIT: Duration = Duration::from_secs(5);
@@ -57,7 +57,7 @@ pub fn start() {
                     started.elapsed().as_millis()
                 )),
                 Err(why) => crate::launch::elog(&format!(
-                    "[shell-path] couldn't read PATH from {}: {why}; agents keep Hollow's own PATH",
+                    "[shell-path] couldn't read PATH from {}: {why}; agents keep Burrow's own PATH",
                     shell.display()
                 )),
             }
@@ -90,11 +90,11 @@ fn shell_folders(read: Option<&Result<Vec<String>, String>>) -> Option<&[String]
 #[cfg_attr(test, derive(ts_rs::TS))]
 #[serde(rename_all = "lowercase")]
 pub enum ToolPathFrom {
-    /// Hollow's own tool folders (`~/.cargo/bin`, `~/.local/bin`, Homebrew).
-    Hollow,
+    /// Burrow's own tool folders (`~/.cargo/bin`, `~/.local/bin`, Homebrew).
+    Burrow,
     /// The login shell's PATH (what `~/.zshrc` adds).
     Shell,
-    /// The PATH Hollow itself was started with.
+    /// The PATH Burrow itself was started with.
     Inherited,
     /// `/usr/bin:/bin:/usr/sbin:/sbin`.
     System,
@@ -113,9 +113,9 @@ pub(crate) struct PathDir {
 #[serde(rename_all = "lowercase")]
 pub enum ShellPathState {
     Read,
-    /// Still running: agents get Hollow's own PATH until it answers.
+    /// Still running: agents get Burrow's own PATH until it answers.
     Pending,
-    /// It hung, failed or printed no marker; agents keep Hollow's own PATH.
+    /// It hung, failed or printed no marker; agents keep Burrow's own PATH.
     Failed,
 }
 
@@ -371,11 +371,11 @@ pub(crate) fn parse_marked_path(stdout: &str) -> Option<Vec<String>> {
     )
 }
 
-/// One PATH, folder by folder: Hollow's tool folders, then the shell's, then
+/// One PATH, folder by folder: Burrow's tool folders, then the shell's, then
 /// the inherited PATH, then the system folders; the first copy of each folder
 /// wins and keeps that source.
 pub(crate) fn merge(
-    hollow_dirs: &[String],
+    burrow_dirs: &[String],
     shell: &[String],
     inherited: &[String],
     system: &[String],
@@ -383,7 +383,7 @@ pub(crate) fn merge(
     let mut seen = std::collections::BTreeSet::new();
     let mut out = Vec::new();
     for (from, dirs) in [
-        (ToolPathFrom::Hollow, hollow_dirs),
+        (ToolPathFrom::Burrow, burrow_dirs),
         (ToolPathFrom::Shell, shell),
         (ToolPathFrom::Inherited, inherited),
         (ToolPathFrom::System, system),
@@ -428,7 +428,7 @@ mod tests {
 
     #[test]
     fn the_last_marker_wins_and_rc_noise_is_ignored() {
-        let out = "Welcome!\n__HOLLOW_PATH__=/early\nPATH=/noise\n\n__HOLLOW_PATH__=/a:/b/bin\n";
+        let out = "Welcome!\n__BURROW_PATH__=/early\nPATH=/noise\n\n__BURROW_PATH__=/a:/b/bin\n";
         assert_eq!(parse_marked_path(out), Some(strings(&["/a", "/b/bin"])));
     }
 
@@ -440,7 +440,7 @@ mod tests {
 
     #[test]
     fn relative_empty_and_control_entries_are_dropped() {
-        let out = "\n__HOLLOW_PATH__=/ok::bin:./x:/bad\u{7}dir:~/y:/also/ok\r\n";
+        let out = "\n__BURROW_PATH__=/ok::bin:./x:/bad\u{7}dir:~/y:/also/ok\r\n";
         assert_eq!(parse_marked_path(out), Some(strings(&["/ok", "/also/ok"])));
     }
 
@@ -477,8 +477,8 @@ mod tests {
         assert_eq!(
             labelled,
             [
-                ("/h/.cargo/bin", ToolPathFrom::Hollow),
-                ("/opt/homebrew/bin", ToolPathFrom::Hollow),
+                ("/h/.cargo/bin", ToolPathFrom::Burrow),
+                ("/opt/homebrew/bin", ToolPathFrom::Burrow),
                 ("/h/google-cloud-sdk/bin", ToolPathFrom::Shell),
                 ("/usr/bin", ToolPathFrom::Shell),
                 ("/inherited", ToolPathFrom::Inherited),
@@ -488,7 +488,7 @@ mod tests {
         let froms: Vec<ToolPathFrom> = merged.iter().map(|d| d.from).collect();
         assert_eq!(
             serde_json::to_value(froms).unwrap(),
-            serde_json::json!(["hollow", "hollow", "shell", "shell", "inherited", "system"])
+            serde_json::json!(["burrow", "burrow", "shell", "shell", "inherited", "system"])
         );
     }
 
@@ -505,7 +505,7 @@ mod tests {
         assert_eq!(report.shell.detail, None);
         assert!(!sources(&report).contains(&ToolPathFrom::Shell));
         assert_eq!(report.entries[0].dir, "/h/.cargo/bin");
-        assert_eq!(report.entries[0].from, ToolPathFrom::Hollow);
+        assert_eq!(report.entries[0].from, ToolPathFrom::Burrow);
         let missing: Vec<&str> = report
             .entries
             .iter()
@@ -521,7 +521,7 @@ mod tests {
         );
         let json = serde_json::to_value(&report).unwrap();
         assert_eq!(json["shell"]["state"], "pending");
-        assert_eq!(json["entries"][0]["from"], "hollow");
+        assert_eq!(json["entries"][0]["from"], "burrow");
         assert!(json["entries"][0]["exists"].is_boolean());
     }
 
@@ -568,7 +568,7 @@ mod tests {
     }
 
     /// A12: a read adds the shell's folders; a failure says why and keeps
-    /// Hollow's own PATH.
+    /// Burrow's own PATH.
     #[test]
     fn the_report_says_read_or_failed_with_the_reason() {
         let home = Path::new("/h");
@@ -612,7 +612,7 @@ mod tests {
         let shell = tmp.path().join("fake-shell");
         write_exec(
             &shell,
-            "#!/bin/sh\necho 'rc noise'\nprintf '\\n__HOLLOW_PATH__=/x/google-cloud-sdk/bin:/usr/bin\\n'\n",
+            "#!/bin/sh\necho 'rc noise'\nprintf '\\n__BURROW_PATH__=/x/google-cloud-sdk/bin:/usr/bin\\n'\n",
         );
         let dirs = read_shell_path(&shell, tmp.path(), Duration::from_secs(5)).unwrap();
         assert_eq!(dirs, strings(&["/x/google-cloud-sdk/bin", "/usr/bin"]));
@@ -655,7 +655,7 @@ mod tests {
         let failing = tmp.path().join("failing");
         write_exec(
             &failing,
-            "#!/bin/sh\nprintf '\\n__HOLLOW_PATH__=/a\\n'\nexit 1\n",
+            "#!/bin/sh\nprintf '\\n__BURROW_PATH__=/a\\n'\nexit 1\n",
         );
         assert_eq!(
             read_shell_path(&failing, tmp.path(), Duration::from_secs(5)).unwrap_err(),
@@ -675,7 +675,7 @@ mod tests {
         let shell = tmp.path().join("fake-shell");
         write_exec(
             &shell,
-            "#!/bin/sh\nsleep 30 &\nprintf '\\n__HOLLOW_PATH__=/a\\n'\n",
+            "#!/bin/sh\nsleep 30 &\nprintf '\\n__BURROW_PATH__=/a\\n'\n",
         );
         let started = Instant::now();
         let dirs = read_shell_path(&shell, tmp.path(), Duration::from_secs(5)).unwrap();

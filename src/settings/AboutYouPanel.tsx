@@ -2,8 +2,8 @@
  * Settings, Personalization: the profile builder's scan controls and your
  * profile notes (`profile_builder.rs`).
  *
- * Hollow reads what the user's agents already know (Claude Code and Codex
- * instructions, Claude's memories about the user, Hollow's approved
+ * Burrow reads what the user's agents already know (Claude Code and Codex
+ * instructions, Claude's memories about the user, Burrow's approved
  * memories, recent requests) and proposes facts for the five `me/` notes,
  * plus a few questions for what nobody knows yet. Since Settings PR 4
  * (overnight 11-12) the questions and suggestions are You items in Library,
@@ -105,7 +105,7 @@ export function AboutYouPanel() {
               <div class="about-you-hero-copy">
                 <div class="about-you-headline">{headline(v())}</div>
                 <p class="about-you-muted">
-                  Hollow reads what your agents already know about you, suggests what to add, and asks about the gaps.
+                  Burrow reads what your agents already know about you, suggests what to add, and asks about the gaps.
                   Nothing goes into your profile until you add it.
                 </p>
                 <Show when={v().sources.length}>
@@ -141,7 +141,7 @@ export function AboutYouPanel() {
 
             <Show when={isScanning()}>
               <div class="about-you-scanning" role="status">
-                <Spinner /> Reading what Claude, Codex and Hollow already know about you. This takes about a minute.
+                <Spinner /> Reading what Claude, Codex and Burrow already know about you. This takes about a minute.
               </div>
             </Show>
             <Show when={!isScanning() && v().lastError}>
@@ -149,7 +149,7 @@ export function AboutYouPanel() {
             </Show>
 
             <Show when={v().scannedAt && !isScanning() && !v().questions.length && !v().suggestions.length && !v().lastError}>
-              <p class="about-you-muted about-you-caught-up">You’re caught up. Hollow will suggest more as it learns.</p>
+              <p class="about-you-muted about-you-caught-up">You’re caught up. Burrow will suggest more as it learns.</p>
             </Show>
 
             <section class="about-you-block" aria-label="Your profile">

@@ -83,10 +83,10 @@ describe('the access chip (overnight 11-12, C3)', () => {
     items[3].action();
     expect(onPick).toHaveBeenCalledWith('bypassPermissions');
   });
-  it('ends with the shared line about Hollow’s own cards when given one (per-agent menus, 2026-11-12)', () => {
+  it('ends with the shared line about Burrow’s own cards when given one (per-agent menus, 2026-11-12)', () => {
     const options = permModeOptions(PERM_MODE_ORDER, PERM_MODE_SHORT_LABELS, PERM_MODE_DESC, {} as never);
-    const items = accessMenuItems({ options, current: 'auto', danger: PERM_MODE_DANGER, locked: false, note: 'Auto · note', footer: 'Hollow still asks.', onPick: () => {} });
-    expect(items.map(i => i.label).slice(-2)).toEqual(['Auto · note', 'Hollow still asks.']);
+    const items = accessMenuItems({ options, current: 'auto', danger: PERM_MODE_DANGER, locked: false, note: 'Auto · note', footer: 'Burrow still asks.', onPick: () => {} });
+    expect(items.map(i => i.label).slice(-2)).toEqual(['Auto · note', 'Burrow still asks.']);
     expect(items.at(-1)!.informational).toBe(true);
     expect(accessMenuItems({ options, current: 'auto', danger: PERM_MODE_DANGER, locked: false, note: 'n', onPick: () => {} })).toHaveLength(5);
   });

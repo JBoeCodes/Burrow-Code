@@ -70,7 +70,7 @@ export function dockKey(e: DockKey, ctx: { mode: 'single' | 'multi'; rows: numbe
 /** How long after something moves under the person a key or click can't
  *  answer (ms): the dock just showed, so a key meant for the message box a
  *  moment ago lands in it; or an ask-canvas's frame just changed height, so
- *  Hollow's Send slid under the pointer. */
+ *  Burrow's Send slid under the pointer. */
 export const GRACE_MS = 500;
 
 /** Whether an answering key or click comes too soon after `since` (ms, when

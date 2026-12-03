@@ -381,7 +381,7 @@ fn the_triage_state_round_trips_through_the_action_inner() {
 fn an_exclusive_publish_refuses_a_file_that_appeared_meanwhile() {
     let dir = tempfile::tempdir().unwrap();
     let target = dir.path().join("late.md");
-    let tmp = dir.path().join(".hollow-result-1.partial");
+    let tmp = dir.path().join(".burrow-result-1.partial");
     std::fs::write(&tmp, "the export").unwrap();
     std::fs::write(&target, "made meanwhile").unwrap();
     let err = crate::result_export::publish(&tmp, &target, true).unwrap_err();

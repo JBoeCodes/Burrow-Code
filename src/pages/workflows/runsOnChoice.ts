@@ -105,7 +105,7 @@ export function runsOnValue(runsOn: string | null | undefined, macs: KnownMacs |
 
 /** The choices: no owner, this Mac, each paired Mac, and the saved owner when
  *  it is none of those (so the select still shows it). A paired Mac's value is
- *  its machine id (what Hollow writes), or the saved text when the saved owner
+ *  its machine id (what Burrow writes), or the saved text when the saved owner
  *  names it by slug, so an unchanged choice saves nothing. */
 export function runsOnOptions(saved: string | null | undefined, macs: KnownMacs | null): RunsOnOption[] {
   const owner = ownerOf(saved);

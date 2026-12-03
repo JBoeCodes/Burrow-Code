@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AGENT_NEW_CHAT_DEFAULT, AGENT_PERM_MODES, CANONICAL_MODES, PERM_AGENTS, agentModeChips, agentModeDanger, agentModeDescriptions,
-  agentModeLabels, agentModeOrder, agentPermOption, agentSwitchMode, hollowCardsLine, nearestMode, newChatModeFor, newChatModeKey,
+  agentModeLabels, agentModeOrder, agentPermOption, agentSwitchMode, burrowCardsLine, nearestMode, newChatModeFor, newChatModeKey,
   permissionsCommandMode, permissionsCommandWords, shownMode,
 } from './agentPermModes';
 import { permModeOptions } from './permModes';
@@ -84,7 +84,7 @@ describe('each agent’s own modes (per-agent menus, 2026-11-12)', () => {
 
   it('has no dash characters in anything it shows', () => {
     const shown = PERM_AGENTS.flatMap(a => AGENT_PERM_MODES[a].flatMap(o => [o.label, o.chip, o.description]));
-    shown.push(...PERM_AGENTS.map(a => hollowCardsLine(a)));
+    shown.push(...PERM_AGENTS.map(a => burrowCardsLine(a)));
     for (const text of shown) expect(text).not.toMatch(/[\u2013\u2014]/);
   });
 });
@@ -150,10 +150,10 @@ describe('/permissions words', () => {
   });
 });
 
-describe('the shared line about Hollow’s own cards', () => {
+describe('the shared line about Burrow’s own cards', () => {
   it('names the agent’s own bypass, or says the cards can’t reach it', () => {
-    expect(hollowCardsLine('codex')).toBe('Hollow still asks on a card before its own deletes, sends, secrets and installs in every mode; Full access skips all but the few that always ask.');
-    expect(hollowCardsLine('grok')).toBe('Hollow’s own cards can’t reach Grok, so these modes are its only limit.');
-    expect(hollowCardsLine('antigravity', false)).toMatch(/can’t reach Antigravity/);
+    expect(burrowCardsLine('codex')).toBe('Burrow still asks on a card before its own deletes, sends, secrets and installs in every mode; Full access skips all but the few that always ask.');
+    expect(burrowCardsLine('grok')).toBe('Burrow’s own cards can’t reach Grok, so these modes are its only limit.');
+    expect(burrowCardsLine('antigravity', false)).toMatch(/can’t reach Antigravity/);
   });
 });

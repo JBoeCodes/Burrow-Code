@@ -22,7 +22,7 @@ fn due_cron(vault: &Path, title: &str, due_at: DateTime<Utc>) -> Workflow {
 }
 
 /// Scheduler v2 regression: a window automation whose occurrence was
-/// missed while Hollow was closed runs once on wake (run-once-on-wake is
+/// missed while Burrow was closed runs once on wake (run-once-on-wake is
 /// the window default) instead of being skipped past its grace; a cron
 /// automation keeps its grace, and `/skip` restores it.
 #[test]
@@ -1661,7 +1661,7 @@ fn invalid_cron_retried_then_skipped(now: DateTime<Utc>) {
     });
     queue_cron(v, &stale, now);
     let (_, _, notice) = handled(run_step(v, now, None, &deps));
-    assert_eq!(notice, None, "Hollow was open and nothing waited");
+    assert_eq!(notice, None, "Burrow was open and nothing waited");
     assert_eq!(
         run_log(v, &stale.slug).pop().unwrap().note,
         "not run: prompt is empty; add a prompt body before running"
@@ -1722,7 +1722,7 @@ fn a_run_now_with_an_unsafe_cwd_fails_and_a_cron_row_is_skipped_past_grace() {
     });
     queue_cron(v, &stale, now);
     let (_, _, notice) = handled(run_step(v, now, None, &deps));
-    assert_eq!(notice, None, "Hollow was open and nothing waited");
+    assert_eq!(notice, None, "Burrow was open and nothing waited");
     let note = run_log(v, &stale.slug).pop().unwrap().note;
     assert!(note.starts_with("not run: working folder "), "{note}");
     assert_ne!(
@@ -1960,10 +1960,10 @@ fn a_stale_or_unknown_lease_fails_interactive_rows_with_the_restart_hint() {
     let stale = LeaseHolder::Stale { id: "run-x".into() };
     assert!(refuse_interactive(Some(&stale))
         .unwrap()
-        .contains("restart Hollow"));
+        .contains("restart Burrow"));
     assert!(refuse_interactive(Some(&LeaseHolder::Unknown))
         .unwrap()
-        .contains("restart Hollow"));
+        .contains("restart Burrow"));
     assert_eq!(refuse_interactive(Some(&chat_holder())), None);
     assert_eq!(refuse_interactive(None), None);
 
@@ -1979,9 +1979,9 @@ fn a_stale_or_unknown_lease_fails_interactive_rows_with_the_restart_hint() {
     )
     .unwrap();
     let cron_id = queue_cron(v, &c, now);
-    std::fs::create_dir_all(v.join(".hollow-history")).unwrap();
+    std::fs::create_dir_all(v.join(".burrow-history")).unwrap();
     std::fs::write(
-        v.join(".hollow-history/active-run.nosync"),
+        v.join(".burrow-history/active-run.nosync"),
         "not-a-run-owner\n",
     )
     .unwrap();
@@ -1993,7 +1993,7 @@ fn a_stale_or_unknown_lease_fails_interactive_rows_with_the_restart_hint() {
     match receiver.try_recv() {
         Ok(RowOutcome::Finished { status, error }) => {
             assert_eq!(status, RowStatus::Failed);
-            assert!(error.unwrap_or_default().contains("restart Hollow"));
+            assert!(error.unwrap_or_default().contains("restart Burrow"));
         }
         other => panic!("Run now fails with the restart hint: {other:?}"),
     }
@@ -2324,10 +2324,10 @@ fn queue_ownership_is_exclusive_and_a_non_owner_never_recovers() {
 
     assert!(accepting_in(QueueState::NotStarted)
         .unwrap_err()
-        .contains("restart Hollow"));
+        .contains("restart Burrow"));
     assert!(accepting_in(QueueState::OwnedElsewhere)
         .unwrap_err()
-        .contains("Another Hollow process"));
+        .contains("Another Burrow process"));
     assert!(accepting_in(QueueState::Recovering).is_ok());
     assert!(accepting_in(QueueState::Owned).is_ok());
     assert!(QueueState::Recovering.owned() && QueueState::Owned.owned());
@@ -2375,7 +2375,7 @@ fn queue_ownership_is_exclusive_and_a_non_owner_never_recovers() {
 
     // A second process never finalizes the owner's live run: the owner
     // lock is taken before history reconciliation, which it gates (core
-    // startup, `core_boot`, for the GUI and `hollow serve` alike).
+    // startup, `core_boot`, for the GUI and `burrow serve` alike).
     let lib = include_str!("core_boot.rs");
     let claimed = lib
         .find(concat!("run_pump::claim", "_ownership("))
@@ -3899,7 +3899,7 @@ fn a_send_for_a_handed_over_conversation_goes_to_its_successor_even_mid_handover
     assert!(row.payload["prompt"]
         .as_str()
         .unwrap()
-        .starts_with("<hollow-forwarded>"));
+        .starts_with("<burrow-forwarded>"));
     assert_eq!(
         row.detail.as_deref(),
         Some("Install"),
@@ -4297,7 +4297,7 @@ fn several_conversations_in_one_workspace_run_at_once() {
     );
     assert_eq!(
         reason_for(v, quick_two.queue_id).as_deref(),
-        Some("a free chat slot: Hollow is at its limit of 4 chats at once (Settings → Chat → Chats at once)")
+        Some("a free chat slot: Burrow is at its limit of 4 chats at once (Settings → Chat → Chats at once)")
     );
 
     let mut turns = turns.into_iter();
@@ -4411,12 +4411,12 @@ fn an_eleventh_turn_app_wide_waits_while_ten_run() {
     assert_eq!(row(v, manual).status, RowStatus::Queued);
     assert_eq!(
         reason_for(v, manual).as_deref(),
-        Some("a free chat slot: Hollow is at its limit of 10 chats at once (Settings → Chat → Chats at once)"),
+        Some("a free chat slot: Burrow is at its limit of 10 chats at once (Settings → Chat → Chats at once)"),
         "the vault lane waits for the same limit"
     );
     assert_eq!(
         reason_for(v, eleventh.queue_id).as_deref(),
-        Some("a free chat slot: Hollow is at its limit of 10 chats at once (Settings → Chat → Chats at once)")
+        Some("a free chat slot: Burrow is at its limit of 10 chats at once (Settings → Chat → Chats at once)")
     );
 
     let mut turns = turns.into_iter();
@@ -4430,7 +4430,7 @@ fn an_eleventh_turn_app_wide_waits_while_ten_run() {
     assert_eq!(next.row().id, manual);
     assert_eq!(
         reason_for(v, eleventh.queue_id).as_deref(),
-        Some("a free chat slot: Hollow is at its limit of 10 chats at once (Settings → Chat → Chats at once)"),
+        Some("a free chat slot: Burrow is at its limit of 10 chats at once (Settings → Chat → Chats at once)"),
         "ten again"
     );
     for turn in turns.chain([next]) {
@@ -4472,7 +4472,7 @@ fn a_vault_lane_run_counts_toward_the_ten() {
     assert_eq!(row(v, sent[9].queue_id).status, RowStatus::Queued);
     assert_eq!(
         reason_for(v, sent[9].queue_id).as_deref(),
-        Some("a free chat slot: Hollow is at its limit of 10 chats at once (Settings → Chat → Chats at once)")
+        Some("a free chat slot: Burrow is at its limit of 10 chats at once (Settings → Chat → Chats at once)")
     );
     finish_dispatch(v, workflow, "success");
     let tenth = admitted(run_step(v, now, None, &deps()));
@@ -4519,7 +4519,7 @@ fn a_swarm_part_counts_toward_the_limit_and_keeps_the_swarms_own() {
     );
     assert_eq!(
         reason_for(v, fourth.queue_id).as_deref(),
-        Some("a free chat slot: Hollow is at its limit of 3 chats at once (Settings → Chat → Chats at once)")
+        Some("a free chat slot: Burrow is at its limit of 3 chats at once (Settings → Chat → Chats at once)")
     );
     for turn in turns {
         finish_dispatch(v, turn, "success");
@@ -4656,7 +4656,7 @@ fn lowered_chat_limits_are_honoured() {
     );
     assert_eq!(
         reason_for(v, in_b[1].queue_id).as_deref(),
-        Some("a free chat slot: Hollow is at its limit of 3 chats at once (Settings → Chat → Chats at once)")
+        Some("a free chat slot: Burrow is at its limit of 3 chats at once (Settings → Chat → Chats at once)")
     );
     let mut turns = turns.into_iter();
     finish_dispatch(v, turns.next().unwrap(), "success");
@@ -4800,11 +4800,11 @@ fn a_run_now_gets_the_next_free_slot_before_waiting_workspace_chats() {
     ));
     assert_eq!(
         reason_for(v, manual).as_deref(),
-        Some("a free chat slot: Hollow is at its limit of 3 chats at once (Settings → Chat → Chats at once)")
+        Some("a free chat slot: Burrow is at its limit of 3 chats at once (Settings → Chat → Chats at once)")
     );
     assert_eq!(
         reason_for(v, backlog.queue_id).as_deref(),
-        Some("a free chat slot: Hollow is at its limit of 3 chats at once (Settings → Chat → Chats at once)"),
+        Some("a free chat slot: Burrow is at its limit of 3 chats at once (Settings → Chat → Chats at once)"),
         "no slot is free yet"
     );
 
@@ -4818,7 +4818,7 @@ fn a_run_now_gets_the_next_free_slot_before_waiting_workspace_chats() {
     assert_eq!(next.row().id, manual, "the automation, not the chat");
     assert_eq!(
         reason_for(v, backlog.queue_id).as_deref(),
-        Some("a free chat slot: Hollow is at its limit of 3 chats at once (Settings → Chat → Chats at once)")
+        Some("a free chat slot: Burrow is at its limit of 3 chats at once (Settings → Chat → Chats at once)")
     );
     for turn in turns.chain([next]) {
         finish_dispatch(v, turn, "success");
@@ -5883,7 +5883,7 @@ fn a_live_tracked_run_with_a_forged_manifest_does_not_fail_a_chat_send() {
     let v = dir.path();
     let now = Utc::now();
     let handle = automated_history::try_begin_run(v, "workflow", Some("forged")).unwrap();
-    let manifest = v.join(format!(".hollow-history/runs/{}.json", handle.id));
+    let manifest = v.join(format!(".burrow-history/runs/{}.json", handle.id));
     let mut json: Value =
         serde_json::from_str(&std::fs::read_to_string(&manifest).unwrap()).unwrap();
     json["run"]["finishedAt"] = Value::String("2026-09-25T00:00:00Z".into());
@@ -6001,8 +6001,8 @@ fn a_lease_being_written_or_released_never_fails_a_chat_send() {
     let dir = chat_vault();
     let v = dir.path();
     let now = Utc::now();
-    let lease = v.join(".hollow-history/active-run.nosync");
-    std::fs::create_dir_all(v.join(".hollow-history")).unwrap();
+    let lease = v.join(".burrow-history/active-run.nosync");
+    std::fs::create_dir_all(v.join(".burrow-history")).unwrap();
     // The writer parks the lease under `HISTORY_LOCK` and rewrites it only
     // once the call under test has looked: its lock-free read saw the
     // transient state and it is about to re-read under the lock (the hook
@@ -6099,9 +6099,9 @@ fn a_stale_lease_fails_a_queued_chat_turn_with_its_events() {
     let v = dir.path();
     let now = Utc::now();
     let accepted = queue_chat(v, now);
-    std::fs::create_dir_all(v.join(".hollow-history")).unwrap();
+    std::fs::create_dir_all(v.join(".burrow-history")).unwrap();
     std::fs::write(
-        v.join(".hollow-history/active-run.nosync"),
+        v.join(".burrow-history/active-run.nosync"),
         "not-a-run-owner\n",
     )
     .unwrap();
@@ -6113,7 +6113,7 @@ fn a_stale_lease_fails_a_queued_chat_turn_with_its_events() {
             assert!(chat[0]["message"]
                 .as_str()
                 .unwrap_or("")
-                .contains("restart Hollow"));
+                .contains("restart Burrow"));
             assert_eq!(chat[0]["clientTurnId"], "ct-pump");
             assert_eq!(chat[1]["type"], "done");
         }
@@ -6122,7 +6122,7 @@ fn a_stale_lease_fails_a_queued_chat_turn_with_its_events() {
     assert_eq!(row(v, accepted.queue_id).status, RowStatus::Failed);
     // And a new send is refused up front with the same hint.
     let refused = chat::accept_turn(v, chat_request(v), now).unwrap_err();
-    assert!(refused.contains("restart Hollow"), "{refused}");
+    assert!(refused.contains("restart Burrow"), "{refused}");
 }
 
 /// A stale lease fails a queued chat turn once even when its terminal write
@@ -6135,9 +6135,9 @@ fn a_failed_turn_whose_finish_is_owed_is_not_failed_again_behind_the_lease() {
     let v = dir.path();
     let now = Utc::now();
     let accepted = queue_chat(v, now);
-    std::fs::create_dir_all(v.join(".hollow-history")).unwrap();
+    std::fs::create_dir_all(v.join(".burrow-history")).unwrap();
     std::fs::write(
-        v.join(".hollow-history/active-run.nosync"),
+        v.join(".burrow-history/active-run.nosync"),
         "not-a-run-owner\n",
     )
     .unwrap();
@@ -6177,7 +6177,7 @@ fn a_failed_turn_whose_finish_is_owed_is_not_failed_again_behind_the_lease() {
     assert_eq!(pending[0].id, accepted.queue_id);
     // The lease goes away while the write still fails: the ended row is not
     // claimed and run again.
-    std::fs::remove_file(v.join(".hollow-history/active-run.nosync")).unwrap();
+    std::fs::remove_file(v.join(".burrow-history/active-run.nosync")).unwrap();
     assert!(lease_holder(v).is_none());
     let run = admitted(step(v, now, None, &mut pending, &deps()));
     assert_eq!(run.row().id, cron_id, "the automation, not the ended turn");
@@ -6206,7 +6206,7 @@ fn a_failed_turn_whose_finish_is_owed_is_not_failed_again_behind_the_lease() {
             .error
             .as_deref()
             .unwrap_or("")
-            .contains("restart Hollow"),
+            .contains("restart Burrow"),
         "the original outcome: {:?}",
         ended.error
     );
@@ -6671,7 +6671,7 @@ fn a_retry_claim_opens_no_review_unless_due_and_reports_every_skip() {
     );
 }
 
-/// Paperclip PR 9b: a retry row Hollow stopped while it was claimed never
+/// Paperclip PR 9b: a retry row Burrow stopped while it was claimed never
 /// reached `finalize`; startup recovery reports its deferred failure.
 #[test]
 fn startup_recovery_reports_an_interrupted_retrys_deferred_failure() {
@@ -6938,7 +6938,7 @@ fn typed_chat_in(vault: &Path, cwd: PathBuf, now: DateTime<Utc>) -> chat::Accept
 }
 
 /// COO rebuild L7: the CFO holds only unattended work: subagents (whatever
-/// their `unattended` flag), night items, agent sends, Hollow's own
+/// their `unattended` flag), night items, agent sends, Burrow's own
 /// check-ins and wakes, scheduled and triggered automations and their
 /// retries. Never the person's own sends, Run now or a retry of a Run now.
 #[test]
@@ -6968,7 +6968,7 @@ fn the_cfo_holds_only_unattended_rows() {
     let asked = chat(serde_json::json!({ "agent": "grok", "appDepth": 1 }));
     assert!(cfo_unattended(v, &asked));
     let wake = chat(serde_json::json!({ "agent": "claude", "hostAsker": "checkin" }));
-    assert!(cfo_unattended(v, &wake), "Hollow's own check-in");
+    assert!(cfo_unattended(v, &wake), "Burrow's own check-in");
     let empty_asker = chat(serde_json::json!({ "agent": "claude", "hostAsker": "" }));
     assert!(!cfo_unattended(v, &empty_asker));
 
@@ -7233,7 +7233,7 @@ fn a_queued_row_of_removed_company_work_is_settled_once_and_never_retried() {
         )
         .with_payload(serde_json::json!({
             "prompt": "report", "asked": "report",
-            "agent": "hollow-company-restricted-v3", "cwd": v,
+            "agent": "burrow-company-restricted-v3", "cwd": v,
         })),
         now,
     )

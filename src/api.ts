@@ -18,7 +18,7 @@ import type {
   AgentSettings, AgentDescriptor, BacklinkSource, CreatedTask, CustomTheme, CustomThemeMeta,
   Dashboard, Diagnostics, DiagnosticsSaved, DiskReport, OnePasswordStatus, OvernightSummary, RunnerAccess, RunnerGithubStatus, RunnerStatus,
   InstallTargetsPlan, InstallTargetsPruned, WorktreeHygieneReport, WorktreesCleaned,
-  HollowDatabases, StaleIndexesPlan, StaleIndexesRemoved,
+  BurrowDatabases, StaleIndexesPlan, StaleIndexesRemoved,
   SettingsExported, SettingsImportApplied, SettingsImportPreview,
   IngestOpts, IngestResult, IngestSource,
   Notification, NotificationInput, OperatorContext, OperatorFreshness,
@@ -97,11 +97,11 @@ export interface SourceCoverage {
     omitted?: number; tooLarge?: number; needsReader?: number; extracted?: number }[];
   /** The walk stopped at its entry limit: counts are lower bounds. */
   scanLimited: boolean; maxFiles: number; maxProjectFiles: number;
-  /** Folders Hollow leaves out, relative to the Projects folder. */
+  /** Folders Burrow leaves out, relative to the Projects folder. */
   excluded: string[];
   /** P07 totals (absent in an older manifest): listed, seen, seen-not-listed, listed-not-read. */
   indexed?: number; available?: number; omitted?: number; tooLarge?: number; needsReader?: number;
-  /** R14a: listed PDF and Office files Hollow reads (absent before it). */
+  /** R14a: listed PDF and Office files Burrow reads (absent before it). */
   extracted?: number;
   /** The listed inventory reached its safety bound. */
   inventoryLimited?: boolean;
@@ -133,10 +133,10 @@ export interface RestoredCheckpoint { ord: number; through: number; restored: st
 
 /** H5a (`session_import`): Claude Code, Codex and Pi conversations from their folders. */
 export type ImportSourceId = 'claude-code' | 'codex' | 'chatgpt' | 'claudeai' | 'gemini' | 'pi';
-export type ImportStatusId = 'new' | 'alreadyImported' | 'updated' | 'newVersion' | 'hollowOwn' | 'subagent' | 'unsupported';
+export type ImportStatusId = 'new' | 'alreadyImported' | 'updated' | 'newVersion' | 'burrowOwn' | 'subagent' | 'unsupported';
 export interface ImportSource { source: ImportSourceId; label: string; defaultRoot: string | null; /** An export file the person picks (ChatGPT, Gemini): no default folder. */ export: boolean; exists: boolean }
 export interface ImportEntry { id: string; externalId: string; title: string; createdAt: string | null; lastAt: string | null; messageCount: number; turnCount: number; size: number; projectFolder: string | null; destination: string; status: ImportStatusId; version?: number; existingKey?: string; selected: boolean; sidechainLines: number; malformedLines: number; truncated: boolean; shortenedTurns: number; contentHash: string; /** ChatGPT: branches of the conversation not imported. */ otherBranches?: number; /** Gemini: "Grouped by time". */ grouping?: string }
-export interface ImportManifest { importId: string; source: ImportSourceId; sourceLabel: string; root: string; createdAt: string; state: string; conversations: ImportEntry[]; counts: Record<'new' | 'alreadyImported' | 'updated' | 'newVersion' | 'hollowOwn' | 'subagent' | 'unsupported', number>; foundFiles: number; capped: boolean; stopped?: string; symlinksSkipped: number; unreadable: number; unsupported?: string; note?: string; export?: ImportExportInfo }
+export interface ImportManifest { importId: string; source: ImportSourceId; sourceLabel: string; root: string; createdAt: string; state: string; conversations: ImportEntry[]; counts: Record<'new' | 'alreadyImported' | 'updated' | 'newVersion' | 'burrowOwn' | 'subagent' | 'unsupported', number>; foundFiles: number; capped: boolean; stopped?: string; symlinksSkipped: number; unreadable: number; unsupported?: string; note?: string; export?: ImportExportInfo }
 export interface ImportExportInfo { name: string; fingerprint: string; shards: number; malformed: number; duplicates: number; damaged: string[]; otherFiles: string[]; otherFileCount: number; nestedSkipped: number; linksSkipped: number }
 export interface ImportJob { importId: string; source: ImportSourceId; state: string; done: number; total: number; error?: string }
 export interface ImportBatch { importId: string; source: string; conversations: number; importedAt: string; keepOutOfSearch: boolean }
@@ -162,9 +162,9 @@ export const api = {
   directoriesStatus: () => invoke<DirectoryConnection>('directories_status'),
   /** The build this binary was compiled from (version, commit, fingerprint). */
   buildIdentity: () => invoke<BuildIdentity>('build_identity'),
-  connectHollowHome: (homePath: string, existingProjects: string, existingVault: string) => invoke<DirectoryConnection>('connect_hollow_home', {homePath, existingProjects, existingVault}),
+  connectBurrowHome: (homePath: string, existingProjects: string, existingVault: string) => invoke<DirectoryConnection>('connect_burrow_home', {homePath, existingProjects, existingVault}),
   refreshDirectories: () => invoke<DirectoryConnection>('refresh_directories'),
-  /** Hollow-side exclusion: leave a Projects-folder folder out of the index (or bring it back) and rescan. */
+  /** Burrow-side exclusion: leave a Projects-folder folder out of the index (or bring it back) and rescan. */
   setDirectoryExclusion: (relative: string, excluded: boolean) => invoke<DirectoryConnection>('set_directory_exclusion', { relative, excluded }),
   readConnectedFile: (path: string) => invoke<string>('read_connected_file', {path}),
   /** The workspace to open for a connected project (overnight 10-11 Y1): made on first open. */
@@ -191,9 +191,9 @@ export const api = {
   plaudMcpSignOut: () => invoke<PlaudMcpStatus>('plaud_mcp_sign_out'),
   deleteConnector: (id: string) => invoke<void>('delete_connector', { id }),
   importConnector: (source: string, name: string) => invoke<ConnectorView>('import_connector', { source, name }),
-  /** Add Hollow's own sign-in for a claude.ai connector (five asks B2). */
-  connectorUseHollowSignIn: (id: string) => invoke<ConnectorView>('connector_use_hollow_sign_in', { id }),
-  /** Sign a remote connector in with Hollow's own sign-in (opens the browser, waits up to 5 minutes). */
+  /** Add Burrow's own sign-in for a claude.ai connector (five asks B2). */
+  connectorUseBurrowSignIn: (id: string) => invoke<ConnectorView>('connector_use_burrow_sign_in', { id }),
+  /** Sign a remote connector in with Burrow's own sign-in (opens the browser, waits up to 5 minutes). */
   remoteConnectorSignIn: (id: string) => invoke<RemoteStatus>('remote_connector_sign_in', { id }),
   remoteConnectorSignOut: (id: string) => invoke<void>('remote_connector_sign_out', { id }),
   jevStatus: () => invoke<JevStatus>('jev_status'),
@@ -206,7 +206,7 @@ export const api = {
   listCanvases: (scope: CanvasScopeArgs) => invoke<import('./generated/ipc').CanvasSummary[]>('list_canvases', scopeArgs(scope)),
   readCanvas: (scope: CanvasScopeArgs, id: string) => invoke<import('./generated/ipc').Canvas | null>('read_canvas', { ...scopeArgs(scope), id }),
   readCanvasRevision: (scope: CanvasScopeArgs, id: string, revision: number) => invoke<import('./generated/ipc').CanvasRevisionHtml>('read_canvas_revision', { ...scopeArgs(scope), id, revision }),
-  /** Save a finished hollow-canvas fence body. Refused with `CANVAS_CHANGED:` when the sidecar is no longer `expectedSha256` (null: none was read). A body that is a kept revision is `unchanged`, one that aged out of the kept 30 is `retired` (nothing written; render the fence itself), and a body of a pruned conversation outside a workspace is refused with `CANVAS_RETIRED:` (nothing written). */
+  /** Save a finished burrow-canvas fence body. Refused with `CANVAS_CHANGED:` when the sidecar is no longer `expectedSha256` (null: none was read). A body that is a kept revision is `unchanged`, one that aged out of the kept 30 is `retired` (nothing written; render the fence itself), and a body of a pruned conversation outside a workspace is refused with `CANVAS_RETIRED:` (nothing written). */
   recordCanvas: (scope: CanvasScopeArgs, body: string, expectedSha256: string | null, opts?: { turnId?: string | null; kit?: string | null }) => invoke<import('./generated/ipc').CanvasRecorded>('record_canvas', { ...scopeArgs(scope), body, turnId: opts?.turnId ?? null, kit: opts?.kit ?? null, expectedSha256 }),
   /** The canvas's UI state (≤16 KB JSON; null clears). Refused with `CANVAS_CHANGED:` when stale. */
   saveCanvasState: (scope: CanvasScopeArgs, id: string, canvasState: unknown, expectedSha256: string) => invoke<import('./generated/ipc').CanvasStateSaved>('save_canvas_state', { ...scopeArgs(scope), id, canvasState, expectedSha256 }),
@@ -267,7 +267,7 @@ export const api = {
   getMainAgentSettings: () => invoke<import('./mainAgent').MainAgentSettings>('get_main_agent_settings'),
   setMainAgentSettings: async (settings: import('./mainAgent').MainAgentSettings) => {
     const saved = await invoke<import('./mainAgent').MainAgentSettings>('set_main_agent_settings', { settings });
-    if (typeof window !== 'undefined') window.dispatchEvent(new Event('hollow-main-agent-settings'));
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('burrow-main-agent-settings'));
     return saved;
   },
   /** Settings, Chat, how many chats run at once (2026-10-20). */
@@ -309,7 +309,7 @@ export const api = {
   runnerSet: (host: string | null) => invoke<string | null>('runner_set', { host }),
   /** The read-only check of a typed SSH host before it is named the runner. */
   runnerCheckHost: (host: string) => invoke<RunnerStatus>('runner_check_host', { host }),
-  /** Record this Hollow as the runner's owner there; the fresh status. */
+  /** Record this Burrow as the runner's owner there; the fresh status. */
   runnerRecordOwner: () => invoke<RunnerStatus>('runner_record_owner'),
   /** Remote runners 3: Set up's steps for the typed fields (defaults filled, what isn't valid, each step's commands). */
   runnerSetupPlan: (params: RunnerSetupParams) => invoke<RunnerSetupPlan>('runner_setup_plan', { params }),
@@ -339,7 +339,7 @@ export const api = {
   onePasswordClearReference: (key: string) => invoke<OnePasswordStatus>('onepassword_clear_reference', { key }),
   /** Update from <base> (P1-46): fetch and rebase; a conflict aborts. */
   buildUpdateFromBase: (id: string) => invoke<BuildStatus>('build_update_from_base', { id }),
-  /** Install from Hollow (Build PR B5): the app build of a Hollow worktree. */
+  /** Install from Burrow (Build PR B5): the app build of a Burrow worktree. */
   appBuildStatus: (id: string) => invoke<AppBuildStatus>('app_build_status', { id }),
   appBuildBrings: (id: string) => invoke<import('./workspaceTypes').InstallBringsReport>('app_build_brings', { id }),
   /** `npm run tauri:bundle` as a background job; progress on `self-install-event`. */
@@ -361,7 +361,7 @@ export const api = {
   updateSetOvernight: (enabled: boolean) => invoke<import('./generated/ipc').UpdateSettings>('update_set_overnight', { enabled }),
   updateCheckNow: () => invoke<import('./generated/ipc').UpdateState>('update_check_now'),
   updateConnect: (token: string) => invoke<import('./generated/ipc').UpdateConnected>('update_connect', { token }),
-  /** A Connect Hollow link brought a different token than the stored one (state.pendingConnect): Use the new token / Keep the current one. */
+  /** A Connect Burrow link brought a different token than the stored one (state.pendingConnect): Use the new token / Keep the current one. */
   updateConfirmConnect: () => invoke<import('./generated/ipc').UpdateState>('update_confirm_connect'),
   updateDiscardConnect: () => invoke<import('./generated/ipc').UpdateState>('update_discard_connect'),
   updateDisconnect: () => invoke<import('./generated/ipc').UpdateConnected>('update_disconnect'),
@@ -384,7 +384,7 @@ export const api = {
   /** Withdraw: pass the Main version the card showed; refused (`moved`) when Main changed since. */
   updateWithdrawMain: (expected: string | null) => invoke<import('./generated/ipc').UpdatePublishOutcome>('update_withdraw_main', { expected }),
   updateSetPublisher: (enabled: boolean) => invoke<import('./generated/ipc').UpdateSettings>('update_set_publisher', { enabled }),
-  /** Changes, Hollow app: Show in Update button. Offers the workspace's finished build as the Local build again (row U10); installing stays the Update button's. */
+  /** Changes, Burrow app: Show in Update button. Offers the workspace's finished build as the Local build again (row U10); installing stays the Update button's. */
   updateOfferLocalBuild: (id: string) => invoke<import('./generated/ipc').UpdateState>('update_offer_local_build', { id }),
   // Results and Your work digests (next-level P02/P05).
   workspaceResults: (id: string) => invoke<WorkResult[]>('workspace_results', { id }),
@@ -414,7 +414,7 @@ export const api = {
   calendarSourceStatus: () => invoke<CalendarSourceStatus>('calendar_source_status'),
   setCalendarSource: (settings: CalendarSettings, requestAccess = false) => invoke<CalendarSourceStatus>('set_calendar_source', { settings, requestAccess }),
   openCalendarSettings: () => invoke<void>('open_calendar_settings'),
-  // Recordings (next-level P11): on demand through Hollow's Plaud sign-in.
+  // Recordings (next-level P11): on demand through Burrow's Plaud sign-in.
   /** A list read in the last two minutes is reused unless `fresh` (Refresh). */
   listRecordings: (days?: number, fresh?: boolean) => invoke<RecordingList>('list_recordings', { days: days ?? null, fresh: fresh ?? null }),
   readRecording: (id: string) => invoke<RecordingDetail>('read_recording', { id }),
@@ -617,9 +617,9 @@ export const api = {
   phonePushImportKey: (path: string, keyId: string | null, teamId: string | null) =>
     invoke<PhoneAccessStatus>('phone_push_import_key', { path, keyId, teamId }),
   phonePushRemoveKey: () => invoke<PhoneAccessStatus>('phone_push_remove_key'),
-  /** Send a test notification to every paired iPhone with notifications on; Hollow's sentence for what went. */
+  /** Send a test notification to every paired iPhone with notifications on; Burrow's sentence for what went. */
   phonePushTest: () => invoke<string>('phone_push_test'),
-  /** Keep Hollow running with the lid closed (2026-11-05, `phone_access/lid.rs`):
+  /** Keep Burrow running with the lid closed (2026-11-05, `phone_access/lid.rs`):
    *  its reading, and the switch and On battery too, which ask macOS for the
    *  person's password. */
   phoneLidStatus: () => invoke<PhoneLidStatus>('phone_lid_status'),
@@ -758,7 +758,7 @@ export const api = {
   // A missing persisted cwd is resolved before the composer is consumed so a
   // context-dependent reply is never auto-run as a fresh vault chat.
   chatPreflight: (cwd?: string) => invoke<string | null>('chat_preflight', { cwd }),
-  // `sessionKey` is Hollow's own session identity, echoed back from the
+  // `sessionKey` is Burrow's own session identity, echoed back from the
   // previous turn's `runStarted`. Null on a fresh conversation — the backend
   // mints one and reports it.
   // Paperclip PR 7b: the send ENQUEUES and resolves at once with the queue
@@ -774,7 +774,7 @@ export const api = {
   // (agent effectiveness F4, `chatContinuedFrom.ts`).
   // `effort` (Settings PR 7): this chat's own reasoning effort, queued with
   // the turn and never saved to Settings; null runs at the app default.
-  // `canned`: a request Hollow wrote that the person sent unchanged (overnight 9 A1).
+  // `canned`: a request Burrow wrote that the person sent unchanged (overnight 9 A1).
   // `after` (mid-turn steering): while this conversation's turn runs, hold
   // the send for after it (`queue`) or stop it first (`stop`); the reply then
   // carries `heldId`, and a `heldSent` chat-event says when it went.
@@ -792,7 +792,7 @@ export const api = {
   // Stops the turn of that session: a queued one is taken out of the queue,
   // a running one is stopped. No key = whatever turn is running.
   // A chat's own reasoning effort lives in Rust (the session store), so runs
-  // Hollow starts itself (automations, wake-ups, a handover successor, a
+  // Burrow starts itself (automations, wake-ups, a handover successor, a
   // resume) use it too. The window keeps a cache: read once at start.
   chatEffortsList: () => invoke<[string, string][]>('chat_efforts_list'),
   chatEffortSet: (sessionKey: string, effort: string | null) => invoke<void>('chat_effort_set', { sessionKey, effort }),
@@ -819,7 +819,7 @@ export const api = {
   chatResumeAll: () => invoke<{ resumed: string[]; refused: [string, string][]; skipped: string[] }>('chat_resume_all'),
   chatPausedList: () => invoke<PausedChatRecord[]>('chat_paused_list'),
   chatSetResumeAt: (sessionKey: string, at: number | null) => invoke<PausedChatRecord | null>('chat_set_resume_at', { sessionKey, at }),
-  // Agent sessions: Hollow-owned identity over every harness. The rail
+  // Agent sessions: Burrow-owned identity over every harness. The rail
   // switches to these in a later phase; Phase 1 records and exposes them.
   listAgentSessions: (limit?: number, archived?: boolean) =>
     invoke<AgentSessionSummary[]>('list_agent_sessions', { limit, archived }),
@@ -846,7 +846,7 @@ export const api = {
   previewSessionImport: (importId: string, entry: string) => invoke<ImportPreview>('preview_session_import', { importId, entry }),
   commitSessionImport: (importId: string, request?: { ids?: string[] | null; destination?: string | null; keepOutOfSearch?: boolean }) => invoke<ImportCommitResult>('commit_session_import', { importId, request: request ?? null }),
   cancelSessionImport: (importId: string) => invoke<boolean>('cancel_session_import', { importId }),
-  /** N26 Continue in Hollow: a new chat linked to imported `key`; the imported record stays read-only. */
+  /** N26 Continue in Burrow: a new chat linked to imported `key`; the imported record stays read-only. */
   continueImportedSession: (key: string, request: { agent: string; model?: string | null; workspaceId?: string | null; mode?: string | null; effort?: string | null }) => invoke<ImportContinued>('continue_imported_session', { key, request }),
   /** H8: can Continue fork the source Claude Code session? `reason` says why not. */
   nativeResumeOffer: (key: string) => invoke<NativeResumeOffer>('native_resume_offer', { key }),
@@ -917,7 +917,7 @@ export const api = {
   // The entry's last wake (its age and answer), from memory: no model call.
   selfHostedWakeStatus: (id: string) => invoke<SelfHostedWakeStatus | null>('self_hosted_wake_status', { id }),
   // Its Background jobs (self-hosted models Q10, self_hosted_jobs.rs): which
-  // model each kind of Hollow's own calls uses (`null`: As now), and Run them
+  // model each kind of Burrow's own calls uses (`null`: As now), and Run them
   // now, which wakes the model and runs what waits for it.
   selfHostedJobs: () => invoke<SelfHostedJobs>('self_hosted_jobs'),
   setSelfHostedJob: (kind: SelfHostedJobKind, entry: string | null) =>
@@ -938,11 +938,11 @@ export const api = {
   /** Grey out Stop Running Turn, Back and Forward in the menu bar (P1-49). */
   setMenuEnabled: (items: Record<string, boolean>) => invoke<void>('set_menu_enabled', { items }),
   /** After an Add sheet ⌘⌥⇧T / ⌘⌥⇧I or their tray items opened (S5 review):
-   *  saved, hide Hollow again where it came from (a no-op when it was in
+   *  saved, hide Burrow again where it came from (a no-op when it was in
    *  front); an import that failed after the sheet closed, bring it forward. */
   afterSummonedCapture: (saved: boolean) => invoke<void>('after_summoned_capture', { saved }),
   refreshClaudeAccounts: () => invoke<ClaudeAccountsView>('refresh_claude_accounts'),
-  // Settings, Accounts: the other agent CLIs' own sign-ins (Hollow stores none).
+  // Settings, Accounts: the other agent CLIs' own sign-ins (Burrow stores none).
   providerAccounts: () => invoke<ProviderAccount[]>('provider_accounts'),
   providerSignIn: (id: string) => invoke<ProviderAccount[]>('provider_sign_in', { id }),
   providerSignOut: (id: string) => invoke<ProviderAccount[]>('provider_sign_out', { id }),
@@ -956,7 +956,7 @@ export const api = {
   agentSettings: () => invoke<AgentSettings>('get_agent_settings'),
   setAgentSettings: (settings: AgentSettings) => invoke<AgentSettings>('set_agent_settings', { settings }),
   agentDescriptors: () => invoke<AgentDescriptor[]>('agent_descriptors'),
-  /** Whether the installed Codex runs Hollow's tool-free helpers (F9). */
+  /** Whether the installed Codex runs Burrow's tool-free helpers (F9). */
   codexHelperStatus: () => invoke<import('./types').CodexHelperStatus>('codex_helper_status'),
   /** Model choices for one agent's picker; custom IDs stay valid. */
   agentModels: (agent: string, refresh = false) => invoke<import('./types').AgentModelCatalog>('agent_models', { agent, refresh }),
@@ -1003,7 +1003,7 @@ export const api = {
   // `withApp: 'quicktime'` opens an mp4/m4v/mov in QuickTime Player.
   chatPreviewOpen: (path: string, reveal: boolean, withApp?: 'quicktime') =>
     invoke<'opened' | 'revealed'>('chat_preview_open', { path, reveal, with: withApp ?? null }),
-  // A token for playing one video through the `hollow-media` scheme (media.rs).
+  // A token for playing one video through the `burrow-media` scheme (media.rs).
   // Refusals reject with a stable code (mediaKinds.ts `refusalOf`). Never log
   // or send the token anywhere: it is the only key to the file.
   mediaGrant: (path: string, sessionKey?: string | null) =>
@@ -1034,7 +1034,7 @@ export const api = {
   discardSkillImport: (token: string) =>
     invoke<void>('discard_skill_import', { token }),
   /** Repo ideas 10-27 #2: a shared skill's import record, changes outside
-   *  Hollow and local note. */
+   *  Burrow and local note. */
   skillProvenance: (name: string) =>
     invoke<import('./types').SkillProvenance>('skill_provenance', { name }),
   /** Check for update…: stage the recorded source again (fetches an https
@@ -1053,8 +1053,8 @@ export const api = {
   // allows no remote images, so a click-to-load placeholder and the app's own
   // icons (connector favicons, GitHub avatars) fetch through the backend.
   fetchRemoteImage: (url: string) => invoke<string>('fetch_remote_image', { url }),
-  // Diagnostics: wipe `~/.cache/hollow/*.log`. Returns the number of
-  // files removed. Debug logs are only written when HOLLOW_DEBUG_LOG=1
+  // Diagnostics: wipe `~/.cache/burrow/*.log`. Returns the number of
+  // files removed. Debug logs are only written when BURROW_DEBUG_LOG=1
   // is set in the environment at launch — this lets users clear any
   // they accumulated in a prior debug session.
   clearDebugLogs: () => invoke<number>('clear_debug_logs'),
@@ -1067,7 +1067,7 @@ export const api = {
     invoke<SettingsImportApplied>('settings_import_apply', { path, expectedHash }),
   // Overnight C8: Home's card about last night (runs, failures, PRs, commits, waiting).
   overnightSummary: () => invoke<OvernightSummary>('overnight_summary'),
-  // Overnight D1: free space and Hollow's largest folders (read-only; du takes a few seconds).
+  // Overnight D1: free space and Burrow's largest folders (read-only; du takes a few seconds).
   diskGuard: () => invoke<DiskReport>('disk_guard'),
   // A12: the PATH every agent gets, folder by folder with its source, and
   // whether the login shell's PATH was read (Settings, Advanced; read-only).
@@ -1085,10 +1085,10 @@ export const api = {
   pruneInstallTargets: (keep: number | null, expectedHash: string) => invoke<InstallTargetsPruned>('prune_install_targets', { keep, expectedHash }),
   worktreeHygiene: (repo: string | null = null) => invoke<WorktreeHygieneReport>('worktree_hygiene', { repo }),
   cleanWorktrees: (repo: string | null, expectedHash: string) => invoke<WorktreesCleaned>('clean_worktrees', { repo, expectedHash }),
-  // Repo features R7b: Hollow's databases (Settings, Advanced; read-only) and
+  // Repo features R7b: Burrow's databases (Settings, Advanced; read-only) and
   // Disk space's third cleanup, Remove old indexes… (hash-bound like the two
   // above; agents: system.remove_stale_indexes with its card).
-  hollowDatabases: (check = false) => invoke<HollowDatabases>('hollow_databases', { check }),
+  burrowDatabases: (check = false) => invoke<BurrowDatabases>('burrow_databases', { check }),
   staleIndexes: () => invoke<StaleIndexesPlan>('stale_indexes'),
   removeStaleIndexes: (expectedHash: string) => invoke<StaleIndexesRemoved>('remove_stale_indexes', { expectedHash }),
 
@@ -1107,7 +1107,7 @@ export const api = {
     invoke<IngestResult>('ingest_run', { source, opts }),
 
   // Custom themes — kitty-style `*.theme` palette files under
-  // `~/Library/Application Support/Hollow/themes/`. The frontend
+  // `~/Library/Application Support/Burrow/themes/`. The frontend
   // derives the full set of design tokens from the parsed file.
   listCustomThemes: () => invoke<CustomThemeMeta[]>('list_custom_themes'),
   readCustomTheme: (name: string) => invoke<CustomTheme>('read_custom_theme', { name }),
@@ -1131,7 +1131,7 @@ export const api = {
   deleteWorkflow: (slug: string) =>
     invoke<void>('delete_workflow', { slug }),
   /** Run now; with `retryOf` (plan completion L2), "Run again without
-   *  repeating" that failed run: Hollow refuses repeating its completed
+   *  repeating" that failed run: Burrow refuses repeating its completed
    *  outside actions and tells the agent what already happened. */
   runWorkflow: (slug: string, retryOf?: string | null) =>
     invoke<WorkflowRunResult>('run_workflow', retryOf ? { slug, retryOf } : { slug }),
@@ -1253,19 +1253,19 @@ export const api = {
   hostScopeAgentDenied: () => invoke<AgentDeniedHost[]>('host_scope_agent_denied'),
   hostScopeRemoveAgentDeny: (pattern: string) => invoke<AgentDeniedHost[]>('host_scope_remove_agent_deny', { pattern }),
   // Ask your vault: gate whether Claude chat runs attach the read-only
-  // `hollow_vault` search server (search_vault grounds answers in the vault).
+  // `burrow_vault` search server (search_vault grounds answers in the vault).
   setVaultMcpEnabled: (enabled: boolean) =>
     invoke<void>('set_vault_mcp_enabled', { enabled }),
-  // Look up code (CC2): gate the read-only `hollow_code_context` server.
+  // Look up code (CC2): gate the read-only `burrow_code_context` server.
   setCodeContextMcpEnabled: (enabled: boolean) =>
     invoke<void>('set_code_context_mcp_enabled', { enabled }),
   // Task tools (Paperclip PR 12): whether chats and automations get the
-  // hollow_tasks server. Persisted by the backend (agent-tools.json).
+  // burrow_tasks server. Persisted by the backend (agent-tools.json).
   setTasksMcpEnabled: (enabled: boolean) =>
     invoke<void>('set_tasks_mcp_enabled', { enabled }),
   tasksMcpEnabled: () => invoke<boolean>('tasks_mcp_enabled'),
-  // Hollow app tools (PR A1): whether chats and automations get the
-  // hollow_app server. Persisted by the backend (agent-tools.json).
+  // Burrow app tools (PR A1): whether chats and automations get the
+  // burrow_app server. Persisted by the backend (agent-tools.json).
   setAppMcpEnabled: (enabled: boolean) =>
     invoke<void>('set_app_mcp_enabled', { enabled }),
   appMcpEnabled: () => invoke<boolean>('app_mcp_enabled'),

@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { archiveMessageNotes, resolveVaultFromConfig } from './archive-message-notes.mjs';
 
 function fixture(t) {
-  const root = mkdtempSync(join(realpathSync(tmpdir()), 'hollow-message-archive-'));
+  const root = mkdtempSync(join(realpathSync(tmpdir()), 'burrow-message-archive-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const vaultPath = join(root, 'vault');
   const archiveRoot = join(root, 'recovery');
@@ -49,9 +49,9 @@ test('archives only message roots and verifies private manifest hashes while Cal
   }
 });
 
-test('refuses a running Hollow before creating recovery data', t => {
+test('refuses a running Burrow before creating recovery data', t => {
   const options = fixture(t);
-  assert.throws(() => archiveMessageNotes({ ...options, apply: true, assertStopped() { throw new Error('Hollow is running'); } }), /Hollow is running/);
+  assert.throws(() => archiveMessageNotes({ ...options, apply: true, assertStopped() { throw new Error('Burrow is running'); } }), /Burrow is running/);
   assert.equal(existsSync(options.archiveRoot), false);
   assert.ok(existsSync(join(options.vaultPath, 'emails')));
 });
@@ -59,7 +59,7 @@ test('refuses a running Hollow before creating recovery data', t => {
 test('rolls all moved directories back if a later process check fails', t => {
   const options = fixture(t);
   let checks = 0;
-  assert.throws(() => archiveMessageNotes({ ...options, apply: true, assertStopped() { if (++checks === 3) throw new Error('Hollow started'); } }), /All moved folders were restored/);
+  assert.throws(() => archiveMessageNotes({ ...options, apply: true, assertStopped() { if (++checks === 3) throw new Error('Burrow started'); } }), /All moved folders were restored/);
   for (const name of ['emails', 'teams', 'slack', 'calendar']) assert.ok(existsSync(join(options.vaultPath, name, 'sample.md')));
   const archive = join(options.archiveRoot, readdirSync(options.archiveRoot)[0]);
   assert.equal(JSON.parse(readFileSync(join(archive, 'manifest.json'), 'utf8')).status, 'rolled-back');
@@ -94,5 +94,5 @@ test('reads only an absolute vaultPath from config and never exposes secret text
   writeFileSync(config, JSON.stringify({ vaultPath: options.vaultPath, slackToken: 'private-example' }));
   assert.equal(resolveVaultFromConfig(config), options.vaultPath);
   writeFileSync(config, '{"private-example"');
-  assert.throws(() => resolveVaultFromConfig(config), error => !error.message.includes('private-example') && /valid Hollow config/.test(error.message));
+  assert.throws(() => resolveVaultFromConfig(config), error => !error.message.includes('private-example') && /valid Burrow config/.test(error.message));
 });

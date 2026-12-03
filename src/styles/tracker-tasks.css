@@ -1,6 +1,6 @@
-/* Tasks laid out like a tracker's issue list (overhaul B1). Hollow's tokens
+/* Tasks laid out like a tracker's issue list (overhaul B1). Burrow's tokens
    only: density, grouping and the property column follow the tracker, the
-   colours and type are Hollow's. */
+   colours and type are Burrow's. */
 @layer components {
 
 
@@ -203,7 +203,7 @@
 
 @media (prefers-reduced-motion: reduce) { .issue-group-chevron { transition: none; } }
 }
-/* H4b: where an item lives ("Tracked in Linear", "Stored in Hollow"), from Rust's sources::label. */
+/* H4b: where an item lives ("Tracked in Linear", "Stored in Burrow"), from Rust's sources::label. */
 @layer components {
 .source-label { display: inline-flex; align-items: center; gap: var(--sp-1); min-width: 0; }
 .source-label-was { color: var(--muted); font: var(--fs-meta)/1.4 var(--ui); }

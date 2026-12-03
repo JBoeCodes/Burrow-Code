@@ -433,10 +433,10 @@ async fn capture(
             }
             let parent = app2
                 .get_window("main")
-                .ok_or("Open Hollow to export a canvas.")?;
+                .ok_or("Open Burrow to export a canvas.")?;
             let main = app2
                 .get_webview("main")
-                .ok_or("Open Hollow to export a canvas.")?;
+                .ok_or("Open Burrow to export a canvas.")?;
             let mut expected = main.url().map_err(|e| e.to_string())?;
             expected.set_path("/index.html");
             expected.set_query(Some("window=canvas-capture"));
@@ -687,7 +687,7 @@ pub async fn canvas_measure(
     request: MeasureRequest,
 ) -> Result<MeasureCaptures, String> {
     if webview.label() != "main" {
-        return Err("Measure a canvas from Hollow's main window.".into());
+        return Err("Measure a canvas from Burrow's main window.".into());
     }
     let export = measure_export(&request)?;
     let mut pictures: Vec<Vec<u8>> = Vec::new();
@@ -735,7 +735,7 @@ pub async fn canvas_export(
     request: ExportRequest,
 ) -> Result<ExportedFile, String> {
     if webview.label() != "main" {
-        return Err("Export a canvas from Hollow's main window.".into());
+        return Err("Export a canvas from Burrow's main window.".into());
     }
     export_request(&app, state.config.vault_path.clone(), request).await
 }
@@ -874,7 +874,7 @@ pub(crate) fn agent_request(args: &Value) -> Result<ExportRequest, String> {
 }
 
 /// `canvases.export_canvas`: export a canvas to a file in a workspace. PNG
-/// and PDF need Hollow's window (the capture is an offscreen child of it) and
+/// and PDF need Burrow's window (the capture is an offscreen child of it) and
 /// are refused with a clear message while it is closed; SVG is written from
 /// the flow drawing alone and works without it.
 pub(crate) async fn agent_export(
@@ -884,7 +884,7 @@ pub(crate) async fn agent_export(
 ) -> Result<Value, String> {
     let request = agent_request(args)?;
     if request.format != "svg" && app.get_window("main").is_none() {
-        return Err("Hollow's window is closed, so a PNG or PDF can't be drawn. Open Hollow and try again, or export an SVG flow drawing, which needs no window. Nothing was saved.".into());
+        return Err("Burrow's window is closed, so a PNG or PDF can't be drawn. Open Burrow and try again, or export an SVG flow drawing, which needs no window. Nothing was saved.".into());
     }
     let format = request.format.clone();
     let file = export_request(app, root, request).await?;

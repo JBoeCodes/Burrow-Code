@@ -63,8 +63,8 @@ for (const [id, name, header] of [
   test(`${name} keeps its named region without a repeated heading`, async ({ page }) => {
     await page.setViewportSize({ width: 720, height: 600 });
     await page.addInitScript(() => {
-      localStorage.setItem('hollow.studio.textScale', '125');
-      localStorage.setItem('hollow.studio.motion', 'reduced');
+      localStorage.setItem('burrow.studio.textScale', '125');
+      localStorage.setItem('burrow.studio.motion', 'reduced');
     });
     const route = ROUTES.find(r => r.id === id)!;
     await home(page, route);

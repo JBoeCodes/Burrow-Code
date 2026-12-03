@@ -3,7 +3,7 @@ import { choose, chooseNew } from './choose';
 
 // A08 (overnight 2026-10-16): the Work page banner puts an OS error in plain
 // words, with the raw text under Details, while a build workspace's warnings
-// (Hollow's own sentences about the repo) show exactly as written.
+// (Burrow's own sentences about the repo) show exactly as written.
 
 const RAW = 'No such file or directory (os error 2)';
 const PLAIN = 'That file or folder isn’t there any more (it may have been moved or deleted). Refresh, then try again.';

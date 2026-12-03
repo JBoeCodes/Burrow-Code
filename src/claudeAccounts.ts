@@ -117,7 +117,7 @@ export function loginOutOfRoom(view: ClaudeAccountsView): boolean {
 /** The login row's explanation on Settings, Accounts while a pin holds. */
 export function loginPinNote(pin: LoginPin, failover = true): string {
   const one = pin.connectors.length === 1;
-  return `${joinNames(pin.connectors)} ${one ? 'is' : 'are'} set to Always, so ${one ? 'it rides' : 'they ride'} on every chat${failover ? ' while this login has room' : ''}, and a run that carries a claude.ai connector has to use this login. Such a run never moves to an added account, even past its limit. Set ${one ? 'it' : 'them'} to “Only when relevant”, or use Hollow’s own sign-in, to spread every chat.`;
+  return `${joinNames(pin.connectors)} ${one ? 'is' : 'are'} set to Always, so ${one ? 'it rides' : 'they ride'} on every chat${failover ? ' while this login has room' : ''}, and a run that carries a claude.ai connector has to use this login. Such a run never moves to an added account, even past its limit. Set ${one ? 'it' : 'them'} to “Only when relevant”, or use Burrow’s own sign-in, to spread every chat.`;
 }
 
 /** Accounts a `single` routing can pin: every enabled one, plus the pinned one. */
@@ -146,5 +146,5 @@ export function failoverSummary(view: ClaudeAccountsView): string {
   const enabled = view.accounts.filter(a => a.enabled && a.status !== 'invalid' && a.status !== 'missingToken');
   if (enabled.length < 2) return `No second enabled, signed-in Claude account is currently reported. Check Accounts before expecting a switch. ${scope}`;
   if (enabled.every(a => a.status === 'limited')) return `All observed accounts report their limit; wait for a reset or check their usage. ${scope}`;
-  return `Hollow continues on the eligible Claude account with the most room after a quota rejection, trying each account once per turn. When every account is out, it waits for the earliest reset. Availability depends on usage and organization policy. ${scope}`;
+  return `Burrow continues on the eligible Claude account with the most room after a quota rejection, trying each account once per turn. When every account is out, it waits for the earliest reset. Availability depends on usage and organization policy. ${scope}`;
 }

@@ -35,7 +35,7 @@
 //! fire is still true; [`merge_fired`] unions them when a re-fire coalesces
 //! into a row that is still queued.
 //!
-//! Port of hollow-mac's `TriggerSpec` + `TriggerEvaluator`.
+//! Port of burrow-mac's `TriggerSpec` + `TriggerEvaluator`.
 
 use chrono::{DateTime, Utc};
 use regex::Regex;

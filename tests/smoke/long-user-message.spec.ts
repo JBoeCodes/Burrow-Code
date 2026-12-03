@@ -214,7 +214,7 @@ test('Show more and Show less work in place while you read further up', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await installEventBridge(page);
   await openChat(page);
-  // As in WebKit, which has no scroll anchoring of its own: only Hollow's
+  // As in WebKit, which has no scroll anchoring of its own: only Burrow's
   // reading hold (chatReadingAnchor.ts) moves the view.
   await page.addStyleTag({ content: '.chat-scroll, .chat-scroll * { overflow-anchor: none !important; }' });
   await finishTurn(page, 'A short question', 'run-place-short', PROSE);

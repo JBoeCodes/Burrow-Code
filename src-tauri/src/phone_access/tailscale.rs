@@ -2,7 +2,7 @@
 //! tailnet (its MagicDNS name and its user's login, which the server's Host
 //! and `Tailscale-User-Login` checks need), whether `tailscale serve`
 //! publishes the phone API on port 8443 or forwards raw TCP to it, and
-//! publishing it or stopping. Tailnet only: Hollow never runs Funnel, and
+//! publishing it or stopping. Tailnet only: Burrow never runs Funnel, and
 //! Settings warns when the port is funnelled.
 
 use serde_json::Value;
@@ -74,7 +74,7 @@ pub(crate) fn parse_status(json: &Value) -> SelfInfo {
 pub(crate) struct ServeInfo {
     /// 8443's `/` proxies to the phone API on loopback.
     pub published: bool,
-    /// 8443 is open to the internet (Funnel). Hollow never turns it on.
+    /// 8443 is open to the internet (Funnel). Burrow never turns it on.
     pub funnel: bool,
     /// 8443 serves something else.
     pub other: Option<String>,
@@ -93,7 +93,7 @@ pub(crate) struct ServeInfo {
     pub foreground_forwards: Vec<u16>,
     /// The same, in a Tailscale service's config, which `off` reaches only
     /// with `--service=`: Settings shows the command that removes each
-    /// ([`ServiceForward::stop`]) and Hollow runs none of them, since a
+    /// ([`ServiceForward::stop`]) and Burrow runs none of them, since a
     /// service is advertised to the whole tailnet.
     pub service_forwards: Vec<ServiceForward>,
 }
@@ -136,7 +136,7 @@ fn plain_service(name: &str) -> bool {
 }
 
 /// How a command for the person's terminal runs the tool: `tailscale` when
-/// a folder of their PATH (`path`) holds it, else the path Hollow found it
+/// a folder of their PATH (`path`) holds it, else the path Burrow found it
 /// at (`cli`), quoted if a shell would split it. The Tailscale app's own
 /// copy is on no PATH unless its command-line integration is installed.
 pub(crate) fn terminal_tool(cli: Option<&Path>, path: &[PathBuf]) -> String {
@@ -287,7 +287,7 @@ async fn run(args: &[&str]) -> Result<String, String> {
 /// [`run`], saying whether a failure was a timeout.
 async fn call(args: &[&str]) -> Result<String, CallFailed> {
     let cli = cli().ok_or_else(|| {
-        CallFailed::said("Tailscale isn't installed on this Mac (Hollow looks in /usr/local/bin, /opt/homebrew/bin and the Tailscale app).")
+        CallFailed::said("Tailscale isn't installed on this Mac (Burrow looks in /usr/local/bin, /opt/homebrew/bin and the Tailscale app).")
     })?;
     call_program(&cli, args, CALL_LIMIT).await
 }
@@ -394,11 +394,11 @@ pub(crate) async fn publish(local_port: u16) -> Result<(), String> {
 /// Stop publishing what `serve_status` (`read`) found of the phone API:
 /// each raw TCP forward to it in the saved config first (`tailscale serve
 /// --tcp=<port> off`), then `tailscale serve --https=8443 --set-path=/ off`
-/// only when 8443's `/` serves Hollow's own address; another mount on 8443
+/// only when 8443's `/` serves Burrow's own address; another mount on 8443
 /// stays. Never another app's serve config (the
 /// review of the third review's fixes, 2026-11-05: 8443 went off whenever
 /// no saved forward was found, so a button left from an older status
-/// removed another app's 8443), so a status Hollow couldn't read changes
+/// removed another app's 8443), so a status Burrow couldn't read changes
 /// nothing. A refused step doesn't stop the rest (third review, 2026-11-05:
 /// the first error used to leave a saved forward on a higher port), but a
 /// timed-out one does (the review of its fixes: a hung Tailscale held the
@@ -408,7 +408,7 @@ pub(crate) async fn publish(local_port: u16) -> Result<(), String> {
 pub(crate) async fn unpublish(read: Result<ServeInfo, String>) -> Result<(), String> {
     let serve = read.map_err(|error| {
         let error = error.trim().trim_end_matches('.');
-        format!("Couldn't read what Tailscale serves, so Hollow changed nothing ({error}).")
+        format!("Couldn't read what Tailscale serves, so Burrow changed nothing ({error}).")
     })?;
     unpublish_with(&serve, |args| async move {
         let args: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -439,7 +439,7 @@ where
             vec![
                 "serve".into(),
                 format!("--https={SERVE_PORT}"),
-                // Only Hollow's own mount at `/`: a bare `--https=8443 off`
+                // Only Burrow's own mount at `/`: a bare `--https=8443 off`
                 // removes every mount on the port, another app's `--set-path`
                 // ones included (its "delete them?" prompt answers yes when
                 // stdin isn't a terminal).
@@ -462,7 +462,7 @@ where
         if error.timed_out {
             if done + 1 < total {
                 failed.push(
-                    "Hollow stopped there, since Tailscale isn't answering: choose Stop publishing again once it is."
+                    "Burrow stopped there, since Tailscale isn't answering: choose Stop publishing again once it is."
                         .into(),
                 );
             }

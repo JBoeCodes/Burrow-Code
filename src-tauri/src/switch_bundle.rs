@@ -8,7 +8,7 @@
 //! `<task-state>` record (`task_state.rs`: goal, settled constraints,
 //! corrections, steps done, open questions, changed files, each citing its
 //! turn). The task-state record is the host-derived handoff body; the OR1
-//! `<hollow-handoff-record>` (`delegation.rs`) is something an agent writes
+//! `<burrow-handoff-record>` (`delegation.rs`) is something an agent writes
 //! for a successor or child and arrives in a task packet, so a person's own
 //! switch has none of it.
 //!
@@ -29,7 +29,7 @@
 //! **Windows.** `context_gauge::context_window` knows only Claude's (200K,
 //! or 1M for a `[1m]` model). The rest are our own conservative floors:
 //! Codex reports 258,400 in its rollouts and Antigravity and Grok publish
-//! larger ones, but Hollow can't read them per model, so each gets 128,000
+//! larger ones, but Burrow can't read them per model, so each gets 128,000
 //! tokens, under every window seen. A self-hosted model's exact window cuts
 //! its own prompt (`self_hosted.rs`).
 
@@ -115,7 +115,7 @@ pub(crate) fn pointer_text(s: &Stretch) -> String {
         from = to + 1;
     }
     format!(
-        "{range} of session {} were left out to fit. Read them with hollow_app read_session: {} (tools are excerpted unless \"tools\":\"full\").",
+        "{range} of session {} were left out to fit. Read them with burrow_app read_session: {} (tools are excerpted unless \"tools\":\"full\").",
         s.key,
         calls.join(" then ")
     )
@@ -125,7 +125,7 @@ pub(crate) fn pointer_text(s: &Stretch) -> String {
 /// though the conversation has history.
 pub(crate) fn fresh_notice(turns_available: usize) -> String {
     format!(
-        "Hollow started this agent fresh: the earlier conversation ({turns_available} entries) does not fit the room it has for it, so none of it was sent. This chat's history is still here; paste anything the agent needs."
+        "Burrow started this agent fresh: the earlier conversation ({turns_available} entries) does not fit the room it has for it, so none of it was sent. This chat's history is still here; paste anything the agent needs."
     )
 }
 

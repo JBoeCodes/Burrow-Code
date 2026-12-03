@@ -12,7 +12,7 @@ const FILES = ['package.json', 'package-lock.json', 'src-tauri/tauri.conf.json',
 
 /** A scratch copy of the five real version-carrying files. */
 function scratch() {
-  const dir = mkdtempSync(join(tmpdir(), 'hollow-version-'));
+  const dir = mkdtempSync(join(tmpdir(), 'burrow-version-'));
   mkdirSync(join(dir, 'src-tauri'));
   for (const f of FILES) copyFileSync(join(repo, f), join(dir, f));
   return dir;
@@ -53,11 +53,11 @@ test('check flags each Cargo and npm-lock copy that drifts', () => {
   const dir = scratch();
   try {
     edit(dir, 'src-tauri/Cargo.toml', /^version = "[^"]+"$/m, 'version = "9.9.9"');
-    edit(dir, 'src-tauri/Cargo.lock', /(name = "hollow"\nversion = ")[^"]+"/, '$19.9.8"');
+    edit(dir, 'src-tauri/Cargo.lock', /(name = "burrow"\nversion = ")[^"]+"/, '$19.9.8"');
     edit(dir, 'package-lock.json', /^ {2}"version": "[^"]+"/m, '  "version": "9.9.7"');
     const problems = checkVersions(dir).join('\n');
     assert.match(problems, /src-tauri\/Cargo\.toml: "9\.9\.9"/);
-    assert.match(problems, /Cargo\.lock hollow package: "9\.9\.8"/);
+    assert.match(problems, /Cargo\.lock burrow package: "9\.9\.8"/);
     assert.match(problems, /package-lock\.json: "9\.9\.7"/);
     assert.doesNotMatch(problems, /root package/);
   } finally { rmSync(dir, { recursive: true }); }
@@ -113,7 +113,7 @@ test('bump refuses a malformed or backwards version and writes nothing', () => {
 test('bump checks every file before writing any: a broken Cargo copy leaves no half bump', () => {
   for (const [f, from, to, err] of [
     ['src-tauri/Cargo.toml', /^version = "[^"]+"$/m, 'version.workspace = true', /Cargo\.toml: no version in \[package\]/],
-    ['src-tauri/Cargo.lock', /name = "hollow"\n/, 'name = "hollow-renamed"\n', /Cargo\.lock: no \[\[package\]\] entry for hollow/],
+    ['src-tauri/Cargo.lock', /name = "burrow"\n/, 'name = "burrow-renamed"\n', /Cargo\.lock: no \[\[package\]\] entry for burrow/],
   ]) {
     const dir = scratch();
     try {
@@ -152,7 +152,7 @@ test('stampVersion is 0.6.<n> for a whole count above zero and refuses anything 
 });
 
 test('buildVersion counts the first-parent line, not every commit, in a repo with merges', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'hollow-stamp-'));
+  const dir = mkdtempSync(join(tmpdir(), 'burrow-stamp-'));
   const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1',
     GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.invalid' };
   const git = (...args) => execFileSync('git', args, { cwd: dir, env, encoding: 'utf8' }).trim();
@@ -175,7 +175,7 @@ test('buildVersion counts the first-parent line, not every commit, in a repo wit
     // The stamp reads git only: the tree stays clean.
     assert.equal(git('status', '--porcelain'), '');
     // A shallow clone has too few commits to count: refused in words.
-    const shallow = mkdtempSync(join(tmpdir(), 'hollow-stamp-shallow-'));
+    const shallow = mkdtempSync(join(tmpdir(), 'burrow-stamp-shallow-'));
     try {
       execFileSync('git', ['clone', '-q', '--depth', '1', `file://${dir}`, shallow], { env, encoding: 'utf8' });
       assert.throws(() => buildVersion(shallow), /shallow clone/);

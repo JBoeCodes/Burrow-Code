@@ -9,7 +9,7 @@ describe('the conversation drag contract', () => {
   afterEach(() => { while (off.length) off.pop()!(); });
 
   it('round-trips a session payload under its MIME type', () => {
-    expect(SESSION_DRAG_MIME).toBe('application/x-hollow-session');
+    expect(SESSION_DRAG_MIME).toBe('application/x-burrow-session');
     const payload: SessionDragPayload = { kind: 'session', key: 's-20260930-abcd0001' };
     expect(parseSessionDrag(encodeSessionDrag(payload))).toEqual(payload);
     // Another kind keeps its own fields.

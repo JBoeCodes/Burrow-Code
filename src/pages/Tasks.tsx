@@ -79,7 +79,7 @@ const [shownFilters, setShownFilters] = createSignal<readonly FilterField[]>(
   FILTER_FIELDS.map(f => f.field).filter(f => viewState().filters[f].length > 0));
 const LOCAL_VIEWS = new Set(['mine', 'all', 'active']);
 // An issue as the whole page (Open full page) or beside the list, this window's.
-const PAGE_KEY = 'hollow.tasks.issuePage';
+const PAGE_KEY = 'burrow.tasks.issuePage';
 const [issuePage, setIssuePageRaw] = createSignal(storage(() => sessionStorage)?.getItem(PAGE_KEY) === '1');
 function setIssuePage(on: boolean) {
   setIssuePageRaw(on);
@@ -274,7 +274,7 @@ export function Tasks() {
           <input ref={search} aria-label="Find a task" placeholder="Find a task…  /" value={query()} onInput={e => setQuery(e.currentTarget.value)} /></label>
         <Show when={tracked()}>
           <Show when={twoTeams()} fallback={
-            <span class="tracker-team-chip" title={`Hollow reads and writes this team only`}>{meta()?.team.name ?? 'Team'} <span class="issue-muted">{view()?.teamKey}</span></span>
+            <span class="tracker-team-chip" title={`Burrow reads and writes this team only`}>{meta()?.team.name ?? 'Team'} <span class="issue-muted">{view()?.teamKey}</span></span>
           }>
             <TeamFilter teamKeys={teamKeys()} value={chosenTeam()} onChange={setTeamFilter} />
           </Show>
@@ -290,7 +290,7 @@ export function Tasks() {
       </Show>
       <Show when={needsViewer()}>
         <div class="tracker-setup-note" role="note">
-          <p>Hollow hasn’t read whom your {displayName()} key belongs to yet, so My issues can’t tell which issues are yours. Sync now reads it.</p>
+          <p>Burrow hasn’t read whom your {displayName()} key belongs to yet, so My issues can’t tell which issues are yours. Sync now reads it.</p>
           <Button size="sm" variant="secondary" disabled={syncing() || !canSyncNow(status() ?? null)} onClick={() => void syncNow()}>Sync now</Button>
         </div>
       </Show>
@@ -426,7 +426,7 @@ function NewIssue(props: { meta: TrackerTeamMeta | undefined; displayName: strin
         assigneeId: sharedTeam() ? assignee() || null : null, projectId: sharedTeam() ? project() || null : null, due: due() || null,
         teamKey: createTeamKey(team(), props.teamKeys),
       });
-      flashFooter(outcome.queued ? `Saved; it is created in ${props.displayName} when Hollow can reach it.` : `${outcome.key ?? 'Issue'} created in ${props.displayName}.`, 3500);
+      flashFooter(outcome.queued ? `Saved; it is created in ${props.displayName} when Burrow can reach it.` : `${outcome.key ?? 'Issue'} created in ${props.displayName}.`, 3500);
       props.onCreated(outcome.id);
     } catch (e) {
       setError(errMsg(e));

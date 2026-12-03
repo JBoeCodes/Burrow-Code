@@ -2,13 +2,13 @@
  *  the form of an ask-canvas. It wraps the author's fields and markup and
  *  adds a title and a status line (`role=status`, polite).
  *
- *  Question cards (2026-10-14): the Send button is Hollow's, drawn under the
+ *  Question cards (2026-10-14): the Send button is Burrow's, drawn under the
  *  frame (`send` names it), never inside it. Its click posts `collect
  *  {nonce}`; every form in the frame then checks its fields (`model.ts`
  *  rules). Any error stays in the frame: each field shows its message, the
  *  status counts them, focus moves to the first, and the host hears
  *  `ask-invalid {nonce, count}`. With every answer valid the frame answers
- *  with the bridge `draft` (`{canvasId, answers, summary, nonce}`) and Hollow
+ *  with the bridge `draft` (`{canvasId, answers, summary, nonce}`) and Burrow
  *  sends it as the person's message. A frame can't send on its own: the host
  *  takes a draft only as the reply to its own Send's `collect`.
  *
@@ -27,7 +27,7 @@ const host = window.parent;
 /** In the capture phase, so this listener (added before any canvas script)
  *  runs first, and a host `collect` goes no further (overnight 10 A7): a
  *  canvas script's own listener never sees the nonce, so it can't answer
- *  Hollow's Send ahead of the form. Other messages pass on as before. */
+ *  Burrow's Send ahead of the form. Other messages pass on as before. */
 addEventListener('message', e => {
   const d = e.data;
   if (e.source !== host || !d || d.__hc !== 1) return;
@@ -43,11 +43,11 @@ addEventListener('message', e => {
 
 interface Init { canvasId: string | null }
 const canvasId = (): string | null =>
-  ((window as unknown as { hollowCanvas?: { init: Init | null } }).hollowCanvas?.init?.canvasId) ?? null;
+  ((window as unknown as { burrowCanvas?: { init: Init | null } }).burrowCanvas?.init?.canvasId) ?? null;
 
 const forms = (): HcAsk[] => Array.from(document.querySelectorAll('hc-ask')) as HcAsk[];
 
-/** Hollow's Send: check every form; answer with the draft or the count of
+/** Burrow's Send: check every form; answer with the draft or the count of
  *  answers that need attention. */
 function collect(nonce: string): void {
   const open = forms().filter(f => !f._locked && typeof f._check === 'function');
@@ -75,7 +75,7 @@ function collect(nonce: string): void {
   host.postMessage({ __hc: 1, kind: 'draft', canvasId: built.draft.canvasId, answers: built.draft.answers, summary: built.draft.summary, nonce }, '*');
 }
 
-export const NOT_SAVED = 'This canvas isn’t saved, so Hollow can’t send its answers. Reply in the message box instead.';
+export const NOT_SAVED = 'This canvas isn’t saved, so Burrow can’t send its answers. Reply in the message box instead.';
 
 export class HcAsk extends KitElement {
   static get observedAttributes(): string[] { return ['title', 'send']; }

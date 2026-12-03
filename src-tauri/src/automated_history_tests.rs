@@ -715,7 +715,7 @@ fn the_lease_is_never_synced_and_a_legacy_lease_is_honoured_only_while_held() {
     );
     let lock = crate::lease_lock::hold(v).expect("lease lock");
     let refused = begin_run(v, "chat", Some("second")).unwrap_err();
-    assert!(refused.starts_with("Hollow is busy"), "got {refused}");
+    assert!(refused.starts_with("Burrow is busy"), "got {refused}");
     assert!(history_root(v).join("active-run").exists());
     // It ended without removing its lease: the lock is free, so it's cleared.
     drop(lock);
@@ -735,7 +735,7 @@ fn the_lease_is_never_synced_and_a_legacy_lease_is_honoured_only_while_held() {
     );
     write(history_root(v).join("active-run"), &record);
     let refused = begin_run(v, "chat", Some("third")).unwrap_err();
-    assert!(refused.starts_with("Hollow is busy"), "got {refused}");
+    assert!(refused.starts_with("Burrow is busy"), "got {refused}");
     // While it holds the lock too, startup spares it as the live owner.
     let lock = crate::lease_lock::hold(v).expect("lease lock");
     assert_eq!(
@@ -781,7 +781,7 @@ fn a_second_full_vault_run_is_rejected_until_the_lease_is_released() {
 
     let error = begin_run(dir.path(), "workflow", Some("second")).unwrap_err();
 
-    assert!(error.starts_with("Hollow is busy"), "got {error}");
+    assert!(error.starts_with("Burrow is busy"), "got {error}");
     assert!(error.contains("a chat turn"), "got {error}");
     assert_eq!(storage_status(dir.path()).unwrap().active_run_count, 1);
     write(dir.path().join("notes/a.md"), "after");
@@ -801,14 +801,14 @@ fn two_enforced_automations_never_hold_the_vault_lease_at_once() {
     let dir = vault();
     let workflow = begin_run(dir.path(), "workflow", Some("brief")).unwrap();
     let error = begin_run(dir.path(), "heartbeat", None).unwrap_err();
-    assert!(error.starts_with("Hollow is busy"), "got {error}");
+    assert!(error.starts_with("Burrow is busy"), "got {error}");
     let error = begin_run(dir.path(), "workflow", Some("other")).unwrap_err();
-    assert!(error.starts_with("Hollow is busy"), "got {error}");
+    assert!(error.starts_with("Burrow is busy"), "got {error}");
     finish_run(dir.path(), workflow, "success").unwrap();
 
     let beat = begin_run(dir.path(), "heartbeat", None).unwrap();
     let error = begin_run(dir.path(), "workflow", Some("brief")).unwrap_err();
-    assert!(error.starts_with("Hollow is busy"), "got {error}");
+    assert!(error.starts_with("Burrow is busy"), "got {error}");
     finish_run(dir.path(), beat, "success").unwrap();
 }
 
@@ -885,7 +885,7 @@ fn try_begin_run_names_every_lease_holder() {
     assert_blocked_by(&dir, &LeaseHolder::Unknown);
     assert!(LeaseHolder::Unknown
         .busy_message()
-        .contains("restart Hollow"));
+        .contains("restart Burrow"));
     release_run_lease(dir.path(), "foreign owner").unwrap();
 
     // A run id whose manifest is not written yet is a run that is starting.
@@ -908,7 +908,7 @@ fn try_begin_run_names_every_lease_holder() {
         id: finished.id.clone(),
     };
     assert_blocked_by(&dir, &stale);
-    assert!(stale.busy_message().contains("restart Hollow"));
+    assert!(stale.busy_message().contains("restart Burrow"));
     release_run_lease(dir.path(), &finished.id).unwrap();
 
     // With every holder gone, admission works again.
@@ -972,7 +972,7 @@ fn lease_holder_descriptions_are_single_line_and_bounded() {
         run_holder("chat", None),
     ] {
         let message = holder.busy_message();
-        assert!(message.starts_with("Hollow is busy: "), "got {message}");
+        assert!(message.starts_with("Burrow is busy: "), "got {message}");
         assert!(message.contains(&holder.describe()), "got {message}");
         assert!(!message.contains('\n'), "got {message}");
     }
@@ -1495,7 +1495,7 @@ fn repo_sidecar_is_pruned_with_its_run_and_orphans_swept() {
     enforce_retention(dir.path(), 2, 90, u64::MAX).unwrap();
     assert!(!dir
         .path()
-        .join(format!(".hollow-history/runs/{}.json", ids[0]))
+        .join(format!(".burrow-history/runs/{}.json", ids[0]))
         .exists());
     assert!(!sidecar_exists(&dir, &ids[0]), "pruned with its manifest");
     assert!(!sidecar_exists(&dir, &ids[1]));
@@ -2157,7 +2157,7 @@ fn wire_types_serialize_camel_case() {
         also_changed_by: Vec::new(),
         unattributed: false,
         unverified: false,
-        hollow_write: false,
+        burrow_write: false,
     };
     let value = serde_json::to_value(change).unwrap();
     assert!(
@@ -3395,7 +3395,7 @@ fn incremental_snapshot_timing_on_a_cloned_tree() {
             "--exclude",
             "dist",
             "--exclude",
-            ".hollow-history",
+            ".burrow-history",
         ])
         .arg(format!("{}/", repo.display()))
         .arg(format!("{}/", v.display()))
@@ -3507,7 +3507,7 @@ fn event_rows_cannot_push_real_runs_out_of_retention() {
     assert_eq!(left.len(), 3 + MAX_EVENT_ROWS);
 }
 
-/// What another Hollow process holding the object store lock looks like from
+/// What another Burrow process holding the object store lock looks like from
 /// here: a second open file description of the same lock file.
 fn other_process_objects_lock(v: &Path, shared: bool) -> crate::flock::HeldLock {
     let file = crate::lease_lock::open_objects_lock(v).unwrap();

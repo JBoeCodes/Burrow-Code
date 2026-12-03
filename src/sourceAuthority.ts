@@ -65,12 +65,12 @@ export function sourceStateLine(input: SourceStateInput, now = new Date()): Sour
     case 'live': return {
       kind: 'live', tone: 'ok',
       summary: `Live file${input.project ? ` from ${input.project}` : ''}: read each time, never copied`,
-      detail: 'Agents and this reader see the file as it is now, in its own folder. Hollow keeps no copy.',
+      detail: 'Agents and this reader see the file as it is now, in its own folder. Burrow keeps no copy.',
     };
     case 'tracked': return {
       kind: 'tracked', tone: 'ok',
       summary: `Tracked in ${input.service || 'the task tracker'}: its fields come from there`,
-      detail: 'Hollow keeps a mirror. The tracker wins its own fields (status, assignee, dates and the rest); notes and portfolio fields you add stay in this file and are never sent.',
+      detail: 'Burrow keeps a mirror. The tracker wins its own fields (status, assignee, dates and the rest); notes and portfolio fields you add stay in this file and are never sent.',
     };
     case 'output': return {
       kind: 'output', tone: 'ok',

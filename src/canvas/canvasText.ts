@@ -102,8 +102,8 @@ function toBlocks(items: Item[]): TextBlock[] {
   for (const it of items) {
     switch (it.kind) {
       case 'heading': if (it.text) out.push({ kind: 'heading', level: it.level, text: it.text }); break;
-      // The model walk introduces a chart's table "in Hollow"; here it is.
-      case 'paragraph': case 'quote': if (it.text) out.push({ kind: 'text', text: it.text.replace(/ in Hollow; its data:$/, '; its data:') }); break;
+      // The model walk introduces a chart's table "in Burrow"; here it is.
+      case 'paragraph': case 'quote': if (it.text) out.push({ kind: 'text', text: it.text.replace(/ in Burrow; its data:$/, '; its data:') }); break;
       case 'callout': {
         const lead = [TONE[it.tone], it.title].filter(Boolean).join(': ');
         const text = lead && it.text ? `${lead}. ${it.text}` : lead || it.text;

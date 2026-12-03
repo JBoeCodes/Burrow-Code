@@ -9,23 +9,23 @@
     __USER__       dedicated non-admin build user (e.g. runner)
     __HOME__       that user's home folder (e.g. /Users/runner)
     __NODE__       absolute path of node (e.g. /opt/homebrew/bin/node)
-    __REPO__       the builder's own clone of Hollow (never a dev checkout)
+    __REPO__       the builder's own clone of Burrow (never a dev checkout)
 
   No secret is in this file. The wrapper sources a 0600 env file that holds
-  the builder's variables (TAURI_SIGNING_PRIVATE_KEY_PATH, HOLLOW_R2_*,
-  APPLE_API_*, HOLLOW_SIGNING_IDENTITY, CARGO_TARGET_DIR, HOLLOW_NIGHTLY_*).
+  the builder's variables (TAURI_SIGNING_PRIVATE_KEY_PATH, BURROW_R2_*,
+  APPLE_API_*, BURROW_SIGNING_IDENTITY, CARGO_TARGET_DIR, BURROW_NIGHTLY_*).
 -->
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>com.hollow.app-nightly</string>
+  <string>com.burrow.app-nightly</string>
   <key>UserName</key>
   <string>__USER__</string>
   <key>ProgramArguments</key>
   <array>
     <string>/bin/sh</string>
     <string>-c</string>
-    <string>set -a; . __HOME__/.config/hollow-nightly/env; set +a; exec "__NODE__" "__REPO__/scripts/release/nightly.mjs"</string>
+    <string>set -a; . __HOME__/.config/burrow-nightly/env; set +a; exec "__NODE__" "__REPO__/scripts/release/nightly.mjs"</string>
   </array>
   <key>WorkingDirectory</key>
   <string>__REPO__</string>
@@ -47,8 +47,8 @@
   <key>LowPriorityIO</key>
   <true/>
   <key>StandardOutPath</key>
-  <string>__HOME__/Library/Logs/hollow-nightly.log</string>
+  <string>__HOME__/Library/Logs/burrow-nightly.log</string>
   <key>StandardErrorPath</key>
-  <string>__HOME__/Library/Logs/hollow-nightly.log</string>
+  <string>__HOME__/Library/Logs/burrow-nightly.log</string>
 </dict>
 </plist>

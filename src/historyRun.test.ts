@@ -80,9 +80,9 @@ describe('parallel chats in one workspace (2026-10-07)', () => {
     expect(sharedChanges(run).map(c => c.vaultPath)).toEqual(['workspaces/w/WORKSPACE.md']);
   });
   it('names the peer, or counts several', () => {
-    const title = (id: string) => (id === 'run-b' ? 'Conversation in Hollow' : undefined);
+    const title = (id: string) => (id === 'run-b' ? 'Conversation in Burrow' : undefined);
     expect(overlapLine({}, title)).toBe('');
-    expect(overlapLine({ overlaps: ['run-b'] }, title)).toBe('Ran at the same time as Conversation in Hollow in this workspace.');
+    expect(overlapLine({ overlaps: ['run-b'] }, title)).toBe('Ran at the same time as Conversation in Burrow in this workspace.');
     expect(overlapLine({ overlaps: ['run-gone'] }, title)).toBe('Ran at the same time as another run in this workspace.');
     expect(overlapLine({ overlaps: ['run-b', 'run-c'] }, title)).toBe('Ran at the same time as 2 other runs in this workspace.');
   });

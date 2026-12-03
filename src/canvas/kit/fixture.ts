@@ -81,7 +81,7 @@ export const KIT_DISPLAY_FIXTURE = `
   <p>Files: <hc-file path="outputs/report.md">Report</hc-file> <hc-file path="https://example.invalid/x">Web</hc-file></p>
   <hc-code lang="ts" label="example.ts">
     // greet the vault
-    const name = "Hollow";
+    const name = "Burrow";
     return 42;
   </hc-code>
   <hc-flow label="Deploy decision">

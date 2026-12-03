@@ -76,13 +76,13 @@ const OPERATOR_TARGETS: &[&str] = &[
     "me/Guardrails.md",
 ];
 
-/// How many learning suggestions Hollow makes (Settings, Memory,
+/// How many learning suggestions Burrow makes (Settings, Memory,
 /// Learning suggestions; fewer learnings, 10-11). `Important` is the
 /// default: at most one proposal per exchange, only one the extractor rates
 /// high impact, and an agent's proposal must say so too (a chat another
 /// agent started proposes none). `All` is the earlier behaviour (up to
 /// three per exchange, no impact bar); `Off` makes none, from the
-/// extractor, an agent or a project scan. Teach Hollow, in the person's own
+/// extractor, an agent or a project scan. Teach Burrow, in the person's own
 /// turn, always works.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
@@ -170,7 +170,7 @@ pub struct LearningProposalPayload {
     pub evidence_excerpt: String,
     #[serde(default)]
     pub source_run_id: Option<String>,
-    /// Set only by Hollow after the optional Jev duplicate check
+    /// Set only by Burrow after the optional Jev duplicate check
     /// (`jev_decide`): the learning this may repeat, shown on the card.
     /// Ignored by validation, the fingerprint and approval.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -191,28 +191,28 @@ pub struct LearningProposalPayload {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub learned_path: Option<String>,
     /// A saved learning (`learnings/…md`) this proposal rewrites in place
-    /// instead of adding a second note (J1). Only Hollow sets it: an agent's
+    /// instead of adding a second note (J1). Only Burrow sets it: an agent's
     /// value is cleared, so an agent can't aim an edit at a note.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub edits_path: Option<String>,
     /// The pin on [`Self::edits_path`]: the note's SHA-256 when this was
-    /// proposed, set by Hollow at submit. Accept refuses the edit if the note
+    /// proposed, set by Burrow at submit. Accept refuses the edit if the note
     /// no longer matches ([`memory_guard::edit_pinned`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub edits_hash: Option<String>,
     /// The exact line an accept added to a You or Project home (J2), so Undo
-    /// takes out that line and no other. Set by Hollow at accept (`learned_path`
+    /// takes out that line and no other. Set by Burrow at accept (`learned_path`
     /// then names the note it went into); cleared by Undo.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub learned_line: Option<String>,
     /// Where the fact already was when this was accepted (J2: one fact, one
     /// home): nothing was stored, the accept only settled the proposal.
-    /// Set by Hollow; cleared by Undo.
+    /// Set by Burrow; cleared by Undo.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub already_in: Option<String>,
     /// Memory maintenance (J5): this proposal takes out or rewords a saved
     /// You or Project line that passed its valid-through day or went quiet.
-    /// Only Hollow sets it (an agent's or a chat's value is cleared); the
+    /// Only Burrow sets it (an agent's or a chat's value is cleared); the
     /// line changes only when the person saves this proposal.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub retires: Option<RetireLine>,
@@ -220,7 +220,7 @@ pub struct LearningProposalPayload {
     /// You proposal puts (or finds) in its `me/` note. Save writes the line,
     /// or settles on the one already there, and then retires the note in the
     /// same action: it becomes a short link to that line
-    /// ([`retired_note_text`]). Only Hollow sets it (an agent's or a chat's
+    /// ([`retired_note_text`]). Only Burrow sets it (an agent's or a chat's
     /// value is cleared), pinned to the note as it was when the card was made.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub retires_note: Option<RetireNote>,
@@ -454,7 +454,7 @@ pub(crate) fn submit_proposal_from(
     source_path: Option<String>,
 ) -> Result<LearningProposal, String> {
     // Only memory maintenance aims a proposal at a saved line, and only
-    // Hollow at a saved note (PX5, found again in `submit_stamped`).
+    // Burrow at a saved note (PX5, found again in `submit_stamped`).
     payload.retires = None;
     payload.retires_note = None;
     submit_stamped(vault, payload, source, source_path)
@@ -478,7 +478,7 @@ fn submit_stamped(
     source: &str,
     source_path: Option<String>,
 ) -> Result<LearningProposal, String> {
-    // Where a proposal lands is Hollow's to say, at accept.
+    // Where a proposal lands is Burrow's to say, at accept.
     payload.learned_path = None;
     payload.learned_line = None;
     payload.already_in = None;
@@ -500,7 +500,7 @@ fn submit_stamped(
     validate_payload(vault, &payload)?;
     memory_guard::ready(vault)?;
     refuse_unsafe(vault, &payload, source)?;
-    // The pin is Hollow's reading of the note now, whatever the caller sent.
+    // The pin is Burrow's reading of the note now, whatever the caller sent.
     payload.edits_hash = payload
         .edits_path
         .as_deref()
@@ -1095,7 +1095,7 @@ fn accept_retire(
         None if memory_homes::has_line(&raw, &retire.line) => Some(retire.line.clone()),
         None => {
             return Err(format!(
-                "The line in {} was changed by hand since it was saved; Hollow left it alone. Reject this proposal to close it.",
+                "The line in {} was changed by hand since it was saved; Burrow left it alone. Reject this proposal to close it.",
                 retire.path
             ))
         }
@@ -1142,7 +1142,7 @@ fn accept_retire(
             .and_then(|found| {
                 found.then_some(()).ok_or_else(|| {
                     format!(
-                        "The line in {} was changed by hand since it was saved; Hollow left it alone.",
+                        "The line in {} was changed by hand since it was saved; Burrow left it alone.",
                         retire.path
                     )
                 })
@@ -1950,7 +1950,7 @@ pub(crate) trait MeaningSource {
     fn available(&self) -> bool;
     /// `text` embedded as a query, then the best cosine of its vector with
     /// each of `paths`' statement chunks (the text before its first heading:
-    /// not a learning's "Why Hollow proposed this" or "Source excerpt"),
+    /// not a learning's "Why Burrow proposed this" or "Source excerpt"),
     /// keyed by path and leaving out a path with no vector; or why there is
     /// none ([`RecallMeaning::Off`]: semantic search off, not ready for the
     /// vault, or the model absent; [`RecallMeaning::TimedOut`];
@@ -3035,7 +3035,7 @@ async fn file_extracted(
                 report.skip(&payload, Reason::NotStatedByPerson);
                 continue;
             }
-            // Home writes where Hollow runs; a turn that ran elsewhere
+            // Home writes where Burrow runs; a turn that ran elsewhere
             // describes another machine, so it is never written here.
             if payload.target_kind == "home"
                 && !home_is_this_mac(vault, automatic.map(|(_, _, _, session)| session))
@@ -3320,7 +3320,7 @@ async fn screen_kept(
 ) -> Vec<LearningProposalPayload> {
     // The local check first, free: a paraphrase of a saved, pending or
     // rejected learning is dropped before Jev sees it. `None` skips it (the
-    // person asked for this one: Teach Hollow's correction of a saved one).
+    // person asked for this one: Teach Burrow's correction of a saved one).
     // One home per fact (PX5): a whole line a `me/` note already holds,
     // compared exactly after normalising, is skipped and reported. When the
     // person asked (`known` is `None`), or the match is only behind a
@@ -3428,13 +3428,13 @@ struct PersonRun {
     words: String,
 }
 
-/// Whether the person's own words ask Hollow to learn something: Teach
-/// Hollow's text, "remember that" or "from now on". Narrower than the
+/// Whether the person's own words ask Burrow to learn something: Teach
+/// Burrow's text, "remember that" or "from now on". Narrower than the
 /// extractor's gate on purpose: "don't use tabs in this file" isn't asking
-/// Hollow to remember anything.
+/// Burrow to remember anything.
 pub(crate) fn asks_to_learn(user_text: &str) -> bool {
     let text = user_text.to_lowercase().replace('’', "'");
-    ["teach hollow", "remember that", "remember:", "from now on"]
+    ["teach burrow", "remember that", "remember:", "from now on"]
         .iter()
         .any(|ask| text.contains(ask))
 }
@@ -3442,7 +3442,7 @@ pub(crate) fn asks_to_learn(user_text: &str) -> bool {
 /// Note that run `run_id` of conversation `session` is the person's own
 /// typed turn (`chat::execute_turn`), and whether its words `ask` to teach.
 /// The ask carries to the person's next typed turn in that conversation,
-/// once: Teach Hollow's "ask me for the corrected statement" is answered
+/// once: Teach Burrow's "ask me for the corrected statement" is answered
 /// in a turn of its own.
 pub(crate) fn mark_person_run(run_id: &str, session: &str, ask: bool) {
     let mut runs = PERSON_RUNS.lock().unwrap_or_else(|e| e.into_inner());
@@ -3508,7 +3508,7 @@ pub(crate) fn person_run(run_id: &str) -> Option<bool> {
 
 /// Who an agent proposes for: `person` when the calling run is the person's
 /// own typed turn at depth 0 ([`person_run`]), `asked` when the person's
-/// words there ask to teach; `depth` is the caller's `hollow_app` depth.
+/// words there ask to teach; `depth` is the caller's `burrow_app` depth.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Asker {
     pub person: bool,
@@ -3582,7 +3582,7 @@ const STOPWORDS: &[&str] = &[
     "who", "whom", "how", "than", "then", "there", "here", "about", "any", "all", "each", "every",
     "also", "just", "only", "very", "more", "most", "some", "such", "user", "user's", "person",
     "person's", "alex", "alex's", "prefers", "prefer", "wants", "want", "agent", "agents",
-    "hollow",
+    "burrow",
 ];
 
 /// A statement's distinguishing words: lowercase, letters and digits,
@@ -3687,7 +3687,7 @@ pub async fn submit_agent_proposal(
     asker: Asker,
     mode: Suggestions,
 ) -> Result<LearningProposal, String> {
-    // The person asking in their own turn (Teach Hollow, "remember that")
+    // The person asking in their own turn (Teach Burrow, "remember that")
     // is never limited by the mode; everything else is, their other typed
     // turns included (review of #546: Off means none).
     let bar = if asker.person && asker.asked {
@@ -3713,7 +3713,7 @@ pub async fn submit_agent_proposal(
     }
     payload.source_run_id = Some(run_id.to_string());
     payload.possible_duplicate = None;
-    // An agent can't aim an edit at a saved learning: only Hollow pins one.
+    // An agent can't aim an edit at a saved learning: only Burrow pins one.
     payload.edits_path = None;
     payload.edits_hash = None;
     payload.retires = None;
@@ -3735,7 +3735,7 @@ pub async fn submit_agent_proposal(
         .into_iter()
         .any(|p| p.payload.source_run_id.as_deref() == Some(run_id));
     if proposed_this_run {
-        return Err("This run already proposed a learning; Hollow takes one per run. Keep the most important one. Nothing queued.".into());
+        return Err("This run already proposed a learning; Burrow takes one per run. Keep the most important one. Nothing queued.".into());
     }
     let known = Known::read(vault);
     let asked = asker.person && asker.asked;
@@ -3780,7 +3780,7 @@ pub async fn submit_agent_proposal(
 /// Whether a turn's exchange is not worth a model call: Learning
 /// suggestions is off, the cheap gate ([`should_extract`]) stays shut, or
 /// the turn already proposed one (an agent's in the turn, e.g. Teach
-/// Hollow), so one turn never yields two.
+/// Burrow), so one turn never yields two.
 fn skip_extraction(
     mode: Suggestions,
     user_text: &str,
@@ -3836,7 +3836,7 @@ fn extraction_prompt(
             .map(|path| format!("- {}", cap(path, 300)))
             .collect();
         format!(
-            "\n\nNOTES THE USER'S MESSAGE IS ABOUT (resolved by Hollow; not the user's words):\n{}",
+            "\n\nNOTES THE USER'S MESSAGE IS ABOUT (resolved by Burrow; not the user's words):\n{}",
             lines.join("\n")
         )
     };
@@ -4050,7 +4050,7 @@ fn write_context(
     lines.push(payload.statement.trim().to_string());
     lines.push(String::new());
     if !payload.rationale.trim().is_empty() {
-        lines.push("## Why Hollow proposed this".into());
+        lines.push("## Why Burrow proposed this".into());
         lines.push(String::new());
         lines.push(payload.rationale.trim().to_string());
         lines.push(String::new());
@@ -4767,7 +4767,7 @@ mod tests {
 
     /// Wave 1 follow-up: the extraction prompt (C1) had no test. The user's
     /// words and the assistant's reply are capped at 8,000 characters each;
-    /// notes Hollow resolved go between them, at most 8 of 300 characters,
+    /// notes Burrow resolved go between them, at most 8 of 300 characters,
     /// marked as not the user's words, and only when there are some.
     #[test]
     fn the_extraction_prompt_marks_resolved_notes_and_caps_its_parts() {
@@ -4797,7 +4797,7 @@ mod tests {
             &refs,
             "Done.",
         );
-        assert!(with.contains("(resolved by Hollow; not the user's words)"));
+        assert!(with.contains("(resolved by Burrow; not the user's words)"));
         assert!(with.contains("- projects/active/P7.md"));
         assert!(!with.contains("P8.md"), "at most 8 notes");
         let at = |needle: &str| with.find(needle).unwrap();
@@ -5143,7 +5143,7 @@ mod tests {
         assert_eq!(
             item.payload.edits_hash.as_deref(),
             Some(pin.sha256.as_str()),
-            "Hollow's reading of the note, not the caller's"
+            "Burrow's reading of the note, not the caller's"
         );
         let before = fs::read_to_string(v.join(&rel)).unwrap();
         resolve_proposal(v, &id, "accept", None).unwrap();
@@ -5154,7 +5154,7 @@ mod tests {
         assert_eq!(notes[0].title, "Use Outlook, never Gmail.");
         let after = fs::read_to_string(v.join(&rel)).unwrap();
         assert!(
-            after.contains("edited_at:") && after.contains("## Why Hollow proposed this"),
+            after.contains("edited_at:") && after.contains("## Why Burrow proposed this"),
             "{after}"
         );
         let edit = logged(v)
@@ -5638,12 +5638,12 @@ mod tests {
     /// runs mid-test.
     static PERSON_RUNS_TEST: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-    /// Review of #546: the person's own turn (Teach Hollow) isn't limited by
+    /// Review of #546: the person's own turn (Teach Burrow) isn't limited by
     /// the mode; a chat another agent started proposes none under
     /// Important; a rejected proposal resubmitted is refused, not returned.
 
     #[test]
-    fn teach_hollow_works_in_any_mode_and_delegated_chats_propose_none() {
+    fn teach_burrow_works_in_any_mode_and_delegated_chats_propose_none() {
         let _runs = PERSON_RUNS_TEST.lock().unwrap_or_else(|e| e.into_inner());
         let dir = tempdir().unwrap();
         let v = dir.path();
@@ -5719,7 +5719,7 @@ mod tests {
         mark_person_run("run-person-asked", "s-person-b", true);
         assert_eq!(person_run("run-person-test"), Some(false));
         // The ask carries to the next typed turn in that conversation, once
-        // (Teach Hollow's "ask me for the corrected statement").
+        // (Teach Burrow's "ask me for the corrected statement").
         mark_person_run("run-person-answer", "s-person-b", false);
         assert_eq!(person_run("run-person-answer"), Some(true));
         mark_person_run("run-person-later", "s-person-b", false);
@@ -5736,7 +5736,7 @@ mod tests {
             "a child at depth 1 isn't the person"
         );
         assert!(asks_to_learn(
-            "Teach Hollow from this exchange: dates are ISO."
+            "Teach Burrow from this exchange: dates are ISO."
         ));
         assert!(asks_to_learn("From now on, cite sources."));
         assert!(!asks_to_learn("Fix the button."));
@@ -6095,8 +6095,8 @@ mod tests {
             "Don't push to main without asking first."
         ));
         assert!(same(
-            "Ask before installing or restarting Hollow.",
-            "Ask Alex before restarting or installing Hollow"
+            "Ask before installing or restarting Burrow.",
+            "Ask Alex before restarting or installing Burrow"
         ));
         assert!(
             !same("Always use Gmail.", "Never use Gmail."),
@@ -6135,7 +6135,7 @@ mod tests {
         assert!(!same("Always email clients directly.", long));
     }
 
-    /// Review of #547: the person asking (Teach Hollow's correction of a
+    /// Review of #547: the person asking (Teach Burrow's correction of a
     /// saved learning) is queued with the near match on its card, not refused.
     #[test]
     fn an_asked_correction_of_a_saved_learning_is_queued_with_its_near_match() {
@@ -6773,7 +6773,7 @@ mod tests {
         fs::write(
             vault.join(&rel),
             format!(
-                "---\ntype: learned-context\ntitle: {name}\ntarget_kind: operator\ntarget_path: me/Guardrails.md\nsubject: {name}\ntrust: approved\nproposal_id: review-old-{name}\nlearned_at: 2026-10-01T00:00:00Z\n---\n\n{statement}\n\n## Why Hollow proposed this\n\nLegacy.\n"
+                "---\ntype: learned-context\ntitle: {name}\ntarget_kind: operator\ntarget_path: me/Guardrails.md\nsubject: {name}\ntrust: approved\nproposal_id: review-old-{name}\nlearned_at: 2026-10-01T00:00:00Z\n---\n\n{statement}\n\n## Why Burrow proposed this\n\nLegacy.\n"
             ),
         )
         .unwrap();
@@ -6901,7 +6901,7 @@ mod tests {
     }
 
     /// PX5 (1): a promotion to `me/Guardrails.md` (PX3's card, here a plain
-    /// You proposal from Hollow) whose words a saved learning says retires
+    /// You proposal from Burrow) whose words a saved learning says retires
     /// that learning in the same Save; the card names it. A caller can't
     /// name a note itself.
     #[test]

@@ -1,4 +1,4 @@
-//! Move Hollow home: folders that sit in iCloud (a File Provider domain).
+//! Move Burrow home: folders that sit in iCloud (a File Provider domain).
 //!
 //! Measured on a Mac with Desktop & Documents in iCloud (2026-11-12, scratch
 //! folders only): `rename(2)` of a folder out of the domain is not a cheap
@@ -13,7 +13,7 @@
 //!
 //! So a folder in iCloud moves by **clone, verify, rename into place, remove
 //! the original last**, and its evicted files are downloaded first, in
-//! parallel, by `Hollow move-home --download` (or by the move's own
+//! parallel, by `Burrow move-home --download` (or by the move's own
 //! preflight refusing until none are left). This module holds the file-system
 //! pieces; `move_home_run` journals and undoes them.
 
@@ -647,7 +647,7 @@ pub fn download_evicted(
 /// into `dest_dir`, compared, removed there, and removed from `src`. This is
 /// the same operation the move does to a whole folder.
 pub(crate) fn clone_probe(src: &Path, dest_dir: &Path, tag: &str) -> Result<(), String> {
-    let name = format!(".hollow-move-probe-{tag}");
+    let name = format!(".burrow-move-probe-{tag}");
     let a = src.join(&name);
     let b = dest_dir.join(&name);
     let _ = remove_tree(&a);

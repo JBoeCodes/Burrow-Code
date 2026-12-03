@@ -43,7 +43,7 @@ export function dialogBlockingAdd(doc: Document = document): string | null {
  *  in a dialog too), the palette's own commands while it is open, and the
  *  Add keys while the open dialog is the Add sheet (it switches kind; any
  *  other dialog is named so the person knows what to close). An Add key's
- *  sheet steps back after a save when Hollow wasn't in front (lib.rs
+ *  sheet steps back after a save when Burrow wasn't in front (lib.rs
  *  `show_main_with`). */
 export function runMenuAction(id: string) {
   // The open palette answers its own: Search… closes it, Jump switches its
@@ -60,7 +60,7 @@ export function runMenuAction(id: string) {
 }
 
 /** A native menu item, clicked or by its key. With the side panel's page in
- *  front, Back and Forward (⌘[ ⌘]) step the page, not Hollow (P1-47): a
+ *  front, Back and Forward (⌘[ ⌘]) step the page, not Burrow (P1-47): a
  *  key pressed in the native page reaches only the menu. */
 export function runNativeMenu(id: string, run: (id: string) => void = runMenuAction) {
   if ((id === 'go-back' || id === 'go-forward') && !modalOpen() && browserTakesNav()) {

@@ -10,7 +10,7 @@ test('Activity: an automation run’s Open lands on that automation', async ({ p
       id: 43, source: 'cron', sourceId: 'morning-brief', label: 'Morning brief', detail: null, reason: 'cron', status: 'done', priority: 0, position: null, attempt: 1,
       coalescedCount: 0, requestedAt: now, claimedAt: now, finishedAt: new Date().toISOString(), historyRunId: null, error: null, waitingSince: null, waitingHolder: null, heldReason: null, cancelRequested: false,
     }]));
-    localStorage.setItem('hollow.missionView', 'list');
+    localStorage.setItem('burrow.missionView', 'list');
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?mock=1&demo=1');

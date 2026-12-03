@@ -1,6 +1,6 @@
 // Record a passing gate where removing its worktree can't lose it (overnight
 // 10-12/13, S12). `npm run gate` ends with this step, so it runs only when
-// every check passed. It writes `<git common dir>/hollow-gate-records/
+// every check passed. It writes `<git common dir>/burrow-gate-records/
 // <sourceFingerprint>.json`: shared by every worktree of the checkout, never
 // committed, and still there after the worktree that ran the gate is removed.
 // Install readiness (src-tauri/src/install_ready.rs) finds origin/main's tree
@@ -21,7 +21,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const RECORDS_DIR = 'hollow-gate-records';
+export const RECORDS_DIR = 'burrow-gate-records';
 /** The most records kept (the oldest go first). */
 export const KEEP = 300;
 const FINGERPRINT = /^[0-9a-f]{64}$/;

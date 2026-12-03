@@ -13,13 +13,13 @@
 //! for the exact command and its `trap`):
 //!
 //! ```text
-//! TMPDIR=<per-run mktemp -d folder> HOLLOW_REPLAY_VAULT=<vault copy without restricted/> \
-//! HOLLOW_REPLAY_DB=<Sessions DB> HOLLOW_REPLAY_OUT=<report.json> \
+//! TMPDIR=<per-run mktemp -d folder> BURROW_REPLAY_VAULT=<vault copy without restricted/> \
+//! BURROW_REPLAY_DB=<Sessions DB> BURROW_REPLAY_OUT=<report.json> \
 //!   cargo test --lib -- --ignored replay_probes
 //! ```
 //!
 //! **Setup** ([`Replay::setup`], reused by S07, OB18 and OB25): a fresh
-//! folder under the temp dir (`hollow-test-replay-<pid>-<random>`, mode
+//! folder under the temp dir (`burrow-test-replay-<pid>-<random>`, mode
 //! 0700) gets each workspace's context documents ([`WORKSPACE_DOCS`]), its
 //! `PROJECT.md` and its attached `sources/`, and the vault's `projects/` and
 //! `goals/` (what `context_with`'s attached sources and
@@ -39,14 +39,14 @@
 //! [`Replay`] deletes it (with its `-wal`/`-shm`) and the copied folder, the
 //! shell `trap` deleting the run's own `TMPDIR` is the second guard, and
 //! setup refuses a temp dir inside this checkout, under a `Worktrees`
-//! folder or inside `~/Hollow` (and one it can't resolve), so it never
+//! folder or inside `~/Burrow` (and one it can't resolve), so it never
 //! lives under a worktree. Nothing writes the source vault or the app
 //! support dir.
 //!
 //! **Output** ([`report`]): aggregates only (counts, shares, byte sizes and
-//! line numbers, and Hollow's own vocabulary as keys: note kinds, history
+//! line numbers, and Burrow's own vocabulary as keys: note kinds, history
 //! cue words). Never a request, a note's text, a path or a session key.
-//! The report at `HOLLOW_REPLAY_OUT` is the only thing written outside the
+//! The report at `BURROW_REPLAY_OUT` is the only thing written outside the
 //! temp dirs.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -81,11 +81,11 @@ pub(crate) const RESTRICTED: &str = "restricted";
 /// (HF04's and HF05's windows).
 pub(crate) const REQUEST_WINDOW: usize = 500;
 /// How `ContextDoc::value` marks a cut document.
-const CUT_MARK: &str = "[Hollow: cut to fit.";
+const CUT_MARK: &str = "[Burrow: cut to fit.";
 /// How `brief_selection` marks the Current context entries it left out.
 const LEFT_OUT_MARK: &str = "older entries in Current context left out";
 /// How a check-in's message opens (main_agent.rs's private `CHECKIN_OPEN`).
-const CHECKIN_OPEN: &str = "⟲ Hollow: check-in at";
+const CHECKIN_OPEN: &str = "⟲ Burrow: check-in at";
 
 /// Whether vault-relative `rel` has a `restricted` component.
 pub(crate) fn has_restricted(rel: &Path) -> bool {
@@ -140,7 +140,7 @@ impl Replay {
         let tmp = std::env::temp_dir();
         refuse_temp_dir(&tmp)?;
         let dir = tmp.join(format!(
-            "hollow-test-replay-{}-{:08x}",
+            "burrow-test-replay-{}-{:08x}",
             std::process::id(),
             rand::random::<u32>()
         ));
@@ -194,12 +194,12 @@ impl Drop for Replay {
 }
 
 /// Refuse temp dir `tmp` for the snapshot when it is inside this checkout,
-/// has a `Worktrees` component or is inside `~/Hollow`, and when it, the
+/// has a `Worktrees` component or is inside `~/Burrow`, and when it, the
 /// checkout or `HOME` can't be resolved (fail closed). The retrieval eval's
 /// snapshots (`retrieval_eval`, OF01b) check the same.
 pub(crate) fn refuse_temp_dir(tmp: &Path) -> Result<(), String> {
     // The snapshot must never live under a worktree.
-    const FIX: &str = "set TMPDIR to a fresh `mktemp -d /tmp/hollow-replay-tmp.XXXXXX`";
+    const FIX: &str = "set TMPDIR to a fresh `mktemp -d /tmp/burrow-replay-tmp.XXXXXX`";
     let real = tmp
         .canonicalize()
         .map_err(|e| format!("TMPDIR can't be resolved ({e}): {FIX}"))?;
@@ -222,11 +222,11 @@ pub(crate) fn refuse_temp_dir(tmp: &Path) -> Result<(), String> {
     let home = std::env::var_os("HOME")
         .filter(|home| !home.is_empty())
         .ok_or_else(|| format!("HOME is unset: {FIX}"))?;
-    let hollow = PathBuf::from(home).join("Hollow");
-    // A missing ~/Hollow holds nothing: compare its path as written then.
-    let hollow = hollow.canonicalize().unwrap_or(hollow);
-    if real.starts_with(&hollow) {
-        return Err(format!("TMPDIR is inside ~/Hollow: {FIX}"));
+    let burrow = PathBuf::from(home).join("Burrow");
+    // A missing ~/Burrow holds nothing: compare its path as written then.
+    let burrow = burrow.canonicalize().unwrap_or(burrow);
+    if real.starts_with(&burrow) {
+        return Err(format!("TMPDIR is inside ~/Burrow: {FIX}"));
     }
     Ok(())
 }
@@ -1076,19 +1076,19 @@ pub(crate) fn env_nonempty(key: &str) -> Option<String> {
 
 /// The real-vault run. Skips (passes) when either variable is unset.
 #[test]
-#[ignore = "reads a real vault copy and Sessions DB: TMPDIR=<mktemp -d> HOLLOW_REPLAY_VAULT=<copy without restricted/> HOLLOW_REPLAY_DB=<db> cargo test --lib -- --ignored replay_probes"]
+#[ignore = "reads a real vault copy and Sessions DB: TMPDIR=<mktemp -d> BURROW_REPLAY_VAULT=<copy without restricted/> BURROW_REPLAY_DB=<db> cargo test --lib -- --ignored replay_probes"]
 fn real_vault_replay_probes() {
     let (Some(vault), Some(db)) = (
-        env_nonempty("HOLLOW_REPLAY_VAULT"),
-        env_nonempty("HOLLOW_REPLAY_DB"),
+        env_nonempty("BURROW_REPLAY_VAULT"),
+        env_nonempty("BURROW_REPLAY_DB"),
     ) else {
-        eprintln!("replay_probes: HOLLOW_REPLAY_VAULT or HOLLOW_REPLAY_DB is unset; skipped");
+        eprintln!("replay_probes: BURROW_REPLAY_VAULT or BURROW_REPLAY_DB is unset; skipped");
         return;
     };
     let vault = PathBuf::from(vault);
     assert!(
         !vault.join(RESTRICTED).exists(),
-        "HOLLOW_REPLAY_VAULT has a restricted/ folder: run on a copy without it (rsync -a --exclude restricted/)"
+        "BURROW_REPLAY_VAULT has a restricted/ folder: run on a copy without it (rsync -a --exclude restricted/)"
     );
     let replay = Replay::setup(&vault, Path::new(&db)).expect("replay setup");
     let made = [replay.vault.clone(), replay.db.clone()];
@@ -1099,7 +1099,7 @@ fn real_vault_replay_probes() {
     let mut json = result.expect("replay probes");
     json["snapshotDeleted"] = deleted.into();
     let text = serde_json::to_string_pretty(&json).unwrap();
-    match env_nonempty("HOLLOW_REPLAY_OUT") {
+    match env_nonempty("BURROW_REPLAY_OUT") {
         Some(out) => std::fs::write(out, text).expect("write the replay report"),
         None => println!("{text}"),
     }
@@ -1111,7 +1111,7 @@ mod tests {
     use super::*;
     use crate::session_store::{append_event, finish_turn, start_turn, ConversationTool};
 
-    const CHECKIN: &str = "⟲ Hollow: check-in at 10:00. Nothing new came up.";
+    const CHECKIN: &str = "⟲ Burrow: check-in at 10:00. Nothing new came up.";
 
     fn put(root: &Path, rel: &str, text: &str) {
         let path = root.join(rel);
@@ -1147,7 +1147,7 @@ mod tests {
             ));
         }
         format!(
-            "---\nhollow_workspace: 1\ntitle: {title}\n---\n# {title}\n\n## Outcome\n\nShip it.\n\n## Current context\n\n{}\n\n## Decisions\n\n- Keep the vault local.\n",
+            "---\nburrow_workspace: 1\ntitle: {title}\n---\n# {title}\n\n## Outcome\n\nShip it.\n\n## Current context\n\n{}\n\n## Decisions\n\n- Keep the vault local.\n",
             blocks.join("\n\n")
         )
     }
@@ -1174,7 +1174,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
         let dir = vault();
         let v = dir.path();
-        let alpha = "---\nhollow_workspace: 1\n---\n# A\n";
+        let alpha = "---\nburrow_workspace: 1\n---\n# A\n";
         put(v, "workspaces/alpha/WORKSPACE.md", alpha);
         put(v, "workspaces/alpha/PLAN.md", "# Plan\n");
         put(v, "workspaces/alpha/PROJECT.md", "---\ntitle: A\n---\n");
@@ -1210,7 +1210,7 @@ mod tests {
         let snapshot = replay.db.clone();
         assert!(copy.starts_with(std::env::temp_dir()));
         let name = copy.file_name().unwrap().to_string_lossy().to_string();
-        assert!(name.starts_with(&format!("hollow-test-replay-{}-", std::process::id())));
+        assert!(name.starts_with(&format!("burrow-test-replay-{}-", std::process::id())));
         assert_eq!(replay.workspaces, vec!["alpha".to_string()]);
         assert_eq!(replay.quick_check, "ok");
         let bits = |path: &Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o777;
@@ -1275,9 +1275,9 @@ mod tests {
     fn brief_facts_read_what_a_cut_kept() {
         let today = chrono::NaiveDate::from_ymd_opt(2026, 10, 17).unwrap();
         let source = format!(
-            "---\nhollow_workspace: 1\n---\n# B\n\n## Current context\n\n**2026-07-01 entry 0.** old\n\n**2026-07-02 entry 1.** new\n\n{POINTER} `x.md` on 2026-07-03.\n\n## Decisions\n\n- d\n"
+            "---\nburrow_workspace: 1\n---\n# B\n\n## Current context\n\n**2026-07-01 entry 0.** old\n\n**2026-07-02 entry 1.** new\n\n{POINTER} `x.md` on 2026-07-03.\n\n## Decisions\n\n- d\n"
         );
-        let sectioned = "---\nhollow_workspace: 1\n---\n# B\n\n## Current context\n\n[Hollow: 1 older entries in Current context left out; read WORKSPACE.md for them.]\n\n**2026-07-02 entry 1.** new\n\n## Decisions\n\n- d\n\n\n[Hollow: cut to fit. 120 of 200 bytes are included, by section.]";
+        let sectioned = "---\nburrow_workspace: 1\n---\n# B\n\n## Current context\n\n[Burrow: 1 older entries in Current context left out; read WORKSPACE.md for them.]\n\n**2026-07-02 entry 1.** new\n\n## Decisions\n\n- d\n\n\n[Burrow: cut to fit. 120 of 200 bytes are included, by section.]";
         assert_eq!(
             brief_facts(&source, sectioned, today),
             BriefFacts {
@@ -1288,7 +1288,7 @@ mod tests {
                 pointer: Some(false),
             }
         );
-        let prefix = "---\nhollow_workspace: 1\n---\n# B\n\n## Current context\n\n**2026-07-01 entry 0.** old\n\n[Hollow: cut to fit. Only the first 60 of 200 bytes are included.]";
+        let prefix = "---\nburrow_workspace: 1\n---\n# B\n\n## Current context\n\n**2026-07-01 entry 0.** old\n\n[Burrow: cut to fit. Only the first 60 of 200 bytes are included.]";
         assert_eq!(
             brief_facts(&source, prefix, today),
             BriefFacts {
@@ -1309,7 +1309,7 @@ mod tests {
                 pointer: Some(true),
             }
         );
-        let bare = "---\nhollow_workspace: 1\n---\n# B\n\nJust a note.\n";
+        let bare = "---\nburrow_workspace: 1\n---\n# B\n\nJust a note.\n";
         assert_eq!(brief_facts(bare, bare, today), BriefFacts::default());
     }
 
@@ -1325,7 +1325,7 @@ mod tests {
         put(v, "workspaces/big/WORKSPACE.md", &brief("Big", 150, true));
         let small = brief("Small", 3, false);
         put(v, "workspaces/small/WORKSPACE.md", &small);
-        let main = "---\nhollow_workspace: 1\ntitle: Main agent\n---\n# Main\n\n## Outcome\n\nHelp.\n\n## Decisions\n\n- One.\n";
+        let main = "---\nburrow_workspace: 1\ntitle: Main agent\n---\n# Main\n\n## Outcome\n\nHelp.\n\n## Decisions\n\n- One.\n";
         put(v, "workspaces/main/WORKSPACE.md", main);
         turn(v, "s-of17-env", "/v/workspaces/big", "run-1", "Hello.");
         let replay = Replay::setup(v, &db_of(v)).unwrap();
@@ -1706,7 +1706,7 @@ mod tests {
         assert_eq!(workspace_of("/v/workspaces/main"), Some("main"));
         assert_eq!(workspace_of("/v/workspaces/main/"), Some("main"));
         assert_eq!(workspace_of("/v/workspaces/main/outputs"), None);
-        assert_eq!(workspace_of("/Users/x/Hollow/Worktrees/a"), None);
+        assert_eq!(workspace_of("/Users/x/Burrow/Worktrees/a"), None);
         assert!(has_restricted(Path::new("a/restricted/b.md")));
         assert!(!has_restricted(Path::new("a/restricted-ish/b.md")));
     }

@@ -1,8 +1,8 @@
 //! The Friday status per tracked project (overhaul A18; design section 9,
-//! "Hollow is where Alex reads").
+//! "Burrow is where Alex reads").
 //!
 //! For each tracked workspace (a `PROJECT.md` whose `tracker_project` names
-//! this provider's project) Hollow writes the week's status from the local
+//! this provider's project) Burrow writes the week's status from the local
 //! mirror (the sync ledger's issue snapshots: state kind, `updatedAt`, due
 //! date, assignee, relations), never the network and never a model: done
 //! this week (completed, changed in the last seven days), in progress
@@ -12,12 +12,12 @@
 //! completion time, so "done this week" reads a completed issue's last
 //! change.
 //!
-//! **Written into Hollow first.** `workspaces/<id>/outputs/status/<date>-
+//! **Written into Burrow first.** `workspaces/<id>/outputs/status/<date>-
 //! friday-status.md` per project; for a whole run, the COO's digest at
 //! `workspaces/main/outputs/status/<date>-friday-status.md` (a Result on the
 //! COO's page), whose `title` is the one line the Herald reads (its
 //! `workspaces.list_all_results` pass lists results by title); then one
-//! Hollow notification, "Friday status is ready", opening the digest.
+//! Burrow notification, "Friday status is ready", opening the digest.
 //!
 //! **Tracker copy, optional.** With Settings' "Also post it to the tracker"
 //! (`tracker.postStatusUpdates`, off by default) each project's status then
@@ -367,7 +367,7 @@ pub(crate) fn compose(
         let lines: Vec<String> = build_log.iter().map(|l| format!("- {l}")).collect();
         section(&mut body, "Build log this week", &lines, lines.len());
     }
-    body.push_str("\nWritten by Hollow from the tracker mirror and the workspace's build log; no model wrote these facts.\n");
+    body.push_str("\nWritten by Burrow from the tracker mirror and the workspace's build log; no model wrote these facts.\n");
     Composed {
         body,
         line,
@@ -531,7 +531,7 @@ pub(crate) fn write_notes(
                     n.workspace_id
                 ));
             }
-            body.push_str("\nWritten by Hollow from the tracker mirror; each project's note has the details.\n");
+            body.push_str("\nWritten by Burrow from the tracker mirror; each project's note has the details.\n");
             write(vault, &rel, &note(&line, &line, &week, &[], &body))?;
             (Some(rel), line)
         } else {

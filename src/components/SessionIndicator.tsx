@@ -10,7 +10,7 @@ import foldMainAgent from '../assets/brand/main-agent-fold-512.png';
  * its own shape, so colour is a second channel, not the only one:
  * running = an open ring with one turning arc, queued = a dotted ring,
  * waiting on you = a solid disc with a knocked-out "!", failed = a ring with
- * an ×, interrupted (Hollow quit mid-turn, P1-40) = a ring with a pause
+ * an ×, interrupted (Burrow quit mid-turn, P1-40) = a ring with a pause
  * sign, paused (the person paused it, P1a) = the pause sign alone, no
  * ring. Only running moves (a transform, paused while the window is away,
  * still under either reduced-motion gate). Idle draws nothing. No SVG ids,

@@ -1,6 +1,6 @@
 # Tracker sync
 
-Hollow's projects and tasks live in a task tracker (Linear, workspace Example
+Burrow's projects and tasks live in a task tracker (Linear, workspace Example
 Org, team Engineering only, decided 2026-11-07); the vault mirrors them
 and holds everything else. This doc is the contract for the tracker code in
 `src-tauri/src/tracker/`, its sync engine and the IPC the Settings panel and
@@ -19,10 +19,10 @@ restart.
 
 ## Two teams: Engineering and Personal (2026-11-12)
 
-Hollow touches exactly two Linear teams: the **shared team** Engineering (key
+Burrow touches exactly two Linear teams: the **shared team** Engineering (key
 `ENG`, id `11111111-…`, real project work, config `teamId`) and Alex's **personal
 team** Personal (key `PER`, id `22222222-2222-4222-8222-222222222222`, items only he
-and Hollow use, opt-in config `personalTeamId` / `personalTeamKey` in the `linear`
+and Burrow use, opt-in config `personalTeamId` / `personalTeamKey` in the `linear`
 block; Settings → Task tracker, "Your own team", Add Personal). LP, PRO and every
 other team stay refused, by key and by id, in every guard:
 
@@ -55,11 +55,11 @@ Alex, 2026-11-12 5:19 PM: agents may do anything in Linear without asking
 (create, edit, comment, status, assign, close, archive), in teams AI and HOL only.
 
 - **Routing** (`linear::team_for(work, named)`, pure): tracked work goes to AI,
-  Hollow-only work (only Alex and Hollow: Hollow's own build items, agent
+  Burrow-only work (only Alex and Burrow: Burrow's own build items, agent
   bookkeeping, his commitments) to HOL. A named team wins when it is AI or HOL (key,
-  any case, or id); LP, PRO and any other team are refused ("Hollow works only with
+  any case, or id); LP, PRO and any other team are refused ("Burrow works only with
   ...", nothing sent). `sync_api::resolve_routed` applies it on Linear; a task create
-  with no `teamKey` and a HOL-only label (`commitment`, `agent`, `hollow-lesson`,
+  with no `teamKey` and a HOL-only label (`commitment`, `agent`, `burrow-lesson`,
   `Work::of_labels`) goes to HOL, and is refused, not filed in AI, when HOL isn't set up.
 - **Tiers:** `app_actions::TRACKER_WRITES` (`tracker.create_task`, `create_project`,
   `comment_issue`, `attach_canvas`, `archive_task`, `graphql`, `ensure_labels`) are
@@ -69,12 +69,12 @@ Alex, 2026-11-12 5:19 PM: agents may do anything in Linear without asking
   those). Edits, status and assignee changes go through `tasks.update_task` (the
   mirror's outbox) or `tracker.graphql`. Unchanged: the R3 team guard, the org pin,
   the adapters' team reads, COO check-ins (`tracker.*` writes are not on their safe
-  list) and Ask Hollow, which never offers them (`app_actions::leaves_this_mac`).
+  list) and Ask Burrow, which never offers them (`app_actions::leaves_this_mac`).
 - **Labels** (`tracker.ensure_labels`, `sync_posts::ensure_labels`): per configured
   team, `linear::labels_for` (D8): AI `needs-review`, `commitment` (T3e: a
   team commitment lands in AI); HOL `needs-review`, `commitment`, `agent`,
-  `hollow-lesson`. A create naming no team still goes to HOL when it carries
-  `commitment`, `agent` or `hollow-lesson` (`HOLLOW_ONLY_LABELS`). Reads the team's labels (`labels()`, a
+  `burrow-lesson`. A create naming no team still goes to HOL when it carries
+  `commitment`, `agent` or `burrow-lesson` (`BURROW_ONLY_LABELS`). Reads the team's labels (`labels()`, a
   workspace label of the same name counts) and creates only the missing ones with
   `issueLabelCreate` and the team's id (`TrackerAdapter::create_label`), under the
   sync root lock; a second run creates nothing. One `tracker_write` audit row
@@ -94,7 +94,7 @@ not establish live API acceptance; that verification remains separate.
 
 ## Tracking agent work
 
-COO rebuild X1, 2026-11-10; the decisions are the X0 note in the Hollow vault
+COO rebuild X1, 2026-11-10; the decisions are the X0 note in the Burrow vault
 workspace (`outputs/coo-rebuild-2026-11-10/linear-tracking-audit.md`). Code:
 `tracker/work.rs` (links, resolution, facts, comment bodies, reads) and
 `tracker/work_outbox.rs` (the ledger outbox and its pass), both
@@ -141,9 +141,9 @@ in flight), then a Started comment (title, who asked, agent, model, effort,
 session key). Outcome: a comment, a build log since T3g (below) (status, Done/Partial/Blocked, PR numbers
 without `#`, `outputs/` result paths and checks from the receipt, working
 time, tokens, cost summed with inherited helpers); on success a move to the
-next `started` state (In Review) only when Hollow's move is the issue's last
+next `started` state (In Review) only when Burrow's move is the issue's last
 change (state matches and the mirror's `updated_at` is no later than
-Hollow's last confirmed write, 5 s grace). Every queued move is rechecked
+Burrow's last confirmed write, 5 s grace). Every queued move is rechecked
 against the freshly pulled mirror right before it is sent, and Skipped when
 a person moved the issue (a move to started also when the state differs from
 the one seen at queueing, so Backlog to Todo counts). Failed or stopped runs comment only, with their
@@ -163,7 +163,7 @@ facts. The Outcome's cost reads "at least $x" when some usage rows had no
 price.
 
 **Safety.** Every comment is fixed host copy, run through
-`claude_runner::redact`, at most 2000 bytes, and embeds `Hollow record
+`claude_runner::redact`, at most 2000 bytes, and embeds `Burrow record
 work-<32 hex>`. The attempt is saved before the call; a lost reply or a crash
 after the save is confirmed by finding exactly one comment with that id and
 body, and is never resent. An uncertain move is confirmed by reading the issue
@@ -172,7 +172,7 @@ Skipped (with its reason) when the issue left the team or is gone, and waits
 5 minutes for a passing cause. An uncertain write is rechecked at most 3
 times, then Skipped; a full journal (2000) evicts settled entries, and
 settled bodies keep only their record id after a day. Caps: 30 tracking comments an hour
-across Hollow, 4 an issue (the rest wait); a low rate budget pauses tracking
+across Burrow, 4 an issue (the rest wait); a low rate budget pauses tracking
 writes first.
 
 **Reads.** `tracker_issue_work(issueId)` (agent action
@@ -186,7 +186,7 @@ are the Settings switch.
 
 ### Chats that did real work (T3a, 2026-11-15)
 
-Decision c5 (`workspaces/main/outputs/hollow-next-build-decisions-2026-11-14.md`):
+Decision c5 (`workspaces/main/outputs/burrow-next-build-decisions-2026-11-14.md`):
 real work gets an issue, quick questions and checks don't. Code:
 `tracker/chat_work.rs`, called from `chat.rs` after each turn's receipt and
 X1's own `work::after_turn`.
@@ -210,7 +210,7 @@ X1's own `work::after_turn`.
 - **The setting** `trackAgentWork` (config.json `tracker` block; settings key
   `tracker.trackAgentWork`, section Sources, Confirm): `off`; `dryRun` (the
   default when unset): one `tracker_write` audit row, action `create`, outcome
-  `skipped`, detail "Dry run: Hollow would file this <kind> chat as an issue in
+  `skipped`, detail "Dry run: Burrow would file this <kind> chat as an issue in
   team <AI|HOL>; nothing was sent.", nothing queued; `on`: the X1 path below.
   The older `true` and `false` read as on and off; anything else is off with a
   problem line. Saved through the boolean (`set_tracker_settings`,
@@ -222,7 +222,7 @@ X1's own `work::after_turn`.
 - **Where** (T1's `linear::team_for`): a workspace whose PROJECT.md or brief
   names its `tracker_project` is tracked work, filed in team ENG in that
   project; any other chat (quick-chats, an untracked workspace, the vault root)
-  is Hollow-only work, filed in team PER with no project and its `agent` label
+  is Burrow-only work, filed in team PER with no project and its `agent` label
   (`work_outbox::hol_input`, from HOL's label metadata; filed without it when
   the label is missing, `tracker.ensure_labels` makes it). With HOL not set up
   the chat gets no issue and one `tracker_write_failed` row says why; it is
@@ -243,16 +243,16 @@ X1's own `work::after_turn`.
   `tracker_write_failed` row under the create key before the link is
   dropped, so later turns don't retry it.
 - **On.** `work::begin_as` records the link and queues create (with
-  `teamId` HOL's id for a Hollow-only chat; none means team ENG, as before),
+  `teamId` HOL's id for a Burrow-only chat; none means team ENG, as before),
   Started, then the turn's Outcome. The outbox sends them under X1's rules:
   each team's pass creates its own (`WorkEvent::Create.team_id`); Started moves
   a backlog or unstarted issue to started (In Progress); the Outcome comment,
-  then In Review only when Hollow made the last move; never Done. Later turns
+  then In Review only when Burrow made the last move; never Done. Later turns
   of the chat are progress notes. The issue never carries the person's
   request: its title is the chat's own title (redacted, at most 200
   characters) and its description host facts only ("A build chat in
-  workspace proj (Hollow chat session s-...); its first real-work turn ended
-  with status success.", then Hollow's notes).
+  workspace proj (Burrow chat session s-...); its first real-work turn ended
+  with status success.", then Burrow's notes).
 - **Main's chats table.** The COO prompt now says "Don't list started chats in
   PLAN.md: list_sessions mine has them." and the wake message no longer says
   "log it in PLAN.md" (`V5B_WAKE_MESSAGE` keeps stored wakes readable). Old
@@ -260,7 +260,7 @@ X1's own `work::after_turn`.
 - **Rollback.** Set it back with `settings.change` `tracker.trackAgentWork`
   `dryRun` (records, sends nothing) or `off` (records nothing), or write
   `"trackAgentWork": "off"` in config.json's `tracker` block, then restart
-  Hollow. Issues already filed stay in Linear and keep their links; the next
+  Burrow. Issues already filed stay in Linear and keep their links; the next
   pass settles every waiting write as Skipped and takes every untaken fact
   (`work_outbox::cancel_if_off`), so nothing is back-posted when it is turned
   on again. Dry-run rows stay in the audit.
@@ -268,7 +268,7 @@ X1's own `work::after_turn`.
 ### Waiting on you copies (T3b, 2026-11-15)
 
 Decision c5: Waiting on you items become Linear issues assigned to Alex,
-closed on their own; Hollow stays where he reads and answers, the issue is a
+closed on their own; Burrow stays where he reads and answers, the issue is a
 copy. Code: `tracker/waiting_work.rs`, run once per sync (`sync_with`, after
 `cancel_if_off`, local only), and the X1 outbox.
 
@@ -276,7 +276,7 @@ copy. Code: `tracker/waiting_work.rs`, run once per sync (`sync_with`, after
   review items, results to review and sync conflicts (`MIRRORED_KINDS`) that
   appeared after the current mode began and have waited 10 minutes, at most 8
   new a pass. The mode's start is kept in the sessions store
-  (`derived_state`, key `s-hollow-waiting-copies`, kind `t3b-since`) and
+  (`derived_state`, key `s-burrow-waiting-copies`, kind `t3b-since`) and
   resets whenever the setting changes (off to dry run, dry run to on, on to
   off and back), so a backlog is never filed, nor what waited while it was
   off. A pass that reads off only because the tracker's provider or team is
@@ -289,7 +289,7 @@ copy. Code: `tracker/waiting_work.rs`, run once per sync (`sync_with`, after
   results already waiting when that store is first kept count as backlog).
   An item with no time can't show it appeared after, so it is never copied.
   Approval cards (on screen for minutes), failure notifications, the restart
-  offer, conflict copies and lesson memory offers (L2, below) stay in Hollow.
+  offer, conflict copies and lesson memory offers (L2, below) stay in Burrow.
 - **Where** (T1's `team_for`, through `chat_work::destination`): an item whose
   workspace names its `tracker_project` involves the team: team ENG, in that
   project. Any other (a learning, a person alias, a question in quick chats or
@@ -331,18 +331,18 @@ copy. Code: `tracker/waiting_work.rs`, run once per sync (`sync_with`, after
   says so and the next pass tries again; the outbox also leaves a close fact
   untaken, audited once, while its team has none. `work::finish_link` sets
   `outcome_at` with one `WorkEvent::Resolved`. The answer is host copy,
-  redacted: "Answered in Hollow." (HOL may add the chosen option's own label,
+  redacted: "Answered in Burrow." (HOL may add the chosen option's own label,
   yes or no, a count of verdicts; words the person typed are never quoted,
-  only "a written answer (kept in Hollow)"; team ENG never gets option labels),
-  "Dismissed in Hollow.", "Accepted in Hollow.", "Rejected in Hollow.",
-  "Reviewed in Hollow.", "Resolved in Hollow." The outbox posts that comment,
+  only "a written answer (kept in Burrow)"; team ENG never gets option labels),
+  "Dismissed in Burrow.", "Accepted in Burrow.", "Rejected in Burrow.",
+  "Reviewed in Burrow.", "Resolved in Burrow." The outbox posts that comment,
   then moves the issue to the team's first completed state (`OpKind::MoveDone`),
   only when the link has `linked_by` `waiting` and `created_issue` (never an
-  issue Hollow didn't create for the item) and only while the issue is open:
+  issue Burrow didn't create for the item) and only while the issue is open:
   a person's close or cancel wins (rechecked against a fresh read right before
   the move).
 - **The setting.** `tracker.trackAgentWork`, as T3a: `off` nothing; `dryRun`
-  one `tracker_write` row per item, "Dry run: Hollow would file this waiting
+  one `tracker_write` row per item, "Dry run: Burrow would file this waiting
   <kind> as an issue in team <AI|HOL>, assigned to you with needs-review;
   nothing was sent.", nothing queued and nothing closed; `on` the above.
 - **Rollback.** `settings.change` `tracker.trackAgentWork` `dryRun` or `off`,
@@ -360,7 +360,7 @@ copy. Code: `tracker/waiting_work.rs`, run once per sync (`sync_with`, after
   `moveDone` write (settled ones stay in the journal), files a pending copy
   create without its label and assignee, and leaves `resolved` facts unsent,
   where they hold its 32-fact intake window. Before installing such a build,
-  with Hollow quit: drop the `moveDone` entries from the vault's
+  with Burrow quit: drop the `moveDone` entries from the vault's
   `.tracker-sync.json`
   (`jq '.work.entries |= with_entries(select(.value.kind != "moveDone"))'`,
   written to a copy, then moved over the original), and mark the copies' facts
@@ -369,10 +369,10 @@ copy. Code: `tracker/waiting_work.rs`, run once per sync (`sync_with`, after
 
 ### Lesson memory offers (L2, 2026-11-15)
 
-A Hollow lesson (team PER, label `hollow-lesson`, Agent notes naming
+A Burrow lesson (team PER, label `burrow-lesson`, Agent notes naming
 "Workaround memory: `<file>.md`") looks fixed in the installed build when the
 mirrored issue is completed and its `completedAt` is at least 15 minutes
-before the installed app's `generatedAt` (`/Applications/Hollow.app`
+before the installed app's `generatedAt` (`/Applications/Burrow.app`
 provenance, else the running app's), a margin for the merge after closing.
 An issue marked Done before its fix merged can still be offered early, so the
 offer says "the fix looks installed" and Delete is reversible. Code:
@@ -388,7 +388,7 @@ with no HOL pass mirrored, nothing is offered.
   the vault moved), never `MEMORY.md`, never through a link.
 - **The offer.** Waiting on you kind `lesson_memory`, "Delete the memory
   <name>?", `category` the issue key. PER-1, PER-13, PER-12, PER-9 first,
-  then by number; four at most at once. Hollow-local: not in
+  then by number; four at most at once. Burrow-local: not in
   `MIRRORED_KINDS`, so T3b never copies it, and Main's check-in skips it.
 - **Answers** (`answer_lesson_memory`, `restore_lesson_memory`, user-only, no
   agent action). Delete, in order: a copy to the vault's `.trash/` (hash
@@ -431,8 +431,8 @@ filing, the close gate and the outbox are T3b's (`waiting_work::file_copy`,
   covers `commitment:` keys, `waiting_work::is_copy_key`). Reopened after its
   copy closed: no second issue.
 - **Closing.** The stored status first: `fulfilled` ("Marked done in
-  Hollow.") or `cancelled` ("Dropped in Hollow.") closes on that pass. A note
-  gone from a whole read of the folder ("Removed from Hollow's commitments.")
+  Burrow.") or `cancelled` ("Dropped in Burrow.") closes on that pass. A note
+  gone from a whole read of the folder ("Removed from Burrow's commitments.")
   only on two complete passes at least 60 s apart; an unreadable folder starts
   the count again, and a note that no longer parses is present, never gone.
   A missing `commitments/` folder is an empty ledger only while the vault root
@@ -441,17 +441,17 @@ filing, the close gate and the outbox are T3b's (`waiting_work::file_copy`,
   `owed_by_me` (or its workspace changed) after filing keeps its issue open
   until it is marked done, dropped or deleted; the issue is not moved or
   closed for it.
-  The comment is headed "Hollow: commitment closed"; the outbox's
+  The comment is headed "Burrow: commitment closed"; the outbox's
   `MoveDone` takes `linked_by` `waiting` or `commitment` (`linked_by::is_copy`)
   with `created_issue`, only while the issue is open.
 - **The setting.** `tracker.trackAgentWork` as T3a and T3b: dry run writes
-  "Dry run: Hollow would file this commitment as an issue in team <AI|HOL>,
+  "Dry run: Burrow would file this commitment as an issue in team <AI|HOL>,
   assigned to you with commitment, due <date>; nothing was sent."
 - **Rollback.** `settings.change` `tracker.trackAgentWork` `dryRun` or `off`,
   then restart; queued creates and closes settle as Skipped. Filed issues stay
   in Linear (filter by label `commitment`). A build before T3e loads a pending
   create's `due` and drops it, and closes no commitment copy (its `MoveDone`
-  check reads `waiting` only), so with Hollow quit mark those facts taken:
+  check reads `waiting` only), so with Burrow quit mark those facts taken:
   `UPDATE work_events SET journaled = 1 WHERE session_key LIKE 'commitment:%';`.
 
 ### Build log comments (T3g, 2026-11-15)
@@ -488,7 +488,7 @@ head.
   <outcome> (<runner>)`, at most 8, or `no check recorded`). The runner comes
   from a fixed list only (`work::runner_of`): a known tool and its step, such
   as `cargo test`, `npm run gate`, `vitest`, `pytest`, `tsc`; wrappers
-  (`hollow-slot`, `npx`, `env`, assignments) are skipped. Arguments, paths,
+  (`burrow-slot`, `npx`, `env`, assignments) are skipped. Arguments, paths,
   file names and URLs never appear; a command with no known runner reads
   `<kind> <outcome>` alone. The
   totals line and the session and record lines follow. A progress comment's
@@ -501,7 +501,7 @@ head.
   (`a_chat_and_its_subagent_each_leave_a_dated_build_log_comment`) masks a
   planted `ghp_` token in a subagent's title, keeps a title renamed after the
   start out, and keeps `pytest tests/test_acme_payroll_dispute.py` and
-  `cargo test --manifest-path ~/Hollow/Projects/Client-Foo/Cargo.toml` out
+  `cargo test --manifest-path ~/Burrow/Projects/Client-Foo/Cargo.toml` out
   (they read `pytest` and `cargo test`).
 - **No spam.** Still one Outcome per run, later turns as progress notes, a
   run's notes within a minute folded, and at most one progress comment per
@@ -514,7 +514,7 @@ head.
 - **The setting.** `tracker.trackAgentWork` as before, no new setting: `on`
   posts; `off` nothing; `dryRun` queues nothing and writes `tracker_write`
   audit rows (action `comment`, outcome `skipped`) folded as the real path
-  folds: the run's first turn end "Dry run: Hollow would post this run's
+  folds: the run's first turn end "Dry run: Burrow would post this run's
   build log comment (its outcome) on AI-n; nothing was sent.", later ones "...
   a progress build log comment ..." at most once per issue every 15 minutes.
   Request key `build-log-<receipt id>`, or `build-log-<session>-turn-<turn
@@ -538,14 +538,14 @@ head.
 
 ## Status and canvas copies
 
-Two things that live in Hollow can also go to the tracker as a copy (overhaul
-A18 and A19, design section 9: Hollow is where Alex reads; a tracker copy is
+Two things that live in Burrow can also go to the tracker as a copy (overhaul
+A18 and A19, design section 9: Burrow is where Alex reads; a tracker copy is
 optional and never the only copy). Both are team ENG only, journaled in the
 sync ledger before any request, take the comment box's locks and leave one
 audit row (`status_update`, `attach`).
 
 **Friday status** (`tracker/status.rs`). For each tracked workspace (its
-`PROJECT.md` names a `tracker_project` of this provider) Hollow writes the
+`PROJECT.md` names a `tracker_project` of this provider) Burrow writes the
 week's status from the mirror (the ledger's issue snapshots), never the
 network and never a model:
 
@@ -596,10 +596,10 @@ project; `write_friday_status {workspaceId}`); the agent action
 
 **Canvas copies** (`tracker/sync_posts.rs`). A saved canvas's ⋯ → **Attach
 to issue…** (Library, Results, Canvases) finds an issue in the mirror
-(`tracker_view` search), confirms on Hollow's card, and calls
+(`tracker_view` search), confirms on Burrow's card, and calls
 `attach_canvas_to_issue {workspaceId, canvasId, revision, issueId}` (agent
 action `tracker.attach_canvas {canvas: <vault path>, issue}`, Write, no card
-since T1). Hollow uploads the revision's fence body (`<id>.canvas.html`, as
+since T1). Burrow uploads the revision's fence body (`<id>.canvas.html`, as
 `<title>.canvas.html`, `text/html`; the sidecar stays home: it names
 conversations) with `TrackerAdapter::upload_file` (Linear: `fileUpload` for a
 signed address, then a PUT of the bytes with the address's own headers and
@@ -611,13 +611,13 @@ already there; the upload is kept once it lands, and Linear's
 adding one, so an uncertain attach may simply be tried again. Refused before
 any request outside team ENG or for an issue the mirror doesn't hold; the
 adapter reads the issue's team before it attaches. The canvas stays in
-Hollow. It replaced "Add to Notion page", removed with Notion sync (2026-11-10).
+Burrow. It replaced "Add to Notion page", removed with Notion sync (2026-11-10).
 
 ## The audit record
 
 COO rebuild X2, 2026-11-10 (the X0 note's section 5, as above), code in
-`src-tauri/src/audit.rs`. Hollow's own record of agent runs and
-tracker writes, read in Hollow first; Linear's copy is only the Started and
+`src-tauri/src/audit.rs`. Burrow's own record of agent runs and
+tracker writes, read in Burrow first; Linear's copy is only the Started and
 Outcome comments.
 
 **Store.** `audit_log` in the sessions database: `id` (`a` + 12 hex digits of
@@ -685,7 +685,7 @@ session.
 
 **Mirror.** The Outcome comment's working time, tokens and cost are the
 newest `run_ended` row of the run and of each helper that inherited its link,
-summed (`audit::run_sums`), so Linear's copy equals Hollow's record; the live
+summed (`audit::run_sums`), so Linear's copy equals Burrow's record; the live
 totals stand in only when the audit row couldn't be written. Nothing else is
 mirrored; the chain stays local.
 
@@ -707,7 +707,7 @@ workspace files, then marks it active after the mirror and context land. Only
 an initializing record may complete a missing first mirror. A missing active
 named mirror is preserved as missing, never rebuilt from a template.
 
-Generated context requires `<!-- hollow-tracker-context: 1 -->`; authored
+Generated context requires `<!-- burrow-tracker-context: 1 -->`; authored
 TRACKER.md is refused. Existing unbound migration briefs stay byte-exact, while
 PROJECT.md still protects their identity. Their explicit brief binding belongs
 to the importer. Guards and project-path readers use frontmatter, not a name
@@ -736,11 +736,11 @@ row in `tracker::settings::PROVIDERS`, nothing else.
   `{name, kind}`, lead, start and target dates, team ids, updated, progress,
   links.
 - `StateKind`: backlog, unstarted, started, completed, canceled (Linear's
-  types; `triage` reads as backlog). Hollow's done and open logic reads the
+  types; `triage` reads as backlog). Burrow's done and open logic reads the
   kind, never a state's name.
 - `Field`: the writable issue fields (title, description, status, priority,
   assignee, labels, project, due, parent, estimate, cycle, milestone) and
-  their task-file keys. `READ_ONLY_KEYS` are the tracker-owned keys Hollow
+  their task-file keys. `READ_ONLY_KEYS` are the tracker-owned keys Burrow
   never pushes (creator, created and updated times, sub-issues, relations,
   links, attachments, comment count): a local edit to one is restored by the
   next pass.
@@ -780,14 +780,14 @@ at 50).
 ```
 
 - No block, or no `provider`: the tracker is off.
-- The provider's own block names the one team Hollow may touch, and the
-  transport (`graphql`, or `mcp`, the fallback over Hollow's `linear` sign-in).
+- The provider's own block names the one team Burrow may touch, and the
+  transport (`graphql`, or `mcp`, the fallback over Burrow's `linear` sign-in).
   **There is no default team**: without one the tracker stays off, so nothing
   can read a team nobody chose. **Only team Engineering**
   (`11111111-1111-4111-8111-111111111111`, the lane's decision 2026-11-10, for
   people and agents alike): the provider's `ProviderInfo.team_pin`
   (`linear::TEAM_ID`) makes `set_tracker_settings` refuse another team, the
-  status's `missing` say "Hollow works only with team Engineering.", and
+  status's `missing` say "Burrow works only with team Engineering.", and
   `LinearAdapter::from_config` refuse to build.
 - `pollSeconds` is clamped to 60 to 3600 (the setting's 1 to 60 minutes).
 - `trackAgentWork`: `off`, `dryRun` (the default when unset) or `on`; the
@@ -806,7 +806,7 @@ at 50).
 ## Sources of truth (H4a)
 
 Where tasks and projects, knowledge and personal context live (design
-`sources-and-import-2026-11-13` section 3 and phases 1 and 1b, in the Hollow
+`sources-and-import-2026-11-13` section 3 and phases 1 and 1b, in the Burrow
 workspace). Code: `sources.rs` (rules), `sources/migration.rs` (owner
 switches), `commands/sources_api.rs`, `src/sourcesApi.ts`. The screen is H4b
 (below).
@@ -841,12 +841,12 @@ switches), `commands/sources_api.rs`, `src/sourcesApi.ts`. The screen is H4b
   `owned_field`/`local_field` and that a pass only ever changes tracker-owned
   keys.
 - **Labels** (`sources::label`, sent as data): "Tracked in Linear" (with Open
-  in Linear), "Stored in Hollow" (plus "Was tracked in Linear" and its link
+  in Linear), "Stored in Burrow" (plus "Was tracked in Linear" and its link
   after a switch), "Read-only from Notion", and "Linear unreachable since
   9:40 AM" when the key isn't saved or the last pass failed (the time is the
   last successful read). Lost access keeps the mirror and the tracker's
   ownership; a mirror under a removed tracker block reads as unreachable,
-  never "Stored in Hollow".
+  never "Stored in Burrow".
 - **Generations.** The ledger has `generation` (an owner switch writes a new
   one) and each outbox entry the generation it was queued under; both are
   omitted while 0, so older ledgers load and save byte for byte. Before
@@ -854,8 +854,8 @@ switches), `commands/sources_api.rs`, `src/sourcesApi.ts`. The screen is H4b
   capture and both reconcile steps skip held records (their error says the
   edit is held, the pass reports it) and nothing of theirs is sent. Rolling
   the switch back releases it: the pass returns a held entry of the current
-  generation to the outbox. `storedInHollow` (a switch of every
-  workspace to Hollow) stops the pass right after the ledger loads: nothing is
+  generation to the outbox. `storedInBurrow` (a switch of every
+  workspace to Burrow) stops the pass right after the ledger loads: nothing is
   captured, read or sent, agent work's waiting writes settle as Skipped (as
   with tracking off), and the editors refuse tracker edits.
 - **Switches** (`sources::migration`, the `tracker-import` pattern). `plan` is
@@ -874,20 +874,20 @@ switches), `commands/sources_api.rs`, `src/sourcesApi.ts`. The screen is H4b
   left and named; config.json changed since gets only its `sources` block
   back). No switch calls the tracker: nothing there is archived, deleted or
   edited.
-  - Every workspace to Hollow: mirrors kept, each tracked `PROJECT.md` gets
-    `Was tracked in Linear: [P-ENG-6](url) <!-- hollow:was-tracked -->`,
-    `tasks_source: tracker` overrides are removed, `storedInHollow` set (a new
+  - Every workspace to Burrow: mirrors kept, each tracked `PROJECT.md` gets
+    `Was tracked in Linear: [P-ENG-6](url) <!-- burrow:was-tracked -->`,
+    `tasks_source: tracker` overrides are removed, `storedInBurrow` set (a new
     ledger is written when none exists). Back to the tracker removes the lines
     and clears the flag; its first pass changes no mirror bytes.
   - One workspace: a workspace with no tracker project switches either way
     (`tasks_source: vault`, or the key removed to inherit). One that mirrors a
-    tracker project can't move to Hollow alone yet (the pass would need to skip
+    tracker project can't move to Burrow alone yet (the pass would need to skip
     one project: follow-up), and one workspace can't be tracked while Settings
-    keeps tasks in Hollow; both are refused with the reason.
+    keeps tasks in Burrow; both are refused with the reason.
 
 | Command | Tier (action) | Answer |
 |---|---|---|
-| `sources_status` | read (`sources.status`) | `SourcesStatus`: rows Tasks, Knowledge, Personal (binding, label, last read, queued and held edits, conflicts, problems), workspaces with an override, binding or marker, references (in the library or not), generation, `storedInHollow`, an unfinished switch, and the task and project keys the tracker owns and the ones sent (`trackerTaskKeys`, `sentTaskKeys`, `trackerProjectKeys`, `sentProjectKeys`, from `owner_of`) |
+| `sources_status` | read (`sources.status`) | `SourcesStatus`: rows Tasks, Knowledge, Personal (binding, label, last read, queued and held edits, conflicts, problems), workspaces with an override, binding or marker, references (in the library or not), generation, `storedInBurrow`, an unfinished switch, and the task and project keys the tracker owns and the ones sent (`trackerTaskKeys`, `sentTaskKeys`, `trackerProjectKeys`, `sentProjectKeys`, from `owner_of`) |
 | `sources_set` | confirm (`sources.set`) | `SourcesStatus`; saves references; an owner change is refused (a switch, not a Save) |
 | `sources_migration_plan` | read (`sources.migration_plan`) | `SourcesMigrationPlan` for `{workspace?, to}` |
 | `sources_migration_apply` | confirm (`sources.migrate`, Lease::Outside) | `SourcesMigrationOutcome`: the plan, the record, resumed |
@@ -906,7 +906,7 @@ switches), `commands/sources_api.rs`, `src/sourcesApi.ts`. The screen is H4b
   confirm. The last switch has Roll back. **Knowledge** is the vault plus a
   list of read-only connector references (add from the connector library,
   Remove; Save is `sources_set`). **Personal context** says "Always in your
-  Hollow folder" with no control and opens Context. **Workspace task
+  Burrow folder" with no control and opens Context. **Workspace task
   sources** lists overrides (`Inherits: Linear`, `Override: vault only`) with
   a switch each, and a workspace picker for a new one.
 - **Labels on every task:** `Task.sourceLabel` is filled by
@@ -914,7 +914,7 @@ switches), `commands/sources_api.rs`, `src/sourcesApi.ts`. The screen is H4b
   phone's `GET /v1/tasks` (`sourceLabel` through `Host::label_tasks`,
   docs/phone-api/tracker.md), and `TrackerViewRow.sourceLabel` by
   `label_rows` in `tracker_view`. A task with a tracker link uses the tasks
-  role's binding; a task the tracker doesn't hold reads "Stored in Hollow"
+  role's binding; a task the tracker doesn't hold reads "Stored in Burrow"
   whatever the role says. Every row carries its label (title and screen
   reader text); a chip shows when it differs from the group (unreachable,
   was tracked), the toolbar shows the role's, and the issue and local task
@@ -927,10 +927,10 @@ switches), `commands/sources_api.rs`, `src/sourcesApi.ts`. The screen is H4b
 
 ## The API key
 
-Hollow's one Keychain bundle (`secret_store`, key `tracker:<provider>`).
+Burrow's one Keychain bundle (`secret_store`, key `tracker:<provider>`).
 Settings saves a pasted key (`set_tracker_key`; one line, no spaces), removes
 it (`clear_tracker_key`), or copies the provider's own Keychain item into the
-bundle once (`use_keychain_tracker_key`; Linear's item is `hollow-linear` /
+bundle once (`use_keychain_tracker_key`; Linear's item is `burrow-linear` /
 `default`, created 2026-11-07). The copy means later builds never prompt
 for a second item (`secret_store`'s module doc says why). The key never
 reaches a log, an error, argv or the frontend; `TrackerStatus.key` says only
@@ -944,8 +944,8 @@ reaches a log, an error, argv or the frontend; `TrackerStatus.key` says only
 | `tracker_view` | read (`tracker.view`) | `TrackerView`: the team's states, issue rows (status kind, priority, key, title, labels, project, due, assignee, estimate, cycle, milestone, lock, pending, conflict) and project rows (status, lead, target date, progress, counts), filtered by `TrackerViewQuery` |
 | `tracker_issue` | read (`tracker.issue`) | `TrackerIssueDetail`: the issue with every field, its project, path, lock, writable fields, conflicts, pending edits and the file's vault-only notes |
 | `tracker_issue_history` | read (`tracker.issue_history`) | `TrackerHistory` (`events`, oldest first, and `more`): one mirrored issue's change history read from the tracker now (`TrackerAdapter::issue_history`, Linear's `issue.history(first: 50)` through the team filter: its newest 50, and `more` is that connection's `hasNextPage`), one event per field changed (state with both kinds, assignee, priority 0 to 4 as text, labels added and removed, project, title, description). Read-only and never stored in the mirror; an unmirrored issue is refused before any read, and errors carry the code and path only. Adapters without it answer "unsupported" (the trait's default) |
-| `tracker_link_setup` | read (`tracker.link_setup`) | `{value, steps}`: the Linear Custom link value (`hollow://issue?prompt={{prompt}}`) and where to paste it |
-| `take_linear_links` | plumbing | the queued `hollow://` links, each `{seq, source, identifier, tracked, workspaceId, draft, note}`; drains the queue ([Linear link](#linear-link)) |
+| `tracker_link_setup` | read (`tracker.link_setup`) | `{value, steps}`: the Linear Custom link value (`burrow://issue?prompt={{prompt}}`) and where to paste it |
+| `take_linear_links` | plumbing | the queued `burrow://` links, each `{seq, source, identifier, tracked, workspaceId, draft, note}`; drains the queue ([Linear link](#linear-link)) |
 | `tracker_team_meta` | read (`tracker.team_meta`) | `TrackerTeamMeta`: states, labels, members, cycles, milestones, projects, viewer (whom the key belongs to, or null) |
 | `tracker_sync` | write (`tracker.sync_now`) | `TrackerSyncOutcome` (Sync now) |
 | `edit_tracker_item` | user-only | `TrackerWriteOutcome`; `TrackerEdit` carries new values and the values read (compare-and-swap) by `TrackerField` name |
@@ -973,7 +973,7 @@ validated ledger. The ledger's
 `writableFields` comes from the adapter. A missing legacy list uses that
 provider's declared static capabilities without a network or key read;
 an explicit empty list and unknown providers stay read-only. Creates remain scoped to the configured team and anything meant
-for the person also appears in Hollow. The browser mock
+for the person also appears in Burrow. The browser mock
 (`src/mockTracker.ts`) plays the finished tracker, so the screens build first.
 
 ## Linear link
@@ -981,14 +981,14 @@ for the person also appears in Hollow. The browser mock
 Linear's Custom link coding tool opens a URL in which `{{prompt}}` is the issue's
 prompt. Settings, Sources, Task tracker shows the value to paste, with a
 Copy button, and the COO's `tracker.link_setup` returns the same text:
-`hollow://issue?prompt={{prompt}}` (`tracker_link_setup`, a constant). The
+`burrow://issue?prompt={{prompt}}` (`tracker_link_setup`, a constant). The
 scheme is registered in `src-tauri/Info.plist` (`CFBundleURLTypes`, what the
 deep-link plugin writes on macOS, without the crate), so macOS hands the URL to
 the running app, or launches it, as `RunEvent::Opened` beside markdown files.
 It works in an installed build only; `tauri dev` doesn't register the scheme.
 
-`linear_link.rs` handles it. Accepted: `hollow://issue?prompt=<urlencoded>` and
-`hollow://issue?id=ENG-123`. The URL is untrusted input:
+`linear_link.rs` handles it. Accepted: `burrow://issue?prompt=<urlencoded>` and
+`burrow://issue?id=ENG-123`. The URL is untrusted input:
 
 - Over 200,000 bytes it is refused; the decoded prompt is cut at 16,000
   characters (the draft says so).
@@ -1004,13 +1004,13 @@ The identifier comes from `id`, else from the prompt: Linear's
 `identifier="ENG-307"` attribute wins, else the first identifier-shaped word,
 preferring team ENG. It is looked up as `tracker_key` in the mirror with
 `tracker_state: active`. Team AI only: another team's identifier, an unmirrored
-one or none opens the **COO** with the text and the note "Hollow doesn't track
-LP-12 (Hollow tracks team ENG only)". A mirrored issue opens its **project lead
+one or none opens the **COO** with the text and the note "Burrow doesn't track
+LP-12 (Burrow tracks team ENG only)". A mirrored issue opens its **project lead
 chat** (the workspace named by the file's `project_url`, which must exist and
 not be the COO's), or the COO when it has no project. The composer gets
 `Linear issue ENG-307: <title>`, a link to the task file and the tracker URL,
 then the prompt under the line "Prompt from the Linear link:" (text from
-outside never reads as the issue's own words). **It is a draft: Hollow never sends it, starts a run, writes a
+outside never reads as the issue's own words). **It is a draft: Burrow never sends it, starts a run, writes a
 file or changes a setting.** A chat that won't open falls back to the COO.
 
 Each open adds a History row (`automated_history::record_event`: a finished run
@@ -1026,7 +1026,7 @@ IPC budget); the window gaining focus nudges again while a link still waits.
 The window waits for the workspace list on a cold launch, and retries a chat
 that won't open (3 tries) before saying which identifier didn't open.
 
-A Hollow Candidate installed beside the everyday app shares the `hollow://`
+A Burrow Candidate installed beside the everyday app shares the `burrow://`
 scheme (both bundles merge the same `Info.plist`); macOS picks one. Not yet
 verified on a built `.app`: that the key survives the bundler's plist merge
 (`plutil -p` on the app), and that Linear percent-encodes `{{prompt}}` (one
@@ -1035,7 +1035,7 @@ loaded lazily. Tests: `linear_link.rs` (parsing, the identifier match, unknown
 and other-team identifiers, draft-only, the cap), `automated_history_tests.rs`,
 `src/linearLink.test.ts`.
 
-## Hollow's screens for the tracker
+## Burrow's screens for the tracker
 
 **Settings, Sources, Task tracker** (overhaul A14,
 `src/settings/TaskTrackerPanel.tsx`, words in `src/trackerSettings.ts`): the
@@ -1090,7 +1090,7 @@ date, then Created by, Created, Updated and Open in Linear); under 45em (720px)
 of detail width the properties stack above the content. Back to list, or
 Escape when focus isn't in a field, returns; on a narrow window, where the pane
 replaces the list, it closes the pane. The mode is kept per window
-(sessionStorage `hollow.tasks.issuePage`).
+(sessionStorage `burrow.tasks.issuePage`).
 
 **Views and filters** (overhaul B2, `pages/tasks/ViewBar.tsx`, model in
 `src/trackerViews.ts`): view tabs My issues, All, Active (started and not
@@ -1102,7 +1102,7 @@ and Order (priority, due date, last updated). Choosing a view resets the
 grouping to the view's own. Local tasks show in My issues, All and Active under
 the label and due filters, and hide under a filter only an issue has. The choice
 is saved per window (sessionStorage), and a new window starts from the last
-choice anywhere (localStorage, `hollow.tasks.view`). My issues keeps the issues
+choice anywhere (localStorage, `burrow.tasks.view`). My issues keeps the issues
 assigned to `TrackerTeamMeta.viewer`, whom the key belongs to: the pass reads it
 with `whoami` alongside the hourly team metadata (or on the next pass for a
 ledger saved before it was kept); a failed read leaves it unknown without
@@ -1239,7 +1239,7 @@ like `ENG` is refused, since it would match nothing) and a saved key, else
 - **Errors.** `AUTHENTICATION_ERROR` or 401 is `Auth`, `FORBIDDEN` is
   `OutOfScope`, a not-found error `NotFound`, anything else `Provider` with
   a known Linear code (`KNOWN_CODES`, else "an unrecognized error") and the
-  GraphQL path's fields that are words of the query Hollow sent
+  GraphQL path's fields that are words of the query Burrow sent
   (`INVALID_INPUT at issueUpdate`). Nothing else the server wrote is kept,
   since a message, code or path can echo what was sent (an issue's title,
   the key); an error that still names the key loses its text.
@@ -1276,11 +1276,11 @@ mutations and a failed row; a dropped audit table never fails a comment) and
 `tracker/work_audit_tests.rs` (start and end rows, the Outcome's numbers equal
 the `run_ended` row's, the outbox's writes and refusals).
 
-## How Hollow reaches the tracker
+## How Burrow reaches the tracker
 
-| | GraphQL API with an API key | Linear's MCP server with Hollow's `linear` sign-in |
+| | GraphQL API with an API key | Linear's MCP server with Burrow's `linear` sign-in |
 |---|---|---|
-| Team scope | The key can be limited to the team, so Linear enforces "never touch another team" | Sees every team the user sees; scope is enforced only in Hollow's code |
+| Team scope | The key can be limited to the team, so Linear enforces "never touch another team" | Sees every team the user sees; scope is enforced only in Burrow's code |
 | Endpoint | `api.linear.app/graphql`; typed schema, `updatedAt` filters, `includeArchived` | `mcp.linear.app/mcp` tools; output shaped for models |
 | Limits | 2,500 requests and 3,000,000 complexity points an hour; 10,000 points a query | 5,000 requests and 2,000,000 points an hour |
 | Use | **Primary** | **Fallback** (built only without a key) |
@@ -1396,7 +1396,7 @@ pass itself with the same id, at most three times (`resends`, saved before
 each send); after that `attempted` is cleared and the error asks for it to
 be created again from the task, which reuses the saved id. A read or parse
 error or an odd answer keeps `attempted` and the error; "not found" text
-never counts as absence here. Hollow never adopts an issue by matching its
+never counts as absence here. Burrow never adopts an issue by matching its
 fields: a person's issue with the same title, body and project is not this
 create (finding Q-R22, 2026-11-13). A journal an older build wrote has no
 id and stays "no unique confirmed outcome"; an unattempted one gets its id
@@ -1429,7 +1429,7 @@ YAML; comments cannot inject a closing block marker. Work mirrors carry
 Migration retains existing paths by seeding `Ledger` and rendering the
 full snapshot with this module. Its first sync changes no mirror bytes or
 mtimes; ordinary ledger sync timestamps still update. The task schema is
-design section 5 of the 11-07 Linear plan in the Hollow workspace.
+design section 5 of the 11-07 Linear plan in the Burrow workspace.
 
 Every timer or manual pass emits `tracker-sync-updated {ok, changed}`.
 The local A6 bridge in `tracker/seams.rs` recognizes tracker mirrors before
@@ -1467,16 +1467,16 @@ shared blocker index only when unique; unresolved duplicates remain warnings.
 Phone extensions: [contract](phone-api/tracker.md).
 The engine is never run against the real vault during the overnight build.
 Acceptance tests use `tracker::stub` and temporary M4-style vaults; set
-`HOLLOW_TRACKER_FIXTURE_DIR` to put them in lane scratch on a test runner.
+`BURROW_TRACKER_FIXTURE_DIR` to put them in lane scratch on a test runner.
 
-## The importer (`hollow tracker-import`, `tracker_import.rs`)
+## The importer (`burrow tracker-import`, `tracker_import.rs`)
 
 The one-time Notion-to-vault migration and the tracker rekey (design
 `linear-source-of-truth-2026-11-07` sections 5 and 8, board rows M1 and M2),
 a hidden subcommand run from a lane build with explicit paths:
 
 ```text
-hollow tracker-import --config <config.json> --vault <vault>
+burrow tracker-import --config <config.json> --vault <vault>
     (--preflight --staging <dir> | --dry-run --staging <dir> [--mapping <md>]...
     | --apply --backup-dir <dir> | --rekey --backup-dir <dir> [--mapping <md>]...
     | --rollback <manifest.json>) [--member <name>]
@@ -1491,7 +1491,7 @@ hollow tracker-import --config <config.json> --vault <vault>
   `tracker::adapter_with_key` (the team scope guard included) and only its
   read methods. Nothing is created, edited or archived in either service.
 - **Secrets.** The Notion token is `notion.token`, or the legacy
-  `notionToken`. The tracker key is Hollow's bundle (`tracker:<provider>`),
+  `notionToken`. The tracker key is Burrow's bundle (`tracker:<provider>`),
   else the provider's own Keychain item, read and never copied. Neither is
   printed or put in argv, and every message and report line is scrubbed.
 - **Config.** `tracker` as above; when it is absent the team is assumed to be
@@ -1513,7 +1513,7 @@ hollow tracker-import --config <config.json> --vault <vault>
   `report.json` and `report.md`, and touches nothing in the vault. `--apply`
   writes the import; `--rekey` writes the tracker identity and the ledger;
   `--rollback` undoes one run. `--apply` and `--rekey` refuse while the
-  config still has `notion.twoWaySync: true`: Hollow no longer runs that
+  config still has `notion.twoWaySync: true`: Burrow no longer runs that
   sync, but a build from before its removal would write the same files.
 - **What apply writes.** Projects: the portfolio fields of design section 5
   into `workspaces/notion-<id>/PROJECT.md` (lists as block lists; a tracked
@@ -1651,7 +1651,7 @@ so an automation can't run it, and a COO check-in runs none. Guards, in order, a
    comment (`commentUpdate`, `commentDelete`, `comment(Un)Resolve`, a `commentId`)
    or attachment (`attachmentUpdate`, `attachmentDelete`, an `attachmentId`), read
    through its issue; a workflow state (`workflowStateUpdate`,
-   `workflowStateArchive`). After the organization check one `HollowTeamGuard`
+   `workflowStateArchive`). After the organization check one `BurrowTeamGuard`
    query reads every target's team (at most 50); one outside the AI team (by id),
    or not found, refuses the call before it is sent. Since 2026-11-13 the same read
    covers projects (`projectUpdate`, `projectArchive`, `projectUnarchive`,
@@ -1682,7 +1682,7 @@ so an automation can't run it, and a COO check-in runs none. Guards, in order, a
    only change that project. Also exempt: people (`PERSON_IDS`: assignee, delegate, lead, members,
    subscribers), who belong to no team. A bare `id` nested inside an input (not the
    field's own `id`) is refused too, and so is a nested `ids`. If the
-   `HollowTeamGuard` read itself fails, the call stops there, "Nothing was sent.". A
+   `BurrowTeamGuard` read itself fails, the call stops there, "Nothing was sent.". A
    reply's `parentId` (`commentCreate`) is read
    as a comment.
 5. `viewer { organization { id urlKey name } }` must name Example Org's

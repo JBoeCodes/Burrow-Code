@@ -994,11 +994,11 @@ mod tests {
         let root = vault();
         let corrupt = workspaces::create(root.path(), "Corrupt", "x").unwrap();
         let unreadable = workspaces::create(root.path(), "Unreadable", "y").unwrap();
-        let hollow = Path::new(&corrupt.cwd).join(".hollow");
-        std::fs::create_dir_all(&hollow).unwrap();
-        std::fs::write(hollow.join("results.json"), "{not json").unwrap();
+        let burrow = Path::new(&corrupt.cwd).join(".burrow");
+        std::fs::create_dir_all(&burrow).unwrap();
+        std::fs::write(burrow.join("results.json"), "{not json").unwrap();
         // A directory where the file should be: exists, but can't be read.
-        std::fs::create_dir_all(Path::new(&unreadable.cwd).join(".hollow/results.json")).unwrap();
+        std::fs::create_dir_all(Path::new(&unreadable.cwd).join(".burrow/results.json")).unwrap();
 
         for _ in 0..2 {
             let page = list(root.path(), vec![], None, None, None).unwrap();
@@ -1011,7 +1011,7 @@ mod tests {
                 );
             }
         }
-        let backups: Vec<_> = std::fs::read_dir(&hollow)
+        let backups: Vec<_> = std::fs::read_dir(&burrow)
             .unwrap()
             .filter_map(|e| e.ok())
             .map(|e| e.file_name().to_string_lossy().into_owned())
@@ -1019,7 +1019,7 @@ mod tests {
             .collect();
         assert!(backups.is_empty(), "{backups:?}");
         assert_eq!(
-            std::fs::read_to_string(hollow.join("results.json")).unwrap(),
+            std::fs::read_to_string(burrow.join("results.json")).unwrap(),
             "{not json"
         );
     }
@@ -1031,9 +1031,9 @@ mod tests {
     fn unavailable_names_only_the_sources_asked_for() {
         let root = vault();
         let corrupt = workspaces::create(root.path(), "Corrupt", "x").unwrap();
-        let hollow = Path::new(&corrupt.cwd).join(".hollow");
-        std::fs::create_dir_all(&hollow).unwrap();
-        std::fs::write(hollow.join("results.json"), "{not json").unwrap();
+        let burrow = Path::new(&corrupt.cwd).join(".burrow");
+        std::fs::create_dir_all(&burrow).unwrap();
+        std::fs::write(burrow.join("results.json"), "{not json").unwrap();
         std::fs::write(
             root.path().join(".notifications.jsonl"),
             [0xff, 0xfe, b'\n'],
@@ -1081,7 +1081,7 @@ mod tests {
     }
 
     fn answer(rev: u64) -> String {
-        format!("Answered canvas \"release-choices\":\n- Ship day: Friday\n\n```hollow-canvas-answer\n{{\"canvasId\":\"release-choices\",\"revision\":{rev},\"answers\":{{\"day\":\"Friday\"}}}}\n```")
+        format!("Answered canvas \"release-choices\":\n- Ship day: Friday\n\n```burrow-canvas-answer\n{{\"canvasId\":\"release-choices\",\"revision\":{rev},\"answers\":{{\"day\":\"Friday\"}}}}\n```")
     }
 
     fn canvases(root: &Path, app: Option<&Path>) -> NeedsYouPage {

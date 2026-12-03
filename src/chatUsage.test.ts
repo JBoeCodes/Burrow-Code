@@ -106,7 +106,7 @@ describe('handoverOffered (repo features R6)', () => {
 describe('context use rows (repo features R6)', () => {
   const use: ContextUse = {
     windowStartedAt: null, windowTurns: 2, measuredTurns: 2, atLeast: false,
-    byTool: [{ tool: 'Read', bytes: 48_000, calls: 3 }, { tool: 'mcp__hollow_vault__read_source', bytes: 400, calls: 1 }, { tool: 'other', bytes: 4, calls: 1 }],
+    byTool: [{ tool: 'Read', bytes: 48_000, calls: 3 }, { tool: 'mcp__burrow_vault__read_source', bytes: 400, calls: 1 }, { tool: 'other', bytes: 4, calls: 1 }],
     largest: [{ turn: 2, tool: 'Read', bytes: 40_000, target: 'chat.rs' }, { turn: 1, tool: 'Task', bytes: 2_000, target: null }],
     cache: [
       { turn: 1, inputTokens: 40_000, cachedInputTokens: 0, cachedShare: 0, cold: true, cause: 'newSession' },

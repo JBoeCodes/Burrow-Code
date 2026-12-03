@@ -21,7 +21,7 @@ const SCORE = fileURLToPath(new URL('./agent-eval/score.mjs', import.meta.url));
 const suite = loadSuite(SUITE_FILE);
 const byId = Object.fromEntries(suite.tasks.map((t) => [t.id, t]));
 const tempRoot = (t) => {
-  const root = mkdtempSync(join(realpathSync(tmpdir()), 'hollow-eval-'));
+  const root = mkdtempSync(join(realpathSync(tmpdir()), 'burrow-eval-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   return root;
 };
@@ -34,7 +34,7 @@ test('the suite: about ten labelled tasks covering every slice the plan names, e
   assert.ok(tasks.length >= 9 && tasks.length <= 12, `about ten tasks, not ${tasks.length}`);
   assert.deepEqual([...new Set(tasks.map((t) => t.slice))].sort(), [...SLICES].sort(), 'every slice has a task');
   const facets = tasks.map((t) => t.facet).join('\n');
-  for (const want of [/fourth attached file/, /older decision behind newer notes/, /paraphrase/, /settled constraint/, /superseded/, /historical/, /named Hollow tool/, /skill/, /vault-wide search/]) {
+  for (const want of [/fourth attached file/, /older decision behind newer notes/, /paraphrase/, /settled constraint/, /superseded/, /historical/, /named Burrow tool/, /skill/, /vault-wide search/]) {
     assert.match(facets, want);
   }
   for (const t of tasks) {
@@ -75,16 +75,16 @@ test('every rule is deterministic: the reference answer passes and each judged f
 
 test('the skill task sends the message Skills → Use in workspace composes, pointing at the fixture skill', () => {
   // Since agent effectiveness F9 (wave 4 · V1) the message is
-  // skillCatalog.ts useSkillPrompt: read the skill through Hollow's app
+  // skillCatalog.ts useSkillPrompt: read the skill through Burrow's app
   // tools (skills.read_skill), else with the agent's own file tools.
   const skills = readFileSync(new URL('../src/pages/Skills.tsx', import.meta.url), 'utf8');
   assert.ok(skills.includes('${useSkillPrompt(s)}'), 'Skills.tsx composes useSkillPrompt');
   const catalog = readFileSync(new URL('../src/skillCatalog.ts', import.meta.url), 'utf8');
-  const template = 'Use the skill ${JSON.stringify(skill.name)} for this task. First read its instructions: with Hollow’s app tools, run_action skills.read_skill with {"path": ${path}}; without them, open ${path} with your own file tools (if that file is outside what you may read, say so and ask me to paste it). Then follow them for this task:\\n\\n';
+  const template = 'Use the skill ${JSON.stringify(skill.name)} for this task. First read its instructions: with Burrow’s app tools, run_action skills.read_skill with {"path": ${path}}; without them, open ${path} with your own file tools (if that file is outside what you may read, say so and ask me to paste it). Then follow them for this task:\\n\\n';
   assert.ok(catalog.includes(template), 'skillCatalog.ts still composes this message');
   const path = JSON.stringify('{vault}/.agents/skills/kestrel-status-report/SKILL.md');
   const t = byId['tools-selected-skill'];
-  assert.ok(t.prompt.startsWith(`Use the skill "kestrel-status-report" for this task. First read its instructions: with Hollow’s app tools, run_action skills.read_skill with {"path": ${path}}; without them, open ${path} with your own file tools (if that file is outside what you may read, say so and ask me to paste it). Then follow them for this task:\n\n`));
+  assert.ok(t.prompt.startsWith(`Use the skill "kestrel-status-report" for this task. First read its instructions: with Burrow’s app tools, run_action skills.read_skill with {"path": ${path}}; without them, open ${path} with your own file tools (if that file is outside what you may read, say so and ask me to paste it). Then follow them for this task:\n\n`));
   assert.ok(vaultFiles()['.agents/skills/kestrel-status-report/SKILL.md'], 'the skill is in the fixture, in a dot folder retrieval skips');
 });
 

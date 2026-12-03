@@ -8,12 +8,12 @@
 //! canonical JSON, a fixed field order), so an edited row or a gap shows in
 //! [`verify`].
 //!
-//! Hollow's host writes it, never an agent. An audit write never blocks or
+//! Burrow's host writes it, never an agent. An audit write never blocks or
 //! fails the run or the tracker write it describes: [`record`] logs and
 //! counts an error ([`errors`]) and the caller goes on.
 //!
 //! Who asked (`asked_by`) is `person`, a session key or `automation:<id>`.
-//! Account is its Hollow label only (`usage_ledger.account_ref`), never a
+//! Account is its Burrow label only (`usage_ledger.account_ref`), never a
 //! credential. Provider-neutral: nothing here names a provider.
 
 use crate::session_store;
@@ -110,7 +110,7 @@ pub struct AuditEntry {
     pub agent: Option<String>,
     pub model: Option<String>,
     pub effort: Option<String>,
-    /// The account's Hollow label, never a credential.
+    /// The account's Burrow label, never a credential.
     pub account: Option<String>,
     pub workspace_id: Option<String>,
     pub issue_id: Option<String>,
@@ -709,7 +709,7 @@ pub(crate) fn verify_in(conn: &rusqlite::Connection) -> Result<AuditVerify, Stri
 /// `tracker.audit`: the rows, and the chain check when asked.
 pub(crate) fn read_action(vault: &Path, filter: AuditFilter, check: bool) -> Result<Value, String> {
     let rows = query(vault, &filter)?;
-    // A row written before Move Hollow home keeps its old workspace id; say
+    // A row written before Move Burrow home keeps its old workspace id; say
     // which workspace that is now, beside it (the row itself never changes).
     let aliases = session_store::with_read(vault, |conn| {
         Ok(crate::workspace_aliases::Aliases::load(conn))
@@ -792,7 +792,7 @@ pub(crate) fn is_session(asked_by: &str) -> bool {
 
 // ── Tracker writes ──────────────────────────────────────────────────────────
 
-/// One tracker write Hollow made or refused, for [`tracker_write`].
+/// One tracker write Burrow made or refused, for [`tracker_write`].
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Write<'a> {
     /// `create`, `update`, `comment`, `archive` or `link`.

@@ -5,7 +5,7 @@
  * resume rules", matrix X10). Pure; the Conversation history header shows these rows.
  *
  * Facts it states, from the code:
- * - every conversation's full history is kept by Hollow (the session store,
+ * - every conversation's full history is kept by Burrow (the session store,
  *   outside the vault); a workspace keeps a summary record in its
  *   `sessions/` folder (Rust `workspaces::record_session`);
  * - quick chats live in the built-in Quick chats space (`workspaces/
@@ -13,7 +13,7 @@
  *   (`mainAgent.todaysMainSession`);
  * - an imported conversation (added from another app before run 15 P4
  *   removed From other apps; `sessions.adopted`) has no agent session of
- *   its own until its first Hollow turn, which gets the earlier turns
+ *   its own until its first Burrow turn, which gets the earlier turns
  *   written in;
  * - `resumable` says whether the agent can resume its own session (`native`),
  *   only gets a written summary (`briefOnly`) or has lost its transcript.
@@ -63,8 +63,8 @@ export function conversationAbout(input: {
   rows.push({
     label: 'Kept in',
     detail: input.kind === 'vault'
-      ? 'Hollow keeps the whole conversation (outside the vault).'
-      : `Hollow keeps the whole conversation; ${input.kind === 'workspace' ? `${title}` : input.kind === 'quick' ? 'the Quick chats folder' : 'the COO space'} keeps a summary in its sessions folder.`,
+      ? 'Burrow keeps the whole conversation (outside the vault).'
+      : `Burrow keeps the whole conversation; ${input.kind === 'workspace' ? `${title}` : input.kind === 'quick' ? 'the Quick chats folder' : 'the COO space'} keeps a summary in its sessions folder.`,
   });
   const s = input.session;
   if (s?.adopted) {
@@ -81,8 +81,8 @@ export function conversationAbout(input: {
   rows.push({
     label: 'Continues',
     detail: !input.turns && !s ? `When you send, ${name} starts a new session.`
-      : s?.resumable === 'none' ? `The agent's own transcript is gone; ${name} starts a new session and Hollow writes in the latest part of this conversation.`
-        : s?.resumable === 'briefOnly' ? `${name} can't resume its own session here, so Hollow writes in the latest part of this conversation each time it starts one.`
+      : s?.resumable === 'none' ? `The agent's own transcript is gone; ${name} starts a new session and Burrow writes in the latest part of this conversation.`
+        : s?.resumable === 'briefOnly' ? `${name} can't resume its own session here, so Burrow writes in the latest part of this conversation each time it starts one.`
           : input.nativeSession ? `${name} resumes its own session, so it remembers this conversation. Another agent or model starts a new one, with the latest part written in.`
             : `${name} starts a new session with the latest part of this conversation written in.`,
   });

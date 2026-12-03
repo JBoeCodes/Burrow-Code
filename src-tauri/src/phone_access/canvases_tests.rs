@@ -141,7 +141,7 @@ fn the_answer_text_is_what_the_macs_send_writes() {
     // A line without "label: " is one plain line; blank lines go.
     let text = canvases::answer_text("a", 1, &json!({"x": null}), "Just this\n\n  \nx: \t y ");
     assert!(text
-        .starts_with("Answered canvas \"a\":\n- Just this\n- x: y\n\n```hollow-canvas-answer\n"));
+        .starts_with("Answered canvas \"a\":\n- Just this\n- x: y\n\n```burrow-canvas-answer\n"));
     // Behind the composer's intent line, the sent lines are the same.
     assert_eq!(
         canvases::sent_lines(&format!("{}{text}", routes::CHAT_INTENT)),
@@ -164,7 +164,7 @@ const STATUS_2: &str = "<hc-canvas id=\"release-status\" title=\"Release status\
 const ASK: &str = "<hc-canvas id=\"launch-order\" title=\"Launch order\" ask texture=\"ascii\">\n  <hc-ask title=\"Launch order\">\n    <hc-choice name=\"day\" label=\"When?\" required>\n    * This Friday\n    Next week\n    </hc-choice>\n  </hc-ask>\n</hc-canvas>";
 
 fn fenced(body: &str) -> String {
-    format!("```hollow-canvas\n{body}\n```")
+    format!("```burrow-canvas\n{body}\n```")
 }
 
 /// A workspace chat whose replies drew `release-status` twice (two

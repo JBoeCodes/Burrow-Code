@@ -89,7 +89,7 @@ import { api, type TurnCheckpoint, type TurnCheckpoints } from '../api';
 import { showConfirm } from '../store/overlays';
 import { workspaceDetail, chooseMoveTarget, moveBlockedReason } from '../store/workspaces';
 import { sendsAsMessage, submitBlockReason } from '../questionCards';
-import { hollowCardsNotice } from '../hollowCards';
+import { burrowCardsNotice } from '../burrowCards';
 import type { CannedRequest } from '../types';
 import { shipOffer } from '../shipActions';
 import { splitNextFence } from '../chatSegments';
@@ -847,7 +847,7 @@ export function ChatBody(props: { compact?: boolean; workspace?: boolean }) {
   // hides the row. Another agent switches first; the switch makes the next
   // turn a written handoff (`providerSwitch`).
   // The row shows under any failed last reply to a message of yours (a
-  // wake's is Hollow's); its Retry buttons only when the message can go
+  // wake's is Burrow's); its Retry buttons only when the message can go
   // again as it went (C3 review, `repeatable`): not the Continue prompt or a
   // card's or canvas's answers, which went with checks a plain send skips,
   // and not one with images, files or a shared page, which a resend would drop.
@@ -895,7 +895,7 @@ export function ChatBody(props: { compact?: boolean; workspace?: boolean }) {
   // ── Edit your last message (C3) ──
   // Puts it back in the box to change and send, before any draft already
   // there (as a queued message's Edit does), with the caret at the end.
-  // Hollow can't rewrite history: sending is a new message and the earlier
+  // Burrow can't rewrite history: sending is a new message and the earlier
   // answer stays.
   const editAt = createMemo(() => editIndex(chatTurns, { busy: chatBusy() || chatSessionLoading(), queued: !!chatQueuedTurn() }, t => !repeatable(t)));
   function editMessage(at: number) {
@@ -957,7 +957,7 @@ export function ChatBody(props: { compact?: boolean; workspace?: boolean }) {
   // ── Suggested next message ──
   // After a finished last reply, the empty composer shows the most likely
   // next message as its placeholder: the agent's own suggestion (its reply's
-  // hidden `hollow-next` block), or a ship offer when the reply left a pull
+  // hidden `burrow-next` block), or a ship offer when the reply left a pull
   // request open (Merge and install / Merge and deploy) or merged one without
   // installing (Build and install it). Enter sends those words as if typed,
   // Tab puts them in the box to edit, Esc dismisses, and the other
@@ -966,25 +966,25 @@ export function ChatBody(props: { compact?: boolean; workspace?: boolean }) {
   // connector), and for any line that merges, installs or deploys (P0-01),
   // Enter places the text in the box first and a second Enter sends it
   // (durability D2); everywhere else Enter sends (#248).
-  // Install offers only in a Hollow build workspace (P0-01): the build
-  // status says whether this workspace's worktree is Hollow's repository.
+  // Install offers only in a Burrow build workspace (P0-01): the build
+  // status says whether this workspace's worktree is Burrow's repository.
   // A signal, not a resource: a resource under the reply suspends the transcript.
   // Memoized: a workspace-detail refresh (every turn end) keeps the same id,
   // so the offer doesn't flicker back to Merge while the status is re-read.
   // This chat is the COO's (the Main agent workspace's own conversation): a card raised to the COO is answered here.
   const inCooChat = cooChatShown;
   const buildWorkspace = createMemo(() => { const w = openWorkspaceId(); const d = openWorkspaceDetail(); return w && d?.workspace.cwd === chatCwd() && d.workspace.build?.exists ? w : null; });
-  const [hollowBuild, setHollowBuild] = createSignal(false);
+  const [burrowBuild, setBurrowBuild] = createSignal(false);
   createEffect(on(buildWorkspace, w => {
-    setHollowBuild(false);
-    if (w) api.appBuildStatus(w).then(b => { if (buildWorkspace() === w) setHollowBuild(!!b.isHollow); }, () => {});
+    setBurrowBuild(false);
+    if (w) api.appBuildStatus(w).then(b => { if (buildWorkspace() === w) setBurrowBuild(!!b.isBurrow); }, () => {});
   }));
   const shipActions = createMemo(() => {
-    // The PR state Hollow checked for this build workspace (rail git state)
+    // The PR state Burrow checked for this build workspace (rail git state)
     // outranks the reply's words (next-level P20).
     const w = openWorkspaceId();
     const g = w && openWorkspaceDetail()?.workspace.cwd === chatCwd() ? railGitStates()[w] : undefined;
-    return shipOffer(chatTurns, { busy: chatBusy() || chatSessionLoading(), queued: !!chatQueuedTurn(), liveRunId: chatLiveRunId() }, g ? { state: g.prState ?? null, number: g.prNumber } : null, hollowBuild());
+    return shipOffer(chatTurns, { busy: chatBusy() || chatSessionLoading(), queued: !!chatQueuedTurn(), liveRunId: chatLiveRunId() }, g ? { state: g.prState ?? null, number: g.prNumber } : null, burrowBuild());
   });
   /** Which reply the suggestion belongs to, so Esc dismisses only that one. */
   const suggestKey = () => `${chatSessionId() ?? ''}:${chatTurns.length}`;
@@ -1251,7 +1251,7 @@ export function ChatBody(props: { compact?: boolean; workspace?: boolean }) {
     const result = conversationDrafts.stash(owner, chatAgentSessionKey(), crypto.randomUUID(), chatInput(), attachments());
     if (!result) { flashFooter('Draft stays here. Keep at most five stashes per chat, each within the draft text limit.', 5000); return; }
     setChatInput(''); setAttachments([]); setStashRevision(n => n + 1);
-    flashFooter(result.saved ? 'Draft stashed in this chat. Restore it from +.' : 'Draft stashed in memory only. Keep Hollow open until storage is available.', 6000);
+    flashFooter(result.saved ? 'Draft stashed in this chat. Restore it from +.' : 'Draft stashed in memory only. Keep Burrow open until storage is available.', 6000);
   }
   function restoreStash(id: string) {
     const owner = draftOwner();
@@ -1260,7 +1260,7 @@ export function ChatBody(props: { compact?: boolean; workspace?: boolean }) {
     const result = conversationDrafts.restoreStash(owner, chatAgentSessionKey(), id, chatInput(), attachments());
     if (!result) { flashFooter('Stash stays saved. The combined draft must fit the text and attachment limits.', 5000); return; }
     setChatInput(result.text); setAttachments(result.attachments); setStashRevision(n => n + 1);
-    if (!result.saved) flashFooter('Restored in memory only. Keep Hollow open until storage is available.', 6000);
+    if (!result.saved) flashFooter('Restored in memory only. Keep Burrow open until storage is available.', 6000);
   }
   let backgroundSending = false;
   async function sendInBackground() {
@@ -1312,7 +1312,7 @@ export function ChatBody(props: { compact?: boolean; workspace?: boolean }) {
     queueMicrotask(() => { textareaEl?.focus(); growTextarea(); });
   }
 
-  // A request Hollow drafted into the composer (a curated Refresh, Explain
+  // A request Burrow drafted into the composer (a curated Refresh, Explain
   // visually): sent unchanged it carries its tag, so its words are never
   // taken as the person's rules (overnight 9 A1). Added to their own text,
   // or edited, it is their message.
@@ -1326,7 +1326,7 @@ export function ChatBody(props: { compact?: boolean; workspace?: boolean }) {
   }
 
   // ── Ask-canvas answers (question cards, 2026-10-14) ──
-  // The person pressed Hollow's own Send under the canvas (never a canvas
+  // The person pressed Burrow's own Send under the canvas (never a canvas
   // script: `HtmlArtifact` takes the frame's answers only as the reply to
   // that click), so the answers go straight out as their next message, as a
   // question card's do. The composer and what they typed there stay as is.
@@ -1368,7 +1368,7 @@ export function ChatBody(props: { compact?: boolean; workspace?: boolean }) {
   // A canvas's own fill never moves focus: the frame must have focus to
   // draft, so the person is typing in it, and a canvas script could draft
   // from a keydown and steal their next Enter into the composer. Only the
-  // host's own Replace button (a click in Hollow) focuses the composer.
+  // host's own Replace button (a click in Burrow) focuses the composer.
   function placeCanvasDraft(req: CanvasDraftRequest, focus: boolean) {
     const text = req.text;
     canvasFilled = { canvasId: req.canvasId, text };
@@ -1406,13 +1406,13 @@ export function ChatBody(props: { compact?: boolean; workspace?: boolean }) {
   onCleanup(() => canvasDraft()?.settle('cancelled'));
   registerCanvasComposer(fillFromCanvas);
 
-  /** Teach Hollow prefills go after a half-written draft, never over it,
+  /** Teach Burrow prefills go after a half-written draft, never over it,
    *  and only once (P1-27). */
   function prefillDraft(prefill: string) { useSuggestion(addToDraft(chatInput(), prefill)); }
 
   function teachFromTurn(turn: ChatTurn) {
     const excerpt = turn.text.trim().replace(/\s+/g, ' ').slice(0, 480);
-    prefillDraft(`Teach Hollow from this exchange: [describe the durable correction, preference, or decision here]. The response began: "${excerpt}". Propose it for my review; do not write trusted context directly.`);
+    prefillDraft(`Teach Burrow from this exchange: [describe the durable correction, preference, or decision here]. The response began: "${excerpt}". Propose it for my review; do not write trusted context directly.`);
   }
 
   const conversationItems = (): ContextMenuItem[] => [
@@ -1659,8 +1659,8 @@ export function ChatBody(props: { compact?: boolean; workspace?: boolean }) {
                     </Show>
                   }
                 >
-                  {/* A wake turn (main agent M2): Hollow wrote it, not you. */}
-                  <Show when={mainTurnKind(t) !== 'wake'} fallback={<details class="chat-host-note"><summary>Hollow · {wakeText(t.text).split('\n')[0]}</summary><div class="text">{wakeText(t.text)}</div></details>}>
+                  {/* A wake turn (main agent M2): Burrow wrote it, not you. */}
+                  <Show when={mainTurnKind(t) !== 'wake'} fallback={<details class="chat-host-note"><summary>Burrow · {wakeText(t.text).split('\n')[0]}</summary><div class="text">{wakeText(t.text)}</div></details>}>
                   {/* A quiet bubble fitted to its text (C3, Claude-desktop
                       style). "Prompt" stays its name for screen readers:
                       neutral, since user turns also hold handoffs and
@@ -2058,10 +2058,10 @@ export function ChatBody(props: { compact?: boolean; workspace?: boolean }) {
         <Show when={providerSwitch()}>{prev =>
           <p class="chat-provider-switch" role="note"><Icon name="alert" size={12} />{AGENT_LABELS[chatAgent()]} continues from the written conversation. It doesn’t resume {AGENT_LABELS[prev()] ?? prev()}’s session or its tool state.</p>}
         </Show>
-        {/* Merged plan slice 2 item 4: Grok and Antigravity can't take Hollow's
-            per-run MCP config, so their chats have no Hollow cards or app tools. */}
-        <Show when={hollowCardsNotice(chatAgent(), AGENT_LABELS[chatAgent()] ?? chatAgent(), currentAgentCapabilities())}>{notice =>
-          <p class="chat-provider-switch" role="note" data-notice="no-hollow-cards"><Icon name="alert" size={12} />{notice()}</p>}
+        {/* Merged plan slice 2 item 4: Grok and Antigravity can't take Burrow's
+            per-run MCP config, so their chats have no Burrow cards or app tools. */}
+        <Show when={burrowCardsNotice(chatAgent(), AGENT_LABELS[chatAgent()] ?? chatAgent(), currentAgentCapabilities())}>{notice =>
+          <p class="chat-provider-switch" role="note" data-notice="no-burrow-cards"><Icon name="alert" size={12} />{notice()}</p>}
         </Show>
         {/* Self-hosted models Q6: whether the chat's own model is asleep,
             starting or ready, with Start now (a lazy chunk). */}
@@ -2157,7 +2157,7 @@ export function ChatBody(props: { compact?: boolean; workspace?: boolean }) {
             <Show when={suggesting()}>
               <div class="chat-suggest" id={props.compact ? 'chat-suggest-panel' : 'chat-suggest-page'}
                 data-review={suggestion()!.review ? '' : undefined}
-                title={suggestion()!.reviewWhy === 'outside' ? 'This reply read outside content, so it’s placed in the box for you to check.' : suggestion()!.review ? 'A step that ships (merge, install, deploy, release) is placed in the box for you to check; a second Enter sends it.' : suggestion()!.basis === 'agent' ? 'The agent’s guess at your next message, from this conversation and workspace.' : suggestion()!.basis === 'checked' ? 'The pull request is open on GitHub (checked by Hollow).' : 'Suggested from the reply; Hollow hasn’t checked the pull request.'}>
+                title={suggestion()!.reviewWhy === 'outside' ? 'This reply read outside content, so it’s placed in the box for you to check.' : suggestion()!.review ? 'A step that ships (merge, install, deploy, release) is placed in the box for you to check; a second Enter sends it.' : suggestion()!.basis === 'agent' ? 'The agent’s guess at your next message, from this conversation and workspace.' : suggestion()!.basis === 'checked' ? 'The pull request is open on GitHub (checked by Burrow).' : 'Suggested from the reply; Burrow hasn’t checked the pull request.'}>
                 <Icon name={suggestion()!.basis === 'agent' ? 'bot' : 'gitMerge'} size={12} />
                 <Show when={suggestion()!.review} fallback={<span>Suggested · <kbd>↵</kbd> send · <kbd>Tab</kbd> edit · <kbd>Esc</kbd> dismiss</span>}>
                   <span>{suggestion()!.reviewWhy === 'outside' ? 'Read outside content' : 'Suggested'} · <kbd>↵</kbd> place to check · <kbd>Tab</kbd> edit · <kbd>Esc</kbd> dismiss</span>

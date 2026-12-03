@@ -11,7 +11,7 @@ import { expect, test, type Page } from './fixtures/test';
  * witness.
  */
 
-const APP_URL = process.env.HOLLOW_SMOKE_URL || '/?mock=1';
+const APP_URL = process.env.BURROW_SMOKE_URL || '/?mock=1';
 
 async function callCount(page: Page, command: string): Promise<number> {
   return page.evaluate(

@@ -122,7 +122,7 @@ test('CI runs only when it can matter: PRs only, path-filtered, and by hand', ()
   }
   const ci = triggers(read('.github/workflows/ci.yml'));
   assert.match(ci, /paths:\n {6}- '\*\*'\n {6}- '!\*\*\/\*\.md'\n {6}- '!docs\/\*\*'/, 'ci.yml skips unchecked docs-only changes');
-  for (const file of ['AGENTS.md', 'CLAUDE.md', 'docs/agents/**', 'docs/WHATS_NEW.md', 'docs/FRONTEND_MODULES.md', 'docs/HOLLOW_APP_COMMAND_MAP.tsv', 'rust-toolchain.toml']) {
+  for (const file of ['AGENTS.md', 'CLAUDE.md', 'docs/agents/**', 'docs/WHATS_NEW.md', 'docs/FRONTEND_MODULES.md', 'docs/BURROW_APP_COMMAND_MAP.tsv', 'rust-toolchain.toml']) {
     assert.ok(ci.includes(`      - '${file}'`), `ci.yml runs when checked file ${file} changes`);
   }
   const smoke = triggers(read('.github/workflows/smoke.yml'));
@@ -131,7 +131,7 @@ test('CI runs only when it can matter: PRs only, path-filtered, and by hand', ()
   const rust = triggers(read('.github/workflows/rust.yml'));
   assert.match(rust, /^ {6}- 'src-tauri\/\*\*'$/m, 'rust runs for Rust changes');
   assert.match(rust, /^ {6}- 'rust-toolchain\.toml'$/m, 'rust runs when the toolchain pin changes');
-  assert.match(rust, /^ {6}- 'docs\/HOLLOW_APP_COMMAND_MAP\.tsv'$/m, 'rust runs when the command map changes');
+  assert.match(rust, /^ {6}- 'docs\/BURROW_APP_COMMAND_MAP\.tsv'$/m, 'rust runs when the command map changes');
 });
 
 test('the smoke runs on Linux; the Rust checks stay on macOS', () => {

@@ -21,14 +21,14 @@
 //! 3. **The environment is an allowlist** ([`scrubbed_env`]): HOME, USER,
 //!    LOGNAME, LANG, LC_*, TZ, TMPDIR, a PATH, and what the terminal sets
 //!    itself (TERM, COLORTERM, TERM_PROGRAM, SHELL). Nothing else is inherited:
-//!    no API key, token, Hollow variable (`HOLLOW_*`, run tags, broker proofs)
+//!    no API key, token, Burrow variable (`BURROW_*`, run tags, broker proofs)
 //!    or agent socket. The login shell then reads the person's own rc files,
-//!    which may export what the person put there; Hollow adds nothing.
+//!    which may export what the person put there; Burrow adds nothing.
 //! 4. **Ending.** Every shell leads its own session and process group (the pty
 //!    crate calls `setsid`), so closing one signals the whole group: SIGHUP,
 //!    a grace period, SIGKILL ([`end_groups`]). Archiving, settling or deleting
 //!    the chat ([`stop_chat`]), closing a tab, a mode that forbids shells and
-//!    quitting Hollow (`lib.rs` `stop_children_once`) all end the terminals the
+//!    quitting Burrow (`lib.rs` `stop_children_once`) all end the terminals the
 //!    same way. A shell that ends by itself has its group hung up once, when it
 //!    is reaped (its jobs get SIGHUP, as a shell sends at exit), and is never
 //!    signalled again, because its id may be reused. A crash closes the master
@@ -92,7 +92,7 @@ pub(crate) fn gate(agent: Option<&str>, perm: &str) -> Option<String> {
     ))
 }
 
-/// The environment names a terminal inherits from Hollow, besides `LC_*`.
+/// The environment names a terminal inherits from Burrow, besides `LC_*`.
 /// Everything else is dropped; see the module doc.
 const ENV_ALLOW: &[&str] = &[
     "HOME",
@@ -106,10 +106,10 @@ const ENV_ALLOW: &[&str] = &[
     "__CF_USER_TEXT_ENCODING",
 ];
 
-/// PATH when Hollow has none (a Finder launch has the system's short one).
+/// PATH when Burrow has none (a Finder launch has the system's short one).
 const FALLBACK_PATH: &str = "/usr/bin:/bin:/usr/sbin:/sbin";
 
-/// The shell's whole environment: `base` (Hollow's) filtered through
+/// The shell's whole environment: `base` (Burrow's) filtered through
 /// [`ENV_ALLOW`] (UTF-8 names and values without NUL), then what the terminal
 /// sets itself. Pure, so a test hands it a polluted environment.
 pub(crate) fn scrubbed_env(
@@ -135,7 +135,7 @@ pub(crate) fn scrubbed_env(
     for (name, value) in [
         ("TERM", "xterm-256color"),
         ("COLORTERM", "truecolor"),
-        ("TERM_PROGRAM", "Hollow"),
+        ("TERM_PROGRAM", "Burrow"),
     ] {
         out.retain(|(k, _)| k != name);
         out.push((name.into(), value.into()));
@@ -240,7 +240,7 @@ struct Session {
     exited: AtomicBool,
 }
 
-/// The shells of one Hollow process. Production uses [`registry`]; tests build
+/// The shells of one Burrow process. Production uses [`registry`]; tests build
 /// their own.
 #[derive(Default)]
 pub(crate) struct Registry {
@@ -275,7 +275,7 @@ impl Registry {
             let map = self.sessions.lock().unwrap_or_else(|e| e.into_inner());
             if map.len() >= MAX_TOTAL {
                 return Err(format!(
-                    "Hollow keeps at most {MAX_TOTAL} terminals open at once. Close one first."
+                    "Burrow keeps at most {MAX_TOTAL} terminals open at once. Close one first."
                 ));
             }
             let mine = map
@@ -489,7 +489,7 @@ impl Registry {
         }
     }
 
-    /// End every shell (Hollow is quitting).
+    /// End every shell (Burrow is quitting).
     pub(crate) fn close_all(&self) {
         let ids: Vec<String> = self
             .sessions
@@ -909,9 +909,9 @@ mod tests {
             ("AWS_SECRET_ACCESS_KEY", "aws"),
             ("GOOGLE_APPLICATION_CREDENTIALS", "/k.json"),
             ("LINEAR_API_KEY", "lin"),
-            ("HOLLOW_RUN_TAG", "abcd"),
-            ("HOLLOW_BROKER_PROOF", "proof"),
-            ("HOLLOW_APP_DATA_DIR", "/data"),
+            ("BURROW_RUN_TAG", "abcd"),
+            ("BURROW_BROKER_PROOF", "proof"),
+            ("BURROW_APP_DATA_DIR", "/data"),
             ("SSH_AUTH_SOCK", "/tmp/agent.sock"),
             ("DATABASE_URL", "postgres://u:p@h/db"),
             ("MY_SERVICE_PASSWORD", "pw"),
@@ -933,9 +933,9 @@ mod tests {
             "AWS_SECRET_ACCESS_KEY",
             "GOOGLE_APPLICATION_CREDENTIALS",
             "LINEAR_API_KEY",
-            "HOLLOW_RUN_TAG",
-            "HOLLOW_BROKER_PROOF",
-            "HOLLOW_APP_DATA_DIR",
+            "BURROW_RUN_TAG",
+            "BURROW_BROKER_PROOF",
+            "BURROW_APP_DATA_DIR",
             "SSH_AUTH_SOCK",
             "DATABASE_URL",
             "MY_SERVICE_PASSWORD",
@@ -953,7 +953,7 @@ mod tests {
                 "SECRET",
                 "PASSWORD",
                 "CREDENTIAL",
-                "HOLLOW_",
+                "BURROW_",
                 "AUTH",
             ] {
                 assert!(!upper.contains(word), "{name} looks secret");
@@ -965,7 +965,7 @@ mod tests {
         }
         let get = |k: &str| env.iter().find(|(n, _)| n == k).map(|(_, v)| v.as_str());
         assert_eq!(get("TERM"), Some("xterm-256color"));
-        assert_eq!(get("TERM_PROGRAM"), Some("Hollow"));
+        assert_eq!(get("TERM_PROGRAM"), Some("Burrow"));
         assert_eq!(get("SHELL"), Some("/bin/zsh"));
         assert_eq!(get("PATH"), Some("/opt/homebrew/bin:/usr/bin"));
     }
@@ -1100,7 +1100,7 @@ mod tests {
         for secret in [
             "ANTHROPIC_API_KEY",
             "GITHUB_TOKEN",
-            "HOLLOW_RUN_TAG",
+            "BURROW_RUN_TAG",
             "SSH_AUTH_SOCK",
         ] {
             assert!(
@@ -1120,7 +1120,7 @@ mod tests {
         // The spec's env is the whole environment: a variable the test
         // process holds must not reach the child even though the pty crate
         // seeds its builder from it.
-        let name = "HOLLOW_TERMINAL_TEST_SECRET";
+        let name = "BURROW_TERMINAL_TEST_SECRET";
         std::env::set_var(name, "leaked");
         let tmp = tempfile::tempdir().unwrap();
         let (sink, rx) = collecting();

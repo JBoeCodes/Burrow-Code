@@ -58,14 +58,14 @@
   "vaultsearch": "Search by meaning",
   "learning": "Memory",
   "companions": "Companion devices",
-  "paths": "Hollow folder",
-  "setup": "Hollow folder",
+  "paths": "Burrow folder",
+  "setup": "Burrow folder",
   "shortcuts": "Keyboard shortcuts",
   "chat": "Chat",
   "accounts": "Accounts",
   "skills": "Skills",
   "indexes": "Search & indexes",
-  "vault": "Hollow folder",
+  "vault": "Burrow folder",
   "history": "History & recovery",
   "selfhosted": "Self-hosted models"
  },
@@ -316,7 +316,7 @@
   },
   {
    "section": "connectors",
-   "label": "Built into Hollow"
+   "label": "Built into Burrow"
   },
   {
    "section": "connectors",
@@ -332,7 +332,7 @@
   },
   {
    "section": "connectors",
-   "label": "Recordings in Hollow"
+   "label": "Recordings in Burrow"
   },
   {
    "section": "connectors",
@@ -518,7 +518,7 @@
   },
   {
    "section": "system",
-   "label": "Hollow's databases"
+   "label": "Burrow's databases"
   },
   {
    "section": "system",
@@ -534,7 +534,7 @@
   },
   {
    "section": "system",
-   "label": "Hollow folder",
+   "label": "Burrow folder",
    "part": "vault",
    "heading": true
   },

@@ -189,7 +189,7 @@ fn leftovers(parent: &Path) -> Vec<String> {
         .map(|d| {
             d.filter_map(|e| e.ok())
                 .map(|e| e.file_name().to_string_lossy().into_owned())
-                .filter(|n| n.contains("hollow-clone"))
+                .filter(|n| n.contains("burrow-clone"))
                 .collect()
         })
         .unwrap_or_default()
@@ -206,7 +206,7 @@ async fn a_clone_goes_to_the_default_root_and_is_saved_then_kept() {
     assert_eq!(first.state, "done", "{first:?}");
     let saved = roots::settings_at(&at.settings);
     let root = PathBuf::from(saved.personal.clone().unwrap());
-    assert!(root.ends_with("Hollow/Context/personal"), "{root:?}");
+    assert!(root.ends_with("Burrow/Context/personal"), "{root:?}");
     assert_eq!(
         fs::read_to_string(root.join("me/about.md")).unwrap(),
         "hi\n"
@@ -222,7 +222,7 @@ async fn a_clone_goes_to_the_default_root_and_is_saved_then_kept() {
 async fn a_folder_with_other_files_is_never_cloned_over() {
     let home = tempfile::tempdir().unwrap();
     let at = roots_at(home.path());
-    let target = home.path().join("Hollow/Context/org");
+    let target = home.path().join("Burrow/Context/org");
     fs::create_dir_all(&target).unwrap();
     fs::write(target.join("notes.md"), "mine").unwrap();
     let src = source_repo(&[("INDEX.md", "x")]);
@@ -241,7 +241,7 @@ async fn a_failed_clone_leaves_nothing_and_saves_nothing() {
     let s = clone_layer(&at, Layer::Org, Some(&missing.to_string_lossy())).await;
     assert_eq!(s.state, "failed", "{s:?}");
     assert!(s.text.contains("Nothing was cloned"), "{}", s.text);
-    let parent = home.path().join("Hollow/Context");
+    let parent = home.path().join("Burrow/Context");
     assert!(leftovers(&parent).is_empty(), "{:?}", leftovers(&parent));
     assert!(!parent.join("org").exists());
     assert!(roots::settings_at(&at.settings).org.is_none());
@@ -262,7 +262,7 @@ async fn credentials_and_missing_addresses_are_refused_before_git_runs() {
     let s = clone_layer(&at, Layer::Personal, None).await;
     assert_eq!(s.state, "failed");
     assert!(s.text.contains("address"));
-    assert!(!home.path().join("Hollow/Context").exists());
+    assert!(!home.path().join("Burrow/Context").exists());
 }
 
 #[test]
@@ -467,14 +467,14 @@ async fn odd_addresses_are_refused_before_git_runs() {
         assert_eq!(s.state, "refused", "{url}: {s:?}");
         assert!(!s.text.contains("pw"), "{}", s.text);
     }
-    assert!(!home.path().join("Hollow/Context").exists());
+    assert!(!home.path().join("Burrow/Context").exists());
 }
 
 #[tokio::test]
 async fn an_overlapping_root_is_refused_before_any_clone() {
     let home = tempfile::tempdir().unwrap();
     let at = roots_at(home.path());
-    let inside = home.path().join("Hollow/Context/personal/org");
+    let inside = home.path().join("Burrow/Context/personal/org");
     fs::create_dir_all(&inside).unwrap();
     roots::set_root_at(
         &at.settings,
@@ -487,7 +487,7 @@ async fn an_overlapping_root_is_refused_before_any_clone() {
     let s = clone_layer(&at, Layer::Personal, Some(&src.path().to_string_lossy())).await;
     assert_eq!(s.state, "refused", "{s:?}");
     assert!(s.text.contains("separate"), "{}", s.text);
-    let parent = home.path().join("Hollow/Context");
+    let parent = home.path().join("Burrow/Context");
     assert!(leftovers(&parent).is_empty());
     assert!(!parent.join("personal/.git").exists());
     assert!(roots::settings_at(&at.settings).personal.is_none());

@@ -9,11 +9,11 @@ export function opensInQuickTime(p: string): boolean {
   return isVideoPath(p);
 }
 
-/** The URL a `<video>` loads a granted token from: the `hollow-media`
+/** The URL a `<video>` loads a granted token from: the `burrow-media`
  *  scheme in Tauri, and a path the Playwright smoke routes on the mock. */
 export function mediaSrc(token: string): string {
   if (isBrowserMockMode()) return `/__media__/${token}`;
-  return convertFileSrc(token, 'hollow-media');
+  return convertFileSrc(token, 'burrow-media');
 }
 
 /** The stable refusal codes `media_grant` answers with. */
@@ -35,12 +35,12 @@ export type MediaProblem = MediaRefusal | 'changed' | 'format' | 'failed';
 export function problemCopy(p: MediaProblem): string {
   switch (p) {
     case 'MISSING': return 'File not found';
-    case 'OUTSIDE_ROOTS': return 'Outside Hollow’s folders';
+    case 'OUTSIDE_ROOTS': return 'Outside Burrow’s folders';
     case 'HIDDEN':
     case 'NOT_VIDEO':
-    case 'UNSUPPORTED_CONTAINER': return 'This file can’t play inside Hollow';
+    case 'UNSUPPORTED_CONTAINER': return 'This file can’t play inside Burrow';
     case 'changed': return 'Still being written. Try again when the render finishes.';
-    case 'format': return 'This video’s format doesn’t play inside Hollow';
+    case 'format': return 'This video’s format doesn’t play inside Burrow';
     case 'failed': return 'Couldn’t load this video';
   }
 }

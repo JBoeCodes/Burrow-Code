@@ -2,7 +2,7 @@
 // the stored 7-field cron format (sec min hr day-of-month month day-of-week
 // year; hours are LOCAL wall-clock, evaluated backend-side against Local).
 // The stored format never changes: `manual`, or a cron string. The picker
-// round-trips the shapes Hollow itself writes (daily / weekday / weekly at
+// round-trips the shapes Burrow itself writes (daily / weekday / weekly at
 // a time); anything else is preserved verbatim as `custom`.
 
 import { savedWindowLabel } from './windowLabels';
@@ -52,7 +52,7 @@ export function parseScheduleModel(s: string): ScheduleModel {
 }
 
 /** Render the model back to the stored format. Structured kinds emit the
- *  exact cron shapes Hollow writes; `custom` returns `raw` untouched. */
+ *  exact cron shapes Burrow writes; `custom` returns `raw` untouched. */
 export function renderScheduleModel(m: ScheduleModel): string {
   switch (m.kind) {
     case 'manual':  return 'manual';
@@ -85,7 +85,7 @@ export function scheduleWindow(s: string): string | null {
 /** `window:<name>[/<catch-up>]`: the catch-up is part of the stamped schedule. */
 const WINDOW_RE = /^window:\s*([a-z0-9-]+)\s*(?:\/\s*(skip|run-once-on-wake|run-all)\s*)?$/;
 
-/** A window schedule's catch-up for runs missed while Hollow was closed. */
+/** A window schedule's catch-up for runs missed while Burrow was closed. */
 export function scheduleCatchUp(s: string): 'skip' | 'run-once-on-wake' | 'run-all' | null {
   const m = WINDOW_RE.exec((s ?? '').trim());
   if (!m) return null;
@@ -131,7 +131,7 @@ export type NextRunState = 'future' | 'catchup' | 'missed';
 
 /** Classify a stored nextRunAt against now: still ahead, past-due within the
  *  misfire grace (the scheduler will fire it as a late catch-up within a
- *  minute of Hollow being open), or past grace (it will skip + reschedule). */
+ *  minute of Burrow being open), or past grace (it will skip + reschedule). */
 export function nextRunState(
   nextRunAt: string,
   misfireGraceMin: number | null,
@@ -426,7 +426,7 @@ export function missedRunSentences(input: {
     return out;
   }
   if (!isValidSchedule(schedule)) {
-    out.push('Hollow can’t read this schedule, so it never runs on its own. Pick a schedule above or fix the cron expression.');
+    out.push('Burrow can’t read this schedule, so it never runs on its own. Pick a schedule above or fix the cron expression.');
     return out;
   }
   if (scheduleWindow(schedule)) {
@@ -441,7 +441,7 @@ export function missedRunSentences(input: {
   }
   const grace = input.misfireGraceMin ?? DEFAULT_MISFIRE_GRACE_MIN;
   out.push(`Times are in ${input.timeZone ?? localTimeZone()}, this Mac’s time zone.`);
-  out.push(`If Hollow is closed, asleep or busy at a scheduled time, that run starts once Hollow is free, as long as that is within ${graceText(grace)} of the time. Later than that it is skipped, noted in the run history, and the next time is scheduled. A missed time runs at most once, never as a backlog.`);
+  out.push(`If Burrow is closed, asleep or busy at a scheduled time, that run starts once Burrow is free, as long as that is within ${graceText(grace)} of the time. Later than that it is skipped, noted in the run history, and the next time is scheduled. A missed time runs at most once, never as a backlog.`);
   if (input.dstSkip) {
     const when = skippedWallText(input.dstSkip, input.locale);
     out.push(input.dstSkip.reason === 'gap'

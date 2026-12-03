@@ -1,11 +1,11 @@
-//! Move Hollow home: staging, the journaled run, verify and rollback.
+//! Move Burrow home: staging, the journaled run, verify and rollback.
 //!
 //! The run executes exactly `plan.json` as a list of steps ([`ops`]). Each
 //! step writes `started` then `done` (or `failed`) to `journal.jsonl` in the
 //! backup folder, is idempotent (it checks the state it would leave before
 //! acting), and has an undo that reads the file system, not memory, so a
 //! rollback works from any crash point. A step that fails rolls back
-//! everything done so far, then the helper relaunches Hollow.
+//! everything done so far, then the helper relaunches Burrow.
 //!
 //! Before the first change the run snapshots (APFS clones, else copies)
 //! every file it rewrites, the git worktree pointer files of every repaired
@@ -611,14 +611,14 @@ impl Run<'_> {
         }
         let db = sessions_db(&self.roots, &self.plan.old_stem);
         let deadline = Instant::now() + Duration::from_secs(60);
-        while db.exists() && crate::hollow_databases::shm_in_use(&db) {
+        while db.exists() && crate::burrow_databases::shm_in_use(&db) {
             if Instant::now() > deadline {
-                return Err("Hollow's Sessions database is still open in another process; nothing was changed.".into());
+                return Err("Burrow's Sessions database is still open in another process; nothing was changed.".into());
             }
             std::thread::sleep(Duration::from_millis(500));
         }
         let live = mp::live_queue(&db, self.manifest.caller.as_deref())?;
-        // A turn Hollow ended at quit may still read `running` until the next
+        // A turn Burrow ended at quit may still read `running` until the next
         // launch's recovery; only queued or claimed rows of other chats, or
         // rows the plan didn't see, matter. Any live row refuses.
         if !live.is_empty() {
@@ -630,8 +630,8 @@ impl Run<'_> {
         }
         // Claude Code and Codex rewrite their own settings files
         // (`~/.claude.json`, `~/.codex/config.toml`) at any moment; none may
-        // run while the move rewrites them. Hollow's own children end with it.
-        // After a quit, Hollow's children may take a moment to end.
+        // run while the move rewrites them. Burrow's own children end with it.
+        // After a quit, Burrow's children may take a moment to end.
         let wait = if wait_pid.is_some() { 30 } else { 0 };
         let deadline = Instant::now() + Duration::from_secs(wait);
         loop {
@@ -763,7 +763,7 @@ impl Run<'_> {
     /// failed after 9 minutes); other folders get a file rename. A folder
     /// that moves by copy must also have no iCloud-only file left.
     fn rename_probe(&self) -> Result<String, String> {
-        let hollow = Path::new(&self.plan.hollow_home);
+        let burrow = Path::new(&self.plan.burrow_home);
         let pid = std::process::id();
         let mut n = 0;
         let mut sources: Vec<(&str, bool)> = self
@@ -790,7 +790,7 @@ impl Run<'_> {
                 let ev = icloud::count_evicted(dir, self.probes);
                 if ev.files + ev.dirs > 0 {
                     return Err(format!(
-                        "{src} still has {} iCloud-only files ({}) and {} iCloud-only folders; copying one downloads it alone and waits. Download them first with `Hollow move-home --download`, then start the move again. Nothing was changed.",
+                        "{src} still has {} iCloud-only files ({}) and {} iCloud-only folders; copying one downloads it alone and waits. Download them first with `Burrow move-home --download`, then start the move again. Nothing was changed.",
                         ev.files,
                         mp::size(ev.bytes),
                         ev.dirs
@@ -801,14 +801,14 @@ impl Run<'_> {
                 if let Some(why) = special.refusal() {
                     return Err(format!("{why}. Nothing was changed."));
                 }
-                icloud::clone_probe(dir, hollow, &format!("{pid}-{k}")).map_err(|e| {
+                icloud::clone_probe(dir, burrow, &format!("{pid}-{k}")).map_err(|e| {
                     format!("A copy out of {src} failed ({e}); nothing was changed.")
                 })?;
                 n += 1;
                 continue;
             }
-            let a = dir.join(format!(".hollow-move-probe-{pid}-{k}"));
-            let b = hollow.join(format!(".hollow-move-probe-{pid}-{k}"));
+            let a = dir.join(format!(".burrow-move-probe-{pid}-{k}"));
+            let b = burrow.join(format!(".burrow-move-probe-{pid}-{k}"));
             std::fs::write(&a, b"probe").map_err(|e| {
                 format!("Couldn't write a probe file in {src}: {e}. Nothing was changed.")
             })?;
@@ -955,7 +955,7 @@ impl Run<'_> {
         let ev = icloud::count_evicted(from, self.probes);
         if ev.files + ev.dirs > 0 {
             return Err(format!(
-                "{} has {} iCloud-only files and {} iCloud-only folders; copying one downloads it alone and waits. Run `Hollow move-home --download` first (with the options of the check)",
+                "{} has {} iCloud-only files and {} iCloud-only folders; copying one downloads it alone and waits. Run `Burrow move-home --download` first (with the options of the check)",
                 from.display(),
                 ev.files,
                 ev.dirs
@@ -1113,7 +1113,7 @@ impl Run<'_> {
         let removing = self.journal.marked(&step, "removing");
         if from_dir && (rebuilt || !removing) {
             // The original was kept: the copy may hold the only later work
-            // (Hollow ran on it after the move). Then it is parked in the backup
+            // (Burrow ran on it after the move). Then it is parked in the backup
             // folder, never deleted: the same volume, outside iCloud, instant.
             if !rebuilt {
                 if let Some(p) = self
@@ -1699,7 +1699,7 @@ impl Run<'_> {
                 name: "config".into(),
                 ok: left.is_empty(),
                 detail: if left.is_empty() {
-                    "vaultPath, projectsPath and hollowHome point at the new folders".into()
+                    "vaultPath, projectsPath and burrowHome point at the new folders".into()
                 } else {
                     format!(
                         "still to change: {}",
@@ -1992,7 +1992,7 @@ impl Run<'_> {
                 let old_map: BTreeMap<String, serde_json::Value> =
                     serde_json::from_slice(&old_bytes).unwrap_or_default();
                 let mut map = crate::setup::load_config_map(path)?;
-                for k in ["vaultPath", "projectsPath", "hollowHome", "gitReposPath"] {
+                for k in ["vaultPath", "projectsPath", "burrowHome", "gitReposPath"] {
                     match old_map.get(k) {
                         Some(v) => {
                             map.insert(k.into(), v.clone());
@@ -2193,7 +2193,7 @@ fn wait_for_exit(pid: i32, limit: Duration) -> Result<(), String> {
     while pid > 1 && pid_alive(pid) {
         if Instant::now() > deadline {
             return Err(format!(
-                "Hollow (pid {pid}) didn't quit within {} s; nothing was changed.",
+                "Burrow (pid {pid}) didn't quit within {} s; nothing was changed.",
                 limit.as_secs()
             ));
         }
@@ -2643,7 +2643,7 @@ pub(crate) fn rollback_refusal(dir: &Path) -> Option<String> {
     ))
 }
 
-/// Roll the move in `dir` back (waiting for Hollow to quit first).
+/// Roll the move in `dir` back (waiting for Burrow to quit first).
 pub fn rollback_with(
     dir: &Path,
     probes: &dyn Probes,
@@ -2674,10 +2674,10 @@ pub fn rollback_with_hooks(
     }
     let new_db = sessions_db(&run.roots, &run.plan.new_stem);
     let deadline = Instant::now() + Duration::from_secs(60);
-    while new_db.exists() && crate::hollow_databases::shm_in_use(&new_db) {
+    while new_db.exists() && crate::burrow_databases::shm_in_use(&new_db) {
         if Instant::now() > deadline {
             return Err(
-                "Hollow's Sessions database is still open; nothing was rolled back.".into(),
+                "Burrow's Sessions database is still open; nothing was rolled back.".into(),
             );
         }
         std::thread::sleep(Duration::from_millis(500));
@@ -2709,7 +2709,7 @@ pub fn rollback_with_hooks(
 
 // ── Status ────────────────────────────────────────────────────────────────
 
-/// The newest `move-home-*` folder with a plan in the Hollow folder's Backups.
+/// The newest `move-home-*` folder with a plan in the Burrow folder's Backups.
 pub(crate) fn latest_backup(roots: &Roots) -> Option<PathBuf> {
     let mut dirs: Vec<PathBuf> = std::fs::read_dir(roots.backups())
         .into_iter()
@@ -2762,7 +2762,7 @@ fn classify(dir: &Path, consider_lock: bool) -> &'static str {
     }
 }
 
-/// Whether the move in `dir` left a half-moved layout that Hollow must not
+/// Whether the move in `dir` left a half-moved layout that Burrow must not
 /// open on: a run or rollback killed partway, or a rollback (or the undo
 /// after a failed step) that failed. `Some(reason)`.
 pub(crate) fn half_state(dir: &Path) -> Option<String> {
@@ -2801,7 +2801,7 @@ fn changed_not_undone(journal: &Journal) -> bool {
     last.values().any(|st| st != "undone")
 }
 
-/// Whether the helper may open Hollow after it ends: only on a finished
+/// Whether the helper may open Burrow after it ends: only on a finished
 /// move, a full rollback, or a run that changed nothing (never on a half
 /// state).
 pub(crate) fn should_relaunch(dir: &Path) -> bool {
@@ -2877,7 +2877,7 @@ pub enum Unfinished {
     /// A run or rollback stopped partway (no helper holds it now, unless
     /// `locked`): the launch rolls it back first.
     Interrupted { dir: PathBuf, locked: bool },
-    /// Undoing it failed: Hollow must not open until a person fixes it.
+    /// Undoing it failed: Burrow must not open until a person fixes it.
     Failed { dir: PathBuf, reason: String },
 }
 

@@ -1,4 +1,4 @@
-// Shipped-code hygiene check: Hollow ships no personal host names, tailnet
+// Shipped-code hygiene check: Burrow ships no personal host names, tailnet
 // domains, private LAN IPs, or personal user home directories in bundled app
 // code (src/, src-tauri/src/, and app config files). Tests, mocks (kept out of
 // the bundle by check-no-mock-bundle), and Rust #[cfg(test)] modules are
@@ -75,7 +75,7 @@ test('the scan finds personal hosts in shipped code and skips tests, mocks and t
     'src/mockApi.ts': "host: '192.168.0.42'",
     'src-tauri/src/b.rs': 'fn x() {}\n// /Users/realperson/secret\n#[cfg(test)]\nmod tests {\n    const H: &str = "192.168.0.5";\n}\nconst Y: &str = "box.tail9a8b7c.ts.net";\n',
     'src-tauri/src/b_tests.rs': 'const H: &str = "box.tail9a8b7c.ts.net";',
-    'src-tauri/tauri.conf.json': '{ "identifier": "com.hollow.app" }',
+    'src-tauri/tauri.conf.json': '{ "identifier": "com.burrow.app" }',
     'tests/smoke/x.spec.ts': "'192.168.0.42'",
   };
   const hits = findNames(Object.keys(files), f => files[f]);
