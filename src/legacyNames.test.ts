@@ -57,8 +57,8 @@ describe('the move from the former name (JBOE-240)', () => {
   });
 
   it('reads a saved turn\'s old fences and tags as today\'s, and leaves other text alone', () => {
-    const old = 'Answer:\n```hollow-canvas-answer\n{"a":1}\n```\n  ~~~hollow-questions\nq\n~~~\n<hollow-chat-intent>x</hollow-chat-intent>\nhollow-canvas in prose';
-    expect(currentFences(old)).toBe('Answer:\n```burrow-canvas-answer\n{"a":1}\n```\n  ~~~burrow-questions\nq\n~~~\n<burrow-chat-intent>x</burrow-chat-intent>\nhollow-canvas in prose');
+    const old = '<hollow-chat-intent>x</hollow-chat-intent>\n\nAnswer:\n```hollow-canvas-answer\n{"a":1}\n```\n  ~~~hollow-questions\nq\n~~~\nhollow-canvas in prose';
+    expect(currentFences(old)).toBe('<burrow-chat-intent>x</burrow-chat-intent>\n\nAnswer:\n```burrow-canvas-answer\n{"a":1}\n```\n  ~~~burrow-questions\nq\n~~~\nhollow-canvas in prose');
     expect(currentFences('```burrow-canvas\nx\n```')).toBe('```burrow-canvas\nx\n```');
   });
 
@@ -66,5 +66,26 @@ describe('the move from the former name (JBOE-240)', () => {
     expect(currentFences('<hollow-task-packet id="x">a</hollow-task-packet>\n<hollow-forwarded>b</hollow-forwarded>'))
       .toBe('<burrow-task-packet id="x">a</burrow-task-packet>\n<burrow-forwarded>b</burrow-forwarded>');
     expect(currentFences('a <hollowish> tag')).toBe('a <hollowish> tag');
+  });
+
+  it('leaves another project\'s sample, an unrelated tag and a block away from the start exactly as written', () => {
+    const turn = [
+      'The <hollow-foo> tag is part of another project, not this app.',
+      '<hollow-chat-intent>quoted mid-turn</hollow-chat-intent>',
+      '```nix',
+      '{ hollow-canvas = true; }',
+      '```hollow-canvas',
+      '```',
+      '````md',
+      '```hollow-canvas',
+      '<hc-canvas id="doc"></hc-canvas>',
+      '```',
+      '````',
+      '```hollow-config',
+      'theme = "dark"',
+      '```',
+    ].join('\n');
+    expect(currentFences(turn)).toBe(turn);
+    expect(currentFenceName('hollow-config')).toBe('hollow-config');
   });
 });

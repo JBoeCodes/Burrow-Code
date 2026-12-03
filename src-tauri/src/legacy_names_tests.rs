@@ -180,21 +180,43 @@ fn a_linked_repositorys_tracked_files_keep_their_names() {
     git(&repo, &["init", "-q"]);
     write(&repo.join(".hollowignore"), "private.md\n");
     write(&repo.join(".hollow/setup.sh"), "echo hi\n");
+    write(&repo.join(".hollow/results.json"), "{}");
+    write(&repo.join(".hollow/runs/r1.json"), "{}");
     write(&repo.join(".hollow-sync/inbox.json"), "[]");
     git(&repo, &["add", ".hollowignore", ".hollow/setup.sh"]);
     let moved = migrate_dot_entries(&repo, true);
-    assert_eq!(moved.len(), 1, "{moved:?}");
-    assert!(repo.join(".hollowignore").exists(), "tracked: left alone");
-    assert!(
-        repo.join(".hollow/setup.sh").exists(),
-        "tracked: left alone"
-    );
-    assert!(
-        repo.join(".burrow-sync/inbox.json").exists(),
-        "untracked: moved"
-    );
+    assert_eq!(moved.len(), 3, "{moved:?}");
+    assert!(moved.iter().all(complete), "{moved:?}");
+    // Tracked: the repository's own files, left where they are.
+    assert!(repo.join(".hollowignore").exists());
+    assert!(repo.join(".hollow/setup.sh").exists());
+    // Untracked files in the same folder move one by one, paths kept.
+    assert_eq!(read(&repo.join(".burrow/results.json")), "{}");
+    assert_eq!(read(&repo.join(".burrow/runs/r1.json")), "{}");
+    assert!(!repo.join(".hollow/results.json").exists());
+    assert!(repo.join(".burrow-sync/inbox.json").exists());
     // Outside a repository, or for the app's own folders, everything moves.
     assert_eq!(migrate_dot_entries(&repo, false).len(), 2);
+}
+
+#[test]
+fn when_git_cannot_answer_inside_a_repository_nothing_moves_until_it_can() {
+    let (_t, repo) = tmp();
+    // A `.git` git refuses: the folder is a repository nobody can read.
+    write(&repo.join(".git"), "gitdir: /nowhere/at/all\n");
+    write(&repo.join(".hollow/setup.sh"), "echo hi\n");
+    let moved = migrate_dot_entries(&repo, true);
+    assert!(matches!(&moved[..], [Moved::Skipped { .. }]), "{moved:?}");
+    assert!(!complete(&moved[0]), "tried again next launch");
+    assert!(repo.join(".hollow/setup.sh").exists());
+    assert!(!repo.join(".burrow").exists());
+    // Not in a repository at all: git's refusal means nothing is tracked.
+    let (_u, plain) = tmp();
+    write(&plain.join(".hollow/x"), "x");
+    assert!(matches!(
+        &migrate_dot_entries(&plain, true)[..],
+        [Moved::Renamed { .. }]
+    ));
 }
 
 #[test]
@@ -428,6 +450,9 @@ fn only_an_installed_build_migrates() {
             Path::new("/w/src-tauri/target/debug/burrow")
         ));
         assert!(!installed_build(Some("com.burrow.app.candidate"), exe));
+        // A bundle built in a checkout carries the everyday id but is local.
+        let local = Path::new("/w/target/release/bundle/macos/Burrow.app/Contents/MacOS/burrow");
+        assert!(!installed_build(Some(crate::instance::EVERYDAY_ID), local));
     } else {
         assert!(installed_build(None, Path::new("/usr/bin/burrow")));
         assert!(!installed_build(

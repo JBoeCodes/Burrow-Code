@@ -109,7 +109,7 @@ export const ARTIFACT_MODES: readonly ArtifactMode[] = ['offline', 'canvas', 'im
 // tauri.conf.json's script-src by scripts/sync-sandbox-csp.mjs. They are for the app CSP only,
 // which a srcdoc fallback inherits: no artifact policy may list them (an
 // external script carrying one as `integrity` would load; SRI repair).
-export const SANDBOX_RUNTIME_HASH = "'sha256-MxkXLEgXM+5W3d2IkY6ydFb7GYOVAbiMEAw/VNRLtt0='";
+export const SANDBOX_RUNTIME_HASH = "'sha256-Fk9YSfrEJJIVUFWta526g41jRMXTxAxqpZVub4pkam4='";
 export const KIT_SCRIPT_HASH = "'sha256-MaVHmuP5WrFRNCyt8LBWYgKM9QK/meW87Eow3u/tbkI='";
 export const KIT_ASK_SCRIPT_HASH = "'sha256-C2BL+RBWIuUNfIHuuhwdgbr84ai7M8uUVxzHpluHl4w='";
 

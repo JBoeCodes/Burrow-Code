@@ -18,7 +18,6 @@
 const OLD = 'hollow';
 const NEW = 'burrow';
 const OLD_KEY = /^hollow[.:-]/;
-const OLD_FENCE = 'hollow-';
 
 /** The new name of a key saved under the old one, else null. */
 export function renamedKey(key: string): string | null {
@@ -50,21 +49,66 @@ export function migrateLegacyStorage(storage: Storage): string[] {
   return moved;
 }
 
-/** A fence language as today's name: `hollow-canvas` reads as `burrow-canvas`. */
+/** The app's own fence languages, as written before the rename. */
+const OLD_FENCES = ['canvas', 'canvas-answer', 'next', 'questions', 'whiteboard', 'verdict'].map(n => `${OLD}-${n}`);
+/** The app's own agent-facing blocks a stored user turn opens with. */
+const OLD_BLOCKS = [
+  'clock', 'forwarded', 'arrived', 'task-packet', 'child-finished', 'workspace-shared',
+  'visual-guide', 'chat-mode', 'chat-intent', 'mode',
+].map(n => `${OLD}-${n}`);
+
+/** A fence language as today's name: only the app's own (`hollow-canvas`
+ *  reads as `burrow-canvas`); any other language, such as one from
+ *  another project's sample, is left as written. */
 export function currentFenceName(lang: string): string {
-  return lang.startsWith(OLD_FENCE) ? `${NEW}-${lang.slice(OLD_FENCE.length)}` : lang;
+  return OLD_FENCES.includes(lang) ? `${NEW}${lang.slice(OLD.length)}` : lang;
 }
 
-const OLD_FENCE_LINE = /(^|\n)([ \t]*(?:`{3,}|~{3,})[ \t]*)hollow-/g;
-// Agent-facing blocks in stored turns (`chat-intent`, `task-packet`,
-// `forwarded`, `arrived`, `child-finished`, `mode`, ...).
-const OLD_TAG = /<(\/?)hollow-([a-z][a-z-]*)(?=[\s>])/g;
+const FENCE_OPEN = /^([ \t]*)(`{3,}|~{3,})([ \t]*)([^`\s]*)(.*)$/;
 
-/** A saved turn's text with its old fence and tag names read as today's
- *  (a stored chat is never rewritten; new turns are written new-name only). */
+/** A saved turn's text with the app's own old fence and block names read
+ *  as today's. Only where the app put them: a fence opener outside any other
+ *  fence whose language is one of the app's own, and the blocks a turn opens
+ *  with. Code samples, prose and any other tag are left exactly as written.
+ *  A stored chat is never rewritten; new turns are written new-name only. */
 export function currentFences(text: string): string {
   if (!text || !text.includes(OLD)) return text;
-  return text.replace(OLD_FENCE_LINE, `$1$2${NEW}-`).replace(OLD_TAG, `<$1${NEW}-$2`);
+  return currentFenceLines(currentLeadingBlocks(text));
+}
+
+function currentFenceLines(text: string): string {
+  const lines = text.split('\n');
+  let open: { char: string; len: number } | null = null;
+  for (let i = 0; i < lines.length; i++) {
+    const m = FENCE_OPEN.exec(lines[i]);
+    if (!m) continue;
+    const [, indent, marks, gap, lang, rest] = m;
+    if (open) {
+      if (marks[0] === open.char && marks.length >= open.len && !lang && !rest.trim()) open = null;
+      continue;
+    }
+    open = { char: marks[0], len: marks.length };
+    if (OLD_FENCES.includes(lang)) lines[i] = `${indent}${marks}${gap}${currentFenceName(lang)}${rest}`;
+  }
+  return lines.join('\n');
+}
+
+function currentLeadingBlocks(text: string): string {
+  let out = '';
+  let rest = text;
+  for (;;) {
+    const lead = /^\s*/.exec(rest)![0];
+    const after = rest.slice(lead.length);
+    const name = OLD_BLOCKS.find(b => after.startsWith(`<${b}>`) || after.startsWith(`<${b} `));
+    if (!name) break;
+    const close = `</${name}>`;
+    const end = after.indexOf(close);
+    if (end < 0) break;
+    const fresh = `${NEW}${name.slice(OLD.length)}`;
+    out += lead + `<${fresh}` + after.slice(name.length + 1, end) + `</${fresh}>`;
+    rest = after.slice(end + close.length);
+  }
+  return out + rest;
 }
 
 try {

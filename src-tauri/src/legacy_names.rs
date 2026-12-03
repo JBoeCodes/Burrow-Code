@@ -134,6 +134,20 @@ pub(crate) enum Moved {
     },
     /// The rename failed; the old data is untouched.
     Failed { from: PathBuf, error: String },
+    /// A folder in a git repository: its untracked files moved one by one
+    /// (these, and these kept because the new place was taken); the
+    /// `tracked` files are the repository's own and keep their names.
+    Split {
+        from: PathBuf,
+        to: PathBuf,
+        moved: Vec<String>,
+        kept: Vec<String>,
+        tracked: usize,
+    },
+    /// The repository's own file (git tracks it): it keeps its name.
+    LeftTracked { from: PathBuf },
+    /// Git could not say what it tracks here: left alone, tried next launch.
+    Skipped { from: PathBuf, why: String },
 }
 
 impl std::fmt::Display for Moved {
@@ -157,6 +171,26 @@ impl std::fmt::Display for Moved {
             ),
             Moved::Failed { from, error } => {
                 write!(f, "could not move {}: {error}; left as it was", from.display())
+            }
+            Moved::Split {
+                from,
+                to,
+                moved,
+                kept,
+                tracked,
+            } => write!(
+                f,
+                "moved the untracked files of {} into {}: {:?}; kept (already there) {:?}; {tracked} tracked file(s) left in place",
+                from.display(),
+                to.display(),
+                moved,
+                kept
+            ),
+            Moved::LeftTracked { from } => {
+                write!(f, "left {} in place: its repository tracks it", from.display())
+            }
+            Moved::Skipped { from, why } => {
+                write!(f, "left {} for the next launch: {why}", from.display())
             }
         }
     }
@@ -311,11 +345,25 @@ fn may_migrate() -> bool {
 /// An installed everyday build: on macOS its bundle says `com.burrow.app`;
 /// elsewhere (no bundle) the binary is not inside a cargo `target` folder.
 pub(crate) fn installed_build(bundle_id: Option<&str>, exe: &Path) -> bool {
-    if cfg!(target_os = "macos") {
-        bundle_id == Some(crate::instance::EVERYDAY_ID)
-    } else {
-        !exe.components().any(|c| c.as_os_str() == "target")
-    }
+    // A bundle built in a checkout (`target/.../bundle/macos/Burrow.app`)
+    // carries the everyday id too, so a cargo `target` folder refuses it.
+    let local = exe.components().any(|c| c.as_os_str() == "target");
+    let bundled = !cfg!(target_os = "macos") || bundle_id == Some(crate::instance::EVERYDAY_ID);
+    bundled && !local
+}
+
+/// Whether this launch may move the old Keychain bundle: the same gate as
+/// the folders (an installed everyday build) and the old app not running,
+/// so a dev run or a test bed never takes credentials from an old app that
+/// is still in use. Asked once per process.
+pub(crate) fn may_move_secrets() -> bool {
+    static ALLOWED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ALLOWED.get_or_init(|| {
+        may_migrate()
+            && dirs::data_local_dir()
+                .or_else(dirs::data_dir)
+                .is_some_and(|data| !old_app_running(&data))
+    })
 }
 
 fn log(home: &Path, lines: &[String]) {
@@ -340,14 +388,24 @@ fn log(home: &Path, lines: &[String]) {
 
 /// One line in the migration log (the Keychain move uses it).
 pub(crate) fn note(line: &str) {
-    // Tests never write the real log.
-    if cfg!(test) {
-        eprintln!("[name-migration] {line}");
-        return;
-    }
+    // Tests never write the real log; they read what was noted instead.
+    #[cfg(test)]
+    NOTED.with(|n| n.borrow_mut().push(line.to_string()));
+    #[cfg(not(test))]
     if let Some(home) = dirs::home_dir() {
         log(&home, &[line.to_string()]);
     }
+}
+
+#[cfg(test)]
+thread_local! {
+    static NOTED: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// What [`note`] logged on this test's thread, taken.
+#[cfg(test)]
+pub(crate) fn take_notes() -> Vec<String> {
+    NOTED.with(|n| std::mem::take(&mut *n.borrow_mut()))
 }
 
 /// Whether the old app holds its single-instance lock (it is running). Opens
@@ -517,12 +575,28 @@ pub(crate) fn migrate_config_home(
     }
 }
 
-/// Whether `name` in `dir` is tracked by a git repository there: such an
-/// entry is the repository's own file (a committed ignore file or setup
-/// hook), so renaming it would show as a deletion. Never asks git's
-/// fsmonitor (a stalled daemon would stall the launch).
-fn tracked_in_git(dir: &Path, name: &str) -> bool {
-    std::process::Command::new("git")
+/// What git tracks under `name` in `dir`.
+#[derive(Debug, PartialEq)]
+enum Tracked {
+    /// Nothing (or `dir` is in no repository).
+    Nothing,
+    /// These paths, relative to `dir`.
+    These(std::collections::BTreeSet<PathBuf>),
+    /// Git is missing or refused inside a repository: nothing is known.
+    Unknown(String),
+}
+
+/// Whether `dir` or a folder above it holds a `.git`.
+fn in_repository(dir: &Path) -> bool {
+    dir.ancestors().any(|d| exists(&d.join(".git")))
+}
+
+/// What a git repository at `dir` tracks under `name`: such files are the
+/// repository's own (a committed ignore file or setup hook), so renaming
+/// them would show as a deletion. Never asks git's fsmonitor (a stalled
+/// daemon would stall the launch).
+fn tracked_in_git(dir: &Path, name: &str) -> Tracked {
+    let output = std::process::Command::new("git")
         .arg("-c")
         .arg("core.fsmonitor=false")
         .arg("-C")
@@ -530,12 +604,90 @@ fn tracked_in_git(dir: &Path, name: &str) -> bool {
         .args(["ls-files", "-z", "--", name])
         .stdin(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
-        .output()
-        .is_ok_and(|o| o.status.success() && !o.stdout.is_empty())
+        .output();
+    match output {
+        Ok(o) if o.status.success() => {
+            let paths: std::collections::BTreeSet<PathBuf> = o
+                .stdout
+                .split(|b| *b == 0)
+                .filter(|p| !p.is_empty())
+                .map(|p| PathBuf::from(String::from_utf8_lossy(p).into_owned()))
+                .collect();
+            if paths.is_empty() {
+                Tracked::Nothing
+            } else {
+                Tracked::These(paths)
+            }
+        }
+        _ if !in_repository(dir) => Tracked::Nothing,
+        Ok(_) => Tracked::Unknown("git refused to list what it tracks".into()),
+        Err(e) => Tracked::Unknown(format!("git could not run ({e})")),
+    }
+}
+
+/// Every file (or link) below `root`, relative to `base`, folders walked.
+fn files_below(root: &Path, base: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(root) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if entry.file_type().is_ok_and(|t| t.is_dir()) {
+            files_below(&path, base, out);
+        } else if let Ok(rel) = path.strip_prefix(base) {
+            out.push(rel.to_path_buf());
+        }
+    }
+}
+
+/// Move the untracked files of `name` (a folder in `dir`) one by one into
+/// `new`, keeping their paths inside it; tracked files stay.
+fn split_move(
+    dir: &Path,
+    name: &str,
+    new: &str,
+    tracked: &std::collections::BTreeSet<PathBuf>,
+) -> Moved {
+    let (from, to) = (dir.join(name), dir.join(new));
+    let mut files = Vec::new();
+    files_below(&from, dir, &mut files);
+    files.sort();
+    let (mut moved, mut kept, mut left) = (Vec::new(), Vec::new(), 0);
+    for rel in files {
+        if tracked.contains(&rel) {
+            left += 1;
+            continue;
+        }
+        let Ok(inside) = rel.strip_prefix(name) else {
+            continue;
+        };
+        let target = to.join(inside);
+        let label = inside.to_string_lossy().into_owned();
+        let placed = !exists(&target)
+            && target
+                .parent()
+                .is_none_or(|p| std::fs::create_dir_all(p).is_ok())
+            && std::fs::rename(dir.join(&rel), &target).is_ok();
+        if placed {
+            moved.push(label);
+        } else {
+            kept.push(label);
+        }
+    }
+    Moved::Split {
+        from,
+        to,
+        moved,
+        kept,
+        tracked: left,
+    }
 }
 
 /// Rename every `.hollow*` entry directly in `dir` to `.burrow*`, except the
-/// attachments folder and, when `respect_git`, anything git tracks there.
+/// attachments folder. With `respect_git`, what git tracks keeps its name:
+/// a tracked file stays, a folder holding tracked files has only its
+/// untracked files moved, and when git cannot answer inside a repository
+/// the entry is left for the next launch.
 pub(crate) fn migrate_dot_entries(dir: &Path, respect_git: bool) -> Vec<Moved> {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return vec![];
@@ -544,14 +696,24 @@ pub(crate) fn migrate_dot_entries(dir: &Path, respect_git: bool) -> Vec<Moved> {
         .flatten()
         .map(|e| e.file_name().to_string_lossy().into_owned())
         .filter(|n| n.starts_with(OLD_DOT_PREFIX) && n != ATTACHMENTS_DIR)
-        .filter(|n| !respect_git || !tracked_in_git(dir, n))
         .collect();
     names.sort();
     names
         .iter()
         .filter_map(|name| {
             let new = format!("{NEW_DOT_PREFIX}{}", &name[OLD_DOT_PREFIX.len()..]);
-            move_entry(&dir.join(name), &dir.join(new))
+            let from = dir.join(name);
+            let tracked = if respect_git {
+                tracked_in_git(dir, name)
+            } else {
+                Tracked::Nothing
+            };
+            match tracked {
+                Tracked::Nothing => move_entry(&from, &dir.join(new)),
+                Tracked::Unknown(why) => Some(Moved::Skipped { from, why }),
+                Tracked::These(_) if !from.is_dir() => Some(Moved::LeftTracked { from }),
+                Tracked::These(paths) => Some(split_move(dir, name, &new, &paths)),
+            }
         })
         .collect()
 }
@@ -561,7 +723,9 @@ fn complete(m: &Moved) -> bool {
     match m {
         Moved::Renamed { .. } => true,
         Moved::Merged { kept, .. } => kept.is_empty(),
-        Moved::Failed { .. } => false,
+        Moved::Split { kept, .. } => kept.is_empty(),
+        Moved::LeftTracked { .. } => true,
+        Moved::Failed { .. } | Moved::Skipped { .. } => false,
     }
 }
 

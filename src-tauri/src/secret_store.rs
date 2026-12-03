@@ -284,8 +284,12 @@ impl Store {
     }
 
     fn for_instance(backend: Box<dyn Backend>, instance: &crate::instance::Instance) -> Self {
-        // Legacy items are Keychain items: a file has none.
-        let legacy = instance.imports_legacy_secrets() && !backend.shared();
+        // Legacy items are Keychain items: a file has none. The old name's
+        // items move only when the folders would (an installed build, the
+        // old app not running): never from a dev run or a test bed.
+        let legacy = instance.imports_legacy_secrets()
+            && !backend.shared()
+            && crate::legacy_names::may_move_secrets();
         Store {
             backend,
             service: instance.secret_service(),
@@ -652,9 +656,28 @@ pub(crate) mod tests {
         }
     }
 
+    /// A store as an installed everyday build sees it (allowed to move the
+    /// old name's items; a test binary never is on its own).
     fn fresh() -> (Store, Memory) {
         let memory = Memory::default();
-        (Store::new(Box::new(memory.clone())), memory)
+        let mut store = Store::new(Box::new(memory.clone()));
+        store.legacy = true;
+        (store, memory)
+    }
+
+    /// A dev run or test bed: the old bundle is read by nobody, moved by no one.
+    #[test]
+    fn a_launch_that_may_not_migrate_leaves_the_old_bundle_alone() {
+        let old = crate::legacy_names::OLD_SECRET_SERVICE;
+        let memory = Memory::default();
+        let mut store = Store::new(Box::new(memory.clone()));
+        assert!(!store.legacy, "a test binary is not an installed build");
+        memory.put(old, ACCOUNT, "{\"v\":1,\"secrets\":{\"jev\":\"old\"}}");
+        assert_eq!(store.get(JEV).unwrap(), None);
+        assert!(
+            memory.has(old, ACCOUNT),
+            "the old app keeps its credentials"
+        );
     }
 
     #[test]
@@ -806,8 +829,13 @@ pub(crate) mod tests {
         let old = crate::legacy_names::OLD_SECRET_SERVICE;
         let (mut store, memory) = fresh();
         memory.put(old, ACCOUNT, "{\"v\":1,\"secrets\":{\"jev\":\"moved\"}}");
+        crate::legacy_names::take_notes();
         assert_eq!(store.get(JEV).unwrap().as_deref(), Some("moved"));
         assert!(!memory.has(old, ACCOUNT));
+        assert_eq!(
+            crate::legacy_names::take_notes(),
+            vec!["Keychain: moved the secret bundle to the new service".to_string()]
+        );
         assert!(memory.raw(SERVICE, ACCOUNT).unwrap().contains("moved"));
         let mut next = Store::new(Box::new(memory.clone()));
         assert_eq!(next.get(JEV).unwrap().as_deref(), Some("moved"));

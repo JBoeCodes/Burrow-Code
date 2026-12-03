@@ -58,7 +58,7 @@ Full text with code pointers: [Quirks to know about](docs/reference/quirks.md#qu
 - Workflow vault writers hold `workflow_permissions::write_guard()`; seed test workflows with `vault_workflows::seed_workflow(_with)`.
 - Found context is accepted one item at a time. Never prune `refs/burrow/checkpoints/` or `refs/burrow/branches/` by hand. Burrow never writes `~/.claude`.
 - Never drop inert legacy schema tables in existing databases. New readers of audit, usage, or history rows by workspace id resolve through `workspace_aliases.rs` ([data](docs/agents/vault-and-data.md)).
-- The app was renamed Burrow on 2026-12-02 (JBOE-240); its former name is retired. Only `legacy_names.rs` and `src/legacyNames.ts` (and their tests) spell the old name, to move an old install's data once: never add it elsewhere ([the move](docs/agents/vault-and-data.md#the-move-from-the-former-name-jboe-240)).
+- The app was renamed Burrow on 2026-12-02 (JBOE-240); its former name is retired. Only `legacy_names.rs` and `src/legacyNames.ts` (and their tests, plus one documented line in `sandbox-doc.js`) spell the old name, to move an old install's data once: never add it elsewhere ([the move](docs/agents/vault-and-data.md#the-move-from-the-former-name-jboe-240)).
 - Dev runs are not sandboxed (a temp `vaultPath` does not isolate one): use the mock harness or isolated tests. Native quit checks never terminate a running Burrow instance.
 
 ## Code rules

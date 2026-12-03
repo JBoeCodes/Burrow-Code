@@ -187,7 +187,7 @@
       }
     }
     if (d.scheme === 'light' || d.scheme === 'dark') root.setProperty('color-scheme', d.scheme);
-    try { dispatchEvent(new CustomEvent('burrow-theme', { detail: { scheme: d.scheme } })); } catch (err) {}
+    fire('burrow-theme', function (name) { return new CustomEvent(name, { detail: { scheme: d.scheme } }); });
   }, true);
 
   /* ── 5. Init and saved state ───────────────────────────────────────── */
@@ -210,6 +210,16 @@
       for (var k in source) if (Object.prototype.hasOwnProperty.call(source, k)) map[k] = source[k];
     }
     return map;
+  }
+
+  // Canvases saved before the 2026-12-02 rename call the runtime and listen
+  // for its events by the app's former name. This document is inlined by
+  // hash and cannot import src/legacyNames.ts, so it is the one place
+  // outside the legacy modules that spells that name.
+  var FORMER = 'hollow';
+  function fire(name, make) {
+    try { dispatchEvent(make(name)); } catch (err) {}
+    try { dispatchEvent(make(name.replace(/^burrow-/, FORMER + '-'))); } catch (err) {}
   }
 
   var textureAllowed = false;
@@ -240,6 +250,12 @@
     writable: false,
     configurable: false,
   });
+  // The same runtime under the former name (see `fire`).
+  Object.defineProperty(window, FORMER + 'Canvas', {
+    value: window.burrowCanvas,
+    writable: false,
+    configurable: false,
+  });
 
   addEventListener('message', function (e) {
     if (e.source !== host) return;
@@ -257,7 +273,7 @@
     state = toMap(saved);
     if (info.reducedMotion) document.documentElement.setAttribute('data-hc-motion', 'reduce');
     var detail = { canvasId: info.canvasId, kit: info.kit, locale: info.locale, reducedMotion: info.reducedMotion, state: copy(saved) };
-    try { dispatchEvent(new CustomEvent('burrow-init', { detail: detail })); } catch (err) {}
+    fire('burrow-init', function (name) { return new CustomEvent(name, { detail: detail }); });
     var t, done=false, fonts=false;
     function end(){if(done)return;done=true;clearTimeout(t);o.disconnect();requestAnimationFrame(function(){requestAnimationFrame(function(){post('settled',{h:measure()});settledOnce=true;if(designTicket)runDesign();});});}
     function quiet(){clearTimeout(t);if(fonts&&!done)t=setTimeout(end,250);}
@@ -277,7 +293,7 @@
     if (textureAllowed !== nextTexture || textureLevel !== nextLevel) {
       textureAllowed = nextTexture;
       textureLevel = nextLevel;
-      try { dispatchEvent(new Event('burrow-texture')); } catch (err) {}
+      fire('burrow-texture', function (name) { return new Event(name); });
     }
   }, true);
 

@@ -803,6 +803,32 @@ pub(crate) fn decision_message(
     )
 }
 
+/// The messages a decision may be signed over: today's prefix, then the one
+/// an iPhone app from before the 2026-12-02 rename signs with.
+pub(crate) fn decision_messages(
+    device_id: &str,
+    card_id: &str,
+    nonce: &str,
+    digest: &str,
+    decision: &str,
+    expires_at: &str,
+) -> [String; 2] {
+    [DECISION_PREFIX, crate::legacy_names::OLD_DECISION_PREFIX].map(|prefix| {
+        decision_message_with(
+            prefix, device_id, card_id, nonce, digest, decision, expires_at,
+        )
+    })
+}
+
+/// Whether `sig` is the phone key `key`'s signature over any of `messages`.
+pub(crate) fn decision_signed(key: &[u8], sig: &[u8], messages: &[String]) -> bool {
+    let key =
+        ring::signature::UnparsedPublicKey::new(&ring::signature::ECDSA_P256_SHA256_ASN1, key);
+    messages
+        .iter()
+        .any(|message| key.verify(message.as_bytes(), sig).is_ok())
+}
+
 fn decision_message_with(
     prefix: &str,
     device_id: &str,
@@ -904,10 +930,7 @@ pub(crate) async fn decide(
         ) {
             return Err(ApiError::approval_changed());
         }
-        // Today's prefix, else the one an iPhone app from before the rename signs.
-        let messages = [DECISION_PREFIX, crate::legacy_names::OLD_DECISION_PREFIX].map(|prefix| {
-            decision_message_with(prefix, device_id, &id, &nonce, &digest, word, &expires_at)
-        });
+        let messages = decision_messages(device_id, &id, &nonce, &digest, word, &expires_at);
         let key_text = if allow {
             &keys.approve_key
         } else {
@@ -922,15 +945,7 @@ pub(crate) async fn decide(
                     .ok()
                     .filter(|s| s.len() <= SIGNATURE_MAX),
             )
-            .is_some_and(|(key, sig)| {
-                let key = ring::signature::UnparsedPublicKey::new(
-                    &ring::signature::ECDSA_P256_SHA256_ASN1,
-                    key,
-                );
-                messages
-                    .iter()
-                    .any(|message| key.verify(message.as_bytes(), &sig).is_ok())
-            });
+            .is_some_and(|(key, sig)| decision_signed(&key, &sig, &messages));
         if !valid {
             // A bad signature burns its challenge and counts toward the five.
             ctx.approval_decisions.consume(device_id, &nonce, &id, now);

@@ -452,7 +452,7 @@ fn load(vault: &Path) -> Result<StampFile, String> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(StampFile::default()),
         Err(e) => return Err(format!("read failed: {e}")),
     };
-    let file: StampFile =
+    let mut file: StampFile =
         serde_json::from_slice(&bytes).map_err(|e| format!("invalid JSON: {e}"))?;
     if file.schema_version != SCHEMA_VERSION {
         return Err(format!(
@@ -460,7 +460,24 @@ fn load(vault: &Path) -> Result<StampFile, String> {
             file.schema_version
         ));
     }
+    for stamp in file.workflows.values_mut() {
+        current_stamp_tools(&mut stamp.fields);
+    }
     Ok(file)
+}
+
+/// A stamp approved before the 2026-12-02 rename names tools by the old
+/// server names; the workflow file is read with today's
+/// (`vault_workflows::current_tools`), so the stamp is too. A workflow whose
+/// only change is the rename stays approved; any real change still shows.
+fn current_stamp_tools(fields: &mut PermissionFields) {
+    for list in [&mut fields.allowed_tools, &mut fields.disallowed_tools] {
+        for tool in list.iter_mut() {
+            if let Some(name) = crate::legacy_names::current_id(tool) {
+                *tool = name;
+            }
+        }
+    }
 }
 
 /// Owner-only atomic write ([`vault::atomic_write_private`]: synced 0600
@@ -1974,6 +1991,39 @@ mod tests {
 
     fn fields(content: &str) -> PermissionFields {
         PermissionFields::from_content("t", content).unwrap().0
+    }
+
+    /// A workflow and its stamp both from before the 2026-12-02 rename: the
+    /// file reads with today's tool names (an old deny still blocks) and
+    /// the stamp does too, so nothing asks for review.
+    #[test]
+    fn a_workflow_named_with_old_tools_stays_approved() {
+        let old = |t: &str| crate::legacy_names::old_id(t);
+        let (allow, deny) = (
+            "mcp__burrow_vault__search_vault",
+            "mcp__burrow_computer__quit_app",
+        );
+        let content = BASE.replace(
+            "permission_mode: acceptEdits\n",
+            &format!(
+                "permission_mode: acceptEdits\nallowed_tools: {}, Read\ndisallowed_tools: {}\n",
+                old(allow),
+                old(deny)
+            ),
+        );
+        let observed = fields(&content);
+        assert_eq!(
+            observed.allowed_tools,
+            vec![allow.to_string(), "Read".into()]
+        );
+        assert_eq!(observed.disallowed_tools, vec![deny.to_string()]);
+        let mut approved = observed.clone();
+        approved.allowed_tools = vec![old(allow), "Read".into()];
+        approved.disallowed_tools = vec![old(deny)];
+        assert!(!PermissionFields::changed_fields(Some(&approved), &observed).is_empty());
+        current_stamp_tools(&mut approved);
+        assert!(PermissionFields::changed_fields(Some(&approved), &observed).is_empty());
+        assert!(!PermissionFields::escalation(Some(&approved), &observed));
     }
 
     #[test]

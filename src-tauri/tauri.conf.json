@@ -33,7 +33,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-MxkXLEgXM+5W3d2IkY6ydFb7GYOVAbiMEAw/VNRLtt0=' 'sha256-MaVHmuP5WrFRNCyt8LBWYgKM9QK/meW87Eow3u/tbkI=' 'sha256-C2BL+RBWIuUNfIHuuhwdgbr84ai7M8uUVxzHpluHl4w='; style-src 'self' 'unsafe-inline' https://rsms.me https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' burrow-media: http://burrow-media.localhost; font-src 'self' data: https://rsms.me https://fonts.gstatic.com; connect-src 'self' ipc: http://ipc.localhost https://tauri.localhost ws://localhost:1420 http://localhost:1420; frame-src 'self' artifact: http://artifact.localhost; object-src 'none'; base-uri 'self'; form-action 'none'"
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-Fk9YSfrEJJIVUFWta526g41jRMXTxAxqpZVub4pkam4=' 'sha256-MaVHmuP5WrFRNCyt8LBWYgKM9QK/meW87Eow3u/tbkI=' 'sha256-C2BL+RBWIuUNfIHuuhwdgbr84ai7M8uUVxzHpluHl4w='; style-src 'self' 'unsafe-inline' https://rsms.me https://fonts.googleapis.com; img-src 'self' data: blob:; media-src 'self' burrow-media: http://burrow-media.localhost; font-src 'self' data: https://rsms.me https://fonts.gstatic.com; connect-src 'self' ipc: http://ipc.localhost https://tauri.localhost ws://localhost:1420 http://localhost:1420; frame-src 'self' artifact: http://artifact.localhost; object-src 'none'; base-uri 'self'; form-action 'none'"
     }
   },
   "plugins": {

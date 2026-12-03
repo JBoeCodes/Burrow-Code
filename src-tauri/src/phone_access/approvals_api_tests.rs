@@ -240,6 +240,39 @@ async fn a_challenge_is_one_use_and_must_be_the_one_handed_out() {
     assert_eq!(ok.status, 200);
 }
 
+/// A decision an iPhone app from before the 2026-12-02 rename signed over
+/// the old prefix verifies; a signature over anything else does not.
+#[test]
+fn a_decision_signed_under_the_old_prefix_verifies() {
+    use ring::signature::{EcdsaKeyPair, KeyPair, ECDSA_P256_SHA256_ASN1_SIGNING};
+    let rng = ring::rand::SystemRandom::new();
+    let pkcs8 = EcdsaKeyPair::generate_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, &rng).unwrap();
+    let pair =
+        EcdsaKeyPair::from_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, pkcs8.as_ref(), &rng).unwrap();
+    let messages = approvals_api::decision_messages("ph-1", "card", "nonce", "dg", "allow", "t");
+    assert!(messages[0].starts_with("burrow-approval-v1\n"));
+    assert!(messages[1].starts_with(crate::legacy_names::OLD_DECISION_PREFIX));
+    let public = pair.public_key().as_ref();
+    let old = pair.sign(&rng, messages[1].as_bytes()).unwrap();
+    assert!(approvals_api::decision_signed(
+        public,
+        old.as_ref(),
+        &messages
+    ));
+    let new = pair.sign(&rng, messages[0].as_bytes()).unwrap();
+    assert!(approvals_api::decision_signed(
+        public,
+        new.as_ref(),
+        &messages
+    ));
+    let other = pair.sign(&rng, b"burrow-approval-v1\nph-2").unwrap();
+    assert!(!approvals_api::decision_signed(
+        public,
+        other.as_ref(),
+        &messages
+    ));
+}
+
 /// An iPhone app from before the 2026-12-02 rename proves the message under
 /// the old prefix: it is right, in one attempt, and its message is the one
 /// the attestation is checked against.
