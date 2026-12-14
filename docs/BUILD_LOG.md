@@ -2,6 +2,12 @@
 
 Chronological log of substantive changes, newest first.
 
+## 2026-12-14: Patch Vite CVE-2026-140097 (JBOE-336)
+
+- **What:** Dev dependency Vite 5.4.21 → 6.4.6, the last patched 6.x release (5.x has no fix for GHSA-p4f5-76q4-ffq7). Vitest 2.1.9 → 3.2.7 so the test runner no longer depends on Vite 5. `vite-plugin-solid` 2.11.12 already accepts Vite 6. `vite.config.ts` and `vitest.config.ts` are unchanged: the Vite 5→6 migration does not touch this app's config.
+- **Why:** CVE-2026-140097 is critical, on the CISA KEV list, and actively exploited. A network-exposed dev server could be driven to arbitrary code execution. The installed app's bundle has no dev server; this closes the development-server hole.
+- **Verified:** `npm ls vite` is only 6.4.6 (deduped). `npm run typecheck` passes. `npm test` (Vitest 3.2.7): 4,854 passed, 3 failed in `shortcuts.test.ts` because this Linux machine's `navigator.platform` is not Mac (CI is macos-14, where those assertions hold). `npm run build` (Vite 6.4.6) and `npm run bundle:budget` pass. `npm run test:scripts`: 703 pass; 2 cancelled in `release-r2-uploader.test.mjs` by a Node 22.24 `node:test` + `AbortSignal.timeout` bug that reproduces outside this repo.
+
 ## 2026-12-03: Former-name migration: second review (JBOE-240)
 
 - **What:** The Keychain move now has the folder moves' gate (installed everyday build, old app not running). On macOS an executable inside a cargo `target` folder never migrates. In a linked repository, tracked files stay put, a dot folder holding tracked files has its untracked files moved one by one, and an entry git cannot vouch for is left for the next launch. Only the app's own fence names (canvas, canvas-answer, next, questions, whiteboard, verdict) are translated, only on an opener line outside any other fence, and agent blocks only in the run a turn opens with; other tags and code-block languages are left as written. Old canvases get the old runtime global as a read-only alias and old event names fire alongside the new ones (`sandbox-doc.js`, the one documented exception; CSP hashes regenerated). The workflow approval stamp store reads old tool names as new, so a workflow changed only by the rename stays approved. New tests for a phone decision signed under the old prefix and the Keychain log line. The migration doc gains a "Before installing" list.
